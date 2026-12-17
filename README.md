@@ -14,6 +14,12 @@ The first course is [Aobane Japanese](web/courses/ja/aobane/). It follows one to
 
 The pilot contains 23 playable sessions. The curriculum view outlines 120 modules and 600 planned episodes across three levels. The 3,900 hours are the curriculum target. The prototype does not yet contain all of that instruction.
 
+### Listen before practising
+
+Open [Meet Ren](https://purple-stone-0a8e48d00.3.azurestaticapps.net/?lesson=meet-ren) or choose the audio lesson on the Aobane home screen. Ellie and Tom introduce the station scene before Emi and Ren speak. The eight chapters include Japanese dialogue, sentence-by-sentence translation, explanations, space to answer and a clean replay. Select a chapter, tap a line in the transcript or loop the line you want to practise. The dialogue can be replayed at normal or half speed.
+
+The player remembers its position in this browser. Start practice whenever you like. Only the practice session updates exercises and review cards. The other sessions still use their existing format.
+
 ### Run locally
 
 Install [Git LFS](https://git-lfs.com/) and run the following from the repository root after cloning the course branch. The media rules in [`.gitattributes`](.gitattributes) apply across all languages.

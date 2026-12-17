@@ -37,10 +37,13 @@ function pilotStart() {
   if (!selected) {
     const label = p.inProgress ? 'Resume' : p.done === p.total ? 'Replay' : 'Start'
     const next = arrivals[i]
+    const audioFirst = i === 0 && !p.inProgress && !p.done
+    const listen = `<button class="${audioFirst?'btn hot':'all-stops'}" onclick="openLesson(true)">${icon('audio')} ${i ? 'Meet Ren · Audio lesson' : lessonLabel() + ' · ' + lessonLength()}</button>`
+    const practise = `<button class="${audioFirst?'all-stops':'btn hot'}" onclick="openArrival(${i})">${audioFirst?'Go to practice':label + ' session ' + (i+1)}</button>`
     return `<section class="hero track0"><div><div class="eyebrow">Beginner · The bus to Aobane · ${p.done} of ${p.total} complete</div>
       <h1>${next.title}</h1><p>${next.goal}</p>
-      <div class="entry-actions"><button class="btn hot" onclick="openArrival(${i})">${icon('play')} ${label} session ${i+1}</button>
-      <button class="all-stops" onclick="arrivalMenu()">All eight sessions</button></div></div></section>`
+      <div class="entry-actions">${audioFirst?listen+practise:practise+listen}</div>
+      <button class="pod-stops" onclick="arrivalMenu()">All eight sessions ${icon('chev')}</button></div></section>`
   }
   const chapter = scenes[i], entry = db.sessions[i]
   const label = entry.step ? 'Resume' : entry.done ? 'Replay' : 'Start'
@@ -95,6 +98,7 @@ function say(t,slow=false,done=null){
  try{ss.speak(u)}catch{unavailable()}
 }
 function settings(){
+ lessonDeck?.pause()
  $('modal').innerHTML=`<div class="between"><h2>Japanese audio</h2><button class="iconbtn" aria-label="Close" onclick="stopAudio();$('modal').close()">${icon('close')}</button></div>
  <p>All pilot lessons use the recorded cast. Outside the pilots, the curriculum and story reader use a Japanese device voice for lines still awaiting recording.</p>
  <p><label><input type="checkbox" ${db.slow?'checked':''} onchange="db.slow=this.checked;save()"> Slow down all examples</label></p>
@@ -109,7 +113,7 @@ function settings(){
 $('modal').addEventListener('close',stopAudio)
 
 $('sound').innerHTML=icon('audio')+'<span>Audio</span>'
-function cleanup(){nonce++;storyPlayback++;stopArrival();stopAudio();setStationNoise(false);clearTimeout(timer);if(recorder?.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());if(url)URL.revokeObjectURL(url);recorder=null;stream=null;url=''}
+function cleanup(){leaveLesson();nonce++;storyPlayback++;stopArrival();stopAudio();setStationNoise(false);clearTimeout(timer);if(recorder?.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());if(url)URL.revokeObjectURL(url);recorder=null;stream=null;url=''}
 function nav(){
  const n=due().length
  $('nav').innerHTML=['learn','curriculum','review','progress'].map((x,i)=>`<button ${page===x?'aria-current="page"':''} onclick="go('${x}')">${['Learn','Curriculum','Review','Progress'][i]}${i===2&&n?'<span class="badge">'+n+'</span>':''}</button>`).join('')
@@ -285,6 +289,9 @@ function progress(){
 
 function confirmReset(){$('modal').innerHTML=`<h2>Clear this device?</h2><p>Remove reading progress, pilot lesson history and scheduled reviews for all four tracks stored in this browser.</p><div class="actions"><button class="link" onclick="$('modal').close()">Cancel</button><button class="btn hot" onclick="db=fresh();selected=0;roleMode='';try{history.replaceState(null,'','#core')}catch{};save();$('modal').close();go('progress')">Clear practice data</button></div>`;$('modal').showModal()}
 window.addEventListener('pagehide',cleanup)
+window.addEventListener('pageshow',e=>{if(e.persisted && main.querySelector('.pod')) openLesson()})
 $('course-name').textContent='青羽 · Japanese'
 $('course-name').lang='ja'
-save();go('learn')
+save()
+if (typeof location.search === 'string' && new URLSearchParams(location.search).get('lesson') === 'meet-ren') openLesson()
+else go('learn')

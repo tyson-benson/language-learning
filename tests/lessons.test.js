@@ -10,10 +10,13 @@ function openCourse(storage = new Map()) {
   const elements = new Map()
   function element(id) {
     if (!elements.has(id)) elements.set(id, {
-      style: {}, children: [], classList: { add() {} },
+      style: { setProperty() {} }, children: [], classList: { add() {} },
       addEventListener(type, fn) { this[type] = fn },
       querySelector(selector) { return element(selector) },
       querySelectorAll() { return [] },
+      setAttribute(k,v) { this[k] = String(v) },
+      removeAttribute(k) { delete this[k] },
+      getBoundingClientRect() { return { top:0 } },
       focus() {}, scrollIntoView() {}, pause() {}
     })
     return elements.get(id)
@@ -65,7 +68,7 @@ function openCourse(storage = new Map()) {
     context.choose(question.correct)
     assert.ok(buttons.every(b => b.disabled))
   }
-  return { run, click, answer, finishAudio, element, player, api: context, db: run('db') }
+  return { run, click, answer, finishAudio, element, get player(){ return player }, api: context, db: run('db') }
 }
 
 test('all eight station sessions reach review, including five shuffled vowels', () => {
@@ -210,4 +213,38 @@ test('review requires a reveal and a rating persists after reloading', () => {
   assert.equal(reloaded.db.cards[id].stage, 1)
   assert.equal(reloaded.api.due().length, count - 1)
   assert.ok(!reloaded.api.due().includes(id))
+})
+
+test('Meet Ren opens with the audio lesson, remembers a chapter and returns to the right practice step', () => {
+  const storage = new Map()
+  const first = openCourse(storage)
+  assert.match(first.element('app').innerHTML,/Play lesson · 4:03/)
+  first.api.startStation(0)
+  const action = data => first.element('.pod').click({target:{closest:()=>({dataset:data})}})
+  assert.match(first.player.src,/01-welcome.mp3$/)
+  assert.ok(first.player.playing)
+  action({chapter:'2'})
+  action({cue:'3'})
+  const position = first.player.currentTime
+  assert.ok(position > 0)
+  action({control:'toggle'})
+  assert.equal(first.player.playing,false)
+  assert.equal(first.api.arrivalStats().done,0)
+  assert.equal(first.db.arrivals['B01-01'],undefined)
+  const again = openCourse(storage)
+  again.api.openLesson()
+  assert.match(again.player.src,/03-meaning.mp3$/)
+  assert.equal(again.player.currentTime,position)
+  action({control:'half'})
+  assert.match(first.player.src,/08-replay.mp3$/)
+  assert.equal(first.player.playbackRate,.5)
+  action({control:'full'})
+  assert.equal(first.player.playbackRate,1)
+  action({control:'practice'})
+  assert.equal(first.player.playing,false)
+  first.click('next')
+  first.api.openLesson(true)
+  action({control:'practice'})
+  assert.equal(first.db.arrivals['B01-01'].step,1)
+  assert.equal(first.api.arrivalStats().done,0)
 })

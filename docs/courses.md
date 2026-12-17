@@ -40,3 +40,12 @@ Choose a language tag for the teaching language and a permanent ID for the parti
 - `curriculum.js`, `modules.js` and `love-data.js` hold the wider plans and story chapters. The four Japanese tracks share a review deck.
 - `recordings.js` maps stable character keys to approved ElevenLabs voices and stable line IDs to Japanese text and speakers. `lessonAudio` maps each exercise slot, alternate response and review card to its recording. A clip ID resolves to `audio/<id>.mp3`. Use the character key to select the correct voice, even when two people say the same words.
 - Keep API keys, signed links, raw audition takes and learner recordings out of source control. Keep the bundled font licences with their font files. A new recording should be reviewed for correct names, pitch, pauses, readings and speaker continuity before replacing a selected performance.
+
+## Produce a chaptered listening lesson
+
+The first pilot is B01-01, Meet Ren. Keep dialogue, host commentary and practice separate so the learner can listen without starting an exercise. Use `Learning.playlist` in `web/shared/platform.js` for the transport and `podcast.js` in the course for the view. The chapter audio loads when the player opens. The lesson has a separate browser bookmark.
+
+- Store one finished MP3 per chapter under `lessons/<lesson-id>/`. The flat `audio/` directory is for individual exercise lines. Include chapter number, title, duration in seconds, summary, and timed cues as in `meet-ren.js`. Cue times are measured at natural speed. Each cue has a speaker and text, plus a reading for Japanese dialogue.
+- Start with a listening goal. Play a complete scene with quiet ambience, then repeat each sentence with an English gloss. Break down the language in short chapters. Leave time for the learner to answer. End with the same dialogue dry so the speed control can slow the voices without slowing the sound effects.
+- For this pilot Ellie uses ElevenLabs voice `F7xLLijIXWpIFRhdSpgr` and Tom uses `7vpHuImRrAohCnXor07P` with `eleven_v4`. Emi and Ren use the existing takes `intro-10`, `intro-0` (split at 0.73 seconds), `intro-11`, `intro-7`, `B01-last` and `intro-6` for the extra name example. The station ambience was synthesised for the lesson. The published mixes are mono 96 kbps, with no runtime generation.
+- Check every spoken sentence against the transcript. Verify cue order, chapter transitions, repeat, playback speed and return to practice with `node --test`. Check Git LFS before publishing.
