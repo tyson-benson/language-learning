@@ -1,0 +1,391 @@
+// B01 · A voice at the station. Audio, recording and reviews use the course services.
+function arrivalMenu() { arrivalUI.menu() }
+function openArrival(i) { arrivalUI.open(i) }
+function stopArrival() { arrivalUI.stop() }
+function arrivalStats() { return arrivalUI.stats() }
+
+const arrivalUI = (() => {
+  const stages = ['Discover', 'Read', 'Listen', 'Speak']
+  const speaking = { independent: 'On my own', supported: 'With help', later: 'Saved for later' }
+  const number = i => String(i + 1).padStart(2, '0')
+  const safe = s => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+  const name = line => safe(cast[line.speaker]?.name || line.speaker)
+  const shuffle = values => {
+    const a = values.slice()
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      const picked = a[j]
+      a[j] = a[i]
+      a[i] = picked
+    }
+    return a
+  }
+
+  // State is stored by lesson ID. Transient playback and microphone state stay in this tab.
+  let index, s, d, active = false, epoch = 0
+  const is = n => s.id === 'B01-' + number(n - 1)
+  function stats() {
+    const records = arrivals.map(x => db.arrivals?.[x.id])
+    const pending = records.findIndex(r => r?.inProgress)
+    const fresh = records.findIndex(r => !r?.done)
+    return {
+      done: records.filter(r => r?.done).length,
+      total: arrivals.length,
+      next: Math.max(pending >= 0 ? pending : fresh, 0),
+      inProgress: pending >= 0
+    }
+  }
+  function stop() {
+    epoch++
+    if (active && is(6)) setStationNoise(false)
+    active = false
+  }
+  function enter() {
+    cleanup()
+    page = 'learn'
+    selected = 0
+    db.current = db.tracks[0]
+    db.arrivals ??= {}
+    nav()
+  }
+  function menu() {
+    enter()
+    const p = stats()
+    const action = p.inProgress ? 'Resume' : p.done === p.total ? 'Replay' : 'Start'
+    main.innerHTML = `<section class="narrow arrival">
+      <div class="ar-top"><button class="link" onclick="go('learn')">All lessons</button>
+        <span>${p.done} of ${p.total} complete</span></div>
+      <div class="ar-board">
+        <div class="label">${icon('train')} Beginner · B01 · Episode 1</div>
+        <h1>A voice at the station</h1>
+        <p>Before you catch the bus to Aobane, meet the people at the station. Learn to greet them, read their badges and give your name.</p>
+        <button class="btn white" onclick="openArrival(${p.next})">${icon('play')} ${action} ${number(p.next)} · ${safe(arrivals[p.next].title)}</button>
+      </div>
+      <ol class="ar-route">${arrivals.map((item, i) => {
+        const r = db.arrivals[item.id]
+        const badge = r?.inProgress ? 'Resume' : r?.done ? 'Replay' : 'Start'
+        return `<li><button class="${r?.done ? 'ar-finished' : ''}" onclick="openArrival(${i})">
+          <span class="ar-stop">${r?.done ? icon('check') : number(i)}</span>
+          <span class="ar-stopname"><strong>${safe(item.title)}</strong>
+            <span>${safe(item.goal)}</span></span>
+          <span class="ar-open">${badge} ${icon('chev')}</span></button></li>`
+      }).join('')}</ol>
+    </section>`
+    save()
+    topPage()
+  }
+  function open(i) {
+    if (!arrivals[i]) return menu()
+    enter()
+    index = i
+    s = arrivals[i]
+    d = db.arrivals[s.id] ??= {}
+    if (!d.inProgress) {
+      d.attempt = { read: [], listen: [], round: 0 }
+      if (is(2)) d.attempt.order = shuffle(s.lines.map((_, i) => i))
+      d.inProgress = true
+      d.step = 0
+    }
+    render()
+  }
+  function panel(title, body) {
+    return `<h2>${safe(title)}</h2>${body}`
+  }
+  function primary(text, action = 'next') {
+    return `<div class="actions"><button class="btn hot" data-ar="${action}">${safe(text)}</button></div>`
+  }
+  function render() {
+    cleanup()
+    active = true
+    const done = !d.inProgress
+    const pos = done ? stages.length : d.step
+    const body = done ? finish() : pos === 0 ? learn() : pos === 3 ? speak() : quiz()
+    main.innerHTML = `<section class="narrow arrival">
+      <div class="ar-top"><button class="link" onclick="arrivalMenu()">${icon('train')} All sessions</button><span>B01 · ${number(index)} / ${number(arrivals.length - 1)}</span></div>
+      <h1>${safe(s.title)}</h1>
+      <ol class="ar-rail" aria-label="Session progress">${stages.map((label, i) =>
+        `<li ${i === pos ? 'aria-current="step"' : i < pos ? 'class="ar-finished"' : ''}>${label}</li>`).join('')}</ol>
+      <div class="box lesson" id="ar-panel">${body}</div>
+      ${!done && pos > 0 ? '<button class="link stack" data-ar="prev">Previous step</button>' : ''}
+    </section>`
+    main.querySelector('.arrival').addEventListener('click', act)
+    save()
+    topPage()
+  }
+
+  function words(line, roman = false) {
+    return `<div class="jp" lang="ja">${safe(line.ja)}</div>
+      ${line.reading && line.reading !== line.ja ? `<div class="ar-reading" lang="ja">${safe(line.reading)}</div>` : ''}
+      ${roman && line.roman ? `<div class="ar-roman">${safe(line.roman)}</div>` : ''}
+      <p>${safe(line.en)}</p>`
+  }
+  function lineCard(i) {
+    const line = s.lines[i]
+    return `<div class="ar-example">
+      <div class="ar-speaker">${name(line)}</div>${words(line, true)}
+      <div class="ar-controls">
+        <button class="btn" data-ar="hear" data-line="${i}">${icon('audio')} Listen</button>
+        <button class="btn outline" data-ar="slow" data-line="${i}">Slow</button>
+      </div></div>`
+  }
+  function vowelBank() {
+    return `<div class="ar-vowels">${s.lines.map((line, i) =>
+      `<button data-ar="hear" data-line="${i}" aria-label="Play ${safe(line.ja)}">
+        <span lang="ja">${safe(line.ja)}</span><span>${safe(line.roman || line.en)}</span>${icon('audio')}</button>`).join('')}</div>`
+  }
+  function beats() {
+    if (!s.pattern?.length || is(2)) return ''
+    if (is(5)) return `<div class="ar-beats">
+        <p class="small">Read each name, then check the printed badge.</p>
+        <div class="ar-beatline">${[0,2].map(i => `<button data-ar="print" data-index="${i}" lang="ja">${safe(s.pattern[i])}</button>`).join('')}</div>
+        </div>`
+    return `<div class="ar-beats"><p class="small">${is(3) ? 'Give each name two taps. You’ll hear the speaker after the second beat.' : 'Tap each tile as you say it.'}</p>
+      <div class="ar-beatline${is(3) ? ' ar-pairs' : ''}">${s.pattern.map((tile, i) => `<button data-ar="tap" data-tile="${i}" lang="ja" aria-pressed="false">${safe(tile)}</button>`).join('')}</div>
+      <div role="status" class="small" id="ar-beat-count"></div>
+    </div>`
+  }
+  function learn() {
+    if (is(8)) return panel('Meet Haru', `
+      <p>Haru has just arrived. Hear his greeting and answer with your own name before opening the script.</p>
+      <div class="ar-controls">${playButton(0, 'Hear the greeting')}</div>
+      <details><summary>Check the greeting ${icon('chev')}</summary>${lineCard(0)}</details>
+      ${primary('Try reading')}`)
+    const examples = is(2) ? vowelBank() : s.lines.map((_, i) => lineCard(i)).join('')
+    return panel(s.goal, `
+      ${is(2) ? '<p>Tap a vowel to hear Ren. Echo the sound before you try the next one.</p>' : ''}
+      ${examples}
+      ${beats()}
+      <div class="note">${safe(s.coach)}</div>
+      ${primary('Try reading')}`)
+  }
+
+  function currentQuestion() {
+    const a = d.attempt
+    if (d.step === 1) return { ...s.read, state: a.read[0] ??= {} }
+    const state = a.listen[a.round] ??= {}
+    if (!a.order) return { ...s.listen, state }
+    const line = a.order[a.round]
+    return {
+      state, line, prompt: s.listen.prompt, options: s.lines.map(l => l.ja), answer: line,
+      why: line === s.listen.line ? s.listen.why : 'Say ' + s.lines[line].ja + ' in one beat, then listen again to compare.'
+    }
+  }
+  function playButton(i, text, action = 'hear') {
+    return `<button class="btn outline" data-ar="${action}" data-line="${i}">${icon('audio')} ${safe(text)}</button>`
+  }
+  function quiz() {
+    const q = currentQuestion(), r = q.state
+    const listening = d.step === 2
+    const progress = listening && is(2) ? ` · Vowel ${d.attempt.round + 1} of ${s.lines.length}` : ''
+    const listenTools = listening ? `
+      ${is(6) ? '<p>Try the clean clip first. Then listen again at the bus stop.</p>' : ''}
+      <div class="ar-controls">
+        <button class="btn" data-ar="hear" data-line="${q.line}">${icon('audio')} ${is(6) ? 'Clean' : 'Play'}</button>
+        ${is(6) ? playButton(q.line, 'At the station', 'noise') : ''}
+        <button class="btn outline" data-ar="slow" data-line="${q.line}">Slow</button>
+        <button class="link" data-ar="text" ${r.text || r.done ? 'hidden' : ''}>Show transcript</button>
+      </div>
+      <div class="sample" id="ar-transcript" ${r.text || r.done ? '' : 'hidden'}>${words(s.lines[q.line], true)}</div>
+      <p role="status" class="small" id="ar-unlock">${r.text || r.done || r.heard ? '' : 'Listen to the clip or read the transcript to unlock the answers.'}</p>` : ''
+    const options = q.options.map((o, i) => {
+      const wrong = r.misses?.includes(i), right = r.done && i === q.answer
+      const disabled = wrong || r.done || (listening && !r.heard && !r.text)
+      const ja = /[ぁ-ヿ一-鿿]/.test(o) && !/[a-z]/i.test(o)
+      return `<button class="choice ${wrong ? 'wrong' : right ? 'right' : ''}" data-ar="choose" data-option="${i}" ${disabled ? 'disabled' : ''}>
+        <span class="letter">${right ? icon('check') : wrong ? icon('close') : 'ABCDE'[i]}</span>
+        <span ${ja ? 'class="jp" lang="ja"' : ''}>${safe(o)}</span></button>`
+    }).join('')
+    const feedback = r.done
+      ? `<div class="feedback yes">${icon('check')} ${safe(q.why)}</div>${primary(!listening ? 'Try listening' : hasRound() ? 'Next vowel' : 'Practise speaking')}`
+      : r.misses?.length ? `<div class="feedback">${listening ? 'Listen again and try another answer.' : 'Look closely at the writing and try again.'}</div>` : ''
+    return `<div class="label">${listening ? 'Listening' : 'Reading'}${progress}</div>` +
+      panel(q.prompt, `${listenTools}<div id="ar-answers">${options}</div><div aria-live="polite" id="ar-feedback">${feedback}</div>`)
+  }
+  function hasRound() {
+    const a = d.attempt
+    return d.step === 2 && a.order && a.round + 1 < a.order.length
+  }
+  function unlock() {
+    const r = currentQuestion().state
+    if (r.done) return
+    $('ar-unlock').textContent = ''
+    $('ar-answers').querySelectorAll('button:not(.wrong)').forEach(b => { b.disabled = false })
+    save()
+  }
+  function chooseOption(i) {
+    const q = currentQuestion(), r = q.state
+    if (r.done || (d.step === 2 && !r.heard && !r.text)) return
+    if (i !== q.answer) (r.misses ??= []).push(i)
+    else {
+      r.done = true
+      const attempts = d.step === 1 ? d.attempt.read : d.attempt.listen
+      const label = attempts.some(x => x.text) ? 'Transcript used'
+        : attempts.some(x => x.misses?.length) ? 'Retried' : 'First try'
+      if (!hasRound()) d[d.step === 1 ? 'read' : 'listen'] = label
+    }
+    save()
+    $('ar-panel').innerHTML = quiz()
+    const focus = r.done ? $('ar-feedback').querySelector('button') : $('ar-answers').querySelector('button:not(:disabled)')
+    focus?.focus({ preventScroll: true })
+    $('ar-feedback').scrollIntoView({ block: 'nearest' })
+  }
+
+  function rolePlay() {
+    if (is(1)) return playButton(1, 'Hear Ren’s question')
+    if (is(2)) return `<div class="ar-prompt" id="ar-mix" lang="ja">${s.lines.map(l => l.ja).join('　')}</div><button class="link" data-ar="shuffle">Shuffle vowels</button>`
+    if (is(4)) return playButton(0, 'Emi greets you')
+    if (is(5)) return playButton(1, 'Hear his answer')
+    if (is(6)) return playButton(0, 'At the station', 'noise') + playButton(2, 'Hear the repeat')
+    if (is(7)) return `<div class="ar-desk">
+      <b>1 · You work at the desk</b>
+      <p>Ask for a name. Listen and hand over a badge.</p>
+      ${playButton(1, 'Hear the visitor')}
+      <div class="ar-beatline">${['レン','ハル','エミ'].map((text, i) => `<button lang="ja" data-ar="badge" data-badge="${i}">${text}</button>`).join('')}</div>
+      <p role="status" id="ar-match"></p>
+      <button class="btn" data-ar="swap">Swap roles</button>
+      <div id="ar-swap" hidden>
+        <b>2 · You are the visitor</b>
+        <p>Listen and answer with your name.</p>
+        ${playButton(0, 'Hear the question')}
+      </div></div>`
+    if (is(8)) return `${playButton(0, 'Greeting')}${playButton(1, 'Question')}
+      <div class="ar-recall"><b>One last sound</b>
+        <p>What vowel starts Emi’s name? Say it first.</p>${playButton(4, 'Check the sound')}</div>`
+    return ''
+  }
+  function speak() {
+    const turn = rolePlay()
+    return `<div class="label">Speaking · Your turn</div>` + panel('Say it aloud', `
+      <p>${safe(s.speak.prompt)}</p>
+      ${turn ? `<div class="ar-controls">${turn}</div>` : ''}
+      <div class="ar-controls">
+        <button id="record" class="btn outline" data-ar="record">${icon('mic')} Record myself</button>
+        <button class="link" data-ar="model">Show an example</button>
+      </div>
+      <div id="clip"></div>
+      <p class="small">Recording is optional. Your clip stays in this tab until you leave the step.</p>
+      <div id="ar-model" hidden>${is(8) ? lineCard(3) : ''}${lineCard(s.speak.model)}${is(8) ? `<div class="note">${safe(s.coach)}</div>` : ''}</div>
+      <div class="divider"></div>
+      <h3>How did you do?</h3>
+      <p class="gap">${safe(s.speak.check)}</p>
+      <div class="tools">
+        <button class="btn" data-ar="independent">On my own</button>
+        <button class="btn outline" data-ar="supported">With help</button>
+        <button class="link" data-ar="later">Practise later</button>
+      </div>`)
+  }
+  function finish() {
+    const last = index === arrivals.length - 1
+    const stats = [['Reading', d.read], ['Listening', d.listen], ['Speaking', speaking[d.spoke]]]
+    return `<div class="label">${icon('check')} Session complete</div>` + panel(s.title, `
+      <dl class="ar-summary">${stats.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
+      <p>${d.spoke === 'later' ? 'Replay this session when you can speak aloud. ' : ''}Practise the expressions again in your review deck.</p>
+      <div class="actions">
+        <button class="link" onclick="go('review')">Review expressions</button>
+        <button class="btn hot" data-ar="continue">${last ? 'Try the bus scene' : 'Next · ' + safe(arrivals[index + 1].title)}</button>
+      </div>`)
+  }
+
+  function hear(i, action) {
+    const token = ++epoch
+    const target = d.step === 2 ? currentQuestion().state : null
+    if (d.step === 3) {
+      $('clip').querySelector('audio')?.pause()
+      if (recorder?.state === 'recording') recorder.stop()
+    }
+    if (is(6)) setStationNoise(action === 'noise')
+    playRecorded(s.lines[i].clip, action === 'slow', () => {
+      if (token !== epoch || !active) return
+      if (is(6)) setStationNoise(false)
+      if (target && !target.done) {
+        target.heard = true
+        unlock()
+      }
+    })
+  }
+  function tap(button) {
+    const row = button.parentElement
+    const chosen = [...row.children].filter(b => b.getAttribute('aria-pressed') === 'true')
+    if (chosen.length === row.children.length) {
+      chosen.forEach(b => b.setAttribute('aria-pressed', 'false'))
+      chosen.length = 0
+    }
+    const i = +button.dataset.tile
+    const output = $('ar-beat-count')
+    if (i !== chosen.length) {
+      output.textContent = 'Next, tap ' + s.pattern[chosen.length] + '.'
+      return
+    }
+    button.setAttribute('aria-pressed', 'true')
+    const end = i === row.children.length - 1
+    output.textContent = end ? 'Now say it again without the tiles.' : (i + 1) + ' of ' + row.children.length
+    if (is(3) && (i === 1 || i === 3)) hear(i === 1 ? 0 : 1)
+    else if (!is(3) && end) hear(s.speak.model)
+  }
+  function act(event) {
+    const b = event.target.closest('button[data-ar]')
+    if (!b || b.disabled || !active) return
+    const action = b.dataset.ar
+    switch (action) {
+      case 'prev': d.step--; break
+      case 'next':
+        if (hasRound()) d.attempt.round++
+        else d.step++
+        break
+      case 'continue':
+        return index + 1 < arrivals.length ? open(index + 1) : start(0)
+      case 'hear':
+      case 'slow':
+      case 'noise': return hear(+b.dataset.line, action)
+      case 'tap': return tap(b)
+      case 'text':
+        b.hidden = true
+        currentQuestion().state.text = true
+        $('ar-transcript').hidden = false
+        return unlock()
+      case 'choose': return chooseOption(+b.dataset.option)
+      case 'print': {
+        const i = +b.dataset.index
+        b.textContent = s.pattern[i] + ' · ' + s.pattern[i + 1]
+        return
+      }
+      case 'shuffle':
+        $('ar-mix').textContent = shuffle(s.lines.map(l => l.ja)).join('　')
+        return
+      case 'badge':
+        $('ar-match').textContent = +b.dataset.badge === 2 ? 'That’s Emi’s badge. Swap roles now.' : 'Listen for the two beats in the name and try again.'
+        return
+      case 'swap':
+        b.hidden = true
+        $('ar-swap').hidden = false
+        $('ar-swap').querySelector('button').focus()
+        return
+      case 'record':
+        $('clip').querySelector('audio')?.pause()
+        return recordClip()
+      case 'model':
+        d.attempt.model = true
+        save()
+        b.hidden = true
+        $('ar-model').hidden = false
+        $('ar-model').scrollIntoView({ block: 'nearest' })
+        return
+      case 'independent':
+      case 'supported':
+      case 'later':
+        if (!d.inProgress || d.step !== 3) return
+        d.spoke = action
+        d.done = true
+        d.inProgress = false
+        d.step = 0
+        d.visits = (d.visits || 0) + 1
+        addArrivalCards(index)
+        save()
+        nav()
+        break
+      default: return
+    }
+    render()
+  }
+  return { menu, open, stats, stop }
+})()

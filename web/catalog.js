@@ -11,7 +11,7 @@ const catalog = [
     styles: ['style.css', 'arrivals.css'],
     scripts: [
       'curriculum.js', 'scenes.js', 'modules.js', 'special.js',
-      'love-data.js', 'love.js', 'recordings.js', 'arrival-data.js',
+      'love-data.js', 'love.js', 'openers.js', 'recordings.js', 'arrival-data.js',
       'audio.js', 'arrivals.js', 'app.js'
     ]
   }

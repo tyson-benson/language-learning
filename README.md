@@ -1,2 +1,39 @@
 # language-learning
 A repository of knowledge about my language learning journey and progress
+
+## Language learning studio
+
+The first course is [Aobane Japanese](web/courses/ja/aobane/). It follows one town through four tracks. Start at the station with Ren or choose a story from the track bar.
+
+| Track | Start here | Other playable scenes |
+| --- | --- | --- |
+| Everyday Aobane | Meet Ren, then complete the eight station sessions | Find the right bus, catch a train connection and negotiate a late bus |
+| Anime & gaming | Join Nao and Sōta in the media club | Avoid spoilers, coordinate on voice chat and interpret a scene |
+| Snow partnerships | Introduce yourself to a lodge owner | Arrange a meeting, discuss double bookings and agree what a resort pilot permits |
+| The language of love | Take the window seat beside Aki | Make an invitation, listen after a missed call and discuss moving in together |
+
+The pilot contains 23 playable sessions. The curriculum view outlines 120 modules and 600 planned episodes across three levels. The 3,900 hours are the curriculum target. The prototype does not yet contain all of that instruction.
+
+### Run locally
+
+Serve the contents of `web/` with a static server. For example, from this repository’s root run the following command and open [the studio](http://localhost:8080/).
+
+```sh
+python3 -m http.server 8080 --bind 127.0.0.1 --directory web
+```
+
+The pilot plays saved MP3s without an API key or a live generation request. A Japanese system voice is used for additional reading material without a recording. The story reader includes four complete recorded scenes (LB01, LB04, LI05 and LA07). The Audio menu lets you listen to any of the 19 cast members.
+
+The microphone is optional and requires a compatible browser running on localhost or HTTPS. A learner can speak aloud and compare against the example without turning it on. The recording stays in the tab until the learner leaves the exercise. Speaking results are self-assessments.
+
+Progress and review dates are local to the browser and origin. The first visit to the new Japanese course imports the older Aobane progress on that origin. Opening a different host or port creates separate storage.
+
+### Test and extend
+
+Run the tests with a recent Node.js release. There are no npm dependencies.
+
+```sh
+node --test
+```
+
+Read [Adding a language course](docs/courses.md) before extending the catalogue. [Vocabulary](VOCAB.md) and [resources](RESOURCES.md) remain separate study notes.
