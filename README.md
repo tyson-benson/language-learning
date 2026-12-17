@@ -38,6 +38,10 @@ The microphone is optional and requires a compatible browser running on localhos
 
 Progress and review dates are local to the browser and origin. The first visit to the new Japanese course imports the older Aobane progress on that origin. Opening a different host or port creates separate storage.
 
+### Host on Azure
+
+The [hosting guide](infra/README.md) covers the Free plan, publishing from main and the point at which to move recordings to Blob Storage. The workflow checks the expanded site size and file count on each course change.
+
 ### Test and extend
 
 Run the tests with a recent Node.js release. There are no npm dependencies.

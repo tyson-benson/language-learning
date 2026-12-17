@@ -1,0 +1,63 @@
+name: Test and publish the learning studio
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ['web/**', 'tests/**', 'infra/**', '.gitattributes', '.github/workflows/azure-static-web-apps.yml']
+  push:
+    branches: [main]
+    paths: ['web/**', 'infra/**', '.gitattributes', '.github/workflows/azure-static-web-apps.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: learning-studio-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  studio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+      - name: Check recordings, lessons and hosting limits
+        run: |
+          git lfs fsck --objects --pointers HEAD
+          node --test
+          node infra/size.mjs
+      - name: Publish the tested site
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        id: deploy
+        uses: Azure/static-web-apps-deploy@1a947af9992250f3bc2e68ad0754c0b0c11566c9 # v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          action: upload
+          app_location: web
+          skip_app_build: true
+          output_location: ''
+      - name: Check live HTML and Japanese audio against the checkout
+        if: steps.deploy.outcome == 'success'
+        env:
+          SITE: ${{ steps.deploy.outputs.static_web_app_url }}
+        run: |
+          set -euo pipefail
+          [[ "$SITE" == https://*.azurestaticapps.net || "$SITE" == https://*.azurestaticapps.net/ ]]
+          for file in index.html catalog.js courses/ja/aobane/audio/intro-0.mp3; do
+            path=${file%index.html}
+            for attempt in {1..10}; do
+              if curl -fsS --max-time 20 "${SITE%/}/$path?rev=$GITHUB_SHA" -o "$RUNNER_TEMP/check" && cmp -s "web/$file" "$RUNNER_TEMP/check"; then
+                break
+              fi
+              if [[ $attempt == 10 ]]; then echo "Could not verify $file"; exit 1; fi
+              sleep 6
+            done
+          done
+          echo "Published and verified [the learning studio]($SITE)" >> "$GITHUB_STEP_SUMMARY"
