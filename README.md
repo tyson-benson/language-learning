@@ -16,6 +16,16 @@ The pilot contains 23 playable sessions. The curriculum view outlines 120 module
 
 ### Run locally
 
+Install [Git LFS](https://git-lfs.com/) and run the following from the repository root after cloning the course branch. The media rules in [`.gitattributes`](.gitattributes) apply across all languages.
+
+```sh
+git lfs install --local
+git lfs pull
+git lfs fsck
+```
+
+A source ZIP can contain small pointer files in place of recordings, images and fonts. For deployment, use an LFS-enabled checkout and run `node --test` before copying `web/`. To check newly added media, run `git lfs status` before committing.
+
 Serve the contents of `web/` with a static server. For example, from this repository’s root run the following command and open [the studio](http://localhost:8080/).
 
 ```sh

@@ -87,3 +87,17 @@ test('curriculum plans and the recorded café scenes are intact',()=>{
       assert.ok(Object.values(recordings).some(r=>cast[r.speaker].name===who && r.text===text),ref+' '+text)
   }
 })
+
+test('the web directory contains playable assets instead of Git LFS pointers', () => {
+  function check(folder) {
+    for (const entry of fs.readdirSync(folder, {withFileTypes:true})) {
+      const file = path.join(folder, entry.name)
+      if (entry.isDirectory()) check(file)
+      else if (entry.isFile() && fs.statSync(file).size <= 1024) {
+        assert.doesNotMatch(read(file), /^version https:\/\/git-lfs\.github\.com\/spec\/v1\r?\n/,
+          'Run git lfs pull before serving ' + path.relative(root, file))
+      }
+    }
+  }
+  check(root)
+})
