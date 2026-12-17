@@ -1,0 +1,213 @@
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const { readFileSync } = require('node:fs')
+const { join } = require('node:path')
+const vm = require('node:vm')
+
+// Run the actual classic scripts in catalogue order. Stub browser I/O only.
+// Audio completion is explicit so a test can navigate away mid-utterance.
+function openCourse(storage = new Map()) {
+  const elements = new Map()
+  function element(id) {
+    if (!elements.has(id)) elements.set(id, {
+      style: {}, children: [], classList: { add() {} },
+      addEventListener(type, fn) { this[type] = fn },
+      querySelector(selector) { return element(selector) },
+      querySelectorAll() { return [] },
+      focus() {}, scrollIntoView() {}, pause() {}
+    })
+    return elements.get(id)
+  }
+
+  let player
+  class Audio {
+    constructor() { player = this }
+    play() { this.playing = true }
+    pause() { this.playing = false }
+    hasAttribute(key) { return key in this }
+    removeAttribute(key) { delete this[key] }
+    load() {}
+  }
+  const context = vm.createContext({
+    Audio, document: { getElementById: element },
+    localStorage: { getItem: k => storage.get(k), setItem: (k, v) => storage.set(k, v) },
+    location: { hash: '' }, history: { replaceState() {} },
+    addEventListener() {}, scrollTo() {}, clearTimeout() {}, setTimeout() {}
+  })
+  context.window = context
+  const run = source => vm.runInContext(source, context)
+  function load(file) {
+    const source = readFileSync(join(__dirname, '..', 'web', file), 'utf8')
+    vm.runInContext(source, context, { filename: file })
+  }
+  load('catalog.js')
+  load('shared/platform.js')
+  run(`const course = Learning.select(catalog, 'ja-aobane')
+       const progressStore = Learning.progress(course)`)
+  const course = run('course')
+  assert.equal(course.id, 'ja-aobane')
+  for (const filename of course.scripts) load(course.root + filename)
+
+  function finishAudio(clip) {
+    assert.ok(clip, 'a recording must be assigned')
+    assert.ok(player.playing, 'the lesson started playback')
+    assert.equal(player.src, course.root + 'audio/' + clip + '.mp3')
+    player.playing = false
+    player.onended()
+  }
+  function click(ar, attrs = {}) {
+    const button = { dataset: { ar, ...attrs } }
+    element('.arrival').click({ target: { closest: () => button } })
+  }
+  function answer(question, retry = false) {
+    const buttons = element('answers').children = question.opts.map(() => ({ classList: { add() {} } }))
+    if (retry) context.choose((question.correct + 1) % buttons.length)
+    context.choose(question.correct)
+    assert.ok(buttons.every(b => b.disabled))
+  }
+  return { run, click, answer, finishAudio, element, player, api: context, db: run('db') }
+}
+
+test('all eight station sessions reach review, including five shuffled vowels', () => {
+  const storage = new Map()
+  const { api, click, db, run, finishAudio } = openCourse(storage)
+  const sessions = run('arrivals')
+  assert.equal(sessions.length, 8)
+  api.arrivalMenu()
+  for (const [i, lesson] of sessions.entries()) {
+    api.openArrival(i)
+    const entry = db.arrivals[lesson.id]
+    click('next')
+    if (!i) click('choose', { option: (lesson.read.answer + 1) % lesson.read.options.length })
+    click('choose', { option: lesson.read.answer })
+    assert.equal(entry.read, i ? 'First try' : 'Retried')
+    click('next')
+    const order = entry.attempt.order
+    if (lesson.id === 'B01-02') assert.deepEqual([...order].sort(), [0, 1, 2, 3, 4])
+    for (const line of order || [lesson.listen.line]) {
+      assert.equal(entry.step, 2)
+      click('hear', { line })
+      finishAudio(lesson.lines[line].clip)
+      click('choose', { option: order ? line : lesson.listen.answer })
+      click('next')
+    }
+    assert.equal(entry.listen, 'First try')
+    assert.equal(entry.step, 3)
+    if (lesson.id === 'B01-07') {
+      click('badge', { badge: 2 })
+      click('swap')
+    }
+    click('model')
+    click('hear', { line: lesson.speak.model })
+    finishAudio(lesson.lines[lesson.speak.model].clip)
+    click('supported')
+    assert.equal(entry.spoke, 'supported')
+    assert.equal(api.arrivalStats().done, i + 1)
+  }
+  const reloaded = openCourse(storage)
+  assert.equal(reloaded.api.arrivalStats().done, 8)
+  const cards = reloaded.api.cardsFor(0).map(reloaded.api.cardContent)
+  assert.ok(cards.length > 0)
+  assert.equal(new Set(cards.map(c => c.text)).size, cards.length)
+  for (const card of cards) {
+    reloaded.api.playCard(card)
+    reloaded.finishAudio(card.clip)
+  }
+})
+
+test('interrupted station audio cannot unlock a new attempt, transcript support is logged', () => {
+  const storage = new Map()
+  const first = openCourse(storage)
+  first.api.openArrival(0)
+  first.click('next')
+  first.click('choose', { option: first.run('arrivals[0].read.answer') })
+  first.click('next')
+  first.click('hear', { line: 0 })
+  const lateEnd = first.player.onended
+  first.api.go('learn')
+  lateEnd()
+  assert.equal(first.player.playing, false)
+  assert.ok(!first.db.arrivals['B01-01'].attempt.listen[0].heard)
+
+  const next = openCourse(storage)
+  assert.equal(next.api.arrivalStats().inProgress, true)
+  next.api.openArrival(0)
+  const session = next.db.arrivals['B01-01']
+  assert.equal(session.step, 2)
+  const option = next.run('arrivals[0].listen.answer')
+  next.click('choose', { option })
+  assert.equal(session.listen, undefined)
+  next.click('text')
+  next.click('choose', { option })
+  assert.equal(session.listen, 'Transcript used')
+})
+
+test('15 pilots play the assigned lines on first visits and all alternate replies on replay', () => {
+  const { api, run, answer, finishAudio, player, db, element } = openCourse()
+  const scenes = run('scenes')
+  assert.equal(scenes.length, 15)
+  for (const [i, scene] of scenes.entries()) {
+    const slots = run('lessonAudio')[scene.ref]
+    for (const branch of scene.alt ? ['', 'alt.'] : ['']) {
+      api.start(i)
+      api.speakSlot('phrase', true)
+      assert.ok(player.playbackRate < 1)
+      finishAudio(slots.phrase)
+      api.move(1)
+      answer(scene.read, true)
+      api.move(2)
+      api.listen(false)
+      assert.equal(player.playbackRate, 1)
+      finishAudio(slots.listen)
+      answer(scene.listen)
+      api.move(3)
+      api.showModel()
+      api.speakSlot('answer')
+      finishAudio(slots.answer)
+      api.nextTurn()
+      finishAudio(slots[branch + 'reply'])
+      const turn = branch ? scene.alt : scene
+      assert.ok(element('reply').innerHTML.includes(turn.reply))
+      api.compare()
+      api.speakSlot('last')
+      finishAudio(slots[branch + 'last'])
+      assert.ok(element('compare').innerHTML.includes(turn.last))
+      api.rateSpeech('supported')
+      const entry = db.sessions[i]
+      assert.ok(entry.done)
+      assert.equal(entry.read, 'Retried')
+      assert.equal(entry.listen, 'First try')
+      assert.equal(entry.visits, branch ? 2 : 1)
+    }
+  }
+  for (let track = 0; track < 4; track++) {
+    api.chooseTrack(track)
+    api.go('progress')
+    assert.equal(api.practiceLog().filter(row => row.session.done).length, track ? 4 : 3)
+    assert.ok(api.due(track).length > 0)
+  }
+  for (const id of api.due()) {
+    const card = api.cardContent(id)
+    api.playCard(card)
+    finishAudio(card.clip)
+  }
+})
+
+test('review requires a reveal and a rating persists after reloading', () => {
+  const storage = new Map()
+  const { api, run, db } = openCourse(storage)
+  api.start(0)
+  api.move(4)
+  api.go('review')
+  const id = run('activeCard')
+  const count = api.due().length
+  api.grade(2)
+  assert.equal(db.history, 0)
+  run('revealed = true; review()')
+  api.grade(2)
+  const reloaded = openCourse(storage)
+  assert.equal(reloaded.db.history, 1)
+  assert.equal(reloaded.db.cards[id].stage, 1)
+  assert.equal(reloaded.api.due().length, count - 1)
+  assert.ok(!reloaded.api.due().includes(id))
+})

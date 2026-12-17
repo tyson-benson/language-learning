@@ -1,0 +1,290 @@
+const $=x=>document.getElementById(x), main=$('app')
+const icons={play:'<path fill="currentColor" stroke="none" d="M6 3.8Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z"/>',audio:'<path d="M11 4 5 9H2v6h3l6 5zM15 8q4 4 0 8M18 4q7 8 0 16"/>',close:'<path d="M5 5l14 14M19 5 5 19"/>',chev:'<path d="m6 9 6 6 6-6"/>',bus:'<rect x="4" y="3" width="16" height="16" rx="4"/><path d="M4 12h16M4 7h16M7 19v3m10-3v3M8 15.5h.5m7 0h.5"/>',train:'<rect x="5" y="2" width="14" height="16" rx="4"/><path d="M5 11h14M5 6h14M9 18l-4 4m10-4 4 4M8 21h8M12 6v5M9 14h.4m5.2 0h.4"/>',talk:'<path d="M5 15H3V4h14v3M8 8h13v10h-3l-4 4v-4H8zM11 12h7m-7 3h4"/>',check:'<path d="m4 12 5 5L20 6"/>',mic:'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/>',time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',book:'<path d="M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 1v14"/>'}
+function icon(i){return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[i]}</svg>`}
+Object.assign(icons,{
+ heart:'<path d="M12 20.8 3.4 12.2A5.9 5.9 0 0 1 12 4.3a5.9 5.9 0 0 1 8.6 7.9Z"/>',
+ pad:'<path d="M7 5c-3 0-4 3-5 10-1 6 3 5 6 0h8c3 5 7 6 6 0-1-7-2-10-5-10zM6 10h4m-2-2v4m7-1h.1m2.4-2h.1"/>',
+ screen:'<rect x="2" y="4" width="20" height="14" rx="3"/><path d="m10 8 5 3-5 3zM8 21h8"/>',
+ ridge:'<path d="M1 19 10 4l5 8 3-5 5 12ZM7 10l3 2 3-2m-2 9 4-7"/>'
+})
+// Retain existing session indexes so that the first three releases can resume.
+const metadata = {
+  B01:['core',0], I05:['core',1], A07:['core',2],
+  FB02:['fandom',0], FI04:['fandom',1], FA01:['fandom',2],
+  SB02:['snow',0], SI03:['snow',1], SA04:['snow',2],
+  LB04:['love',0], LI05:['love',1], LA07:['love',2],
+  FB01:['fandom',0], SB01:['snow',0], LB01:['love',0]
+}
+for (const s of scenes) [s.trackId, s.levelIndex] = metadata[s.ref]
+const fresh = () => ({current:0, tracks:[0,3,6,9], readChapters:{}, arrivals:{},
+  sessions:scenes.map(()=>({})), cards:{}, slow:false, history:0})
+let db=progressStore.load(fresh),persistent=true
+if (!Array.isArray(db.sessions) || !Number.isInteger(db.current) || !scenes[db.current]) db=fresh()
+const sceneTrack = i => tracks.findIndex(t => t.id === scenes[i].trackId)
+const sceneLevel = i => scenes[i].levelIndex
+
+function addArrivalCards(i) {
+  const s = arrivals[i]
+  s.cards.forEach((card, j) => {
+    const line = s.lines[card.line]
+    if (!Object.keys(db.cards).some(k => cardContent(k).text === line.ja))
+      db.cards['intro-' + i + '-' + j] = {stage:0,at:0}
+  })
+}
+function pilotStart() {
+  const p = arrivalStats()
+  const i = selected === 0 ? p.next : scenes.findIndex(s=>s.trackId===tracks[selected].id && s.ep===1 && s.levelIndex===0)
+  if (!selected) {
+    const label = p.inProgress ? 'Resume' : p.done === p.total ? 'Replay' : 'Start'
+    const next = arrivals[i]
+    return `<section class="hero track0"><div><div class="eyebrow">Beginner · The bus to Aobane · ${p.done} of ${p.total} complete</div>
+      <h1>${next.title}</h1><p>${next.goal}</p>
+      <div class="entry-actions"><button class="btn hot" onclick="openArrival(${i})">${icon('play')} ${label} session ${i+1}</button>
+      <button class="all-stops" onclick="arrivalMenu()">All eight sessions</button></div></div></section>`
+  }
+  const chapter = scenes[i], entry = db.sessions[i]
+  const label = entry.step ? 'Resume' : entry.done ? 'Replay' : 'Start'
+  const extra = selected === 3 ? `<button class="all-stops" onclick="openChapter(${nextChapter()})">${db.lastChapter==null?'Read the story':'Continue reading'}</button>` : ''
+  return `<section class="hero track${selected}"><div>
+    <div class="eyebrow">Beginner · ${chapter.ref} · ${chapter.min} min</div><h1>${chapter.title}</h1><p>${chapter.about}</p>
+    <div class="entry-actions"><button class="btn hot" onclick="start(${i})">${icon('play')} ${label} lesson</button>${extra}</div>
+  </div></section>`
+}
+function practiceLog() {
+  const entries = selected === 0 ? arrivals.map((s,i)=>({title:s.title,ref:s.id,level:0,open:'openArrival('+i+')',session:db.arrivals[s.id]||{}})) : []
+  for (const i of scenes.map((_,i)=>i).filter(i=>sceneTrack(i)===selected).sort((a,b)=>sceneLevel(a)-sceneLevel(b)||scenes[a].ep-scenes[b].ep)) {
+    entries.push({title:scenes[i].title2,ref:scenes[i].ref,level:sceneLevel(i),open:'start('+i+')',session:db.sessions[i]})
+  }
+  return entries
+}
+
+db.tracks??=[db.current,3,6]
+tracks.forEach((_,t)=>db.tracks[t]??=t*3)
+db.readChapters??={}
+while(db.sessions.length<scenes.length)db.sessions.push({})
+let selected=sceneTrack(db.current),variant=0,filter=-1
+function fromLink(){const match=tracks.findIndex(t=>location.hash==='#'+t.id);if(match>=0){selected=match;db.current=db.tracks[match]}}
+fromLink()
+window.addEventListener('hashchange',()=>{fromLink();save();go('learn')})
+
+function chooseTrack(t){
+ selected=t;db.current=db.tracks[t];save()
+ try{history.replaceState(null,'','#'+tracks[t].id)}catch{}
+ go(page)
+}
+function switcher(){
+ return `<div class="routes" role="group" aria-label="Course track">${tracks.map((t,i)=>`<button class="route" aria-pressed="${selected===i}" onclick="chooseTrack(${i})">${icon(t.icon)}<span>${t.title}</span></button>`).join('')}</div>`
+}
+
+function save(){persistent=progressStore.save(db); $('save').textContent=persistent?'Progress saved on this device':'Session only · storage unavailable'}
+let page='learn', level=0,step=0,idx=0,show=false,follow=false,answer=false,feedback='',activeCard=null,revealed=false,recorder=null,stream=null,url='',timer=0,nonce=0,signalTimer=0
+function signal(msg){$('notice').textContent=msg;$('notice').hidden=false;clearTimeout(signalTimer);signalTimer=setTimeout(()=>$('notice').hidden=true,5000)}
+function pronounce(t){return t.replaceAll('snow.deal','スノーディール').replaceAll('何話','なんわ').replaceAll('１話','いちわ').replaceAll('２話','にわ').replaceAll('３話','さんわ').replaceAll('青羽行き','あおばねゆき').replaceAll('青羽','あおばね').replaceAll('桜台行き','さくらだいゆき').replaceAll('金沢行き','かなざわゆき').replaceAll('上演日','じょうえんび')}
+const voice=()=>window.speechSynthesis?.getVoices().find(v=>v.lang.startsWith('ja'))
+let voiceMessage='This browser has no Japanese voice. Use the transcript or enable Japanese speech on your device.'
+function unavailable(){if($('playlines'))stopLines();if($('transcript'))transcript();if($('modal').open){$('modal').querySelector('p').textContent=voiceMessage}else signal(voiceMessage)}
+function say(t,slow=false,done=null){
+ stopAudio()
+ const ss=window.speechSynthesis
+ if(!ss||!window.SpeechSynthesisUtterance||(!voice()&&ss.getVoices().length)){unavailable();return}
+ ss.cancel()
+ const u=new SpeechSynthesisUtterance(pronounce(t));u.lang=course.locale;if(voice())u.voice=voice()
+ u.rate=(slow||db.slow) ? .74 : .97
+ u.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))unavailable()}
+ u.onend=()=>{if(done)done()}
+ try{ss.speak(u)}catch{unavailable()}
+}
+function settings(){
+ $('modal').innerHTML=`<div class="between"><h2>Japanese audio</h2><button class="iconbtn" aria-label="Close" onclick="stopAudio();$('modal').close()">${icon('close')}</button></div>
+ <p>All pilot lessons use the recorded cast. Outside the pilots, the curriculum and story reader use a Japanese device voice for lines still awaiting recording.</p>
+ <p><label><input type="checkbox" ${db.slow?'checked':''} onchange="db.slow=this.checked;save()"> Slow down all examples</label></p>
+ <div class="actions"><button class="btn" onclick="playRecorded(arrivals[0].lines[0].clip)">${icon('audio')} Hear Ren</button></div>
+ <p class="small">Your microphone is optional. Recordings stay in this tab and are discarded when you leave the exercise.</p>
+ <details><summary>Meet the 19 voices</summary><div class="cast-list">${Object.entries(cast).map(([key,actor])=>{
+    const sample=Object.keys(recordings).find(id=>recordings[id].speaker===key)
+    return `<button class="link" onclick="playRecorded('${sample}')">${icon('audio')} ${actor.name}</button>`
+ }).join('')}</div></details>`
+ $('modal').showModal()
+}
+$('modal').addEventListener('close',stopAudio)
+
+$('sound').innerHTML=icon('audio')+'<span>Audio</span>'
+function cleanup(){nonce++;storyPlayback++;stopArrival();stopAudio();setStationNoise(false);clearTimeout(timer);if(recorder?.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());if(url)URL.revokeObjectURL(url);recorder=null;stream=null;url=''}
+function nav(){
+ const n=due().length
+ $('nav').innerHTML=['learn','curriculum','review','progress'].map((x,i)=>`<button ${page===x?'aria-current="page"':''} onclick="go('${x}')">${['Learn','Curriculum','Review','Progress'][i]}${i===2&&n?'<span class="badge">'+n+'</span>':''}</button>`).join('')
+}
+function topPage(){window.scrollTo(0,0);main.focus({preventScroll:true})}
+function go(v){cleanup();page=v;activeCard=null;revealed=false;level=sceneLevel(db.current);filter=-1;nav();({learn:home,curriculum:map,review:review,progress:progress})[v]();topPage()}
+function home(){
+ const t=tracks[selected]
+ const order=scenes.map((_,i)=>i).filter(i=>sceneTrack(i)===selected && (selected===0 || scenes[i].ep!==1))
+ main.innerHTML=switcher()+pilotStart()+`
+ <div class="section"><div class="between"><h2>${t.heading}</h2><button class="link" onclick="go('curriculum')">Explore ${totalHours(t)} planned hours</button></div><p>${t.description}</p></div>
+ <div class="grid">${order.map(i=>{
+   const c=scenes[i],d=db.sessions[i],band=sceneLevel(i)
+   return `<button class="tile i${band}" onclick="start(${i})"><span class="between"><span class="levelicon">${icon(c.icon)}</span><span class="tag">${levels[band]}</span></span><span class="cardtitle">${c.title2}</span><span style="color:var(--muted)">${c.role}</span><span class="meta">${d.step?'Resume':d.done?icon('check')+' Completed':icon('time')+' '+c.min+' min'} &nbsp; · &nbsp; ${c.ref} / ${c.ep}</span></button>`
+ }).join('')}</div>`
+}
+
+const totalHours=t=>t.hours.reduce((a,b)=>a+b,0).toLocaleString('en')
+function intro(label,title,desc){return `<div class="intro"><div class="label">${label}</div><h1>${title}</h1><p>${desc}</p></div>`}
+function addExample(ref,e,button){
+ const id='ex-'+ref+'-'+e
+ if(!db.cards[id]){
+ const line=curriculum.find(a=>a.id===ref).episodes[e]
+ const other=Object.keys(db.cards).find(k=>cardContent(k).text.replace(/\s/g,'')===line.example.replace(/\s/g,''))
+ if(other){signal('This expression is already in your shared review deck.');return}
+ db.cards[id]={stage:0,at:0}
+ save();nav();button.textContent='In review deck';button.disabled=true;signal('Added to your review deck.')
+ }
+}
+function episodeLink(id,i){
+ if (id==='B01' && !i) return '<button class="link" onclick="arrivalMenu()">Open eight beginner sessions</button>'
+ const index=scenes.findIndex(s=>s.ref===id && s.ep===i+1)
+ return index<0 ? '' : `<button class="link" onclick="start(${index})">Open voiced pilot</button>`
+}
+function map(){
+ const t=tracks[selected],off=selected*30+level*10
+ main.innerHTML=switcher()+intro(totalHours(t)+' planned hours · 150 episodes',t.long,'Choose a module to see its five episodes. Listen to an example or save the line to practise later.')+
+ `<div class="tabs">${levels.map((a,i)=>`<button aria-pressed="${level===i}" class="${level===i?'on':''}" onclick="level=${i};map()">${a}</button>`).join('')}</div>
+ <section class="mapintro between"><div><div class="label">${t.hours[level].toLocaleString('en')} hours · 10 modules · 50 episodes</div><h2 class="gap">${t.bands[level]}</h2><p>${t.goals[level]}</p></div><button class="btn white" onclick="start(${selected*3+level})">${icon('play')} Try sample lesson</button></section>
+ ${curriculum.slice(off,off+10).map((a,j)=>`<details><summary><span class="tag">${a.id}</span>${a.title}<span class="small">${t.hours[level]/10} h</span>${icon('chev')}</summary><div class="inside"><p>${a.story}</p>${selected===3?`<button class="link gap" onclick="openChapter(${off+j-90})">${icon('book')} Read this scene</button>`:''}
+ <div class="skills">${['reading','listening','speaking','language','script'].map((tag,i)=>`<p><strong>${['Reading','Listening','Speaking','Grammar & usage','Script & literacy'][i]}</strong>${a[tag]}</p>`).join('')}</div>
+ ${a.episodes.map((e,i)=>`<div class="ep"><strong><small>${i===4?'Independent task':'Episode '+(i+1)} · ${t.hours[level]/50} h</small>${e.title}</strong><p>${e.task}</p>${episodeLink(a.id,i)}<div class="row"><button class="iconbtn" aria-label="Listen to example" onclick="playExample('${a.id}',${i})">${icon('audio')}</button><div><span class="jp" lang="ja">${e.example}</span><p class="small">${e.gloss}</p><button onclick="addExample('${a.id}',${i},this)" class="link gap" ${db.cards['ex-'+a.id+'-'+i]?'disabled>In review deck':'>Add to review'}</button></div></div></div>`).join('')}
+ <div class="note"><b>Independent checkpoint</b>${a.checkpoint}</div></div></details>`).join('')}
+ <div class="note stack">Open a pilot from its episode. The other episodes are teaching plans with example lines. Hours include practice, review and assessment.</div>`
+}
+function start(i){
+ cleanup();try{history.replaceState(null,'','#'+tracks[sceneTrack(i)].id)}catch{};page='learn';idx=i;selected=sceneTrack(i);db.tracks[selected]=db.current=i;const d=db.sessions[i];step=d.step||0;variant=(d.visits||0)%2;nav();move(step)
+}
+function addLessonCards(){
+ const s=scenes[idx]
+ s.cards.forEach(([prompt,t],j)=>{
+  const prev=Object.keys(db.cards).find(k=>cardContent(k).text.replace(/\s/g,'')===t.replace(/\s/g,''))
+  if(!prev)db.cards[idx+'-'+j]={stage:0,at:0}
+ })
+}
+function move(n){
+ cleanup();step=n;show=follow=answer=false;feedback='';const d=db.sessions[idx];d.step=n
+ if(n===0){d.attempt={}}if(n===4){d.done=true;d.visits=(d.visits||0)+1;d.step=0;addLessonCards()}
+ save();nav();lesson();topPage()
+}
+
+function lesson(){
+ const s=scenes[idx],d=db.sessions[idx]
+ let html=''
+ if(step===0)html=`<div class="label">Meet the expression · ${actor('phrase')}</div><h2>${s.title2}</h2><p>${s.about}</p>
+ <div class="sample"><p class="jp large" lang="ja">${s.ruby}</p><p>${s.meaning}</p><div class="audio"><button class="btn" onclick="speakSlot('phrase')">${icon('audio')} Listen</button><button class="btn outline" onclick="speakSlot('phrase',true)">Slow</button>${s.romaji?`<button class="link" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">Rōmaji</button><span hidden>${s.romaji}</span>`:''}</div></div>
+ <p>${s.notice}</p><div class="actions"><button class="btn hot" onclick="move(1)">Try reading</button></div>`
+ if(step===1||step===2){
+ const isL=step===2,q=isL?s.listen:s.read
+ html=`<div class="label">${isL?'Listening':'Reading'}</div><h2>${q.q}</h2><p>${q.context}</p>
+ ${q.text?`<div class="jp sample" lang="ja">${q.text}</div>`:''}
+ ${isL?`<div class="audio"><button class="btn" onclick="listen(false)">${icon('audio')} Play reply</button><button class="btn outline" onclick="listen(true)">Slow</button><button class="link" onclick="transcript()">Show transcript</button></div><div id="transcript" class="jp sample" lang="ja" hidden>${q.jp}</div>`:''}
+ <div id="answers">${q.opts.map((o,i)=>`<button class="choice" onclick="choose(${i})"><span class="letter">${'ABC'[i]}</span><span ${q.ja?'class="jp" lang="ja"':''}>${o}</span></button>`).join('')}</div>
+ <div id="feedback" aria-live="polite"></div>`
+ }
+ if(step===3)html=`<div class="label">Speaking · Two turns</div><h2>Talk it through</h2><p>${s.speak}</p>
+ <div class="tools"><button id="record" class="btn outline" onclick="recordClip()">${icon('mic')} Record myself</button><button class="link" onclick="showModel()">See one possible answer</button></div><div id="clip"></div><p class="small gap">Say it aloud or record up to 45 seconds. Recording is optional and stays in this tab.</p>
+ <div id="model" hidden class="sample"><p class="jp" lang="ja">${s.answer}</p><button class="link gap" onclick="speakSlot('answer')">${icon('audio')} Listen to the model</button></div>
+ <div class="actions" id="turn"><button class="btn hot" onclick="nextTurn()">Hear the reply</button></div><div id="reply"></div>`
+ if(step===4)html=`<div class="label">${icon('check')} Pilot complete</div><h2>${s.title2}</h2><p>${d.spoke==='independent'?'You reported completing both turns on your own.':d.spoke==='supported'?'You practised with support. Try both turns again later with the model hidden.':'You saved speaking for later. Repeat this scene when you can speak aloud.'}</p><div class="note stack"><b>Next time, change the situation</b>${curriculum.find(a=>a.id===s.ref).checkpoint}</div><p class="gap">Three expressions from this lesson are in your review deck.</p><div class="actions"><button class="link" onclick="go('learn')">All lessons</button><button class="btn hot" onclick="go('review')">Review expressions</button></div>`
+ main.innerHTML=`<section class="narrow"><div class="lessonbar"><div class="between"><div><div class="label">${levels[sceneLevel(idx)]} · ${s.ref} / ${s.ep}</div><h2>${s.title}</h2></div><button class="iconbtn" aria-label="Exit lesson" onclick="go('learn')">${icon('close')}</button></div><div class="steps">${Array.from({length:4},(_,i)=>`<span class="${i<step?'done':i===step?'current':''}"></span>`).join('')}</div></div><div class="box lesson">${html}</div>${step>0&&step<4?`<button class="link stack" onclick="move(${step-1})">Previous step</button>`:''}</section>`
+}
+function listen(slow){const n=nonce;speakSlot('listen',slow,()=>{if(n===nonce){db.sessions[idx].attempt.heard=true;save()}})}
+function transcript(){$('transcript').hidden=false;db.sessions[idx].attempt.text=true;save()}
+function choose(i){
+ const d=db.sessions[idx],a=d.attempt,tag=step===1?'read':'listen',q=scenes[idx][tag],yes=q.correct===i
+ const btns=[...$('answers').children];btns[i].classList.add(yes?'right':'wrong')
+ btns[i].disabled=true
+ if(a[tag]===undefined){a[tag]=yes;d[tag]=step===2&&a.text?'Transcript used':step===2&&!a.heard?'No audio evidence':yes?'First try':'Retried';save()}
+ if(!yes){$('feedback').innerHTML=`<div class="feedback">Try again. ${q.hint||[['Look for the two characters 青羽.','Listen for はい or いいえ.'],['Match the time as well as the city.','Listen for the number before に.'],['Allow time to clean up and walk.','Listen for the qualification at the very end.']][idx][step-1]}</div>`;return}
+ btns.forEach(b=>b.disabled=true)
+ $('feedback').innerHTML=`<div class="feedback yes"><b>That’s right.</b> ${q.explain}</div><div class="actions"><button class="btn hot" onclick="move(${step+1})">${step===1?'Try listening':'Practise speaking'}</button></div>`
+ if(step===2)$('transcript').hidden=false
+ $('feedback').scrollIntoView({block:'nearest'})
+}
+function showModel(){$('model').hidden=false;db.sessions[idx].attempt.model=true;save()}
+function turnData(){const s=scenes[idx];return variant&&s.alt?{...s,...s.alt}:s}
+function nextTurn(){
+ const s=turnData();if(recorder?.state==='recording')recorder.stop()
+ $('turn').hidden=true;$('turn').style.display='none'
+ $('reply').innerHTML=`<div class="divider"></div><h3>Your second turn</h3><p class="label">${actor('reply')}</p><div class="sample"><p class="jp" lang="ja">${s.reply}</p><button class="link gap" onclick="speakSlot('reply')">${icon('audio')} Replay</button></div><p>${s.follow}</p><div class="actions"><button class="btn" onclick="compare()">Compare and self-assess</button></div>${s.alt?'<button class="link gap" onclick="variant=1-variant;nextTurn()">Try a different reply</button>':''}<div id="compare"></div>`
+ speakSlot('reply');$('reply').scrollIntoView({block:'nearest'})
+}
+function compare(){
+ const s=turnData()
+ $('compare').innerHTML=`<div class="sample"><p class="jp" lang="ja">${s.last}</p><p>${s.lastEn}</p><button class="link gap" onclick="speakSlot('last')">${icon('audio')} Hear example</button></div><h3>How did you do?</h3><ul class="checklist">${s.criteria.map(x=>'<li>'+x+'</li>').join('')}</ul><p class="small">Different wording is fine. Choose the option that matches your attempt.</p><div class="tools"><button class="btn" onclick="rateSpeech('independent')">On my own</button><button class="btn outline" onclick="rateSpeech('supported')">With help</button><button class="link" onclick="rateSpeech('later')">Practise later</button></div>`
+ $('compare').scrollIntoView({block:'nearest'})
+}
+function rateSpeech(v){const d=db.sessions[idx];d.spoke=v;d.model=!!d.attempt.model;move(4)}
+async function recordClip(){
+ if(recorder?.state==='recording'){recorder.stop();return}
+ stopAudio();setStationNoise(false)
+ const b=$('record'),n=nonce;b.disabled=true
+ try{
+ if(!window.MediaRecorder||!navigator.mediaDevices?.getUserMedia)throw Error()
+ const st=await navigator.mediaDevices.getUserMedia({audio:true})
+ if(n!==nonce){st.getTracks().forEach(t=>t.stop());return}
+ stream=st;const r=recorder=new MediaRecorder(st),parts=[]
+ r.ondataavailable=e=>{if(e.data.size)parts.push(e.data)}
+ r.onstop=()=>{st.getTracks().forEach(t=>t.stop());if(n!==nonce||!$('clip'))return;clearTimeout(timer);if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob(parts,{type:r.mimeType}));$('clip').innerHTML=`<audio controls src="${url}"></audio>`;b.innerHTML=icon('mic')+' Record again';b.disabled=false}
+ r.start();b.textContent='Stop recording';b.disabled=false;timer=setTimeout(()=>{if(r.state==='recording')r.stop()},45000)
+ }catch{stream?.getTracks().forEach(t=>t.stop());if(n===nonce){b.disabled=false;$('clip').innerHTML='<p class="gap">Microphone unavailable. Say your answer aloud, then compare it with the model.</p>'}}
+}
+function cardContent(id){
+ const bits=id.split('-')
+ if(bits[0]==='intro'){
+   const item=arrivals[Number(bits[1])], card=item.cards[Number(bits[2])], line=item.lines[card.line]
+   return {track:0,ref:item.id,title:item.title,level:levels[0],prompt:card.prompt,text:line.ja,clip:line.clip}
+ }
+ if(bits[0]==='line')return getStoryCard(Number(bits[1]),Number(bits[2]))
+ if(bits[0]==='ex'){
+  const pos=curriculum.findIndex(a=>a.id===bits[1]),ep=curriculum[pos].episodes[Number(bits[2])]
+  return {track:Math.floor(pos/30),ref:bits[1],title:ep.title,level:levels[Math.floor(pos/10)%3],prompt:ep.gloss,text:ep.example,voice:ep.example,clip:exampleClip(bits[1],Number(bits[2]))}
+ }
+ const [i,j]=bits.map(Number),s=scenes[i],c=s.cards[j]
+ return {track:sceneTrack(i),clip:lessonAudio[s.ref]["card"+j],ref:s.ref,title:s.title,level:levels[sceneLevel(i)],prompt:c[0],text:c[1],voice:c[2]||c[1]}
+}
+const gaps=Learning.intervals
+function cardsFor(t=-1){return Object.keys(db.cards).filter(k=>t<0||cardContent(k).track===t)}
+function due(t=-1){return cardsFor(t).filter(k=>db.cards[k].at<=Date.now()).sort((a,b)=>db.cards[a].at-db.cards[b].at)}
+function review(){
+ const list=due(filter),all=cardsFor(filter)
+ const first=all.length?Math.min(...all.map(k=>db.cards[k].at)):0
+ const next=first?new Date(first).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):''
+ let html=intro('Spaced repetition','Review expressions','Say the Japanese aloud before revealing the model. Each rating sets the next review time.')
+ html+=`<div class="tabs filters">${['All tracks','Aobane','Anime & gaming','Snow partners','Love'].map((n,i)=>`<button class="${filter===i-1?'on':''}" onclick="filter=${i-1};activeCard=null;revealed=false;review()" aria-pressed="${filter===i-1}">${n} · ${due(i-1).length}</button>`).join('')}</div>`
+ if(!list.length){
+ html+=`<div class="box"><h2>${all.length?'All caught up':'Build your first deck'}</h2><p class="gap">${all.length?'Your next review here is due '+next+'.':'Complete a pilot lesson or save any example from the curriculum.'}</p><div class="tools"><button class="btn hot" onclick="start(${filter<0?db.current:db.tracks[filter]})">${all.length?'Practise a lesson':'Start lesson'}</button><button class="link" onclick="if(filter>=0){selected=filter;db.current=db.tracks[filter]};go('curriculum')">Browse examples</button></div></div>`
+ }else{
+ activeCard=list.includes(activeCard)?activeCard:list[0]
+ const c=cardContent(activeCard),card=db.cards[activeCard],interval=gaps[card.stage]
+ html+=`<div class="box"><div class="between"><span class="tag">${tracks[c.track].title} · ${c.ref}</span><b>${list.length} due</b></div><div class="flash"><div class="label center">${c.level} · ${c.title}</div><p>${c.prompt}</p>
+ ${revealed?`<div class="jp gap" lang="ja">${c.text}</div><button class="link gap" onclick="playCard(cardContent(activeCard))">${icon('audio')} Listen</button>`:`<button class="btn stack" onclick="revealed=true;review()">Reveal answer</button>`}</div>
+ ${revealed?`<p class="center">How easily did you recall it?</p><div class="rating"><button class="btn outline" onclick="grade(0)">Again<small>10 min</small></button><button class="btn outline" onclick="grade(1)">Hard<small>1 day</small></button><button class="btn" onclick="grade(2)">Good<small>${interval} day${interval>1?'s':''}</small></button></div>`:''}</div>`
+ }
+ main.innerHTML='<section class="narrow">'+html+'</section>'
+}
+function grade(g) {
+ if (!revealed || !activeCard) return
+ stopAudio()
+ const c=db.cards[activeCard]
+ Object.assign(c,Learning.nextReview(c.stage,g))
+ db.history++;revealed=false;activeCard=null;save();nav();review()
+}
+function progress(){
+ const list=practiceLog()
+ const n=list.filter(x=>x.session.done).length
+ main.innerHTML=switcher()+intro('Practice log',tracks[selected].long,'Speaking is self-assessed. Your deck has '+db.history+' review attempts across all tracks.')+
+ `<div class="grid">${[[n+' / '+list.length,'Pilots completed'],[cardsFor(selected).length,'Expressions in this track'],[due(selected).length,'Cards due in this track']].map(m=>`<div class="box" style="margin:0"><div class="metric">${m[0]}</div><p>${m[1]}</p></div>`).join('')}</div>
+ <div class="box">${list.map(({title,ref,level,session:d,open})=>`<div class="line between"><div><div class="label">${ref} · ${levels[level]}</div><h3>${title}</h3><p class="gap"><b>Reading</b> · ${d.read||'No attempt'} &nbsp; <b>Listening</b> · ${d.listen||'No attempt'}<br><b>Speaking</b> · ${({independent:'Self-rated independent',supported:'With help',later:'Deferred'})[d.spoke]||'No attempt'}</p></div><button class="btn outline" onclick="${open}">${d.inProgress||d.step?'Resume':d.done?'Replay':'Start'}</button></div>`).join('')}</div>
+ <div class="tools"><button class="btn" onclick="go('review');filter=selected;review()">Review this track</button><button class="link" onclick="confirmReset()">Reset Japanese progress</button></div>`
+}
+
+function confirmReset(){$('modal').innerHTML=`<h2>Clear this device?</h2><p>Remove reading progress, pilot lesson history and scheduled reviews for all four tracks stored in this browser.</p><div class="actions"><button class="link" onclick="$('modal').close()">Cancel</button><button class="btn hot" onclick="db=fresh();selected=0;roleMode='';try{history.replaceState(null,'','#core')}catch{};save();$('modal').close();go('progress')">Clear practice data</button></div>`;$('modal').showModal()}
+window.addEventListener('pagehide',cleanup)
+$('course-name').textContent='青羽 · Japanese'
+$('course-name').lang='ja'
+save();go('learn')

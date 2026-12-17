@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Language learning</title>
+  <meta name="theme-color" content="#142f43">
+  <script src="catalog.js" defer></script>
+  <script src="shared/platform.js" defer></script>
+  <script src="shared/boot.js" defer></script>
+</head>
+<body>
+  <div id="languages" hidden></div>
+  <header><div class="wrap head">
+    <button class="brand" id="brand" onclick="go('learn')"><img id="mark" width="44" height="44" alt=""><span id="course-title"></span></button>
+    <nav aria-label="Main navigation" id="nav"></nav>
+    <button class="sound" onclick="settings()" id="sound"></button>
+  </div></header>
+  <main class="wrap" id="app" tabindex="-1" aria-busy="true"><p>Loading lessons…</p></main>
+  <footer class="wrap"><span id="course-name"></span><span>Learning studio</span><span id="save"></span></footer>
+  <dialog id="modal" aria-label="Audio settings"></dialog><div id="notice" role="status" hidden></div>
+  <noscript>Enable JavaScript to open the lessons.</noscript>
+</body>
+</html>
