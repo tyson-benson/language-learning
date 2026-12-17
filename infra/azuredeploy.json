@@ -1,0 +1,36 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "siteName": {
+      "type": "string",
+      "defaultValue": "[concat('swa-language-learning-', uniqueString(resourceGroup().id))]"
+    },
+    "siteLocation": {
+      "type": "string",
+      "defaultValue": "eastasia",
+      "metadata": {
+        "description": "Choose a supported Static Web Apps region. Azure distributes the public site globally."
+      }
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Web/staticSites",
+      "apiVersion": "2025-03-01",
+      "name": "[parameters('siteName')]",
+      "location": "[parameters('siteLocation')]",
+      "sku": { "name": "Free", "tier": "Free" },
+      "properties": {
+        "stagingEnvironmentPolicy": "Disabled",
+        "buildProperties": { "skipGithubActionWorkflowGeneration": true }
+      }
+    }
+  ],
+  "outputs": {
+    "siteUrl": {
+      "type": "string",
+      "value": "[concat('https://', reference(resourceId('Microsoft.Web/staticSites', parameters('siteName')), '2025-03-01').defaultHostname, '/')]"
+    }
+  }
+}

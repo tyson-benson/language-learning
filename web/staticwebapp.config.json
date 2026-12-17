@@ -1,0 +1,20 @@
+{
+  "globalHeaders": {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "microphone=(self), camera=(), geolocation=()",
+    "Cache-Control": "no-cache"
+  },
+  "routes": [
+    {
+      "route": "/courses/*.{mp3,webp,svg,woff,woff2}",
+      "headers": { "Cache-Control": "public, max-age=86400" }
+    }
+  ],
+  "mimeTypes": {
+    ".mp3": "audio/mpeg",
+    ".webp": "image/webp",
+    ".woff": "font/woff",
+    ".woff2": "font/woff2"
+  }
+}
