@@ -10,7 +10,7 @@ const folder = path.join(dir, 'lessons/meet-ren')
 const files = readdirSync(folder)
 test('eight complete tracks, six Japanese lines, six English glosses and a clean replay', () => {
   assert.equal(tracks.length,8)
-  assert.deepEqual(Array.from(tracks,t=>t.file).sort(),files.sort())
+  assert.deepEqual(Array.from(tracks,t=>t.file).sort(),files.filter(f=>f.endsWith('.mp3')).sort())
   for (const t of tracks) {
     const data = readFileSync(path.join(folder,t.file))
     assert.equal(data.toString('ascii',0,3),'ID3')
@@ -19,6 +19,7 @@ test('eight complete tracks, six Japanese lines, six English glosses and a clean
     let prev = -1
     for (const cue of t.cues) {
       assert.ok(cue.at > prev && cue.at < t.duration && cue.text && cue.who)
+      assert.doesNotMatch(cue.text,/\[.*?\]/, 'Performance directions must stay out of the transcript')
       prev = cue.at
     }
   }
@@ -34,6 +35,28 @@ test('eight complete tracks, six Japanese lines, six English glosses and a clean
     assert.ok(tracks.slice(3,-1).some(t=>t.cues.some(cue=>cue.text===c.text)))
   }
   assert.equal(tracks[6].cues.filter(c=>c.who==='Your turn').length,2)
+})
+test('every chapter starts with art and cuts use actual dialogue cues and valid images', () => {
+  const used = new Set()
+  for (const {slides, cues, duration} of tracks) {
+    assert.equal(slides[0].at,0)
+    for (const [i,shot] of slides.entries()) {
+      assert.ok(shot.at < duration && shot.alt.trim())
+      if (i) {
+        assert.ok(shot.at > slides[i-1].at && cues.some(c => c.at === shot.at))
+        assert.notEqual(shot.file,slides[i-1].file)
+      }
+      if (used.has(shot.file)) continue
+      const data = readFileSync(path.join(folder,shot.file))
+      assert.equal(data.toString('ascii',8,12),'WEBP')
+      used.add(shot.file)
+    }
+  }
+  assert.deepEqual([...used].sort(),files.filter(f=>f.endsWith('.webp')).sort())
+  const bilingual = tracks[2]
+  for(const shot of bilingual.slides.slice(1)){
+    assert.ok(bilingual.cues.find(c=>c.at===shot.at).reading, 'Hold the Japanese shot through its English gloss')
+  }
 })
 function setup(resume) {
   const audio = {

@@ -22,6 +22,44 @@ function startStation(i) {
   else openArrival(i)
 }
 
+// Use the same media clock as the transcript, even when seeking or looping.
+// Keep just the outgoing and current stills on stage, and load one shot ahead.
+function lessonSlideshow(stage, tracks, base) {
+  let selected, ahead
+  function load(file) {
+    const image = new Image()
+    image.alt = ''
+    image.src = base + file
+    return image
+  }
+  return ({index, position}) => {
+    const slides = tracks[index].slides || []
+    const i = slides.findLastIndex(shot => shot.at <= position)
+    const shot = slides[i]
+    if (shot === selected) return
+    selected = shot
+    if (!shot) return stage.replaceChildren()
+    const image = ahead?.file === shot.file ? ahead.image : load(shot.file)
+    function reveal() {
+      // A different chapter may have been selected while the file was loading.
+      if (selected !== shot) return
+      if (!image.naturalWidth) return stage.replaceChildren()
+      const previous = stage.lastElementChild
+      if (previous?.src === image.src) {
+        previous.alt = shot.alt
+        return
+      }
+      image.alt = shot.alt
+      if (previous) previous.alt = ''
+      stage.replaceChildren(...(previous ? [previous, image] : [image]))
+    }
+    if (image.complete) reveal()
+    else image.onload = image.onerror = reveal
+    const next = slides[i + 1] || tracks[index + 1]?.slides?.[0]
+    ahead = next && {file: next.file, image: load(next.file)}
+  }
+}
+
 function openLesson(autoplay = false) {
   cleanup()
   page = 'learn'
@@ -41,15 +79,20 @@ function openLesson(autoplay = false) {
   const again = shape('<path d="M6 5h11l-2-2m2 2-2 2m2-2a4 4 0 0 1 4 4v2M18 19H7l2 2m-2-2 2-2m-2 2a4 4 0 0 1-4-4v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')
   const practiceLabel = db.arrivals?.['B01-01']?.inProgress ? 'Resume practice' : 'Start practice'
   main.innerHTML = `<section class="pod">
-    <div class="ar-top"><button class="link" data-control="back">‹ All lessons</button><span>Beginner · B01 · Session 1</span></div>
+    <div class="pod-heading">
+      <button class="link" data-control="back">‹ All lessons</button>
+      <h1>Meet Ren</h1><p>Japanese with Ellie &amp; Tom</p>
+      <span>Beginner · B01 · Session 1</span>
+    </div>
     <div class="pod-layout">
       <div class="pod-main">
-        <div class="pod-art">
-          <span>Audio lesson &nbsp; / &nbsp; ${length}</span>
-          <h1>Meet Ren</h1><p>Japanese with Ellie &amp; Tom</p>
-        </div>
+        <div class="pod-art"></div>
+        <div class="pod-now"><span id="pod-who"></span><p id="pod-words"></p><span id="pod-reading"></span></div>
         <div class="pod-console">
-          <div class="pod-title"><span id="pod-index"></span><h2 id="pod-title" aria-live="polite"></h2></div>
+          <div class="pod-title">
+            <div><span id="pod-index"></span><h2 id="pod-title" aria-live="polite"></h2></div>
+            <div class="pod-actions"><button data-control="repeat" class="link">Replay line</button><button data-control="line" aria-pressed="false" class="link">Loop line</button></div>
+          </div>
           <div class="pod-time"><span id="pod-elapsed"></span><input id="pod-seek" type="range" aria-label="Chapter position" min="0" step=".01" value="0"><span id="pod-duration"></span></div>
           <div class="pod-controls">
             <button data-control="speed" id="pod-speed" aria-label="Half speed" aria-pressed="false" title="Change playback speed">1×</button>
@@ -59,12 +102,10 @@ function openLesson(autoplay = false) {
             <button data-control="loop" id="pod-loop" aria-pressed="false" aria-label="Repeat chapter" title="Repeat chapter">${again}</button>
           </div>
           <p id="pod-error" role="status" hidden></p>
-          <div class="pod-now"><span id="pod-who"></span><p id="pod-words"></p><span id="pod-reading"></span></div>
-          <div class="pod-actions"><button data-control="repeat" class="link">Replay line</button><button data-control="line" aria-pressed="false" class="link">Loop line</button></div>
         </div>
       </div>
       <aside class="pod-rail">
-        <div class="between"><h2>Chapters</h2><span>${total} tracks</span></div>
+        <div class="between"><h2>Chapters</h2><span>${total} tracks · ${length}</span></div>
         <ol>${meetRen.map((t, i) => `<li><button data-chapter="${i}"><span class="pod-number">${String(i+1).padStart(2,'0')}</span><span><b>${t.title}</b><small>${t.summary}</small></span><time>${clock(t.duration)}</time></button></li>`).join('')}</ol>
         <div class="pod-replay"><strong>Replay dialogue</strong><button data-control="full">1×</button><button data-control="half">0.5×</button></div>
       </aside>
@@ -76,9 +117,12 @@ function openLesson(autoplay = false) {
   const control = name => root.querySelector('[data-control="' + name + '"]')
   const chapters = root.querySelectorAll('[data-chapter]')
   const slider = $('pod-seek')
+  const base = course.root + 'lessons/meet-ren/'
+  const showSlide = typeof Image === 'function' && lessonSlideshow(root.querySelector('.pod-art'), meetRen, base)
   let lastState = {}, state, savedAt = -1
   function redraw(s) {
     state = s
+    if (showSlide) showSlide(s)
     const t = meetRen[s.index]
     const changed = s.index !== lastState.index
     if (changed) {
@@ -132,12 +176,15 @@ function openLesson(autoplay = false) {
     lastState = s
   }
   const bookmark = db.meetRen?.finished ? {} : (db.meetRen || {})
-  const deck = lessonDeck = Learning.playlist(meetRen, course.root + 'lessons/meet-ren/', redraw, bookmark)
+  const deck = lessonDeck = Learning.playlist(meetRen, base, redraw, bookmark)
   slider.addEventListener('input', () => deck.seek(Number(slider.value), state.playing))
+  function showPlayer() {
+    const player = root.querySelector('.pod-main')
+    if (player.getBoundingClientRect().top < 0) player.scrollIntoView({block:'start'})
+  }
   function jump(index) {
     deck.load(index)
-    const player = root.querySelector('.pod-console')
-    if (player.getBoundingClientRect().top < 0) player.scrollIntoView({block:'start'})
+    showPlayer()
   }
   function replay(speed) {
     deck.changeRepeat('off')
@@ -150,7 +197,10 @@ function openLesson(autoplay = false) {
     const {chapter, cue, control} = el.dataset
     if (chapter !== undefined) return jump(Number(chapter))
     const t = meetRen[state.index]
-    if (cue !== undefined) return deck.seek(t.cues[Number(cue)].at)
+    if (cue !== undefined) {
+      deck.seek(t.cues[Number(cue)].at)
+      return showPlayer()
+    }
     switch (control) {
       case 'back': go('learn'); break
       case 'prev': deck.load(state.index - 1); break

@@ -3,42 +3,49 @@
 .hero .pod-stops:hover { color:#b4f6e2 }
 .entry-actions .all-stops { display:inline-flex; align-items:center; gap:6px }
 .pod-return { margin:6px 0 0 }
-.pod { max-width:1064px; margin:auto }
+.pod { margin:auto }
 .pod [hidden] { display:none !important }
 .pod button { min-height:44px }
-.pod .ar-top { margin-bottom:8px }
-.pod-layout { display:grid; grid-template-columns:1.15fr 1fr; align-items:start; gap:24px }
+.pod-heading { display:flex; align-items:center; gap:14px; margin-bottom:14px }
+.pod-heading h1 { padding-left:20px; border-left:1px solid var(--line); font-size:clamp(28px,3vw,36px) }
+.pod-heading p { padding-top:5px }
+.pod-heading span { margin-left:auto; font-weight:700; font-size:14px; color:var(--muted) }
+.pod-layout { display:grid; grid-template-columns:minmax(0,1fr) max(336px,36%); align-items:start; gap:24px }
 .pod-main,.pod-rail { min-width:0; border:1px solid var(--line); background:white; border-radius:21px; overflow:hidden }
-.pod-art { display:flex; flex-direction:column; justify-content:flex-end; min-height:205px; color:white; padding:26px 30px;
-  background:linear-gradient(90deg,#081f35f0 0%,#0b293cb5 44%,#0b293c05 90%),url(aobane.webp) 78% center/cover }
-.pod-art span,#pod-index,#pod-who { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.12em }
-.pod-art span { color:#b9f6e8 }
-.pod-art h1 { margin:6px 0 2px; font-size:clamp(34px,4vw,46px) }
-.pod-art p { color:#fff; font-size:16px }
-.pod-console { padding:22px 28px 15px }
-.pod-title { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 12px }
-#pod-index,#pod-who { color:var(--teal) }
+.pod-main { scroll-margin-top:12px }
+.pod-art { position:relative; aspect-ratio:16/9; background:var(--ink) }
+.pod-art:empty { background:var(--ink) url(aobane.webp) center/cover }
+.pod-art img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
+@media(prefers-reduced-motion:no-preference) {
+  .pod-art img + img { animation:pod-reveal .2s ease-out }
+  @keyframes pod-reveal { from { opacity:0 } to { opacity:1 } }
+}
+.pod-now { padding:13px 24px; min-height:126px; display:flex; flex-direction:column; justify-content:center; align-items:center; background:var(--ink); color:white; text-align:center }
+#pod-index,#pod-who { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.12em }
+#pod-who { color:#a2edd9 }
+#pod-words { margin-top:4px; font-size:17px; line-height:1.45; color:inherit; text-wrap:pretty }
+#pod-words:lang(ja) { font-size:clamp(23px,2.25vw,29px); font-weight:600; line-height:1.5 }
+#pod-reading { color:#d4e7f1 }
+.pod-console { padding:14px 24px 18px }
+.pod-title { display:flex; justify-content:space-between; align-items:center; gap:4px 12px; flex-wrap:wrap }
+#pod-index { color:var(--teal) }
 .pod-title h2 { font-family:DM,system-ui,sans-serif; font-size:21px; letter-spacing:-.02em }
 .pod-time,.pod-controls,.pod-actions,.pod-replay,.pod-next { display:flex; align-items:center; gap:10px }
 .pod-time,.pod-rail time,.pod-transcript time { font-variant-numeric:tabular-nums; font-size:13px; color:var(--muted) }
-.pod-time { margin:8px 0 7px }
+.pod-time { margin:4px 0 }
 #pod-seek { flex:1; min-width:0; appearance:none; height:36px; margin:0; cursor:pointer; accent-color:var(--teal);
   background:linear-gradient(to right,var(--teal) var(--played),#dce6e8 var(--played)) no-repeat center/100% 5px }
 #pod-seek::-webkit-slider-thumb { -webkit-appearance:none; width:15px; height:15px; background:var(--teal); border-radius:50% }
-.pod-controls { justify-content:space-between; max-width:392px; margin:0 auto 18px }
+.pod-controls { justify-content:space-between; max-width:392px; margin:0 auto }
 .pod-controls button,.pod-replay button { min-width:46px; padding:0 6px; border-radius:24px; display:grid; place-items:center }
 .pod-controls button:hover,.pod-controls button[aria-pressed=true],.pod-replay button:hover,.pod-actions button[aria-pressed=true] { background:var(--tint); color:var(--teal) }
 .pod-controls svg { width:25px; height:25px }
 .pod-controls [data-control=toggle] { width:62px; height:62px; border-radius:50%; background:var(--accent); color:white }
 .pod-controls [data-control=toggle]:hover { color:white; background:#ab341d }
 .pod-controls [data-control=toggle] svg { width:29px; height:29px }
-#pod-error { color:#9d2d1b; padding-bottom:14px }
-.pod-now { padding:18px 22px; background:#eef6f3; border-radius:14px; min-height:166px; display:flex; flex-direction:column; justify-content:center }
-#pod-words { margin-top:6px; font-size:17px; line-height:1.47; color:var(--ink); text-wrap:pretty }
-#pod-words:lang(ja) { font-size:clamp(22px,2.25vw,28px); line-height:1.55; font-weight:600 }
-#pod-reading { color:var(--muted); margin-top:3px }
-.pod-actions { justify-content:center; gap:14px; padding-top:6px }
-.pod-actions button { padding:0 14px; font-size:14px; border-radius:32px }
+#pod-error { color:#9d2d1b; padding-top:12px }
+.pod-actions { gap:2px }
+.pod-actions button { padding:0 11px; font-size:14px; border-radius:32px }
 .pod-rail { padding:20px 12px 12px }
 .pod-rail .between { margin:0 12px 13px }
 .pod-rail h2 { font-size:26px }
@@ -59,24 +66,41 @@
 .pod-transcript b { display:block }
 .pod-transcript { padding:0 6px }
 #pod-lines { padding-bottom:10px }
-@media(max-width:850px) {
-  .pod { max-width:600px }
-  .pod-layout { grid-template-columns:1fr; gap:16px }
-  .pod-art { min-height:150px; padding:20px 22px }
-  .pod-console { padding:17px 18px 8px }
-  .pod-controls { margin-bottom:14px; gap:5px }
-  .pod-controls [data-control=toggle] { width:56px; height:56px }
-  .pod-now { padding:14px 16px; min-height:152px }
+@media(min-width:891px) and (max-height:820px) {
+  .pod { max-width:1040px }
+  .pod-console { padding:10px 22px 13px }
+  .pod-heading { margin-bottom:8px }
+  .pod-controls [data-control=toggle] { width:54px; height:54px }
+}
+@media(max-width:1090px) {
+  .pod-layout { gap:16px }
+  .pod-now { min-height:144px; padding:12px 19px }
   #pod-words { font-size:16px }
   .pod-rail li button { gap:10px; padding:12px 8px }
-  .pod-rail small { font-size:13px }
+}
+@media(max-width:890px) {
+  .pod { max-width:670px }
+  .pod-layout { grid-template-columns:1fr; gap:16px }
+  .pod-console { padding:12px 18px 16px }
+  .pod-controls { gap:5px }
+  .pod-controls [data-control=toggle] { width:56px; height:56px }
   .pod-next { padding:20px 0 10px }
 }
-@media(max-width:490px) {
+@media(max-width:680px) {
+  .pod-heading { display:grid; grid-template-columns:1fr auto; gap:2px; margin-bottom:12px }
+  .pod-heading h1 { border:0; padding:0 }
+  .pod-heading p { font-size:14px; padding:0 }
+  .pod-heading button { grid-column:2; grid-row:1/3 }
+  .pod-heading span { display:none }
+}
+@media(max-width:500px) {
   .pod-next { justify-content:center }
   .pod-next .btn { width:100% }
-  .pod-title { display:block }
-  .pod-title h2 { margin-top:3px }
-  .pod-actions { gap:4px }
-  .pod-art { min-height:130px }
+  .pod-now { padding:12px 14px; min-height:166px }
+  .pod-console { display:flex; flex-direction:column; padding:10px 14px 4px }
+  .pod-title { display:contents }
+  .pod-title > div:first-child { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 8px }
+  .pod-title h2 { font-size:18px }
+  .pod-actions { order:1; justify-content:center; margin-top:4px }
+  .pod-time { margin:0 0 3px }
 }

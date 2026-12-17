@@ -218,7 +218,8 @@ test('review requires a reveal and a rating persists after reloading', () => {
 test('Meet Ren opens with the audio lesson, remembers a chapter and returns to the right practice step', () => {
   const storage = new Map()
   const first = openCourse(storage)
-  assert.match(first.element('app').innerHTML,/Play lesson · 4:03/)
+  const seconds = Math.round(first.run('meetRen.reduce((total,t) => total + t.duration, 0)'))
+  assert.ok(first.element('app').innerHTML.includes(`Play lesson · ${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`))
   first.api.startStation(0)
   const action = data => first.element('.pod').click({target:{closest:()=>({dataset:data})}})
   assert.match(first.player.src,/01-welcome.mp3$/)

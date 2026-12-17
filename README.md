@@ -16,7 +16,7 @@ The pilot contains 23 playable sessions. The curriculum view outlines 120 module
 
 ### Listen before practising
 
-Open [Meet Ren](https://purple-stone-0a8e48d00.3.azurestaticapps.net/?lesson=meet-ren) or choose the audio lesson on the Aobane home screen. Ellie and Tom introduce the station scene before Emi and Ren speak. The eight chapters include Japanese dialogue, sentence-by-sentence translation, explanations, space to answer and a clean replay. Select a chapter, tap a line in the transcript or loop the line you want to practise. The dialogue can be replayed at normal or half speed.
+Open [Meet Ren](https://purple-stone-0a8e48d00.3.azurestaticapps.net/?lesson=meet-ren) or choose the audio lesson on the Aobane home screen. Ellie and Tom introduce the station scene before Emi and Ren speak. Eleven illustrations follow the eight chapters from the radio studio to the welcome desk. Hear the scene in Japanese, listen again with English after each sentence, explore the language and take Emi’s place in a short conversation with Ren. Tap a chapter or a transcript line to jump there, loop a phrase or replay the dialogue at normal or half speed. The pictures follow the recording even when you go back to a line.
 
 The player remembers its position in this browser. Start practice whenever you like. Only the practice session updates exercises and review cards. The other sessions still use their existing format.
 
