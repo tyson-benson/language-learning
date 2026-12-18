@@ -67,9 +67,20 @@ tracks.forEach((_,t)=>db.tracks[t]??=t*3)
 db.readChapters??={}
 while(db.sessions.length<scenes.length)db.sessions.push({})
 let selected=sceneTrack(db.current),variant=0,filter=-1
-function fromLink(){const match=tracks.findIndex(t=>location.hash==='#'+t.id);if(match>=0){selected=match;db.current=db.tracks[match]}}
-fromLink()
-window.addEventListener('hashchange',()=>{fromLink();save();go('learn')})
+function fromLink(){
+ const [name,band]=location.hash.slice(1).split('/')
+ const match=tracks.findIndex(t=>t.id===name)
+ if(match<0)return -1
+ selected=match
+ db.current=db.tracks[match]
+ return levels.findIndex(l=>l.toLowerCase()===band)
+}
+const linkedLevel=fromLink()
+window.addEventListener('hashchange',()=>{
+ const band=fromLink()
+ save()
+ go(band>=0?'curriculum':'learn',band)
+})
 
 function chooseTrack(t){
  selected=t;db.current=db.tracks[t];save()
@@ -117,11 +128,19 @@ $('sound').innerHTML=icon('audio')+'<span>Audio</span>'
 Shelf.mount()
 function cleanup(){Shelf.dismiss(false);leaveLesson();nonce++;storyPlayback++;stopArrival();stopAudio();setStationNoise(false);clearTimeout(timer);if(recorder?.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());if(url)URL.revokeObjectURL(url);recorder=null;stream=null;url=''}
 function nav(){
+ if(page!=='curriculum' && location.hash.includes('/')) {
+   try { history.replaceState(null,'','#'+tracks[selected].id) } catch {}
+ }
  const n=due().length
  $('nav').innerHTML=['learn','curriculum','review','progress'].map((x,i)=>`<button ${page===x?'aria-current="page"':''} onclick="go('${x}')">${['Learn','Curriculum','Review','Progress'][i]}${i===2&&n?'<span class="badge">'+n+'</span>':''}</button>`).join('')
 }
 function topPage(){window.scrollTo(0,0);main.focus({preventScroll:true})}
-function go(v){cleanup();page=v;activeCard=null;revealed=false;level=sceneLevel(db.current);filter=-1;nav();({learn:home,curriculum:map,review:review,progress:progress})[v]();topPage()}
+function go(v,band=sceneLevel(db.current)){
+ cleanup();page=v;activeCard=null;revealed=false;level=band;filter=-1;nav()
+ const draw={learn:home,curriculum:map,review:review,progress:progress}
+ draw[v]()
+ topPage()
+}
 function home(){
  const t=tracks[selected]
  const order=scenes.map((_,i)=>i).filter(i=>sceneTrack(i)===selected && (selected===0 || scenes[i].ep!==1))
@@ -138,7 +157,7 @@ function intro(label,title,desc){return `<div class="intro"><div class="label">$
 function addExample(ref,e,button){
  const id='ex-'+ref+'-'+e
  if(!db.cards[id]){
- const line=curriculum.find(a=>a.id===ref).episodes[e]
+ const line=courseMap.byId.get(ref).module.episodes[e]
  const other=Object.keys(db.cards).find(k=>cardContent(k).text.replace(/\s/g,'')===line.example.replace(/\s/g,''))
  if(other){signal('This expression is already in your shared review deck.');return}
  db.cards[id]={stage:0,at:0}
@@ -150,17 +169,87 @@ function episodeLink(id,i){
  const index=scenes.findIndex(s=>s.ref===id && s.ep===i+1)
  return index<0 ? '' : `<button class="link" onclick="start(${index})">Open voiced pilot</button>`
 }
-function map(){
- const t=tracks[selected],off=selected*30+level*10
- main.innerHTML=switcher()+intro(totalHours(t)+' planned hours · 150 episodes',t.long,'Choose a module to see its five episodes. Listen to an example or save the line to practise later.')+
- `<div class="tabs">${levels.map((a,i)=>`<button aria-pressed="${level===i}" class="${level===i?'on':''}" onclick="level=${i};map()">${a}</button>`).join('')}</div>
- <section class="mapintro between"><div><div class="label">${t.hours[level].toLocaleString('en')} hours · 10 modules · 50 episodes</div><h2 class="gap">${t.bands[level]}</h2><p>${t.goals[level]}</p></div><button class="btn white" onclick="start(${selected*3+level})">${icon('play')} Try sample lesson</button></section>
- ${curriculum.slice(off,off+10).map((a,j)=>`<details><summary><span class="tag">${a.id}</span>${a.title}<span class="small">${t.hours[level]/10} h</span>${icon('chev')}</summary><div class="inside"><p>${a.story}</p>${selected===3?`<button class="link gap" onclick="openChapter(${off+j-90})">${icon('book')} Read this scene</button>`:''}
- <div class="skills">${['reading','listening','speaking','language','script'].map((tag,i)=>`<p><strong>${['Reading','Listening','Speaking','Grammar & usage','Script & literacy'][i]}</strong>${a[tag]}</p>`).join('')}</div>
- ${Foundations.links(foundationTopics[a.id])}
- ${a.episodes.map((e,i)=>`<div class="ep"><strong><small>${i===4?'Independent task':'Episode '+(i+1)} · ${t.hours[level]/50} h</small>${e.title}</strong><p>${e.task}</p>${episodeLink(a.id,i)}<div class="row"><button class="iconbtn" aria-label="Listen to example" onclick="playExample('${a.id}',${i})">${icon('audio')}</button><div><span class="jp" lang="ja">${e.example}</span><p class="small">${e.gloss}</p><button onclick="addExample('${a.id}',${i},this)" class="link gap" ${db.cards['ex-'+a.id+'-'+i]?'disabled>In review deck':'>Add to review'}</button></div></div></div>`).join('')}
- <div class="note"><b>Independent checkpoint</b>${a.checkpoint}</div></div></details>`).join('')}
- <div class="note stack">Open a pilot from its episode. The other episodes are teaching plans with example lines. Hours include practice, review and assessment.</div>`
+function moduleOutline(item, moduleHours) {
+ const {module:a, theme, number} = item
+ const chapter = chapters.findIndex(ch => ch.id === a.id)
+ const badge = theme ? String(number).padStart(2,'0') : a.id
+ const skills = {reading:'Reading', listening:'Listening', speaking:'Speaking', language:'Grammar & usage', script:'Script & literacy'}
+ return `<details class="plan-module"><summary><span class="tag">${badge}</span>
+   <span>${a.title}${theme ? `<small>${theme} · ${a.id}</small>` : ''}</span>
+   <span class="small">${moduleHours} h</span>${icon('chev')}</summary>
+   <div class="inside"><p>${a.story}</p>
+   ${chapter>=0 ? `<button class="link gap" onclick="openChapter(${chapter})">${icon('book')} Read this scene</button>` : ''}
+   <div class="skills">${Object.entries(skills).map(([tag,label])=>`<p><strong>${label}</strong>${a[tag]}</p>`).join('')}</div>
+   ${Foundations.links(foundationTopics[a.id])}
+   ${a.episodes.map((e,i)=>{
+     const saved = db.cards['ex-'+a.id+'-'+i]
+     return `<div class="ep"><strong><small>${i===a.episodes.length-1?'Independent task':'Episode '+(i+1)} · ${moduleHours/a.episodes.length} h</small>${e.title}</strong>
+       <div><p>${e.task}</p>${episodeLink(a.id,i)}</div>
+       <div class="row"><button class="iconbtn" aria-label="Listen to example" onclick="playExample('${a.id}',${i})">${icon('audio')}</button>
+         <div><span class="jp" lang="ja">${e.example}</span><p class="small">${e.gloss}</p>
+         <button onclick="addExample('${a.id}',${i},this)" class="link gap" ${saved?'disabled>In review deck':'>Add to review'}</button></div>
+       </div></div>`
+   }).join('')}
+   <div class="note"><b>Independent checkpoint</b>${a.checkpoint}</div></div></details>`
+}
+
+function outline(path, choice='') {
+ let count=0
+ const groups=path.arcs.map((arc,i)=>{
+   const entries = arc.entries.filter(item=>!choice || choice==='arc-'+i || choice===item.theme)
+   if (!entries.length) return ''
+   count+=entries.length
+   const heading = arc.title ? `<div class="story-heading">
+     <div class="label">Story arc ${i+1}</div><h3>${arc.title}</h3><p>${arc.focus}</p></div>` : ''
+   return `<section>${heading}${entries.map(item=>moduleOutline(item,path.moduleHours)).join('')}</section>`
+ }).join('')
+ const status = choice ? `<p class="gap">Showing ${count} of ${path.items.length} modules · <button class="link" onclick="$('plan-filter').value='';filterPlan('');$('plan-filter').focus()">Show all</button></p>` : ''
+ return status+groups
+}
+
+function filterPlan(choice) {
+ stopAudio()
+ $('plan-list').innerHTML=outline(courseMap.paths[selected][level],choice)
+}
+
+function planTools(path) {
+ const themes=[...new Set(path.items.map(item=>item.theme))].sort()
+ return `<div class="plan-tools">
+   <label for="plan-filter">Explore by story or theme</label>
+   <select id="plan-filter" onchange="filterPlan(this.value)">
+     <option value="">All ${path.items.length} modules</option>
+     <optgroup label="Story arcs">${path.arcs.map((arc,i)=>`<option value="arc-${i}">${i+1}. ${arc.title}</option>`).join('')}</optgroup>
+     <optgroup label="Themes">${themes.map(name=>`<option>${name}</option>`).join('')}</optgroup>
+   </select>
+   ${path.moduleHours===25 ? `<details class="pace"><summary>Inside a typical 25-hour module ${icon('chev')}</summary>
+      <div class="pace-list">${modulePace.map(([name,h])=>`<div class="between">${name}<b>${h} h</b></div>`).join('')}</div>
+      <p>These estimates cover all five episodes. A lesson takes only part of an episode.</p>
+    </details>` : ''}
+ </div>`
+}
+
+function map() {
+ const t=tracks[selected], paths=courseMap.paths[selected], path=paths[level]
+ const count=paths.reduce((sum,p)=>sum+p.episodes,0)
+ const modules=paths.reduce((sum,p)=>sum+p.items.length,0)
+ const sample=scenes.findIndex(s=>s.trackId===t.id && s.levelIndex===level)
+ const core=t.id==='core'
+ const description=core?'Choose a module to explore five episodes. The last puts your Japanese to work in an unfamiliar situation.':'Choose a module to see its five episodes. Listen to an example or save the line to practise later.'
+ main.innerHTML=switcher()+intro(`${totalHours(t)} planned hours · ${modules} modules · ${count} episodes`,t.long,description)+
+ `<div class="tabs">${levels.map((a,i)=>`<button aria-pressed="${level===i}" class="${level===i?'on':''}" onclick="stopAudio();level=${i};map()">${a}</button>`).join('')}</div>
+ <section class="mapintro between"><div><div class="label">${path.hours.toLocaleString('en')} hours · ${path.items.length} modules · ${path.episodes} episodes</div>
+ <h2 class="gap">${t.bands[level]}</h2><p>${t.goals[level]}</p></div>
+ <button class="btn white" onclick="start(${sample})">${icon('play')} Try sample lesson</button></section>
+ ${core?planTools(path):''}
+ <p class="small plan-info">Pilot lessons are playable. The other episodes are plans with examples you can hear and save for review.</p>
+ <div id="plan-list">${outline(path)}</div>`
+ try {
+   const url=new URL(location.href)
+   url.searchParams.delete('lesson')
+   url.searchParams.delete('reference')
+   url.hash=t.id+'/'+levels[level].toLowerCase()
+   history.replaceState(null,'',url)
+ } catch {}
 }
 function start(i){
  cleanup();try{history.replaceState(null,'','#'+tracks[sceneTrack(i)].id)}catch{};page='learn';idx=i;selected=sceneTrack(i);db.tracks[selected]=db.current=i;const d=db.sessions[i];step=d.step||0;variant=(d.visits||0)%2;nav();move(step)
@@ -249,8 +338,8 @@ function cardContent(id){
  }
  if(bits[0]==='line')return getStoryCard(Number(bits[1]),Number(bits[2]))
  if(bits[0]==='ex'){
-  const pos=curriculum.findIndex(a=>a.id===bits[1]),ep=curriculum[pos].episodes[Number(bits[2])]
-  return {track:Math.floor(pos/30),ref:bits[1],title:ep.title,level:levels[Math.floor(pos/10)%3],prompt:ep.gloss,text:ep.example,voice:ep.example,clip:exampleClip(bits[1],Number(bits[2]))}
+  const {module,track,band}=courseMap.byId.get(bits[1]), ep=module.episodes[Number(bits[2])]
+  return {track,ref:bits[1],title:ep.title,level:levels[band],prompt:ep.gloss,text:ep.example,voice:ep.example,clip:exampleClip(bits[1],Number(bits[2]))}
  }
  const [i,j]=bits.map(Number),s=scenes[i],c=s.cards[j]
  return {track:sceneTrack(i),clip:lessonAudio[s.ref]["card"+j],ref:s.ref,title:s.title,level:levels[sceneLevel(i)],prompt:c[0],text:c[1],voice:c[2]||c[1]}
@@ -301,6 +390,7 @@ $('course-name').textContent='青羽 · Japanese'
 $('course-name').lang='ja'
 save()
 if (typeof location.search === 'string' && new URLSearchParams(location.search).get('lesson') === 'meet-ren') openLesson()
+else if(linkedLevel>=0) go('curriculum',linkedLevel)
 else go('learn')
 if (typeof location.search === 'string') {
  const reference = new URLSearchParams(location.search).get('reference')

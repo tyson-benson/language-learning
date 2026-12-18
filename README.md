@@ -12,7 +12,22 @@ The first course is [Aobane Japanese](web/courses/ja/aobane/). It follows one to
 | Snow partnerships | Introduce yourself to a lodge owner | Arrange a meeting, discuss double bookings and agree what a resort pilot permits |
 | The language of love | Take the window seat beside Aki | Make an invitation, listen after a missed call and discuss moving in together |
 
-The pilot contains 23 playable sessions. The curriculum view outlines 120 modules and 600 planned episodes across three levels. The 3,900 hours are the curriculum target. The prototype does not yet contain all of that instruction.
+The pilot contains 23 playable sessions. Across the four tracks, the curriculum outlines **160 modules, 800 episodes and 3,900 planned learning hours**. You can listen to examples and save them for review while the full lessons are in production.
+
+### Explore Everyday Aobane
+
+| Level | Story arcs | Modules | Episodes | Hours per module | Planned hours |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Beginner | 2 | 10 | 50 | 20 | 200 |
+| Intermediate | 4 | 20 | 100 | 25 | 500 |
+| Advanced | 8 | 40 | 200 | 25 | 1,000 |
+| **Total** | **14** | **70** | **350** | | **1,700** |
+
+Open **Curriculum** and choose a level. Follow the numbered modules in order or filter by story arc or theme. The small reference beside a theme stays with its recordings and review cards. The number on the left shows where it fits in the story.
+
+In *Finding a routine*, an invitation to play badminton leads to a visit to the clinic. Explain when your wrist hurts, then use the same language to describe a bicycle fault to a mechanic. Each module ends with an independent task in an unfamiliar setting.
+
+To bookmark a level, use `/#core/beginner`, `/#core/intermediate` or `/#core/advanced`. The three specialist tracks each retain ten modules per level.
 
 ### Listen before practising
 

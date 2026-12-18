@@ -68,3 +68,36 @@ main.wrap{padding-top:22px}
 .episode .link,.ep>.link{margin:5px 0 14px}
 [hidden] { display:none!important }
 @media(max-width:625px){.entry-actions .all-stops{font-size:15px}.hero .entry-actions{gap:6px 15px}}
+
+/* Curriculum. Story order and permanent lesson references serve different purposes. */
+.plan-tools{display:flex;align-items:center;flex-wrap:wrap;gap:10px 15px}
+.plan-tools label{font-weight:700}
+.plan-tools select{padding:9px 30px 9px 12px;color:var(--teal);max-width:100%;font-size:16px;border:1px solid #abc2bf;border-radius:10px;background:white}
+.plan-tools select:focus-visible{outline:3px solid #e77537;outline-offset:3px}
+.plan-info{margin-top:12px}
+.pace{margin:0 0 0 auto;border:none;background:none}
+.pace summary{padding:10px 0;gap:6px;color:var(--teal);font-size:15px}
+.pace[open]{width:100%;margin:0}
+.pace-list{display:grid;grid-template-columns:repeat(2,1fr);column-gap:36px}
+.pace-list>div{border-bottom:1px solid var(--line);padding:8px 0}
+.pace-list b{white-space:nowrap}
+.pace p{font-size:14px;margin:10px 0}
+.story-heading{margin:36px 0 18px;max-width:790px}
+.story-heading h3{margin:5px 0 6px;font:700 clamp(23px,3vw,28px)/1.25 Lora,Georgia,serif;letter-spacing:-.03em}
+.plan-module summary small{display:block;font-weight:400;margin-top:2px}
+.plan-module summary .tag{font-variant-numeric:tabular-nums}
+.plan-module .ep .link{margin-top:6px}
+.plan-module .ep>*{min-width:0;overflow-wrap:anywhere}
+@media(max-width:740px){
+ .plan-tools{gap:6px}
+ .plan-tools select{width:100%;min-height:44px}
+ .pace{margin:0}
+ .pace-list{grid-template-columns:1fr}
+ .story-heading{margin:24px 0 14px}
+ .plan-module summary{padding:13px 12px;gap:9px}
+ .plan-module summary small{font-size:13px}
+ .plan-module summary .tag{min-width:32px}
+ .plan-info{margin-top:8px}
+ .mapintro .label{font-size:11px;letter-spacing:.06em}
+ .intro .label{font-size:11px;letter-spacing:.05em}
+}

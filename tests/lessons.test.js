@@ -6,7 +6,7 @@ const vm = require('node:vm')
 
 // Run the actual classic scripts in catalogue order. Stub browser I/O only.
 // Audio completion is explicit so a test can navigate away mid-utterance.
-function openCourse(storage = new Map()) {
+function openCourse(storage = new Map(), hash = '') {
   const elements = new Map()
   function element(id) {
     if (!elements.has(id)) elements.set(id, {
@@ -36,7 +36,7 @@ function openCourse(storage = new Map()) {
     Audio, document: { getElementById: element, createElement:element,
       documentElement:element('html'), body:{append(){}} },
     localStorage: { getItem: k => storage.get(k), setItem: (k, v) => storage.set(k, v) },
-    location: { hash: '' }, history: { replaceState() {} },
+    location: { hash }, history: { replaceState() {} },
     addEventListener() {}, scrollTo() {}, clearTimeout() {}, setTimeout() {}
   })
   context.window = context
@@ -334,4 +334,65 @@ test('shared review keeps homographs, skips duplicates and persists separate ski
   assert.equal(scores.results('dates',1).count,1)
   assert.equal(scores.results('dates',2).count,0)
   assert.equal(scores.results('duration',0).count,0)
+})
+
+test('curriculum links, filters and sample lessons follow the chosen track and level', () => {
+  const {api,run,element}=openCourse(new Map(),'#core/advanced')
+  const html=()=>element('app').innerHTML
+  assert.equal(run('page'),'curriculum')
+  assert.match(html(),/1,700 planned hours · 70 modules · 350 episodes/)
+  assert.match(html(),/1,000 hours · 40 modules · 200 episodes/)
+  assert.equal(html().match(/class="plan-module"/g).length,40)
+  assert.equal(html().match(/Independent task · 5 h/g).length,40)
+  assert.match(html(),/start\(2\).*Try sample lesson/)
+  api.filterPlan('arc-5')
+  const group=element('plan-list').innerHTML
+  assert.match(group,/Showing 5 of 40 modules/)
+  assert.match(group,/The spare key[\s\S]*Who closes the café[\s\S]*Bread before sunrise/)
+  assert.match(group,/start\(2\).*Open voiced pilot/)
+  api.filterPlan('Health, ageing and wellbeing')
+  assert.match(element('plan-list').innerHTML,/Showing 3 of 40 modules/)
+  api.filterPlan('')
+  assert.equal(element('plan-list').innerHTML.match(/Independent checkpoint/g).length,40)
+  api.go('curriculum',1)
+  assert.match(html(),/500 hours · 20 modules · 100 episodes/)
+  assert.match(html(),/start\(1\).*Open voiced pilot/)
+  api.go('curriculum',0)
+  assert.match(html(),/200 hours · 10 modules · 50 episodes/)
+  assert.match(html(),/Independent task · 4 h/)
+  assert.match(html(),/Open eight beginner sessions/)
+  for (let track=1;track<=3;track++) {
+    api.chooseTrack(track)
+    for(let band=0;band<3;band++){
+      api.go('curriculum',band)
+      assert.match(html(),/30 modules · 150 episodes/)
+      assert.equal(html().match(/class="plan-module"/g).length,10)
+      assert.doesNotMatch(html(),/plan-filter/)
+      assert.ok(html().includes('start('+(track*3+band)+')'))
+    }
+  }
+})
+
+test('new and legacy review keys resolve across all tracks after a reload', () => {
+  const storage=new Map()
+  const {api,run,db}=openCourse(storage)
+  const chapters=run('chapters')
+  for(const [n,ch] of chapters.entries()){
+    api.openChapter(n)
+    const c=api.getStoryCard(n,0)
+    assert.equal(c.ref,ch.id)
+    assert.equal(c.title,run('curriculum').find(m=>m.id===ch.id).title)
+    assert.equal(c.level,['Beginner','Intermediate','Advanced'][Math.floor(n/10)])
+  }
+  db.cards['line-26-0']={at:123,stage:3}
+  db.cards['ex-A07-3']={at:234,stage:4}
+  for(const ref of ['B01','I05','I20','A40','FB10','SI06','LA07']) api.addExample(ref,0,{})
+  const next=openCourse(storage)
+  assert.equal(next.api.cardContent('ex-A07-3').text,'毎晩は難しくても、上演日だけは最終便を残せませんか。')
+  assert.equal(next.db.cards['ex-A07-3'].stage,4)
+  assert.equal(next.api.cardContent('line-26-0').ref,'LA07')
+  assert.equal(next.api.cardContent('ex-I20-0').level,'Intermediate')
+  assert.equal(next.api.cardContent('ex-A40-0').level,'Advanced')
+  assert.deepEqual([0,1,2,3].map(t=>next.api.cardsFor(t).length),[5,1,1,2])
+  assert.equal(next.db.lastChapter,29)
 })

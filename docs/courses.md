@@ -37,9 +37,31 @@ Choose a language tag for the teaching language and a permanent ID for the parti
 
 - `arrival-data.js` and `arrivals.js` implement the eight B01 sessions. A learner can replay a line slowly, use a transcript, take a speaking turn and schedule review. The vowel exercise uses five separated sounds from one take by Ren. Session six adds optional local background noise.
 - `scenes.js`, `special.js`, `love.js` and `openers.js` define playable scenes. Their order preserves saved progress from the original app. Append new scenes or supply a migration before changing their order. Add the new reference to the track and level mapping in `app.js`.
-- `curriculum.js`, `modules.js` and `love-data.js` hold the wider plans and story chapters. The four Japanese tracks share a review deck.
+- `curriculum.js`, `modules.js` and `love-data.js` hold the wider plans and story chapters. `course-map.js` sets the narrative order, themes and pacing. The four Japanese tracks share a review deck.
 - `recordings.js` maps stable character keys to approved ElevenLabs voices and stable line IDs to Japanese text and speakers. `lessonAudio` maps each exercise slot, alternate response and review card to its recording. A clip ID resolves to `audio/<id>.mp3`. Use the character key to select the correct voice, even when two people say the same words.
 - Keep API keys, signed links, raw audition takes and learner recordings out of source control. Keep the bundled font licences with their font files. A new recording should be reviewed for correct names, pitch, pauses, readings and speaker continuity before replacing a selected performance.
+
+## Plan an Everyday Aobane module
+
+Give the learner a reason to read, listen and speak. Write a distinct situation with something at stake, a text they can consult, a reply they need to interpret and a practical outcome. Define the grammar, register and literacy goals. Include a short list of relevant Foundations topics for optional study.
+
+Each story arc contains five modules. Each module contains five episodes. Use the first four to introduce, practise and complicate a skill. In the fifth, change the setting and speaker, give the learner new information and assess an observable outcome. The sample sentence is a study aid. During a future independent assessment, let the learner attempt the task before revealing a model.
+
+For example, the new café worker Chika compares a hiring promise with her shift roster. When clearing the display case early costs a sale, she starts recording when staff actually finish. Those records become evidence in the existing A07 late-bus negotiation. The learner then has to balance an unfamiliar bakery roster against childcare and staffing constraints.
+
+| Level | Arcs | Modules | Hours per episode | Planned hours |
+| --- | ---: | ---: | ---: | ---: |
+| Beginner | 2 | 10 | 4 | 200 |
+| Intermediate | 4 | 20 | 5 | 500 |
+| Advanced | 8 | 40 | 5 | 1,000 |
+
+Use the 25-hour breakdown in `modulePace` as a production estimate for intermediate and advanced modules. It includes guided instruction, independent practice, review and assessment across the five episodes. Split each episode into short sessions. Revisit earlier language with new speakers and gradually introduce overlapping replies, regional speech, implication and changes of register.
+
+### Preserve lesson identity
+
+1. Assign a permanent ID in `curriculum.js` and add its Foundations links in `foundation-links.js`. Keep existing IDs and episode positions stable because saved examples use `ex-<module ID>-<episode index>`.
+2. Place a core ID once in `coreStories` with its primary theme. The display order follows the arc. Keep the existing finales B10, I10 and A10 at the end of their levels. Specialist modules use the F, S or L prefix and their own file order.
+3. Use `courseMap.byId` for lookups and `courseMap.paths` for navigation. Preserve the independent order of the voiced scenes, arrivals and love story chapters. Test a saved card from each track and a jump to a voiced pilot after editing the map.
 
 ## Produce a chaptered listening lesson
 

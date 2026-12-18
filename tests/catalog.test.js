@@ -77,8 +77,8 @@ test('arrival checks, models, cards and actor bindings are valid',()=>{
   }
 })
 test('curriculum plans and the recorded café scenes are intact',()=>{
-  assert.equal(curriculum.length,120)
-  assert.equal(curriculum.reduce((n,m)=>n+m.episodes.length,0),600)
+  assert.equal(curriculum.length,160)
+  assert.equal(curriculum.reduce((n,m)=>n+m.episodes.length,0),800)
   assert.equal(tracks.flatMap(t=>t.hours).reduce((n,h)=>n+h),3900)
   assert.equal(chapters.length,30)
   for(const ref of ['LB01','LB04','LI05','LA07']){
@@ -100,4 +100,44 @@ test('the web directory contains playable assets instead of Git LFS pointers', (
     }
   }
   check(root)
+})
+
+test('each plan has one place in the course and a complete five-episode sequence', () => {
+  const {courseMap, modulePace} = vm.runInContext('({courseMap,modulePace})',context)
+  const seen = new Set()
+  const learningHours = [[200,500,1000],[100,200,300],[200,300,500],[100,200,300]]
+  assert.equal(modulePace.reduce((n, [,hours])=>n+hours, 0), 25)
+  for (const [track,paths] of courseMap.paths.entries()) {
+    for (const [band,path] of paths.entries()) {
+      const size = track === 0 ? [10,20,40][band] : 10
+      assert.equal(path.items.length, size)
+      assert.equal(path.episodes, size * 5)
+      assert.equal(path.hours, learningHours[track][band])
+      assert.equal(path.moduleHours * size, path.hours)
+      if (track===0) {
+        assert.equal(path.arcs.length, [2,4,8][band])
+        assert.ok(path.arcs.every(arc=>arc.title && arc.focus && arc.entries.length===5))
+        assert.equal(path.items.at(-1).module.id, ['B10','I10','A10'][band])
+        assert.equal(new Set(path.items.map(m=>m.theme)).size,[10,10,13][band])
+      }
+      for (const [i,item] of path.items.entries()) {
+        const m=item.module
+        assert.ok(!seen.has(m.id),m.id)
+        seen.add(m.id)
+        assert.equal(courseMap.byId.get(m.id),item)
+        assert.equal(item.number,i+1)
+        assert.equal(item.track,track)
+        assert.equal(item.band,band)
+        assert.equal(m.id.slice(0,-2),['','F','S','L'][track]+'BIA'[band])
+        assert.equal(m.episodes.length,5,m.id)
+        for(const key of ['title','story','reading','listening','speaking','language','script','checkpoint'])
+          assert.ok(m[key]?.trim(),m.id+' '+key)
+        for(const e of m.episodes) {
+          assert.ok(e.title.trim() && e.task.trim() && e.gloss.trim(), m.id)
+          assert.match(e.example,/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u, m.id)
+        }
+      }
+    }
+  }
+  assert.deepEqual([...seen].sort(), Array.from(curriculum,m=>m.id).sort())
 })

@@ -65,7 +65,7 @@ function nextChapter(){
 
 function getStoryCard(n,i){
  const scene=chapters[n],line=scene.lines[i]
- return {track:3,ref:scene.id,level:levels[Math.floor(n/10)],title:curriculum[90+n].title,clip:storyClip(n,i),prompt:line[2],text:line[1],voice:line[3]||line[1]}
+ return {track:3,ref:scene.id,level:levels[courseMap.byId.get(scene.id).band],title:courseMap.byId.get(scene.id).module.title,clip:storyClip(n,i),prompt:line[2],text:line[1],voice:line[3]||line[1]}
 }
 function saveLine(i){
  const n=db.lastChapter,id='line-'+n+'-'+i,t=getStoryCard(n,i).text.replace(/\s/g,'')
@@ -108,28 +108,28 @@ function drawLines(){
 }
 function markRead(n){
  db.readChapters[chapters[n].id]=true;save()
- if(n<29)openChapter(n+1)
- else {go('learn');signal(Object.keys(db.readChapters).length+' of 30 scenes read. Your place has been saved.')}
+ if(n<chapters.length-1)openChapter(n+1)
+ else {go('learn');signal(Object.keys(db.readChapters).length+' of '+chapters.length+' scenes read. Your place has been saved.')}
 }
 function openChapter(n){
  cleanup();stopLines();page='learn';nav()
  db.lastChapter=n;openedLines.clear();englishLines.clear();save()
- const scene=chapters[n],m=curriculum[90+n],lessonId=scenes.findIndex(s=>s.ref===scene.id)
+ const scene=chapters[n],m=courseMap.byId.get(scene.id).module,lessonId=scenes.findIndex(s=>s.ref===scene.id)
  main.innerHTML=`<section class="narrow reader">
- <div class="between"><button class="link" onclick="go('learn')">Back to lessons</button><span class="small">${Object.keys(db.readChapters).length} of 30 read</span></div>
- <select aria-label="Choose a scene" onchange="openChapter(Number(this.value))">${levels.map((lev,g)=>`<optgroup label="${lev}">${chapters.slice(g*10,g*10+10).map((ch,i)=>`<option value="${g*10+i}" ${n===g*10+i?'selected':''}>${ch.id} · ${curriculum[90+g*10+i].title}${db.readChapters[ch.id]?' ✓':''}</option>`).join('')}</optgroup>`).join('')}</select>
+ <div class="between"><button class="link" onclick="go('learn')">Back to lessons</button><span class="small">${Object.keys(db.readChapters).length} of ${chapters.length} read</span></div>
+ <select aria-label="Choose a scene" onchange="openChapter(Number(this.value))">${levels.map((lev,g)=>`<optgroup label="${lev}">${chapters.map((ch,i)=>courseMap.byId.get(ch.id).band!==g ? '' : `<option value="${i}" ${n===i?'selected':''}>${ch.id} · ${courseMap.byId.get(ch.id).module.title}${db.readChapters[ch.id]?' ✓':''}</option>`).join('')}</optgroup>`).join('')}</select>
  <div class="box">
- <div class="label">${levels[Math.floor(n/10)]} · Scene ${n+1} ${db.readChapters[scene.id]?' · Read':''}</div>
+ <div class="label">${levels[courseMap.byId.get(scene.id).band]} · Scene ${n+1} ${db.readChapters[scene.id]?' · Read':''}</div>
  <h1>${m.title}</h1><p>${scene.setting}</p>
  <div class="tabs modes">${['','Aki','Ren'].map(v=>`<button class="${v===roleMode?'on':''}" aria-pressed="${v===roleMode}" onclick="roleMode='${v}';openChapter(${n})">${v?'Be '+v:'Read both'}</button>`).join('')}</div>
  ${roleMode?'<p class="small">Say your lines in Japanese from the English cues. Reveal each model when you’re ready.</p>':''}
  <p class="small gap">${scene.lines.every((_,i)=>storyClip(n,i))?"Recorded with the Aobane cast":"Practice reading · browser voice for unrecorded lines"}</p><div class="readtools">${roleMode?'':`<button class="link" id="playlines" onclick="playLines()">${icon('audio')} Play scene</button>`}
  <label><input type="checkbox" ${englishAll?'checked':''} onchange="englishAll=this.checked;englishLines.clear();drawLines()"> English</label>
- ${n<10?`<label><input type="checkbox" ${showKana?'checked':''} onchange="showKana=this.checked;drawLines()"> Kana</label>`:''}</div>
+ ${courseMap.byId.get(scene.id).band===0?`<label><input type="checkbox" ${showKana?'checked':''} onchange="showKana=this.checked;drawLines()"> Kana</label>`:''}</div>
  <div id="lines"></div>
  <div class="note"><b>Listen for this</b>${scene.note}</div>
  ${Foundations.links(foundationTopics[scene.id])}
  ${lessonId>=0?`<button class="link stack" onclick="start(${lessonId})">Try the lesson · ${scenes[lessonId].title2}</button>`:''}
- <div class="actions">${n?`<button class="link" onclick="openChapter(${n-1})">Previous</button>`:''}<button class="btn hot" onclick="markRead(${n})">${n===29?'Finish scene':db.readChapters[scene.id]?'Next scene':'Mark read & continue'}</button></div></div></section>`
+ <div class="actions">${n?`<button class="link" onclick="openChapter(${n-1})">Previous</button>`:''}<button class="btn hot" onclick="markRead(${n})">${n===chapters.length-1?'Finish scene':db.readChapters[scene.id]?'Next scene':'Mark read & continue'}</button></div></div></section>`
  drawLines();topPage()
 }
