@@ -45,9 +45,27 @@ Every track has five episodes per module. Intermediate and advanced episodes all
 
 ### Listen before practising
 
-Open [Meet Ren](https://purple-stone-0a8e48d00.3.azurestaticapps.net/?lesson=meet-ren) or choose the audio lesson on the Aobane home screen. Ellie and Tom introduce the station scene before Emi and Ren speak. Eleven illustrations follow the eight chapters from the radio studio to the welcome desk. Hear the scene in Japanese, listen again with English after each sentence, explore the language and take Emi’s place in a short conversation with Ren. Tap a chapter or a transcript line to jump there, loop a phrase or replay the dialogue at normal or half speed. The pictures follow the recording even when you go back to a line.
+Open [Meet Ren](https://purple-stone-0a8e48d00.3.azurestaticapps.net/?lesson=meet-ren) or choose the audio lesson on the Aobane home screen. Ellie and Tom introduce the station scene before Emi and Ren speak. Eleven illustrations follow the eight chapters from the radio studio to the welcome desk. Tap a chapter or a transcript line to jump there, loop a phrase or replay the dialogue without the station sounds.
 
-The player remembers its position in this browser. Start practice whenever you like. Only the practice session updates exercises and review cards. The other sessions still use their existing format.
+Choose how Emi and Ren speak in the station scene, the bilingual replay, the role-play and the final dialogue. Each option uses its own recording. Ellie and Tom always speak at their usual pace.
+
+- **Natural** lets you hear the exchange as it happens at the desk.
+- **Clear** gives you more time to catch each word and speak along.
+- **Sound it out** highlights each Japanese beat as you hear it. Try following the two beats of レン.
+
+Chapters 4–6 start in **Guided** mode. For example, Ren introduces himself naturally, then sounds out レンです after Ellie explains the timing. You can choose a single delivery for these examples without changing your choice for the scene.
+
+Choose **Play dialogue** on a specialist track to hear the opening exchange before practice. **In the club chat** (`?lesson=club-chat`), **At the lodge** (`?lesson=lodge-introductions`) and **The window seat** (`?lesson=window-seat`) play the original cast clips. Pick a numbered turn to jump straight to that line. Each lesson remembers its position in this browser. Only practice updates scores and review cards.
+
+### Follow a word through a conversation
+
+Try **Replay line** at お名前は？ in chapter 3 of Meet Ren. Watch 名前 and “name” light up together. The English “your” comes from context, so it has no matching Japanese word. Hover or focus either linked word for the reading, meaning and usage. Click, tap or press Enter to pause, choose **Hear word** for the cast pronunciation, then resume where you left off. Escape closes the guide.
+
+- **Follow audio** underlines the spoken word or phrase in the player and transcript. A timestamp or line number still plays the whole line.
+- **English** adds translations where they are optional. Chapter 3 always pairs both languages.
+- **Word guide** controls role colours. Choose **On hover or tap**, **Always** or **Off**. These preferences carry across the course on this device.
+
+The same guide covers the recorded examples, listening transcripts and speaking models in all eight station sessions and 15 pilots. Listening answers stay hidden until you reveal the transcript or answer correctly. The guide uses local entries and recordings. Device narration, review cards and your own microphone recordings have no word timings.
 
 ### Compare ways to say it
 

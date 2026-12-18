@@ -38,17 +38,41 @@ const Learning = (() => {
   }
 
   function player(resolve, report, audio = new Audio()) {
-    let version = 0
-    function stop() {
-      version++
-      audio.onended = audio.onerror = null
+    let version = 0, active = false, playing = false, clock, frame
+    function tick() {
+      if (!playing || !clock) return
+      clock(audio.currentTime)
+      if (typeof requestAnimationFrame === 'function') frame = requestAnimationFrame(tick)
+    }
+    function pause() {
+      if (frame) cancelAnimationFrame(frame)
+      playing = false
       audio.pause()
+    }
+    function finish() {
+      version++
+      active = false
+      pause()
+      clock?.(null)
+      clock = null
+      audio.onended = audio.onerror = null
+    }
+    function stop() {
+      finish()
       if (audio.hasAttribute('src')) {
         audio.removeAttribute('src')
         audio.load()
       }
     }
-    function play(id, slow, ended) {
+    function resume() {
+      if (!active || playing) return
+      playing = true
+      const token = version
+      const failed = () => { if (playing && token === version) audio.onerror?.() }
+      try { audio.play()?.catch(failed) } catch { failed() }
+      tick()
+    }
+    function play(id, slow, ended, onPosition) {
       stop()
       const token = version
       const path = resolve(id)
@@ -61,42 +85,55 @@ const Learning = (() => {
       audio.onerror = fail
       audio.onended = () => {
         if (token !== version) return
-        audio.onended = audio.onerror = null
+        finish()
         ended?.()
       }
       audio.src = path
       audio.preservesPitch = true
       audio.defaultPlaybackRate = audio.playbackRate = slow ? 0.78 : 1
-      try { audio.play()?.catch(fail) } catch { fail() }
+      active = true
+      clock = onPosition
+      resume()
     }
-    return { play, stop }
+    return { play, stop, pause, resume, get playing(){return playing}, get active(){return active} }
   }
   // One media element keeps a playlist running across chapter boundaries on mobile.
-  // All positions refer to seconds in the original recording, at either speed.
+  // A recording has its own clock. Alternate cuts share cue order, not timestamps.
   function playlist(tracks, base, onChange, resume = {}, media = new Audio()) {
-    let index = -1, position = 0, rate = 1, repeat = 'off', locked = -1
+    let index = -1, position = 0, repeat = 'off', locked = -1
     let revision = 0, playing = false, finished = false, error = '', timer = null, closed = false
     let pendingSeek = false, download = null, localURL = ''
     const track = () => tracks[index]
     const cueAt = time => track().cues.findLastIndex(cue => cue.at <= time)
     const endOf = line => track().cues[line + 1]?.at ?? track().duration
     function report() {
-      if (!closed) onChange({ index, position, rate, repeat, playing, finished, error,
-        line: locked >= 0 ? locked : cueAt(position) })
+      if (closed) return
+      const line = locked >= 0 ? locked : cueAt(position)
+      const cue = track().cues[line]
+      const mark = cue?.marks?.findLastIndex(at => cue.at + at <= position) ?? -1
+      const word = cue?.wordTimes?.findIndex(([start,end]) =>
+        position >= cue.at + start && position < cue.at + end) ?? -1
+      onChange({ index, track:track(), position, repeat, playing, finished, error, line, mark, word })
     }
     function listenForBoundary() {
       clearTimeout(timer)
-      if (!playing || locked < 0 || download || media.readyState === 0 || media.seeking) return
-      const left = endOf(locked) - media.currentTime
-      if (left <= .015) {
+      if (!playing || pendingSeek || download || media.readyState === 0 || media.seeking) return
+      if (locked >= 0 && endOf(locked) - media.currentTime <= .015) {
         position = track().cues[locked].at
         pendingSeek = true
         applySeek()
-        report()
-        if (download || media.seeking || !playing) return
+        return
       }
-      const delay = (endOf(locked) - media.currentTime) * 1000 / rate
-      timer = setTimeout(listenForBoundary, Math.max(35, delay - 10))
+      // timeupdate alone skips short sounds. Wake on the next cue or mark,
+      // checking the media clock again in case playback stalled or jumped.
+      // Use the exact snapshot reported to the UI. Reading the clock again
+      // here can cross a boundary and skip the next beat entirely.
+      const now = position
+      const line = cueAt(now)
+      const cue = track().cues[line]
+      const next = (cue?.boundaries ?? cue?.marks)?.find(at => cue.at + at > now)
+      const boundary = next == null ? endOf(line) : cue.at + next
+      if (boundary > now) timer = setTimeout(syncPosition, Math.max(15, (boundary - now) * 1000))
     }
     function changeRepeat(mode) {
       repeat = mode
@@ -139,7 +176,7 @@ const Learning = (() => {
         if (request !== download) return
         localURL = URL.createObjectURL(blob)
         media.src = localURL
-        media.playbackRate = rate
+        media.playbackRate = 1
         download = null
         if (playing) play()
       } catch {
@@ -163,7 +200,7 @@ const Learning = (() => {
     function play() {
       if (closed) return
       if (finished) return load(index, 0, true)
-      if (error && (media.error || (pendingSeek && !localURL))) return load(index, position, true)
+      if (error && (media.error || (pendingSeek && !localURL))) return load(index, position, true, true)
       if (download) {
         playing = true
         return report()
@@ -199,14 +236,26 @@ const Learning = (() => {
       else report()
       applySeek()
     }
-    function speed(value) {
-      if (value !== 1 && value !== .5) return
-      media.preservesPitch = true
-      media.defaultPlaybackRate = media.playbackRate = rate = value
-      listenForBoundary()
-      report()
+    function replaceTracks(updated, jumpTo) {
+      if (closed) return
+      const previous = track()
+      const from = locked >= 0 ? locked : cueAt(position)
+      tracks = updated
+      if (jumpTo !== undefined) return load(jumpTo)
+      if (previous.file === track().file) return report()
+      const oldCue = previous.cues[from]
+      // Replay a changed performance from its first sound. Unchanged speech
+      // and response windows retain their offset within the same cue.
+      let target = position
+      if (finished) target = 0
+      else if (oldCue) {
+        const cue = track().cues[from]
+        const offset = cue.take === oldCue.take ? position - oldCue.at : 0
+        target = Math.min(cue.at + offset, endOf(from) - .01)
+      }
+      load(index, target, playing, true)
     }
-    function load(i, from = 0, start = true) {
+    function load(i, from = 0, start = true, keepLoop = false) {
       if (closed || !Number.isInteger(i) || !tracks[i]) return
       revision++
       playing = false
@@ -216,16 +265,19 @@ const Learning = (() => {
       index = i
       finished = false
       error = ''
-      locked = -1
-      if (repeat === 'line') repeat = 'off'
+      if (!keepLoop) {
+        locked = -1
+        if (repeat === 'line') repeat = 'off'
+      }
       position = Number.isFinite(from) && from > 0 && from < track().duration ? from : 0
       // A learner may still have yesterday's mix cached with different cue times.
       const {file, audioRevision} = track()
       media.src = base + file + (audioRevision ? '?v=' + encodeURIComponent(audioRevision) : '')
+      media.defaultPlaybackRate = media.playbackRate = 1
       pendingSeek = position > 0
       applySeek()
-      speed(rate)
       if (start) play()
+      else report()
     }
     // Keep the requested cue (including a saved bookmark) until the media
     // clock confirms it. A stale zero must not replace it while loading.
@@ -252,7 +304,7 @@ const Learning = (() => {
       media.load()
     }
     load(Number.isInteger(resume.index) && tracks[resume.index] ? resume.index : 0, resume.position, false)
-    return {load, play, pause, seek, speed, changeRepeat, close, get playing() { return playing }}
+    return {load, play, pause, seek, replaceTracks, changeRepeat, close, get playing() { return playing }}
   }
 
   return { select, progress, player, playlist, intervals, nextReview }

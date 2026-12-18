@@ -3,20 +3,23 @@ const assert = require('node:assert/strict')
 const {readFileSync, readdirSync} = require('node:fs')
 const {createHash} = require('node:crypto')
 const path = require('node:path')
-const vm = require('node:vm')
+const {meetRen:tracks,lessonMixes:mixes} = require('./audio-data')
 const {playlist} = require('../web/shared/platform')
 const dir = path.join(__dirname,'../web/courses/ja/aobane')
-const tracks = vm.runInNewContext(readFileSync(path.join(dir, 'meet-ren.js'),'utf8')+';meetRen')
 const folder = path.join(dir, 'lessons/meet-ren')
 const files = readdirSync(folder)
 test('eight complete tracks, six Japanese lines, six English glosses and a clean replay', () => {
   assert.equal(tracks.length,8)
-  assert.deepEqual(Array.from(tracks,t=>t.file).sort(),files.filter(f=>f.endsWith('.mp3')).sort())
-  for (const t of tracks) {
+  const recordings = Array.from(tracks).flatMap(t => [t, ...Object.values(t.versions || {})])
+  assert.deepEqual(recordings.map(t=>t.file).sort(),files.filter(f=>f.endsWith('.mp3')).sort())
+  for (const t of recordings) {
     const data = readFileSync(path.join(folder,t.file))
     assert.equal(t.audioRevision, createHash('sha256').update(data).digest('hex').slice(0,12), t.file)
     assert.equal(data.toString('ascii',0,3),'ID3')
-    assert.ok(Math.abs(data.length/12000 - t.duration)<.18, t.file)
+    const byteRate = t.file.startsWith('08-replay-') ? 20000 : 12000
+    assert.ok(Math.abs(data.length/byteRate - t.duration)<.18, t.file)
+  }
+  for (const t of tracks) {
     assert.ok(t.cues.length)
     let prev = -1
     for (const cue of t.cues) {
@@ -37,6 +40,48 @@ test('eight complete tracks, six Japanese lines, six English glosses and a clean
     assert.ok(tracks.slice(3,-1).some(t=>t.cues.some(cue=>cue.text===c.text)))
   }
   assert.equal(tracks[6].cues.filter(c=>c.who==='Your turn').length,2)
+  assert.ok(tracks.every(t=>t.cues.every(c=>!c.text.includes('half speed'))))
+})
+test('every mix preserves host speech, reply windows and slide cuts on its own clock', () => {
+  const span = (t,i) => (t.cues[i+1]?.at ?? t.duration) - t.cues[i].at
+  for (const mode of ['natural','clear','practice','guided']) {
+    const chapters = mixes({scene:mode==='guided'?'natural':mode, examples:mode})
+    for (const [i,t] of chapters.entries()) {
+      const base = tracks[i]
+      assert.equal(t.cues.length,base.cues.length)
+      if (i===0) assert.equal(t.file,base.file)
+      else if (t.mode!=='natural') {
+        assert.equal(t.at.length,t.cues.length)
+        assert.equal(t.file,base.file.replace('.mp3','-'+t.mode+'.mp3'))
+      }
+      for (const [j,c] of t.cues.entries()) {
+        assert.ok(c.at>=0 && span(t,j)>0 && c.text===base.cues[j].text)
+        if (c.reading) {
+          assert.ok(c.model && c.take)
+          if (t.mode!=='guided') assert.equal(c.take,t.mode)
+          if (c.take==='practice') {
+            assert.ok(c.marks.every((s,k)=>s>(c.marks[k-1]||0) && s < span(t,j)))
+            assert.equal(c.beats.map(b=>b[1]).join(''),c.text.replace(/[。？]/g,'').replace('名前','なまえ'))
+          } else assert.ok(!c.marks)
+        } else {
+          assert.ok(!c.take && !c.marks)
+          assert.ok(Math.abs(span(t,j)-span(base,j))<.002, t.file+' '+c.text)
+        }
+      }
+      for (const [s,shot] of t.slides.entries()) {
+        const cue = base.cues.findIndex(c=>c.at===base.slides[s].at)
+        assert.equal(shot.at,s===0 ? 0 : t.cues[cue].at)
+      }
+    }
+  }
+})
+test('guided teaching contrasts selected readings independently of the scene', () => {
+  const series = mixes({scene:'clear',examples:'guided'})
+  const takes = i => Array.from(series[i].cues,c=>c.take).filter(Boolean)
+  assert.deepEqual(takes(3),['natural','natural','clear'])
+  assert.deepEqual(takes(4),['natural','practice'])
+  assert.deepEqual(takes(5),['natural','practice','clear','natural'])
+  for (const i of [1,2,6,7]) assert.ok(takes(i).every(t=>t==='clear'))
 })
 test('every chapter starts with art and cuts use actual dialogue cues and valid images', () => {
   const used = new Set()
@@ -111,7 +156,6 @@ test('a rejected jump uses a seekable local copy and resumes at the latest line'
   // seek appears to work initially but the clock snaps back to zero.
   try {
     audio.readyState=4
-    deck.speed(.5)
     deck.seek(tracks[0].cues[4].at)
     audio.currentTime=0
     audio.onseeked?.()
@@ -130,7 +174,7 @@ test('a rejected jump uses a seekable local copy and resumes at the latest line'
     audio.onloadedmetadata?.()
     assert.equal(audio.currentTime,target)
     assert.equal(ui.line,7)
-    assert.equal(audio.playbackRate,.5)
+    assert.equal(audio.playbackRate,1)
     assert.equal(audio.paused,false)
     deck.load(1)
     assert.equal(revoke.mock.calls[0].arguments[0],local)
@@ -220,11 +264,10 @@ test('each chapter advances once and reaching the end stops before practice', ()
   assert.ok(ui.playing)
   deck.close()
 })
-test('speed preserves pitch, chapter repeats and line loops stay within the chosen cue', () => {
+test('switching recordings retains chapter and line loops, without stretching speech', () => {
   const {audio,ui,deck}=setup({index:2,position:5})
   try {
     assert.equal(audio.currentTime,5)
-    deck.speed(.5)
     deck.play()
     deck.changeRepeat('chapter')
     audio.onended()
@@ -237,11 +280,16 @@ test('speed preserves pitch, chapter repeats and line loops stay within the chos
     audio.ontimeupdate()
     assert.equal(ui.line,3)
     assert.equal(audio.currentTime,line.at)
+    const practice = mixes({scene:'practice', examples:'guided'})
+    deck.replaceTracks(practice)
+    assert.equal(ui.line,3)
+    assert.equal(ui.repeat,'line')
+    assert.equal(audio.currentTime,practice[2].cues[3].at)
+    assert.ok(ui.playing && !audio.paused)
+    assert.match(audio.file,/03-meaning-practice.mp3/)
     deck.load(7)
     assert.equal(ui.repeat,'off')
-    assert.equal(audio.playbackRate,.5)
-    assert.ok(audio.preservesPitch)
-    deck.speed(1)
+    assert.match(audio.file,/08-replay-practice.mp3/)
     assert.equal(audio.playbackRate,1)
     deck.pause()
     deck.seek(2,false)

@@ -28,16 +28,18 @@ async function bootCourse() {
     sheet.href = course.root + href
     document.head.append(sheet)
   }
-  // Keep classic scripts usable from an extracted offline ZIP as well as HTTP.
-  for (const file of course.scripts) {
-    await new Promise((resolve, reject) => {
-      const script = document.createElement('script')
-      script.onload = resolve
-      script.onerror = reject
-      script.src = course.root + file
-      document.head.append(script)
-    })
-  }
+  // Fetch course files in parallel, preserving catalogue execution order.
+  // Classic scripts also work when opened from an extracted offline ZIP.
+  const load = file => new Promise((resolve, reject) => {
+    const script = document.createElement('script')
+    script.async = false
+    script.onload = resolve
+    script.onerror = reject
+    script.src = course.root + file
+    document.head.append(script)
+  })
+  await Promise.all(course.scripts.slice(0,-1).map(load))
+  await load(course.scripts.at(-1))
 }
 bootCourse().catch(() => {
   document.getElementById('app').textContent = 'A course file could not load. Open index.html with the complete course folder, or reload the page.'

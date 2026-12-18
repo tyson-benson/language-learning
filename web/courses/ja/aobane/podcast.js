@@ -1,6 +1,10 @@
 // The lesson and the practice attempt have independent bookmarks.
 let lessonDeck = null
+let lessonGuide = null
+let currentAudioLesson = null
 function leaveLesson() {
+  lessonGuide?.close()
+  lessonGuide = null
   lessonDeck?.close()
   lessonDeck = null
 }
@@ -8,14 +12,46 @@ function lessonClock(seconds) {
   const s = Math.round(seconds)
   return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')
 }
-function lessonLength() {
-  return lessonClock(meetRen.reduce((n, track) => n + track.duration, 0))
+const dialogueLabels = {natural:'Natural', clear:'Clear', practice:'Sound it out'}
+function dialogueSettings(saved) {
+  return {
+    scene: Object.hasOwn(dialogueLabels, saved?.scene) ? saved.scene : 'natural',
+    examples: Object.hasOwn(dialogueLabels, saved?.examples) ? saved.examples : 'guided'
+  }
 }
-function lessonLabel() {
-  const b = db.meetRen
-  if (b?.finished) return 'Replay lesson'
-  if (b?.index || b?.position > 1) return 'Resume lesson'
-  return 'Play lesson'
+
+// Select once per change. Transcript, slides, looping and audio use this same timeline.
+function lessonMixes({scene, examples}, lesson=audioLessons.get('meet-ren')) {
+  return lesson.chapters.map(t => {
+    const mode = t.versions?.guided ? examples : t.versions ? scene : 'natural'
+    const mix = t.versions?.[mode]
+    const cuts = new Map([[0,0]])
+    let example = 0
+    const cues = t.cues.map((cue, i) => {
+      const at = mix?.at[i] ?? cue.at
+      cuts.set(cue.at, at)
+      if (cue.translation) return WordGuide.timed({...cue, at}, cue.translation, 'english')
+      if (!cue.model) return {...cue, at}
+      const take = mix?.takes?.[example] ?? mode
+      example++
+      const beats = take === 'practice' ? GuideData.lines.get(cue.model).beats : null
+      const marks = beats?.map(([ms]) => (80 + ms) / 1000)
+      return WordGuide.timed({...cue, at, take:t.versions?take:null, beats, marks}, cue.model, take)
+    })
+    const slides = t.slides.map(shot => ({...shot, at:cuts.get(shot.at)}))
+    return {...t, ...mix, mode:t.versions ? mode : scene, cues, slides}
+  })
+}
+function savedLesson(id) {
+  return id==='meet-ren' ? db.meetRen : db.audioLessons?.[id]
+}
+function lessonLength(tracks = lessonMixes(dialogueSettings(savedLesson('meet-ren')))) {
+  return lessonClock(tracks.reduce((n, track) => n + track.duration, 0))
+}
+function lessonLabel(id='meet-ren') {
+  const b = savedLesson(id)
+  const action = b?.finished ? 'Replay' : b?.index || b?.position > 1 ? 'Resume' : 'Play'
+  return action + (audioLessons.get(id).short ? ' dialogue' : ' lesson')
 }
 function startStation(i) {
   if (!i && !db.arrivals?.['B01-01']?.inProgress) openLesson(true)
@@ -32,8 +68,8 @@ function lessonSlideshow(stage, tracks, base) {
     image.src = base + file
     return image
   }
-  return ({index, position}) => {
-    const slides = tracks[index].slides || []
+  return ({index, position, track = tracks[index]}) => {
+    const slides = track.slides || []
     const i = slides.findLastIndex(shot => shot.at <= position)
     const shot = slides[i]
     if (shot === selected) return
@@ -60,16 +96,27 @@ function lessonSlideshow(stage, tracks, base) {
   }
 }
 
-function openLesson(autoplay = false) {
+function openLesson(autoplay = false, id='meet-ren') {
+  const lesson = audioLessons.get(id)
+  if (!lesson) return go('learn')
   cleanup()
+  currentAudioLesson = lesson
   page = 'learn'
-  selected = 0
-  db.current = db.tracks[0]
+  selected = tracks.findIndex(track=>track.id===lesson.track)
+  db.current = db.tracks[selected]
+  lessonLink(id)
   nav()
-  const total = meetRen.length
+  const saved = savedLesson(id)
+  const bookmark = saved?.finished ? {} : {...saved}
+  const settings = dialogueSettings(saved)
+  let mixes = lessonMixes(settings,lesson)
+  const {short,chapters:originals} = lesson
+  const multipleTakes = originals.some(t=>t.versions)
+  const total = mixes.length
   const last = total - 1
   const clock = lessonClock
-  const length = lessonLength()
+  const options = Object.entries(dialogueLabels)
+  const takes = options.map(([key,label]) => `<button type="button" data-take="${key}">${label}</button>`).join('')
   const button = (action, label, glyph) =>
     `<button data-control="${action}" type="button" title="${label}" aria-label="${label}">${glyph}</button>`
   const shape = path => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">${path}</svg>`
@@ -77,78 +124,143 @@ function openLesson(autoplay = false) {
   const next = shape('<path d="M16 4h3v16h-3zM5 4l11 8-11 8z"/>')
   const pause = shape('<path d="M5 4h5v16H5zm9 0h5v16h-5z"/>')
   const again = shape('<path d="M6 5h11l-2-2m2 2-2 2m2-2a4 4 0 0 1 4 4v2M18 19H7l2 2m-2-2 2-2m-2 2a4 4 0 0 1-4-4v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')
-  const practiceLabel = db.arrivals?.['B01-01']?.inProgress ? 'Resume practice' : 'Start practice'
-  main.innerHTML = `<section class="pod">
+  const arrival = arrivals.findIndex(s=>s.id===lesson.practice)
+  const pilot = scenes.findIndex(s=>s.ref===lesson.practice)
+  const pending = arrival>=0 ? db.arrivals?.[lesson.practice]?.inProgress : db.sessions[pilot].step
+  const practiceLabel = pending ? 'Resume practice' : 'Start practice'
+  main.innerHTML = `<section class="pod wg-scope ${short?'pod-short':''}">
     <div class="pod-heading">
       <button class="link" data-control="back">‹ All lessons</button>
-      <h1>Meet Ren</h1><p>Japanese with Ellie &amp; Tom</p>
-      <span>Beginner · B01 · Session 1</span>
+      <h1>${lesson.title}</h1><p>${lesson.subtitle}</p>
+      <span>${lesson.badge}</span>
     </div>
     <div class="pod-layout">
       <div class="pod-main">
         <div class="pod-art"></div>
-        <div class="pod-now"><span id="pod-who"></span><p id="pod-words"></p><span id="pod-reading"></span></div>
+        <div class="pod-now wg-pair"><span id="pod-who"></span><p id="pod-words"></p><span id="pod-beats" lang="ja" aria-hidden="true" hidden></span><span id="pod-reading"></span><span id="pod-gloss" class="wg-en"></span></div>
         <div class="pod-console">
           <div class="pod-title">
             <div><span id="pod-index"></span><h2 id="pod-title" aria-live="polite"></h2></div>
-            <div class="pod-actions"><button data-control="repeat" class="link">Replay line</button><button data-control="line" aria-pressed="false" class="link">Loop line</button></div>
+            <button data-control="loop" id="pod-loop" aria-pressed="false" aria-label="Repeat chapter" title="Repeat chapter">${again}</button>
           </div>
-          <div class="pod-time"><span id="pod-elapsed"></span><input id="pod-seek" type="range" aria-label="Chapter position" min="0" step=".01" value="0"><span id="pod-duration"></span></div>
+          <div class="pod-time"><span id="pod-elapsed"></span><input id="pod-seek" type="range" aria-label="${short?'Line':'Chapter'} position" min="0" step=".01" value="0"><span id="pod-duration"></span></div>
           <div class="pod-controls">
-            <button data-control="speed" id="pod-speed" aria-label="Half speed" aria-pressed="false" title="Change playback speed">1×</button>
+            <button data-control="repeat" class="link">Replay line</button>
             ${button('prev','Previous chapter',previous)}
             ${button('toggle','Play',icon('play'))}
             ${button('next','Next chapter',next)}
-            <button data-control="loop" id="pod-loop" aria-pressed="false" aria-label="Repeat chapter" title="Repeat chapter">${again}</button>
+            <button data-control="line" aria-pressed="false" class="link">Loop line</button>
+          </div>
+          <div class="pod-delivery" ${multipleTakes?'':'hidden'}>
+            <div class="pod-caption"><strong id="pod-scope"></strong><span id="pod-hint"></span></div>
+            <div class="pod-takes" role="group" aria-labelledby="pod-scope" aria-describedby="pod-hint">
+              <button type="button" data-take="guided" hidden>Guided</button>${takes}
+            </div>
           </div>
           <p id="pod-error" role="status" hidden></p>
+          ${WordGuide.panels({extras:lesson.samples ?? []})}
         </div>
         <div id="pod-topics"></div>
       </div>
       <aside class="pod-rail">
-        <div class="between"><h2>Chapters</h2><span>${total} tracks · ${length}</span></div>
-        <ol>${meetRen.map((t, i) => `<li><button data-chapter="${i}"><span class="pod-number">${String(i+1).padStart(2,'0')}</span><span><b>${t.title}</b><small>${t.summary}</small></span><time>${clock(t.duration)}</time></button></li>`).join('')}</ol>
-        <div class="pod-replay"><strong>Replay dialogue</strong><button data-control="full">1×</button><button data-control="half">0.5×</button></div>
+        <div class="between"><h2>${short?'Dialogue':'Chapters'}</h2><span id="pod-length"></span></div>
+        <ol>${originals.map((t, i) => `<li><button data-chapter="${i}"><span class="pod-number">${String(i+1).padStart(2,'0')}</span><span><b>${t.title}</b><small>${t.summary}</small></span><time id="pod-length-${i}"></time></button></li>`).join('')}</ol>
+        ${short ? '<button type="button" data-control="restart" class="btn outline">'+icon('play')+' Replay dialogue</button>' : ''}
+        <div class="pod-replay" ${lesson.replay==null?'hidden':''}><strong>Replay dialogue</strong>
+          <div>${options.map(([key,label]) => `<button type="button" data-replay="${key}" aria-label="Replay dialogue · ${label}">${icon('play')}${label}</button>`).join('')}</div>
+        </div>
       </aside>
     </div>
-    <div class="pod-next"><p id="pod-invite">Ready to introduce yourself?</p><button class="btn hot" data-control="practice">${practiceLabel} ${icon('chev')}</button></div>
-    <details class="pod-transcript"><summary>Chapter transcript ${icon('chev')}</summary><div id="pod-lines"></div></details>
+    <div class="pod-next"><p id="pod-invite">${lesson.invitation}</p><button class="btn hot" data-control="practice">${practiceLabel} ${icon('chev')}</button></div>
+    <details class="pod-transcript" ${short?'open':''}><summary>${short?'Dialogue':'Chapter'} transcript ${icon('chev')}</summary>
+      <p id="wg-help">Choose ${short?'a number':'a time'} to play a line. Hover over a word or tap it for its meaning.</p>
+      <div id="pod-lines"></div>
+    </details>
+    <aside id="wg-card" aria-label="Word guide" hidden></aside>
   </section>`
   const root = main.querySelector('.pod')
   const control = name => root.querySelector('[data-control="' + name + '"]')
   const chapters = root.querySelectorAll('[data-chapter]')
   const slider = $('pod-seek')
-  const base = course.root + 'lessons/meet-ren/'
-  const showSlide = typeof Image === 'function' && lessonSlideshow(root.querySelector('.pod-art'), meetRen, base)
+  const base = course.root + lesson.path
+  const showSlide = typeof Image === 'function' && lessonSlideshow(root.querySelector('.pod-art'), originals, course.root+(lesson.artPath ?? lesson.path))
+  const beats = $('pod-beats')
+  const guide = lessonGuide = WordGuide.mount(root,{
+    get playing(){return lessonDeck.playing}, active:true,
+    pause:()=>lessonDeck.pause(), resume:()=>short && state.finished ? lessonDeck.load(0) : lessonDeck.play()
+  },short)
+  if (short) {
+    $('pod-lines').innerHTML = mixes.map((t,i)=>WordGuide.transcript(t,clock,i)).join('')
+    for (const [attr,kind] of [['prev','Previous line'],['next','Next line'],['loop','Repeat line']]) {
+      control(attr).title = kind
+      control(attr).setAttribute('aria-label',kind)
+    }
+    control('loop').hidden = true
+  }
   let lastState = {}, state, savedAt = -1
+  function showLengths() {
+    $('pod-length').textContent = total + (short?' lines':' tracks')+' · ' + lessonLength(mixes)
+    mixes.forEach((t,i) => $('pod-length-' + i).textContent = clock(t.duration))
+  }
+  showLengths()
   function redraw(s) {
     state = s
     if (showSlide) showSlide(s)
-    const t = meetRen[s.index]
-    const changed = s.index !== lastState.index
+    const t = s.track
+    const changed = t !== lastState.track
     if (changed) {
-      $('pod-topics').innerHTML = Ways.button(Ways.podcastKeys[s.index]) + Foundations.links(Foundations.podcast[s.index])
-      $('pod-index').textContent = 'Chapter ' + (s.index + 1) + ' of ' + total
-      $('pod-title').textContent = t.title
+      const guided = !!t.versions?.guided
+      $('pod-scope').textContent = guided ? 'Japanese examples' : 'Japanese dialogue'
+      $('pod-hint').textContent = guided
+        ? t.mode === 'guided' ? lesson.guidance : 'For teaching examples'
+        : t.versions ? lesson.cast : 'For the next scene'
+      root.querySelectorAll('[data-take]').forEach(el => {
+        el.hidden = el.dataset.take === 'guided' && !guided
+        el.setAttribute('aria-pressed', el.dataset.take === t.mode)
+      })
+      $('pod-topics').innerHTML = Ways.button(lesson.ways[s.index]) + Foundations.links(lesson.topics[s.index])
+      $('pod-index').textContent = (short?'Line ':'Chapter ') + (s.index + 1) + ' of ' + total
+      $('pod-title').textContent = short ? t.summary : t.title
       chapters.forEach((el,i) => i === s.index ? el.setAttribute('aria-current', 'step') : el.removeAttribute('aria-current'))
       slider.max = t.duration
       $('pod-duration').textContent = clock(t.duration)
       control('prev').disabled = s.index === 0
       control('next').disabled = s.index === last
-      $('pod-lines').innerHTML = t.cues.map((cue,i) =>
-        `<button data-cue="${i}"><time>${clock(cue.at)}</time><span><b>${cue.who}</b><span${cue.reading?' lang="ja"':''}>${cue.text}</span>${cue.reading?'<small>'+cue.reading+'</small>':''}</span></button>`).join('')
+      if (!short) $('pod-lines').innerHTML = WordGuide.transcript(t,clock)
+      $('wg-help').hidden = !t.cues.some(c=>c.model || c.mentions)
     }
     if (changed || s.line !== lastState.line || s.finished !== lastState.finished) {
       const cue = t.cues[s.line]
-      $('pod-who').textContent = s.finished ? 'Lesson complete' : cue?.who || 'Listen'
-      $('pod-words').textContent = s.finished ? 'Now try greeting Ren yourself.' : cue?.text || (s.index === 1 ? 'By the station map…' : t.summary)
-      $('pod-words').lang = !s.finished && cue?.reading ? 'ja' : 'en'
-      $('pod-reading').textContent = s.finished ? '' : cue?.reading || ''
-      root.querySelectorAll('[data-cue]').forEach((el,i) => i === s.line ? el.setAttribute('aria-current','true') : el.removeAttribute('aria-current'))
+      $('pod-who').textContent = s.finished ? 'Lesson complete' : cue?.take && t.versions
+        ? cue.who + ' · ' + dialogueLabels[cue.take] : cue?.who || 'Listen'
+      const pair = !s.finished && cue?.pair
+      const original = cue?.translation ? t.cues[s.line-1] : cue
+      const gloss = $('pod-gloss')
+      if (pair) {
+        $('pod-words').innerHTML = WordGuide.japanese(pair)
+        gloss.innerHTML = WordGuide.english(pair,original.context)
+      } else {
+        $('pod-words').innerHTML = s.finished ? lesson.finish :
+          cue ? WordGuide.host(cue) : lesson.leadIn?.[s.index] ?? t.summary
+        gloss.textContent = ''
+      }
+      $('pod-words').lang = pair ? 'ja' : 'en'
+      $('pod-reading').textContent = s.finished ? '' : original?.reading || ''
+      beats.hidden = s.finished || !cue?.beats
+      beats.innerHTML = beats.hidden ? '' : cue.beats.map(([,kana],i) =>
+        kana ? `<span data-mark="${i}">${kana}</span>` : '').join('')
+      root.querySelectorAll(short?'[data-turn]':'[data-cue]').forEach((el,i) =>
+        !s.finished && i === (short?s.index:s.line) ? el.setAttribute('aria-current','true') : el.removeAttribute('aria-current'))
     }
+    if (!beats.hidden && (changed || s.line !== lastState.line || s.mark !== lastState.mark)) {
+      beats.querySelectorAll('[data-mark]').forEach(el => {
+        el.classList.toggle('sounding', Number(el.dataset.mark) === s.mark)
+      })
+    }
+    guide.update(s,changed)
     if (s.playing !== lastState.playing || s.finished !== lastState.finished) {
       const toggle = control('toggle')
-      const label = s.playing ? 'Pause' : s.finished ? 'Replay final dialogue' : 'Play'
+      const label = s.playing ? 'Pause' : s.finished ? short?'Replay dialogue':'Replay final dialogue' : 'Play'
       toggle.title = label
       toggle.setAttribute('aria-label',label)
       toggle.innerHTML = s.playing ? pause : icon('play')
@@ -156,10 +268,6 @@ function openLesson(autoplay = false) {
     if (s.error !== lastState.error) {
       $('pod-error').hidden = !s.error
       $('pod-error').textContent = s.error
-    }
-    if (s.rate !== lastState.rate) {
-      control('speed').textContent = s.rate + '×'
-      control('speed').setAttribute('aria-pressed',s.rate === .5)
     }
     if (s.repeat !== lastState.repeat) {
       control('loop').setAttribute('aria-pressed',s.repeat === 'chapter')
@@ -172,13 +280,15 @@ function openLesson(autoplay = false) {
     $('pod-elapsed').textContent = clock(s.position)
     if (changed || !s.playing || Math.abs(s.position - savedAt) >= 3) {
       savedAt = s.position
-      db.meetRen = {index:s.index, position:s.position, finished:s.finished}
+      const record = {index:s.index, position:s.position, finished:s.finished, ...settings}
+      if (id==='meet-ren') db.meetRen = record
+      else (db.audioLessons ??= {})[id] = record
       save()
     }
     lastState = s
   }
-  const bookmark = db.meetRen?.finished ? {} : (db.meetRen || {})
-  const deck = lessonDeck = Learning.playlist(meetRen, base, redraw, bookmark)
+  lesson.migrate?.(bookmark,mixes)
+  const deck = lessonDeck = Learning.playlist(mixes, base, redraw, bookmark)
   slider.addEventListener('input', () => deck.seek(Number(slider.value), state.playing))
   function showPlayer() {
     const player = root.querySelector('.pod-main')
@@ -188,17 +298,28 @@ function openLesson(autoplay = false) {
     deck.load(index)
     showPlayer()
   }
-  function replay(speed) {
-    deck.changeRepeat('off')
-    deck.speed(speed)
-    jump(last)
+  function selectTake(key, value, jumpTo) {
+    if (settings[key] !== value) {
+      settings[key] = value
+      mixes = lessonMixes(settings,lesson)
+      showLengths()
+      deck.replaceTracks(mixes, jumpTo)
+    } else if (jumpTo !== undefined) deck.load(jumpTo)
   }
   root.addEventListener('click', event => {
-    const el = event.target.closest('button')
+    const el = event.target.closest('button') || event.target.closest('.wg-row')?.querySelector('.wg-jump')
     if (!el || el.disabled) return
-    const {chapter, cue, control} = el.dataset
+    if (guide.click(el,event)) return
+    const {chapter, cue, control, take, replay} = el.dataset
     if (chapter !== undefined) return jump(Number(chapter))
-    const t = meetRen[state.index]
+    if (el.dataset.turn !== undefined) return jump(Number(el.dataset.turn))
+    const t = state.track
+    if (take) return selectTake(t.versions?.guided ? 'examples' : 'scene', take)
+    if (replay) {
+      deck.changeRepeat('off')
+      selectTake('scene', replay, lesson.replay)
+      return showPlayer()
+    }
     if (cue !== undefined) {
       deck.seek(t.cues[Number(cue)].at)
       return showPlayer()
@@ -207,8 +328,8 @@ function openLesson(autoplay = false) {
       case 'back': go('learn'); break
       case 'prev': deck.load(state.index - 1); break
       case 'next': deck.load(state.index + 1); break
-      case 'toggle': state.playing ? deck.pause() : deck.play(); break
-      case 'speed': deck.speed(state.rate === 1 ? .5 : 1); break
+      case 'restart': deck.changeRepeat('off'); jump(0); break
+      case 'toggle': state.playing ? deck.pause() : short && state.finished ? deck.load(0) : deck.play(); break
       case 'loop': deck.changeRepeat(state.repeat === 'chapter' ? 'off' : 'chapter'); break
       case 'repeat': deck.seek(t.cues[Math.max(0,state.line)].at); break
       case 'line': {
@@ -220,9 +341,7 @@ function openLesson(autoplay = false) {
         }
         break
       }
-      case 'full': replay(1); break
-      case 'half': replay(.5); break
-      case 'practice': openArrival(0); break
+      case 'practice': arrival>=0 ? openArrival(arrival) : start(pilot); break
     }
   })
   topPage()

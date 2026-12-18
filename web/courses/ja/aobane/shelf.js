@@ -86,7 +86,7 @@ const Shelf = (() => {
     if (reader) stopLines()
     stopAudio()
     setStationNoise(false)
-    const context = pod ? 'Meet Ren' : main.querySelector('.arrival h1, .lessonbar h2, .reader h1')?.textContent
+    const context = pod ? currentAudioLesson.title : main.querySelector('.arrival h1, .lessonbar h2, .reader h1')?.textContent
     const label = context || ({learn:'lessons',curriculum:'curriculum',review:'review',progress:'progress'})[page]
     $('fd-return').innerHTML = (autoplay || reader ? icon('play') + ' Resume ' : '<span aria-hidden="true">←</span> Back to ') +
       escape(label) + (pod ? `<small>${escape($('pod-index').textContent.split(' of ')[0])} · ${$('pod-elapsed').textContent}</small>` : '')
@@ -510,5 +510,5 @@ const Shelf = (() => {
         return render()
     }
   }
-  return {mount,open,dismiss,message}
+  return {mount,open,dismiss,message, get isOpen(){return !!dialog?.open}}
 })()
