@@ -1,0 +1,37 @@
+name: Upload revised Meet Ren recordings to LFS
+on:
+  push:
+    branches: ['feature/meet-ren-audio-lesson']
+    paths: ['.transfer/**']
+permissions:
+  contents: write
+jobs:
+  transfer:
+    if: github.repository == 'tyson-benson/language-learning' && github.event.before == '6d11dc7d0faaddce8d205cdd02ed6ad8be435273'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          lfs: false
+      - name: Check integrity and upload the verified lesson media
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install --local
+          cat > "$RUNNER_TEMP/checks" <<'END'
+          b654510ce9f327cadde01b849c8e1c5f582019da2da58190c63047c462902d72  .transfer/0.bin
+          2495bb8f39e38f6098122c408828c0012a29ff338a7cf4070c898cc28df4f57a  .transfer/1.bin
+          8e89ead2c4494efa01dc2472a1dc03007f5a37d8f305156713eb178e8fd925be  .transfer/2.bin
+          f1273c48893ad05287f6fa58cdcbde47dabaa21ce84388ce1e96c7a2b3ee8f4b  .transfer/3.bin
+          d17f4ab0fa99f595135647b75aeedadba07e42943557ae0a43ebc2d5feef6cb8  .transfer/4.bin
+          bbc8ad9d9cd7f3ac7db806326301837557c958d26dc87def478cd09c2abdd5a0  .transfer/5.bin
+          ce99d55ae8e9bbf6a6b776a574d760b7fe6d0e955a0c01663112cf1c15d5b9e5  .transfer/6.bin
+          1fd4d0f75f4951ee560a32c643993d0be1ac6771bf06a0a7dda0b9af05c1a450  .transfer/7.bin
+          END
+          sha256sum --check "$RUNNER_TEMP/checks"
+          while read -r oid file; do
+            git lfs clean "$file" < "$file" > "$RUNNER_TEMP/pointer"
+            grep -Fxq "oid sha256:$oid" "$RUNNER_TEMP/pointer"
+          done < "$RUNNER_TEMP/checks"
+          cut -c1-64 "$RUNNER_TEMP/checks" | git lfs push --object-id origin --stdin
