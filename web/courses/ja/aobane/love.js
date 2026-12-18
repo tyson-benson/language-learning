@@ -1,8 +1,8 @@
 tracks.push({
  id:'love',title:'Language of love',long:'The language of love',icon:'heart',hours:[100,200,300],
- heading:'Speak as Ren and Aki',description:'Try a short lesson at each level. Read a message, listen to the reply and take two turns in the conversation.',
+ heading:'Speak as Ren and Aki',description:`Read all ${chapters.length} scenes from either side of the conversation, or try a short spoken lesson at each level.`,
  bands:['From a shared table to a first date','Getting to know the person you love','Working out a future together'],
- goals:['Ask to sit down, make an invitation, notice a change in tone and express affection without assuming how the other person feels.','Talk about private jokes, money, family and missed calls. Notice when an offer of help misses the point and try again.','Hear what is uncertain in a warm reply, compare two accounts of a decision and agree how to revisit a plan.']
+ goals:['Ask to sit down, make an invitation, notice a change in tone and express affection without assuming how the other person feels.','Share a childhood memory, introduce a partner to family and listen after a missed call.','Stay close across two cities, talk about individual ambitions and decide what sharing a home could look like.']
 })
 function loveLesson(ref,ep,min,role,about,ruby,notice,practice){
  const m=curriculum.find(a=>a.id===ref),e=m.episodes[ep-1]
@@ -57,15 +57,19 @@ scenes.push(
 
 let roleMode='',showKana=false,englishAll=false,openedLines=new Set(),englishLines=new Set(),storyPlayback=0
 function nextChapter(){
- const n=db.lastChapter||0
- if(!db.readChapters[chapters[n].id])return n
- const next=chapters.findIndex((v,i)=>i>n&&!db.readChapters[v.id])
- return next!==-1?next:Math.max(0,chapters.findIndex(v=>!db.readChapters[v.id]))
+ const order=courseMap.readingOrder
+ const here=Math.max(0,order.indexOf(db.lastChapter))
+ for(let offset=0;offset<order.length;offset++){
+   const slot=order[(here+offset)%order.length]
+   if(!db.readChapters[chapters[slot].id])return slot
+ }
+ return order[0]
 }
 
 function getStoryCard(n,i){
  const scene=chapters[n],line=scene.lines[i]
- return {track:3,ref:scene.id,level:levels[Math.floor(n/10)],title:curriculum[90+n].title,clip:storyClip(n,i),prompt:line[2],text:line[1],voice:line[3]||line[1]}
+ if (storyWays[scene.id][0]===i) return Ways.card('way:story-'+scene.id+':0')
+ return {track:3,ref:scene.id,level:levels[courseMap.byId.get(scene.id).band],title:courseMap.byId.get(scene.id).module.title,clip:storyClip(n,i),prompt:line[2],text:line[1],voice:line[3]||line[1]}
 }
 function saveLine(i){
  const n=db.lastChapter,id='line-'+n+'-'+i,t=getStoryCard(n,i).text.replace(/\s/g,'')
@@ -76,16 +80,18 @@ function stopLines(){
  storyPlayback++;stopAudio()
  if($('playlines'))$('playlines').innerHTML=icon('audio')+' Play scene'
 }
-function playLines(){
+let storyCursor = 0
+function playLines(from=0){
  if($('playlines').textContent.includes('Stop')){stopLines();return}
  const run=++storyPlayback,n=db.lastChapter
  $('playlines').innerHTML='Stop playback'
  const play=i=>{
   if(run!==storyPlayback)return
-  if(i===4){stopLines();return}
+  if(i===chapters[n].lines.length){stopLines();return}
+  storyCursor=i
   playCard(getStoryCard(n,i),()=>setTimeout(()=>play(i+1),330))
  }
- play(0)
+ play(from)
 }
 function toggleSet(set,i){if(set.has(i))set.delete(i);else set.add(i);drawLines()}
 function drawLines(){
@@ -101,32 +107,46 @@ function drawLines(){
   ${roleMode===who?`<button class="link" onclick="toggleSet(openedLines,${i})">${hidden?'Reveal Japanese':'Hide Japanese'}</button>`:''}
   ${!hidden?`<button class="link" onclick="stopLines();playCard(getStoryCard(${n},${i}))" aria-label="Listen to line ${i+1}">${icon('audio')} Listen</button>
   ${!englishAll&&roleMode!==who?`<button class="link" onclick="toggleSet(englishLines,${i})">${gloss?'Hide English':'English'}</button>`:''}
-  <button class="link" onclick="saveLine(${i})" ${saved?'disabled':''}>${saved?'In review deck':'Add to review'}</button>`:''}</div></div></div>`
+  <button class="link" data-review-id="line-${n}-${i}" onclick="saveLine(${i})" ${saved?'disabled':''}>${saved?'In review deck':'Add to review'}</button>`:''}</div></div></div>`
  }).join('')
 }
 function markRead(n){
  db.readChapters[chapters[n].id]=true;save()
- if(n<29)openChapter(n+1)
- else {go('learn');signal(Object.keys(db.readChapters).length+' of 30 scenes read. Your place has been saved.')}
+ const order=courseMap.readingOrder
+ const next=order[order.indexOf(n)+1]
+ if(next!==undefined)openChapter(next)
+ else {go('learn');signal(Object.keys(db.readChapters).length+' of '+chapters.length+' scenes read. Your place has been saved.')}
+}
+function chapterOptions(n){
+ const paths=courseMap.paths[tracks.findIndex(t=>t.id==='love')]
+ return paths.map((path,band)=>{
+   const options=path.items.map(({module:m,chapter})=>
+     `<option value="${chapter}" ${n===chapter?'selected':''}>${m.id} · ${m.title}${db.readChapters[m.id]?' ✓':''}</option>`
+   ).join('')
+   return `<optgroup label="${levels[band]}">${options}</optgroup>`
+ }).join('')
 }
 function openChapter(n){
+ const order=courseMap.readingOrder, position=order.indexOf(n)
  cleanup();stopLines();page='learn';nav()
  db.lastChapter=n;openedLines.clear();englishLines.clear();save()
- const scene=chapters[n],m=curriculum[90+n],lessonId=scenes.findIndex(s=>s.ref===scene.id)
+ const scene=chapters[n],m=courseMap.byId.get(scene.id).module,lessonId=scenes.findIndex(s=>s.ref===scene.id)
  main.innerHTML=`<section class="narrow reader">
- <div class="between"><button class="link" onclick="go('learn')">Back to lessons</button><span class="small">${Object.keys(db.readChapters).length} of 30 read</span></div>
- <select aria-label="Choose a scene" onchange="openChapter(Number(this.value))">${levels.map((lev,g)=>`<optgroup label="${lev}">${chapters.slice(g*10,g*10+10).map((ch,i)=>`<option value="${g*10+i}" ${n===g*10+i?'selected':''}>${ch.id} · ${curriculum[90+g*10+i].title}${db.readChapters[ch.id]?' ✓':''}</option>`).join('')}</optgroup>`).join('')}</select>
+ <div class="between"><button class="link" onclick="go('learn')">Back to lessons</button><span class="small">${Object.keys(db.readChapters).length} of ${chapters.length} read</span></div>
+ <select aria-label="Choose a scene" onchange="openChapter(Number(this.value))">${chapterOptions(n)}</select>
  <div class="box">
- <div class="label">${levels[Math.floor(n/10)]} · Scene ${n+1} ${db.readChapters[scene.id]?' · Read':''}</div>
+ <div class="label">${levels[courseMap.byId.get(scene.id).band]} · Scene ${position+1} ${db.readChapters[scene.id]?' · Read':''}</div>
  <h1>${m.title}</h1><p>${scene.setting}</p>
  <div class="tabs modes">${['','Aki','Ren'].map(v=>`<button class="${v===roleMode?'on':''}" aria-pressed="${v===roleMode}" onclick="roleMode='${v}';openChapter(${n})">${v?'Be '+v:'Read both'}</button>`).join('')}</div>
  ${roleMode?'<p class="small">Say your lines in Japanese from the English cues. Reveal each model when you’re ready.</p>':''}
  <p class="small gap">${scene.lines.every((_,i)=>storyClip(n,i))?"Recorded with the Aobane cast":"Practice reading · browser voice for unrecorded lines"}</p><div class="readtools">${roleMode?'':`<button class="link" id="playlines" onclick="playLines()">${icon('audio')} Play scene</button>`}
  <label><input type="checkbox" ${englishAll?'checked':''} onchange="englishAll=this.checked;englishLines.clear();drawLines()"> English</label>
- ${n<10?`<label><input type="checkbox" ${showKana?'checked':''} onchange="showKana=this.checked;drawLines()"> Kana</label>`:''}</div>
+ ${courseMap.byId.get(scene.id).band===0?`<label><input type="checkbox" ${showKana?'checked':''} onchange="showKana=this.checked;drawLines()"> Kana</label>`:''}</div>
  <div id="lines"></div>
  <div class="note"><b>Listen for this</b>${scene.note}</div>
+ ${roleMode ? '' : Ways.button('story-'+scene.id)}
+ ${Foundations.links(foundationTopics[scene.id])}
  ${lessonId>=0?`<button class="link stack" onclick="start(${lessonId})">Try the lesson · ${scenes[lessonId].title2}</button>`:''}
- <div class="actions">${n?`<button class="link" onclick="openChapter(${n-1})">Previous</button>`:''}<button class="btn hot" onclick="markRead(${n})">${n===29?'Finish scene':db.readChapters[scene.id]?'Next scene':'Mark read & continue'}</button></div></div></section>`
+ <div class="actions">${position>0?`<button class="link" onclick="openChapter(${order[position-1]})">Previous</button>`:''}<button class="btn hot" onclick="markRead(${n})">${position===order.length-1?'Finish scene':db.readChapters[scene.id]?'Next scene':'Mark read & continue'}</button></div></div></section>`
  drawLines();topPage()
 }

@@ -6,15 +6,19 @@ const vm = require('node:vm')
 
 // Run the actual classic scripts in catalogue order. Stub browser I/O only.
 // Audio completion is explicit so a test can navigate away mid-utterance.
-function openCourse(storage = new Map()) {
+function openCourse(storage = new Map(), hash = '', search = '') {
   const elements = new Map()
   function element(id) {
     if (!elements.has(id)) elements.set(id, {
-      style: {}, children: [], classList: { add() {} },
+      textContent:'', style: { setProperty() {} }, children: [], classList: { add() {}, remove() {} },
+      showModal() { this.open=true }, close() { this.open=false },
       addEventListener(type, fn) { this[type] = fn },
       querySelector(selector) { return element(selector) },
       querySelectorAll() { return [] },
-      focus() {}, scrollIntoView() {}, pause() {}
+      setAttribute(k,v) { this[k] = String(v) },
+      removeAttribute(k) { delete this[k] },
+      getBoundingClientRect() { return { top:0 } },
+      focus() {}, scrollIntoView() {}, pause() {}, insertAdjacentHTML() {}
     })
     return elements.get(id)
   }
@@ -29,9 +33,10 @@ function openCourse(storage = new Map()) {
     load() {}
   }
   const context = vm.createContext({
-    Audio, document: { getElementById: element },
+    Audio, document: { getElementById: element, createElement:element,
+      documentElement:element('html'), body:{append(){}} },
     localStorage: { getItem: k => storage.get(k), setItem: (k, v) => storage.set(k, v) },
-    location: { hash: '' }, history: { replaceState() {} },
+    location: { hash,search }, URLSearchParams, history: { replaceState() {} },
     addEventListener() {}, scrollTo() {}, clearTimeout() {}, setTimeout() {}
   })
   context.window = context
@@ -65,7 +70,7 @@ function openCourse(storage = new Map()) {
     context.choose(question.correct)
     assert.ok(buttons.every(b => b.disabled))
   }
-  return { run, click, answer, finishAudio, element, player, api: context, db: run('db') }
+  return { run, click, answer, finishAudio, element, get player(){ return player }, api: context, db: run('db') }
 }
 
 test('all eight station sessions reach review, including five shuffled vowels', () => {
@@ -210,4 +215,364 @@ test('review requires a reveal and a rating persists after reloading', () => {
   assert.equal(reloaded.db.cards[id].stage, 1)
   assert.equal(reloaded.api.due().length, count - 1)
   assert.ok(!reloaded.api.due().includes(id))
+})
+
+test('Meet Ren opens with the audio lesson, remembers a chapter and returns to the right practice step', () => {
+  const storage = new Map()
+  const first = openCourse(storage)
+  const seconds = Math.round(first.run('meetRen.reduce((total,t) => total + t.duration, 0)'))
+  assert.ok(first.element('app').innerHTML.includes(`Play lesson · ${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`))
+  first.api.startStation(0)
+  const action = data => first.element('.pod').click({target:{closest:()=>({dataset:data})}})
+  assert.match(first.player.src,/01-welcome\.mp3\?v=[a-f0-9]{12}$/)
+  assert.ok(first.player.playing)
+  action({chapter:'2'})
+  action({cue:'3'})
+  const position = first.player.currentTime
+  assert.ok(position > 0)
+  action({control:'toggle'})
+  assert.equal(first.player.playing,false)
+  assert.equal(first.api.arrivalStats().done,0)
+  assert.equal(first.db.arrivals['B01-01'],undefined)
+  const again = openCourse(storage)
+  again.api.openLesson()
+  assert.match(again.player.src,/03-meaning\.mp3\?v=[a-f0-9]{12}$/)
+  assert.equal(again.player.currentTime,position)
+  action({control:'half'})
+  assert.match(first.player.src,/08-replay\.mp3\?v=[a-f0-9]{12}$/)
+  assert.equal(first.player.playbackRate,.5)
+  action({control:'full'})
+  assert.equal(first.player.playbackRate,1)
+  action({control:'practice'})
+  assert.equal(first.player.playing,false)
+  first.click('next')
+  first.api.openLesson(true)
+  action({control:'practice'})
+  assert.equal(first.db.arrivals['B01-01'].step,1)
+  assert.equal(first.api.arrivalStats().done,0)
+})
+
+test('following a topic and related links preserves the exact podcast, loop and speed', () => {
+  const studio = openCourse()
+  const {run, element, db} = studio
+  studio.api.openLesson()
+  const pod = run('lessonDeck')
+  pod.load(4)
+  pod.speed(.5)
+  pod.seek(11.448)
+  pod.changeRepeat('line')
+  const shelf = run('Shelf')
+  const topic = element('pod-topics')
+  assert.match(topic.innerHTML,/Names and です/)
+  const player = studio.player
+  shelf.open('desu',topic)
+  assert.ok(!player.playing && !pod.playing)
+  assert.match(element('fd-body').innerHTML,/Names and です/)
+  shelf.open('negatives',element('fd-body'))
+  assert.match(element('fd-body').innerHTML,/Saying no/)
+  assert.equal(db.meetRen.position,11.448)
+  shelf.dismiss()
+  assert.ok(player.playing && pod.playing)
+  assert.equal(player.currentTime,11.448)
+  assert.equal(player.playbackRate,.5)
+  assert.equal(element('[data-control="line"]').textContent,'Stop loop')
+  assert.equal(run('lessonDeck'),pod)
+  pod.pause()
+  shelf.open('kana',topic)
+  assert.match(element('fd-body').innerHTML,/Hiragana · Basic/)
+  shelf.dismiss()
+  assert.ok(!player.playing && !pod.playing)
+  assert.deepEqual(Object.keys(db.cards),[])
+  assert.equal(db.foundationPractice,undefined)
+  pod.close()
+})
+
+test('a shelf visit preserves a quiz attempt, including the selected answer', () => {
+  const {api, run, element, db} = openCourse()
+  api.start(0)
+  api.move(1)
+  const q = run('scenes[0].read')
+  const opts = element('answers').children = q.opts.map(()=>({ classList:{add(){}} }))
+  const wrong = (q.correct+1)%opts.length
+  api.choose(wrong)
+  const before = JSON.stringify(db.sessions[0])
+  const shelf = run('Shelf')
+  shelf.open('kana',element('sound'))
+  shelf.dismiss()
+  assert.ok(opts[wrong].disabled)
+  assert.equal(JSON.stringify(db.sessions[0]),before)
+  assert.equal(run('step'),1)
+  api.choose(q.correct)
+  assert.ok(opts.every(o=>o.disabled))
+})
+
+test('shared review keeps homographs, skips duplicates and persists separate skill ratings', () => {
+  const storage = new Map()
+  const {run,api,element,db} = openCourse(storage)
+  const f = run('Foundations')
+  const term = id => f.sheets.get(id).rows.find(r=>r[0]==='一日')
+  for(const id of ['duration','dates','duration']) f.addCard(id,term(id))
+  assert.equal(api.due(4).length,2)
+  assert.equal(api.due(0).length,0)
+  api.go('review')
+  run('filter=4; revealed=true; review()')
+  assert.match(element('app').innerHTML,/いちにち/)
+  api.grade(2)
+  run('revealed=true; review()')
+  assert.match(element('app').innerHTML,/ついたち/)
+  api.grade(2)
+  assert.match(element('app').innerHTML,/Explore Foundations/)
+  assert.equal(db.foundationPractice,undefined)
+  f.rate('dates',term('dates'),0,true)
+  f.rate('dates',term('dates'),1,false)
+  const after = openCourse(storage)
+  assert.equal(after.api.due(4).length,0)
+  assert.equal(after.api.cardsFor(4).length,2)
+  const scores = after.run('Foundations')
+  assert.equal(scores.results('dates',0).recalled,1)
+  assert.equal(scores.results('dates',1).recalled,0)
+  assert.equal(scores.results('dates',1).count,1)
+  assert.equal(scores.results('dates',2).count,0)
+  assert.equal(scores.results('duration',0).count,0)
+})
+
+test('curriculum links, filters and sample lessons follow the chosen track and level', () => {
+  const {api,run,element}=openCourse(new Map(),'#core/advanced')
+  const html=()=>element('app').innerHTML
+  assert.equal(run('page'),'curriculum')
+  assert.match(html(),/1,700 planned hours · 70 modules · 350 episodes/)
+  assert.match(html(),/1,000 hours · 40 modules · 200 episodes/)
+  assert.equal(html().match(/class="plan-module"/g).length,40)
+  assert.equal(html().match(/Independent task · 5 h/g).length,40)
+  assert.match(html(),/start\(2\).*Try sample lesson/)
+  api.filterPlan('arc-5')
+  const group=element('plan-list').innerHTML
+  assert.match(group,/Showing 5 of 40 modules/)
+  assert.match(group,/The spare key[\s\S]*Who closes the café[\s\S]*Bread before sunrise/)
+  assert.match(group,/start\(2\).*Open voiced pilot/)
+  api.filterPlan('Health, ageing and wellbeing')
+  assert.match(element('plan-list').innerHTML,/Showing 3 of 40 modules/)
+  api.filterPlan('')
+  assert.equal(element('plan-list').innerHTML.match(/Independent checkpoint/g).length,40)
+  api.go('curriculum',1)
+  assert.match(html(),/500 hours · 20 modules · 100 episodes/)
+  assert.match(html(),/start\(1\).*Open voiced pilot/)
+  api.go('curriculum',0)
+  assert.match(html(),/200 hours · 10 modules · 50 episodes/)
+  assert.match(html(),/Independent task · 4 h/)
+  assert.match(html(),/Open eight beginner sessions/)
+  for (let track=1;track<=3;track++) {
+    api.chooseTrack(track)
+    for(let band=0;band<3;band++){
+      api.go('curriculum',band)
+      const count=track===2 ? [10,12,20][band] : [10,16,24][band]
+      const hours=track===2 ? [4,5,5][band] : [2,2.5,2.5][band]
+      assert.ok(html().includes(track===2 ? '42 modules · 210 episodes' : '50 modules · 250 episodes'))
+      assert.equal(html().match(/class="plan-module"/g).length,count)
+      assert.equal(html().split('Independent task · '+hours+' h').length-1,count)
+      assert.match(html(),/plan-filter/)
+      if(band) assert.ok(html().includes('Inside a typical '+(hours*5)+'-hour module'))
+      api.filterPlan('arc-0')
+      assert.match(element('plan-list').innerHTML,/Show all/)
+      assert.ok(html().includes('start('+(track*3+band)+')'))
+    }
+  }
+})
+
+test('new and legacy review keys resolve across all tracks after a reload', () => {
+  const storage=new Map()
+  const {api,run,db}=openCourse(storage)
+  const chapters=run('chapters')
+  for(const [n,ch] of chapters.entries()){
+    api.openChapter(n)
+    const c=api.getStoryCard(n,0)
+    assert.equal(c.ref,ch.id)
+    assert.equal(c.title,run('curriculum').find(m=>m.id===ch.id).title)
+    assert.equal(c.level,({B:'Beginner',I:'Intermediate',A:'Advanced'})[ch.id[1]])
+  }
+  api.openChapter(29)
+  db.cards['line-26-0']={at:123,stage:3}
+  db.cards['ex-A07-3']={at:234,stage:4}
+  for(const ref of ['B01','I05','I20','A40','FB10','SI06','LA07']) api.addExample(ref,0,{})
+  const next=openCourse(storage)
+  assert.equal(next.api.cardContent('ex-A07-3').text,'毎晩は難しくても、上演日だけは最終便を残せませんか。')
+  assert.equal(next.db.cards['ex-A07-3'].stage,4)
+  assert.equal(next.api.cardContent('line-26-0').ref,'LA07')
+  assert.equal(next.api.cardContent('ex-I20-0').level,'Intermediate')
+  assert.equal(next.api.cardContent('ex-A40-0').level,'Advanced')
+  assert.deepEqual([0,1,2,3].map(t=>next.api.cardsFor(t).length),[5,1,1,2])
+  assert.equal(next.db.lastChapter,29)
+})
+
+
+test('reader navigates additions in story order and resumes the original ending',()=>{
+  const storage=new Map()
+  const {api,db,run,element}=openCourse(storage,'#love/intermediate')
+  const chapters=run('chapters')
+  const chapterId=()=>chapters[db.lastChapter].id
+  const slot=id=>chapters.findIndex(c=>c.id===id)
+  api.filterPlan('Shared memories')
+  const list=element('plan-list').innerHTML
+  assert.match(list,/Showing 2 of 16 modules/)
+  assert.ok(list.includes('openChapter('+slot('LI11')+')'))
+  api.openChapter(10)
+  assert.equal(chapterId(),'LI01')
+  api.markRead(10)
+  assert.equal(chapterId(),'LI11')
+  assert.match(element('app').innerHTML,/Intermediate · Scene 12 /)
+  assert.match(element('app').innerHTML,/openChapter\(10\)">Previous/)
+  api.saveLine(0)
+  const key='line-'+db.lastChapter+'-0'
+  const reloaded=openCourse(storage)
+  assert.equal(reloaded.api.nextChapter(),slot('LI11'))
+  assert.equal(reloaded.api.cardContent(key).ref,'LI11')
+  api.markRead(db.lastChapter)
+  assert.equal(chapterId(),'LI02')
+  api.openChapter(slot('LA24'))
+  api.markRead(db.lastChapter)
+  assert.equal(chapterId(),'LA10')
+  assert.match(element('app').innerHTML,/Advanced · Scene 50 /)
+  assert.match(element('app').innerHTML,/Finish scene/)
+  api.markRead(db.lastChapter)
+  assert.equal(run('page'),'learn')
+  for(const c of chapters.slice(0,30))db.readChapters[c.id]=true
+  assert.equal(api.nextChapter(),slot('LI12'))
+})
+
+test('every episode has an audience change, with stable source keys and readable beginner and pilot alternatives', () => {
+  const {api,run}=openCourse()
+  const {Ways,curriculum,scenes,recordings,Foundations}=run('({Ways,curriculum,scenes,recordings,Foundations})')
+  let episodes=0
+  for (const m of curriculum) m.episodes.forEach((episode,i)=>{
+    const entry=Ways.entries.get(m.id+'-'+(i+1))
+    assert.ok(entry, m.id)
+    assert.equal(entry.options[0].text,episode.example)
+    assert.equal(entry.gloss,episode.gloss)
+    assert.equal(Ways.reviewKey(entry,0),'ex-'+m.id+'-'+i)
+    episodes++
+  })
+  assert.equal(episodes,1060)
+  const keys=new Set()
+  for (const entry of Ways.entries.values()) {
+    const {options,key,band,note}=entry
+    assert.ok(note.trim() && options.length>=2,key)
+    for (const field of ['style','audience','text']) assert.equal(new Set(options.map(o=>o[field])).size,options.length,key+' '+field)
+    for (const id of Ways.related(entry)) assert.ok(Foundations.sheets.has(id),key+' '+id)
+    options.forEach((opt,i)=>{
+      const id=Ways.reviewKey(entry,i)
+      assert.ok(!keys.has(id),id)
+      keys.add(id)
+      const card=api.cardContent(id)
+      assert.ok(opt.audience.trim() && opt.text.trim() && Ways.labels[opt.style],key)
+      assert.equal(card.text,opt.text,id)
+      assert.ok(card.prompt.includes(opt.audience),id)
+      assert.equal(card.style,Ways.labels[opt.style],id)
+      if (opt.clip) assert.equal(recordings[opt.clip].text.replaceAll('レン','れん'),opt.text.replaceAll('レン','れん'),id)
+      if (band===0 || scenes.some(s=>Ways.pilotKey(s)===key)) {
+        assert.ok(opt.reading?.trim(),id)
+        assert.doesNotMatch(Ways.roman(opt.reading),/[ぁ-ヺ一-龯]/u,id)
+      }
+    })
+  }
+  for (const s of scenes) {
+    const entry=Ways.entries.get(Ways.pilotKey(s))
+    assert.equal(entry.options[0].text,s.phrase)
+    assert.equal(entry.options[0].clip,run('lessonAudio')[s.ref].phrase)
+  }
+  assert.equal(Ways.roman('こんにちは。わたし は おちゃ を のみます。'),'konnichiwa. watashi wa ocha o nomimasu.')
+  assert.equal(Ways.roman('なんわ まで みた？'),'nanwa made mita?')
+})
+
+test('each story comparison follows a real line, the reader hides answers in role play, and every station chapter has a comparison',()=>{
+  const {run,api,element}=openCourse()
+  const {Ways,storyWays,chapters,arrivals,meetRen}=run('({Ways,storyWays,chapters,arrivals,meetRen})')
+  assert.equal(Object.keys(storyWays).length,chapters.length)
+  chapters.forEach((ch,i)=>{
+    const entry=Ways.entries.get('story-'+ch.id)
+    const line=storyWays[ch.id][0]
+    assert.equal(ch.lines[line][1],entry.options[0].text)
+    assert.equal(Ways.reviewKey(entry,0),'line-'+i+'-'+line)
+  })
+  const n=chapters.findIndex(c=>c.id==='LB06')
+  api.openChapter(n)
+  assert.match(element('app').innerHTML,/ways:story-LB06/)
+  run("roleMode='Ren'")
+  api.openChapter(n)
+  assert.doesNotMatch(element('app').innerHTML,/ways:story-LB06/)
+  assert.equal(Ways.arrivalsKeys.length,arrivals.length)
+  assert.equal(Ways.podcastKeys.length,meetRen.length)
+  for(const k of [...Ways.arrivalsKeys,...Ways.podcastKeys]) assert.ok(Ways.entries.has(k))
+})
+
+test('compare, listen, change audience and resume without losing the pilot or confusing practice and review',()=>{
+  const storage=new Map()
+  const {api,run,element,db,finishAudio}=openCourse(storage)
+  const shelf=run('Shelf')
+  api.start(run('scenes.findIndex(s=>s.ref==="FB02")'))
+  const lesson=element('app').innerHTML
+  assert.match(lesson,/ways:FB02-2/)
+  shelf.open('ways:FB02-2',element('sound'))
+  const body=element('fd-body')
+  function act(fd,id,i) {
+    const button={dataset:{fd,id,i:String(i)},setAttribute(){}}
+    element('dialog').click({target:{closest:()=>button}})
+  }
+  assert.match(body.innerHTML,/何話まで見た？/)
+  assert.match(body.innerHTML,/ご覧になりましたか/)
+  assert.match(body.innerHTML,/nanwa made mita/)
+  act('way-hear',null,0)
+  finishAudio('FB02-phrase')
+  act('way-save',null,0)
+  act('way-save',null,1)
+  act('way-mode','say')
+  assert.match(body.innerHTML,/Close friend/)
+  assert.doesNotMatch(body.innerHTML,/何話まで見た？/)
+  act('way-reveal')
+  assert.match(body.innerHTML,/何話まで見た？/)
+  act('way-hit')
+  act('way-mode','notice')
+  assert.doesNotMatch(body.innerHTML,/Why it changes/)
+  act('way-choose',null,1)
+  act('way-mode','compare')
+  shelf.open('speech-endings')
+  assert.match(body.innerHTML,/Return to Ways to say it/)
+  act('back-ways')
+  assert.match(body.innerHTML,/何話まで見た？/)
+  shelf.dismiss()
+  assert.equal(element('app').innerHTML,lesson)
+  assert.equal(db.history,0)
+  const after=openCourse(storage)
+  const stats=after.db.speechPractice['FB02-2']
+  assert.equal(stats.say[1],true)
+  assert.equal(Object.keys(stats.notice).length,1)
+  assert.equal(after.api.due(1).length,2)
+  assert.match(after.api.cardContent('ex-FB02-1').prompt,/New fan/)
+  assert.match(after.api.cardContent('way:FB02-2:1').prompt,/Close friend/)
+  after.api.go('progress')
+  assert.match(after.element('app').innerHTML,/Said it independently/)
+})
+
+test('a shared pilot opens beneath the comparison and a bad comparison key is ignored',()=>{
+  const {run,element}=openCourse(new Map(),'','?lesson=FB02&reference=ways:FB02-2')
+  assert.match(element('fd-body').innerHTML,/Close friend/)
+  run('Shelf.dismiss()')
+  assert.match(element('app').innerHTML,/No spoilers, please/)
+  const other=openCourse(new Map(),'','?reference=ways:not-found')
+  assert.ok(!other.element('dialog').open)
+})
+
+test('a comparison plays the cast first and closing the shelf cancels the remaining audience',()=>{
+  const {api,run,finishAudio,element}=openCourse()
+  const utterances=[]
+  api.SpeechSynthesisUtterance=class {constructor(text){this.text=text}}
+  api.speechSynthesis={speak:u=>utterances.push(u),cancel(){},getVoices:()=>[{lang:'ja-JP'}]}
+  const shelf=run('Shelf')
+  shelf.open('ways:FB02-2',element('sound'))
+  element('dialog').click({target:{closest:()=>({dataset:{fd:'way-all'}})}})
+  finishAudio('FB02-phrase')
+  assert.equal(utterances[0].text,'なんわまでみた？')
+  assert.equal(utterances[0].lang,'ja-JP')
+  shelf.dismiss()
+  utterances[0].onend()
+  assert.equal(utterances.length,1)
 })

@@ -1,0 +1,49 @@
+/* Reuse the reference shelf so the story and the player keep their place. */
+#fd-tabs[hidden] { display:none }
+#fd-quick .fd-links { border:0; padding:0; margin:6px 0 16px }
+.ways-open, .pod .ways-open, .arrival .ways-open {
+  display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px;
+  font-size:14px; line-height:1.35; text-align:left; color:var(--teal);
+  min-height:44px; padding:5px 0; margin:8px 0; max-width:100%
+}
+.ways-open > span:last-child, .way-buttons button {
+  display:inline-flex; align-items:center; gap:6px
+}
+.ways-open:hover > span:last-child,.way-buttons button:enabled:hover { text-decoration:underline }
+.ways-open svg,.way-buttons svg { width:17px; height:17px; flex:none }
+#pod-topics .ways-open { margin:0 auto; padding:8px 16px; justify-content:center }
+.ep .ways-open { margin:6px 0 0 }
+.ways-badge { display:inline-block; padding:4px 10px; border-radius:7px; font-size:14px; font-weight:700; line-height:1.35 }
+.ways-c { background:#e9f1ff; color:#22578a }
+.ways-p { background:#def3eb; color:#075b4f }
+.ways-r { background:#f1eaff; color:#684394 }
+.ways-h { background:#fff0dd; color:#894315 }
+.ways-s { background:#f7e8ee; color:#863053 }
+.ways-f { background:#eaf0f4; color:#294857 }
+#fd-body .way-controls { justify-content:space-between }
+#fd-body .way-controls .link { margin:0 }
+.way-line { border-radius:16px; padding:15px 16px 4px; background:#f3f6f7; margin:0 0 10px }
+.way-line:first-of-type { background:#ecf7f4 }
+.way-context { display:flex; justify-content:space-between; align-items:center; gap:6px 10px; flex-wrap:wrap; font-size:15px }
+.way-line .jp,.way-transcript .jp { color:var(--ink); font-weight:600; font-size:21px; line-height:1.6; margin:9px 0 4px; overflow-wrap:anywhere }
+.way-sound { color:var(--muted); font-size:15px }
+.way-roman { color:var(--teal); font-size:14px; overflow-wrap:anywhere }
+.way-buttons { border-top:1px solid #18344122; margin-top:11px; display:flex; align-items:center; gap:5px 16px; flex-wrap:wrap }
+.way-buttons button { font-size:14px; min-height:44px; color:var(--teal) }
+.way-buttons button:disabled { color:var(--muted) }
+.way-buttons button:last-child { margin-left:auto }
+.way-exercise { margin-top:18px }
+.way-exercise > p,.way-exercise > h3,.way-transcript { margin:12px 0 }
+.way-exercise .btn { line-height:1.4 }
+.way-transcript summary,.ways-back { cursor:pointer; color:var(--teal); font-weight:700; padding:12px 0 }
+@media(max-width:390px){
+  .way-line { padding:12px 12px 3px }
+  .way-buttons { column-gap:12px }
+  .way-line .jp { font-size:19px }
+}
+.fd-pause { border-top:1px solid var(--line); padding:14px 0 }
+.fd-pause h4 { margin:0 }
+.fd-pause .link { display:inline-flex; align-items:center; gap:6px; min-height:40px }
+.fd-pause summary { cursor:pointer; color:var(--teal); padding:10px 0; font-size:15px; font-weight:700 }
+.fd-pause .jp { margin:6px 0; font-weight:500; color:var(--ink) }
+#fd-body > .fd-tip { border-left:3px solid var(--accent); margin:18px 0; padding-left:14px; color:var(--ink) }

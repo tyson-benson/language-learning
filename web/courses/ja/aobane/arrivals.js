@@ -59,12 +59,12 @@ const arrivalUI = (() => {
         <div class="label">${icon('train')} Beginner · B01 · Episode 1</div>
         <h1>A voice at the station</h1>
         <p>Before you catch the bus to Aobane, meet the people at the station. Learn to greet them, read their badges and give your name.</p>
-        <button class="btn white" onclick="openArrival(${p.next})">${icon('play')} ${action} ${number(p.next)} · ${safe(arrivals[p.next].title)}</button>
+        <button class="btn white" onclick="startStation(${p.next})">${icon('play')} ${action} ${number(p.next)} · ${safe(arrivals[p.next].title)}</button>
       </div>
       <ol class="ar-route">${arrivals.map((item, i) => {
         const r = db.arrivals[item.id]
         const badge = r?.inProgress ? 'Resume' : r?.done ? 'Replay' : 'Start'
-        return `<li><button class="${r?.done ? 'ar-finished' : ''}" onclick="openArrival(${i})">
+        return `<li><button class="${r?.done ? 'ar-finished' : ''}" onclick="startStation(${i})">
           <span class="ar-stop">${r?.done ? icon('check') : number(i)}</span>
           <span class="ar-stopname"><strong>${safe(item.title)}</strong>
             <span>${safe(item.goal)}</span></span>
@@ -103,9 +103,13 @@ const arrivalUI = (() => {
     main.innerHTML = `<section class="narrow arrival">
       <div class="ar-top"><button class="link" onclick="arrivalMenu()">${icon('train')} All sessions</button><span>B01 · ${number(index)} / ${number(arrivals.length - 1)}</span></div>
       <h1>${safe(s.title)}</h1>
+      ${is(1) ? '<button class="link pod-return" onclick="openLesson(true)">'+icon('audio')+' '+lessonLabel()+'</button>' : ''}
       <ol class="ar-rail" aria-label="Session progress">${stages.map((label, i) =>
         `<li ${i === pos ? 'aria-current="step"' : i < pos ? 'class="ar-finished"' : ''}>${label}</li>`).join('')}</ol>
-      <div class="box lesson" id="ar-panel">${body}</div>
+      <div class="box lesson" id="ar-panel">${body}
+        ${pos===0 || done ? Ways.button(Ways.arrivalsKeys[index]) : ''}
+        ${Foundations.links(Foundations.arrivals[index])}
+      </div>
       ${!done && pos > 0 ? '<button class="link stack" data-ar="prev">Previous step</button>' : ''}
     </section>`
     main.querySelector('.arrival').addEventListener('click', act)

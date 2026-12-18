@@ -2,6 +2,7 @@ const $=x=>document.getElementById(x), main=$('app')
 const icons={play:'<path fill="currentColor" stroke="none" d="M6 3.8Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z"/>',audio:'<path d="M11 4 5 9H2v6h3l6 5zM15 8q4 4 0 8M18 4q7 8 0 16"/>',close:'<path d="M5 5l14 14M19 5 5 19"/>',chev:'<path d="m6 9 6 6 6-6"/>',bus:'<rect x="4" y="3" width="16" height="16" rx="4"/><path d="M4 12h16M4 7h16M7 19v3m10-3v3M8 15.5h.5m7 0h.5"/>',train:'<rect x="5" y="2" width="14" height="16" rx="4"/><path d="M5 11h14M5 6h14M9 18l-4 4m10-4 4 4M8 21h8M12 6v5M9 14h.4m5.2 0h.4"/>',talk:'<path d="M5 15H3V4h14v3M8 8h13v10h-3l-4 4v-4H8zM11 12h7m-7 3h4"/>',check:'<path d="m4 12 5 5L20 6"/>',mic:'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/>',time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',book:'<path d="M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 1v14"/>'}
 function icon(i){return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[i]}</svg>`}
 Object.assign(icons,{
+ plus:'<path d="M6 12h12M12 6v12"/>',
  heart:'<path d="M12 20.8 3.4 12.2A5.9 5.9 0 0 1 12 4.3a5.9 5.9 0 0 1 8.6 7.9Z"/>',
  pad:'<path d="M7 5c-3 0-4 3-5 10-1 6 3 5 6 0h8c3 5 7 6 6 0-1-7-2-10-5-10zM6 10h4m-2-2v4m7-1h.1m2.4-2h.1"/>',
  screen:'<rect x="2" y="4" width="20" height="14" rx="3"/><path d="m10 8 5 3-5 3zM8 21h8"/>',
@@ -37,10 +38,13 @@ function pilotStart() {
   if (!selected) {
     const label = p.inProgress ? 'Resume' : p.done === p.total ? 'Replay' : 'Start'
     const next = arrivals[i]
+    const audioFirst = i === 0 && !p.inProgress && !p.done
+    const listen = `<button class="${audioFirst?'btn hot':'all-stops'}" onclick="openLesson(true)">${icon('audio')} ${i ? 'Meet Ren · Audio lesson' : lessonLabel() + ' · ' + lessonLength()}</button>`
+    const practise = `<button class="${audioFirst?'all-stops':'btn hot'}" onclick="openArrival(${i})">${audioFirst?'Go to practice':label + ' session ' + (i+1)}</button>`
     return `<section class="hero track0"><div><div class="eyebrow">Beginner · The bus to Aobane · ${p.done} of ${p.total} complete</div>
       <h1>${next.title}</h1><p>${next.goal}</p>
-      <div class="entry-actions"><button class="btn hot" onclick="openArrival(${i})">${icon('play')} ${label} session ${i+1}</button>
-      <button class="all-stops" onclick="arrivalMenu()">All eight sessions</button></div></div></section>`
+      <div class="entry-actions">${audioFirst?listen+practise:practise+listen}</div>
+      <button class="pod-stops" onclick="arrivalMenu()">All eight sessions ${icon('chev')}</button></div></section>`
   }
   const chapter = scenes[i], entry = db.sessions[i]
   const label = entry.step ? 'Resume' : entry.done ? 'Replay' : 'Start'
@@ -63,9 +67,20 @@ tracks.forEach((_,t)=>db.tracks[t]??=t*3)
 db.readChapters??={}
 while(db.sessions.length<scenes.length)db.sessions.push({})
 let selected=sceneTrack(db.current),variant=0,filter=-1
-function fromLink(){const match=tracks.findIndex(t=>location.hash==='#'+t.id);if(match>=0){selected=match;db.current=db.tracks[match]}}
-fromLink()
-window.addEventListener('hashchange',()=>{fromLink();save();go('learn')})
+function fromLink(){
+ const [name,band]=location.hash.slice(1).split('/')
+ const match=tracks.findIndex(t=>t.id===name)
+ if(match<0)return -1
+ selected=match
+ db.current=db.tracks[match]
+ return levels.findIndex(l=>l.toLowerCase()===band)
+}
+const linkedLevel=fromLink()
+window.addEventListener('hashchange',()=>{
+ const band=fromLink()
+ save()
+ go(band>=0?'curriculum':'learn',band)
+})
 
 function chooseTrack(t){
  selected=t;db.current=db.tracks[t];save()
@@ -82,7 +97,7 @@ function signal(msg){$('notice').textContent=msg;$('notice').hidden=false;clearT
 function pronounce(t){return t.replaceAll('snow.deal','スノーディール').replaceAll('何話','なんわ').replaceAll('１話','いちわ').replaceAll('２話','にわ').replaceAll('３話','さんわ').replaceAll('青羽行き','あおばねゆき').replaceAll('青羽','あおばね').replaceAll('桜台行き','さくらだいゆき').replaceAll('金沢行き','かなざわゆき').replaceAll('上演日','じょうえんび')}
 const voice=()=>window.speechSynthesis?.getVoices().find(v=>v.lang.startsWith('ja'))
 let voiceMessage='This browser has no Japanese voice. Use the transcript or enable Japanese speech on your device.'
-function unavailable(){if($('playlines'))stopLines();if($('transcript'))transcript();if($('modal').open){$('modal').querySelector('p').textContent=voiceMessage}else signal(voiceMessage)}
+function unavailable(){if(Shelf.message("This device has no Japanese voice for this item. You can still use the printed reading."))return;if($('playlines'))stopLines();if($('transcript'))transcript();if($('modal').open){$('modal').querySelector('p').textContent=voiceMessage}else signal(voiceMessage)}
 function say(t,slow=false,done=null){
  stopAudio()
  const ss=window.speechSynthesis
@@ -95,6 +110,7 @@ function say(t,slow=false,done=null){
  try{ss.speak(u)}catch{unavailable()}
 }
 function settings(){
+ lessonDeck?.pause()
  $('modal').innerHTML=`<div class="between"><h2>Japanese audio</h2><button class="iconbtn" aria-label="Close" onclick="stopAudio();$('modal').close()">${icon('close')}</button></div>
  <p>All pilot lessons use the recorded cast. Outside the pilots, the curriculum and story reader use a Japanese device voice for lines still awaiting recording.</p>
  <p><label><input type="checkbox" ${db.slow?'checked':''} onchange="db.slow=this.checked;save()"> Slow down all examples</label></p>
@@ -109,13 +125,22 @@ function settings(){
 $('modal').addEventListener('close',stopAudio)
 
 $('sound').innerHTML=icon('audio')+'<span>Audio</span>'
-function cleanup(){nonce++;storyPlayback++;stopArrival();stopAudio();setStationNoise(false);clearTimeout(timer);if(recorder?.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());if(url)URL.revokeObjectURL(url);recorder=null;stream=null;url=''}
+Shelf.mount()
+function cleanup(){Shelf.dismiss(false);leaveLesson();nonce++;storyPlayback++;stopArrival();stopAudio();setStationNoise(false);clearTimeout(timer);if(recorder?.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());if(url)URL.revokeObjectURL(url);recorder=null;stream=null;url=''}
 function nav(){
+ if(page!=='curriculum' && location.hash.includes('/')) {
+   try { history.replaceState(null,'','#'+tracks[selected].id) } catch {}
+ }
  const n=due().length
  $('nav').innerHTML=['learn','curriculum','review','progress'].map((x,i)=>`<button ${page===x?'aria-current="page"':''} onclick="go('${x}')">${['Learn','Curriculum','Review','Progress'][i]}${i===2&&n?'<span class="badge">'+n+'</span>':''}</button>`).join('')
 }
 function topPage(){window.scrollTo(0,0);main.focus({preventScroll:true})}
-function go(v){cleanup();page=v;activeCard=null;revealed=false;level=sceneLevel(db.current);filter=-1;nav();({learn:home,curriculum:map,review:review,progress:progress})[v]();topPage()}
+function go(v,band=sceneLevel(db.current)){
+ cleanup();page=v;activeCard=null;revealed=false;level=band;filter=-1;nav()
+ const draw={learn:home,curriculum:map,review:review,progress:progress}
+ draw[v]()
+ topPage()
+}
 function home(){
  const t=tracks[selected]
  const order=scenes.map((_,i)=>i).filter(i=>sceneTrack(i)===selected && (selected===0 || scenes[i].ep!==1))
@@ -132,7 +157,7 @@ function intro(label,title,desc){return `<div class="intro"><div class="label">$
 function addExample(ref,e,button){
  const id='ex-'+ref+'-'+e
  if(!db.cards[id]){
- const line=curriculum.find(a=>a.id===ref).episodes[e]
+ const line=courseMap.byId.get(ref).module.episodes[e]
  const other=Object.keys(db.cards).find(k=>cardContent(k).text.replace(/\s/g,'')===line.example.replace(/\s/g,''))
  if(other){signal('This expression is already in your shared review deck.');return}
  db.cards[id]={stage:0,at:0}
@@ -144,16 +169,86 @@ function episodeLink(id,i){
  const index=scenes.findIndex(s=>s.ref===id && s.ep===i+1)
  return index<0 ? '' : `<button class="link" onclick="start(${index})">Open voiced pilot</button>`
 }
-function map(){
- const t=tracks[selected],off=selected*30+level*10
- main.innerHTML=switcher()+intro(totalHours(t)+' planned hours · 150 episodes',t.long,'Choose a module to see its five episodes. Listen to an example or save the line to practise later.')+
- `<div class="tabs">${levels.map((a,i)=>`<button aria-pressed="${level===i}" class="${level===i?'on':''}" onclick="level=${i};map()">${a}</button>`).join('')}</div>
- <section class="mapintro between"><div><div class="label">${t.hours[level].toLocaleString('en')} hours · 10 modules · 50 episodes</div><h2 class="gap">${t.bands[level]}</h2><p>${t.goals[level]}</p></div><button class="btn white" onclick="start(${selected*3+level})">${icon('play')} Try sample lesson</button></section>
- ${curriculum.slice(off,off+10).map((a,j)=>`<details><summary><span class="tag">${a.id}</span>${a.title}<span class="small">${t.hours[level]/10} h</span>${icon('chev')}</summary><div class="inside"><p>${a.story}</p>${selected===3?`<button class="link gap" onclick="openChapter(${off+j-90})">${icon('book')} Read this scene</button>`:''}
- <div class="skills">${['reading','listening','speaking','language','script'].map((tag,i)=>`<p><strong>${['Reading','Listening','Speaking','Grammar & usage','Script & literacy'][i]}</strong>${a[tag]}</p>`).join('')}</div>
- ${a.episodes.map((e,i)=>`<div class="ep"><strong><small>${i===4?'Independent task':'Episode '+(i+1)} · ${t.hours[level]/50} h</small>${e.title}</strong><p>${e.task}</p>${episodeLink(a.id,i)}<div class="row"><button class="iconbtn" aria-label="Listen to example" onclick="playExample('${a.id}',${i})">${icon('audio')}</button><div><span class="jp" lang="ja">${e.example}</span><p class="small">${e.gloss}</p><button onclick="addExample('${a.id}',${i},this)" class="link gap" ${db.cards['ex-'+a.id+'-'+i]?'disabled>In review deck':'>Add to review'}</button></div></div></div>`).join('')}
- <div class="note"><b>Independent checkpoint</b>${a.checkpoint}</div></div></details>`).join('')}
- <div class="note stack">Open a pilot from its episode. The other episodes are teaching plans with example lines. Hours include practice, review and assessment.</div>`
+function moduleOutline(item, moduleHours) {
+ const {module:a, theme, number, chapter} = item
+ const badge = String(number).padStart(2,'0')
+ const skills = {reading:'Reading', listening:'Listening', speaking:'Speaking', language:'Grammar & usage', script:'Script & literacy'}
+ return `<details class="plan-module"><summary><span class="tag">${badge}</span>
+   <span>${a.title}<small>${theme} · ${a.id}</small></span>
+   <span class="small">${moduleHours} h</span>${icon('chev')}</summary>
+   <div class="inside"><p>${a.story}</p>
+   ${chapter!==undefined ? `<button class="link gap" onclick="openChapter(${chapter})">${icon('book')} Read this scene</button>` : ''}
+   <div class="skills">${Object.entries(skills).map(([tag,label])=>`<p><strong>${label}</strong>${a[tag]}</p>`).join('')}</div>
+   ${Foundations.links(foundationTopics[a.id])}
+   ${a.episodes.map((e,i)=>{
+     const saved = db.cards['ex-'+a.id+'-'+i]
+     return `<div class="ep"><strong><small>${i===a.episodes.length-1?'Independent task':'Episode '+(i+1)} · ${moduleHours/a.episodes.length} h</small>${e.title}</strong>
+       <div><p>${e.task}</p>${episodeLink(a.id,i)}</div>
+       <div class="row"><button class="iconbtn" aria-label="Listen to example" onclick="playExample('${a.id}',${i})">${icon('audio')}</button>
+         <div><span class="jp" lang="ja">${e.example}</span><p class="small">${e.gloss}</p>
+         ${Ways.button(a.id+'-'+(i+1))}
+         <button data-review-id="ex-${a.id}-${i}" onclick="addExample('${a.id}',${i},this)" class="link gap" ${saved?'disabled>In review deck':'>Add to review'}</button></div>
+       </div></div>`
+   }).join('')}
+   <div class="note"><b>Independent checkpoint</b>${a.checkpoint}</div></div></details>`
+}
+
+function outline(path, choice='') {
+ let count=0
+ const groups=path.arcs.map((arc,i)=>{
+   const entries = arc.entries.filter(item=>!choice || choice==='arc-'+i || choice===item.theme)
+   if (!entries.length) return ''
+   count+=entries.length
+   const heading = `<div class="story-heading">
+     <div class="label">Story arc ${i+1}</div><h3>${arc.title}</h3><p>${arc.focus}</p></div>`
+   return `<section>${heading}${entries.map(item=>moduleOutline(item,path.moduleHours)).join('')}</section>`
+ }).join('')
+ const status = choice ? `<p class="gap">Showing ${count} of ${path.items.length} modules · <button class="link" onclick="$('plan-filter').value='';filterPlan('');$('plan-filter').focus()">Show all</button></p>` : ''
+ return status+groups
+}
+
+function filterPlan(choice) {
+ stopAudio()
+ $('plan-list').innerHTML=outline(courseMap.paths[selected][level],choice)
+}
+
+function planTools(path) {
+ const themes=[...new Set(path.items.map(item=>item.theme))].sort()
+ return `<div class="plan-tools">
+   <label for="plan-filter">Explore by story or theme</label>
+   <select id="plan-filter" onchange="filterPlan(this.value)">
+     <option value="">All ${path.items.length} modules</option>
+     <optgroup label="Story arcs">${path.arcs.map((arc,i)=>`<option value="arc-${i}">${i+1}. ${arc.title}</option>`).join('')}</optgroup>
+     <optgroup label="Themes">${themes.map(name=>`<option>${name}</option>`).join('')}</optgroup>
+   </select>
+   ${level>0 ? `<details class="pace"><summary>Inside a typical ${path.moduleHours}-hour module ${icon('chev')}</summary>
+      <div class="pace-list">${path.pace.map(([name,h])=>`<div class="between">${name}<b>${h} h</b></div>`).join('')}</div>
+      <p>These estimates cover all five episodes. A lesson takes only part of an episode.</p>
+    </details>` : ''}
+ </div>`
+}
+
+function map() {
+ const t=tracks[selected], paths=courseMap.paths[selected], path=paths[level]
+ const count=paths.reduce((sum,p)=>sum+p.episodes,0)
+ const modules=paths.reduce((sum,p)=>sum+p.items.length,0)
+ const sample=scenes.findIndex(s=>s.trackId===t.id && s.levelIndex===level)
+ const description=`Each module has five episodes. Allow ${path.hours/path.episodes} hours per episode, including practice and review. Try what you’ve learnt in a new situation at the end.`
+ main.innerHTML=switcher()+intro(`${totalHours(t)} planned hours · ${modules} modules · ${count} episodes`,t.long,description)+
+ `<div class="tabs">${levels.map((a,i)=>`<button aria-pressed="${level===i}" class="${level===i?'on':''}" onclick="stopAudio();level=${i};map()">${a}</button>`).join('')}</div>
+ <section class="mapintro between"><div><div class="label">${path.hours.toLocaleString('en')} hours · ${path.items.length} modules · ${path.episodes} episodes</div>
+ <h2 class="gap">${t.bands[level]}</h2><p>${t.goals[level]}</p></div>
+ <button class="btn white" onclick="start(${sample})">${icon('play')} Try sample lesson</button></section>
+ ${planTools(path)}
+ <p class="small plan-info"><b>Ways to say it</b> · ${['Start by recognising what sounds familiar and what suits a first meeting.', 'Try each idea with a different listener. Notice how the relationship changes your choice of words.', 'Listen for changes in role, distance and intent. Try to explain the choice before checking the note.'][level]} Pilot lessons are playable. The other episodes are plans with examples you can hear and save for review.</p>
+ <div id="plan-list">${outline(path)}</div>`
+ try {
+   const url=new URL(location.href)
+   url.searchParams.delete('lesson')
+   url.searchParams.delete('reference')
+   url.hash=t.id+'/'+levels[level].toLowerCase()
+   history.replaceState(null,'',url)
+ } catch {}
 }
 function start(i){
  cleanup();try{history.replaceState(null,'','#'+tracks[sceneTrack(i)].id)}catch{};page='learn';idx=i;selected=sceneTrack(i);db.tracks[selected]=db.current=i;const d=db.sessions[i];step=d.step||0;variant=(d.visits||0)%2;nav();move(step)
@@ -176,6 +271,7 @@ function lesson(){
  let html=''
  if(step===0)html=`<div class="label">Meet the expression · ${actor('phrase')}</div><h2>${s.title2}</h2><p>${s.about}</p>
  <div class="sample"><p class="jp large" lang="ja">${s.ruby}</p><p>${s.meaning}</p><div class="audio"><button class="btn" onclick="speakSlot('phrase')">${icon('audio')} Listen</button><button class="btn outline" onclick="speakSlot('phrase',true)">Slow</button>${s.romaji?`<button class="link" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">Rōmaji</button><span hidden>${s.romaji}</span>`:''}</div></div>
+ ${Ways.button(Ways.pilotKey(s))}
  <p>${s.notice}</p><div class="actions"><button class="btn hot" onclick="move(1)">Try reading</button></div>`
  if(step===1||step===2){
  const isL=step===2,q=isL?s.listen:s.read
@@ -190,7 +286,7 @@ function lesson(){
  <div id="model" hidden class="sample"><p class="jp" lang="ja">${s.answer}</p><button class="link gap" onclick="speakSlot('answer')">${icon('audio')} Listen to the model</button></div>
  <div class="actions" id="turn"><button class="btn hot" onclick="nextTurn()">Hear the reply</button></div><div id="reply"></div>`
  if(step===4)html=`<div class="label">${icon('check')} Pilot complete</div><h2>${s.title2}</h2><p>${d.spoke==='independent'?'You reported completing both turns on your own.':d.spoke==='supported'?'You practised with support. Try both turns again later with the model hidden.':'You saved speaking for later. Repeat this scene when you can speak aloud.'}</p><div class="note stack"><b>Next time, change the situation</b>${curriculum.find(a=>a.id===s.ref).checkpoint}</div><p class="gap">Three expressions from this lesson are in your review deck.</p><div class="actions"><button class="link" onclick="go('learn')">All lessons</button><button class="btn hot" onclick="go('review')">Review expressions</button></div>`
- main.innerHTML=`<section class="narrow"><div class="lessonbar"><div class="between"><div><div class="label">${levels[sceneLevel(idx)]} · ${s.ref} / ${s.ep}</div><h2>${s.title}</h2></div><button class="iconbtn" aria-label="Exit lesson" onclick="go('learn')">${icon('close')}</button></div><div class="steps">${Array.from({length:4},(_,i)=>`<span class="${i<step?'done':i===step?'current':''}"></span>`).join('')}</div></div><div class="box lesson">${html}</div>${step>0&&step<4?`<button class="link stack" onclick="move(${step-1})">Previous step</button>`:''}</section>`
+ main.innerHTML=`<section class="narrow"><div class="lessonbar"><div class="between"><div><div class="label">${levels[sceneLevel(idx)]} · ${s.ref} / ${s.ep}</div><h2>${s.title}</h2></div><button class="iconbtn" aria-label="Exit lesson" onclick="go('learn')">${icon('close')}</button></div><div class="steps">${Array.from({length:4},(_,i)=>`<span class="${i<step?'done':i===step?'current':''}"></span>`).join('')}</div></div><div class="box lesson">${html}${Foundations.links(pilotTopics[s.ref])}</div>${step>0&&step<4?`<button class="link stack" onclick="move(${step-1})">Previous step</button>`:''}</section>`
 }
 function listen(slow){const n=nonce;speakSlot('listen',slow,()=>{if(n===nonce){db.sessions[idx].attempt.heard=true;save()}})}
 function transcript(){$('transcript').hidden=false;db.sessions[idx].attempt.text=true;save()}
@@ -226,7 +322,7 @@ async function recordClip(){
  try{
  if(!window.MediaRecorder||!navigator.mediaDevices?.getUserMedia)throw Error()
  const st=await navigator.mediaDevices.getUserMedia({audio:true})
- if(n!==nonce){st.getTracks().forEach(t=>t.stop());return}
+ if(n!==nonce||document.querySelector('.fd-shelf[open]')){b.disabled=false;st.getTracks().forEach(t=>t.stop());return}
  stream=st;const r=recorder=new MediaRecorder(st),parts=[]
  r.ondataavailable=e=>{if(e.data.size)parts.push(e.data)}
  r.onstop=()=>{st.getTracks().forEach(t=>t.stop());if(n!==nonce||!$('clip'))return;clearTimeout(timer);if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob(parts,{type:r.mimeType}));$('clip').innerHTML=`<audio controls src="${url}"></audio>`;b.innerHTML=icon('mic')+' Record again';b.disabled=false}
@@ -234,6 +330,8 @@ async function recordClip(){
  }catch{stream?.getTracks().forEach(t=>t.stop());if(n===nonce){b.disabled=false;$('clip').innerHTML='<p class="gap">Microphone unavailable. Say your answer aloud, then compare it with the model.</p>'}}
 }
 function cardContent(id){
+ if(id.startsWith('way:'))return Ways.card(id)
+ if(id.startsWith('fd:'))return Foundations.card(id)
  const bits=id.split('-')
  if(bits[0]==='intro'){
    const item=arrivals[Number(bits[1])], card=item.cards[Number(bits[2])], line=item.lines[card.line]
@@ -241,8 +339,7 @@ function cardContent(id){
  }
  if(bits[0]==='line')return getStoryCard(Number(bits[1]),Number(bits[2]))
  if(bits[0]==='ex'){
-  const pos=curriculum.findIndex(a=>a.id===bits[1]),ep=curriculum[pos].episodes[Number(bits[2])]
-  return {track:Math.floor(pos/30),ref:bits[1],title:ep.title,level:levels[Math.floor(pos/10)%3],prompt:ep.gloss,text:ep.example,voice:ep.example,clip:exampleClip(bits[1],Number(bits[2]))}
+  return Ways.card('way:'+bits[1]+'-'+(Number(bits[2])+1)+':0')
  }
  const [i,j]=bits.map(Number),s=scenes[i],c=s.cards[j]
  return {track:sceneTrack(i),clip:lessonAudio[s.ref]["card"+j],ref:s.ref,title:s.title,level:levels[sceneLevel(i)],prompt:c[0],text:c[1],voice:c[2]||c[1]}
@@ -255,14 +352,16 @@ function review(){
  const first=all.length?Math.min(...all.map(k=>db.cards[k].at)):0
  const next=first?new Date(first).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):''
  let html=intro('Spaced repetition','Review expressions','Say the Japanese aloud before revealing the model. Each rating sets the next review time.')
- html+=`<div class="tabs filters">${['All tracks','Aobane','Anime & gaming','Snow partners','Love'].map((n,i)=>`<button class="${filter===i-1?'on':''}" onclick="filter=${i-1};activeCard=null;revealed=false;review()" aria-pressed="${filter===i-1}">${n} · ${due(i-1).length}</button>`).join('')}</div>`
- if(!list.length){
+ html+=`<div class="tabs filters">${['All tracks','Aobane','Anime & gaming','Snow partners','Love','Foundations'].map((n,i)=>`<button class="${filter===i-1?'on':''}" onclick="filter=${i-1};activeCard=null;revealed=false;review()" aria-pressed="${filter===i-1}">${n} · ${due(i-1).length}</button>`).join('')}</div>`
+ if(!list.length && filter===4) {
+ html+=`<div class="box"><h2>${all.length?'All caught up':'Build a Foundations deck'}</h2><p class="gap">${all.length?'Your next review here is due '+next+'.':'Use + beside a word or phrase to add it to Review.'}</p><div class="tools"><button class="btn" onclick="Shelf.open('topics',this)">Explore Foundations</button></div></div>`
+ }else if(!list.length){
  html+=`<div class="box"><h2>${all.length?'All caught up':'Build your first deck'}</h2><p class="gap">${all.length?'Your next review here is due '+next+'.':'Complete a pilot lesson or save any example from the curriculum.'}</p><div class="tools"><button class="btn hot" onclick="start(${filter<0?db.current:db.tracks[filter]})">${all.length?'Practise a lesson':'Start lesson'}</button><button class="link" onclick="if(filter>=0){selected=filter;db.current=db.tracks[filter]};go('curriculum')">Browse examples</button></div></div>`
  }else{
  activeCard=list.includes(activeCard)?activeCard:list[0]
  const c=cardContent(activeCard),card=db.cards[activeCard],interval=gaps[card.stage]
- html+=`<div class="box"><div class="between"><span class="tag">${tracks[c.track].title} · ${c.ref}</span><b>${list.length} due</b></div><div class="flash"><div class="label center">${c.level} · ${c.title}</div><p>${c.prompt}</p>
- ${revealed?`<div class="jp gap" lang="ja">${c.text}</div><button class="link gap" onclick="playCard(cardContent(activeCard))">${icon('audio')} Listen</button>`:`<button class="btn stack" onclick="revealed=true;review()">Reveal answer</button>`}</div>
+ html+=`<div class="box"><div class="between"><span class="tag">${c.track===4?'Foundations':tracks[c.track].title} · ${c.ref}</span><b>${list.length} due</b></div><div class="flash"><div class="label center">${c.level} · ${c.title}</div><p>${c.prompt}</p>
+ ${revealed?`<div class="jp gap" lang="ja">${c.text}</div>${c.style?`<b class="small">${c.style}</b><br>`:''}${c.reading && c.reading!==c.text?`<span lang="ja">${c.reading}</span><br>`:''}<button class="link gap" onclick="playCard(cardContent(activeCard))">${icon('audio')} Listen</button>${c.note?`<p class="small gap">${c.note}</p>`:''}`:`<button class="btn stack" onclick="revealed=true;review()">Reveal answer</button>`}</div>
  ${revealed?`<p class="center">How easily did you recall it?</p><div class="rating"><button class="btn outline" onclick="grade(0)">Again<small>10 min</small></button><button class="btn outline" onclick="grade(1)">Hard<small>1 day</small></button><button class="btn" onclick="grade(2)">Good<small>${interval} day${interval>1?'s':''}</small></button></div>`:''}</div>`
  }
  main.innerHTML='<section class="narrow">'+html+'</section>'
@@ -280,11 +379,26 @@ function progress(){
  main.innerHTML=switcher()+intro('Practice log',tracks[selected].long,'Speaking is self-assessed. Your deck has '+db.history+' review attempts across all tracks.')+
  `<div class="grid">${[[n+' / '+list.length,'Pilots completed'],[cardsFor(selected).length,'Expressions in this track'],[due(selected).length,'Cards due in this track']].map(m=>`<div class="box" style="margin:0"><div class="metric">${m[0]}</div><p>${m[1]}</p></div>`).join('')}</div>
  <div class="box">${list.map(({title,ref,level,session:d,open})=>`<div class="line between"><div><div class="label">${ref} · ${levels[level]}</div><h3>${title}</h3><p class="gap"><b>Reading</b> · ${d.read||'No attempt'} &nbsp; <b>Listening</b> · ${d.listen||'No attempt'}<br><b>Speaking</b> · ${({independent:'Self-rated independent',supported:'With help',later:'Deferred'})[d.spoke]||'No attempt'}</p></div><button class="btn outline" onclick="${open}">${d.inProgress||d.step?'Resume':d.done?'Replay':'Start'}</button></div>`).join('')}</div>
+ ${Ways.progress(selected)}
+ ${Foundations.progress()}
  <div class="tools"><button class="btn" onclick="go('review');filter=selected;review()">Review this track</button><button class="link" onclick="confirmReset()">Reset Japanese progress</button></div>`
 }
 
 function confirmReset(){$('modal').innerHTML=`<h2>Clear this device?</h2><p>Remove reading progress, pilot lesson history and scheduled reviews for all four tracks stored in this browser.</p><div class="actions"><button class="link" onclick="$('modal').close()">Cancel</button><button class="btn hot" onclick="db=fresh();selected=0;roleMode='';try{history.replaceState(null,'','#core')}catch{};save();$('modal').close();go('progress')">Clear practice data</button></div>`;$('modal').showModal()}
 window.addEventListener('pagehide',cleanup)
+window.addEventListener('pageshow',e=>{if(e.persisted && main.querySelector('.pod')) openLesson()})
 $('course-name').textContent='青羽 · Japanese'
 $('course-name').lang='ja'
-save();go('learn')
+save()
+function openCourseLink() {
+ const params = new URLSearchParams(location.search)
+ const lesson = params.get('lesson')
+ const reference = params.get('reference')
+ const pilot = scenes.findIndex(s=>s.ref===lesson)
+ if (lesson==='meet-ren') openLesson()
+ else if (pilot>=0) start(pilot)
+ else if (linkedLevel>=0) go('curriculum',linkedLevel)
+ else go('learn')
+ if (reference==='topics' || Foundations.sheets.has(reference) || (reference?.startsWith('ways:') && Ways.entries.has(reference.slice(5)))) Shelf.open(reference,main)
+}
+openCourseLink()

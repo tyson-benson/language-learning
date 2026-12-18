@@ -12,7 +12,62 @@ The first course is [Aobane Japanese](web/courses/ja/aobane/). It follows one to
 | Snow partnerships | Introduce yourself to a lodge owner | Arrange a meeting, discuss double bookings and agree what a resort pilot permits |
 | The language of love | Take the window seat beside Aki | Make an invitation, listen after a missed call and discuss moving in together |
 
-The pilot contains 23 playable sessions. The curriculum view outlines 120 modules and 600 planned episodes across three levels. The 3,900 hours are the curriculum target. The prototype does not yet contain all of that instruction.
+The pilot contains 23 playable sessions. Across the four tracks, the curriculum outlines **212 modules, 1,060 episodes and 3,900 planned learning hours**. You can listen to examples and save them for review while the full lessons are in production.
+
+### Explore Everyday Aobane
+
+| Level | Story arcs | Modules | Episodes | Hours per module | Planned hours |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Beginner | 2 | 10 | 50 | 20 | 200 |
+| Intermediate | 4 | 20 | 100 | 25 | 500 |
+| Advanced | 8 | 40 | 200 | 25 | 1,000 |
+| **Total** | **14** | **70** | **350** | | **1,700** |
+
+Open **Curriculum** and choose a level. Follow the numbered modules in order or filter by story arc or theme. The small reference beside a theme stays with its recordings and review cards. The number on the left shows where it fits in the story.
+
+In *Finding a routine*, an invitation to play badminton leads to a visit to the clinic. Explain when your wrist hurts, then use the same language to describe a bicycle fault to a mechanic. Each module ends with an independent task in an unfamiliar setting.
+
+To bookmark a level, use `/#core/beginner`, `/#core/intermediate` or `/#core/advanced`.
+
+### Explore the specialist tracks
+
+Every track has five episodes per module. Intermediate and advanced episodes allow 25% more study time than beginner episodes in the same track. This time includes shorter lessons, conversation practice, independent tasks and review.
+
+| Track | Beginner modules | Intermediate modules | Advanced modules | Episodes | Planned hours |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Anime & gaming | 10 × 10 h | 16 × 12.5 h | 24 × 12.5 h | 250 | 600 |
+| Snow partnerships | 10 × 20 h | 12 × 25 h | 20 × 25 h | 210 | 1,000 |
+| The language of love | 10 × 10 h | 16 × 12.5 h | 24 × 12.5 h | 250 | 600 |
+
+- Open `/#fandom/advanced` to follow a clue buried in the background of an anime scene, debate a fan theory or call a speedrun live.
+- Open `/#snow/intermediate` to meet a shuttle operator and work out whether a guest can bring a board bag. When the operator sits out the next season, keep the relationship going in `/#snow/advanced`.
+- Open `/#love/intermediate` for Ren and Aki’s shared memories. Follow all 50 scenes in the reader, take either part and save dialogue for review. The final chapter still brings them back to Emi’s window table.
+
+### Listen before practising
+
+Open [Meet Ren](https://purple-stone-0a8e48d00.3.azurestaticapps.net/?lesson=meet-ren) or choose the audio lesson on the Aobane home screen. Ellie and Tom introduce the station scene before Emi and Ren speak. Eleven illustrations follow the eight chapters from the radio studio to the welcome desk. Hear the scene in Japanese, listen again with English after each sentence, explore the language and take Emi’s place in a short conversation with Ren. Tap a chapter or a transcript line to jump there, loop a phrase or replay the dialogue at normal or half speed. The pictures follow the recording even when you go back to a line.
+
+The player remembers its position in this browser. Start practice whenever you like. Only the practice session updates exercises and review cards. The other sessions still use their existing format.
+
+### Compare ways to say it
+
+Select **Ways to say it** beside any of the 1,060 episode examples. Each comparison keeps the original line, changes the audience and explains one significant difference. Open `?lesson=FB02&reference=ways:FB02-2` to hear Ren ask a new fan which episode they have watched. Try the same question with a close friend or a guest at a screening.
+
+- **Compare** plays each model in turn. All beginner comparisons and all 15 pilot expressions include kana and optional rōmaji. The original recordings are used where available. Alternate lines use a Japanese system voice.
+- **Recognise** asks which situation fits the version you hear. A transcript is available if you need it.
+- **Say it** gives you an audience and meaning before showing a possible reply. Assess whether your wording fits. Your latest recognition and speaking results appear separately in Progress. Save a model with its audience to review later.
+
+The station sessions and podcast chapters offer short comparisons without changing the recording. The 50 scenes in the story reader have their own comparisons in **Read both** mode. Try `?reference=ways:story-LB06#love` when Ren tries out Aki’s first name.
+
+### Look something up during a lesson
+
+Use **Kana** in the header for the hiragana and katakana charts. Select **Pair scripts** to see the two forms together. Tap a character for its sound. **Foundations** opens the searchable course library. The links below a lesson or chapter take you straight to the relevant topic. Use the button at the bottom of the shelf to return to your place. A playing podcast resumes and a paused one stays paused.
+
+Each topic has a short explanation, an example, a cheat sheet and five-item practice rounds. Use **+** to put an item in the shared review deck. Progress shows separate self-checks for reading, listening and speaking. Looking up a word leaves your scores alone.
+
+Open **Conversation and speech styles** for polite, casual, respectful and humble expressions, business calls and character speech. Try `?reference=fillers`, `?reference=aizuchi` or `?reference=interjections` to hear how speakers pause, encourage someone to continue or react. In `?reference=onomatopoeia`, follow the rain from scattered drops to a downpour. Related guides cover movement, texture, feelings and physical sensations.
+
+The reference uses the recorded cast for matching introductions and vowels. Other pronunciations use the device’s Japanese speech voice, where available. You can open the shelf directly with `?reference=hiragana`, `?reference=katakana` or `?reference=topics`. Use `?lesson=meet-ren&reference=desu` to open a specific topic over the podcast.
 
 ### Run locally
 
