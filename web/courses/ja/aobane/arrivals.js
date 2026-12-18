@@ -45,6 +45,7 @@ const arrivalUI = (() => {
     page = 'learn'
     selected = 0
     db.current = db.tracks[0]
+    lessonLink()
     db.arrivals ??= {}
     nav()
   }
@@ -100,7 +101,7 @@ const arrivalUI = (() => {
     const done = !d.inProgress
     const pos = done ? stages.length : d.step
     const body = done ? finish() : pos === 0 ? learn() : pos === 3 ? speak() : quiz()
-    main.innerHTML = `<section class="narrow arrival">
+    main.innerHTML = `<section class="narrow arrival" data-session="${s.id}">
       <div class="ar-top"><button class="link" onclick="arrivalMenu()">${icon('train')} All sessions</button><span>B01 · ${number(index)} / ${number(arrivals.length - 1)}</span></div>
       <h1>${safe(s.title)}</h1>
       ${is(1) ? '<button class="link pod-return" onclick="openLesson(true)">'+icon('audio')+' '+lessonLabel()+'</button>' : ''}
@@ -112,16 +113,19 @@ const arrivalUI = (() => {
       </div>
       ${!done && pos > 0 ? '<button class="link stack" data-ar="prev">Previous step</button>' : ''}
     </section>`
-    main.querySelector('.arrival').addEventListener('click', act)
+    const root = main.querySelector('.arrival')
+    if (pos===0 || pos===2 || pos===3) lessonGuide = WordGuide.practice(root.querySelector('.ar-guide') || root)
+    root.addEventListener('click', act)
     save()
     topPage()
   }
 
   function words(line, roman = false) {
-    return `<div class="jp" lang="ja">${safe(line.ja)}</div>
+    return `<div class="wg-pair" data-word-clip="${line.clip}">
+      <div class="jp" lang="ja">${WordGuide.japanese(line.clip)}</div>
       ${line.reading && line.reading !== line.ja ? `<div class="ar-reading" lang="ja">${safe(line.reading)}</div>` : ''}
       ${roman && line.roman ? `<div class="ar-roman">${safe(line.roman)}</div>` : ''}
-      <p>${safe(line.en)}</p>`
+      <p class="wg-en">${WordGuide.english(line.clip)}</p></div>`
   }
   function lineCard(i) {
     const line = s.lines[i]
@@ -134,8 +138,10 @@ const arrivalUI = (() => {
   }
   function vowelBank() {
     return `<div class="ar-vowels">${s.lines.map((line, i) =>
-      `<button data-ar="hear" data-line="${i}" aria-label="Play ${safe(line.ja)}">
-        <span lang="ja">${safe(line.ja)}</span><span>${safe(line.roman || line.en)}</span>${icon('audio')}</button>`).join('')}</div>`
+      `<div class="wg-pair" data-word-clip="${line.clip}">
+        ${WordGuide.japanese(line.clip)}
+        <button data-ar="hear" data-line="${i}" aria-label="Play ${safe(line.ja)}">${safe(line.roman)}${icon('audio')}</button>
+      </div>`).join('')}</div>`
   }
   function beats() {
     if (!s.pattern?.length || is(2)) return ''
@@ -152,12 +158,13 @@ const arrivalUI = (() => {
     if (is(8)) return panel('Meet Haru', `
       <p>Haru has just arrived. Hear his greeting and answer with your own name before opening the script.</p>
       <div class="ar-controls">${playButton(0, 'Hear the greeting')}</div>
-      <details><summary>Check the greeting ${icon('chev')}</summary>${lineCard(0)}</details>
+      <details><summary>Check the greeting ${icon('chev')}</summary>${lineCard(0)}${WordGuide.controls()}</details>
       ${primary('Try reading')}`)
     const examples = is(2) ? vowelBank() : s.lines.map((_, i) => lineCard(i)).join('')
     return panel(s.goal, `
-      ${is(2) ? '<p>Tap a vowel to hear Ren. Echo the sound before you try the next one.</p>' : ''}
+      ${is(2) ? '<p>Use the speaker to hear Ren. Tap a vowel for a pronunciation tip.</p>' : ''}
       ${examples}
+      ${WordGuide.controls()}
       ${beats()}
       <div class="note">${safe(s.coach)}</div>
       ${primary('Try reading')}`)
@@ -189,7 +196,7 @@ const arrivalUI = (() => {
         <button class="btn outline" data-ar="slow" data-line="${q.line}">Slow</button>
         <button class="link" data-ar="text" ${r.text || r.done ? 'hidden' : ''}>Show transcript</button>
       </div>
-      <div class="sample" id="ar-transcript" ${r.text || r.done ? '' : 'hidden'}>${words(s.lines[q.line], true)}</div>
+      <div class="sample" id="ar-transcript" ${r.text || r.done ? '' : 'hidden'}>${words(s.lines[q.line], true)}${WordGuide.controls()}</div>
       <p role="status" class="small" id="ar-unlock">${r.text || r.done || r.heard ? '' : 'Listen to the clip or read the transcript to unlock the answers.'}</p>` : ''
     const options = q.options.map((o, i) => {
       const wrong = r.misses?.includes(i), right = r.done && i === q.answer
@@ -202,8 +209,8 @@ const arrivalUI = (() => {
     const feedback = r.done
       ? `<div class="feedback yes">${icon('check')} ${safe(q.why)}</div>${primary(!listening ? 'Try listening' : hasRound() ? 'Next vowel' : 'Practise speaking')}`
       : r.misses?.length ? `<div class="feedback">${listening ? 'Listen again and try another answer.' : 'Look closely at the writing and try again.'}</div>` : ''
-    return `<div class="label">${listening ? 'Listening' : 'Reading'}${progress}</div>` +
-      panel(q.prompt, `${listenTools}<div id="ar-answers">${options}</div><div aria-live="polite" id="ar-feedback">${feedback}</div>`)
+    return `<div class="ar-guide"><div class="label">${listening ? 'Listening' : 'Reading'}${progress}</div>` +
+      panel(q.prompt, `${listenTools}<div id="ar-answers">${options}</div><div aria-live="polite" id="ar-feedback">${feedback}</div>`)+'</div>'
   }
   function hasRound() {
     const a = d.attempt
@@ -228,7 +235,9 @@ const arrivalUI = (() => {
       if (!hasRound()) d[d.step === 1 ? 'read' : 'listen'] = label
     }
     save()
-    $('ar-panel').innerHTML = quiz()
+    if (d.step===2) lessonGuide.close()
+    $('ar-panel').innerHTML = quiz() + Foundations.links(Foundations.arrivals[index])
+    if (d.step===2) lessonGuide = WordGuide.practice($('ar-panel').querySelector('.ar-guide'))
     const focus = r.done ? $('ar-feedback').querySelector('button') : $('ar-answers').querySelector('button:not(:disabled)')
     focus?.focus({ preventScroll: true })
     $('ar-feedback').scrollIntoView({ block: 'nearest' })
@@ -268,7 +277,7 @@ const arrivalUI = (() => {
       </div>
       <div id="clip"></div>
       <p class="small">Recording is optional. Your clip stays in this tab until you leave the step.</p>
-      <div id="ar-model" hidden>${is(8) ? lineCard(3) : ''}${lineCard(s.speak.model)}${is(8) ? `<div class="note">${safe(s.coach)}</div>` : ''}</div>
+      <div id="ar-model" hidden>${is(8) ? lineCard(3) : ''}${lineCard(s.speak.model)}${WordGuide.controls()}${is(8) ? `<div class="note">${safe(s.coach)}</div>` : ''}</div>
       <div class="divider"></div>
       <h3>How did you do?</h3>
       <p class="gap">${safe(s.speak.check)}</p>

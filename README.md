@@ -55,11 +55,17 @@ Choose how Emi and Ren speak in the station scene, the bilingual replay, the rol
 
 Chapters 4–6 start in **Guided** mode. For example, Ren introduces himself naturally, then sounds out レンです after Ellie explains the timing. You can choose a single delivery for these examples without changing your choice for the scene.
 
-Try **Word guide** in chapter 3. Choose **Replay line** at お名前は？ and watch 名前 and “name” light up together. Hover over either word to see the reading and usage. Click or tap to pause, then choose **Hear word** to listen to the cast recording. The timestamp still plays the whole line.
+Choose **Play dialogue** on a specialist track to hear the opening exchange before practice. **In the club chat** (`?lesson=club-chat`), **At the lodge** (`?lesson=lodge-introductions`) and **The window seat** (`?lesson=window-seat`) play the original cast clips. Pick a numbered turn to jump straight to that line. Each lesson remembers its position in this browser. Only practice updates scores and review cards.
 
-**Follow audio** underlines words in the player and transcript. **English** shows translations in other chapters. Chapter 3 always pairs both languages. Under **Word guide**, choose colours on hover or tap, always, or off. Expand **Try two more sentences** to see how the colours work when the Japanese verb comes last.
+### Follow a word through a conversation
 
-The player remembers its position in this browser. Start practice whenever you like. Only the practice session updates exercises and review cards. The other sessions still use their existing format.
+Try **Replay line** at お名前は？ in chapter 3 of Meet Ren. Watch 名前 and “name” light up together. The English “your” comes from context, so it has no matching Japanese word. Hover or focus either linked word for the reading, meaning and usage. Click, tap or press Enter to pause, choose **Hear word** for the cast pronunciation, then resume where you left off. Escape closes the guide.
+
+- **Follow audio** underlines the spoken word or phrase in the player and transcript. A timestamp or line number still plays the whole line.
+- **English** adds translations where they are optional. Chapter 3 always pairs both languages.
+- **Word guide** controls role colours. Choose **On hover or tap**, **Always** or **Off**. These preferences carry across the course on this device.
+
+The same guide covers the recorded examples, listening transcripts and speaking models in all eight station sessions and 15 pilots. Listening answers stay hidden until you reveal the transcript or answer correctly. The guide uses local entries and recordings. Device narration, review cards and your own microphone recordings have no word timings.
 
 ### Compare ways to say it
 

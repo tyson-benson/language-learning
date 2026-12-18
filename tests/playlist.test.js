@@ -3,15 +3,11 @@ const assert = require('node:assert/strict')
 const {readFileSync, readdirSync} = require('node:fs')
 const {createHash} = require('node:crypto')
 const path = require('node:path')
-const vm = require('node:vm')
+const {meetRen:tracks,lessonMixes:mixes} = require('./audio-data')
 const {playlist} = require('../web/shared/platform')
 const dir = path.join(__dirname,'../web/courses/ja/aobane')
-const tracks = vm.runInNewContext(readFileSync(path.join(dir, 'meet-ren.js'),'utf8')+';meetRen')
 const folder = path.join(dir, 'lessons/meet-ren')
 const files = readdirSync(folder)
-const mixes = vm.runInNewContext(readFileSync(path.join(dir,'meet-ren.js'),'utf8')+'\n'+
-  readFileSync(path.join(dir,'word-guide.js'),'utf8')+'\n'+
-  readFileSync(path.join(dir,'podcast.js'),'utf8')+';lessonMixes')
 test('eight complete tracks, six Japanese lines, six English glosses and a clean replay', () => {
   assert.equal(tracks.length,8)
   const recordings = Array.from(tracks).flatMap(t => [t, ...Object.values(t.versions || {})])

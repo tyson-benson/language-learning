@@ -41,3 +41,26 @@ test('switching lines cancels stale callbacks and retains pitch', () => {
   p.play(null,false)
   assert.equal(failures,1)
 })
+
+test('a dictionary pause keeps the exercise clock and only the active line can finish',()=>{
+  const audio = {currentTime:0,pause(){},play(){},hasAttribute(){return false}}
+  const times = []
+  let ends = 0
+  const p = player(id=>id,()=>assert.fail('unexpected playback failure'),audio)
+  p.play('first',true,()=>ends++,t=>times.push(t))
+  const end = audio.onended
+  p.pause()
+  assert.equal(p.active,true)
+  assert.equal(p.playing,false)
+  audio.currentTime = .85
+  p.resume()
+  assert.equal(p.playing,true)
+  assert.equal(audio.playbackRate,.78)
+  end()
+  end()
+  p.resume()
+  assert.equal(p.active,false)
+  assert.equal(p.playing,false)
+  assert.deepEqual(times,[0,.85,null])
+  assert.equal(ends,1)
+})

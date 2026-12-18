@@ -47,11 +47,13 @@ function pilotStart() {
       <button class="pod-stops" onclick="arrivalMenu()">All eight sessions ${icon('chev')}</button></div></section>`
   }
   const chapter = scenes[i], entry = db.sessions[i]
+  const audio = [...audioLessons.values()].find(a=>a.practice===chapter.ref)
+  const listen = audio ? `<button class="all-stops" onclick="openLesson(true,'${audio.id}')">${icon('audio')} ${lessonLabel(audio.id)} · ${lessonLength(audio.chapters)}</button>` : ''
   const label = entry.step ? 'Resume' : entry.done ? 'Replay' : 'Start'
   const extra = selected === 3 ? `<button class="all-stops" onclick="openChapter(${nextChapter()})">${db.lastChapter==null?'Read the story':'Continue reading'}</button>` : ''
   return `<section class="hero track${selected}"><div>
     <div class="eyebrow">Beginner · ${chapter.ref} · ${chapter.min} min</div><h1>${chapter.title}</h1><p>${chapter.about}</p>
-    <div class="entry-actions"><button class="btn hot" onclick="start(${i})">${icon('play')} ${label} lesson</button>${extra}</div>
+    <div class="entry-actions"><button class="btn hot" onclick="start(${i})">${icon('play')} ${label} lesson</button>${listen}${extra}</div>
   </div></section>`
 }
 function practiceLog() {
@@ -135,8 +137,19 @@ function nav(){
  $('nav').innerHTML=['learn','curriculum','review','progress'].map((x,i)=>`<button ${page===x?'aria-current="page"':''} onclick="go('${x}')">${['Learn','Curriculum','Review','Progress'][i]}${i===2&&n?'<span class="badge">'+n+'</span>':''}</button>`).join('')
 }
 function topPage(){window.scrollTo(0,0);main.focus({preventScroll:true})}
+function lessonLink(id) {
+ try {
+   const url=new URL(location.href)
+   if (id) url.searchParams.set('lesson',id)
+   else url.searchParams.delete('lesson')
+   url.searchParams.delete('reference')
+   url.hash=tracks[selected].id
+   history.replaceState(null,'',url)
+ } catch {}
+}
 function go(v,band=sceneLevel(db.current)){
  cleanup();page=v;activeCard=null;revealed=false;level=band;filter=-1;nav()
+ if (v!=='curriculum') lessonLink()
  const draw={learn:home,curriculum:map,review:review,progress:progress}
  draw[v]()
  topPage()
@@ -165,9 +178,14 @@ function addExample(ref,e,button){
  }
 }
 function episodeLink(id,i){
- if (id==='B01' && !i) return '<button class="link" onclick="arrivalMenu()">Open eight beginner sessions</button>'
+ const station=id==='B01' && !i
  const index=scenes.findIndex(s=>s.ref===id && s.ep===i+1)
- return index<0 ? '' : `<button class="link" onclick="start(${index})">Open voiced pilot</button>`
+ const practice=station ? '<button class="link" onclick="arrivalMenu()">Open eight beginner sessions</button>'
+   : index<0 ? '' : `<button class="link" onclick="start(${index})">Open voiced pilot</button>`
+ const links=[...audioLessons.values()].filter(a=>
+   station && arrivals.some(s=>s.id===a.practice) || index>=0 && a.practice===id)
+ return practice+links.map(a=>
+   ` <button class="link" onclick="openLesson(true,'${a.id}')">${icon('audio')} ${a.title}</button>`).join('')
 }
 function moduleOutline(item, moduleHours) {
  const {module:a, theme, number, chapter} = item
@@ -251,7 +269,7 @@ function map() {
  } catch {}
 }
 function start(i){
- cleanup();try{history.replaceState(null,'','#'+tracks[sceneTrack(i)].id)}catch{};page='learn';idx=i;selected=sceneTrack(i);db.tracks[selected]=db.current=i;const d=db.sessions[i];step=d.step||0;variant=(d.visits||0)%2;nav();move(step)
+ cleanup();page='learn';idx=i;selected=sceneTrack(i);db.tracks[selected]=db.current=i;const d=db.sessions[i];step=d.step||0;variant=(d.visits||0)%2;lessonLink(scenes[i].ref);nav();move(step)
 }
 function addLessonCards(){
  const s=scenes[idx]
@@ -268,25 +286,30 @@ function move(n){
 
 function lesson(){
  const s=scenes[idx],d=db.sessions[idx]
+ const {phrase,listen:reply}=lessonAudio[s.ref]
  let html=''
  if(step===0)html=`<div class="label">Meet the expression · ${actor('phrase')}</div><h2>${s.title2}</h2><p>${s.about}</p>
- <div class="sample"><p class="jp large" lang="ja">${s.ruby}</p><p>${s.meaning}</p><div class="audio"><button class="btn" onclick="speakSlot('phrase')">${icon('audio')} Listen</button><button class="btn outline" onclick="speakSlot('phrase',true)">Slow</button>${s.romaji?`<button class="link" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">Rōmaji</button><span hidden>${s.romaji}</span>`:''}</div></div>
+ <div class="sample">${WordGuide.pair(phrase,{furigana:true})}<div class="audio"><button class="btn" onclick="speakSlot('phrase')">${icon('audio')} Listen</button><button class="btn outline" onclick="speakSlot('phrase',true)">Slow</button>${s.romaji?`<button class="link" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">Rōmaji</button><span hidden>${s.romaji}</span>`:''}</div>${WordGuide.controls()}</div>
  ${Ways.button(Ways.pilotKey(s))}
  <p>${s.notice}</p><div class="actions"><button class="btn hot" onclick="move(1)">Try reading</button></div>`
  if(step===1||step===2){
  const isL=step===2,q=isL?s.listen:s.read
  html=`<div class="label">${isL?'Listening':'Reading'}</div><h2>${q.q}</h2><p>${q.context}</p>
  ${q.text?`<div class="jp sample" lang="ja">${q.text}</div>`:''}
- ${isL?`<div class="audio"><button class="btn" onclick="listen(false)">${icon('audio')} Play reply</button><button class="btn outline" onclick="listen(true)">Slow</button><button class="link" onclick="transcript()">Show transcript</button></div><div id="transcript" class="jp sample" lang="ja" hidden>${q.jp}</div>`:''}
+ ${isL?`<div class="audio"><button class="btn" onclick="listen(false)">${icon('audio')} Play reply</button><button class="btn outline" onclick="listen(true)">Slow</button><button class="link" onclick="transcript()">Show transcript</button></div>
+ <div id="transcript" class="sample" hidden>
+   ${WordGuide.pair(reply,{optional:true})}${WordGuide.controls(true)}
+ </div>`:''}
  <div id="answers">${q.opts.map((o,i)=>`<button class="choice" onclick="choose(${i})"><span class="letter">${'ABC'[i]}</span><span ${q.ja?'class="jp" lang="ja"':''}>${o}</span></button>`).join('')}</div>
  <div id="feedback" aria-live="polite"></div>`
  }
  if(step===3)html=`<div class="label">Speaking · Two turns</div><h2>Talk it through</h2><p>${s.speak}</p>
  <div class="tools"><button id="record" class="btn outline" onclick="recordClip()">${icon('mic')} Record myself</button><button class="link" onclick="showModel()">See one possible answer</button></div><div id="clip"></div><p class="small gap">Say it aloud or record up to 45 seconds. Recording is optional and stays in this tab.</p>
- <div id="model" hidden class="sample"><p class="jp" lang="ja">${s.answer}</p><button class="link gap" onclick="speakSlot('answer')">${icon('audio')} Listen to the model</button></div>
- <div class="actions" id="turn"><button class="btn hot" onclick="nextTurn()">Hear the reply</button></div><div id="reply"></div>`
+ <div id="model" hidden class="sample">${WordGuide.pair(slotId(idx,'answer'),{optional:true})}<button class="link gap" onclick="speakSlot('answer')">${icon('audio')} Listen to the model</button></div>
+ <div class="actions" id="turn"><button class="btn hot" onclick="nextTurn()">Hear the reply</button></div><div id="reply"></div>${WordGuide.controls(true)}`
  if(step===4)html=`<div class="label">${icon('check')} Pilot complete</div><h2>${s.title2}</h2><p>${d.spoke==='independent'?'You reported completing both turns on your own.':d.spoke==='supported'?'You practised with support. Try both turns again later with the model hidden.':'You saved speaking for later. Repeat this scene when you can speak aloud.'}</p><div class="note stack"><b>Next time, change the situation</b>${curriculum.find(a=>a.id===s.ref).checkpoint}</div><p class="gap">Three expressions from this lesson are in your review deck.</p><div class="actions"><button class="link" onclick="go('learn')">All lessons</button><button class="btn hot" onclick="go('review')">Review expressions</button></div>`
  main.innerHTML=`<section class="narrow"><div class="lessonbar"><div class="between"><div><div class="label">${levels[sceneLevel(idx)]} · ${s.ref} / ${s.ep}</div><h2>${s.title}</h2></div><button class="iconbtn" aria-label="Exit lesson" onclick="go('learn')">${icon('close')}</button></div><div class="steps">${Array.from({length:4},(_,i)=>`<span class="${i<step?'done':i===step?'current':''}"></span>`).join('')}</div></div><div class="box lesson">${html}${Foundations.links(pilotTopics[s.ref])}</div>${step>0&&step<4?`<button class="link stack" onclick="move(${step-1})">Previous step</button>`:''}</section>`
+ if(step===0 || step===2 || step===3) lessonGuide = WordGuide.practice(main.querySelector('.lesson'))
 }
 function listen(slow){const n=nonce;speakSlot('listen',slow,()=>{if(n===nonce){db.sessions[idx].attempt.heard=true;save()}})}
 function transcript(){$('transcript').hidden=false;db.sessions[idx].attempt.text=true;save()}
@@ -306,12 +329,12 @@ function turnData(){const s=scenes[idx];return variant&&s.alt?{...s,...s.alt}:s}
 function nextTurn(){
  const s=turnData();if(recorder?.state==='recording')recorder.stop()
  $('turn').hidden=true;$('turn').style.display='none'
- $('reply').innerHTML=`<div class="divider"></div><h3>Your second turn</h3><p class="label">${actor('reply')}</p><div class="sample"><p class="jp" lang="ja">${s.reply}</p><button class="link gap" onclick="speakSlot('reply')">${icon('audio')} Replay</button></div><p>${s.follow}</p><div class="actions"><button class="btn" onclick="compare()">Compare and self-assess</button></div>${s.alt?'<button class="link gap" onclick="variant=1-variant;nextTurn()">Try a different reply</button>':''}<div id="compare"></div>`
+ $('reply').innerHTML=`<div class="divider"></div><h3>Your second turn</h3><p class="label">${actor('reply')}</p><div class="sample">${WordGuide.pair(slotId(idx,'reply'),{optional:true})}<button class="link gap" onclick="speakSlot('reply')">${icon('audio')} Replay</button></div><p>${s.follow}</p><div class="actions"><button class="btn" onclick="compare()">Compare and self-assess</button></div>${s.alt?'<button class="link gap" onclick="variant=1-variant;nextTurn()">Try a different reply</button>':''}<div id="compare"></div>`
  speakSlot('reply');$('reply').scrollIntoView({block:'nearest'})
 }
 function compare(){
  const s=turnData()
- $('compare').innerHTML=`<div class="sample"><p class="jp" lang="ja">${s.last}</p><p>${s.lastEn}</p><button class="link gap" onclick="speakSlot('last')">${icon('audio')} Hear example</button></div><h3>How did you do?</h3><ul class="checklist">${s.criteria.map(x=>'<li>'+x+'</li>').join('')}</ul><p class="small">Different wording is fine. Choose the option that matches your attempt.</p><div class="tools"><button class="btn" onclick="rateSpeech('independent')">On my own</button><button class="btn outline" onclick="rateSpeech('supported')">With help</button><button class="link" onclick="rateSpeech('later')">Practise later</button></div>`
+ $('compare').innerHTML=`<div class="sample">${WordGuide.pair(slotId(idx,'last'),{context:s.ref})}<button class="link gap" onclick="speakSlot('last')">${icon('audio')} Hear example</button></div><h3>How did you do?</h3><ul class="checklist">${s.criteria.map(x=>'<li>'+x+'</li>').join('')}</ul><p class="small">Different wording is fine. Choose the option that matches your attempt.</p><div class="tools"><button class="btn" onclick="rateSpeech('independent')">On my own</button><button class="btn outline" onclick="rateSpeech('supported')">With help</button><button class="link" onclick="rateSpeech('later')">Practise later</button></div>`
  $('compare').scrollIntoView({block:'nearest'})
 }
 function rateSpeech(v){const d=db.sessions[idx];d.spoke=v;d.model=!!d.attempt.model;move(4)}
@@ -386,7 +409,12 @@ function progress(){
 
 function confirmReset(){$('modal').innerHTML=`<h2>Clear this device?</h2><p>Remove reading progress, pilot lesson history and scheduled reviews for all four tracks stored in this browser.</p><div class="actions"><button class="link" onclick="$('modal').close()">Cancel</button><button class="btn hot" onclick="db=fresh();selected=0;roleMode='';try{history.replaceState(null,'','#core')}catch{};save();$('modal').close();go('progress')">Clear practice data</button></div>`;$('modal').showModal()}
 window.addEventListener('pagehide',cleanup)
-window.addEventListener('pageshow',e=>{if(e.persisted && main.querySelector('.pod')) openLesson()})
+window.addEventListener('pageshow',e=>{
+ if(!e.persisted)return
+ if(main.querySelector('.pod'))openLesson(false,currentAudioLesson.id)
+ else if(main.querySelector('.arrival[data-session] .wg-scope, .arrival.wg-scope'))openArrival(arrivals.findIndex(s=>s.id===main.querySelector('.arrival').dataset.session))
+ else if(main.querySelector('.lesson.wg-scope'))lesson()
+})
 $('course-name').textContent='青羽 · Japanese'
 $('course-name').lang='ja'
 save()
@@ -395,7 +423,7 @@ function openCourseLink() {
  const lesson = params.get('lesson')
  const reference = params.get('reference')
  const pilot = scenes.findIndex(s=>s.ref===lesson)
- if (lesson==='meet-ren') openLesson()
+ if (audioLessons.has(lesson)) openLesson(false,lesson)
  else if (pilot>=0) start(pilot)
  else if (linkedLevel>=0) go('curriculum',linkedLevel)
  else go('learn')

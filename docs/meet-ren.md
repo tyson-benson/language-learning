@@ -26,7 +26,7 @@ For **Sound it out**, mark the beats of each selected take by ear against the wa
 
 ### Bilingual word guide
 
-The pilot uses [handwritten entries and timing](../web/courses/ja/aobane/word-guide.js) for this scene and two short examples. Introduce the meaning that fits the scene first. Give the reading of the whole word before discussing any other readings of its kanji. Keep politeness, implied subjects and alternate meanings in the usage notes.
+Meet Ren uses the [course word guide](courses.md#include-a-word-guide-with-every-audio-lesson) with [handwritten entries and timing](../web/courses/ja/aobane/word-data.js) for this scene and two short examples. Introduce the meaning that fits the scene first. Give the reading of the whole word before discussing any other readings of its kanji. Keep politeness, implied subjects and alternate meanings in the usage notes.
 
 Colour follows the Japanese role. Link English spans by the Japanese word’s position, even when the order changes. For example, 好き is a な-adjective even where the translation uses “like”. In お名前は？ link 名前 to “name”. Neither the polite お nor the topic marker は means “your”. Give spoken English words without a direct match a negative slot to follow their timing without adding a dictionary link.
 

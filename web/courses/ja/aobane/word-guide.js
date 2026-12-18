@@ -3,154 +3,73 @@
 const WordGuide = (() => {
   const roles = {
     noun:'Noun', name:'Proper noun', pronoun:'Pronoun', verb:'Verb', adverb:'Adverb',
-    adjective:'Adjective', particle:'Particle', grammar:'Grammar', phrase:'Expression'
+    adjective:'Adjective', particle:'Particle', grammar:'Grammar', phrase:'Expression', sound:'Sound'
   }
-  const entry = (text, role, kana, roman, meaning, usage, note) =>
-    ({text, role, kana, roman, meaning, usage, note})
-  const words = {
-    hello: entry('こんにちは','phrase','こんにちは','konnichiwa','Hello · Good afternoon',
-      'A daytime greeting. Emi and Ren use it with someone they’ve just met.',
-      'Write は at the end and pronounce it wa. In はな (flower), the same kana sounds like ha.'),
-    ren: entry('レン','name','れん','ren','Ren · a given name',
-      'Ren gives his first name. He leaves off さん when speaking about himself.',
-      'Give レ and ン one beat each. れん is the same name in hiragana.'),
-    emi: entry('えみ','name','えみ','emi','Emi · a given name',
-      'Emi introduces herself using her name followed by です.',
-      'The katakana spelling エミ sounds the same.'),
-    desu: entry('です','grammar','です','desu','Am · is · are',
-      'A polite ending. After a name it can introduce the speaker. English supplies “I” when the speaker is understood.',
-      'The final u is often very light. In a casual introduction you may hear just the name.'),
-    prefix: entry('お','grammar','お','o','Respectful prefix',
-      'お makes the question about the other person’s name more polite. English supplies “your” from context.',
-      'Keep it attached to 名前 when speaking. You can also hear it in お茶 (おちゃ), tea.'),
-    name: entry('名前','noun','なまえ','namae','Name',
-      'Use 名前 for a person’s name or the name of a thing. When asking someone’s name, add お for courtesy.',
-      '名前 is なまえ. Compare 名 in 有名 (ゆうめい, famous) and 前 in 午前 (ごぜん, a.m.).'),
-    topic: entry('は','particle','わ','wa','Topic marker · as for',
-      'Marks the topic just before it. In お名前は？ the rising pitch turns a short phrase into a question.',
-      'Say wa for the particle and ha in はな (flower).'),
-    thanks: entry('ありがとう','phrase','ありがとう','arigatō','Thank you · Thanks',
-      'You can say this on its own to a friend. Ren adds ございます when speaking to a customer.',
-      'Hold the long ō across と and う. The whole expression translates as “Thank you.”'),
-    polite: entry('ございます','grammar','ございます','gozaimasu','Polite ending for thanks',
-      'Adds courtesy to ありがとう. Both parts together give the English “Thank you.”',
-      'This is a polite form of ござる (gozaru). The final u is often faint.'),
-    san: entry('さん','grammar','さん','san','Respectful name suffix',
-      'Add it to someone else’s name, as in レンさん. Leave it off your own name when you introduce yourself.',
-      'The ん gets its own beat.'),
-    i: entry('私','pronoun','わたし','watashi','I · me',
-      'The viewer says who is speaking. When it’s clear you mean yourself, you can usually leave 私は out.',
-      'わたくし (watakushi) is a more formal reading of 私.'),
-    two: entry('２話','noun','にわ','niwa','Episode two',
-      '話 counts episodes. まで includes episode two in the number watched.',
-      '話 here is わ. As a word on its own it can be はなし, a story or conversation.'),
-    through: entry('まで','particle','まで','made','Until · through · as far as',
-      'Marks the endpoint. The viewer has watched up to and including episode two.',
-      'The same particle can mark a time, as in ５時まで (until five).'),
-    watched: entry('見ました','verb','みました','mimashita','Watched · saw · looked at',
-      'The polite past of 見る (みる, to see or watch). Here the speaker means watching an anime.',
-      '見ます (みます) is the polite non-past form. The past ending is ました.'),
-    three: entry('３話','noun','さんわ','sanwa','Episode three',
-      'The speaker now contrasts the next episode with the ones already watched.',
-      'Count the nasal ん as its own beat in さんわ.'),
-    yet: entry('まだ','adverb','まだ','mada','Still · yet',
-      'まだです is a short way to answer “Not yet.” The viewer leaves the verb “watch” understood.',
-      'まだ with an affirmative verb can mean “still”, as in まだ見ています (still watching).'),
-    short: entry('です','grammar','です','desu','Polite ending',
-      'まだです politely answers “Not yet.” English fills in what hasn’t happened.',
-      'The final u often sounds very light.'),
-    yes: entry('はい','phrase','はい','hai','Yes · I’m listening',
-      'Here Ren agrees. In other conversations it may simply show that you are following along.',
-      'Pronounce the は as ha here.'),
-    games: entry('ゲーム','noun','ゲーム','gēmu','Game · games',
-      'Japanese often leaves the number unstated. Ren is talking about games in general.',
-      'The long vowel mark ー holds the e for a second beat.'),
-    ga: entry('が','particle','が','ga','Subject marker',
-      'With 好き, が marks the thing the speaker likes. Here that’s ゲーム.',
-      'Say ga directly after the noun.'),
-    like: entry('好き','adjective','すき','suki','Liked · fond of',
-      'A Japanese な-adjective. English uses the verb “like” in this sentence. The speaker is understood.',
-      'Before a noun, add な as in 好きなゲーム (a game you like).'),
-    ending: entry('です','grammar','です','desu','Polite ending',
-      'Ren ends 好きです politely. There is no separate word for this courtesy in “I like games.”',
-      'Keep the final す light.')
-  }
-
-  // A plain string is punctuation or wording supplied by the English context.
-  // [surface, Japanese token index] makes the same link work in either direction.
-  // Negative indices let English-only words follow the voice without inventing a link.
-  const intro = (id, name) => ({ja:[id,'desu'], en:['I',["'m",1],' ',[name,0],'.']})
-  const hello = {ja:['hello'], en:[['Hello',0],'.']}
-  const lines = {
-    emiHello:hello, renHello:hello, renName:intro('ren','Ren'), emiName:intro('emi','Emi'),
-    question:{ja:['prefix','name','topic'], en:[['And',-1],' ',['your',-2],' ',['name',1],'?']},
-    thanks:{ja:['thanks','polite'], en:[['Thank you',0],'.']}
-  }
-  const examples = {
-    viewer:{
-      title:'Catching up on an anime', ja:['i','topic','two','through','watched','three','topic','yet','short'],
-      stops:{4:'。',8:'。'}, en:[['I',0],'’ve ',['watched',4],' ',['through',3],' ',['episode two',2],
-        '. I haven’t seen ',['episode three',5],' ',['yet',7],'.'],
-      clip:'viewer.mp3', cuts:[[25,395],[395,580],[580,875],[875,1095],[1095,1640],[2030,2450],[2450,2620],[2620,2900],[2900,3190]]
-    },
-    games:{
-      title:'Talking about games', ja:['yes','games','ga','like','ending'], stops:{0:'、',4:'。'},
-      en:[['Yes',0],', I ',['like',3],' ',['games',1],'.'],
-      clip:'FB01-last.mp3', cuts:[[30,380],[740,1120],[1120,1210],[1210,1445],[1445,1790]]
-    }
-  }
-  // Milliseconds from the matching cue, including a short lead-in. Last point is release.
-  const boundaries = {
-    natural:{emiHello:[85,825], renHello:[85,665], renName:[85,280,610],
-      question:[85,145,505,700], emiName:[85,345,670], thanks:[100,625,1315]},
-    clear:{emiHello:[80,1320], renHello:[85,1040], renName:[85,510,845],
-      question:[80,200,720,980], emiName:[80,490,985], thanks:[85,865,1640]},
-    practice:{emiHello:[80,1710], renHello:[80,1670], renName:[80,620,1040],
-      question:[80,235,860,1270], emiName:[80,1015,1560], thanks:[80,1270,2080]},
-    english:{emiHello:[130,550],renHello:[120,490],renName:[90,320,710],
-      question:[95,380,575,945],emiName:[90,380,780],thanks:[115,620]}
-  }
-  // Some Sound it out takes include a pause before the second word.
-  const releases = {emiName:680,thanks:1030}
-  function release(model,take,index,edge) {
-    return take === 'practice' && index === 0 ? releases[model] ?? edge : edge
-  }
+  const {lines,samples} = GuideData
+  const escapeText = value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
   function timed(cue, model, take) {
-    const edges = (take === 'natural' && cue.naturalEdges) || boundaries[take][model]
-    const wordTimes = edges.slice(1).map((end,i) => [edges[i]/1000,release(model,take,i,end)/1000])
-    const slots = take === 'english' ? lines[model].en.filter(Array.isArray).map(part=>part[1]) : null
+    const line = lines.get(model)
+    const intervals = cue.timings?.[take] ?? line?.takes?.[take]
+    if (!intervals) throw Error('Missing word timings for '+model+' ('+take+')')
+    const wordTimes = intervals.map(([a,b])=>[a/1000,b/1000])
+    const slots = take === 'english' ? line.en.filter(Array.isArray).map(part=>part[1]) : null
     const ticks = [...new Set([...(cue.marks || []), ...wordTimes.flat()])].sort((a,b) => a-b)
     return {...cue, pair:model, wordTimes, slots, boundaries:ticks}
   }
 
-  function part(model,index) {
-    const pair = lines[model] || examples[model]
-    const id = pair ? pair.ja[index] : model
-    return words[id]
-  }
-  function token(model,index,label) {
-    if (index < 0) return `<span class="wg-context" data-slot="${index}">${label}</span>`
-    const w = part(model,index)
+  function token(model,index,label,ruby) {
+    if (index < 0) return `<span class="wg-context" data-slot="${index}">${escapeText(label)}</span>`
+    const w = lines.get(model).ja[index]
     const lang = label ? 'en' : 'ja'
+    const text = escapeText(label || w.text)
     return `<button type="button" class="wg-token" lang="${lang}" data-model="${model}" data-slot="${index}"
-      data-role="${w.role}" aria-label="${label || w.text} · ${roles[w.role]} · Word guide">${label || w.text}</button>`
+      data-role="${w.role}" aria-label="${text} · ${roles[w.role]} · Word guide">${ruby || text}</button>`
   }
-  function japanese(model) {
-    const pair = lines[model] || examples[model]
-    const stops = pair.stops || {[pair.ja.length-1]:model==='question'?'？':'。'}
-    return pair.ja.map((id,i) => token(model,i) + (stops[i] || '')).join('')
+  function japanese(model,furigana=false) {
+    const {text,ja,ruby} = lines.get(model)
+    let offset = 0
+    const html = ja.map((word,i)=>{
+      const start = text.indexOf(word.text,offset)
+      if (start < 0) throw new Error('Unmatched word in '+model+' at '+i)
+      const punctuation = escapeText(text.slice(offset,start))
+      offset = start + word.text.length
+      let label = ''
+      if (furigana && ruby) {
+        for (let pos=start;pos<offset;) {
+          const group = ruby.get(pos)
+          label += group ? group.html : escapeText(text[pos])
+          pos += group?.length ?? 1
+        }
+      }
+      return punctuation + token(model,i,null,label)
+    }).join('')
+    return html + escapeText(text.slice(offset))
   }
-  function english(model) {
-    const pair = lines[model] || examples[model]
-    return pair.en.map(piece => typeof piece === 'string' ? piece : token(model,piece[1],piece[0])).join('')
+  function english(model,context) {
+    const line = lines.get(model)
+    const parts = line.glosses?.[context] ?? line.en
+    return parts.map(piece => typeof piece === 'string' ? escapeText(piece) : token(model,piece[1],piece[0])).join('')
   }
-  function host(text) {
-    return text.replace('さん',token('san',0)).replace('です',token('desu',0))
+  function pair(clip,{furigana=false,optional=false,context}={}) {
+    return `<div class="wg-pair" data-word-clip="${clip}">
+      <p class="jp${furigana?' large':''}" lang="ja">${japanese(clip,furigana)}</p>
+      <p class="wg-en${optional?' wg-extra':''}">${english(clip,context)}</p></div>`
   }
-  function panels() {
+  function host({text,mentions=[]}) {
+    let pos = 0, html = ''
+    for (const id of mentions) {
+      const word = lines.get(id).ja[0].text
+      const at = text.indexOf(word,pos)
+      if (at<0) throw Error('Missing Japanese term '+id+' in '+text)
+      html += escapeText(text.slice(pos,at)) + token(id,0)
+      pos = at + word.length
+    }
+    return html + escapeText(text.slice(pos))
+  }
+  function panels({extras=samples,showEnglish=true}={}) {
     return `<div class="wg-tools">
       <button type="button" data-wg="follow" aria-pressed="true" title="Highlight the spoken word">Follow audio</button>
-      <button type="button" data-wg="english" aria-pressed="false">English</button>
+      <button type="button" data-wg="english" aria-pressed="false" ${showEnglish?'':'hidden'}>English</button>
       <button type="button" data-wg="options" aria-expanded="false" aria-controls="wg-options">${icon('book')} Word guide ${icon('chev')}</button>
     </div>
     <div id="wg-options" hidden>
@@ -160,52 +79,45 @@ const WordGuide = (() => {
       <p>Tap a word or hover over it to see its meaning. Matching colours show how the Japanese translates. Some words have no direct match.</p>
       <div class="wg-key">${Object.entries(roles).map(([id,title]) =>
         `<span data-role="${id}">${title}</span>`).join('')}</div>
-      <details class="wg-samples"><summary>Try two more sentences ${icon('chev')}</summary>
-        ${Object.entries(examples).map(([id,pair]) => `<div class="wg-sample wg-pair">
-          <div class="wg-setting"><strong>${pair.title}</strong><button type="button" data-sample="${id}">${icon('audio')} Listen</button></div>
+      ${!extras.length ? '' : `<details class="wg-samples"><summary>Try more sentences ${icon('chev')}</summary>
+        ${extras.map(id => `<div class="wg-sample wg-pair">
+          <div class="wg-setting"><strong>${lines.get(id).title}</strong><button type="button" data-sample="${id}">${icon('audio')} Listen</button></div>
           <div class="wg-ja" lang="ja">${japanese(id)}</div><div class="wg-en">${english(id)}</div>
         </div>`).join('')}
-      </details>
+      </details>`}
     </div>`
   }
-  function transcript(t, clock) {
+  function transcript(t, clock,turn) {
     function jump(c,i) {
-      return `<button class="wg-jump" type="button" data-cue="${i}" aria-label="Play ${c.who} at ${clock(c.at)} · ${c.text}">${icon('play')}<time>${clock(c.at)}</time></button>`
+      const label = turn==null ? clock(c.at) : String(turn+1).padStart(2,'0')
+      const target = turn==null ? 'data-cue="'+i+'"' : 'data-turn="'+turn+'"'
+      return `<button class="wg-jump" type="button" ${target} aria-label="Play ${c.who} · ${label} · ${c.text}">${icon('play')}<time>${label}</time></button>`
     }
     function by(c) { return c.who + (c.take ? ' · ' + dialogueLabels[c.take] : '') }
     return t.cues.map((cue,i) => {
       if (cue.translation) return ''
       const gloss = t.cues[i+1]?.translation ? t.cues[i+1] : null
       const ja = cue.model
-      if (!ja && !/さん|です/.test(cue.text)) {
+      if (!ja && !cue.mentions) {
         return `<button type="button" class="wg-speech" data-cue="${i}"><time>${clock(cue.at)}</time><span><b>${by(cue)}</b>${cue.text}</span></button>`
       }
-      return `<div class="wg-transcript wg-pair" data-pair="${i}">
+      return `<div class="wg-transcript wg-pair" data-pair="${turn ?? i}">
         <div class="wg-row">${jump(cue,i)}<div><b>${by(cue)}</b>
-          ${ja ? `<div lang="ja" class="wg-ja">${japanese(ja)}</div><small>${cue.reading}</small>` : host(cue.text)}
+          ${ja ? `<div lang="ja" class="wg-ja">${japanese(ja)}</div><small>${cue.reading}</small>` : host(cue)}
         </div></div>
         ${gloss ? `<div class="wg-row">${jump(gloss,i+1)}<div><b>${by(gloss)}</b>
-          <div class="wg-en">${english(ja)}</div></div></div>` : ja ? `<div class="wg-en wg-extra">${english(ja)}</div>` : ''}
+          <div class="wg-en">${english(ja,cue.context)}</div></div></div>` : ja ? `<div class="wg-en wg-extra">${english(ja,cue.context)}</div>` : ''}
       </div>`
     }).join('')
   }
 
-  // Isolate the approved slower take. Keep the player's current chapter, loop
+  // Isolate one word from the pronunciation source. Keep the chapter, loop
   // and seek state separate from short dictionary listens.
   function clip(model,slot) {
-    if (model === 'san') return ['audio/intro-14.mp3',.275,.54]
-    if (model === 'desu') { model = 'renName'; slot = 1 }
-    const sample = examples[model]
-    if (sample) {
-      const [a,b] = sample.cuts[slot] || [0,sample.cuts.at(-1)[1]+140]
-      return ['audio/'+sample.clip,a/1000,b/1000]
-    }
-    const replay = meetRen.at(-1)
-    const mix = replay.versions.practice
-    const at = mix.at[replay.cues.findIndex(c=>c.model===model)]
-    const seq = boundaries.practice[model]
-    const end = release(model,'practice',slot,seq[slot+1])
-    return ['lessons/meet-ren/'+mix.file+'?v='+mix.audioRevision,at+seq[slot]/1000,at+end/1000]
+    const {audio,pronunciations} = lines.get(model)
+    if (pronunciations?.[slot]) return pronunciations[slot]
+    const [a,b] = slot === -1 ? [0,audio.cuts.at(-1)[1]+140] : audio.cuts[slot]
+    return [audio.file,audio.offset+a/1000,audio.offset+b/1000]
   }
   function pronunciation() {
     let context, current, seq = 0, timer, frame
@@ -232,7 +144,7 @@ const WordGuide = (() => {
         function update() {
           if (seq !== id) return
           const ms = clock()*1000
-          const index = examples[model].cuts.findIndex(([a,b])=>ms>=a && ms<b)
+          const index = lines.get(model).cuts.findIndex(([a,b])=>ms>=a && ms<b)
           if (previous !== index) highlight(index)
           previous = index
           frame = requestAnimationFrame(update)
@@ -291,7 +203,7 @@ const WordGuide = (() => {
   }
 
 
-  function mount(root) {
+  function mount(root,transport,short=false) {
     const prefs = db.wordGuide = {
       colours:['always','off'].includes(db.wordGuide?.colours) ? db.wordGuide.colours : 'inspect',
       follow:db.wordGuide?.follow !== false,
@@ -344,13 +256,21 @@ const WordGuide = (() => {
       if (!active) return
       const box = active.getBoundingClientRect()
       // Keep both highlighted words visible, even when they are on different rows.
-      const pair = active.closest('.wg-pair').getBoundingClientRect()
+      const matches = Array.from(active.closest('.wg-pair').querySelectorAll('.wg-match'),
+        el=>el.getBoundingClientRect()).filter(rect=>rect.height)
+      let start = Math.min(box.top,...matches.map(rect=>rect.top))
+      let end = Math.max(box.bottom,...matches.map(rect=>rect.bottom))
       const top = Math.max(10,(document.querySelector('body > header')?.getBoundingClientRect().bottom || 0)+6)
-      const above = pair.top - top - 6, below = innerHeight - pair.bottom - 16
+      // Long, wrapped sentences sometimes leave room for just the selected word.
+      if (Math.max(start-top-6,innerHeight-end-16)<180) {
+        start = box.top
+        end = box.bottom
+      }
+      const above = start - top - 6, below = innerHeight - end - 16
       const up = above >= card.scrollHeight+2 || above >= below
       card.style.maxHeight = Math.min(innerHeight-20,Math.max(180,up ? above : below))+'px'
       const {width,height} = card.getBoundingClientRect()
-      const y = up ? pair.top-height-6 : pair.bottom+6
+      const y = up ? start-height-6 : end+6
       card.style.top = Math.max(10,Math.min(Math.max(top,y),innerHeight-height-10))+'px'
       card.style.left = Math.max(10,Math.min(box.left+(box.width-width)/2,innerWidth-width-10))+'px'
     }
@@ -361,7 +281,7 @@ const WordGuide = (() => {
         clear()
         active = el
         const {model,slot} = el.dataset
-        const w = part(model,slot)
+        const w = lines.get(model).ja[slot]
         const scope = el.closest('.wg-pair')
         scope.querySelectorAll('[data-slot="'+slot+'"]').forEach(other=>other.classList.add('wg-match'))
         const reading = w.kana === w.text ? '' : `<span lang="ja">${w.kana}</span> · `
@@ -374,7 +294,7 @@ const WordGuide = (() => {
           <div id="wg-description"><b>${w.meaning}</b><p>${w.usage}</p><p>${w.note}</p></div>
           <div class="wg-setting wg-actions">
             <button type="button" data-wg="listen">${icon('audio')} Hear word</button>
-            <button type="button" data-wg="resume" hidden>${icon('play')} Resume lesson</button>
+            <button type="button" data-wg="resume" hidden>${icon('play')} ${transport.practice?'Resume line':'Resume lesson'}</button>
           </div><span role="status" id="wg-status"></span>`
         card.hidden = false
         card.scrollTop = 0
@@ -382,8 +302,8 @@ const WordGuide = (() => {
       }
       if (pin) {
         pinned = true
-        if (lessonDeck.playing) lessonDeck.pause()
-        setting('resume').hidden = false
+        if (transport.playing) transport.pause()
+        setting('resume').hidden = !transport.active
       }
       place()
     }
@@ -408,10 +328,11 @@ const WordGuide = (() => {
       if (wg === 'close') hideAndReturn()
       else if (wg === 'resume') {
         hideAndReturn()
-        lessonDeck.play()
+        transport.resume()
       } else if (wg === 'listen' || sample) {
-        if (sample) {clear(); lessonDeck.pause()}
+        if (sample) {clear(); transport.pause()}
         else show(active,true)
+        transport.beforeListen?.()
         stopSound()
         listening = el
         el.setAttribute('aria-busy','true')
@@ -454,7 +375,7 @@ const WordGuide = (() => {
       if (active && !root.contains(e.relatedTarget)) later()
     })
     function outside(e) {
-      if (card.contains(e.target) || e.target === active) return
+      if (card.contains(e.target) || active?.contains(e.target)) return
       clear()
       stopSound()
     }
@@ -481,7 +402,7 @@ const WordGuide = (() => {
       previous = key
       root.querySelectorAll('.pod-now .wg-spoken, #pod-lines .wg-spoken').forEach(el=>el.classList.remove('wg-spoken'))
       if (slot === null) return
-      const i = cue.translation ? s.line-1 : s.line
+      const i = short ? s.index : cue.translation ? s.line-1 : s.line
       const sel = '[data-slot="'+slot+'"]'
       root.querySelectorAll('.pod-now '+sel+', [data-pair="'+i+'"] '+sel).forEach(el=>el.classList.add('wg-spoken'))
     }
@@ -490,7 +411,45 @@ const WordGuide = (() => {
       sound.close()
       for (const [event,fn] of Object.entries(handlers)) window.removeEventListener?.(event,fn)
     }
-    return {click,update,close}
+    function follow(id) {
+      const line = lines.get(id)
+      if (!line?.cuts || !root.querySelector('[data-word-clip="'+id+'"]')) return
+      clear()
+      stopSound()
+      let last
+      return seconds=>{
+        const ms = seconds*1000
+        const slot = seconds==null ? -1 : line.cuts.findIndex(([a,b])=>a<=ms && ms<b)
+        if (slot === last) return
+        last = slot
+        root.querySelectorAll('[data-word-clip="'+id+'"] .wg-token').forEach(el=>{
+          el.classList.toggle('wg-spoken',Number(el.dataset.slot)===slot)
+        })
+      }
+    }
+    return {click,update,close,follow,stopSound}
   }
-  return {mount, panels, transcript, japanese, english, host, timed}
+  function controls(showEnglish=false) {
+    return panels({extras:[],showEnglish})+'<aside id="wg-card" aria-label="Word guide" hidden></aside>'
+  }
+  function practice(root) {
+    root.classList.add('wg-scope')
+    const guide = mount(root,{
+      practice:true,
+      get playing(){return lessonPlayer.playing},
+      get active(){return lessonPlayer.active},
+      beforeListen(){
+        if (recorder?.state==='recording') recorder.stop()
+        $('clip')?.querySelector('audio')?.pause()
+      },
+      pause(){lessonPlayer.pause();setStationNoise(false)},
+      resume(){lessonPlayer.resume()}
+    })
+    root.addEventListener('click',event=>{
+      const button = event.target.closest('.wg-token,[data-wg]')
+      if (button && !button.disabled) guide.click(button,event)
+    })
+    return guide
+  }
+  return {mount, panels, transcript, japanese, english, pair, host, timed, controls, practice, clip, roles}
 })()

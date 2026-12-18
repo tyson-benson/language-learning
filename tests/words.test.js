@@ -2,13 +2,9 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const {readFileSync} = require('node:fs')
 const {join} = require('node:path')
-const vm = require('node:vm')
-const {playlist} = require('../web/shared/platform')
-
-const source = ['recordings','meet-ren','word-guide','podcast'].map(name =>
-  readFileSync(join(__dirname,'../web/courses/ja/aobane',name+'.js'),'utf8')).join('\n')
-const {WordGuide: guide, lessonMixes, recordings} = vm.runInNewContext(
-  source+';({WordGuide, lessonMixes, recordings})', {icon:()=>''})
+const {playlist}=require('../web/shared/platform')
+const {WordGuide:guide,GuideData,lessonMixes,recordings,audioLessons,lessonAudio,scenes,
+  arrivals,Foundations,Ways,cast} = require('./audio-data')
 const plain = html=>html.replace(/<[^>]+>/g,'')
 const modes = ['natural','clear','practice']
 const tracks = lessonMixes({scene:'practice',examples:'guided'})
@@ -120,4 +116,136 @@ test('seeking, silent gaps, a line loop and switching takes all update the activ
     assert.equal(state.line,3)
     assert.equal(state.word,-1)
   } finally { deck.close() }
+})
+
+const {createHash} = require('node:crypto')
+const fingerprints = require('./word-recordings.json')
+const root = join(__dirname,'../web/courses/ja/aobane')
+const hashOf = path => createHash('sha256').update(readFileSync(join(root,path))).digest('hex').slice(0,12)
+const {lines} = GuideData
+function checkTimes(cuts, slots, duration, id) {
+  assert.equal(cuts.length,slots,id)
+  let last = 0
+  for(const [a,b] of cuts) {
+    assert.ok(a>=last && a<b && b<=duration+.001,id+' '+a+'–'+b+' / '+duration)
+    last = b
+  }
+}
+
+test('all guided recordings have intact text, a dictionary for each word and playable pronunciation cuts',()=>{
+  const checked = new Set()
+  function duration(path) {
+    const [file,revision] = path.split('?v=')
+    const fp = fingerprints[file]
+    assert.ok(fp,'Run node infra/word-audio.cjs after verifying '+file)
+    if (!checked.has(file)) {
+      assert.equal(hashOf(file),fp.hash,'Check alignment against changed audio in '+file)
+      checked.add(file)
+    }
+    if (revision) assert.equal(revision,fp.hash)
+    return fp.ms
+  }
+  for(const [id,line] of lines) {
+    const {audio,ja} = line
+    const html = guide.japanese(id)
+    assert.equal(plain(html),line.text,id)
+    assert.doesNotMatch(html.replace(/<button\b[^>]*>.*?<\/button>/gu,''),/[\p{L}\p{N}○]/u,id)
+    assert.equal(ja.length,html.match(/data-slot=/g).length,id)
+    checkTimes(audio.cuts,ja.length,duration(audio.file)-audio.offset*1000,id)
+    for(const [i,w] of ja.entries()) {
+      assert.ok(Object.hasOwn(guide.roles,w.role),id+' '+w.text)
+      for (const field of ['text','meaning','kana','roman','usage','note'])
+        assert.ok(w[field]?.trim(),id+' '+w.text+' '+field)
+      const [file,from,to] = guide.clip(id,i)
+      assert.ok(from>=0 && to>from && to*1000<=duration(file)+.001,id+' '+w.text)
+    }
+    if (line.clip) {
+      assert.equal(line.clip,id)
+      assert.ok(recordings[id])
+      assert.deepEqual(line.cuts,audio.cuts)
+      for (const [slot,[file]] of Object.entries(line.pronunciations||{})) {
+        const source = recordings[file.replace(/^audio\//,'').replace(/\.mp3$/,'')]
+        assert.equal(source.speaker,recordings[id].speaker,id)
+        assert.ok(source.text.includes(ja[slot].text),id)
+      }
+    }
+    if (!line.takes) continue // A single term embedded in English commentary.
+    for (const en of [line.en,...Object.values(line.glosses||{})]) {
+      assert.ok(en.some(p=>Array.isArray(p) && p[1]>=0),id+' missing translation links')
+      for (const [text,i] of en.filter(Array.isArray))
+        assert.ok(text.trim() && Number.isInteger(i) && i<ja.length,id+' '+text)
+    }
+  }
+  assert.deepEqual([...checked].sort(),Object.keys(fingerprints).sort())
+})
+
+test('all station and pilot recordings use the guide, including listening and alternate responses',()=>{
+  for(const {clip,ja,en} of arrivals.flatMap(s=>s.lines)) {
+    assert.equal(plain(guide.japanese(clip)),ja,clip)
+    assert.equal(plain(guide.english(clip)),en,clip)
+  }
+  for(const s of scenes) {
+    const audio = lessonAudio[s.ref]
+    assert.equal(plain(guide.english(audio.phrase)),s.meaning,s.ref)
+    assert.equal(guide.japanese(audio.phrase,true).replace(/<\/?button\b[^>]*>/g,''),s.ruby,s.ref)
+    const expected = {phrase:s.phrase,listen:s.listen.jp,answer:s.answer,reply:s.reply,last:s.last}
+    if (s.alt) Object.assign(expected,{'alt.reply':s.alt.reply,'alt.last':s.alt.last})
+    for(const [key,text] of Object.entries(expected)) {
+      const id = audio[key]
+      assert.ok(lines.get(id)?.cuts,s.ref+' '+key+' '+id)
+      assert.equal(plain(guide.japanese(id)),text,id)
+      assert.equal(plain(guide.japanese(id,true).replace(/<rt>.*?<\/rt>/g,'')),text,id)
+      if (key.endsWith('last'))
+        assert.equal(plain(guide.english(id,s.ref)),(key==='last'?s:s.alt).lastEn,id)
+    }
+  }
+})
+
+test('every audio lesson and delivery has timed Japanese, linked glosses and a valid practice destination',()=>{
+  const {tracks:courseTracks} = require('./audio-data')
+  for (const lesson of audioLessons.values()) {
+    assert.match(lesson.id,/^[a-z][a-z0-9-]*$/)
+    assert.ok(courseTracks.some(t=>t.id===lesson.track))
+    assert.ok(scenes.some(s=>s.ref===lesson.practice) || arrivals.some(s=>s.id===lesson.practice))
+    const checked = new Set()
+    for (const scene of modes) for (const examples of [...modes,'guided']) {
+      let guided = 0
+      for (const [index,t] of lessonMixes({scene,examples},lesson).entries()) {
+        const file = lesson.path+t.file
+        if (!checked.has(file)) {
+          assert.equal(hashOf(file),t.audioRevision,file)
+          checked.add(file)
+        }
+        if (lesson.short) {
+          assert.equal(t.cues.length,1)
+          assert.equal(t.cues[0].model+'.mp3',t.file)
+          assert.ok(Math.abs(fingerprints[file].ms/1000-t.duration)<.05,file)
+          assert.match(guide.transcript(t,String,index),new RegExp('data-turn="'+index+'"'))
+        }
+        assert.ok(lesson.topics[index]?.length && lesson.topics[index].every(id=>Foundations.sheets.has(id)),file)
+        assert.ok(Ways.entries.has(lesson.ways[index]),file)
+        for (const [i,c] of t.cues.entries()) {
+          if (!c.pair) {
+            const host = guide.host(c)
+            assert.equal(plain(host),c.text,file)
+            assert.doesNotMatch(host.replace(/<button\b[^>]*>.*?<\/button>/gu,''),
+              /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u,file+' '+c.text)
+            continue
+          }
+          const line = lines.get(c.pair)
+          if (c.translation) {
+            assert.equal(t.cues[i-1].model,c.translation)
+            assert.equal(plain(guide.english(c.translation,t.cues[i-1].context)),c.text)
+          } else {
+            guided++
+            assert.equal(c.text,line.text)
+            assert.ok(c.reading)
+          }
+          checkTimes(c.wordTimes,c.translation ? c.slots.length : line.ja.length,
+            (t.cues[i+1]?.at ?? t.duration)-c.at,file)
+        }
+      }
+      assert.ok(guided,lesson.id)
+    }
+  }
 })

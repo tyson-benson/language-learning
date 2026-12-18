@@ -38,17 +38,41 @@ const Learning = (() => {
   }
 
   function player(resolve, report, audio = new Audio()) {
-    let version = 0
-    function stop() {
-      version++
-      audio.onended = audio.onerror = null
+    let version = 0, active = false, playing = false, clock, frame
+    function tick() {
+      if (!playing || !clock) return
+      clock(audio.currentTime)
+      if (typeof requestAnimationFrame === 'function') frame = requestAnimationFrame(tick)
+    }
+    function pause() {
+      if (frame) cancelAnimationFrame(frame)
+      playing = false
       audio.pause()
+    }
+    function finish() {
+      version++
+      active = false
+      pause()
+      clock?.(null)
+      clock = null
+      audio.onended = audio.onerror = null
+    }
+    function stop() {
+      finish()
       if (audio.hasAttribute('src')) {
         audio.removeAttribute('src')
         audio.load()
       }
     }
-    function play(id, slow, ended) {
+    function resume() {
+      if (!active || playing) return
+      playing = true
+      const token = version
+      const failed = () => { if (playing && token === version) audio.onerror?.() }
+      try { audio.play()?.catch(failed) } catch { failed() }
+      tick()
+    }
+    function play(id, slow, ended, onPosition) {
       stop()
       const token = version
       const path = resolve(id)
@@ -61,15 +85,17 @@ const Learning = (() => {
       audio.onerror = fail
       audio.onended = () => {
         if (token !== version) return
-        audio.onended = audio.onerror = null
+        finish()
         ended?.()
       }
       audio.src = path
       audio.preservesPitch = true
       audio.defaultPlaybackRate = audio.playbackRate = slow ? 0.78 : 1
-      try { audio.play()?.catch(fail) } catch { fail() }
+      active = true
+      clock = onPosition
+      resume()
     }
-    return { play, stop }
+    return { play, stop, pause, resume, get playing(){return playing}, get active(){return active} }
   }
   // One media element keeps a playlist running across chapter boundaries on mobile.
   // A recording has its own clock. Alternate cuts share cue order, not timestamps.

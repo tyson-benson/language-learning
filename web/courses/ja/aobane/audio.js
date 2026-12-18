@@ -8,6 +8,7 @@ const lessonPlayer = Learning.player(id =>
   }
 )
 function stopAudio() {
+  lessonGuide?.stopSound()
   lessonPlayer.stop()
   window.speechSynthesis?.cancel()
   document.getElementById('clip')?.querySelector('audio')?.pause()
@@ -16,7 +17,8 @@ function playRecorded(id, slow = false, onEnded) {
   if (recorder?.state === 'recording') recorder.stop()
   window.speechSynthesis?.cancel()
   document.getElementById('clip')?.querySelector('audio')?.pause()
-  lessonPlayer.play(id, slow || db.slow, onEnded)
+  const follow = !lessonDeck && !Shelf.isOpen && !$('modal').open ? lessonGuide?.follow(id) : null
+  lessonPlayer.play(id, slow || db.slow, onEnded, follow)
 }
 function slotId(i, slot) {
   const slots = lessonAudio[scenes[i].ref]

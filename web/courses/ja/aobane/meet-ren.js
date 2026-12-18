@@ -460,7 +460,7 @@ const meetRen = [
       },
       {
         "at": 18.61,
-        "naturalEdges": [85, 315, 610],
+        "timings": {"natural":[[85,315],[315,610]]},
         "who": "Ren",
         "text": "レンです。",
         "reading": "Ren desu.",
@@ -597,7 +597,8 @@ const meetRen = [
       {
         "at": 29.22,
         "who": "Tom",
-        "text": "I’ve heard people put “san” (さん) after a name. Should I use it when I say mine?"
+        "text": "I’ve heard people put “san” (さん) after a name. Should I use it when I say mine?",
+        "mentions": ["san"]
       },
       {
         "at": 34.678,
@@ -749,7 +750,8 @@ const meetRen = [
       {
         "at": 26.035,
         "who": "Your turn",
-        "text": "Say your name, then です."
+        "text": "Say your name, then です.",
+        "mentions": ["desu"]
       },
       {
         "at": 30.335,
