@@ -30,22 +30,33 @@
 .pod-title { display:flex; justify-content:space-between; align-items:center; gap:4px 12px; flex-wrap:wrap }
 #pod-index { color:var(--teal) }
 .pod-title h2 { font-family:DM,system-ui,sans-serif; font-size:21px; letter-spacing:-.02em }
-.pod-time,.pod-controls,.pod-actions,.pod-replay,.pod-next { display:flex; align-items:center; gap:10px }
+.pod-time,.pod-controls,.pod-next { display:flex; align-items:center; gap:10px }
 .pod-time,.pod-rail time,.pod-transcript time { font-variant-numeric:tabular-nums; font-size:13px; color:var(--muted) }
 .pod-time { margin:4px 0 }
 #pod-seek { flex:1; min-width:0; appearance:none; height:36px; margin:0; cursor:pointer; accent-color:var(--teal);
   background:linear-gradient(to right,var(--teal) var(--played),#dce6e8 var(--played)) no-repeat center/100% 5px }
 #pod-seek::-webkit-slider-thumb { -webkit-appearance:none; width:15px; height:15px; background:var(--teal); border-radius:50% }
-.pod-controls { justify-content:space-between; max-width:392px; margin:0 auto }
-.pod-controls button,.pod-replay button { min-width:46px; padding:0 6px; border-radius:24px; display:grid; place-items:center }
-.pod-controls button:hover,.pod-controls button[aria-pressed=true],.pod-replay button:hover,.pod-actions button[aria-pressed=true] { background:var(--tint); color:var(--teal) }
+.pod-controls { display:grid; grid-template-columns:1fr 44px auto 44px 1fr; gap:clamp(2px,1.4vw,16px); max-width:490px; margin:auto }
+.pod-controls button,#pod-loop { border-radius:24px; display:grid; place-items:center; min-width:44px }
+.pod-controls .link { font-size:14px; line-height:1.25; text-decoration:none }
+.pod-controls button:hover,.pod-controls button[aria-pressed=true],#pod-loop:hover,#pod-loop[aria-pressed=true] { background:var(--tint); color:var(--teal) }
+#pod-loop svg { width:23px; height:23px }
 .pod-controls svg { width:25px; height:25px }
 .pod-controls [data-control=toggle] { width:62px; height:62px; border-radius:50%; background:var(--accent); color:white }
 .pod-controls [data-control=toggle]:hover { color:white; background:#ab341d }
 .pod-controls [data-control=toggle] svg { width:29px; height:29px }
 #pod-error { color:#9d2d1b; padding-top:12px }
-.pod-actions { gap:2px }
-.pod-actions button { padding:0 11px; font-size:14px; border-radius:32px }
+.pod-delivery { max-width:490px; margin:14px auto 0 }
+.pod-caption { display:flex; justify-content:space-between; flex-wrap:wrap; gap:2px 8px; font-size:14px; align-items:baseline; margin-bottom:6px }
+#pod-hint { color:var(--muted); font-size:13px }
+.pod-takes { display:flex; padding:4px; gap:3px; border-radius:14px; background:#edf2f3 }
+.pod-takes button { padding:4px; line-height:1.2; font-size:15px; flex:1; border-radius:10px; color:var(--muted) }
+.pod-takes button:last-child { flex:1.28 }
+.pod-takes button[aria-pressed=true] { background:var(--teal); color:white }
+.pod-takes button[aria-pressed=false]:hover { background:white }
+#pod-beats { display:flex; justify-content:center; font-size:clamp(16px,3.8vw,20px); gap:2px; margin:4px 0; line-height:1.5; color:#ebf8f5 }
+#pod-beats span { width:1.4em; border-radius:6px; background:#25475a }
+#pod-beats .sounding { background:#a2edd9; color:var(--ink); font-weight:bold; box-shadow:inset 0 -3px #54cbb0 }
 .pod-rail { padding:20px 12px 12px }
 .pod-rail .between { margin:0 12px 13px }
 .pod-rail h2 { font-size:26px }
@@ -58,8 +69,10 @@
 .pod-number { font-size:13px; font-variant-numeric:tabular-nums; width:30px; height:30px; border:1px solid var(--line); display:grid; place-items:center; border-radius:50% }
 .pod-rail [aria-current] .pod-number { color:white; background:var(--teal); border-color:transparent }
 .pod-replay { border-top:1px solid var(--line); margin:10px 9px 0; padding:12px 0 3px; font-size:15px }
-.pod-replay strong { margin-right:auto }
-.pod-replay button { min-width:61px; border:1px solid var(--line); color:var(--teal) }
+.pod-replay > div { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap }
+.pod-replay button { flex:1 0 auto; display:flex; align-items:center; justify-content:center; gap:5px; padding:0 8px; font-size:14px; border-radius:12px; border:1px solid var(--line); color:var(--teal) }
+.pod-replay button:hover { background:var(--tint) }
+.pod-replay svg { width:14px; height:14px }
 .pod-next { justify-content:space-between; padding:18px 0 8px; flex-wrap:wrap }
 .pod-next p { font-weight:700; color:var(--ink) }
 .pod-transcript button { grid-template-columns:42px 1fr; font-weight:400; align-items:start; line-height:1.55; padding:14px }
@@ -97,10 +110,20 @@
   .pod-next { justify-content:center }
   .pod-next .btn { width:100% }
   .pod-now { padding:12px 14px; min-height:166px }
-  .pod-console { display:flex; flex-direction:column; padding:10px 14px 4px }
-  .pod-title { display:contents }
+  .pod-console { padding:10px 12px 14px }
   .pod-title > div:first-child { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 8px }
   .pod-title h2 { font-size:18px }
-  .pod-actions { order:1; justify-content:center; margin-top:4px }
+  .pod-controls { gap:2px }
+  .pod-controls .link { font-size:13px }
+  .pod-takes { gap:1px }
+  .pod-takes button { font-size:14px; padding:3px }
+  .pod-caption { font-size:13px }
+  #pod-hint { font-size:12px }
+  .pod-delivery { margin-top:10px }
   .pod-time { margin:0 0 3px }
+}
+@media(max-width:360px) {
+  .pod-takes button { font-size:13px }
+  .pod-replay { margin-inline:0 }
+  .pod-replay button { padding-inline:4px; font-size:13px }
 }

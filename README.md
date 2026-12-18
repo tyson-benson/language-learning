@@ -45,7 +45,15 @@ Every track has five episodes per module. Intermediate and advanced episodes all
 
 ### Listen before practising
 
-Open [Meet Ren](https://purple-stone-0a8e48d00.3.azurestaticapps.net/?lesson=meet-ren) or choose the audio lesson on the Aobane home screen. Ellie and Tom introduce the station scene before Emi and Ren speak. Eleven illustrations follow the eight chapters from the radio studio to the welcome desk. Hear the scene in Japanese, listen again with English after each sentence, explore the language and take Emi’s place in a short conversation with Ren. Tap a chapter or a transcript line to jump there, loop a phrase or replay the dialogue at normal or half speed. The pictures follow the recording even when you go back to a line.
+Open [Meet Ren](https://purple-stone-0a8e48d00.3.azurestaticapps.net/?lesson=meet-ren) or choose the audio lesson on the Aobane home screen. Ellie and Tom introduce the station scene before Emi and Ren speak. Eleven illustrations follow the eight chapters from the radio studio to the welcome desk. Tap a chapter or a transcript line to jump there, loop a phrase or replay the dialogue without the station sounds.
+
+Choose how Emi and Ren speak in the station scene, the bilingual replay, the role-play and the final dialogue. Each option uses its own recording. Ellie and Tom always speak at their usual pace.
+
+- **Natural** lets you hear the exchange as it happens at the desk.
+- **Clear** gives you more time to catch each word and speak along.
+- **Sound it out** highlights each Japanese beat as you hear it. Try following the two beats of レン.
+
+Chapters 4–6 start in **Guided** mode. For example, Ren introduces himself naturally, then sounds out レンです after Ellie explains the timing. You can choose a single delivery for these examples without changing your choice for the scene.
 
 The player remembers its position in this browser. Start practice whenever you like. Only the practice session updates exercises and review cards. The other sessions still use their existing format.
 

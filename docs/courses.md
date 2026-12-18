@@ -6,7 +6,7 @@ Choose a language tag for the teaching language and a permanent ID for the parti
 | --- | --- |
 | `web/catalog.js` | Trusted catalogue entries and the load order for each course |
 | `web/index.html` and `web/shared/boot.js` | Select a registered course, load its styles and scripts, and display the language switcher when there are multiple entries |
-| `web/shared/platform.js` | Cancel stale audio callbacks, play at normal or slower speed, save progress per course, schedule reviews |
+| `web/shared/platform.js` | Cancel stale audio callbacks, play recordings and playlists, save progress per course, schedule reviews |
 | `web/courses/ja/aobane/` | Japanese script, readings, track navigation, exercises, role-play, voice choices, artwork and fonts |
 | `tests/` | Platform isolation, content checks, and interactive learning paths with simulated browser I/O |
 
@@ -80,20 +80,21 @@ Each specialist arc spans four or five modules. Give each module a primary theme
 
 The first pilot is B01-01, Meet Ren. Keep dialogue, host commentary and practice separate so the learner can listen without starting an exercise. Use `Learning.playlist` in `web/shared/platform.js` for the transport and `podcast.js` in the course for the view. The chapter audio loads when the player opens. The lesson has a separate browser bookmark.
 
-- Store one finished MP3 per chapter under `lessons/<lesson-id>/`. The flat `audio/` directory is for individual exercise lines. Include chapter number, title, duration in seconds, summary, and timed cues as in `meet-ren.js`. Cue times are measured at natural speed. Each cue has a speaker and text, plus a reading for Japanese dialogue.
-- Start with a listening goal. Play a complete scene with quiet ambience, then repeat each sentence with an English gloss. Break down the language in short chapters. Leave time for the learner to answer. End with the same dialogue dry so the speed control can slow the voices without slowing the sound effects.
-- For this pilot Ellie uses ElevenLabs voice `F7xLLijIXWpIFRhdSpgr` and Tom uses `7vpHuImRrAohCnXor07P` with `eleven_v4`. Emi and Ren use the voice IDs in `recordings.js`. Keep a clear rising question for お名前は？ (`intro-11`) and retain isolated pronunciation models for the second examples of レンです (`intro-6`) and えみです (`intro-7`). The station ambience was synthesised for the lesson. The published mixes are mono 96 kbps, with no runtime generation.
+- Start with a listening goal. Play a complete scene with quiet ambience, then repeat each sentence with an English gloss. Break down the language in short chapters. Leave time for the learner to answer. End with the same dialogue without background sounds.
+- Store each finished chapter mix under `lessons/<lesson-id>/` in Git LFS. Keep the original filename for Natural and use `-clear.mp3` and `-practice.mp3` for Clear and Sound it out. Use `-guided.mp3` for a teaching sequence that mixes deliveries. A chapter with only the hosts needs one file. Reserve the flat `audio/` directory for individual exercise lines.
+- Share the chapter title, summary, transcript, readings and slide sequence across mixes. Keep one cue per spoken line or response window in the same order. Record each mix’s filename, duration, `audioRevision` and cue times in seconds against its own MP3 clock. Match slide changes by cue. Preserve the English recordings and the length of response windows as the Japanese timing changes.
+- For this pilot Ellie uses ElevenLabs voice `F7xLLijIXWpIFRhdSpgr` and Tom uses `7vpHuImRrAohCnXor07P` with `eleven_v4`. Emi and Ren use the voice IDs in `recordings.js`. The station ambience was synthesised for the lesson. The MP3s are mono at 96 kbps except the two alternate chapter 8 recordings at 160 kbps. The player needs no runtime generation.
 - Follow the [performance notes and visual references](meet-ren.md) for this episode. Keep bracketed acting directions out of the learner transcript.
 - Place WebP stills beside the chapter audio in Git LFS. Each chapter has its own `slides` list. Give each entry a start time in seconds (`at`), a relative filename (`file`) and a short visual description (`alt`). Begin at zero. Cut at a spoken cue when the subject, action or point of view changes. Hold one image across a Japanese sentence and its English gloss. Use the same sound and image for repeated dialogue when it helps recall.
-- Check every spoken sentence against the transcript. Verify cue order, chapter transitions, repeat, playback speed and return to practice with `node --test`. Check Git LFS before publishing.
+- Check every spoken sentence against the transcript. Run `node --test` and check Git LFS before publishing. Try switching performances mid-line, looping a line, jumping via the transcript and returning to practice.
 
 ### Directing voices across lessons
 
 1. Start with a conversational read. For teachers, keep the usual pace, volume and distance from the microphone. Use a small inflection or pause for emphasis. Try a single light [audio tag](https://elevenlabs.io/blog/elevenlabs-audio-tags-list) only if the line needs it.
 2. Give a character a reason to change delivery. A train passing might make someone raise their voice, or a last-minute change of platform might provoke surprise. Let ordinary introductions sound routine. Reserve stronger emotion for events in the story that support it.
-3. Audition the line between its neighbours, with the ambience in place. Check what the delivery suggests about the relationship. Compare against a plain reading and listen at half speed if the learner will imitate it. Keep an isolated, clear pronunciation model when the scene needs an expressive take.
+3. Record each Japanese line in the same character voice at three levels of articulation. For Clear, try `[very slowly]` on each line. For Sound it out, try short phrase groups and listen for the beats within each group. For お名前は？, `[very slowly] [curious, rising intonation]` preserved the lift in Ren’s voice. Check that は still sounds like *wa*. Compare the spoken words as well as the pauses, then audition each take between its neighbours with the ambience in place.
 4. Balance normal speech first. If a scene genuinely calls for a whisper, preserve its lower level relative to nearby speech and ease the background down if necessary. Avoid normalising an intentional whisper up to the level of an instruction. Check the finished mix on headphones and a phone speaker.
-5. Apply the selected take consistently across the scene, translation, breakdown and replay. Update the transcript, slide cues and chapter marks whenever the timing changes. Set each track’s `audioRevision` to the first 12 hexadecimal characters of the finished MP3’s SHA-256 so browsers fetch the matching mix.
+5. Reuse approved takes across the scene, translation, breakdown and replay. In Guided chapters, let the teaching point determine the order of the takes. Check the beat highlights against each Sound it out recording. Update cue times whenever the timing changes. Set each mix’s `audioRevision` to the first 12 hexadecimal characters of the finished MP3’s SHA-256 so browsers fetch the matching mix.
 
 ## Teach speech style in every episode
 
@@ -135,4 +136,4 @@ Audio selection for reference entries uses a small list of approved recordings. 
 
 A topic ID and the printed Japanese identify an entry in saved progress. Preserve both, or migrate old entries when renaming. Identical readings of a shared word can reuse an existing card. Different readings of 一日 need different prompts. A lookup never schedules review or records success. The learner adds cards explicitly, and each self-check records only the latest outcome for that skill and term. Learners assess their own spoken responses.
 
-Run `node --test` to validate all links, readings and charts, separate homographs, review scheduling and return from the shelf. Also test a mobile viewport, keyboard dismissal, a chapter at half speed and an interrupted quiz.
+Run `node --test` to validate all links, readings and charts, separate homographs, review scheduling and return from the shelf. Also test a mobile viewport, keyboard dismissal, a chapter in Sound it out and an interrupted quiz.

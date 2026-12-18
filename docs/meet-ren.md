@@ -10,16 +10,30 @@ Ellie and Tom speak at a comfortable conversational pace. Give the listener a mo
 
 Keep the original cast IDs in the [production guide](courses.md). The English spelling “Emmy” in a recording prompt is a pronunciation aid. Display Emi in the lesson.
 
-### Choices in this mix
+### Japanese dialogue
+
+Keep **Natural**, **Clear** and **Sound it out** as three performances by Emi and Ren. Use the same take for a given speaker, line and delivery throughout the station scene, the bilingual replay, the role-play and the final voices-only replay. Retain the station ambience in chapter 2 and the original English recordings throughout. Chapter 1 contains only the hosts.
+
+Chapters 4–6 default to **Guided**. Choose the delivery for each example according to what the learner should notice. A learner can override this sequence separately from the scene setting.
+
+| Chapter | Guided examples | Listening goal |
+| --- | --- | --- |
+| 4 · Two hellos | Both greetings in Natural, then Emi in Clear | Hear the final は pronounced *wa* before greeting Emi back. |
+| 5 · I’m Ren | レンです in Natural, then Sound it out | Hear the second beat of レン in the nasal ン. |
+| 6 · And your name? | Ren’s お名前は？ in Natural, then Sound it out. Emi’s えみです in Clear, then Natural. | Follow the rise at the end of Ren’s question. Listen for how lightly Emi voices the ending of です. |
+
+For **Sound it out**, mark the beats of each selected take by ear against the waveform. The highlights guide listening. Boundaries within continuous sounds are approximate, particularly the nasal in こんにちは and the long vowel in ありがとう. Keep the written う as a second beat of the long *ō*.
+
+### Natural performance and teaching notes
 
 | Moment | Performance |
 | --- | --- |
 | Opening | Ellie invites the learner to imagine the station. Tom asks what to say in his normal voice. Ellie finishes the scene setting on Ren’s smile. |
 | Listening instruction | Tom says “First time through, just listen. See if you can hear the moment Ren asks a question.” Use an ordinary speaking voice. |
 | Greeting and introduction | Use the clean takes `intro-10` and `intro-7` for Emi. Ren’s greeting and name come from `intro-0`, separated at the natural pause. His question is `intro-11`. |
-| The handover | Ren’s slightly warmer `[warmly] ありがとうございます。` coincides with the handover. This is the only tagged Japanese line in this scene. |
+| The handover | Ren’s slightly warmer `[warmly] ありがとうございます。` coincides with the handover. This is the only tagged Japanese line in the Natural scene. |
 | Language notes | A little curiosity suits Tom’s question about さん. Let wording and timing carry the other questions. Use `intro-6` to isolate レンです. Keep えみです matter-of-fact on every repetition. |
-| Role-play | Tom invites the learner to picture the desk. Hold the first-person view and leave both response windows quiet. Ellie acknowledges the learner’s first introduction in a speaking voice. |
+| Role-play | Tom invites the learner to picture the desk. Hold the first-person view. Leave 3.3 seconds for the greeting and 4.3 seconds for the name in every mix. End chapter 7 with Ellie’s invitation to listen once more without the station sounds. |
 
 ## Visual continuity
 
