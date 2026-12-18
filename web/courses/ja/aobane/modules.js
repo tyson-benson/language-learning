@@ -860,6 +860,264 @@ curriculum.push(...[
   ]
  },
  {
+  "id": "FI11",
+  "title": "The washing on the roof",
+  "story": "In the slice-of-life anime Four Flights Up, a student runs out of class at the first drop of rain. Sōta thinks she forgot a chore. Nao thinks she did one too many.",
+  "reading": "Match the siblings’ morning messages to a shared list of chores, then check the captions after listening.",
+  "listening": "Catch the clipped endings that separate an urgent job, a needless trip and a regret.",
+  "speaking": "Explain the change of plan to Sōta and perform a short exchange as the rain gets heavier.",
+  "language": "Hear what follows 〜なきゃ. Compare a sentence ending there with 〜なきゃよかった. Expand 〜なくちゃ and recognise 〜なくていい.",
+  "script": "Read 干す, 取り込む and 濡れる on the chore list. Link small ゃ and ゅ to the sounds you hear at speed.",
+  "checkpoint": "Retell an unfamiliar scene without captions. Identify an obligation and a regret, then tell a friend which extra words changed your reading.",
+  "episodes": [
+   {
+    "title": "A drop on the glass",
+    "task": "Watch the classroom scene once without text. Listen past the bell for the student’s last few sounds and say what she thinks she must do.",
+    "example": "早く洗濯物を取り込まなきゃ。",
+    "gloss": "I’ve got to bring the washing in quickly."
+   },
+   {
+    "title": "Someone got there first",
+    "task": "Read two messages sent a minute apart. Voice the second one clearly enough to stop a friend running up four flights of stairs.",
+    "example": "もう取り込んだから、上まで来なくていいよ。",
+    "gloss": "I’ve brought it all in, so you don’t need to come all the way up."
+   },
+   {
+    "title": "One more breath",
+    "task": "Pause as the student says 走らなきゃ. Predict the next action, then play the last word and explain why she is sitting on the steps.",
+    "example": "こんなに急いで走らなきゃよかった。",
+    "gloss": "I wish I hadn’t run here in such a hurry."
+   },
+   {
+    "title": "A sock on the line",
+    "task": "Nao spots one forgotten sock. Improvise the sibling’s reply, then give Sōta the longer version of your clipped ending.",
+    "example": "あっ、やっぱり屋上に戻らなくちゃ。",
+    "gloss": "Oh, I do have to go back up to the roof after all."
+   },
+   {
+    "title": "The mystery lunch",
+    "task": "Independently follow a new cafeteria scene with no captions. Tell a friend what a student still needs to do, what she regrets ordering and which ending gave it away.",
+    "example": "「頼まなきゃ」の後に「よかった」って言ってたよ。",
+    "gloss": "After “tanomanakya”, she said “yokatta”."
+   }
+  ]
+ },
+ {
+  "id": "FI12",
+  "title": "A lantern for the night market",
+  "story": "Moonlit Post’s night market has a new crafting stall. You have plenty of blue paper and Nao has the bamboo. The first player to light a lantern gets to choose the club’s next delivery.",
+  "reading": "Compare a recipe, two inventory screens and the terms of an in-game trade.",
+  "listening": "Distinguish what a player owns from what they still need, especially when they correct a quantity.",
+  "speaking": "Ask for the missing materials, offer a fair swap and confirm the result before using an item.",
+  "language": "Use あと〜, 〜ずつ and 〜しかない to track quantities. Contrast あげる, くれる and もらう as the speaker changes.",
+  "script": "Read 所持数, 必要数 and 交換不可. Match 枚, 本 and 個 to materials on the crafting screen.",
+  "checkpoint": "Complete an unfamiliar trade from two inventories and a spoken correction. Describe what changed hands and account for what remains.",
+  "episodes": [
+   {
+    "title": "Four on the left",
+    "task": "Find the recipe for two lanterns. Check whether the figure beside the bamboo shows the amount in your bag or the amount one lantern needs.",
+    "example": "一つ作るのに、竹が四本もいるの？",
+    "gloss": "It takes four pieces of bamboo just to make one?"
+   },
+   {
+    "title": "A correction over chat",
+    "task": "Listen to Nao count and correct herself. Work out the shortfall once she sets aside enough bamboo for her own lantern.",
+    "example": "じゃあ、あと二本あれば、二人分そろうね。",
+    "gloss": "So two more pieces and we’ll have enough for both of us."
+   },
+   {
+    "title": "The gold border",
+    "task": "One of your paper stacks cannot be traded. Offer a replacement from the other stack and agree how much each player will get.",
+    "example": "青い紙を三枚あげるから、竹を二本くれない？",
+    "gloss": "I’ll give you three sheets of blue paper. Could I have two pieces of bamboo?"
+   },
+   {
+    "title": "Light it or keep it?",
+    "task": "Sōta joins halfway through. Explain the exchange from your side and ask whether lighting the lantern will use it up.",
+    "example": "ナオにもらった竹で作ったんだ。",
+    "gloss": "I made it with the bamboo Nao gave me."
+   },
+   {
+    "title": "A ship in a bottle",
+    "task": "Independently arrange a swap in an unfamiliar model-building game. Adapt to a revised offer, assemble one boat and tell the other player what is left.",
+    "example": "帆を一枚使ったから、残りは二枚だよ。",
+    "gloss": "I used one sail, so there are two left."
+   }
+  ]
+ },
+ {
+  "id": "FI13",
+  "title": "The conductor’s enormous hat",
+  "story": "Nao is dressing as the Cloud Train conductor for a club photo. Sōta volunteers to make the hat. His first attempt is wide enough to hide both passengers.",
+  "reading": "Compare a costume sketch, a sewing pattern and the club’s photo plan.",
+  "listening": "Follow comments about fit and recognise when an outrageous compliment is an invitation to join the joke.",
+  "speaking": "Give tactful feedback, offer a specific alteration and ask someone how they would like to pose.",
+  "language": "Use 〜すぎる, 〜そう and 〜てみたら to discuss fit. Choose between 着る, かぶる, 履く and つける.",
+  "script": "Read 頭囲, 幅 and 長さ on a pattern. Match the loanwords リボン, ケープ and ブーツ to the sketch.",
+  "checkpoint": "Help a new performer interpret a costume brief, suggest a change based on their concern and direct a group photo in which everyone is visible.",
+  "episodes": [
+   {
+    "title": "The wrong measurement",
+    "task": "Compare the sketch with Sōta’s pattern. Ask him to point out the measurement he copied before anyone cuts more fabric.",
+    "example": "これ、頭の大きさじゃなくて、帽子の幅だよね？",
+    "gloss": "This is the width of the hat rather than the size of your head, right?"
+   },
+   {
+    "title": "A private carriage",
+    "task": "Listen for the pause before Nao’s verdict. Decide whether to laugh along or check that she is comfortable, then try both responses.",
+    "example": "その帽子、私も一緒に入れそう。",
+    "gloss": "I reckon I could fit in that hat with you."
+   },
+   {
+    "title": "Two pins and a ribbon",
+    "task": "Nao wants to keep the silhouette. Suggest a smaller change, then revise your suggestion when she says the hat slips over her eyes.",
+    "example": "後ろにリボンをつけてみたらどう？",
+    "gloss": "How about trying a ribbon at the back?"
+   },
+   {
+    "title": "Tickets, please",
+    "task": "Give a playful direction in the conductor’s voice. Drop back into ordinary speech to check that the last passenger can see the camera.",
+    "example": "帽子をかぶったまま、少し横を向いてくれる？",
+    "gloss": "Could you keep the hat on and turn a little to the side?"
+   },
+   {
+    "title": "The dragon’s tail",
+    "task": "Independently help a mascot team prepare for a photo. Read the design, respond to the performer’s worry and arrange the group around a tail that will not bend.",
+    "example": "しっぽを前に出せば、全員写るんじゃない？",
+    "gloss": "If we bring the tail round to the front, won’t everyone fit in the shot?"
+   }
+  ]
+ },
+ {
+  "id": "FI14",
+  "title": "The opening song nobody skips",
+  "story": "A few notes of the Cloud Train opening take Nao straight back to the first episode. At karaoke, Sōta queues the full version and discovers a second verse nobody has heard.",
+  "reading": "Distinguish TV edits, full versions and cover recordings in a karaoke catalogue.",
+  "listening": "Recognise a musical cue under spoken dialogue and pick out an invitation to take over before the chorus.",
+  "speaking": "Explain why a song matters to you, negotiate a duet and encourage someone who loses their place.",
+  "language": "Use 〜たびに and 〜と to connect sound with memory. Use 〜ところから and 〜まで to divide up a performance.",
+  "script": "Read 曲名, 歌手名, 本人映像 and 原曲キー. Match サビ and イントロ to the corresponding sections.",
+  "checkpoint": "Choose a track for an unfamiliar event, explain the choice using a sound cue and organise a handover when the recorded arrangement changes.",
+  "episodes": [
+   {
+    "title": "A bell before the beat",
+    "task": "Hear a station bell under the final spoken line of the opening scene. Tell Nao which image comes to mind before the music starts.",
+    "example": "この音を聞くたびに、最初のホームを思い出す。",
+    "gloss": "Every time I hear that sound, I remember the platform at the start."
+   },
+   {
+    "title": "Three identical titles",
+    "task": "Read the search results and ask Sōta which recording has the footage he remembers. Explain which version is already queued.",
+    "example": "予約したのはテレビで流れる短いほう？",
+    "gloss": "Did you put on the short version they play on TV?"
+   },
+   {
+    "title": "An unexpected second verse",
+    "task": "The instrumental break ends early. Listen for the handover and ask Nao to take the unfamiliar section while you wait for the chorus.",
+    "example": "二番はお願いしてもいい？　サビから一緒に歌うよ。",
+    "gloss": "Could you take the second verse? I’ll join you for the chorus."
+   },
+   {
+    "title": "A key everyone can reach",
+    "task": "Sōta laughs off a missed high note. Offer a change without singling him out, then agree where the group will start again.",
+    "example": "キーを二つ下げたら、私も歌いやすいな。",
+    "gloss": "It’d be easier for me to sing too if we lowered the key by two steps."
+   },
+   {
+    "title": "Music for the awards",
+    "task": "Independently choose a game theme for a prize ceremony. Explain the cue to the host and update the speaking handover when the live version loses its long introduction.",
+    "example": "太鼓が鳴ったところから、名前を読み上げてください。",
+    "gloss": "Please start reading out the names when you hear the drum."
+   }
+  ]
+ },
+ {
+  "id": "FI15",
+  "title": "Three gardeners and no rain",
+  "story": "Glass Orchard adds a team challenge. Everyone arrives with a character built for a big harvest. Nobody can keep the trees alive until morning.",
+  "reading": "Compare skill descriptions, equipment effects and a short report from the failed round.",
+  "listening": "Identify which role a player prefers and which one they are willing to fill for a single round.",
+  "speaking": "Describe your build, ask about gaps in the team and negotiate a change without blaming the last player to join.",
+  "language": "Use 〜代わりに for a trade-off, 〜ようにしている for a usual strategy and 〜さえあれば for a minimum requirement.",
+  "script": "Read 回復, 範囲, 装備 and 発動条件. Distinguish 味方全体 from 味方一人 in skill descriptions.",
+  "checkpoint": "Choose complementary roles for an unfamiliar team challenge, respond to a teammate’s preference and justify a revised build using the result of a test round.",
+  "episodes": [
+   {
+    "title": "A full basket on an empty tree",
+    "task": "Use the result screen to explain why your character earned the most points while the team failed. Name the skill you usually prioritise.",
+    "example": "いつも収穫量を増やすスキルを先に取るようにしてる。",
+    "gloss": "I usually make a point of taking the skill that boosts the harvest first."
+   },
+   {
+    "title": "A circle of blue",
+    "task": "Compare two rain skills. Explain who gets the benefit of each and what you sacrifice by equipping the wider one.",
+    "example": "範囲が広い代わりに、次に使えるまで時間がかかるよ。",
+    "gloss": "It covers a wider area, but it takes longer before you can use it again."
+   },
+   {
+    "title": "Just for this round",
+    "task": "Hear the limit in Nao’s offer. Ask which role she actually wants and make a counter-offer that leaves it open for her.",
+    "example": "雨を降らせる役なら、今回は私がやろうか？",
+    "gloss": "If we need someone to make it rain, shall I do it this round?"
+   },
+   {
+    "title": "One drop left",
+    "task": "Compare the final minute with Sōta’s prediction. Identify the least equipment you need to get through the night.",
+    "example": "この指輪さえあれば、朝まで持ちそうだね。",
+    "gloss": "It looks like we can hold out till morning with just this ring."
+   },
+   {
+    "title": "A rescue in the clouds",
+    "task": "Independently assemble a rescue crew in a new airship game. Work around a pilot’s preference, test the team and justify changing one piece of equipment.",
+    "example": "二人とも速いから、一人は救助用のロープを持っていこう。",
+    "gloss": "We’re both quick, so let’s have one of us take a rescue rope."
+   }
+  ]
+ },
+ {
+  "id": "FI16",
+  "title": "The artist behind the table",
+  "story": "At the festival, Nao recognises a drawing of Aobane’s night market on the cover of a self-published comic. The artist is at the table, and a queue is forming behind you.",
+  "reading": "Use a stall map and a creator’s price list to distinguish a sample, a new issue and a reprint.",
+  "listening": "Catch an artist’s quiet correction about stock and collect the details of a later signing.",
+  "speaking": "Ask to browse, give a specific compliment and finish a short purchase politely.",
+  "language": "Use 〜てもよろしいですか for permission, 〜ところが好きです for a reaction and 〜を一部お願いします for a copy.",
+  "script": "Recognise 同人誌, お品書き, 見本, 新刊, 既刊 and 完売 on handwritten signs.",
+  "checkpoint": "Approach a new creator independently. Identify the available edition, describe one detail you liked and confirm exactly what you can take home.",
+  "episodes": [
+   {
+    "title": "Find the paper lantern",
+    "task": "Follow the festival map and match the table number to the artist’s post. Ask whether you may look through the marked sample.",
+    "example": "こちらの見本、拝見してもよろしいですか。",
+    "gloss": "May I have a look through this sample?"
+   },
+   {
+    "title": "An alley in the rain",
+    "task": "Choose one panel you recognise from Moonlit Post’s market. Tell the artist what caught your eye without assuming it inspired the scene.",
+    "example": "雨にぬれた道に、光が映っているところが好きです。",
+    "gloss": "I love the part where the light is reflected on the wet road."
+   },
+   {
+    "title": "The last copy on display",
+    "task": "Hear which volume has sold out. Check whether today’s new issue stands on its own before choosing a copy.",
+    "example": "前の巻を読んでいなくても楽しめますか。",
+    "gloss": "Can I enjoy it even if I haven’t read the previous volume?"
+   },
+   {
+    "title": "Back after the talk",
+    "task": "Buy one copy and find out whether the signing starts before or after the guest talk. Relay the answer to Nao in casual Japanese.",
+    "example": "サインはトークが終わってからだって。",
+    "gloss": "They said they’ll sign copies after the talk."
+   },
+   {
+    "title": "A tiny sound studio",
+    "task": "Independently visit an indie game music stall. Ask to hear a sample, comment on a sound you liked and confirm whether the purchase includes a disc or a download card.",
+    "example": "このカードで全曲ダウンロードできるんですね。",
+    "gloss": "So I can download all the tracks with this card, right?"
+   }
+  ]
+ },
+ {
   "id": "FA01",
   "title": "The invitation left unsaid",
   "story": "In the original anime One More Chair, an estranged friend turns up at a class reunion. Nao hears a welcome. Sōta hears a dismissal.",
@@ -1286,6 +1544,608 @@ curriculum.push(...[
     "task": "Host a fresh pairing with no script. Recap the screening, guide an unseen puzzle, handle a spoiler warning and invite feedback and another meeting.",
     "example": "次はどんな作品をみんなで楽しみたい？",
     "gloss": "What would you like us to enjoy together next time?"
+   }
+  ]
+ },
+ {
+  "id": "FA11",
+  "title": "The name on the place card",
+  "story": "Nao freezes the reunion scene in One More Chair. The place card says Takase, but the organiser has just called the guest by a childhood nickname. The guest answers with a job title.",
+  "reading": "Reconstruct the relationships from a class register, handwritten corrections to the seating plan and the closing credits.",
+  "listening": "Track who addresses whom in a noisy reunion. Notice an aborted nickname, a title and an unusually careful request.",
+  "speaking": "Explain how a form of address changes the scene, then ask a real club member what they prefer to be called.",
+  "language": "Compare 呼び捨て, 〜さん付け and titles used alone. Use 〜からといって, 〜を境に and 〜にしては to qualify a reading.",
+  "script": "Match 高瀬, 美緒 and みおっち to one person. Follow 旧姓 and the abbreviated titles in the alumni list.",
+  "checkpoint": "Independently reconstruct an unfamiliar relationship from two forms of address, test your reading against a later exchange and negotiate a comfortable name in conversation.",
+  "episodes": [
+   {
+    "title": "Three names, one guest",
+    "task": "Match an old class photo to the place cards. Explain why two names in the organising chat appear to share one seat.",
+    "example": "「みおっち」って、名簿でいうと高瀬美緒さんのことじゃない？",
+    "gloss": "Isn’t “Miocchi” the person listed as Takase Mio?"
+   },
+   {
+    "title": "Half a nickname",
+    "task": "Follow the organiser’s false start as a colleague approaches. Identify the point where the form of address changes and offer two plausible reasons.",
+    "example": "同僚が来たのを境に、急に名字で呼び始めたね。",
+    "gloss": "As soon as the colleague arrived, the organiser suddenly started using her surname."
+   },
+   {
+    "title": "A title across the table",
+    "task": "Compare the guest’s use of 部長 with the reply she gives another classmate. Challenge Sōta’s reading of the title as an insult.",
+    "example": "役職で呼んだからといって、よそよそしいとは限らないよ。",
+    "gloss": "Using someone’s title doesn’t necessarily mean you’re being distant."
+   },
+   {
+    "title": "Off the screen",
+    "task": "A newcomer signs a club post with a handle and introduces herself differently on mic. Ask discreetly how to introduce her during a public discussion.",
+    "example": "配信では、どうお呼びしたらいいですか。",
+    "gloss": "What would you like me to call you on the stream?"
+   },
+   {
+    "title": "The returning captain",
+    "task": "Independently interpret a new sports anime scene. Trace two names across a flashback, revise your account after a team announcement and greet a returning player who offers a nickname.",
+    "example": "今でも先輩って呼んでるけど、もう同じチームじゃないんだね。",
+    "gloss": "They still call her their senior, even though they’re no longer on the same team."
+   }
+  ]
+ },
+ {
+  "id": "FA12",
+  "title": "Salt on the inside",
+  "story": "In Keeper of Tides, Nao finds a watch in a dry lighthouse. Salt has collected under the glass. An item description, a bell and a line of rust suggest three different stories.",
+  "reading": "Connect a fragmentary object description to a maintenance log and the placement of objects in a room.",
+  "listening": "Separate the recorded sound of a bell from a present-day chime. Catch a companion’s speculation as they examine the watch.",
+  "speaking": "Build a theory from environmental details, expose its weakest assumption and offer a hint that preserves the discovery.",
+  "language": "Use 〜た形跡がある, 〜にしては and 〜とすれば to distinguish a trace, an inconsistency and a working hypothesis.",
+  "script": "Unpack the noun phrases in 潮に侵された懐中時計 and 内側に残る塩の跡. Track the implied owner in abbreviated inventory prose.",
+  "checkpoint": "Build and revise a theory about a new location using a written clue, a sound and a physical detail. Give a teammate one clue without disclosing your conclusion.",
+  "episodes": [
+   {
+    "title": "Under the glass",
+    "task": "Read the watch description aloud and identify what the final modifier describes. Tell Nao which clue would be lost in a shorter translation.",
+    "example": "文字盤そのものに塩が残ってるってことは、一度は中まで水が入ったんだ。",
+    "gloss": "If there’s salt on the dial itself, water must have got inside at some point."
+   },
+   {
+    "title": "A clean square",
+    "task": "Compare the watch’s position with dust marks on a shelf. Distinguish a sign of movement from a claim about who moved it.",
+    "example": "ここに何か置いてあった形跡はあるけど、時計にしては跡が大きい。",
+    "gloss": "There are signs something sat here, but the mark is large for a watch."
+   },
+   {
+    "title": "A bell out of season",
+    "task": "Hear the chime twice and locate the click of a recorder. Explain which part of the maintenance log you now need to reread.",
+    "example": "今のが録音だとすれば、鐘を外した日付と矛盾しないね。",
+    "gloss": "If what we just heard was a recording, it fits the date the bell was removed."
+   },
+   {
+    "title": "Only a nudge",
+    "task": "Sōta has reached the shelf. Find out what he has examined, then offer one sensory clue without naming the missing object.",
+    "example": "音が鳴る直前に、何が聞こえるかだけ意識してみて。",
+    "gloss": "Just pay attention to what you hear right before the sound."
+   },
+   {
+    "title": "Snow in the greenhouse",
+    "task": "Independently explore an unseen greenhouse. Combine a seed label, footprints and a mechanical hum, revise your theory when the power cuts out and offer a spoiler-free hint.",
+    "example": "足跡が途中で消えた理由、床をよく見たら分かるかも。",
+    "gloss": "A closer look at the floor might tell you why the footprints stop halfway."
+   }
+  ]
+ },
+ {
+  "id": "FA13",
+  "title": "What went into the crate?",
+  "story": "In a frantic round of the multiplayer game Midnight Movers, a teammate from Osaka asks Sōta to put a lamp away. Sōta heads for the repair bench instead. The van leaves in forty seconds.",
+  "reading": "Reconcile hurried text chat, the inventory log and a teammate’s regional wording in a replay.",
+  "listening": "Use location, intonation and a speaker’s follow-up to interpret なおす, ほかす and いける during a timed match.",
+  "speaking": "Check an unfamiliar expression without holding up the team. Relay a precise instruction and explain the mix-up afterwards without mocking anyone.",
+  "language": "Unpack 〜といて and 〜んといて in this speaker’s calls. Use 〜って意味で合ってる？ and 〜というつもりで to check intent.",
+  "script": "Compare the kana in chat with 直す, 片付ける and 捨てる in the action log. Link the shorthand 修 and 収 to 修理 and 収納 on the replay screen.",
+  "checkpoint": "Resolve two unfamiliar calls in a live simulation. Confirm a risky instruction before acting, then relay a correction in plain Japanese and account for the result.",
+  "episodes": [
+   {
+    "title": "Forty seconds left",
+    "task": "Hear the call そのランプ、箱になおしといて and check the destination against the object’s condition. Ask the shortest question that settles the action.",
+    "example": "箱にしまうってことで合ってる？",
+    "gloss": "You mean put it away in the box, right?"
+   },
+   {
+    "title": "One sound away",
+    "task": "A trolley rattles across the second call. Compare ほかしといて with ほかさんといて and ask for confirmation before throwing out a carton.",
+    "example": "待って、これ捨てたらあかんの？",
+    "gloss": "Hang on, am I not supposed to throw this out?"
+   },
+   {
+    "title": "Room for one more",
+    "task": "At the van, decide whether いける？ asks about free space or a teammate’s readiness. Reply with both the remaining capacity and a time estimate.",
+    "example": "あと一箱は載るけど、積み込むのに十秒はかかるよ。",
+    "gloss": "We can fit one more box, but it’ll take at least ten seconds to load."
+   },
+   {
+    "title": "Back in the lobby",
+    "task": "Read the action log aloud, explain Sōta’s interpretation from his point of view and propose an unambiguous call the group can share.",
+    "example": "修理するつもりで運んでたんだね。次は「箱に入れて」でいこうか。",
+    "gloss": "You were carrying it over to repair it. Shall we use “put it in the box” next time?"
+   },
+   {
+    "title": "The midnight kitchen",
+    "task": "Independently run a new co-op kitchen round. Clarify two clipped calls, check before discarding a tray and explain the corrected order to a late arrival.",
+    "example": "下げるのは空いたお皿だけ。料理が残ってるほうはそのままで。",
+    "gloss": "Clear only the empty plates. Leave the ones with food on them where they are."
+   }
+  ]
+ },
+ {
+  "id": "FA14",
+  "title": "Three takes of one goodbye",
+  "story": "The club is recording its own animated introduction to a Night Shift theatre game session. Nao’s character has one line before the curtain drops. Sōta’s favourite take sounds cheerful until the picture comes back.",
+  "reading": "Reconcile a script margin, the director’s notes and a timing sheet with a revised final shot.",
+  "listening": "Compare breath, pitch movement and the gap before a reply. Separate a change in intensity from a change in recording level.",
+  "speaking": "Give a performer one actionable direction, demonstrate it and defend a final take against the timing of the shot.",
+  "language": "Use 〜というより, 〜つもりで and 〜を残しつつ to translate an impression into a playable direction.",
+  "script": "Distinguish 間, 語尾, 息継ぎ and かぶせ in studio notes. Read the same phrase with and without the marked pause.",
+  "checkpoint": "Direct an unfamiliar short exchange from a cue sheet. Identify two audible differences, request one precise change and justify a take after a picture edit.",
+  "episodes": [
+   {
+    "title": "No picture yet",
+    "task": "Listen to three takes of また明日. Describe two audible differences before guessing whether the character expects to return.",
+    "example": "二つ目は、語尾を上げる直前に少し息が漏れてる。",
+    "gloss": "In the second one, a little breath escapes just before the pitch rises at the end."
+   },
+   {
+    "title": "A hand on the door",
+    "task": "Restore the picture. Match the script’s pause to a hand tightening on the handle and explain why your preferred reading changed.",
+    "example": "笑ってるというより、泣くのをこらえてるように見えてきた。",
+    "gloss": "Now it looks more like she’s holding back tears than smiling."
+   },
+   {
+    "title": "A note Nao can use",
+    "task": "Replace a vague request to sound sadder with a direction about whom the character is protecting. Demonstrate it at ordinary speaking volume.",
+    "example": "相手を安心させるつもりで、最後だけ少し明るくしてみて。",
+    "gloss": "Try brightening just the end, as if you’re trying to reassure the other person."
+   },
+   {
+    "title": "Four frames shorter",
+    "task": "Sōta trims the final shot. Preserve a trace of hesitation, choose where the reply should enter and explain the compromise to the editor.",
+    "example": "ためらいを残しつつ、返事を少しかぶせてもらえますか。",
+    "gloss": "Could we keep the hesitation but let the reply overlap a little?"
+   },
+   {
+    "title": "The dragon wakes up",
+    "task": "Independently direct a new comedy scene. Compare two readings of a warning, request one change and choose the final take after an animator moves the punchline.",
+    "example": "目が開くまで間を取ったほうが、次の一言が生きると思います。",
+    "gloss": "I think the next line will land better if we pause until the eyes open."
+   }
+  ]
+ },
+ {
+  "id": "FA15",
+  "title": "Beneath the cicadas",
+  "story": "Nao rewinds the market scene in The Clockmaker’s Summer. While the watchmaker is talking, somebody at the next stall calls out a name that Sōta swears belongs to the missing apprentice.",
+  "reading": "Follow overlapping turns in a transcript and match the stalls on a hand-drawn festival map to their owners.",
+  "listening": "Hold on to one voice through a second conversation, a sales pitch and the sudden stop of the cicadas.",
+  "speaking": "Direct a friend to the relevant sound, reconstruct a half-heard line and say where you lost the thread.",
+  "language": "Use ～にかき消される, ～と聞き取れる and ～かそこら to describe masking, interpretation and rough timing.",
+  "script": "Distinguish the name 蓮 from the shop name れんげ in the credits, a sign and a partly obscured caption.",
+  "checkpoint": "Follow two conversations in an unfamiliar scene without captions. Attribute three fragments, locate one interruption and qualify an uncertain reading.",
+  "episodes": [
+   {
+    "title": "One ear on the next stall",
+    "task": "On a first pass, follow the watchmaker’s apology. Listen again for a second exchange and tell Nao which stall to watch.",
+    "example": "時計屋さんが頭を下げる辺りで、隣の屋台の声に耳を澄ませてみて。",
+    "gloss": "Listen closely to the voices at the next stall around the time the watchmaker bows."
+   },
+   {
+    "title": "The name in the noise",
+    "task": "Repeat only the sounds you can hear. Use the cicadas as a time marker and resist completing the shop name from the sign.",
+    "example": "「れん」の後はセミの声にかき消されて、よく聞こえないんだ。",
+    "gloss": "The cicadas drown out what comes after “ren”, so I can’t quite hear it."
+   },
+   {
+    "title": "An answer from the alley",
+    "task": "Trace a woman’s call and a boy’s answer across a cut. Explain which speaker keeps talking while the image changes.",
+    "example": "路地が映っても、呼び込みの声はまだ続いてるよ。",
+    "gloss": "You can still hear the stallholder calling out even after we cut to the alley."
+   },
+   {
+    "title": "Three seconds earlier",
+    "task": "Guide Sōta to the disputed fragment. Compare the caption with the credits and try both readings aloud against the rhythm.",
+    "example": "三秒かそこら戻すと、「れんげ」とも聞き取れるね。",
+    "gloss": "If you go back three seconds or so, you can hear it as “Renge” too."
+   },
+   {
+    "title": "Behind the canteen queue",
+    "task": "Independently follow two simultaneous conversations in an unseen school mystery. Attribute three fragments and tell a friend where a dropped tray leaves the answer uncertain.",
+    "example": "「返した」って言ったのは先輩のほうで、後輩の返事は聞き逃した。",
+    "gloss": "It was the older student who said “I gave it back”. I missed the younger one’s reply."
+   }
+  ]
+ },
+ {
+  "id": "FA16",
+  "title": "The watch in the wrong hand",
+  "story": "Sōta posts two stills from The Clockmaker’s Summer. The apprentice wears a watch on different wrists. Nao thinks the narrator has quietly mixed up two summers.",
+  "reading": "Check a fan theory against repair slips, handwritten dates and the direction of lettering in a reflection.",
+  "listening": "Catch a narrator correcting a memory mid-sentence and a commentator quoting an earlier guess as fact.",
+  "speaking": "Make the strongest case for a friend’s theory, find an exception and revise your own account in public.",
+  "language": "Use ～と仮定すると, ～にしては and ～で説明がつく to test an idea against inconvenient details.",
+  "script": "Read 裏蓋, 刻印 and 修理済 on a service slip. Compare the kanji on the watch case with their mirror image.",
+  "checkpoint": "Build two competing explanations for a new visual inconsistency, use one spoken and one physical clue, then revise your conclusion when a new detail appears.",
+  "episodes": [
+   {
+    "title": "A thread full of arrows",
+    "task": "Read three annotated stills without the comments. Describe the visible differences before opening Sōta’s theory.",
+    "example": "右手に着けてるように見えるのは、床屋の場面だけだよ。",
+    "gloss": "The barbershop is the only scene where it looks like he’s wearing it on his right wrist."
+   },
+   {
+    "title": "When was that, exactly?",
+    "task": "Echo the narrator’s self-correction and explain why leaving out a few hesitant words makes the evidence sound firmer.",
+    "example": "「あの夏」って言いかけて、「その頃」に言い直してるんだよね。",
+    "gloss": "He starts to say “that summer” and then changes it to “around then”."
+   },
+   {
+    "title": "Read the engraving backwards",
+    "task": "Use the lettering on a bottle to test the mirror theory. Ask Nao which other detail a reflection would reverse.",
+    "example": "鏡に映ってると仮定すると、分け目が逆なのも説明がつく。",
+    "gloss": "If we assume we’re looking in a mirror, that explains why his hair is parted on the other side too."
+   },
+   {
+    "title": "A correction worth pinning",
+    "task": "A wider shot reveals a second watch on the counter. Record a short correction and acknowledge what Sōta spotted first.",
+    "example": "同じ時計にしては傷の位置が違うって、最初に気づいたのはソウタだよ。",
+    "gloss": "Sōta was the first to notice the scratch was in a different place on what was supposed to be the same watch."
+   },
+   {
+    "title": "Snow on the suitcase",
+    "task": "Independently examine an unfamiliar film still and a traveller’s account. Argue two readings of a snowy suitcase and revise one after hearing the porter’s reply.",
+    "example": "荷物だけ先に着いていたのなら、本人が昨日ここにいたとは言えないね。",
+    "gloss": "If the luggage arrived ahead of them, we can’t say they were here yesterday."
+   }
+  ]
+ },
+ {
+  "id": "FA17",
+  "title": "A second off the harbour run",
+  "story": "Sōta is close to his personal best in the tiny delivery game Parcel Gull. He asks you to explain the run live so he can concentrate on landing on a moving ferry.",
+  "reading": "Decode a runner’s shorthand, a split table and the club’s rules for when timing starts and stops.",
+  "listening": "Follow compressed route calls while distinguishing a deliberate pause from a missed input by sound.",
+  "speaking": "Give a running commentary, leave space for the player and recover gracefully when the route changes.",
+  "language": "Use ～た途端, ～かと思ったら and ～分を取り戻す to narrate a sudden turn and account for lost time.",
+  "script": "Read 自己ベスト, 区間, 通過 and 累計 alongside signed decimals and abbreviations such as PB.",
+  "checkpoint": "Commentate an unseen ninety-second run using three accurate cues, explain a change of route and report the final margin without confusing it with one split.",
+  "episodes": [
+   {
+    "title": "When the clock starts",
+    "task": "Compare the club rules with two recordings. Call the exact moment the controls become available and start the practice timer.",
+    "example": "画面が明るくなった時点では、まだ計測は始まりません。",
+    "gloss": "The timer hasn’t started yet when the screen lights up."
+   },
+   {
+    "title": "Waiting for the bell",
+    "task": "Follow the gull’s take-off without watching the controller. Work out why Sōta lets the first boat go.",
+    "example": "一隻見送ったかと思ったら、もう次の船に乗ってますね。",
+    "gloss": "Just when you think he’s let a boat go by, he’s already on the next one."
+   },
+   {
+    "title": "A red number on a fast run",
+    "task": "Read the timer aloud during a quiet section. Explain why one slow split still leaves Sōta ahead overall.",
+    "example": "この区間だけ見ると遅れてますが、トータルではまだ〇・八秒リードです。",
+    "gloss": "He’s behind on this section alone, but still eight tenths of a second ahead overall."
+   },
+   {
+    "title": "Off the usual route",
+    "task": "The ferry pulls away early. Stop talking over Sōta’s call, explain the rooftop detour and summarise where he recovered time.",
+    "example": "屋根伝いに飛んで、港で失った分を取り戻しました。",
+    "gloss": "He flew from roof to roof and made up the time he lost at the harbour."
+   },
+   {
+    "title": "Ninety seconds underground",
+    "task": "Independently commentate a new mine-cart run from a route card and live feed. Mark three cues, explain a diversion and give the final margin.",
+    "example": "最後の分岐で差が縮まって、自己ベストにあと〇・二秒でした。",
+    "gloss": "The gap closed at the last fork and they finished two tenths short of their personal best."
+   }
+  ]
+ },
+ {
+  "id": "FA18",
+  "title": "A star with a point to make",
+  "story": "In Paper Planets a little star complains that someone has folded it badly. A line that gets a laugh in Japanese leaves the club’s English playtesters wondering why the star is cross.",
+  "reading": "Match dialogue, a folding diagram and a character limit to both meanings of a line.",
+  "listening": "Hear how a pause turns a complaint about an awkward situation into a comment on the star’s shape.",
+  "speaking": "Explain a pun in Japanese, pitch two ways to carry it across and test one without giving away the joke.",
+  "language": "Use ～にかけて, ～を生かす and ～と引き換えに to explain a double meaning and the cost of a translation choice.",
+  "script": "Read 角 as かど in a paper-folding instruction and 角が立つ as an expression about causing friction.",
+  "checkpoint": "Identify both readings of an unfamiliar joke, propose two adaptations and revise one using a listener’s unprompted reaction.",
+  "episodes": [
+   {
+    "title": "Too many corners",
+    "task": "Read the little star’s complaint before and after seeing the illustration. Tell Nao which interpretation came first.",
+    "example": "「そんな言い方じゃ角が立つよ」って、星が言うからおかしいんだ。",
+    "gloss": "It’s funny because a star says “Put it like that and you’ll cause friction”. The expression literally means corners sticking up."
+   },
+   {
+    "title": "Room for the fold",
+    "task": "Compare two takes against the animation. Pick the moment the last point pops up and ask for a change in delivery.",
+    "example": "最後の角がぴょんと立つまで、ちょっと間を空けてもらえる？",
+    "gloss": "Could you pause a moment until the last point springs up?"
+   },
+   {
+    "title": "A pointed remark",
+    "task": "Pitch an English version built around a sharp remark and one built around making a point. Explain the difference to Sōta in Japanese.",
+    "example": "星の形を生かすなら、言葉のとげにかけてみるのはどう？",
+    "gloss": "If we want to use the star’s shape, how about playing on the sting of the words?"
+   },
+   {
+    "title": "The first laugh",
+    "task": "Watch a friend play without explaining the pun. Report when the laugh came and which information you sacrificed to fit the speech bubble.",
+    "example": "短さと引き換えに、誰に怒ってるのか分かりにくくなったね。",
+    "gloss": "We made it shorter at the cost of making it harder to tell who the star is angry with."
+   },
+   {
+    "title": "A hat for a mushroom",
+    "task": "Independently interpret a new comic strip where a mushroom borrows an umbrella. Explain the two senses of かさ, test two adaptations and revise one after a cold reading.",
+    "example": "絵を見ればキノコの傘だと分かるから、せりふには雨の話だけ残そう。",
+    "gloss": "The picture makes the mushroom cap clear, so let’s keep just the bit about rain in the dialogue."
+   }
+  ]
+ },
+ {
+  "id": "FA19",
+  "title": "The space between panels",
+  "story": "Nao lends Sōta the first volume of Letters from the Roof. In print, the siblings seem to make up. On screen the same exchange leaves Sōta uneasy about what happens next.",
+  "reading": "Follow speech balloons, silent panels and the page turn that withholds a reaction.",
+  "listening": "Notice a change of breath, a trailing particle and a sound that continues after the cut.",
+  "speaking": "Describe the impact of an adaptation with a precise reference to each version and room for another interpretation.",
+  "language": "Use ～に当たる, ～を境に and ～ようにも聞こえる to align scenes and qualify an impression.",
+  "script": "Tell hand-lettered sound effects from spoken words and compare the placement of しん, ぎいっ and an empty balloon.",
+  "checkpoint": "Compare an unfamiliar page with its screen version. Locate two changes, explain one effect on the relationship and respond to an opposing reading.",
+  "episodes": [
+   {
+    "title": "The page turn",
+    "task": "Describe which sibling you thought would apologise before turning the page. Help Sōta find the corresponding shot without spoiling the next scene.",
+    "example": "見開きの左下のコマに当たるのが、この引きのカットだよ。",
+    "gloss": "This wide shot corresponds to the bottom-left panel on the two-page spread."
+   },
+   {
+    "title": "Someone at the door",
+    "task": "Listen with the screen hidden. Use the hinge sound and the break in the sister’s speech to work out when the door opens.",
+    "example": "ドアがきしむ音を境に、お姉さんの声が急に小さくなるね。",
+    "gloss": "Her voice suddenly gets quieter just as the door creaks."
+   },
+   {
+    "title": "One small addition",
+    "task": "Compare a printed もういい with the performed もういいよ. Give two deliveries and ask which sounds more final.",
+    "example": "最後に「よ」がつくと、相手を気遣ってるようにも聞こえる。",
+    "gloss": "With that “yo” at the end, it can also sound as if she’s trying to spare the other person’s feelings."
+   },
+   {
+    "title": "A face held in shadow",
+    "task": "Nao reads the pause as relief. Refer to one detail on the page and one in the soundtrack to offer a different reading.",
+    "example": "原作だと笑ってるのが見えるけど、アニメだと息を吐く音しか聞こえないんだよ。",
+    "gloss": "In the manga you can see her smiling, but in the anime all you hear is her breathing out."
+   },
+   {
+    "title": "The last practice match",
+    "task": "Independently compare a fresh sports manga page and a clip. Locate two changes, explain what they imply about the rivals and answer a fan who disagrees.",
+    "example": "握手を省いた分、相手の名前を呼ぶところが印象に残りました。",
+    "gloss": "Leaving out the handshake made the moment when he called his rival’s name stand out to me."
+   }
+  ]
+ },
+ {
+  "id": "FA20",
+  "title": "Thirty seconds to high tide",
+  "story": "In the team game Harbour Lights, Nao wants to defend two beacons. Sōta spots an unguarded third. Your team has thirty seconds before the rising water cuts off the causeway.",
+  "reading": "Link map abbreviations, a tide chart and the last round’s capture log to two competing plans.",
+  "listening": "Pull a sighting, a guess and a warning out of a burst of voice chat while the game announcer is speaking.",
+  "speaking": "Choose a plan under pressure, hand over a role, call off a risky move and explain the decision in the replay.",
+  "language": "Switch between clipped instructions and reflective ～くらいなら, ～を見越して and ～べきだった.",
+  "script": "Interpret 占拠中, 確保, 奪還 and 満潮まで alongside map letters and a shrinking timer.",
+  "checkpoint": "Lead an unfamiliar team round. Assign two roles, act on a changing objective, cancel a stale instruction and explain the trade-off from the replay.",
+  "episodes": [
+   {
+    "title": "The view from the jetty",
+    "task": "Read Nao’s route sketch from the opposite starting position. Replace two calls that would mean different things to different teammates.",
+    "example": "こっちからだと左右が逆になるから、灯台側って呼ぼう。",
+    "gloss": "Left and right are reversed from here, so let’s call it the lighthouse side."
+   },
+   {
+    "title": "I saw one, maybe two",
+    "task": "Listen to overlapping reports. Relay only the confirmed sighting and ask for a count when the fog clears.",
+    "example": "倉庫裏に一人確認。もう一人いるかどうかは見えない。",
+    "gloss": "One confirmed behind the warehouse. I can’t see if there’s a second."
+   },
+   {
+    "title": "Hold two or chase three?",
+    "task": "Settle the competing plans in one breath. Assign roles to Nao and Sōta and ask for a short acknowledgement.",
+    "example": "両方失うくらいなら、北は捨てよう。ナオは橋、ソウタは港を頼む。",
+    "gloss": "Rather than lose both, let’s give up the north. Nao, take the bridge. Sōta, cover the harbour."
+   },
+   {
+    "title": "The water is already here",
+    "task": "The announcer brings the tide forward. Cancel the crossing, move the team uphill and use the replay to identify a better cue.",
+    "example": "今の指示、取り消し！　橋を渡らずに坂を上がって。",
+    "gloss": "Scratch that call! Head uphill without crossing the bridge."
+   },
+   {
+    "title": "Couriers under the city",
+    "task": "Independently captain a new delivery match. Assign two couriers, withdraw a call when a tunnel closes and explain your choice using the score log.",
+    "example": "渋滞を見越して一人を地上に残したのが効きました。",
+    "gloss": "Keeping one player above ground in anticipation of congestion paid off."
+   }
+  ]
+ },
+ {
+  "id": "FA21",
+  "title": "One beat behind",
+  "story": "The club loses its rhythm game final by a single note. Sōta laughs at his own replay. When a stranger loops the clip in the event chat, the joke feels different.",
+  "reading": "Trace the audience of a joke across a private message, a team thread and a public event post.",
+  "listening": "Hear the difference between conceding a point, fishing for reassurance and offering a genuine compliment.",
+  "speaking": "Congratulate a rival, make a joke at your own expense, check in privately and set a limit in a public channel.",
+  "language": "Use ～には参った, ～にも限度がある and ～つもりが to acknowledge skill, set a boundary and own an unintended effect.",
+  "script": "Interpret 惜敗, 僅差 and 完敗 in match summaries. Compare 笑 and ｗ with what the speaker actually sounds like.",
+  "checkpoint": "Respond to an unfamiliar post-match interview and a private objection. Give specific praise, take responsibility for a remark and offer a rematch without pressure.",
+  "episodes": [
+   {
+    "title": "Before the rankings disappear",
+    "task": "Listen to the winning pair explain their final exchange. Congratulate them on one precise move without adding an excuse.",
+    "example": "最後のあの切り替えには参りました。どうやって息を合わせたんですか。",
+    "gloss": "That last switch really got us. How did you get so perfectly in sync?"
+   },
+   {
+    "title": "A little too stylish",
+    "task": "Take the heat out of your own stumble with a dry comment for friends. Retell it to the event host with a different ending.",
+    "example": "かっこよく決めるつもりが、最後だけソロになっちゃった。",
+    "gloss": "I meant to finish in style and ended up playing the last bit solo."
+   },
+   {
+    "title": "The fourth replay",
+    "task": "Contrast Sōta’s laugh in the room with his private voice note. Ask what he wants done before speaking for him.",
+    "example": "あの動画、消してほしい？　それとも、身内だけなら大丈夫？",
+    "gloss": "Would you like that video taken down? Or is it OK just among friends?"
+   },
+   {
+    "title": "In the event chat",
+    "task": "Sōta wants the repost removed. Reply to a stranger who insists it was a compliment and steer the conversation back to the match.",
+    "example": "本人が希望しているので、この切り抜きの共有はここまでにしていただけますか。",
+    "gloss": "At the player’s request, could we stop sharing the clip here?"
+   },
+   {
+    "title": "The runner-up’s microphone",
+    "task": "Independently give a runner-up interview after an unfamiliar racing final. Praise a rival’s move, repair a joke a teammate challenges privately and invite a rematch.",
+    "example": "軽い気持ちで言ったけど、あれじゃ君のせいにしてるみたいだったね。ごめん。",
+    "gloss": "I said it without thinking, but it sounded as though I was blaming you. Sorry."
+   }
+  ]
+ },
+ {
+  "id": "FA22",
+  "title": "The bell you can see",
+  "story": "At a noisy club meet, one player follows Parcel Gull by sound while another relies on captions. A well-meant change to the display hides the ferry’s departure light.",
+  "reading": "Compare the settings menu with two players’ descriptions of the cues they actually use.",
+  "listening": "Distinguish two similar bells by timing and direction. Hear what a player asks to keep when the room gets louder.",
+  "speaking": "Ask about preferences, guide someone through one reversible adjustment at a time and confirm the result during play.",
+  "language": "Use ～ままだと, ～さえ分かれば and ～に合わせて to describe an obstacle and agree on a workable alternative.",
+  "script": "Read 効果音, 環境音, 字幕の背景 and 振動. Recognise the difference between a speaker label and a sound caption.",
+  "checkpoint": "Help two players set up an unfamiliar game. Elicit a preference from each, test two alternative cues and confirm both players can act on the signal.",
+  "episodes": [
+   {
+    "title": "What do you listen for?",
+    "task": "Follow a player’s account of two dock bells. Find out which one they need and which sound they would turn down.",
+    "example": "船が出る合図さえ聞こえれば、波の音は小さくても平気です。",
+    "gloss": "As long as I can hear the departure signal, I’m fine with quieter waves."
+   },
+   {
+    "title": "One bell, two meanings",
+    "task": "Match the sounds to a departure and a delivery. Propose a caption short enough to read before the gull has to jump.",
+    "example": "どっちも「鐘の音」だと、何の合図か見分けがつかないね。",
+    "gloss": "If both captions say “bell”, you can’t tell what they’re signalling."
+   },
+   {
+    "title": "The light behind the words",
+    "task": "Follow the player’s directions to move the caption box. Ask them to check the result with the longest available caption.",
+    "example": "この位置のままだと、二行になったときにランプが隠れます。",
+    "gloss": "If we leave it here, the light gets covered when the caption runs to two lines."
+   },
+   {
+    "title": "Try the crossing again",
+    "task": "Run a practice crossing with Nao. Change one setting, then check with each player before keeping or undoing it.",
+    "example": "さっきと比べて、飛び立つタイミングはつかみやすくなりましたか。",
+    "gloss": "Compared with before, is it easier to tell when to take off?"
+   },
+   {
+    "title": "A duet by the river",
+    "task": "Independently help a new pair start a music game. Ask what each follows, compare a flash with a vibration cue and verify both can enter on time.",
+    "example": "光る合図に合わせて一度入ってみて、ずれるようなら元に戻しましょう。",
+    "gloss": "Let’s try coming in on the light once and switch back if the timing is off."
+   }
+  ]
+ },
+ {
+  "id": "FA23",
+  "title": "Five minutes at the artist’s table",
+  "story": "At a small fan convention, Nao recognises the illustrator who drew the empty rooms in One More Chair. The queue is growing and the artist is halfway through packing up a sketchbook.",
+  "reading": "Use a table sign, a short artist biography and production credits to identify a contribution worth asking about.",
+  "listening": "Catch a modest correction to a compliment, then follow an unexpected account of working from family photographs.",
+  "speaking": "Introduce yourself briefly, ask a specific question, follow the answer and check one quotation before leaving.",
+  "language": "Use ～に携わる, ～と伺ったのですが and ～という理解でよろしいでしょうか while leaving room for correction.",
+  "script": "Distinguish 美術設定, 背景美術, 原画 and 作画監督 in the credits. Read 撮影不可 on a table sign.",
+  "checkpoint": "Interview a new guest from a short programme note. Check their role, ask a follow-up prompted by their answer and agree on an accurate public credit.",
+  "episodes": [
+   {
+    "title": "The name in the credits",
+    "task": "Read two similar surnames in the end credits. Identify the artist’s role and choose a question that fits the time available.",
+    "example": "同窓会の会場の背景を担当されたと伺ったのですが、少しお話を聞いてもいいですか。",
+    "gloss": "I heard you worked on the backgrounds for the reunion venue. Could I ask you a quick question?"
+   },
+   {
+    "title": "The chair with the scratch",
+    "task": "Give a specific compliment. The artist credits a colleague with the furniture design. Acknowledge the correction without abandoning the conversation.",
+    "example": "椅子の形は別の方で、あの傷を描き込んだのが先生なんですね。",
+    "gloss": "So someone else designed the chair and you added that scratch."
+   },
+   {
+    "title": "A photograph in a drawer",
+    "task": "Set aside your prepared question when the artist mentions a childhood photograph. Ask how one detail made it into the scene.",
+    "example": "写真に写っていた傷まで残そうと思われたのは、どうしてですか。",
+    "gloss": "What made you want to keep even the scratch in the photograph?"
+   },
+   {
+    "title": "A quote for the club",
+    "task": "Read back your paraphrase, distinguish the artist’s words from your interpretation and wind up when the next fan arrives.",
+    "example": "今のお話、会報でご紹介してもよろしいですか。",
+    "gloss": "May I share what you just told us in our club newsletter?"
+   },
+   {
+    "title": "The footsteps in the credits",
+    "task": "Independently interview an unfamiliar game sound designer. Check the role, follow up on a surprise detail and confirm how to credit the team.",
+    "example": "足音を収録したのはチームの皆さんで、場面ごとに選んだのが山田さんという理解でよろしいでしょうか。",
+    "gloss": "Have I understood correctly that the team recorded the footsteps and you chose the ones for each scene, Yamada-san?"
+   }
+  ]
+ },
+ {
+  "id": "FA24",
+  "title": "A drawer full of chopsticks",
+  "story": "In a club screening, a character searching for a pencil opens a drawer full of souvenir chopsticks. A newcomer laughs at the sheer number of pairs. Nao catches a second joke in the wrapping.",
+  "reading": "Decode the wording on two gift sleeves and compare it with a handwritten message in an earlier scene.",
+  "listening": "Catch a shortened expression in a crowded room and recognise the beat at which the writers expect the audience to remember it.",
+  "speaking": "Invite a newcomer’s reading, explain a reference at the depth they want and distinguish a character’s family habit from a wider custom.",
+  "language": "Use ～にちなんで, ～といっても and ～らしいよ to connect a reference, narrow a generalisation and mark second-hand knowledge.",
+  "script": "Compare 箸 and 橋 with the playful spelling of かけはし on a souvenir sleeve. Recognise a handwritten dedication.",
+  "checkpoint": "Explain an unfamiliar visual reference to a new viewer. Point to the visible cue, distinguish evidence from a guess and adapt your explanation to a follow-up question.",
+  "episodes": [
+   {
+    "title": "The first laugh counts",
+    "task": "Ask what the newcomer noticed before offering your own reading. Find out whether they want to rewind or keep watching.",
+    "example": "あの引き出し、何膳入ってたんだろうね。包み紙のところ、もう一回見る？",
+    "gloss": "How many pairs do you reckon were in that drawer? Want another look at the wrapping?"
+   },
+   {
+    "title": "One bridge every summer",
+    "task": "Read the fictional family’s note from an earlier holiday. Match the bridge on each sleeve to a souvenir bought by the grandfather.",
+    "example": "おじいちゃん、新しい橋を渡るたびに箸を買ってくるんだって。",
+    "gloss": "Apparently Grandpa buys chopsticks every time he crosses a new bridge."
+   },
+   {
+    "title": "An explanation between scenes",
+    "task": "Give a one-sentence explanation of the wordplay before the next line starts. Save the family history for the credits.",
+    "example": "橋と箸、どっちもひらがなで書くと「はし」になるでしょ。",
+    "gloss": "“Bridge” and “chopsticks” are both written はし in hiragana, see?"
+   },
+   {
+    "title": "Everyone’s grandad?",
+    "task": "A friend asks if all families do this. Check Nao’s account against the earlier note and explain where your knowledge ends.",
+    "example": "旅先でのお決まりといっても、あの家族だけの話みたいだよ。",
+    "gloss": "It’s a holiday tradition, but it seems to be just that family’s thing."
+   },
+   {
+    "title": "A lucky number at the bakery",
+    "task": "Independently interpret an unseen game scene with a loaf priced at ３９円. Ask what the viewer noticed, test a possible reading against the shop sign and answer a question without giving away the next puzzle.",
+    "example": "看板にも「ありがとう」ってあるし、三と九で「サンキュー」って読ませたいのかも。",
+    "gloss": "The sign says “thank you” too, so maybe the three and nine are meant to sound like “sankyū”."
    }
   ]
  },
@@ -2150,6 +3010,92 @@ curriculum.push(...[
   ]
  },
  {
+  "id": "SI11",
+  "title": "Lunch at the long table",
+  "story": "The lodge dining room is full of seedlings. Mori takes you to a noodle shop and orders the spring special. Your sketch of snow.deal stays in your bag.",
+  "reading": "Use a seasonal menu and the back of an old postcard to ask about the valley in spring.",
+  "listening": "Notice which detail prompts a longer story and when Mori is ready to leave.",
+  "speaking": "Pick up a conversational thread, share a little about home and leave room for a future visit.",
+  "language": "Use ～んですね to show interest, ～といえば to follow a thread and ～たら to suggest a future occasion.",
+  "script": "Read 山菜, 季節限定 and 自家製 on a menu. Distinguish the shop name from the grower’s name.",
+  "checkpoint": "Sustain an unfamiliar conversation over tea. Follow up on two details, contribute a related experience and close when the host needs to work.",
+  "episodes": [
+   {
+    "title": "A name on the menu",
+    "task": "Find the name of Mori’s lodge beside the spring special. Ask which ingredients come from the lodge garden.",
+    "example": "この山菜、森さんのところで採れたんですか。",
+    "gloss": "Were these mountain vegetables picked at your place, Mori?"
+   },
+   {
+    "title": "The first shoots",
+    "task": "Mori starts describing the garden and then mentions a grandparent. Echo the surprising detail and invite the rest of the story.",
+    "example": "おじいさまの代から続いているんですね。",
+    "gloss": "So it goes all the way back to your grandfather’s time."
+   },
+   {
+    "title": "Two kinds of spring",
+    "task": "Mori asks what you grow in Australia. Use the postcard on the wall to compare the seasons and ask about the seedlings.",
+    "example": "春といえば、食堂の苗は何の苗ですか。",
+    "gloss": "Speaking of spring, what are those seedlings in the dining room?"
+   },
+   {
+    "title": "A desk full of messages",
+    "task": "A message about an overseas enquiry cuts lunch short. Thank Mori and let the owner choose whether to show you the desk another day.",
+    "example": "今度、お時間があったら、ぜひ見せてください。",
+    "gloss": "I’d love to see it next time if you have a moment."
+   },
+   {
+    "title": "Tea at a potter’s stall",
+    "task": "Independently make conversation with a potter at a mountain market. Follow two clues on a cup and in a family story, share a memory and make way for a customer.",
+    "example": "お客さんがいらしたので、この辺で。お茶、ごちそうさまでした。",
+    "gloss": "You’ve got a customer, so I’ll leave you to it. Thank you for the tea."
+   }
+  ]
+ },
+ {
+  "id": "SI12",
+  "title": "A board bag on the shuttle",
+  "story": "Mori introduces you to the owner of a local shuttle service. A family has asked about a long snowboard bag and a step-free pick-up point. The owner unfolds a hand-drawn map.",
+  "reading": "Compare a luggage chart, a timetable and a sketch of the two station entrances.",
+  "listening": "Hear which vehicle the owner means and which details depend on the day’s roster.",
+  "speaking": "Describe a guest request precisely, clarify where to meet and ask the owner how to pass on similar enquiries.",
+  "language": "Use ～によって, ～までなら and ～かどうか to describe variation, limits and an open question.",
+  "script": "Read 全長, 片道, 段差 and 乗降場所. Say bag lengths in centimetres and distinguish east from west.",
+  "checkpoint": "Handle a new transfer request using a venue map and a driver’s message. Confirm the luggage limit, identify the requested entrance and give a contact for the outstanding question.",
+  "episodes": [
+   {
+    "title": "The owner’s usual run",
+    "task": "Ask about the shuttle owner’s busiest run. When the owner mentions two vehicles, check what changes between them.",
+    "example": "車によって、載せられる荷物の大きさが違うんですね。",
+    "gloss": "So the size of bag you can take depends on the vehicle."
+   },
+   {
+    "title": "Measure the bag",
+    "task": "Distinguish the board length from the length of its case. Read the full measurement back and check which run the limit applies to.",
+    "example": "ケースに入れた状態で百七十センチまでなら大丈夫ですか。",
+    "gloss": "Is it all right up to 170 centimetres including the case?"
+   },
+   {
+    "title": "The entrance behind the clock",
+    "task": "Follow the owner’s pencil across the map. Find out whether the pick-up point can be reached without using stairs.",
+    "example": "西口から階段を使わずに行けるかどうか、確認していただけますか。",
+    "gloss": "Could you check whether it’s possible to get there from the west exit without using stairs?"
+   },
+   {
+    "title": "The owner’s preferred channel",
+    "task": "The vehicle roster comes out tomorrow. Agree on how to send the measurements and what Mori may tell the family today.",
+    "example": "今後も、荷物のサイズはメールでお知らせすればいいですか。",
+    "gloss": "Should we keep sending you luggage dimensions by email?"
+   },
+   {
+    "title": "Instruments for the winter concert",
+    "task": "A visiting trio needs a minibus for a concert. Independently reconcile the driver’s message with the hall plan, confirm the case limit and arrange a reply about the loading entrance.",
+    "example": "搬入口の場所は、会場の担当者に聞いてからお知らせします。",
+    "gloss": "I’ll let you know where the loading entrance is once I’ve asked the venue coordinator."
+   }
+  ]
+ },
+ {
   "id": "SA01",
   "title": "Whose support is missing?",
   "story": "A regional snow.deal trial is awaiting approval. Resort manager Kato wants a spring launch. A quiet objection from Ishii at the front desk changes the timetable.",
@@ -2576,6 +3522,436 @@ curriculum.push(...[
     "task": "Independently chair a new valley’s partnership meeting. Handle a withdrawal, negotiate scope and send a public recap and private follow-up after a surprise change.",
     "example": "本日合意した範囲と、各社に持ち帰っていただく点を整理します。",
     "gloss": "I’ll summarise what we agreed today and what each company will take back for review."
+   }
+  ]
+ },
+ {
+  "id": "SA11",
+  "title": "The meeting before the meeting",
+  "story": "Ono has booked twenty minutes with three business owners. Each has privately said a joint trial could work. When the draft agenda arrives, two owners ask to meet you separately.",
+  "reading": "Trace changes from a handwritten agenda to a meeting invitation and distinguish an item for discussion from a decision.",
+  "listening": "Detect the different conditions behind three variations on ‘that sounds fine’.",
+  "speaking": "Sound out a proposal informally, name a point of disagreement without taking sides and draft a question everyone is willing to discuss.",
+  "language": "Use ～に先立って, ～という点では and ～までには至っていない to separate common ground from agreement.",
+  "script": "Compare 事前相談, 意見交換, 審議 and 決定 in meeting papers. Read tentative dates marked 仮.",
+  "checkpoint": "Reconcile two private accounts before an unfamiliar committee meeting. State what both sides accept, preserve one unresolved condition and secure an agenda correction.",
+  "episodes": [
+   {
+    "title": "A verb in the invitation",
+    "task": "Ono’s draft says ‘decide’. Compare it with the notes from the owners and ask for time to speak to them before the meeting.",
+    "example": "会合に先立って、皆さんのお考えを個別に伺えればと思います。",
+    "gloss": "I’d like to hear everyone’s views individually before the meeting."
+   },
+   {
+    "title": "Three versions of yes",
+    "task": "One owner likes shared publicity, another likes a single contact and Mori wants fewer calls. Establish the smallest point they share.",
+    "example": "電話の負担を減らしたいという点では、皆さん同じお考えですね。",
+    "gloss": "You all feel the same way about wanting to reduce the time spent on calls."
+   },
+   {
+    "title": "A line through the date",
+    "task": "Kato offers to announce a start date. Explain why one owner’s willingness to attend cannot be counted as a commitment to join.",
+    "example": "参加するかどうか、まだ結論を出すには至っていません。",
+    "gloss": "They haven’t reached a decision on whether to take part."
+   },
+   {
+    "title": "A question worth twenty minutes",
+    "task": "Read the new agenda down the phone to Mori. Incorporate a last request to discuss who would answer in the evenings.",
+    "example": "まずは、夕方以降の窓口をどうするかに絞りませんか。",
+    "gloss": "Could we start by focusing on who handles enquiries in the evening?"
+   },
+   {
+    "title": "A shared kitchen at the market",
+    "task": "Independently reconcile two stallholders’ voice notes with the agenda for a market committee. Establish common ground, flag an unresolved condition and negotiate a revised item.",
+    "example": "共同利用の方向では一致していますが、清掃の分担はまだ協議中です。",
+    "gloss": "There’s agreement in principle on sharing the space, but the cleaning roster is still under discussion."
+   }
+  ]
+ },
+ {
+  "id": "SA12",
+  "title": "The only name on the page",
+  "story": "A rental owner who has spent hours explaining boot sizes to you asks for something in return. Could the shop be the only one guests see when they search the village?",
+  "reading": "Compare a mock search page and the owner’s margin notes. Identify what the owner wants reserved and for how long.",
+  "listening": "Notice when a request for exclusivity becomes a worry about losing credit for specialist work.",
+  "speaking": "Thank a partner for a specific contribution, decline a request unambiguously and offer an alternative you can actually deliver.",
+  "language": "Use ～に限っては, ～とはいえ and ～いたしかねます to narrow, concede and decline. Rephrase a formal refusal in conversational Japanese.",
+  "script": "Distinguish 独占, 優先表示, 取材協力 and 掲載順 in a proposed listing.",
+  "checkpoint": "Respond independently to an unfamiliar request for preferential treatment. Clarify the scope, state a clear limit and obtain the partner’s response to a different form of recognition.",
+  "episodes": [
+   {
+    "title": "What does ‘just us’ mean?",
+    "task": "Ask whether the owner means the boot fitting guide or every shop result. Check the geographical limit before answering.",
+    "example": "この地区に限っては、ほかのお店を載せないでほしいということでしょうか。",
+    "gloss": "Do you mean you’d like us to leave other shops out just for this area?"
+   },
+   {
+    "title": "An evening with the tape measure",
+    "task": "Listen to the owner describe the hours spent on a size chart. Acknowledge the work and ask what would feel fair if other shops appear.",
+    "example": "閉店後も採寸にお付き合いいただいたおかげで、表が完成しました。",
+    "gloss": "We were able to finish the chart thanks to the time you spent measuring with us after closing."
+   },
+   {
+    "title": "A clear answer",
+    "task": "Decline sole placement in the proposed trial. When the owner asks whether that means a later date, remove the ambiguity.",
+    "example": "一店舗だけに掲載を限定するお約束はいたしかねます。",
+    "gloss": "I can’t promise to limit the listings to a single shop."
+   },
+   {
+    "title": "Credit where it belongs",
+    "task": "Offer to credit the shop under the chart. Read back the proposed wording and let the owner choose whether the name appears.",
+    "example": "サイズ表の下に、取材協力として店名を入れてはいかがでしょうか。",
+    "gloss": "How would you feel about a credit under the size chart naming your shop as a contributor?"
+   },
+   {
+    "title": "A single name on the trail map",
+    "task": "A photographer wants every map link to lead to their studio. Independently clarify the request, decline the exclusive link and check their response to a credit beside each image.",
+    "example": "写真ごとに撮影者のお名前を添える形でしたら、いかがですか。",
+    "gloss": "Would it work for you if we put the photographer’s name beside each image?"
+   }
+  ]
+ },
+ {
+  "id": "SA13",
+  "title": "The English draft on the counter",
+  "story": "Mori’s new photo caption is accurate in Japanese. A returning guest reads the English version and asks where to collect the free pass. The translator has already gone home.",
+  "reading": "Compare two drafts, a bilingual glossary and a revision log to locate the addition that changed a guest’s expectations.",
+  "listening": "Follow an interpreter’s self-correction and distinguish approval of the wording from approval of the offer.",
+  "speaking": "Explain the meaning to a non-English speaker, negotiate who checks each revision and agree when a page may go live.",
+  "language": "Use ～に当たって, ～と読み取れる and ～を経て to describe interpretation and review stages.",
+  "script": "Track 原文, 対訳, 修正履歴, 校了 and 公開待ち across a bilingual proof.",
+  "checkpoint": "Resolve a different translation dispute. Identify a misleading implication, explain it in Japanese and secure a review sequence with a named person for the final release.",
+  "episodes": [
+   {
+    "title": "An extra word",
+    "task": "Compare the translator’s file and Mori’s printout. Explain in Japanese which English word suggests a free pass.",
+    "example": "英語版だと、宿泊代にリフト券が含まれていると読み取れます。",
+    "gloss": "The English version reads as though the lift pass is included in the room rate."
+   },
+   {
+    "title": "Read it back to me",
+    "task": "The interpreter corrects ‘available’ to ‘available for purchase’. Give Mori a plain Japanese paraphrase and ask whether it matches the offer.",
+    "example": "宿で別途購入できる、という意味で合っていますか。",
+    "gloss": "Is it correct that guests can buy it separately at the lodge?"
+   },
+   {
+    "title": "A date beside the initials",
+    "task": "Trace a tick on the proof to its reviewer. Check whether it covers prices as well as language and ask for a second check where needed.",
+    "example": "こちらの確認印は、訳文だけを対象にしたものでしょうか。",
+    "gloss": "Does this sign-off apply only to the translation?"
+   },
+   {
+    "title": "One copy everyone recognises",
+    "task": "Agree with Ono on version numbers, a check by the owner and who will release the page. Explain what to do with the old file.",
+    "example": "宿の最終確認を経て、小野さんに公開をお願いする流れでよろしいですか。",
+    "gloss": "Shall we ask Ono to publish the page once the lodge has done its final check?"
+   },
+   {
+    "title": "A breakfast box for the train",
+    "task": "Independently reconcile two versions of a café menu and a customer’s call. Explain the ambiguity about advance orders and secure a final check before the replacement menu goes up.",
+    "example": "前日までに予約が必要だという点が、訳文から抜けています。",
+    "gloss": "The translation leaves out the fact that orders have to be placed by the previous day."
+   }
+  ]
+ },
+ {
+  "id": "SA14",
+  "title": "Dinner without the slides",
+  "story": "At a small dinner Kato introduces you to the owner of a family inn. Two winters ago a visiting team promised to send back photographs. The owner has been waiting ever since.",
+  "reading": "Use a place card and an old picture to identify a family connection and a topic the owner might enjoy.",
+  "listening": "Hear when a joke turns serious and distinguish an invitation to keep talking from an invitation to do business.",
+  "speaking": "Join an informal table conversation, respond to a disappointment and make one small promise you can keep.",
+  "language": "Use ～ものですね, ～っきり and ～ついでに to share a memory and follow a thread without pushing the conversation.",
+  "script": "Read 屋号, 旧館, 創業 and 寄贈 in captions. Match a spoken nickname to the name on a place card.",
+  "checkpoint": "Join an unfamiliar social gathering. Follow an unexpected change of tone, acknowledge a past disappointment and agree on a personal follow-up without assuming a meeting.",
+  "episodes": [
+   {
+    "title": "The child in the photograph",
+    "task": "Use a family name on the seating plan to ask about a child standing beside a wooden ski rack. Follow the owner’s correction.",
+    "example": "こちらで板を抱えているのが、先代ですか。",
+    "gloss": "Is the person holding the skis here the previous owner?"
+   },
+   {
+    "title": "A joke about the post",
+    "task": "The owner jokes that a photo must still be in the mail. Listen again after the laughter dies away and acknowledge the wait.",
+    "example": "それっきり連絡がないと、気になりますよね。",
+    "gloss": "It must have been on your mind when you never heard from them again."
+   },
+   {
+    "title": "The project can wait",
+    "task": "Kato prompts you to explain the platform just as the owner opens a second album. Give a brief answer and return the floor to the host.",
+    "example": "宿と海外のお客さんをつなぐ仕事です。それで、この写真の続きが気になって。",
+    "gloss": "I help lodges connect with overseas guests. I’d love to hear what happened next in this photo."
+   },
+   {
+    "title": "One print for the hallway",
+    "task": "The owner asks for a print of tonight’s group picture. Confirm size, delivery and whether another visit would be welcome.",
+    "example": "来週こちらに伺うついでに、一枚お届けしましょうか。",
+    "gloss": "Shall I drop off a print when I’m up this way next week?"
+   },
+   {
+    "title": "The instrument maker’s bench",
+    "task": "Independently join a festival supper. Pick up a maker’s change of tone about a lost recording, acknowledge the disappointment and agree on one modest favour.",
+    "example": "それでしたら、明日、録音を担当した人に聞いてみます。",
+    "gloss": "In that case, I’ll ask the person who made the recording tomorrow."
+   }
+  ]
+ },
+ {
+  "id": "SA15",
+  "title": "A route through the side door",
+  "story": "Ishii receives a question from a wheelchair user who wants to join friends for dinner at the lodge. A photo shows a level entrance, but the guest is asking about the entire route from the shuttle.",
+  "reading": "Trace a route across a site plan, a photograph and an evening opening schedule.",
+  "listening": "Distinguish the guest’s stated preferences from a companion’s guesses and the host’s recollections.",
+  "speaking": "Address the guest directly, ask what information would help and return a precise account of verified and outstanding details.",
+  "language": "Use ～に至るまで, ～に関しては and ～次第で to specify scope and dependency. Offer a choice of formats politely.",
+  "script": "Compare 段差なし, 有効幅, 通用口 and 夜間閉鎖. Read dimensions and floor numbers aloud.",
+  "checkpoint": "Respond to an unfamiliar access enquiry. Ask the visitor which details matter, reconcile two sources, identify a gap and agree when and how to follow up.",
+  "episodes": [
+   {
+    "title": "Ask the person who is coming",
+    "task": "A companion asks for a staff escort. The guest asks for photos. Address the guest and find out which sections they want to see.",
+    "example": "どの辺りの写真があると、ご予定を立てやすいでしょうか。",
+    "gloss": "Which areas would you like photos of to help you plan?"
+   },
+   {
+    "title": "A gap in the sequence",
+    "task": "Put the photos in order. Explain to Ishii which stretch of the route is missing and request a view from the other end.",
+    "example": "降り場から通用口までの様子が、これでは分かりませんね。",
+    "gloss": "These don’t show what it’s like between the drop-off point and the side entrance."
+   },
+   {
+    "title": "The lock at seven",
+    "task": "The owner remembers using the side door last week. Compare that account with the evening roster and check the date of the visit.",
+    "example": "ご利用になる金曜の夜も、こちらの扉は開いていますか。",
+    "gloss": "Will this door also be open on the Friday evening of the visit?"
+   },
+   {
+    "title": "The guest chooses",
+    "task": "Give the confirmed dimensions. Offer a labelled image or a call and agree on a time to report back about the door.",
+    "example": "幅は確認できました。夜間の出入りに関しては、六時までにご連絡します。",
+    "gloss": "I’ve confirmed the width. I’ll get back to you by six about evening access."
+   },
+   {
+    "title": "A quieter way into the theatre",
+    "task": "A visitor wants to avoid a busy foyer. Independently check their preferences, reconcile a theatre plan and a recording, then arrange an update on a second entrance.",
+    "example": "開場前の様子を、短い動画でお送りすることもできます。",
+    "gloss": "We can also send a short video showing what it’s like before the doors open."
+   }
+  ]
+ },
+ {
+  "id": "SA16",
+  "title": "One lesson, two languages",
+  "story": "A ski school asks how a new family lesson might appear on snow.deal. The instructor who presented the idea can now only join the first half. The family has asked for Japanese and English throughout.",
+  "reading": "Reconcile a lesson description, instructor profiles and a revised group timetable.",
+  "listening": "Identify whether language support applies to the briefing, an individual group or the full session.",
+  "speaking": "Negotiate a realistic sample offer, relay a change to a family and distinguish an alternative from an accepted booking.",
+  "language": "Use ～に分かれて, ～を通して and ～という条件付きで to describe grouping, coverage and qualified availability.",
+  "script": "Tell 合同, 班別, 交代 and 立ち会い apart. Match instructor initials across overlapping time slots.",
+  "checkpoint": "Rebuild an unfamiliar group activity around a staffing change. Confirm two participant priorities and explain a feasible alternative without treating it as accepted.",
+  "episodes": [
+   {
+    "title": "Whose English lesson?",
+    "task": "Read a family’s message and a brochure. Identify the ambiguity between a language class and a ski lesson delivered in English.",
+    "example": "英語でのご案内は、最初の説明に限られるのでしょうか。",
+    "gloss": "Is English support limited to the initial briefing?"
+   },
+   {
+    "title": "Two rows on the roster",
+    "task": "A coach corrects the timetable in a voice note. Mark the changeover and tell the school which half of the sample itinerary needs a new description.",
+    "example": "後半は二班に分かれて、それぞれ別の先生が担当するんですね。",
+    "gloss": "So in the second half they split into two groups, each with a different instructor."
+   },
+   {
+    "title": "What the family wants most",
+    "task": "Ask whether staying together or having language support throughout matters more. Let the family propose a third option.",
+    "example": "最初から最後まで、ご家族一緒のレッスンをご希望ですか。",
+    "gloss": "Would you like the family to have the whole lesson together?"
+   },
+   {
+    "title": "A shorter session",
+    "task": "Present a shorter bilingual option and a later date. Tell Kato which details still need approval before the mock listing changes.",
+    "example": "九十分でしたら、レッスンを通して両方の言語で対応できるそうです。",
+    "gloss": "I’m told they can offer both languages throughout a 90-minute lesson."
+   },
+   {
+    "title": "Three generations at the pottery wheel",
+    "task": "A tutor leaves a workshop early. Independently match a new roster to a family’s two priorities, offer an alternative and check whether they want it reserved.",
+    "example": "午後の回に変更するという条件付きで、皆さん一緒に参加できます。",
+    "gloss": "Everyone can take part together provided you switch to the afternoon session."
+   }
+  ]
+ },
+ {
+  "id": "SA17",
+  "title": "The blank beside the restart time",
+  "story": "Wind has put a lift on hold. A coach operator wants a headcount, a guest has heard a restart time and the resort’s latest notice leaves the time blank.",
+  "reading": "Match two dated service bulletins to a sample itinerary. Identify which activity each notice covers.",
+  "listening": "Hear the difference between an estimated update time, a review and a confirmed restart.",
+  "speaking": "Correct a rumour without blaming the source, ask partners about alternatives and give a time for the next update.",
+  "language": "Compare ～をめどに, ～次第 and ～とは限らない. Switch from a compact bulletin to plain spoken Japanese.",
+  "script": "Read 運転見合わせ, 再開未定, 次回更新 and 振替. Distinguish publication times from effective times.",
+  "checkpoint": "Handle an unrelated service interruption. Correct a mistaken time, establish which bookings are affected and offer only options the provider has confirmed.",
+  "episodes": [
+   {
+    "title": "Yesterday’s screenshot",
+    "task": "A guest forwards a restart notice from yesterday. Explain the date mismatch and ask Kato for today’s latest bulletin.",
+    "example": "こちらは昨日の発表で、本日の再開時刻はまだ出ていません。",
+    "gloss": "That announcement was from yesterday. Today’s restart time hasn’t been released yet."
+   },
+   {
+    "title": "What happens at eleven?",
+    "task": "Listen to a hurried call from the resort. Check whether eleven refers to another update or to a service change.",
+    "example": "十一時をめどに、改めて状況をお知らせいただけるということですね。",
+    "gloss": "So you’ll let us know how things stand again at around eleven."
+   },
+   {
+    "title": "A coach waiting downhill",
+    "task": "The coach operator asks for a count. Distinguish guests who asked about an early return from guests who actually selected it.",
+    "example": "早い便についてお問い合わせのあった方が、全員乗るとは限りません。",
+    "gloss": "Some of the people who asked about the earlier service may decide against taking it."
+   },
+   {
+    "title": "Two calls before lunch",
+    "task": "Check the ski school’s revised options and relay them to the group. Give a deadline for your next call even if there is no further news.",
+    "example": "変更の有無にかかわらず、正午にもう一度ご連絡します。",
+    "gloss": "I’ll contact you again at midday whether anything has changed or not."
+   },
+   {
+    "title": "A dark screen at the cinema",
+    "task": "Independently reconcile a manager’s call with two screening notices. Correct an estimate mistaken for a start time, identify affected tickets and offer the confirmed replacement session.",
+    "example": "二時というのは、上映を再開できるかどうか判断する時刻です。",
+    "gloss": "Two o’clock is when they’ll decide whether the screening can resume."
+   }
+  ]
+ },
+ {
+  "id": "SA18",
+  "title": "The person behind the shared inbox",
+  "story": "On your next visit to the lodge, the receptionist who handled the guest’s screenshot is training a replacement. The new starter has been given an early version of the incident report.",
+  "reading": "Compare two handover sheets and a corrected report. Identify what the new starter has been led to believe.",
+  "listening": "Hear the difference between a colleague accepting an apology and consenting to a joint discussion.",
+  "speaking": "Apologise for your own words in person, ask what the colleague wants corrected and explain the change to someone joining the team.",
+  "language": "Use ～ばかりに, ～たつもりで and ～ように受け取れる to describe unintended consequences without shifting blame.",
+  "script": "Read 初版, 訂正版, 引継事項 and 差し替え. Identify a missing revision number on a photocopy.",
+  "checkpoint": "Repair a misunderstanding during a new staff handover. Own one mistake, respect a boundary, correct the record and check what the incoming colleague understood.",
+  "episodes": [
+   {
+    "title": "Five minutes after the shift",
+    "task": "Find a quiet moment to speak. Ask whether the receptionist would rather talk now, later or with Ishii present.",
+    "example": "先日の件で、少しお話ししたいのですが、今はご都合いかがですか。",
+    "gloss": "I’d like to talk briefly about the other day. Is now a good time?"
+   },
+   {
+    "title": "The sentence that travelled",
+    "task": "Listen to the receptionist read the line aloud. Identify what your summary implied and apologise for its effect on the team.",
+    "example": "私がああ書いたばかりに、ご説明の負担までおかけして、申し訳ありませんでした。",
+    "gloss": "I’m sorry my wording left you having to explain the situation as well."
+   },
+   {
+    "title": "An offer declined",
+    "task": "The receptionist accepts a correction but declines to retell the incident in training. Agree on wording that leaves the personal conversation private.",
+    "example": "研修では、受付と予約確定の違いだけを取り上げます。",
+    "gloss": "In training I’ll cover just the difference between acknowledging an enquiry and confirming a booking."
+   },
+   {
+    "title": "The new starter reads it back",
+    "task": "Replace the old handover page. Ask the new starter to talk through a fresh message and listen for the distinction they missed.",
+    "example": "この表示を見たら、お客様にどうお伝えになりますか。",
+    "gloss": "If you saw this message, what would you tell the guest?"
+   },
+   {
+    "title": "A missing lighting cue",
+    "task": "An incorrect cue list has put a volunteer in an awkward position. Independently make amends, honour a private request, revise the list and check the replacement operator’s understanding.",
+    "example": "修正したつもりだったのですが、私が古い進行表を渡してしまいました。",
+    "gloss": "I thought I’d made the correction, but I handed you the old running order."
+   }
+  ]
+ },
+ {
+  "id": "SA19",
+  "title": "Two names on a winter poster",
+  "story": "Ono has space for one joint campaign in the station concourse. Kato wants to show how many visitors came from overseas. Ishii can count enquiries, but has no way to count arrivals.",
+  "reading": "Match captions to the figures behind them and compare a printer’s deadline with two partners’ proposed contributions.",
+  "listening": "Detect which requests are firm conditions and which offers depend on the choice of headline.",
+  "speaking": "Challenge an unsupported claim, propose copy both sides can defend and negotiate a fair division of work.",
+  "language": "Use ～に基づく, ～を裏付ける and ～を引き受ける代わりに to explain evidence and exchange commitments.",
+  "script": "Distinguish 問い合わせ件数, 来場者数, 共同出稿 and 校正期限 in a campaign brief.",
+  "checkpoint": "Negotiate an unfamiliar joint promotion. Replace a misleading claim, secure two specific contributions and confirm who may approve the final wording by the deadline.",
+  "episodes": [
+   {
+    "title": "A headline without a count",
+    "task": "Trace the number in Kato’s headline to Ishii’s enquiry log. Explain why repeat messages make a visitor count impossible.",
+    "example": "この数字は問い合わせの件数で、実際の来場者数を裏付けるものではありません。",
+    "gloss": "This figure counts enquiries. It can’t substantiate the number of people who actually visited."
+   },
+   {
+    "title": "What guests wanted to know",
+    "task": "Listen to three anonymised questions. Pitch a poster that answers a practical travel question instead of making a claim about growth.",
+    "example": "実際に寄せられた質問に基づいて、駅からの行き方を紹介しませんか。",
+    "gloss": "Why don’t we explain how to get there from the station, using questions people actually sent in?"
+   },
+   {
+    "title": "A map for a translation",
+    "task": "The resort can provide artwork but has no editor. Offer one contribution from your team and ask for a route check in exchange.",
+    "example": "こちらで英訳を引き受ける代わりに、そちらで経路を確認していただけますか。",
+    "gloss": "If we take on the English translation, could your team check the route in return?"
+   },
+   {
+    "title": "One night before print",
+    "task": "Ono brings the deadline forward. Read back who checks the map and who clears the final copy. Agree what happens if a reply is late.",
+    "example": "明朝までに確認が取れなければ、今回は地図を外す方向でいかがでしょうか。",
+    "gloss": "If we can’t get confirmation by tomorrow morning, how about leaving the map off this time?"
+   },
+   {
+    "title": "A harvest trail in two towns",
+    "task": "Independently negotiate a joint leaflet with two growers. Replace a claim about attendance based on downloads, divide the work and confirm final approval before print.",
+    "example": "両方の農園に原稿をご確認いただいてから、印刷に回します。",
+    "gloss": "We’ll send it to print once both farms have checked the copy."
+   }
+  ]
+ },
+ {
+  "id": "SA20",
+  "title": "The empty space on the timetable",
+  "story": "The shuttle owner who drew your first pick-up map calls before the regional meeting. A school run will take up the mornings next winter. The owner still wants to see you when the snow melts.",
+  "reading": "Compare a proposed partner list, the owner’s note and an old transfer map to find every reference needing a decision.",
+  "listening": "Distinguish declining a joint campaign, ending a service and extending a personal invitation.",
+  "speaking": "Receive a refusal graciously, ask what may be said in public and leave the timing of future contact with the owner.",
+  "language": "Use ～とだけ, ～を見合わせる and ～折に to limit a pause and suggest a low-pressure reunion.",
+  "script": "Distinguish 休業, 運休, 参加辞退 and 掲載保留. Read a timetable note beside the school term dates.",
+  "checkpoint": "Respond to a withdrawal in another industry. Check exactly what stops, agree on public wording, settle one outstanding obligation and confirm whether future contact is welcome.",
+  "episodes": [
+   {
+    "title": "The school run",
+    "task": "Listen to the owner’s voicemail. Ask whether the decision affects the shuttle itself or only the proposed campaign.",
+    "example": "来季は共同企画への参加を見合わせるという理解でよろしいでしょうか。",
+    "gloss": "Have I understood correctly that you’ll sit out the joint project next season?"
+   },
+   {
+    "title": "The old map comes out",
+    "task": "Thank the owner for an earlier contribution. Check whether the hand-drawn map can still be used to answer a family’s outstanding question.",
+    "example": "以前描いてくださった地図のおかげで、乗り場の説明がずいぶん楽になりました。",
+    "gloss": "The map you drew for us made it much easier to explain where to board."
+   },
+   {
+    "title": "What the meeting needs to hear",
+    "task": "The owner prefers to keep the school arrangement private. Agree on a phrase for the minutes that leaves no impression the business is closed.",
+    "example": "会議では、今回は参加を見送られるとだけお伝えします。",
+    "gloss": "At the meeting I’ll say only that you’ve decided to sit this one out."
+   },
+   {
+    "title": "When the snow melts",
+    "task": "An invitation to see the spring flowers arrives. Respond warmly and check whether to leave future project discussions to the owner.",
+    "example": "春にそちらに伺う折には、ぜひご一緒させてください。",
+    "gloss": "I’d love to join you when I’m up your way in spring."
+   },
+   {
+    "title": "The orchestra’s year off",
+    "task": "A youth orchestra withdraws from a festival but still owes a rehearsal recording. Independently agree on what to announce, arrange delivery and ask how the director would like to stay in touch.",
+    "example": "次回のご案内は、先生からご連絡をいただいてからのほうがよろしいですか。",
+    "gloss": "Would you prefer us to wait until we hear from you before sending details of the next event?"
    }
   ]
  }

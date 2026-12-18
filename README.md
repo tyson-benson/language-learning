@@ -12,7 +12,7 @@ The first course is [Aobane Japanese](web/courses/ja/aobane/). It follows one to
 | Snow partnerships | Introduce yourself to a lodge owner | Arrange a meeting, discuss double bookings and agree what a resort pilot permits |
 | The language of love | Take the window seat beside Aki | Make an invitation, listen after a missed call and discuss moving in together |
 
-The pilot contains 23 playable sessions. Across the four tracks, the curriculum outlines **160 modules, 800 episodes and 3,900 planned learning hours**. You can listen to examples and save them for review while the full lessons are in production.
+The pilot contains 23 playable sessions. Across the four tracks, the curriculum outlines **212 modules, 1,060 episodes and 3,900 planned learning hours**. You can listen to examples and save them for review while the full lessons are in production.
 
 ### Explore Everyday Aobane
 
@@ -27,7 +27,21 @@ Open **Curriculum** and choose a level. Follow the numbered modules in order or 
 
 In *Finding a routine*, an invitation to play badminton leads to a visit to the clinic. Explain when your wrist hurts, then use the same language to describe a bicycle fault to a mechanic. Each module ends with an independent task in an unfamiliar setting.
 
-To bookmark a level, use `/#core/beginner`, `/#core/intermediate` or `/#core/advanced`. The three specialist tracks each retain ten modules per level.
+To bookmark a level, use `/#core/beginner`, `/#core/intermediate` or `/#core/advanced`.
+
+### Explore the specialist tracks
+
+Every track has five episodes per module. Intermediate and advanced episodes allow 25% more study time than beginner episodes in the same track. This time includes shorter lessons, conversation practice, independent tasks and review.
+
+| Track | Beginner modules | Intermediate modules | Advanced modules | Episodes | Planned hours |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Anime & gaming | 10 × 10 h | 16 × 12.5 h | 24 × 12.5 h | 250 | 600 |
+| Snow partnerships | 10 × 20 h | 12 × 25 h | 20 × 25 h | 210 | 1,000 |
+| The language of love | 10 × 10 h | 16 × 12.5 h | 24 × 12.5 h | 250 | 600 |
+
+- Open `/#fandom/advanced` to follow a clue buried in the background of an anime scene, debate a fan theory or call a speedrun live.
+- Open `/#snow/intermediate` to meet a shuttle operator and work out whether a guest can bring a board bag. When the operator sits out the next season, keep the relationship going in `/#snow/advanced`.
+- Open `/#love/intermediate` for Ren and Aki’s shared memories. Follow all 50 scenes in the reader, take either part and save dialogue for review. The final chapter still brings them back to Emi’s window table.
 
 ### Listen before practising
 

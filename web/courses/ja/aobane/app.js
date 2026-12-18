@@ -170,15 +170,14 @@ function episodeLink(id,i){
  return index<0 ? '' : `<button class="link" onclick="start(${index})">Open voiced pilot</button>`
 }
 function moduleOutline(item, moduleHours) {
- const {module:a, theme, number} = item
- const chapter = chapters.findIndex(ch => ch.id === a.id)
- const badge = theme ? String(number).padStart(2,'0') : a.id
+ const {module:a, theme, number, chapter} = item
+ const badge = String(number).padStart(2,'0')
  const skills = {reading:'Reading', listening:'Listening', speaking:'Speaking', language:'Grammar & usage', script:'Script & literacy'}
  return `<details class="plan-module"><summary><span class="tag">${badge}</span>
-   <span>${a.title}${theme ? `<small>${theme} · ${a.id}</small>` : ''}</span>
+   <span>${a.title}<small>${theme} · ${a.id}</small></span>
    <span class="small">${moduleHours} h</span>${icon('chev')}</summary>
    <div class="inside"><p>${a.story}</p>
-   ${chapter>=0 ? `<button class="link gap" onclick="openChapter(${chapter})">${icon('book')} Read this scene</button>` : ''}
+   ${chapter!==undefined ? `<button class="link gap" onclick="openChapter(${chapter})">${icon('book')} Read this scene</button>` : ''}
    <div class="skills">${Object.entries(skills).map(([tag,label])=>`<p><strong>${label}</strong>${a[tag]}</p>`).join('')}</div>
    ${Foundations.links(foundationTopics[a.id])}
    ${a.episodes.map((e,i)=>{
@@ -199,8 +198,8 @@ function outline(path, choice='') {
    const entries = arc.entries.filter(item=>!choice || choice==='arc-'+i || choice===item.theme)
    if (!entries.length) return ''
    count+=entries.length
-   const heading = arc.title ? `<div class="story-heading">
-     <div class="label">Story arc ${i+1}</div><h3>${arc.title}</h3><p>${arc.focus}</p></div>` : ''
+   const heading = `<div class="story-heading">
+     <div class="label">Story arc ${i+1}</div><h3>${arc.title}</h3><p>${arc.focus}</p></div>`
    return `<section>${heading}${entries.map(item=>moduleOutline(item,path.moduleHours)).join('')}</section>`
  }).join('')
  const status = choice ? `<p class="gap">Showing ${count} of ${path.items.length} modules · <button class="link" onclick="$('plan-filter').value='';filterPlan('');$('plan-filter').focus()">Show all</button></p>` : ''
@@ -221,8 +220,8 @@ function planTools(path) {
      <optgroup label="Story arcs">${path.arcs.map((arc,i)=>`<option value="arc-${i}">${i+1}. ${arc.title}</option>`).join('')}</optgroup>
      <optgroup label="Themes">${themes.map(name=>`<option>${name}</option>`).join('')}</optgroup>
    </select>
-   ${path.moduleHours===25 ? `<details class="pace"><summary>Inside a typical 25-hour module ${icon('chev')}</summary>
-      <div class="pace-list">${modulePace.map(([name,h])=>`<div class="between">${name}<b>${h} h</b></div>`).join('')}</div>
+   ${level>0 ? `<details class="pace"><summary>Inside a typical ${path.moduleHours}-hour module ${icon('chev')}</summary>
+      <div class="pace-list">${path.pace.map(([name,h])=>`<div class="between">${name}<b>${h} h</b></div>`).join('')}</div>
       <p>These estimates cover all five episodes. A lesson takes only part of an episode.</p>
     </details>` : ''}
  </div>`
@@ -233,14 +232,13 @@ function map() {
  const count=paths.reduce((sum,p)=>sum+p.episodes,0)
  const modules=paths.reduce((sum,p)=>sum+p.items.length,0)
  const sample=scenes.findIndex(s=>s.trackId===t.id && s.levelIndex===level)
- const core=t.id==='core'
- const description=core?'Choose a module to explore five episodes. The last puts your Japanese to work in an unfamiliar situation.':'Choose a module to see its five episodes. Listen to an example or save the line to practise later.'
+ const description=`Each module has five episodes. Allow ${path.hours/path.episodes} hours per episode, including practice and review. Try what you’ve learnt in a new situation at the end.`
  main.innerHTML=switcher()+intro(`${totalHours(t)} planned hours · ${modules} modules · ${count} episodes`,t.long,description)+
  `<div class="tabs">${levels.map((a,i)=>`<button aria-pressed="${level===i}" class="${level===i?'on':''}" onclick="stopAudio();level=${i};map()">${a}</button>`).join('')}</div>
  <section class="mapintro between"><div><div class="label">${path.hours.toLocaleString('en')} hours · ${path.items.length} modules · ${path.episodes} episodes</div>
  <h2 class="gap">${t.bands[level]}</h2><p>${t.goals[level]}</p></div>
  <button class="btn white" onclick="start(${sample})">${icon('play')} Try sample lesson</button></section>
- ${core?planTools(path):''}
+ ${planTools(path)}
  <p class="small plan-info">Pilot lessons are playable. The other episodes are plans with examples you can hear and save for review.</p>
  <div id="plan-list">${outline(path)}</div>`
  try {

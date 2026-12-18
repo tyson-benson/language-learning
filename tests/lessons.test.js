@@ -365,9 +365,15 @@ test('curriculum links, filters and sample lessons follow the chosen track and l
     api.chooseTrack(track)
     for(let band=0;band<3;band++){
       api.go('curriculum',band)
-      assert.match(html(),/30 modules · 150 episodes/)
-      assert.equal(html().match(/class="plan-module"/g).length,10)
-      assert.doesNotMatch(html(),/plan-filter/)
+      const count=track===2 ? [10,12,20][band] : [10,16,24][band]
+      const hours=track===2 ? [4,5,5][band] : [2,2.5,2.5][band]
+      assert.ok(html().includes(track===2 ? '42 modules · 210 episodes' : '50 modules · 250 episodes'))
+      assert.equal(html().match(/class="plan-module"/g).length,count)
+      assert.equal(html().split('Independent task · '+hours+' h').length-1,count)
+      assert.match(html(),/plan-filter/)
+      if(band) assert.ok(html().includes('Inside a typical '+(hours*5)+'-hour module'))
+      api.filterPlan('arc-0')
+      assert.match(element('plan-list').innerHTML,/Show all/)
       assert.ok(html().includes('start('+(track*3+band)+')'))
     }
   }
@@ -382,8 +388,9 @@ test('new and legacy review keys resolve across all tracks after a reload', () =
     const c=api.getStoryCard(n,0)
     assert.equal(c.ref,ch.id)
     assert.equal(c.title,run('curriculum').find(m=>m.id===ch.id).title)
-    assert.equal(c.level,['Beginner','Intermediate','Advanced'][Math.floor(n/10)])
+    assert.equal(c.level,({B:'Beginner',I:'Intermediate',A:'Advanced'})[ch.id[1]])
   }
+  api.openChapter(29)
   db.cards['line-26-0']={at:123,stage:3}
   db.cards['ex-A07-3']={at:234,stage:4}
   for(const ref of ['B01','I05','I20','A40','FB10','SI06','LA07']) api.addExample(ref,0,{})
@@ -395,4 +402,39 @@ test('new and legacy review keys resolve across all tracks after a reload', () =
   assert.equal(next.api.cardContent('ex-A40-0').level,'Advanced')
   assert.deepEqual([0,1,2,3].map(t=>next.api.cardsFor(t).length),[5,1,1,2])
   assert.equal(next.db.lastChapter,29)
+})
+
+
+test('reader navigates additions in story order and resumes the original ending',()=>{
+  const storage=new Map()
+  const {api,db,run,element}=openCourse(storage,'#love/intermediate')
+  const chapters=run('chapters')
+  const chapterId=()=>chapters[db.lastChapter].id
+  const slot=id=>chapters.findIndex(c=>c.id===id)
+  api.filterPlan('Shared memories')
+  const list=element('plan-list').innerHTML
+  assert.match(list,/Showing 2 of 16 modules/)
+  assert.ok(list.includes('openChapter('+slot('LI11')+')'))
+  api.openChapter(10)
+  assert.equal(chapterId(),'LI01')
+  api.markRead(10)
+  assert.equal(chapterId(),'LI11')
+  assert.match(element('app').innerHTML,/Intermediate · Scene 12 /)
+  assert.match(element('app').innerHTML,/openChapter\(10\)">Previous/)
+  api.saveLine(0)
+  const key='line-'+db.lastChapter+'-0'
+  const reloaded=openCourse(storage)
+  assert.equal(reloaded.api.nextChapter(),slot('LI11'))
+  assert.equal(reloaded.api.cardContent(key).ref,'LI11')
+  api.markRead(db.lastChapter)
+  assert.equal(chapterId(),'LI02')
+  api.openChapter(slot('LA24'))
+  api.markRead(db.lastChapter)
+  assert.equal(chapterId(),'LA10')
+  assert.match(element('app').innerHTML,/Advanced · Scene 50 /)
+  assert.match(element('app').innerHTML,/Finish scene/)
+  api.markRead(db.lastChapter)
+  assert.equal(run('page'),'learn')
+  for(const c of chapters.slice(0,30))db.readChapters[c.id]=true
+  assert.equal(api.nextChapter(),slot('LI12'))
 })

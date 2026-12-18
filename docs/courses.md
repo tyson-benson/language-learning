@@ -45,7 +45,7 @@ Choose a language tag for the teaching language and a permanent ID for the parti
 
 Give the learner a reason to read, listen and speak. Write a distinct situation with something at stake, a text they can consult, a reply they need to interpret and a practical outcome. Define the grammar, register and literacy goals. Include a short list of relevant Foundations topics for optional study.
 
-Each story arc contains five modules. Each module contains five episodes. Use the first four to introduce, practise and complicate a skill. In the fifth, change the setting and speaker, give the learner new information and assess an observable outcome. The sample sentence is a study aid. During a future independent assessment, let the learner attempt the task before revealing a model.
+Each core story arc contains five modules. Each module contains five episodes. Use the first four to introduce, practise and complicate a skill. In the fifth, change the setting and speaker, give the learner new information and assess an observable outcome. The sample sentence is a study aid. During a future independent assessment, let the learner attempt the task before revealing a model.
 
 For example, the new café worker Chika compares a hiring promise with her shift roster. When clearing the display case early costs a sale, she starts recording when staff actually finish. Those records become evidence in the existing A07 late-bus negotiation. The learner then has to balance an unfamiliar bakery roster against childcare and staffing constraints.
 
@@ -57,11 +57,24 @@ For example, the new café worker Chika compares a hiring promise with her shift
 
 Use the 25-hour breakdown in `modulePace` as a production estimate for intermediate and advanced modules. It includes guided instruction, independent practice, review and assessment across the five episodes. Split each episode into short sessions. Revisit earlier language with new speakers and gradually introduce overlapping replies, regional speech, implication and changes of register.
 
+### Plan a specialist track
+
+Keep the original hour targets. Allocate 25% more study time to an intermediate or advanced episode than to a beginner episode on that track. Divide each level’s hours by the time for five episodes to get the module count. For example, a 200-hour intermediate anime course at 2.5 hours per episode supports 16 modules. The activity mix scales with the module duration.
+
+| Track | Level hours | Hours per episode | Modules | Story arcs |
+| --- | --- | --- | --- | --- |
+| Anime & gaming | 100 / 200 / 300 | 2 / 2.5 / 2.5 | 10 / 16 / 24 | 2 / 4 / 6 |
+| Snow partnerships | 200 / 300 / 500 | 4 / 5 / 5 | 10 / 12 / 20 | 2 / 3 / 4 |
+| The language of love | 100 / 200 / 300 | 2 / 2.5 / 2.5 | 10 / 16 / 24 | 2 / 4 / 6 |
+
+Each specialist arc spans four or five modules. Give each module a primary theme for browsing, a reason to revisit an earlier skill and a distinct final task. Keep the tenth original module as each level’s finale.
+
 ### Preserve lesson identity
 
-1. Assign a permanent ID in `curriculum.js` and add its Foundations links in `foundation-links.js`. Keep existing IDs and episode positions stable because saved examples use `ex-<module ID>-<episode index>`.
-2. Place a core ID once in `coreStories` with its primary theme. The display order follows the arc. Keep the existing finales B10, I10 and A10 at the end of their levels. Specialist modules use the F, S or L prefix and their own file order.
-3. Use `courseMap.byId` for lookups and `courseMap.paths` for navigation. Preserve the independent order of the voiced scenes, arrivals and love story chapters. Test a saved card from each track and a jump to a voiced pilot after editing the map.
+1. Assign a permanent ID in the track’s data file and add its Foundations links in `foundation-links.js`. Keep existing IDs and episode positions stable because saved examples use `ex-<module ID>-<episode index>`.
+2. Place each ID once in its track’s story arcs in `course-map.js` with its primary theme. Use `courseMap.byId` for lookups and `courseMap.paths` for navigation. The numeric badge follows story order. Old references such as FI04, SA04 and LA07 still identify their original pilots.
+3. Append each new love scene to `chapters` in `love-data.js`. Keep existing slots and line positions unchanged. The reader uses `courseMap.readingOrder` to navigate scenes, while bookmarks and review keys such as `line-26-0` still use their original array slots.
+4. Test a saved card from each track, a jump to a voiced pilot and a transition between an original scene and a newly inserted scene after editing the map.
 
 ## Produce a chaptered listening lesson
 

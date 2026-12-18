@@ -77,10 +77,10 @@ test('arrival checks, models, cards and actor bindings are valid',()=>{
   }
 })
 test('curriculum plans and the recorded café scenes are intact',()=>{
-  assert.equal(curriculum.length,160)
-  assert.equal(curriculum.reduce((n,m)=>n+m.episodes.length,0),800)
+  assert.equal(curriculum.length,212)
+  assert.equal(curriculum.reduce((n,m)=>n+m.episodes.length,0),1060)
   assert.equal(tracks.flatMap(t=>t.hours).reduce((n,h)=>n+h),3900)
-  assert.equal(chapters.length,30)
+  assert.equal(chapters.length,50)
   for(const ref of ['LB01','LB04','LI05','LA07']){
     const scene=chapters.find(c=>c.id===ref)
     for(const [who,text] of scene.lines)
@@ -109,17 +109,19 @@ test('each plan has one place in the course and a complete five-episode sequence
   assert.equal(modulePace.reduce((n, [,hours])=>n+hours, 0), 25)
   for (const [track,paths] of courseMap.paths.entries()) {
     for (const [band,path] of paths.entries()) {
-      const size = track === 0 ? [10,20,40][band] : 10
+      const size = [[10,20,40],[10,16,24],[10,12,20],[10,16,24]][track][band]
+      const arcCount = [[2,4,8],[2,4,6],[2,3,4],[2,4,6]][track][band]
       assert.equal(path.items.length, size)
       assert.equal(path.episodes, size * 5)
       assert.equal(path.hours, learningHours[track][band])
       assert.equal(path.moduleHours * size, path.hours)
-      if (track===0) {
-        assert.equal(path.arcs.length, [2,4,8][band])
-        assert.ok(path.arcs.every(arc=>arc.title && arc.focus && arc.entries.length===5))
-        assert.equal(path.items.at(-1).module.id, ['B10','I10','A10'][band])
-        assert.equal(new Set(path.items.map(m=>m.theme)).size,[10,10,13][band])
-      }
+      assert.equal(path.arcs.length,arcCount)
+      assert.ok(path.arcs.every(arc=>arc.title && arc.focus && arc.entries.length===size/arcCount))
+      assert.equal(path.items.at(-1).module.id,['','F','S','L'][track]+['B10','I10','A10'][band])
+      assert.equal(path.moduleHours,paths[0].moduleHours * (band===0 ? 1 : 1.25))
+      assert.equal(path.pace.reduce((n,[,hours])=>n+hours*60,0),path.moduleHours*60)
+      assert.ok(path.items.every(m=>m.theme.trim()))
+      if (track===0) assert.equal(new Set(path.items.map(m=>m.theme)).size,[10,10,13][band])
       for (const [i,item] of path.items.entries()) {
         const m=item.module
         assert.ok(!seen.has(m.id),m.id)
@@ -140,4 +142,24 @@ test('each plan has one place in the course and a complete five-episode sequence
     }
   }
   assert.deepEqual([...seen].sort(), Array.from(curriculum,m=>m.id).sort())
+})
+
+
+test('the love story follows its curriculum while keeping the original 30 chapter slots',()=>{
+  const {readingOrder, paths}=vm.runInContext('courseMap',context)
+  const story=paths[tracks.findIndex(t=>t.id==='love')].flatMap(p=>p.items)
+  assert.equal(story.length, chapters.length)
+  assert.equal(new Set(readingOrder).size, chapters.length)
+  assert.deepEqual(Array.from(readingOrder,n=>chapters[n].id),Array.from(story,m=>m.module.id))
+  assert.equal(readingOrder.at(-1),29)
+  for(const [n,c] of chapters.entries()) {
+    if(n<30) assert.equal(c.id, 'L'+'BIA'[Math.floor(n/10)]+String(1+n%10).padStart(2,'0'))
+    assert.ok(c.setting.trim() && c.note.trim(),c.id)
+    assert.equal(c.lines.length,4)
+    assert.deepEqual([...new Set(c.lines.map(l=>l[0]))].sort(),['Aki','Ren'])
+    for(const [,japanese,english] of c.lines){
+      assert.match(japanese,/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u,c.id)
+      assert.ok(english.trim(),c.id)
+    }
+  }
 })

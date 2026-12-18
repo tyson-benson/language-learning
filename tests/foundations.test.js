@@ -27,7 +27,7 @@ test('every module, pilot, arrival session and audio chapter links to existing s
       linked.add(id)
     }
   }
-  assert.equal(curriculum.length, 160)
+  assert.equal(curriculum.length, 212)
   assert.equal(scenes.length, 15)
   assert.deepEqual(Object.keys(foundationTopics).sort(), Array.from(curriculum, m=>m.id).sort())
   assert.deepEqual(Object.keys(pilotTopics).sort(), Array.from(scenes, s=>s.ref).sort())

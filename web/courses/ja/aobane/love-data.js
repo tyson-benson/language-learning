@@ -890,7 +890,7 @@ curriculum.push(...[
    },
    {
     "title": "Before the train leaves",
-    "task": "Take both parts of a platform goodbye. Ask for a date to talk again without asking for a return date Ren cannot give.",
+    "task": "Rehearse both parts of a platform goodbye. Ask for a date to talk again without asking for a return date Ren cannot give.",
     "example": "帰る日は未定でも、次に話す日は決めておかない？",
     "gloss": "Even if we don’t know when I’m coming back, shall we set a date to talk?"
    },
@@ -2142,3 +2142,1410 @@ const chapters=[
   "note": "The final ～ていようか invites Aki to keep sharing the journey, echoing the practical invitation earlier in the exchange."
  }
 ];
+
+// The map interleaves these modules with the original story. Keep the chapter
+// array append-only because older review cards refer to its numeric slots.
+curriculum.push(...[
+ {
+  "id": "LI11",
+  "title": "The song with no title",
+  "story": "Emi puts on an old compilation while she stacks the cups. Aki sings along under her breath. Ren knows the tune too, but his version seems to be about a different animal.",
+  "reading": "Find the right track from a handwritten list, a year and a half-remembered title.",
+  "listening": "Pick out a hummed introduction, the start of a chorus and the word Ren has been mishearing for years.",
+  "speaking": "Describe an old favourite, compare childhood memories and invite someone to share another song.",
+  "language": "Use 〜たものだ to look back, 〜に聞こえる for what you think you hear and 〜たびに for a recurring association.",
+  "script": "Read 曲名, 歌詞 and 思い出. Match the handwritten numeral beside each track to its position in the playlist.",
+  "checkpoint": "Identify a familiar sound from two accounts, explain its personal meaning and invite a partner to add their own memory.",
+  "episodes": [
+   {
+    "title": "Third from the end",
+    "task": "Compare Emi’s list with Aki’s guess about the year. Ask her to play the song following the piano piece.",
+    "example": "ピアノの曲の次のをかけてもらえますか。",
+    "gloss": "Could you play the one after the piano piece?"
+   },
+   {
+    "title": "The kitchen radio",
+    "task": "Listen for the sound that takes Aki back to school mornings. Retell the memory as Aki.",
+    "example": "昔は台所でよく母と歌ったものです。",
+    "gloss": "I used to sing with Mum in the kitchen a lot."
+   },
+   {
+    "title": "Two animals",
+    "task": "Compare the printed lyrics with what Ren sings. Describe which word you hear when the cups clatter.",
+    "example": "私にも今、一瞬、子猫に聞こえた。",
+    "gloss": "For a second there I heard ‘kitten’ too."
+   },
+   {
+    "title": "One earbud each",
+    "task": "Ask what Ren played on the way to school. Tell him where you will picture him next time you hear it.",
+    "example": "これを聴くたびに、制服姿のレンを想像しちゃいそう。",
+    "gloss": "I think I’ll picture you in your school uniform every time I hear this."
+   },
+   {
+    "title": "The bell at the pier",
+    "task": "Independently match two relatives’ memories to a new set of harbour sounds. Explain what one sound means to you and invite your partner’s story.",
+    "example": "あの鐘が鳴ると、夏休みが始まった気がしたんだ。",
+    "gloss": "When that bell rang, it felt like the summer holidays had started."
+   }
+  ]
+ },
+ {
+  "id": "LI12",
+  "title": "On your way past",
+  "story": "Ren is walking past the stationer’s on the way to their next evening breakfast. Aki sends him a photo of a nearly empty ink bottle and a much less helpful photo of its lid.",
+  "reading": "Match a shopping message to the shelf labels, distinguishing a refill from a complete pen.",
+  "listening": "Hear which detail matters when the shop assistant offers a different size.",
+  "speaking": "Ask for a small favour, check a substitute and leave room for a change of plan.",
+  "language": "Use 〜ついでに for an errand along the way, 〜で合ってる？ to check a choice and 〜ようなら for a fallback.",
+  "script": "Read 詰め替え用, 本体, 水性 and 油性 on stationery packaging.",
+  "checkpoint": "Collect an unfamiliar order for someone else, verify two details and get their agreement before accepting a substitute.",
+  "episodes": [
+   {
+    "title": "Only if you pass it",
+    "task": "Read Aki’s message against Ren’s walking route. Ask for a favour that leaves him free to go straight home.",
+    "example": "駅に寄るついでに、インクを見てきてくれない？",
+    "gloss": "If you’re stopping by the station, could you have a look for some ink?"
+   },
+   {
+    "title": "Two blacks",
+    "task": "Compare the bottle in Aki’s photo with the two black inks at the counter. Check the label with her.",
+    "example": "こっちの水性のほうで合ってる？",
+    "gloss": "Is this water-based one the right one?"
+   },
+   {
+    "title": "The smaller bottle",
+    "task": "Listen to the assistant explain which sizes are left. Call Aki and offer a choice without deciding for her.",
+    "example": "小さいのならあるって。二本にする？",
+    "gloss": "They’ve got the small one. Shall I get two?"
+   },
+   {
+    "title": "An extra paper bag",
+    "task": "Hear why Ren came back with a second bag. Thank him for remembering something you mentioned in passing.",
+    "example": "この前、試してみたいって言ったの、覚えててくれたんだ。",
+    "gloss": "You remembered I said I wanted to try this the other day."
+   },
+   {
+    "title": "Flowers for the stage",
+    "task": "Independently use a collection slip and a florist’s voicemail. Check the colour and quantity with a friend and agree what to do if the order falls short.",
+    "example": "五本そろわないようなら、白を混ぜてもいい？",
+    "gloss": "If they can’t get all five, is it OK to mix in some white ones?"
+   }
+  ]
+ },
+ {
+  "id": "LI13",
+  "title": "Before I knew you",
+  "story": "An old schoolfriend recognises Ren at the market. Aki hears a nickname she has never heard before and watches the two of them dissolve into laughter.",
+  "reading": "Use a class photo and its caption to untangle who knew whom and when.",
+  "listening": "Distinguish a friendly tease from a question that took some courage to ask.",
+  "speaking": "Admit a flicker of jealousy, ask about an unfamiliar friendship and draw a newcomer into a shared memory.",
+  "language": "Use 〜頃 for a period in someone’s life, 〜のがうらやましい to name what you envy and 〜うちに to describe a gradual change.",
+  "script": "Distinguish 同級生, 幼なじみ and 先輩. Match a shortened name in a caption to the class list.",
+  "checkpoint": "Interpret an unfamiliar reunion from a caption and conversation. Express a feeling without assigning motives and include a newcomer in the story.",
+  "episodes": [
+   {
+    "title": "The boy in the back row",
+    "task": "Find Ren in the class photo using his friend’s clues. Ask whether the two shared a class that year.",
+    "example": "この頃からずっと仲がいいの？",
+    "gloss": "Have you two been close ever since then?"
+   },
+   {
+    "title": "The joke that got away",
+    "task": "Hear where the friends skip a detail they both know. Ask for the missing part while they are still laughing.",
+    "example": "ちょっと待って、なんでそこに校長先生がいたの？",
+    "gloss": "Hang on, why was the principal there?"
+   },
+   {
+    "title": "The quiet walk back",
+    "task": "Compare Aki’s breezy public reply with her slower words on the walk home. Say which part you envied.",
+    "example": "昔の話であんなに笑えるのがうらやましかった。",
+    "gloss": "I envied how much you could laugh together about the old days."
+   },
+   {
+    "title": "A seat in the story",
+    "task": "As Ren, tell Aki how the friendship began. When she asks for the embarrassing part, tell it in your own words.",
+    "example": "一緒に居残りしてるうちに、仲良くなったんだ。",
+    "gloss": "We became friends over all those afternoons we had to stay back at school."
+   },
+   {
+    "title": "The band’s first gig",
+    "task": "At an unfamiliar band reunion, use an old poster and a spoken anecdote to explain a nickname. Tell a new partner how you felt and invite them into the conversation.",
+    "example": "私も最初は話についていけなくて、ちょっと寂しかったよ。",
+    "gloss": "At first I couldn’t follow the conversation either. I felt a bit left out."
+   }
+  ]
+ },
+ {
+  "id": "LI14",
+  "title": "One very warm hand",
+  "story": "Aki gives Ren a pair of hand-knitted mittens. The left one fits beautifully. The right thumb seems to have been made for somebody else.",
+  "reading": "Compare two measurements with the pencilled corrections on a knitting pattern.",
+  "listening": "Notice a pause before a carefully worded compliment and identify what feels uncomfortable.",
+  "speaking": "Thank someone for a handmade present, describe the fit precisely and laugh about a mistake together.",
+  "language": "Use 〜だけ for a localised problem, 〜すぎる for excess and 〜直す to describe doing something again.",
+  "script": "Read 親指, 手首, 左右 and 長さ. Distinguish a centimetre measurement from a count of stitches.",
+  "checkpoint": "Respond to a new handmade gift, identify what works, explain one mismatch and agree on a practical adjustment.",
+  "episodes": [
+   {
+    "title": "A parcel in two colours",
+    "task": "Read the gift tag and hear why Aki chose a different colour for each hand. Respond to the thought behind it.",
+    "example": "これなら、ぱっと見ただけで左右が分かるね。",
+    "gloss": "Now I can tell left from right at a glance."
+   },
+   {
+    "title": "Try waving",
+    "task": "Listen for where Ren hesitates. Ask him to move each finger and pinpoint the problem.",
+    "example": "右の親指だけ、曲げにくいんだ。",
+    "gloss": "It’s just my right thumb that’s hard to bend."
+   },
+   {
+    "title": "A pencil mark",
+    "task": "Compare the pattern with the measurement Ren sent. Explain where Aki added an extra row or two.",
+    "example": "ここ、ちょっと長く編みすぎたみたい。",
+    "gloss": "It looks like I knitted this bit a little too long."
+   },
+   {
+    "title": "The fitting",
+    "task": "Choose between taking the mitten home and fixing it on the spot. Ask for Ren’s hand again and offer a small repair.",
+    "example": "親指のところだけ編み直せば、すぐ終わるよ。",
+    "gloss": "If I just redo the thumb, it won’t take long."
+   },
+   {
+    "title": "A shelf for the records",
+    "task": "Independently compare a handmade shelf with a new record sleeve and a sketch. Praise a detail, explain why the sleeve catches and agree how to fix it.",
+    "example": "この板をあと一センチ上げられたら、ぴったりだね。",
+    "gloss": "If we could raise this board another centimetre, it’d be perfect."
+   }
+  ]
+ },
+ {
+  "id": "LI15",
+  "title": "The wall of little pictures",
+  "story": "Aki takes Ren to a group exhibition. He has seen her drawings scattered across the café table, but this is the first time he has seen a whole wall of them.",
+  "reading": "Match titles and artist names on a floor plan to the labels beside a series of small prints.",
+  "listening": "Follow a quick introduction and hear when Aki wants Ren to offer his own view of the work.",
+  "speaking": "Introduce an important person to a colleague, give a specific impression and move between public and private speech.",
+  "language": "Use 〜でお世話になった for a valued connection, 〜ように見える for impressions and 〜ながら for simultaneous actions.",
+  "script": "Identify 原画, 版画, 題名 and 展示中. Find an artist’s surname in a vertical list.",
+  "checkpoint": "Introduce two people at an unfamiliar creative event, explain how you know each one and respond to a follow-up about a particular work.",
+  "episodes": [
+   {
+    "title": "A name in small print",
+    "task": "Use the wall labels to find Aki’s former teacher. Introduce the teacher to Ren and explain the connection.",
+    "example": "こちら、絵の教室でお世話になった先生。",
+    "gloss": "This is the teacher who helped me so much in art class."
+   },
+   {
+    "title": "Ren has the floor",
+    "task": "Listen to the end of Aki’s introduction. Greet the teacher, then answer a question about the first drawing you saw.",
+    "example": "初めて見たのは、レシートの裏に描いたバスです。",
+    "gloss": "The first one I saw was a bus she drew on the back of a receipt."
+   },
+   {
+    "title": "A little further back",
+    "task": "Compare one print at arm’s length with the view from across the room. Tell the teacher what changed.",
+    "example": "離れて見ると、明かりが川のように見えますね。",
+    "gloss": "From a distance the lights look like a river, don’t they?"
+   },
+   {
+    "title": "Coats on again",
+    "task": "Hear Aki’s question as they leave. Describe a detail you noticed about her while she was talking to visitors.",
+    "example": "説明しながら、指で空中に絵を描いてたよ。",
+    "gloss": "You were drawing in the air with your finger as you explained it."
+   },
+   {
+    "title": "At the pottery sale",
+    "task": "Use an unfamiliar stall guide and a potter’s greeting. Introduce your partner to a former classmate, describe a bowl and answer the maker’s question independently.",
+    "example": "この青、光が当たると少し緑に見えるんです。",
+    "gloss": "This blue looks a little green when the light hits it."
+   }
+  ]
+ },
+ {
+  "id": "LI16",
+  "title": "A picnic in two halves",
+  "story": "They make it to the lake with Aki’s lunch and Ren’s flask of tea. Ren has spotted an old railway line. Aki has already unfolded her sketching stool.",
+  "reading": "Compare the walking times on a lakeside map with the last train and the patch of shade Aki wants to keep.",
+  "listening": "Pick out two different wishes in a conversation full of cheerful suggestions.",
+  "speaking": "Ask for time to pursue an interest, make a plan to meet again and share a discovery with a partner.",
+  "language": "Use 〜間に to fit one activity into another, 〜ずつ to divide time and 〜てみたら to report a discovery.",
+  "script": "Read 廃線, 往復, 徒歩 and 湖畔. Compare 片道 with 往復 beside trail times.",
+  "checkpoint": "Agree on two different activities during a shared outing. Confirm a meeting place and time, respond to a change and describe what you found.",
+  "episodes": [
+   {
+    "title": "A patch of shade",
+    "task": "Hear what Aki wants to catch before the light changes. As Ren, ask how long she would like to stay.",
+    "example": "日が当たる前に描いておきたいんだね。",
+    "gloss": "You want to get it drawn before the sun reaches it, right?"
+   },
+   {
+    "title": "The old track",
+    "task": "Compare the two return walks. As Ren, propose a short trip while Aki sketches.",
+    "example": "あきが描いてる間に、あのトンネルまで行ってきてもいい？",
+    "gloss": "While you’re drawing, can I go to that tunnel and back?"
+   },
+   {
+    "title": "The other bench",
+    "task": "A message says the bench near the bridge is wet. Confirm the meeting point and how much time each has left.",
+    "example": "じゃあ、あと十分ずつ好きなことして、売店の前で会おう。",
+    "gloss": "Let’s each take another ten minutes to do our own thing, then meet outside the kiosk."
+   },
+   {
+    "title": "A drawing and a photograph",
+    "task": "Put Ren’s photo beside Aki’s sketch. Describe one surprising thing they both noticed from opposite shores.",
+    "example": "写真を拡大してみたら、同じ鳥が写ってたよ。",
+    "gloss": "When I zoomed in on the photo, there was the same bird."
+   },
+   {
+    "title": "One market, two lists",
+    "task": "Independently use a craft market plan and a partner’s recording to split up for two stalls. Adapt to a moved stall, confirm where and when to meet and share a find.",
+    "example": "木のおもちゃを探してたら、面白い時計を見つけたよ。",
+    "gloss": "While I was looking for wooden toys, I found an interesting clock."
+   }
+  ]
+ },
+ {
+  "id": "LA11",
+  "title": "Who gets to say goodbye?",
+  "story": "Emi offers to put out a card for Ren at the café. Its cover says ‘Good luck in your new home’. Ren would love a chance to say goodbye, but the words make Aki catch her breath.",
+  "reading": "Compare a card draft, a private exchange and two invitations. Track which people will see each version.",
+  "listening": "Distinguish a wish to be seen off from a wish to have the reason for leaving discussed.",
+  "speaking": "Find words for a temporary departure, offer a gentle edit and field a well-meaning question in front of others.",
+  "language": "Use 〜となると to draw a distinction, 〜にしても to qualify an intention and 〜のは気が引ける to voice reluctance.",
+  "script": "Compare 送別会, 壮行会 and いってらっしゃい on draft cards. Notice what each heading suggests about the occasion.",
+  "checkpoint": "Shape a public farewell for an unfamiliar colleague. Identify two assumptions in the invitation, agree on an appropriate message and handle a personal question discreetly.",
+  "episodes": [
+   {
+    "title": "The word ‘new’",
+    "task": "Read Emi’s draft over Aki’s shoulder. Explain what 新生活 might lead a regular to believe and ask how Ren hears it.",
+    "example": "新生活って書くと、向こうに住むことにしたみたいに聞こえない？",
+    "gloss": "Doesn’t ‘new life’ make it sound as if you’ve decided to live there?"
+   },
+   {
+    "title": "An invitation in passing",
+    "task": "Hear Ren pause between wanting to see everyone and imagining a party in his honour. Reflect both wishes back to him.",
+    "example": "みんなに会いたいけど、わざわざ集まってもらうとなると気が引けるんだね。",
+    "gloss": "You’d like to see everyone, but you feel awkward about them getting together just for you."
+   },
+   {
+    "title": "An edit in pencil",
+    "task": "As Aki, suggest a new heading to Emi that leaves room for a return. Keep the warmth of the original card.",
+    "example": "一言添えるにしても、いつもの『いってらっしゃい』くらいがレンらしいかなって。",
+    "gloss": "If we do add a line, I thought our usual ‘See you later’ might suit Ren best."
+   },
+   {
+    "title": "Coffee with the regulars",
+    "task": "A regular asks a personal question during the farewell. Answer as Ren, steering the conversation towards something you will miss.",
+    "example": "家の事情で少し留守にします。ここのコーヒー、恋しくなりそうです。",
+    "gloss": "I’ll be away for a bit for family reasons. I think I’ll miss the coffee here."
+   },
+   {
+    "title": "An orchestra on tour",
+    "task": "Independently compare a touring musician’s private request with an ensemble’s farewell speech. Correct two assumptions, agree on a public line and answer a question about their private plans.",
+    "example": "今回は客演で、移籍が決まったということではないんです。",
+    "gloss": "It’s a guest appearance this time. They haven’t agreed to join the other orchestra."
+   }
+  ]
+ },
+ {
+  "id": "LA12",
+  "title": "The other pocket",
+  "story": "At the gates Ren checks his pockets in the same order he does before every shift. His keys are there, and so is his wallet. He keeps patting the empty pocket on Aki’s side.",
+  "reading": "Reconcile a departure checklist, a ticket and the tiny instructions Aki has written on a folded slip.",
+  "listening": "Hear an everyday question become a private cue as the platform announcement cuts across it.",
+  "speaking": "Say goodbye in a familiar register, agree on a small arrival ritual and pick up an interrupted thought.",
+  "language": "Use 〜ことにしよう for a shared custom, 〜そびれる for a missed chance and 〜てからのお楽しみ to keep a surprise.",
+  "script": "Distinguish 発車, 到着 and 乗換 in announcements and compare the scope of 着いたら and 着くまで in short notes.",
+  "checkpoint": "Create a small ritual for an unfamiliar parting. Recover an interrupted request, confirm a cue and explain what the other person can expect in return.",
+  "episodes": [
+   {
+    "title": "The usual question",
+    "task": "Hear Aki say the same words in a hurried kitchen scene and at the gates. Explain why Ren waits for the question this time.",
+    "example": "それを聞かないと、なんだか出かけた気がしないんだ。",
+    "gloss": "Until I hear that, it doesn’t quite feel as if I’ve left."
+   },
+   {
+    "title": "A slip of paper",
+    "task": "Read the instruction on Aki’s folded sketch. Clarify whether Ren should open it after boarding or on arrival.",
+    "example": "中身は仙台に着いてからのお楽しみ。",
+    "gloss": "What’s inside is a surprise for when you get to Sendai."
+   },
+   {
+    "title": "Under the announcement",
+    "task": "Recover the request the announcement swallowed. As Aki, restart your sentence and settle on a signal Ren can send even when he’s busy.",
+    "example": "さっき言いそびれたけど、着いたら写真一枚でいいから送ってね。",
+    "gloss": "I missed my chance to say it earlier, but send me just one photo when you arrive."
+   },
+   {
+    "title": "Two views from a window",
+    "task": "Describe the picture Ren sends from Sendai. Choose something from Aobane to send back and propose doing it again.",
+    "example": "これからは、どっちかが旅に出たら窓の外を撮ることにしよう。",
+    "gloss": "From now on, whenever one of us goes away, let’s take a photo of the view from the window."
+   },
+   {
+    "title": "Before the curtain rises",
+    "task": "Use an unseen backstage note and a voice message cut short by a stage call. Independently agree on a farewell gesture for a touring actor and a reply after each show.",
+    "example": "終演の合図が聞こえたら、今度は僕から拍手を送るよ。",
+    "gloss": "When I hear the signal that the show is over, it’ll be my turn to send you applause."
+   }
+  ]
+ },
+ {
+  "id": "LA13",
+  "title": "Two spoons, one date",
+  "story": "Aki sends Ren a picture of a little custard pudding with a cherry on top. On Sunday they each buy one, put on something nice and book the window seats in their own kitchens.",
+  "reading": "Reconstruct the date from a hand-drawn invitation, a recipe note and a cheeky amendment to the dress code.",
+  "listening": "Hear a false start, a cue to act together and an affectionate complaint about a stolen head start.",
+  "speaking": "Build a little ceremony out of an ordinary purchase. Time a shared action and tease your partner about a mishap.",
+  "language": "Use ～ことにしよう for make-believe, ～た途端 for an abrupt event and ～にしては for an amused observation.",
+  "script": "Read a mock booking confirmation with 窓際, 二名様 and 正装. Notice what drawing a line through 必須 does to the invitation.",
+  "checkpoint": "Lead a new celebration by video. Explain the joke in the invitation, agree on a cue and include someone whose picture freezes.",
+  "episodes": [
+   {
+    "title": "A reservation for two",
+    "task": "Read Aki’s invitation aloud in a restaurant voice. Switch to everyday speech to explain the address on the back.",
+    "example": "今日はそっちの窓とこっちの窓が向かい合ってることにしよう。",
+    "gloss": "Let’s pretend your window and mine face each other today."
+   },
+   {
+    "title": "From the waist up",
+    "task": "Compare the dress code with what you can see on the call. As Aki, gently tease Ren about his choice of tie.",
+    "example": "プリンを食べるだけにしては、ずいぶん気合い入ってるね。",
+    "gloss": "You’ve made quite an effort just to eat a pudding."
+   },
+   {
+    "title": "Ready, set",
+    "task": "Listen twice to the cue and the clink of a spoon. Work out who started early and give a clearer cue for the second attempt.",
+    "example": "私が「せーの」って言い終わってからだよ。",
+    "gloss": "Wait till I’ve finished saying ‘ready, set, go’."
+   },
+   {
+    "title": "The runaway cherry",
+    "task": "Ren disappears below the table. Narrate the accident as he reappears, then tell him which moment you wish you had photographed.",
+    "example": "スプーンを入れた途端に、さくらんぼが転がっていっちゃった。",
+    "gloss": "The moment I put my spoon in, the cherry rolled away."
+   },
+   {
+    "title": "A graduation in three cities",
+    "task": "Independently host a toast from an unfamiliar invitation. Explain a joke about the glasses, recover from a frozen screen and cue everyone to join in.",
+    "example": "今度は全員のグラスが見えたところで乾杯しましょう。",
+    "gloss": "This time let’s make the toast once we can see everyone’s glasses."
+   }
+  ]
+ },
+ {
+  "id": "LA14",
+  "title": "The walk after the party",
+  "story": "The media club goes out for noodles. Aki has a wonderful time. Walking home past the shuttered café, she records a message for Ren three times before sending it.",
+  "reading": "Compare a cheerful group post with two private drafts. Identify the words Aki deleted for fear of asking too much.",
+  "listening": "Hear the shift from telling a funny story to admitting loneliness. Distinguish a wish from a request to change plans.",
+  "speaking": "Express two apparently conflicting feelings, state what you want from the conversation and respond with a memory of your own.",
+  "language": "Use ～からこそ and ～だけに to explain an unexpected feeling. Soften a correction with ～てほしいってわけじゃない.",
+  "script": "Compare 会いたい, 会いに来て and 会えたらな in successive drafts. Notice how the implied action changes with the verb ending.",
+  "checkpoint": "Respond to a fresh voice note after a celebration. Recognise mixed feelings, check what the speaker hopes for and follow their lead.",
+  "episodes": [
+   {
+    "title": "The photograph Nao chose",
+    "task": "Match the joke in the group post to the moment Aki describes. Tell Ren why she saved a photograph in which everyone is looking away.",
+    "example": "みんなが笑い出す直前の顔が、いかにも私たちらしくて。",
+    "gloss": "Those faces just before we all burst out laughing are so us."
+   },
+   {
+    "title": "Three takes",
+    "task": "Listen for the word that catches in Aki’s throat. Explain why a good evening could make the walk home feel especially lonely.",
+    "example": "さっきまでにぎやかだっただけに、帰り道がやけに静かでね。",
+    "gloss": "After all that company, the walk home felt strangely quiet."
+   },
+   {
+    "title": "No need to check the trains",
+    "task": "Ren opens a timetable. As Aki, clarify what you meant without taking back the wish that prompted the call.",
+    "example": "予定を変えてほしいってわけじゃないよ。会いたいのは本当だけど。",
+    "gloss": "I’m not asking you to change your plans. I really do want to see you, though."
+   },
+   {
+    "title": "At the crossing",
+    "task": "As Ren, recall an ordinary detail of this walk. Leave a space for Aki to finish the memory in her own words.",
+    "example": "あの信号、二人で渡るときに限って、すぐ青になるんだよな。",
+    "gloss": "That light always seems to turn green straight away when we cross together."
+   },
+   {
+    "title": "The morning after the award",
+    "task": "A friend wins a prize abroad and misses the person who encouraged them. Independently answer their voice note, check whether they want help and respond when they ask to reminisce.",
+    "example": "こんなにうれしい日だからこそ、一番に報告したかったんだね。",
+    "gloss": "It’s precisely because today means so much that you wanted to tell them first."
+   }
+  ]
+ },
+ {
+  "id": "LA15",
+  "title": "The odd dumpling",
+  "story": "Every time Ren’s family makes dumplings, one person hides a single sweet one among the savoury ones. Aki receives a photo of a rolling pin and a message from Ren’s mother asking what Aki would put inside.",
+  "reading": "Read a family message in its thread. Find the difference between a request for an idea and a possible invitation to join in.",
+  "listening": "Catch the change of speaker as Ren quotes his mother, then adds what he hopes she meant.",
+  "speaking": "Enquire about a family custom, accept a part in it graciously and leave the date open.",
+  "language": "Use ～ものとばかり思っていた for an assumption, ～に限って for an ironic exception and ～ようでしたら for a tentative offer.",
+  "script": "Follow quoted speech across line breaks and distinguish the family’s shorthand 当たり from the recipe terms 餡 and 包み方.",
+  "checkpoint": "Interpret an unfamiliar invitation from an older relative. Separate a suggestion from a settled plan, check your role and respond in a suitable register.",
+  "episodes": [
+   {
+    "title": "The photo with no date",
+    "task": "Find who sent each reply under the photograph. As Aki, explain the assumption you made about the family’s invitation.",
+    "example": "私も一緒に包むものとばかり思ってた。",
+    "gloss": "I’d just assumed I’d be making them with everyone."
+   },
+   {
+    "title": "Whose idea was that?",
+    "task": "Mark the end of the quotation in Ren’s voice note. Ask whether the idea of a visit came from him or his mother.",
+    "example": "「今度一緒に」っていうのは、お母さんが言ったの？",
+    "gloss": "Was it your mum who said we should do it together next time?"
+   },
+   {
+    "title": "One sweet centre",
+    "task": "Follow Ren’s account of last year’s meal. Retell the unexpected result from his grandmother’s point of view.",
+    "example": "甘いものが苦手な人に限って、当たりを引くんだよ。",
+    "gloss": "It’s always the person who doesn’t like sweets who picks the winning one."
+   },
+   {
+    "title": "A reply with a little room",
+    "task": "Respond warmly to Ren’s mother. Offer a filling that recalls the pudding date and ask whether you can help when you next visit.",
+    "example": "次に伺うときに作るようでしたら、私も包んでみたいです。",
+    "gloss": "If you happen to be making them when I next visit, I’d love to try folding some too."
+   },
+   {
+    "title": "The family photograph",
+    "task": "Independently reply to an uncle’s invitation to bring your camera. Check whether you will be taking the portrait or joining it, then adjust when the date changes.",
+    "example": "私も写るのでしたら、三脚を持って伺いましょうか。",
+    "gloss": "If I’m going to be in it too, shall I bring a tripod?"
+   }
+  ]
+ },
+ {
+  "id": "LA16",
+  "title": "Six Saturdays in the studio",
+  "story": "A publisher invites Aki to illustrate a collection of night walks. Ren calls from Sendai just as she notices a line about six Saturdays in the studio. He has never heard her read her own name quite so slowly.",
+  "reading": "Distinguish a commission from an invitation to submit a sample. Locate the proposed credit, review dates and days in the studio.",
+  "listening": "Hear which part of the offer excites Aki and how Ren’s first reaction changes when she reads out the dates.",
+  "speaking": "Celebrate a partner’s opportunity, discuss its effect on your time together and leave the decision with the person taking it.",
+  "language": "Use ～を機に for a turning point, ～かねない for a risk and ～にしても for a choice that still leaves questions open.",
+  "script": "Compare 装画, 挿絵 and 作画見本 in a publisher’s brief. Read 仮 and 予定 beside a proposed credit and studio dates.",
+  "checkpoint": "Discuss a new opportunity with a friend whose schedule affects yours. Distinguish what is confirmed, express a preference and agree on one question for the organiser.",
+  "episodes": [
+   {
+    "title": "In the smallest type",
+    "task": "Read the sample jacket and the email together. Tell Ren which part of the book Aki has been asked to illustrate and what still depends on the sample.",
+    "example": "見本が通れば、表紙まで任せてもらえるんだって。",
+    "gloss": "Apparently if they approve the sample, they’ll let me do the cover as well."
+   },
+   {
+    "title": "Let me be excited first",
+    "task": "Hear Ren catch himself counting weekends. Respond first to the part of the news that Aki repeated twice.",
+    "example": "ずっと描きたいって言ってた夜の街だよね。",
+    "gloss": "It’s those night streets you’ve always wanted to draw, isn’t it?"
+   },
+   {
+    "title": "The question in the margin",
+    "task": "As Aki, explain how guessing at the studio’s expectations could cost you other work. Ask the editor which dates require attendance.",
+    "example": "全部空けておくと、ほかの仕事まで断ることになりかねないの。",
+    "gloss": "If I keep all those dates free, I could end up turning down other work too."
+   },
+   {
+    "title": "An answer of her own",
+    "task": "As Ren, describe one thing you will miss without making it a condition. As Aki, name the opportunity you want to pursue and the question still to ask.",
+    "example": "引き受けるにしても、毎週通う必要があるのかは聞いておきたい。",
+    "gloss": "Even if I take it on, I’d like to ask whether I need to go in every week."
+   },
+   {
+    "title": "A place in the orchestra",
+    "task": "A flatmate is offered an audition that clashes with your shared rehearsal. Independently compare two notices, respond to their excitement and decide what to ask the conductor.",
+    "example": "これを機に、もう一度舞台に立ちたいんだね。",
+    "gloss": "You want to take this chance to get back on stage, don’t you?"
+   }
+  ]
+ },
+ {
+  "id": "LA17",
+  "title": "A forecast for two",
+  "story": "Ren makes good on his offer to visit Aobane. He and Aki draw up a walking route for her night sketches. The forecast changes twice, and their list of things to do in the rain grows longer than the original plan.",
+  "reading": "Read a changing hourly forecast beside a hand-drawn route. Decide which parts of the walk depend on daylight, shelter or reflections.",
+  "listening": "Catch a playful change of heart as Ren starts hoping for rain. Hear the difference between a condition and a wish.",
+  "speaking": "Build on a partner’s idea, improvise a second plan and explain what makes both versions worth looking forward to.",
+  "language": "Use ～次第で to leave a choice open, ～ならではの to praise a distinctive feature and ～ものなら to imagine a wish that is hard to realise.",
+  "script": "Read 一時雨, 雨上がり and 日没 on a route sketch. Match handwritten time ranges to the places they qualify.",
+  "checkpoint": "From an unfamiliar forecast and event flyer, plan two versions of an outing. Preserve a companion’s priority and improvise when the meeting place changes.",
+  "episodes": [
+   {
+    "title": "The patch of blue",
+    "task": "Match two forecast updates to the bridge and the market. As Ren, explain which decision can wait until you arrive.",
+    "example": "空模様次第で、橋を渡る時間を決めよう。",
+    "gloss": "Let’s see how the weather looks before we decide when to cross the bridge."
+   },
+   {
+    "title": "An upside-down town",
+    "task": "Study Aki’s thumbnail sketches. Describe what she is trying to capture in the puddle under the station clock.",
+    "example": "雨上がりならではの、足元にもう一つ町がある感じが好き。",
+    "gloss": "I love that feeling you only get after rain, as if there’s a second town at your feet."
+   },
+   {
+    "title": "Ren changes sides",
+    "task": "Hear the same forecast repeated with relief and anticipation. Ask which version Ren would choose if he could order the weather.",
+    "example": "選べるものなら、五分だけ降って、あとは晴れてほしいな。",
+    "gloss": "If I could choose, I’d have five minutes of rain and then clear skies."
+   },
+   {
+    "title": "The walk in reverse",
+    "task": "As Aki, rebuild the date around a late train. As Ren, add a surprise stop and give a hint without giving it away.",
+    "example": "逆に歩けば、ちょうどあの店の明かりがつく頃に着くよ。",
+    "gloss": "If we walk the other way round, we’ll get there just as that shop’s lights come on."
+   },
+   {
+    "title": "The kite makers",
+    "task": "Independently organise a day with a visiting cousin who wants to meet a kite maker. Use a wind forecast, a demonstration flyer and a late message moving the meeting point.",
+    "example": "風が弱くても、工房のほうで作り方を見せてもらえるって。",
+    "gloss": "They say even if the wind is light, we can watch them make the kites at the workshop."
+   }
+  ]
+ },
+ {
+  "id": "LA18",
+  "title": "The bus with a loose thread",
+  "story": "In Sendai, Aki draws a tiny bus on a scrap of fabric for Ren’s grandmother. The next morning it comes back embroidered, with one long thread running off the edge. Aki asks Ren for another piece of cloth.",
+  "reading": "Read the arrows and brief requests on a sewing sketch. Work out which marks are instructions and which are part of the drawing.",
+  "listening": "Follow Ren quoting his grandmother and notice how he signals the point where he starts guessing.",
+  "speaking": "Ask about another artist’s intention, describe a visual idea precisely and acknowledge the part each person contributed.",
+  "language": "Distinguish ～てある from ～たまま, use ～と見せかけて for a visual surprise and ～あってこそ to acknowledge a contribution.",
+  "script": "Follow 表, 裏, 縫い代 and 続き in a handwritten diagram. Relate a dotted pencil line to the finished stitches.",
+  "checkpoint": "Explain a new collaborative artwork from a marked proof and a recorded message. Identify one deliberate omission, check your interpretation and give both makers credit.",
+  "episodes": [
+   {
+    "title": "Please leave this bit",
+    "task": "Read the pencil note beside the bus. Tell Ren which part of the picture his grandmother wants kept clear of the seam.",
+    "example": "ここだけ空けてあるのは、あとで何か縫い足すためかな。",
+    "gloss": "I wonder if she left just this bit blank so she could stitch something in later."
+   },
+   {
+    "title": "The end of the sentence",
+    "task": "Listen as Ren quotes his grandmother and guesses at her plan. Repeat her exact request before asking about the loose thread.",
+    "example": "糸は切らずに、そのままにしておいてほしいんだって。",
+    "gloss": "She’d like us to leave the thread just as it is, without cutting it."
+   },
+   {
+    "title": "Beyond the edge",
+    "task": "As Aki, ask Ren to line up two scraps and describe what the line becomes. Switch roles and check the direction of the turn.",
+    "example": "道が途切れたと見せかけて、裏まで続いてるんだ。",
+    "gloss": "It looks as if the road ends, but it carries on round to the back."
+   },
+   {
+    "title": "The label on the back",
+    "task": "Record a thank-you for the sewing circle. Explain what Aki drew and credit the unexpected change that brought the picture to life.",
+    "example": "おばあちゃんのあの一針があってこそ、バスが動き出したんです。",
+    "gloss": "It was that stitch of Grandma’s that really set the bus in motion."
+   },
+   {
+    "title": "A pause in the music",
+    "task": "Independently compare an unfamiliar animation proof with a composer’s voice note. Check whether a silence was deliberate and introduce the collaboration at a screening.",
+    "example": "音を入れないままにしたのは、絵の動きを際立たせるためですか。",
+    "gloss": "Did you leave the sound out so the movement in the drawings would stand out?"
+   }
+  ]
+ },
+ {
+  "id": "LA19",
+  "title": "Four chances to look serious",
+  "story": "There are twenty minutes before Aki’s train leaves Sendai. She steers Ren into a photo booth and challenges him to keep a straight face for all four pictures.",
+  "reading": "Read a timed sequence on the booth screen and match the instructions to the four images on a strip.",
+  "listening": "Follow a running joke through a countdown, a false start and a burst of laughter. Hear when a complaint turns affectionate.",
+  "speaking": "Talk a partner through an unfamiliar activity under time pressure, improvise a pose and explain why you want to keep a mistake.",
+  "language": "Use ～た途端に for sudden changes, ～に限って for an ill-timed event and ～からこそ to defend an unexpected favourite.",
+  "script": "Distinguish 撮影, 撮り直し and 印刷 on a screen. Match 一枚目 and 一番左 after the layout changes.",
+  "checkpoint": "Direct a partner through a fresh timed recording. Recover from an interruption, choose between two takes and justify the choice with something you heard.",
+  "episodes": [
+   {
+    "title": "The fine print on the curtain",
+    "task": "Read the booth’s rules against the train clock. Tell Ren how many retakes they have and suggest a limit.",
+    "example": "撮り直せるのは一回だけだし、失敗してもそのままにしようよ。",
+    "gloss": "We only get one retake anyway. Let’s leave the mistakes in."
+   },
+   {
+    "title": "Now do the face",
+    "task": "Follow Aki’s half-finished directions over the countdown. As Ren, check whose expression she wants you to imitate.",
+    "example": "え、僕が朝礼で話を聞いてるときの顔？",
+    "gloss": "What, the face I make listening at morning briefing?"
+   },
+   {
+    "title": "A fraction too late",
+    "task": "Reconstruct what set Aki off from the pictures and two competing accounts. Give Ren your version with the timing intact.",
+    "example": "我慢してたのに、レンと目が合った途端に吹き出しちゃった。",
+    "gloss": "I was holding it in, but as soon as our eyes met I burst out laughing."
+   },
+   {
+    "title": "One strip each",
+    "task": "Ren offers to cut off a blurred frame. Pick out the one you want and explain the small detail he missed.",
+    "example": "二人ともぶれてるからこそ、あのときの笑い声まで思い出せるんだよ。",
+    "gloss": "It’s precisely because we’re both blurry that I can even remember the sound of us laughing."
+   },
+   {
+    "title": "The birthday chorus",
+    "task": "Independently use an unfamiliar recording app to direct a birthday greeting. A dog interrupts halfway through. Compare two takes and tell the group which to send and why.",
+    "example": "最後の一回に限って、犬まで歌い出したね。",
+    "gloss": "Wouldn’t you know it, the dog joined in on our very last take."
+   }
+  ]
+ },
+ {
+  "id": "LA20",
+  "title": "The names on the envelope",
+  "story": "A friend sends Aki and Ren a wedding invitation. Seeing their names side by side delights Aki. A cheerful voice message asking who’s next catches her off guard.",
+  "reading": "Separate a formal invitation, a handwritten aside and a friend’s speculative message. Establish which reply is actually due.",
+  "listening": "Compare a teasing question with a tentative personal wish. Notice how laughter, speed and the final particle change the invitation to respond.",
+  "speaking": "Celebrate a friend’s news warmly, turn aside public speculation and tell a partner what felt meaningful in private.",
+  "language": "Use かといって and ～わけでもない to qualify an inference. Try ～ものだね to share a moment of discovery.",
+  "script": "Read ご出席, ご欠席 and ご芳名 on a reply card. Distinguish a joint invitation from the individually addressed notes inside.",
+  "checkpoint": "Respond to unfamiliar news in two registers. Congratulate the speaker with a specific detail, deflect an assumption and explain a personal wish to a friend.",
+  "episodes": [
+   {
+    "title": "Two little cards",
+    "task": "Check what each person needs to answer. Send Ren the deadline and ask whether he wants to respond separately.",
+    "example": "招待状は一通だけど、返事は一人ずつ出すみたいだよ。",
+    "gloss": "There’s one invitation, but it looks like we each send a reply."
+   },
+   {
+    "title": "The couple from the bookshop",
+    "task": "Pick a detail from the couple’s recorded announcement. Offer a warm congratulations that will make sense to both of them.",
+    "example": "初めて会った本屋さんで写真を撮るなんて、二人らしいね。おめでとう！",
+    "gloss": "Taking photos at the bookshop where you met is so like you two. Congratulations!"
+   },
+   {
+    "title": "Who’s next?",
+    "task": "Listen to the same question from a close friend and an older acquaintance. Redirect each conversation towards the wedding at a suitable level of formality.",
+    "example": "私たちの話はさておき、当日はどんな曲を演奏なさるんですか。",
+    "gloss": "Enough about us. What are you going to play on the day?"
+   },
+   {
+    "title": "What made me smile",
+    "task": "As Aki, explain why you kept looking at the envelope. Give Ren space to describe a different reaction.",
+    "example": "嬉しかったよ。かといって、明日にでも式を挙げたいわけでもないんだ。",
+    "gloss": "It made me happy. That doesn’t mean I want a wedding tomorrow."
+   },
+   {
+    "title": "A friend opens a gallery",
+    "task": "Independently respond to a new gallery opening and a guest’s assumption that you’ll exhibit there next. Congratulate the owner, redirect the guest and tell a friend what you hope to do someday.",
+    "example": "自分の絵が並ぶところを、つい想像しちゃうものだね。",
+    "gloss": "Funny how you can’t help picturing your own work up there."
+   }
+  ]
+ },
+ {
+  "id": "LA21",
+  "title": "A cat with two breakfasts",
+  "story": "During a weekend visit to Sendai, Aki helps Ren look after a friend’s cat. The feeding chart says breakfast is over. The cat is making a persuasive case for a second opinion.",
+  "reading": "Match a handwritten care sheet with a timestamped photo and two nearly identical check marks.",
+  "listening": "Separate what a friend says they usually do, what they did this morning and what they are asking someone else to do.",
+  "speaking": "Clarify a handover, acknowledge an overlooked task and reassure an absent friend with a brief, precise update.",
+  "language": "Distinguish ～てある, ～ておいた and ～たつもり to explain a visible result, a completed preparation and a mistaken belief.",
+  "script": "Read 済, 未 and 担当 in a shared log. Work out which action a ditto mark repeats.",
+  "checkpoint": "Take over an unfamiliar shared responsibility. Resolve a gap between a log and a voice message, assign the next action and confirm completion to the owner.",
+  "episodes": [
+   {
+    "title": "A tick in the margin",
+    "task": "Read the care sheet and listen again to the owner’s message. Establish which tick marks a visit and which records breakfast.",
+    "example": "丸がつけてあるのは、誰かが来たって意味だよね。",
+    "gloss": "A circle means someone’s been round, right?"
+   },
+   {
+    "title": "Testimony from the kitchen",
+    "task": "Listen for the playful shift into formal speech as Ren quotes the cat. Answer in the same register, then ask a real question about the photo.",
+    "example": "ご本人は、今朝はまだ何も召し上がっていないとおっしゃってます。",
+    "gloss": "The gentleman himself says he hasn’t eaten a thing this morning."
+   },
+   {
+    "title": "The missing signature",
+    "task": "Reconcile the time on a photo with Ren’s recollection. Admit what was missed without leaving Aki to guess whether the task was done.",
+    "example": "朝ご飯は僕があげたよ。記録もしたつもりだったんだけど。",
+    "gloss": "I gave him breakfast. I thought I’d logged it too."
+   },
+   {
+    "title": "On the good cushion",
+    "task": "Agree who will make the evening visit. Send the owner a factual update with a detail that will make them smile.",
+    "example": "窓を閉めておいたよ。今は例の座布団で大の字になってる。",
+    "gloss": "I closed the window. He’s sprawled out on that cushion of his now."
+   },
+   {
+    "title": "The allotment gate",
+    "task": "Use an unseen garden log and a neighbour’s audio message to take over a bean harvest. Check what was picked, divide the remaining work and report back after a late change.",
+    "example": "朝採った分は、もうお隣に届けてあります。",
+    "gloss": "The ones we picked this morning have already been taken next door."
+   }
+  ]
+ },
+ {
+  "id": "LA22",
+  "title": "Please leave the mess",
+  "story": "Back in Aobane, Aki sends Ren a time-lapse of a poster taking shape. Halfway through, the paper scraps on her desk become the roofs of a tiny town.",
+  "reading": "Compare notes on a sketch with the order in which coloured paper appears and disappears from the desk.",
+  "listening": "Follow a demonstration full of unfinished phrases. Hear which pieces Aki has set aside and which she is still thinking about.",
+  "speaking": "Explain an invisible work habit to someone offering help, invite a specific contribution and reflect their priorities back to them.",
+  "language": "Contrast ～っぱなし and ～たまま. Use ～なりに to describe a personal method and ～てもらえると for a small request.",
+  "script": "Distinguish 端, 端切れ, 余白 and 切り抜き in an illustrated process diary.",
+  "checkpoint": "Interpret an unfamiliar workspace from a photo and a spoken demonstration. Clarify two ambiguous instructions, agree on one change and explain what to leave untouched.",
+  "episodes": [
+   {
+    "title": "Scraps of sky",
+    "task": "Compare the first and last frames of Aki’s video. Pick out a piece that looked disposable and describe its new purpose.",
+    "example": "捨てるのかと思ったら、その青い切れ端が川になったんだ。",
+    "gloss": "I thought you’d throw it away, but that little blue scrap became a river."
+   },
+   {
+    "title": "An untidy verb",
+    "task": "Hear two versions of Ren’s comment about the desk. Rephrase the one that sounds critical as a genuine question.",
+    "example": "わざと並べたままにしてるの？",
+    "gloss": "Are you leaving them laid out like that on purpose?"
+   },
+   {
+    "title": "The edges matter",
+    "task": "As Aki, talk Ren through your sorting system without pointing. Ask him to describe where the next scrap belongs.",
+    "example": "これでも私なりに、影の濃さで分けてるんだよ。",
+    "gloss": "It might not look it, but I’ve got my own way of sorting them by how dark the shadows are."
+   },
+   {
+    "title": "The cardboard skyline",
+    "task": "Ask Ren for a particular kind of help. When he shows you his carefully arranged timetables, tell him what you now recognise about his desk.",
+    "example": "今度来たとき、厚紙だけ切ってもらえると助かるな。",
+    "gloss": "It’d help if you could just cut the card for me next time you visit."
+   },
+   {
+    "title": "Halfway through a repair",
+    "task": "Independently use a photo and a violin maker’s voice note to prepare a workshop for visitors. Clarify two references, agree on a place for coats and brief a volunteer.",
+    "example": "布をかけるのは手前の台だけで、奥はそのままということですね。",
+    "gloss": "So we’re covering just the front bench and leaving the back one as it is."
+   }
+  ]
+ },
+ {
+  "id": "LA23",
+  "title": "A name on the spine",
+  "story": "After illustrating someone else’s night walks, Aki has a chance to pitch her own picture book. Ren wants to learn how to design bus routes. His mother asks what the two of them are planning for spring.",
+  "reading": "Identify the stages of a publisher’s invitation and a workplace course. Compare what each requires now with what might follow later.",
+  "listening": "Hear the hesitation before a personal ambition and distinguish encouragement from permission to share it.",
+  "speaking": "Describe a private goal without belittling it, ask what support would feel welcome and answer a relative in your own voice.",
+  "language": "Use ゆくゆくは for a longer horizon, ～に越したことはない to express an ideal and ～とまでは言えない to limit a claim.",
+  "script": "Distinguish 持ち込み, 採用 and 刊行 in a publisher’s email. Read 受講希望 and 受講決定 on a staff notice.",
+  "checkpoint": "Introduce an unfamiliar creative ambition in private, then answer questions in a group. Keep a tentative offer tentative and protect a detail entrusted to you.",
+  "episodes": [
+   {
+    "title": "An invitation to bring sketches",
+    "task": "Compare the editor’s email with a friend’s excited message. Summarise what Aki has actually been offered.",
+    "example": "原稿を見てもらえることにはなったけど、出版が決まったとまでは言えないよ。",
+    "gloss": "They’ve agreed to look at my manuscript, but I wouldn’t go so far as to say it’s getting published."
+   },
+   {
+    "title": "The route in pencil",
+    "task": "Hear where Ren trails off while describing the course. Ask about the idea in his notebook and give him time to answer.",
+    "example": "ゆくゆくは、僕も路線を考える側に回りたいんだ。",
+    "gloss": "Eventually, I’d like to be one of the people who plan the routes."
+   },
+   {
+    "title": "First reader",
+    "task": "As Ren, offer two ways to help. As Aki, choose one and say when you would like comments on your draft.",
+    "example": "早いに越したことはないけど、寝る時間まで削らないでね。",
+    "gloss": "The sooner the better, but please don’t lose sleep over it."
+   },
+   {
+    "title": "Spring plans",
+    "task": "Decide which part of each plan is ready to share. Answer Ren’s mother and let your partner volunteer the rest.",
+    "example": "僕は研修に申し込んだよ。あきのほうは、本人から聞いて。",
+    "gloss": "I’ve applied for the training. As for Aki, I’ll let her tell you herself."
+   },
+   {
+    "title": "The first audition",
+    "task": "Use a new audition notice and a duet partner’s private recording. Practise saying what you want, then field questions at a reunion without revealing the partner’s identity.",
+    "example": "二人で出てみようって話はしてるけど、まだ応募はしてないんです。",
+    "gloss": "We’ve talked about entering as a duo, but we haven’t applied yet."
+   }
+  ]
+ },
+ {
+  "id": "LA24",
+  "title": "The slowest way to the café",
+  "story": "Ren steps off the train in Aobane. Aki has planned a grand welcome, but they find themselves inspecting a new vending machine and buying washing-up liquid.",
+  "reading": "Compare an old shopping list with the new shopfronts on a street map. Notice what has changed since Ren left.",
+  "listening": "Follow a reunion through platform noise, unfinished greetings and a shared joke that depends on an earlier journey.",
+  "speaking": "Welcome someone back, tell a small story while walking and express affection through the ordinary details you missed.",
+  "language": "Compare ～ついでに with ～がてら, use ～ものだから to explain a detour and ～てよかった to express relief or pleasure.",
+  "script": "Read 短縮営業, 移転 and 本日限り along the shopping street. Distinguish 詰め替え用 from 本体 on two packages.",
+  "checkpoint": "Welcome a returning friend in a new neighbourhood. Adapt a route after a surprise, explain a change and name a small shared pleasure without using a prepared greeting.",
+  "episodes": [
+   {
+    "title": "The speech in her pocket",
+    "task": "Compare Aki’s rehearsed welcome with what she actually says on the platform. Reply to her unfinished sentence in character.",
+    "example": "言いたいこと、あんなにあったのに。……おかえり。",
+    "gloss": "I had so much I wanted to say. Welcome back."
+   },
+   {
+    "title": "The machine that talks",
+    "task": "Separate a recorded greeting from Ren’s imitation of it. Explain to him why Aki started taking this street home.",
+    "example": "帰りにここを通ると、お疲れさまって言ってくれるんだよ。",
+    "gloss": "When I come past here on my way home, it tells me I’ve done a good day’s work."
+   },
+   {
+    "title": "A remarkably long errand",
+    "task": "Use the shopping list to choose between a bottle and a refill. Suggest a longer walk, making clear whether the errand or the walk came first.",
+    "example": "散歩がてら、商店街のほうまで買いに行かない？",
+    "gloss": "Shall we take a stroll down to the shopping street and buy it there?"
+   },
+   {
+    "title": "Just outside Emi’s",
+    "task": "Explain why the walk took so long. As Ren, choose one ordinary detail you missed and tell Aki why it matters.",
+    "example": "こうやって、どうでもいい話をしながら歩きたかったんだ。",
+    "gloss": "I’ve been wanting to walk along like this with you, talking about nothing in particular."
+   },
+   {
+    "title": "An old friend at the ferry",
+    "task": "Independently greet a friend returning to an unfamiliar island. A favourite shop has moved. Use a sign and a new voice message to suggest a detour and revive a shared ritual.",
+    "example": "また二人で、船を見ながらコロッケを食べられてよかった。",
+    "gloss": "I’m glad we got to eat croquettes together watching the boats again."
+   }
+  ]
+ }
+]);
+chapters.push(...[
+ {
+  "id": "LI11",
+  "setting": "At the café, Aki stops singing halfway through the chorus and looks at Ren.",
+  "lines": [
+   [
+    "Aki",
+    "今、子猫って歌った？　子犬じゃないの？",
+    "Did you just sing “kitten”? Isn’t it “puppy”?"
+   ],
+   [
+    "Ren",
+    "え、子犬なの？　僕、二十年も猫だと思ってた。",
+    "What, it’s a puppy? I’ve thought it was a cat for twenty years."
+   ],
+   [
+    "Aki",
+    "もう一回、最初から歌おうか。",
+    "Shall we sing it again from the start?"
+   ],
+   [
+    "Ren",
+    "うん。今度はあきも猫でね。",
+    "Yeah. You sing the cat version with me this time."
+   ]
+  ],
+  "note": "今度はあきも猫で leaves the verb unsaid. Ren trusts Aki to finish the thought, and the joke, with him."
+ },
+ {
+  "id": "LI12",
+  "setting": "A tiny paper bag falls out of Ren’s coat as he puts the ink on the table.",
+  "lines": [
+   [
+    "Ren",
+    "あ、そっちは朝ごはんの後ね。",
+    "Oh, that one’s for after breakfast."
+   ],
+   [
+    "Aki",
+    "金色のペンだ！　何描こうかな。",
+    "A gold pen! What shall I draw?"
+   ],
+   [
+    "Ren",
+    "あのバス、夜は暗いだろ？",
+    "It must get dark on that little bus at night."
+   ],
+   [
+    "Aki",
+    "そっか。窓に明かり、つけてあげよう。",
+    "Of course. Let’s put some lights in the windows for them."
+   ]
+  ],
+  "note": "In つけてあげよう, Aki talks as though the tiny passengers can enjoy the lights. Listen for how the ending gives the drawing a life of its own."
+ },
+ {
+  "id": "LI13",
+  "setting": "On the walk back from the market, Aki gives Ren’s sleeve a small tug.",
+  "lines": [
+   [
+    "Aki",
+    "ねえ、私、ちょっとやきもち焼いちゃった。",
+    "Hey, I got a little jealous."
+   ],
+   [
+    "Ren",
+    "さっきの同級生に？",
+    "Of my old classmate?"
+   ],
+   [
+    "Aki",
+    "うん。私も中学生のレンに会ってみたかったな。",
+    "Yeah. I wish I could’ve met you when you were in middle school."
+   ],
+   [
+    "Ren",
+    "じゃあ、うち寄ってく？　卒業アルバム、見せてあげる。",
+    "Want to stop by my place, then? I’ll show you my yearbook."
+   ]
+  ],
+  "note": "会ってみたかったな lets Aki wish aloud for an impossible meeting. Ren answers with the next best thing."
+ },
+ {
+  "id": "LI14",
+  "setting": "Ren holds up his new mittens. One woollen thumb flops over like a sleepy rabbit’s ear.",
+  "lines": [
+   [
+    "Ren",
+    "左はぴったり。右はね、まだ成長する余地がある。",
+    "The left one’s perfect. On the right, I’ve still got room to grow."
+   ],
+   [
+    "Aki",
+    "これから親指だけ伸びる予定？",
+    "Are you planning to grow just the one thumb?"
+   ],
+   [
+    "Ren",
+    "春まで待ってみる？",
+    "Shall we give it till spring?"
+   ],
+   [
+    "Aki",
+    "もう。手、貸して。今直すから。",
+    "Oh, you. Give me your hand. I’ll fix it now."
+   ]
+  ],
+  "note": "手を貸す often means to lend a hand. Here Aki actually needs Ren’s hand, and dropping を gives the request a familiar rhythm."
+ },
+ {
+  "id": "LI15",
+  "setting": "Across the gallery, Ren is still looking at the smallest print when Aki comes back with their coats.",
+  "lines": [
+   [
+    "Aki",
+    "それ、さっきも見てたよね。",
+    "You were looking at that one earlier, weren’t you?"
+   ],
+   [
+    "Ren",
+    "この窓だけ、まだ明かりがついてる。",
+    "Just this one window still has a light on."
+   ],
+   [
+    "Aki",
+    "うん。夜中の三時に描いたからね。",
+    "Yeah. I drew it at three in the morning."
+   ],
+   [
+    "Ren",
+    "あのとき、起きてたの、あきだけだったんだね。",
+    "So you were the only one awake then, Aki."
+   ]
+  ],
+  "note": "Ren echoes Aki’s picture with だけ. First he sees one lit window, then he imagines the person behind it."
+ },
+ {
+  "id": "LI16",
+  "setting": "Back beside the lake, Aki offers Ren half a sandwich and turns her sketchbook round.",
+  "lines": [
+   [
+    "Ren",
+    "あれ、向こうの岸にいるの、僕？",
+    "Hang on, is that me on the far bank?"
+   ],
+   [
+    "Aki",
+    "そう。ずっとこっちに手、振ってたでしょ。",
+    "Yes. You kept waving over here."
+   ],
+   [
+    "Ren",
+    "見えてたんなら、手ぇ振り返してよ。",
+    "If you could see me, you could’ve waved back!"
+   ],
+   [
+    "Aki",
+    "だって、手を下ろされたら描けないもん。",
+    "But if you’d put your hand down, I couldn’t have drawn you."
+   ]
+  ],
+  "note": "Aki’s だって…もん frames a playful defence. Try saying it to a close friend, then explain the same choice to a gallery visitor."
+ },
+ {
+  "id": "LA11",
+  "setting": "Emi has left a blank card and a pen on the counter. Ren leaves for Sendai this afternoon.",
+  "lines": [
+   [
+    "Aki",
+    "みんなに何て言って送り出してほしい？",
+    "What would you like everyone to say when they see you off?"
+   ],
+   [
+    "Ren",
+    "いつも通りでいいよ。仕事に行く朝みたいに。",
+    "The usual’s fine. Like any morning I’m heading to work."
+   ],
+   [
+    "Aki",
+    "じゃあ、「忘れ物ない？」って。",
+    "So, ‘Got everything?’"
+   ],
+   [
+    "Ren",
+    "それはあきに言ってほしい。改札のとこで。",
+    "I want you to be the one who says that. At the ticket gates."
+   ]
+  ],
+  "note": "それは picks out one part of the goodbye Ren wants to keep for Aki. The quiet afterthought 改札のとこで gives them a place of their own."
+ },
+ {
+  "id": "LA12",
+  "setting": "Aki catches up with Ren at the ticket gates. He has left one coat pocket empty.",
+  "lines": [
+   [
+    "Aki",
+    "ねえ、忘れ物、ない？",
+    "Hey, got everything?"
+   ],
+   [
+    "Ren",
+    "一つだけ。いつもここに入ってるやつ。",
+    "All but one thing. The thing that’s usually in here."
+   ],
+   [
+    "Aki",
+    "私の手？　それは持っていかれると困るな。",
+    "My hand? I’d be in trouble if you took that with you."
+   ],
+   [
+    "Ren",
+    "じゃ、電車が来るまで貸して。",
+    "Then lend it to me till the train comes."
+   ]
+  ],
+  "note": "By calling it いつもここに入ってるやつ, Ren makes Aki supply the word 手. The earlier mitten joke comes back with the roles reversed."
+ },
+ {
+  "id": "LA13",
+  "setting": "Aki props her phone against the sugar bowl. Ren has been waiting at his kitchen table in Sendai with a tie on and his spoon in the air.",
+  "lines": [
+   [
+    "Ren",
+    "あれ、あき、もう一口食べた？",
+    "Hang on, Aki. Have you already had a spoonful?"
+   ],
+   [
+    "Aki",
+    "ちょっとだけ。だって、ネクタイ三回も結び直すんだもん。",
+    "Just a little. You did retie your tie three times."
+   ],
+   [
+    "Ren",
+    "そりゃ、久しぶりのデートだし。",
+    "Well, it’s our first date in ages."
+   ],
+   [
+    "Aki",
+    "……ちょっと待って。私もイヤリングつけてくる。",
+    "…Wait a second. I’m going to put my earrings on too."
+   ]
+  ],
+  "note": "Ren trails off on し, leaving Aki to supply the rest of his reason. Her pause and the earrings tell you what she heard in デート."
+ },
+ {
+  "id": "LA14",
+  "setting": "Aki stops at a red light. Ren hears the pedestrian signal start up halfway through her message and rings her back.",
+  "lines": [
+   [
+    "Aki",
+    "みんなといるときも、何度か隣、見ちゃった。",
+    "Even with everyone there, I caught myself looking beside me a few times."
+   ],
+   [
+    "Ren",
+    "僕がいたら、何頼んでたかな。",
+    "I wonder what I’d have ordered if I’d been there."
+   ],
+   [
+    "Aki",
+    "どうせ、私のを一口ちょうだいって言うんでしょ。",
+    "You’d have asked for a bite of mine anyway, wouldn’t you?"
+   ],
+   [
+    "Ren",
+    "うん。……あきに会いたいな、僕も。",
+    "Yeah. …I miss you too, Aki."
+   ]
+  ],
+  "note": "The delayed 僕も answers something Aki never said outright. Listen for the space Ren leaves after うん before naming what they both feel."
+ },
+ {
+  "id": "LA15",
+  "setting": "Ren turns the camera towards a row of dumplings. Aki counts the pleats on a single crooked one.",
+  "lines": [
+   [
+    "Aki",
+    "その端っこの、ひだが一つしかないのが当たり？",
+    "Is the one on the end with just one pleat the special one?"
+   ],
+   [
+    "Ren",
+    "いや、それは僕が包んだやつ。毎回そう聞かれるんだよ。",
+    "No, that’s one I folded. Someone asks me that every time."
+   ],
+   [
+    "Aki",
+    "じゃあ、今度は私もひだ一つにしようかな。",
+    "Maybe I’ll do mine with just one pleat next time too."
+   ],
+   [
+    "Ren",
+    "二つ並んでたら、母さん、喜ぶだろうな。",
+    "Mum would be thrilled to see two of them side by side."
+   ]
+  ],
+  "note": "Aki’s 今度は私も quietly places her at a future family table. Listen for the change from 一つ, the number of pleats, to 二つ, the pair of dumplings."
+ },
+ {
+  "id": "LA16",
+  "setting": "On the phone, Aki reads the proposed cover credit for a third time. Ren is looking at the same page in Sendai.",
+  "lines": [
+   [
+    "Aki",
+    "もし本になったら、一冊送るね。",
+    "If it makes it into print, I’ll send you a copy."
+   ],
+   [
+    "Ren",
+    "一冊目は、自分で買わせてよ。",
+    "Let me buy my first copy myself."
+   ],
+   [
+    "Aki",
+    "え、せっかくサインしてあげようと思ったのに。",
+    "Oh, and here I was going to sign it for you."
+   ],
+   [
+    "Ren",
+    "それは会ったときに、目の前で書いてほしいんだ。",
+    "I want to watch you sign it in person when we see each other."
+   ]
+  ],
+  "note": "買わせてよ makes buying the book a privilege Ren is asking for. The それは in his last line picks up Aki’s offer of a signature."
+ },
+ {
+  "id": "LA17",
+  "setting": "Ren is back beside Aki’s desk in Aobane. Raindrops start to race down the window as he pours the tea he promised to make.",
+  "lines": [
+   [
+    "Aki",
+    "今、雨の音がして、ちょっとうれしかったでしょ。",
+    "You were a little pleased just then when you heard the rain, weren’t you?"
+   ],
+   [
+    "Ren",
+    "うん。これで相合い傘ができると思って。",
+    "Yeah. I thought, now we can share an umbrella."
+   ],
+   [
+    "Aki",
+    "玄関に二本、並べておいたんだけど。",
+    "I put two out by the door, though."
+   ],
+   [
+    "Ren",
+    "じゃあ、一本は留守番だね。",
+    "Then one of them gets to stay home."
+   ]
+  ],
+  "note": "相合い傘 gives sharing an umbrella a romantic suggestion here. Ren answers the practical objection with 留守番, casting the spare umbrella as the one left to mind the house."
+ },
+ {
+  "id": "LA18",
+  "setting": "A second piece of cloth lies beside the embroidered bus. Aki has drawn a stop on it, and Ren recognises the handwriting on the sign.",
+  "lines": [
+   [
+    "Ren",
+    "これ、うちの前のバス停だ。おばあちゃんに写真でも見せてもらった？",
+    "That’s the bus stop outside our house. Did Grandma show you a photo?"
+   ],
+   [
+    "Aki",
+    "ううん。二人で描いたの。私が屋根を描いて、おばあちゃんが字を書いて。",
+    "No, we drew it together. I did the roof and your grandma did the lettering."
+   ],
+   [
+    "Ren",
+    "僕の知らないところで、ずいぶん仲良くなったね。",
+    "You two have got pretty close while I wasn’t looking."
+   ],
+   [
+    "Aki",
+    "うん。レンが小さい頃の話、まだ半分しか聞いてないけどね。",
+    "We have. Though I’ve only heard half the stories about you as a little boy."
+   ]
+  ],
+  "note": "The 二人 in 二人で描いたの means Aki and Ren’s grandmother. Aki makes that clear by pairing 私が with おばあちゃんが, giving each artist a part in the picture."
+ },
+ {
+  "id": "LA19",
+  "setting": "Outside the photo booth in Sendai, Ren holds up four pictures of Aki trying very hard to look stern.",
+  "lines": [
+   [
+    "Ren",
+    "一枚目は惜しかったね。口元だけ笑ってる。",
+    "You nearly managed it in the first one. Just a little smile round the mouth."
+   ],
+   [
+    "Aki",
+    "隣であんな顔されたら、誰だって笑うよ。",
+    "Anyone would laugh with you pulling that face beside them."
+   ],
+   [
+    "Ren",
+    "あれ、僕としては、かなり真剣だったんだけど。",
+    "I was actually being pretty serious, by my standards."
+   ],
+   [
+    "Aki",
+    "知ってる。そこがね、たまらなく好きなの。",
+    "I know. That’s what I find so irresistible about you."
+   ]
+  ],
+  "note": "Ren’s 僕としては makes room for a difference of opinion. Aki’s pause after そこがね lets him expect another joke before she tells him what she loves."
+ },
+ {
+  "id": "LA20",
+  "setting": "On a video call, Aki holds an envelope so close to the camera that Ren can see the fibres in the paper.",
+  "lines": [
+   [
+    "Aki",
+    "見える？　私たちの名前、並んでるの。",
+    "Can you see our names there, side by side?"
+   ],
+   [
+    "Ren",
+    "うん。で、なんで僕の名前だけ、ちょっとにじんでるの？",
+    "Yeah. How come it’s just my name that’s a bit smudged?"
+   ],
+   [
+    "Aki",
+    "……指でなぞってたら、こうなった。",
+    "I was tracing it with my finger and that happened."
+   ],
+   [
+    "Ren",
+    "そっか。今度会ったら、あきの名前、僕にもなぞらせて。",
+    "I see. Let me trace yours next time we meet."
+   ]
+  ],
+  "note": "Aki’s なぞってたら compresses なぞっていたら. The smudge was an unexpected result of tracing the name, and こうなった lets the picture do the explaining."
+ },
+ {
+  "id": "LA21",
+  "setting": "Aki finds Ren on the floor beside a cat stretched across the cushion she made him.",
+  "lines": [
+   [
+    "Aki",
+    "そこ、レンの指定席じゃなかったっけ？",
+    "Wasn’t that your reserved seat?"
+   ],
+   [
+    "Ren",
+    "うん。ちょっと席を外した隙に、取られた。",
+    "It was. I got up for a moment and he stole it."
+   ],
+   [
+    "Aki",
+    "じゃ、私の隣、空いてますけど。",
+    "Well, the seat next to me is free."
+   ],
+   [
+    "Ren",
+    "あ、そっちはもう、予約してあるんで。僕が。",
+    "Oh, that one’s already booked. By me."
+   ]
+  ],
+  "note": "Ren saves 僕が for the very end. Listen for the tiny gap when Aki could still think someone else has reserved the seat."
+ },
+ {
+  "id": "LA22",
+  "setting": "Ren pauses the video to inspect a white gap between two paper houses.",
+  "lines": [
+   [
+    "Ren",
+    "あのさ、そこだけ白いままなの、わざと？",
+    "Hey, did you leave just that bit white on purpose?"
+   ],
+   [
+    "Aki",
+    "うん。そこ、バスが曲がりきれなかったから。",
+    "Yes. The bus couldn’t quite make the turn there."
+   ],
+   [
+    "Ren",
+    "あきの絵の中でまで、僕、道幅の心配してる。",
+    "Even in your drawings I’m worrying about how wide the road is."
+   ],
+   [
+    "Aki",
+    "だから最初にレンに見せたかったんだよ。",
+    "That’s why I wanted you to see it first."
+   ]
+  ],
+  "note": "The まで in 絵の中でまで stretches Ren’s everyday habit into a surprising place. His work follows him even into Aki’s paper town."
+ },
+ {
+  "id": "LA23",
+  "setting": "On the call, Aki folds a scrap of paper into a miniature book and writes her name on its spine.",
+  "lines": [
+   [
+    "Aki",
+    "笑わないでね。私、本屋で自分の名前、探してみたいんだ。",
+    "Don’t laugh. I’d love to go looking for my own name in a bookshop."
+   ],
+   [
+    "Ren",
+    "じゃあ、僕は一つ隣の棚にいるね。",
+    "Then I’ll be one shelf over."
+   ],
+   [
+    "Aki",
+    "一緒に探してくれないの？",
+    "You won’t help me look?"
+   ],
+   [
+    "Ren",
+    "あきが見つけた瞬間の顔、ちょっと離れて見てたいから。",
+    "I want to stand back a little and see your face the moment you find it."
+   ]
+  ],
+  "note": "Aki’s ～てくれないの？ can sound disappointed or teasing. Ren answers with a reason ending in から, leaving her to connect it to his choice of shelf."
+ },
+ {
+  "id": "LA24",
+  "setting": "Outside Emi’s café, Aki looks down at the washing-up liquid she is carrying. Ren’s free hand is inches away.",
+  "lines": [
+   [
+    "Aki",
+    "レン、ちょっとこれ、持っててくれる？",
+    "Ren, could you hold this for a second?"
+   ],
+   [
+    "Ren",
+    "うん。何か探してるの？",
+    "Sure. Looking for something?"
+   ],
+   [
+    "Aki",
+    "ううん。こっちの手、空けたかっただけ。",
+    "No. I just wanted this hand free."
+   ],
+   [
+    "Ren",
+    "ああ。……僕もさっきから、何回もかばん、持ち替えてた。",
+    "Oh. I’ve been swapping my bag from hand to hand for a while too."
+   ]
+  ],
+  "note": "Aki leaves the reason for freeing her hand unsaid. Ren’s 僕も tells you he understood. Listen for the pause before he admits how long he has been trying."
+ }
+]);
