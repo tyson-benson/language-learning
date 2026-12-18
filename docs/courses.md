@@ -59,3 +59,23 @@ The first pilot is B01-01, Meet Ren. Keep dialogue, host commentary and practice
 3. Audition the line between its neighbours, with the ambience in place. Check what the delivery suggests about the relationship. Compare against a plain reading and listen at half speed if the learner will imitate it. Keep an isolated, clear pronunciation model when the scene needs an expressive take.
 4. Balance normal speech first. If a scene genuinely calls for a whisper, preserve its lower level relative to nearby speech and ease the background down if necessary. Avoid normalising an intentional whisper up to the level of an instruction. Check the finished mix on headphones and a phone speaker.
 5. Apply the selected take consistently across the scene, translation, breakdown and replay. Update the transcript, slide cues and chapter marks whenever the timing changes. Set each track’s `audioRevision` to the first 12 hexadecimal characters of the finished MP3’s SHA-256 so browsers fetch the matching mix.
+
+## Japanese Foundations
+
+Foundations is shared across the four Japanese tracks. A topic is a short optional explanation with a reference sheet and recall practice. Keep the main narrative understandable without a visit. The reference catalogue does not contribute extra hours to story totals.
+
+### Linking a story to a topic
+
+1. Choose the concept that explains the current line. In Meet Ren chapter 5 the two topics are the polite ending です and the two beats of レン. A later lesson can use the same topic without creating a second copy.
+2. Use stable topic IDs from the three foundation data files. Give every module a short list in `foundationTopics`, and each voiced scene a more specific entry in `pilotTopics`. The reader uses the module's list. Each station session and podcast chapter has its own list in `foundations.js`.
+3. Render `Foundations.links(ids)` beside the teaching point. Keep the underlying lesson mounted. The shelf holds the original opener, scroll position and playback state even if the learner follows several related topics. Closing the shelf restores that state. The podcast continues from its paused media time. The story reader repeats the interrupted line. One-off samples and microphone recording stop when the shelf opens.
+
+### Maintaining reference entries
+
+Keep Japanese spelling, kana reading and English meaning in the first three positions of a row. Give phrases an explicit fourth value for word breaks and particles such as は pronounced wa. For individual words, the converter preserves spelling such as ou and uu. Long vowels also appear as ō and ū in phrase transcriptions. Keep the kana reading authoritative. Each example has the same format as a row.
+
+Audio selection for reference entries uses a small list of approved recordings. Check pronunciation and register before expanding it. Unrecorded entries rely on a compatible Japanese system voice. Listening prompts should be checked on the target device.
+
+A topic ID and the printed Japanese identify an entry in saved progress. Preserve both, or migrate old entries when renaming. Identical readings of a shared word can reuse an existing card. Different readings of 一日 need different prompts. A lookup never schedules review or records success. The learner adds cards explicitly, and each self-check records only the latest outcome for that skill and term. Learners assess their own spoken responses.
+
+Run `node --test` to validate all links, readings and charts, separate homographs, review scheduling and return from the shelf. Also test a mobile viewport, keyboard dismissal, a chapter at half speed and an interrupted quiz.

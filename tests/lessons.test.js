@@ -10,14 +10,15 @@ function openCourse(storage = new Map()) {
   const elements = new Map()
   function element(id) {
     if (!elements.has(id)) elements.set(id, {
-      style: { setProperty() {} }, children: [], classList: { add() {} },
+      textContent:'', style: { setProperty() {} }, children: [], classList: { add() {}, remove() {} },
+      showModal() { this.open=true }, close() { this.open=false },
       addEventListener(type, fn) { this[type] = fn },
       querySelector(selector) { return element(selector) },
       querySelectorAll() { return [] },
       setAttribute(k,v) { this[k] = String(v) },
       removeAttribute(k) { delete this[k] },
       getBoundingClientRect() { return { top:0 } },
-      focus() {}, scrollIntoView() {}, pause() {}
+      focus() {}, scrollIntoView() {}, pause() {}, insertAdjacentHTML() {}
     })
     return elements.get(id)
   }
@@ -32,7 +33,8 @@ function openCourse(storage = new Map()) {
     load() {}
   }
   const context = vm.createContext({
-    Audio, document: { getElementById: element },
+    Audio, document: { getElementById: element, createElement:element,
+      documentElement:element('html'), body:{append(){}} },
     localStorage: { getItem: k => storage.get(k), setItem: (k, v) => storage.set(k, v) },
     location: { hash: '' }, history: { replaceState() {} },
     addEventListener() {}, scrollTo() {}, clearTimeout() {}, setTimeout() {}
@@ -248,4 +250,88 @@ test('Meet Ren opens with the audio lesson, remembers a chapter and returns to t
   action({control:'practice'})
   assert.equal(first.db.arrivals['B01-01'].step,1)
   assert.equal(first.api.arrivalStats().done,0)
+})
+
+test('following a topic and related links preserves the exact podcast, loop and speed', () => {
+  const studio = openCourse()
+  const {run, element, db} = studio
+  studio.api.openLesson()
+  const pod = run('lessonDeck')
+  pod.load(4)
+  pod.speed(.5)
+  pod.seek(11.448)
+  pod.changeRepeat('line')
+  const shelf = run('Shelf')
+  const topic = element('pod-topics')
+  assert.match(topic.innerHTML,/Names and です/)
+  const player = studio.player
+  shelf.open('desu',topic)
+  assert.ok(!player.playing && !pod.playing)
+  assert.match(element('fd-body').innerHTML,/Names and です/)
+  shelf.open('negatives',element('fd-body'))
+  assert.match(element('fd-body').innerHTML,/Saying no/)
+  assert.equal(db.meetRen.position,11.448)
+  shelf.dismiss()
+  assert.ok(player.playing && pod.playing)
+  assert.equal(player.currentTime,11.448)
+  assert.equal(player.playbackRate,.5)
+  assert.equal(element('[data-control="line"]').textContent,'Stop loop')
+  assert.equal(run('lessonDeck'),pod)
+  pod.pause()
+  shelf.open('kana',topic)
+  assert.match(element('fd-body').innerHTML,/Hiragana · Basic/)
+  shelf.dismiss()
+  assert.ok(!player.playing && !pod.playing)
+  assert.deepEqual(Object.keys(db.cards),[])
+  assert.equal(db.foundationPractice,undefined)
+  pod.close()
+})
+
+test('a shelf visit preserves a quiz attempt, including the selected answer', () => {
+  const {api, run, element, db} = openCourse()
+  api.start(0)
+  api.move(1)
+  const q = run('scenes[0].read')
+  const opts = element('answers').children = q.opts.map(()=>({ classList:{add(){}} }))
+  const wrong = (q.correct+1)%opts.length
+  api.choose(wrong)
+  const before = JSON.stringify(db.sessions[0])
+  const shelf = run('Shelf')
+  shelf.open('kana',element('sound'))
+  shelf.dismiss()
+  assert.ok(opts[wrong].disabled)
+  assert.equal(JSON.stringify(db.sessions[0]),before)
+  assert.equal(run('step'),1)
+  api.choose(q.correct)
+  assert.ok(opts.every(o=>o.disabled))
+})
+
+test('shared review keeps homographs, skips duplicates and persists separate skill ratings', () => {
+  const storage = new Map()
+  const {run,api,element,db} = openCourse(storage)
+  const f = run('Foundations')
+  const term = id => f.sheets.get(id).rows.find(r=>r[0]==='一日')
+  for(const id of ['duration','dates','duration']) f.addCard(id,term(id))
+  assert.equal(api.due(4).length,2)
+  assert.equal(api.due(0).length,0)
+  api.go('review')
+  run('filter=4; revealed=true; review()')
+  assert.match(element('app').innerHTML,/いちにち/)
+  api.grade(2)
+  run('revealed=true; review()')
+  assert.match(element('app').innerHTML,/ついたち/)
+  api.grade(2)
+  assert.match(element('app').innerHTML,/Explore Foundations/)
+  assert.equal(db.foundationPractice,undefined)
+  f.rate('dates',term('dates'),0,true)
+  f.rate('dates',term('dates'),1,false)
+  const after = openCourse(storage)
+  assert.equal(after.api.due(4).length,0)
+  assert.equal(after.api.cardsFor(4).length,2)
+  const scores = after.run('Foundations')
+  assert.equal(scores.results('dates',0).recalled,1)
+  assert.equal(scores.results('dates',1).recalled,0)
+  assert.equal(scores.results('dates',1).count,1)
+  assert.equal(scores.results('dates',2).count,0)
+  assert.equal(scores.results('duration',0).count,0)
 })

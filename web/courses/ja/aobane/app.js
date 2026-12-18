@@ -85,7 +85,7 @@ function signal(msg){$('notice').textContent=msg;$('notice').hidden=false;clearT
 function pronounce(t){return t.replaceAll('snow.deal','スノーディール').replaceAll('何話','なんわ').replaceAll('１話','いちわ').replaceAll('２話','にわ').replaceAll('３話','さんわ').replaceAll('青羽行き','あおばねゆき').replaceAll('青羽','あおばね').replaceAll('桜台行き','さくらだいゆき').replaceAll('金沢行き','かなざわゆき').replaceAll('上演日','じょうえんび')}
 const voice=()=>window.speechSynthesis?.getVoices().find(v=>v.lang.startsWith('ja'))
 let voiceMessage='This browser has no Japanese voice. Use the transcript or enable Japanese speech on your device.'
-function unavailable(){if($('playlines'))stopLines();if($('transcript'))transcript();if($('modal').open){$('modal').querySelector('p').textContent=voiceMessage}else signal(voiceMessage)}
+function unavailable(){if(Shelf.message("This device has no Japanese voice for this item. You can still use the printed reading."))return;if($('playlines'))stopLines();if($('transcript'))transcript();if($('modal').open){$('modal').querySelector('p').textContent=voiceMessage}else signal(voiceMessage)}
 function say(t,slow=false,done=null){
  stopAudio()
  const ss=window.speechSynthesis
@@ -113,7 +113,8 @@ function settings(){
 $('modal').addEventListener('close',stopAudio)
 
 $('sound').innerHTML=icon('audio')+'<span>Audio</span>'
-function cleanup(){leaveLesson();nonce++;storyPlayback++;stopArrival();stopAudio();setStationNoise(false);clearTimeout(timer);if(recorder?.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());if(url)URL.revokeObjectURL(url);recorder=null;stream=null;url=''}
+Shelf.mount()
+function cleanup(){Shelf.dismiss(false);leaveLesson();nonce++;storyPlayback++;stopArrival();stopAudio();setStationNoise(false);clearTimeout(timer);if(recorder?.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());if(url)URL.revokeObjectURL(url);recorder=null;stream=null;url=''}
 function nav(){
  const n=due().length
  $('nav').innerHTML=['learn','curriculum','review','progress'].map((x,i)=>`<button ${page===x?'aria-current="page"':''} onclick="go('${x}')">${['Learn','Curriculum','Review','Progress'][i]}${i===2&&n?'<span class="badge">'+n+'</span>':''}</button>`).join('')
@@ -155,6 +156,7 @@ function map(){
  <section class="mapintro between"><div><div class="label">${t.hours[level].toLocaleString('en')} hours · 10 modules · 50 episodes</div><h2 class="gap">${t.bands[level]}</h2><p>${t.goals[level]}</p></div><button class="btn white" onclick="start(${selected*3+level})">${icon('play')} Try sample lesson</button></section>
  ${curriculum.slice(off,off+10).map((a,j)=>`<details><summary><span class="tag">${a.id}</span>${a.title}<span class="small">${t.hours[level]/10} h</span>${icon('chev')}</summary><div class="inside"><p>${a.story}</p>${selected===3?`<button class="link gap" onclick="openChapter(${off+j-90})">${icon('book')} Read this scene</button>`:''}
  <div class="skills">${['reading','listening','speaking','language','script'].map((tag,i)=>`<p><strong>${['Reading','Listening','Speaking','Grammar & usage','Script & literacy'][i]}</strong>${a[tag]}</p>`).join('')}</div>
+ ${Foundations.links(foundationTopics[a.id])}
  ${a.episodes.map((e,i)=>`<div class="ep"><strong><small>${i===4?'Independent task':'Episode '+(i+1)} · ${t.hours[level]/50} h</small>${e.title}</strong><p>${e.task}</p>${episodeLink(a.id,i)}<div class="row"><button class="iconbtn" aria-label="Listen to example" onclick="playExample('${a.id}',${i})">${icon('audio')}</button><div><span class="jp" lang="ja">${e.example}</span><p class="small">${e.gloss}</p><button onclick="addExample('${a.id}',${i},this)" class="link gap" ${db.cards['ex-'+a.id+'-'+i]?'disabled>In review deck':'>Add to review'}</button></div></div></div>`).join('')}
  <div class="note"><b>Independent checkpoint</b>${a.checkpoint}</div></div></details>`).join('')}
  <div class="note stack">Open a pilot from its episode. The other episodes are teaching plans with example lines. Hours include practice, review and assessment.</div>`
@@ -194,7 +196,7 @@ function lesson(){
  <div id="model" hidden class="sample"><p class="jp" lang="ja">${s.answer}</p><button class="link gap" onclick="speakSlot('answer')">${icon('audio')} Listen to the model</button></div>
  <div class="actions" id="turn"><button class="btn hot" onclick="nextTurn()">Hear the reply</button></div><div id="reply"></div>`
  if(step===4)html=`<div class="label">${icon('check')} Pilot complete</div><h2>${s.title2}</h2><p>${d.spoke==='independent'?'You reported completing both turns on your own.':d.spoke==='supported'?'You practised with support. Try both turns again later with the model hidden.':'You saved speaking for later. Repeat this scene when you can speak aloud.'}</p><div class="note stack"><b>Next time, change the situation</b>${curriculum.find(a=>a.id===s.ref).checkpoint}</div><p class="gap">Three expressions from this lesson are in your review deck.</p><div class="actions"><button class="link" onclick="go('learn')">All lessons</button><button class="btn hot" onclick="go('review')">Review expressions</button></div>`
- main.innerHTML=`<section class="narrow"><div class="lessonbar"><div class="between"><div><div class="label">${levels[sceneLevel(idx)]} · ${s.ref} / ${s.ep}</div><h2>${s.title}</h2></div><button class="iconbtn" aria-label="Exit lesson" onclick="go('learn')">${icon('close')}</button></div><div class="steps">${Array.from({length:4},(_,i)=>`<span class="${i<step?'done':i===step?'current':''}"></span>`).join('')}</div></div><div class="box lesson">${html}</div>${step>0&&step<4?`<button class="link stack" onclick="move(${step-1})">Previous step</button>`:''}</section>`
+ main.innerHTML=`<section class="narrow"><div class="lessonbar"><div class="between"><div><div class="label">${levels[sceneLevel(idx)]} · ${s.ref} / ${s.ep}</div><h2>${s.title}</h2></div><button class="iconbtn" aria-label="Exit lesson" onclick="go('learn')">${icon('close')}</button></div><div class="steps">${Array.from({length:4},(_,i)=>`<span class="${i<step?'done':i===step?'current':''}"></span>`).join('')}</div></div><div class="box lesson">${html}${Foundations.links(pilotTopics[s.ref])}</div>${step>0&&step<4?`<button class="link stack" onclick="move(${step-1})">Previous step</button>`:''}</section>`
 }
 function listen(slow){const n=nonce;speakSlot('listen',slow,()=>{if(n===nonce){db.sessions[idx].attempt.heard=true;save()}})}
 function transcript(){$('transcript').hidden=false;db.sessions[idx].attempt.text=true;save()}
@@ -230,7 +232,7 @@ async function recordClip(){
  try{
  if(!window.MediaRecorder||!navigator.mediaDevices?.getUserMedia)throw Error()
  const st=await navigator.mediaDevices.getUserMedia({audio:true})
- if(n!==nonce){st.getTracks().forEach(t=>t.stop());return}
+ if(n!==nonce||document.querySelector('.fd-shelf[open]')){b.disabled=false;st.getTracks().forEach(t=>t.stop());return}
  stream=st;const r=recorder=new MediaRecorder(st),parts=[]
  r.ondataavailable=e=>{if(e.data.size)parts.push(e.data)}
  r.onstop=()=>{st.getTracks().forEach(t=>t.stop());if(n!==nonce||!$('clip'))return;clearTimeout(timer);if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob(parts,{type:r.mimeType}));$('clip').innerHTML=`<audio controls src="${url}"></audio>`;b.innerHTML=icon('mic')+' Record again';b.disabled=false}
@@ -238,6 +240,7 @@ async function recordClip(){
  }catch{stream?.getTracks().forEach(t=>t.stop());if(n===nonce){b.disabled=false;$('clip').innerHTML='<p class="gap">Microphone unavailable. Say your answer aloud, then compare it with the model.</p>'}}
 }
 function cardContent(id){
+ if(id.startsWith('fd:'))return Foundations.card(id)
  const bits=id.split('-')
  if(bits[0]==='intro'){
    const item=arrivals[Number(bits[1])], card=item.cards[Number(bits[2])], line=item.lines[card.line]
@@ -259,14 +262,16 @@ function review(){
  const first=all.length?Math.min(...all.map(k=>db.cards[k].at)):0
  const next=first?new Date(first).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):''
  let html=intro('Spaced repetition','Review expressions','Say the Japanese aloud before revealing the model. Each rating sets the next review time.')
- html+=`<div class="tabs filters">${['All tracks','Aobane','Anime & gaming','Snow partners','Love'].map((n,i)=>`<button class="${filter===i-1?'on':''}" onclick="filter=${i-1};activeCard=null;revealed=false;review()" aria-pressed="${filter===i-1}">${n} · ${due(i-1).length}</button>`).join('')}</div>`
- if(!list.length){
+ html+=`<div class="tabs filters">${['All tracks','Aobane','Anime & gaming','Snow partners','Love','Foundations'].map((n,i)=>`<button class="${filter===i-1?'on':''}" onclick="filter=${i-1};activeCard=null;revealed=false;review()" aria-pressed="${filter===i-1}">${n} · ${due(i-1).length}</button>`).join('')}</div>`
+ if(!list.length && filter===4) {
+ html+=`<div class="box"><h2>${all.length?'All caught up':'Build a Foundations deck'}</h2><p class="gap">${all.length?'Your next review here is due '+next+'.':'Use + beside a word or phrase to add it to Review.'}</p><div class="tools"><button class="btn" onclick="Shelf.open('topics',this)">Explore Foundations</button></div></div>`
+ }else if(!list.length){
  html+=`<div class="box"><h2>${all.length?'All caught up':'Build your first deck'}</h2><p class="gap">${all.length?'Your next review here is due '+next+'.':'Complete a pilot lesson or save any example from the curriculum.'}</p><div class="tools"><button class="btn hot" onclick="start(${filter<0?db.current:db.tracks[filter]})">${all.length?'Practise a lesson':'Start lesson'}</button><button class="link" onclick="if(filter>=0){selected=filter;db.current=db.tracks[filter]};go('curriculum')">Browse examples</button></div></div>`
  }else{
  activeCard=list.includes(activeCard)?activeCard:list[0]
  const c=cardContent(activeCard),card=db.cards[activeCard],interval=gaps[card.stage]
- html+=`<div class="box"><div class="between"><span class="tag">${tracks[c.track].title} · ${c.ref}</span><b>${list.length} due</b></div><div class="flash"><div class="label center">${c.level} · ${c.title}</div><p>${c.prompt}</p>
- ${revealed?`<div class="jp gap" lang="ja">${c.text}</div><button class="link gap" onclick="playCard(cardContent(activeCard))">${icon('audio')} Listen</button>`:`<button class="btn stack" onclick="revealed=true;review()">Reveal answer</button>`}</div>
+ html+=`<div class="box"><div class="between"><span class="tag">${c.track===4?'Foundations':tracks[c.track].title} · ${c.ref}</span><b>${list.length} due</b></div><div class="flash"><div class="label center">${c.level} · ${c.title}</div><p>${c.prompt}</p>
+ ${revealed?`<div class="jp gap" lang="ja">${c.text}</div>${c.reading && c.reading!==c.text?`<span lang="ja">${c.reading}</span><br>`:''}<button class="link gap" onclick="playCard(cardContent(activeCard))">${icon('audio')} Listen</button>`:`<button class="btn stack" onclick="revealed=true;review()">Reveal answer</button>`}</div>
  ${revealed?`<p class="center">How easily did you recall it?</p><div class="rating"><button class="btn outline" onclick="grade(0)">Again<small>10 min</small></button><button class="btn outline" onclick="grade(1)">Hard<small>1 day</small></button><button class="btn" onclick="grade(2)">Good<small>${interval} day${interval>1?'s':''}</small></button></div>`:''}</div>`
  }
  main.innerHTML='<section class="narrow">'+html+'</section>'
@@ -284,6 +289,7 @@ function progress(){
  main.innerHTML=switcher()+intro('Practice log',tracks[selected].long,'Speaking is self-assessed. Your deck has '+db.history+' review attempts across all tracks.')+
  `<div class="grid">${[[n+' / '+list.length,'Pilots completed'],[cardsFor(selected).length,'Expressions in this track'],[due(selected).length,'Cards due in this track']].map(m=>`<div class="box" style="margin:0"><div class="metric">${m[0]}</div><p>${m[1]}</p></div>`).join('')}</div>
  <div class="box">${list.map(({title,ref,level,session:d,open})=>`<div class="line between"><div><div class="label">${ref} · ${levels[level]}</div><h3>${title}</h3><p class="gap"><b>Reading</b> · ${d.read||'No attempt'} &nbsp; <b>Listening</b> · ${d.listen||'No attempt'}<br><b>Speaking</b> · ${({independent:'Self-rated independent',supported:'With help',later:'Deferred'})[d.spoke]||'No attempt'}</p></div><button class="btn outline" onclick="${open}">${d.inProgress||d.step?'Resume':d.done?'Replay':'Start'}</button></div>`).join('')}</div>
+ ${Foundations.progress()}
  <div class="tools"><button class="btn" onclick="go('review');filter=selected;review()">Review this track</button><button class="link" onclick="confirmReset()">Reset Japanese progress</button></div>`
 }
 
@@ -295,3 +301,7 @@ $('course-name').lang='ja'
 save()
 if (typeof location.search === 'string' && new URLSearchParams(location.search).get('lesson') === 'meet-ren') openLesson()
 else go('learn')
+if (typeof location.search === 'string') {
+ const reference = new URLSearchParams(location.search).get('reference')
+ if (reference==='topics' || Foundations.sheets.has(reference)) Shelf.open(reference,main)
+}

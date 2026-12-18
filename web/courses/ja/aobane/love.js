@@ -76,16 +76,18 @@ function stopLines(){
  storyPlayback++;stopAudio()
  if($('playlines'))$('playlines').innerHTML=icon('audio')+' Play scene'
 }
-function playLines(){
+let storyCursor = 0
+function playLines(from=0){
  if($('playlines').textContent.includes('Stop')){stopLines();return}
  const run=++storyPlayback,n=db.lastChapter
  $('playlines').innerHTML='Stop playback'
  const play=i=>{
   if(run!==storyPlayback)return
   if(i===4){stopLines();return}
+  storyCursor=i
   playCard(getStoryCard(n,i),()=>setTimeout(()=>play(i+1),330))
  }
- play(0)
+ play(from)
 }
 function toggleSet(set,i){if(set.has(i))set.delete(i);else set.add(i);drawLines()}
 function drawLines(){
@@ -126,6 +128,7 @@ function openChapter(n){
  ${n<10?`<label><input type="checkbox" ${showKana?'checked':''} onchange="showKana=this.checked;drawLines()"> Kana</label>`:''}</div>
  <div id="lines"></div>
  <div class="note"><b>Listen for this</b>${scene.note}</div>
+ ${Foundations.links(foundationTopics[scene.id])}
  ${lessonId>=0?`<button class="link stack" onclick="start(${lessonId})">Try the lesson · ${scenes[lessonId].title2}</button>`:''}
  <div class="actions">${n?`<button class="link" onclick="openChapter(${n-1})">Previous</button>`:''}<button class="btn hot" onclick="markRead(${n})">${n===29?'Finish scene':db.readChapters[scene.id]?'Next scene':'Mark read & continue'}</button></div></div></section>`
  drawLines();topPage()

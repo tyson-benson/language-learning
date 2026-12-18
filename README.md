@@ -20,6 +20,14 @@ Open [Meet Ren](https://purple-stone-0a8e48d00.3.azurestaticapps.net/?lesson=mee
 
 The player remembers its position in this browser. Start practice whenever you like. Only the practice session updates exercises and review cards. The other sessions still use their existing format.
 
+### Look something up during a lesson
+
+Use **Kana** in the header for the hiragana and katakana charts. Select **Pair scripts** to see the two forms together. Tap a character for its sound. **Foundations** opens the searchable course library. The links below a lesson or chapter take you straight to the relevant topic. Use the button at the bottom of the shelf to return to your place. A playing podcast resumes and a paused one stays paused.
+
+Each topic has a short explanation, an example, a cheat sheet and five-item practice rounds. Use **+** to put an item in the shared review deck. Progress shows separate self-checks for reading, listening and speaking. Looking up a word leaves your scores alone.
+
+The reference uses the recorded cast for matching introductions and vowels. Other pronunciations use the device’s Japanese speech voice, where available. You can open the shelf directly with `?reference=hiragana`, `?reference=katakana` or `?reference=topics`. Use `?lesson=meet-ren&reference=desu` to open a specific topic over the podcast.
+
 ### Run locally
 
 Install [Git LFS](https://git-lfs.com/) and run the following from the repository root after cloning the course branch. The media rules in [`.gitattributes`](.gitattributes) apply across all languages.

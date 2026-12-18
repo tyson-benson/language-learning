@@ -252,7 +252,7 @@ const Learning = (() => {
       media.load()
     }
     load(Number.isInteger(resume.index) && tracks[resume.index] ? resume.index : 0, resume.position, false)
-    return {load, play, pause, seek, speed, changeRepeat, close}
+    return {load, play, pause, seek, speed, changeRepeat, close, get playing() { return playing }}
   }
 
   return { select, progress, player, playlist, intervals, nextReview }

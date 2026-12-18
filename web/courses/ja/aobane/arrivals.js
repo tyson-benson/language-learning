@@ -106,7 +106,9 @@ const arrivalUI = (() => {
       ${is(1) ? '<button class="link pod-return" onclick="openLesson(true)">'+icon('audio')+' '+lessonLabel()+'</button>' : ''}
       <ol class="ar-rail" aria-label="Session progress">${stages.map((label, i) =>
         `<li ${i === pos ? 'aria-current="step"' : i < pos ? 'class="ar-finished"' : ''}>${label}</li>`).join('')}</ol>
-      <div class="box lesson" id="ar-panel">${body}</div>
+      <div class="box lesson" id="ar-panel">${body}
+        ${Foundations.links(Foundations.arrivals[index])}
+      </div>
       ${!done && pos > 0 ? '<button class="link stack" data-ar="prev">Previous step</button>' : ''}
     </section>`
     main.querySelector('.arrival').addEventListener('click', act)

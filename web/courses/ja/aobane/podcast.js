@@ -103,6 +103,7 @@ function openLesson(autoplay = false) {
           </div>
           <p id="pod-error" role="status" hidden></p>
         </div>
+        <div id="pod-topics"></div>
       </div>
       <aside class="pod-rail">
         <div class="between"><h2>Chapters</h2><span>${total} tracks · ${length}</span></div>
@@ -126,6 +127,7 @@ function openLesson(autoplay = false) {
     const t = meetRen[s.index]
     const changed = s.index !== lastState.index
     if (changed) {
+      $('pod-topics').innerHTML = Foundations.links(Foundations.podcast[s.index])
       $('pod-index').textContent = 'Chapter ' + (s.index + 1) + ' of ' + total
       $('pod-title').textContent = t.title
       chapters.forEach((el,i) => i === s.index ? el.setAttribute('aria-current', 'step') : el.removeAttribute('aria-current'))
