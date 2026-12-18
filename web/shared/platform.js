@@ -85,7 +85,9 @@ const Learning = (() => {
       const line = locked >= 0 ? locked : cueAt(position)
       const cue = track().cues[line]
       const mark = cue?.marks?.findLastIndex(at => cue.at + at <= position) ?? -1
-      onChange({ index, track:track(), position, repeat, playing, finished, error, line, mark })
+      const word = cue?.wordTimes?.findIndex(([start,end]) =>
+        position >= cue.at + start && position < cue.at + end) ?? -1
+      onChange({ index, track:track(), position, repeat, playing, finished, error, line, mark, word })
     }
     function listenForBoundary() {
       clearTimeout(timer)
@@ -103,7 +105,7 @@ const Learning = (() => {
       const now = position
       const line = cueAt(now)
       const cue = track().cues[line]
-      const next = cue?.marks?.find(at => cue.at + at > now)
+      const next = (cue?.boundaries ?? cue?.marks)?.find(at => cue.at + at > now)
       const boundary = next == null ? endOf(line) : cue.at + next
       if (boundary > now) timer = setTimeout(syncPosition, Math.max(15, (boundary - now) * 1000))
     }

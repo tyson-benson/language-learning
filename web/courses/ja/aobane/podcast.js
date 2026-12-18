@@ -1,6 +1,9 @@
 // The lesson and the practice attempt have independent bookmarks.
 let lessonDeck = null
+let lessonGuide = null
 function leaveLesson() {
+  lessonGuide?.close()
+  lessonGuide = null
   lessonDeck?.close()
   lessonDeck = null
 }
@@ -27,12 +30,13 @@ function lessonMixes({scene, examples}) {
     const cues = t.cues.map((cue, i) => {
       const at = mix?.at[i] ?? cue.at
       cuts.set(cue.at, at)
+      if (cue.translation) return WordGuide.timed({...cue, at}, cue.translation, 'english')
       if (!cue.model) return {...cue, at}
       const take = mix?.takes?.[example] ?? mode
       example++
       const beats = take === 'practice' ? meetRenBeats[cue.model] : null
       const marks = beats?.map(([ms]) => (80 + ms) / 1000)
-      return {...cue, at, take, beats, marks}
+      return WordGuide.timed({...cue, at, take, beats, marks}, cue.model, take)
     })
     const slides = t.slides.map(shot => ({...shot, at:cuts.get(shot.at)}))
     return {...t, ...mix, mode, cues, slides}
@@ -121,7 +125,7 @@ function openLesson(autoplay = false) {
     <div class="pod-layout">
       <div class="pod-main">
         <div class="pod-art"></div>
-        <div class="pod-now"><span id="pod-who"></span><p id="pod-words"></p><span id="pod-beats" lang="ja" aria-hidden="true" hidden></span><span id="pod-reading"></span></div>
+        <div class="pod-now wg-pair"><span id="pod-who"></span><p id="pod-words"></p><span id="pod-beats" lang="ja" aria-hidden="true" hidden></span><span id="pod-reading"></span><span id="pod-gloss" class="wg-en"></span></div>
         <div class="pod-console">
           <div class="pod-title">
             <div><span id="pod-index"></span><h2 id="pod-title" aria-live="polite"></h2></div>
@@ -142,6 +146,7 @@ function openLesson(autoplay = false) {
             </div>
           </div>
           <p id="pod-error" role="status" hidden></p>
+          ${WordGuide.panels()}
         </div>
         <div id="pod-topics"></div>
       </div>
@@ -154,7 +159,11 @@ function openLesson(autoplay = false) {
       </aside>
     </div>
     <div class="pod-next"><p id="pod-invite">Ready to introduce yourself?</p><button class="btn hot" data-control="practice">${practiceLabel} ${icon('chev')}</button></div>
-    <details class="pod-transcript"><summary>Chapter transcript ${icon('chev')}</summary><div id="pod-lines"></div></details>
+    <details class="pod-transcript"><summary>Chapter transcript ${icon('chev')}</summary>
+      <p id="wg-help">Choose a time to play a line. Hover over a word or tap it for its meaning.</p>
+      <div id="pod-lines"></div>
+    </details>
+    <aside id="wg-card" aria-label="Word guide" hidden></aside>
   </section>`
   const root = main.querySelector('.pod')
   const control = name => root.querySelector('[data-control="' + name + '"]')
@@ -163,6 +172,7 @@ function openLesson(autoplay = false) {
   const base = course.root + 'lessons/meet-ren/'
   const showSlide = typeof Image === 'function' && lessonSlideshow(root.querySelector('.pod-art'), meetRen, base)
   const beats = $('pod-beats')
+  const guide = lessonGuide = WordGuide.mount(root)
   let lastState = {}, state, savedAt = -1
   function showLengths() {
     $('pod-length').textContent = total + ' tracks · ' + lessonLength(mixes)
@@ -192,16 +202,26 @@ function openLesson(autoplay = false) {
       $('pod-duration').textContent = clock(t.duration)
       control('prev').disabled = s.index === 0
       control('next').disabled = s.index === last
-      $('pod-lines').innerHTML = t.cues.map((cue,i) =>
-        `<button data-cue="${i}"><time>${clock(cue.at)}</time><span><b>${cue.who}${cue.take ? ' · ' + dialogueLabels[cue.take] : ''}</b><span${cue.reading?' lang="ja"':''}>${cue.text}</span>${cue.reading?'<small>'+cue.reading+'</small>':''}</span></button>`).join('')
+      $('pod-lines').innerHTML = WordGuide.transcript(t,clock)
+      $('wg-help').hidden = !t.versions
     }
     if (changed || s.line !== lastState.line || s.finished !== lastState.finished) {
       const cue = t.cues[s.line]
       $('pod-who').textContent = s.finished ? 'Lesson complete' : cue?.take
         ? cue.who + ' · ' + dialogueLabels[cue.take] : cue?.who || 'Listen'
-      $('pod-words').textContent = s.finished ? 'Now try greeting Ren yourself.' : cue?.text || (s.index === 1 ? 'By the station map…' : t.summary)
-      $('pod-words').lang = !s.finished && cue?.reading ? 'ja' : 'en'
-      $('pod-reading').textContent = s.finished ? '' : cue?.reading || ''
+      const pair = !s.finished && cue?.pair
+      const original = cue?.translation ? t.cues[s.line-1] : cue
+      const gloss = $('pod-gloss')
+      if (pair) {
+        $('pod-words').innerHTML = WordGuide.japanese(pair)
+        gloss.innerHTML = WordGuide.english(pair)
+      } else {
+        $('pod-words').innerHTML = s.finished ? 'Now try greeting Ren yourself.' :
+          cue ? WordGuide.host(cue.text) : (s.index === 1 ? 'By the station map…' : t.summary)
+        gloss.textContent = ''
+      }
+      $('pod-words').lang = pair ? 'ja' : 'en'
+      $('pod-reading').textContent = s.finished ? '' : original?.reading || ''
       beats.hidden = s.finished || !cue?.beats
       beats.innerHTML = beats.hidden ? '' : cue.beats.map(([,kana],i) =>
         kana ? `<span data-mark="${i}">${kana}</span>` : '').join('')
@@ -212,6 +232,7 @@ function openLesson(autoplay = false) {
         el.classList.toggle('sounding', Number(el.dataset.mark) === s.mark)
       })
     }
+    guide.update(s,changed)
     if (s.playing !== lastState.playing || s.finished !== lastState.finished) {
       const toggle = control('toggle')
       const label = s.playing ? 'Pause' : s.finished ? 'Replay final dialogue' : 'Play'
@@ -269,8 +290,9 @@ function openLesson(autoplay = false) {
     } else if (jumpTo !== undefined) deck.load(jumpTo)
   }
   root.addEventListener('click', event => {
-    const el = event.target.closest('button')
+    const el = event.target.closest('button') || event.target.closest('.wg-row')?.querySelector('[data-cue]')
     if (!el || el.disabled) return
+    if (guide.click(el,event)) return
     const {chapter, cue, control, take, replay} = el.dataset
     if (chapter !== undefined) return jump(Number(chapter))
     const t = state.track

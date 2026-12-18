@@ -55,6 +55,10 @@ Choose how Emi and Ren speak in the station scene, the bilingual replay, the rol
 
 Chapters 4–6 start in **Guided** mode. For example, Ren introduces himself naturally, then sounds out レンです after Ellie explains the timing. You can choose a single delivery for these examples without changing your choice for the scene.
 
+Try **Word guide** in chapter 3. Choose **Replay line** at お名前は？ and watch 名前 and “name” light up together. Hover over either word to see the reading and usage. Click or tap to pause, then choose **Hear word** to listen to the cast recording. The timestamp still plays the whole line.
+
+**Follow audio** underlines words in the player and transcript. **English** shows translations in other chapters. Chapter 3 always pairs both languages. Under **Word guide**, choose colours on hover or tap, always, or off. Expand **Try two more sentences** to see how the colours work when the Japanese verb comes last.
+
 The player remembers its position in this browser. Start practice whenever you like. Only the practice session updates exercises and review cards. The other sessions still use their existing format.
 
 ### Compare ways to say it

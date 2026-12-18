@@ -10,6 +10,7 @@ const tracks = vm.runInNewContext(readFileSync(path.join(dir, 'meet-ren.js'),'ut
 const folder = path.join(dir, 'lessons/meet-ren')
 const files = readdirSync(folder)
 const mixes = vm.runInNewContext(readFileSync(path.join(dir,'meet-ren.js'),'utf8')+'\n'+
+  readFileSync(path.join(dir,'word-guide.js'),'utf8')+'\n'+
   readFileSync(path.join(dir,'podcast.js'),'utf8')+';lessonMixes')
 test('eight complete tracks, six Japanese lines, six English glosses and a clean replay', () => {
   assert.equal(tracks.length,8)

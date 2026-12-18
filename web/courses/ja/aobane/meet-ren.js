@@ -210,7 +210,8 @@ const meetRen = [
       {
         "at": 9.325,
         "who": "Ellie",
-        "text": "Hello."
+        "text": "Hello.",
+        "translation": "emiHello"
       },
       {
         "at": 10.617,
@@ -222,7 +223,8 @@ const meetRen = [
       {
         "at": 11.765,
         "who": "Tom",
-        "text": "Hello."
+        "text": "Hello.",
+        "translation": "renHello"
       },
       {
         "at": 13.03,
@@ -234,7 +236,8 @@ const meetRen = [
       {
         "at": 14.141,
         "who": "Tom",
-        "text": "I'm Ren."
+        "text": "I'm Ren.",
+        "translation": "renName"
       },
       {
         "at": 15.596,
@@ -246,7 +249,8 @@ const meetRen = [
       {
         "at": 16.864,
         "who": "Tom",
-        "text": "And your name?"
+        "text": "And your name?",
+        "translation": "question"
       },
       {
         "at": 18.507,
@@ -258,7 +262,8 @@ const meetRen = [
       {
         "at": 19.704,
         "who": "Ellie",
-        "text": "I'm Emi."
+        "text": "I'm Emi.",
+        "translation": "emiName"
       },
       {
         "at": 21.239,
@@ -270,7 +275,8 @@ const meetRen = [
       {
         "at": 23.085,
         "who": "Tom",
-        "text": "Thank you."
+        "text": "Thank you.",
+        "translation": "thanks"
       }
     ],
     "slides": [
@@ -454,6 +460,7 @@ const meetRen = [
       },
       {
         "at": 18.61,
+        "naturalEdges": [85, 315, 610],
         "who": "Ren",
         "text": "レンです。",
         "reading": "Ren desu.",

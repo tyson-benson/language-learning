@@ -1,0 +1,113 @@
+/* Every role has a text label. A solid underline follows speech independently. */
+.wg-pair [data-role], .wg-key [data-role], .wg-class { --ink-role:#145c9a; --wash:#dcefff }
+[data-role="name"]:is(.wg-token,.wg-class), .wg-key [data-role="name"] { --ink-role:#64379d; --wash:#f0e5ff }
+[data-role="pronoun"]:is(.wg-token,.wg-class), .wg-key [data-role="pronoun"] { --ink-role:#a12860; --wash:#ffe1ef }
+[data-role="verb"]:is(.wg-token,.wg-class), .wg-key [data-role="verb"] { --ink-role:#a4321f; --wash:#ffe3da }
+[data-role="adverb"]:is(.wg-token,.wg-class), .wg-key [data-role="adverb"] { --ink-role:#4b6414; --wash:#e6f4bf }
+[data-role="adjective"]:is(.wg-token,.wg-class), .wg-key [data-role="adjective"] { --ink-role:#176340; --wash:#d4f7df }
+[data-role="particle"]:is(.wg-token,.wg-class), .wg-key [data-role="particle"] { --ink-role:#865000; --wash:#ffeab3 }
+[data-role="grammar"]:is(.wg-token,.wg-class), .wg-key [data-role="grammar"] { --ink-role:#884219; --wash:#ffdbbd }
+[data-role="phrase"]:is(.wg-token,.wg-class), .wg-key [data-role="phrase"] { --ink-role:#006462; --wash:#cff5ef }
+
+.pod .pod-title { flex-wrap:nowrap }
+.pod-title > div { min-width:0 }
+.pod .wg-token {
+  display:inline; width:auto; min-height:0; margin:0; padding:.06em .035em; transition:none;
+  border-radius:.22em; line-height:inherit; font:inherit; letter-spacing:inherit; color:inherit;
+  text-decoration:underline dotted; text-underline-offset:.19em; text-decoration-color:#7894a5;
+}
+.pod .wg-token:is(:hover,:focus-visible,.wg-match) { color:inherit; background:transparent; text-decoration:underline }
+.pod[data-colours=always] .wg-token,
+.pod[data-colours=inspect] .wg-token.wg-match {
+  color:var(--ink-role); background:var(--wash); text-decoration:none
+}
+.pod[data-colours=always] .wg-ja .wg-token + .wg-token,
+.pod[data-colours=always] #pod-words .wg-token + .wg-token { margin-left:.08em }
+.pod[data-follow=true] .wg-spoken { box-shadow:inset 0 -3px currentColor; text-decoration:none }
+.pod[data-follow=true]:not([data-colours=always]) .wg-token.wg-spoken:not(.wg-match) {
+  background:#cbeee4; color:#114437
+}
+.pod .wg-token.wg-match { outline:2px solid currentColor; outline-offset:1px; position:relative; z-index:1 }
+.pod .wg-token:focus-visible { outline:3px solid #ea7633; outline-offset:2px }
+.pod-now .wg-token.wg-match { outline-color:white }
+.pod-now:has(.wg-token) { padding-block:12px }
+#pod-gloss { font-size:17px; font-weight:700; margin-top:3px }
+#pod-gloss:empty, .pod[data-english=false] #pod-gloss, .pod[data-english=false] .wg-extra { display:none }
+.pod-now #pod-reading { font-size:15px; line-height:1.5 }
+.pod-now #pod-words { line-height:1.6 }
+.pod-now #pod-words:lang(ja) { margin:1px 0 2px }
+#pod-beats { margin:4px 0 3px }
+
+.wg-tools,.wg-setting,.wg-key { display:flex; align-items:center; flex-wrap:wrap; gap:6px }
+.wg-tools { gap:5px; margin:12px auto 0; justify-content:space-between; max-width:490px; border-top:1px solid var(--line); padding-top:6px }
+.wg-tools button,#wg-card button,.wg-setting button { font-size:14px; display:inline-flex; align-items:center; justify-content:center; gap:5px; color:var(--teal); min-height:44px; padding:0 6px; border-radius:9px }
+.wg-tools button[aria-pressed]::before { content:''; width:13px; height:13px; border:1px solid #77919c; border-radius:4px; background:white }
+.wg-tools button[aria-pressed=true]::before { content:'✓'; display:grid; place-items:center; background:var(--teal); color:white; border-color:var(--teal); font:700 11px/1 sans-serif }
+.wg-tools button:hover,.wg-setting button:hover,.wg-tools [aria-expanded=true] { background:var(--tint) }
+.wg-tools button:disabled { opacity:.8; cursor:help }
+.wg-tools [aria-expanded=true] svg:last-child { transform:rotate(180deg) }
+#wg-options { margin:6px auto; max-width:490px; padding:12px 14px; border-radius:14px; background:var(--paper); border:1px solid var(--line) }
+.wg-setting { justify-content:space-between; font-size:15px }
+#wg-colours { border:1px solid #b9c9cf; padding:8px 6px; border-radius:8px; background:white; min-height:42px; max-width:100%; font-size:15px }
+#wg-options p,#wg-help { margin:8px 0 12px; font-size:14px }
+.wg-key span,.wg-class { color:var(--ink-role); background:var(--wash); padding:4px 8px; border-radius:7px; font-weight:bold; font-size:13px }
+.wg-samples { margin-bottom:0; padding:0 12px }
+.wg-samples summary { font-size:15px; padding:12px 0; justify-content:space-between }
+.wg-sample { border-top:1px solid var(--line); padding:6px 0 14px }
+.wg-ja { font-size:20px; font-weight:600; line-height:2; overflow-wrap:anywhere }
+.wg-en { line-height:1.75; font-size:16px }
+.wg-sample .wg-token { display:inline-block; min-height:32px; padding:0 .08em }
+.wg-sample .wg-setting { font-size:14px }
+#wg-help { margin:-5px 18px 12px }
+.wg-transcript { padding:8px 14px; border-radius:12px }
+.wg-row { display:grid; grid-template-columns:53px 1fr; gap:12px; align-items:start; padding:4px 0; cursor:pointer }
+.wg-row + .wg-row { padding-top:8px }
+.wg-row .wg-jump { display:flex; flex-direction:column; justify-content:center; gap:2px; min-height:54px; align-items:center; border:1px solid var(--line); font-weight:bold; padding:2px 4px; color:var(--teal); background:white }
+.wg-row .wg-jump svg { width:16px; height:16px }
+.wg-row .wg-jump[aria-current=true] { color:white; background:var(--teal) }
+.wg-row .wg-jump[aria-current=true] time { color:white }
+.wg-row b { color:var(--muted); font-size:14px }
+.wg-row:has([aria-current=true]) b { color:var(--teal) }
+.wg-transcript:has([aria-current=true]) { background:#eff7f5 }
+.wg-extra { padding-left:65px }
+.wg-row .wg-token { display:inline-block; min-height:30px; padding:0 .11em }
+.wg-row .wg-ja .wg-token { min-width:28px }
+.wg-row .wg-en { font-weight:500 }
+.wg-row small { margin-top:0 }
+.wg-row .wg-token:lang(en), .wg-sample .wg-token:lang(en) { padding:0 .015em; min-width:0 }
+#wg-card {
+  position:fixed; z-index:12; width:min(360px,calc(100vw - 20px)); max-height:calc(100dvh - 24px);
+  overflow:auto; overscroll-behavior:contain; padding:8px 16px 14px; background:white;
+  border:1px solid #b9cdce; border-radius:18px; box-shadow:0 10px 44px #0b233d35,0 3px 8px #0b233d15;
+}
+#wg-card [data-wg=close] { color:var(--muted); width:44px; margin-right:-9px }
+#wg-card [data-wg=listen] { background:var(--ink); color:white; padding:0 13px }
+#wg-card [data-wg=listen]:hover { background:var(--teal) }
+#wg-card .wg-actions { position:sticky; bottom:-14px; padding:8px 0 10px; margin-bottom:-10px; background:white }
+#wg-card .wg-actions button { font-size:clamp(12px,3.7vw,14px) }
+#wg-card .wg-actions button svg { width:16px; height:16px }
+.pod [aria-busy=true] svg { color:#f8a355 }
+.wg-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 12px; font-size:15px; color:var(--muted) }
+.wg-head strong { font-size:25px; line-height:1.55; color:var(--ink) }
+#wg-description { margin:3px 0 4px }
+#wg-description p { font-size:14px; line-height:1.5; margin-top:6px }
+#wg-status { font-size:14px; color:#8b3829 }
+@media(max-width:500px) {
+  #wg-description p { margin-top:4px; line-height:1.4 }
+  #wg-card .wg-actions { padding-top:5px }
+  .wg-head strong { font-size:23px }
+  .wg-tools { gap:1px }
+  .wg-tools button { gap:4px; padding:0 2px; font-size:13px }
+  .wg-tools button[data-wg=options] svg:first-child { display:none }
+  #wg-options { padding:10px }
+  #wg-colours { font-size:16px }
+  .wg-transcript { padding:6px 8px }
+  .wg-sample .wg-ja { font-size:18px }
+  .wg-row { column-gap:10px }
+  #pod-words:lang(ja) { font-size:clamp(18px,5.4vw,23px) }
+}
+@media(max-width:365px) {
+  .wg-tools button { font-size:12px }
+  .wg-tools button[data-wg=options] svg { display:none }
+  #pod-words:lang(ja) { font-size:5.1vw }
+}

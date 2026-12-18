@@ -24,6 +24,16 @@ Chapters 4–6 default to **Guided**. Choose the delivery for each example accor
 
 For **Sound it out**, mark the beats of each selected take by ear against the waveform. The highlights guide listening. Boundaries within continuous sounds are approximate, particularly the nasal in こんにちは and the long vowel in ありがとう. Keep the written う as a second beat of the long *ō*.
 
+### Bilingual word guide
+
+The pilot uses [handwritten entries and timing](../web/courses/ja/aobane/word-guide.js) for this scene and two short examples. Introduce the meaning that fits the scene first. Give the reading of the whole word before discussing any other readings of its kanji. Keep politeness, implied subjects and alternate meanings in the usage notes.
+
+Colour follows the Japanese role. Link English spans by the Japanese word’s position, even when the order changes. For example, 好き is a な-adjective even where the translation uses “like”. In お名前は？ link 名前 to “name”. Neither the polite お nor the topic marker は means “your”. Give spoken English words without a direct match a negative slot to follow their timing without adding a dictionary link.
+
+Keep each translation immediately after its matching Japanese cue in the bilingual track. Add boundaries in milliseconds relative to each cue, from the first onset to the final release. Mark pauses explicitly. Use the selected take’s actual clock, including any exceptions for edited clips. The player combines these events with the kana beats. The host commentary stays at sentence level. The short dictionary listens use the slower cast recordings or the original example clips. Check cuts in context, especially particles that run into the next word.
+
+Run `node --test` and check the word pairs during replay, loops, a recording change and a transcript jump. Check tapping on a phone and keyboard focus after Escape. Hold the bookmark while the word plays.
+
 ### Natural performance and teaching notes
 
 | Moment | Performance |
