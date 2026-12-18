@@ -1,0 +1,31 @@
+name: Import Aobane production issues
+on:
+  push:
+    branches: [ops/aobane-1272]
+    paths: ['publish-ja.cjs', '.github/workflows/import-aobane.yml']
+concurrency:
+  group: aobane-issue-import
+  cancel-in-progress: false
+permissions:
+  contents: read
+  issues: write
+jobs:
+  import:
+    if: github.repository == 'tyson-benson/language-learning'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+      - name: Verify the approved set of production briefs
+        run: |
+          node --test tests/production-github.test.js
+          node production/ja-aobane/plan.cjs wave B01 | node production/ja-aobane/github.cjs
+      - name: Import and verify 212 modules and 1060 episodes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node publish-ja.cjs

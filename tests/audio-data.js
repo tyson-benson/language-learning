@@ -11,4 +11,5 @@ for (const file of course.scripts) {
     vm.runInContext(read(course.root+file),context,{filename:file})
 }
 module.exports = vm.runInContext(`({WordGuide,GuideData,lessonMixes,audioLessons,recordings,
-  lessonAudio,scenes,arrivals,cast,Foundations,Ways,tracks,meetRen})`,context)
+  lessonAudio,scenes,arrivals,cast,Foundations,Ways,tracks,meetRen,
+  levels,courseMap,foundationTopics})`,context)
