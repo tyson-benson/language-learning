@@ -175,7 +175,7 @@ const Shelf = (() => {
   }
   function saved(row) {
     const added = F.alreadySaved(row)
-    return btn('save',added ? icon('check') : '<span aria-hidden="true">＋</span>',
+    return btn('save',icon(added ? 'check' : 'plus'),
       `class="fd-save" data-row="${rowIndex(row)}" aria-label="${added?'In review':'Add to review'} · ${escape(row[0])}" ${added?'disabled':''}`)
   }
   function rowIndex(row) { return sheet().rows.indexOf(row) }

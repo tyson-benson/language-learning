@@ -2,6 +2,7 @@ const $=x=>document.getElementById(x), main=$('app')
 const icons={play:'<path fill="currentColor" stroke="none" d="M6 3.8Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z"/>',audio:'<path d="M11 4 5 9H2v6h3l6 5zM15 8q4 4 0 8M18 4q7 8 0 16"/>',close:'<path d="M5 5l14 14M19 5 5 19"/>',chev:'<path d="m6 9 6 6 6-6"/>',bus:'<rect x="4" y="3" width="16" height="16" rx="4"/><path d="M4 12h16M4 7h16M7 19v3m10-3v3M8 15.5h.5m7 0h.5"/>',train:'<rect x="5" y="2" width="14" height="16" rx="4"/><path d="M5 11h14M5 6h14M9 18l-4 4m10-4 4 4M8 21h8M12 6v5M9 14h.4m5.2 0h.4"/>',talk:'<path d="M5 15H3V4h14v3M8 8h13v10h-3l-4 4v-4H8zM11 12h7m-7 3h4"/>',check:'<path d="m4 12 5 5L20 6"/>',mic:'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/>',time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',book:'<path d="M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 1v14"/>'}
 function icon(i){return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[i]}</svg>`}
 Object.assign(icons,{
+ plus:'<path d="M6 12h12M12 6v12"/>',
  heart:'<path d="M12 20.8 3.4 12.2A5.9 5.9 0 0 1 12 4.3a5.9 5.9 0 0 1 8.6 7.9Z"/>',
  pad:'<path d="M7 5c-3 0-4 3-5 10-1 6 3 5 6 0h8c3 5 7 6 6 0-1-7-2-10-5-10zM6 10h4m-2-2v4m7-1h.1m2.4-2h.1"/>',
  screen:'<rect x="2" y="4" width="20" height="14" rx="3"/><path d="m10 8 5 3-5 3zM8 21h8"/>',
