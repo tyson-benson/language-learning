@@ -166,7 +166,9 @@ const Learning = (() => {
       locked = -1
       if (repeat === 'line') repeat = 'off'
       position = Number.isFinite(from) && from > 0 && from < track().duration ? from : 0
-      media.src = base + track().file
+      // A learner may still have yesterday's mix cached with different cue times.
+      const {file, audioRevision} = track()
+      media.src = base + file + (audioRevision ? '?v=' + encodeURIComponent(audioRevision) : '')
       if (position) media.currentTime = position
       speed(rate)
       if (start) play()

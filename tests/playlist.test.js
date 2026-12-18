@@ -1,6 +1,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const {readFileSync, readdirSync} = require('node:fs')
+const {createHash} = require('node:crypto')
 const path = require('node:path')
 const vm = require('node:vm')
 const {playlist} = require('../web/shared/platform')
@@ -13,6 +14,7 @@ test('eight complete tracks, six Japanese lines, six English glosses and a clean
   assert.deepEqual(Array.from(tracks,t=>t.file).sort(),files.filter(f=>f.endsWith('.mp3')).sort())
   for (const t of tracks) {
     const data = readFileSync(path.join(folder,t.file))
+    assert.equal(t.audioRevision, createHash('sha256').update(data).digest('hex').slice(0,12), t.file)
     assert.equal(data.toString('ascii',0,3),'ID3')
     assert.ok(Math.abs(data.length/12000 - t.duration)<.18, t.file)
     assert.ok(t.cues.length)
@@ -77,7 +79,7 @@ test('each chapter advances once and reaching the end stops before practice', ()
   deck.play()
   for(const [n,t] of tracks.entries()){
     assert.equal(ui.index,n)
-    assert.equal(audio.file,'lesson/'+t.file)
+    assert.equal(audio.file,'lesson/'+t.file+'?v='+t.audioRevision)
     assert.equal(audio.paused,false)
     const stale=audio.onended
     audio.onended()

@@ -2,29 +2,24 @@
 
 ## Performance
 
-The lesson is set on a spring morning in Aobane. Emi looks for her name badge. Ren’s easy greeting gives her the confidence to answer. Tom shares the learner’s uncertainty and lets Ellie guide him. Leave the two response windows in chapter 7 quiet so the learner has time to answer.
+Emi is a customer collecting a badge. Ren is the transport worker helping her. They have just met. Play the exchange as an ordinary, courteous transaction. The station sounds and the change of viewpoint do most of the storytelling.
 
-These are the directed lines selected for the mix. In the English prompts, “Emmy” is a pronunciation aid for Emi. Keep her name as Emi in the lesson. The other lines retain the original models and explanations. For a short Japanese line, listen through each generated take to catch duplicated greetings, clipped syllables and unnatural emphasis before mixing. See [ElevenLabs audio tags](https://elevenlabs.io/blog/elevenlabs-audio-tags-list).
+### Teaching voices
 
-| Speaker | Direction and line |
+Ellie and Tom speak at a comfortable conversational pace. Give the listener a moment to think after a question. Tom can sound curious without lowering his voice to a whisper. The untagged listening prompt in chapter 1 is the reference for his teaching voice. Use Ellie’s explanation of the two beats of レン in chapter 5 as her reference.
+
+Keep the original cast IDs in the [production guide](courses.md). The English spelling “Emmy” in a recording prompt is a pronunciation aid. Display Emi in the lesson.
+
+### Choices in this mix
+
+| Moment | Performance |
 | --- | --- |
-| Emi | `[a little nervous, polite] こんにちは。` |
-| Ren | `[warm and welcoming] こんにちは。` |
-| Ren | `[friendly, clear] レンです。` |
-| Emi | `[relieved, smiling] えみです。` |
-| Ren | `[warmly] ありがとうございます。` |
-| Ellie | `[warmly] Welcome to your first Japanese lesson. I'm Ellie, your teacher. [storytelling] Picture this. Your train’s just pulled in. There’s a little wooden desk by the station map, covered in name badges. [playfully] One of them is yours. Can you spot it?` |
-| Tom | `[cheerfully] And I'm Tom, Ellie's teaching assistant. [chuckles] I can picture myself standing there, pretending I can read them. [curious] What do I actually say?` |
-| Ellie | `[reassuring] Start with hello. Today you'll learn to catch someone's name, and give your own. [storytelling] Emmy's just stepped off the train. Over by the map, Ren looks up and smiles. She takes a breath.` |
-| Tom | `[quietly intrigued] Listen for the moment he asks her a question. [short pause] Here she goes.` |
-| Tom | `[curious] Hang on, I caught that first word twice. Was Ren just saying the same thing back to her?` |
-| Tom | `[pleased] There! I can say hello. [curious] Now where does Ren tell us his name?` |
-| Tom | `[puzzled] In English I said, “I’m Ren.” [short pause] Where’s the word for “I”?` |
-| Tom | `[surprised] That was short. Did he really just say, “Your name?”` |
-| Tom | `[thoughtful] I’ve heard people put “san” after a name. [curious] Should I use it when I say mine?` |
-| Tom | `[smiling] Oh, he's found it! [curious] What does Ren say as he hands her the badge?` |
-| Tom | `[encouraging] Your turn. Picture yourself at the desk. Ren's looking right at you. Say hello back, then tell him your name when he asks.` |
-| Ellie | `[pleased] There you go! You've just made your first introduction. [warmly] Listen to that scene one last time, without the station sounds. You can play it at half speed, or head straight into practice.` |
+| Opening | Ellie invites the learner to imagine the station. Tom asks what to say in his normal voice. Ellie finishes the scene setting on Ren’s smile. |
+| Listening instruction | Tom says “First time through, just listen. See if you can hear the moment Ren asks a question.” Use an ordinary speaking voice. |
+| Greeting and introduction | Use the clean takes `intro-10` and `intro-7` for Emi. Ren’s greeting and name come from `intro-0`, separated at the natural pause. His question is `intro-11`. |
+| The handover | Ren’s slightly warmer `[warmly] ありがとうございます。` coincides with the handover. This is the only tagged Japanese line in this scene. |
+| Language notes | A little curiosity suits Tom’s question about さん. Let wording and timing carry the other questions. Use `intro-6` to isolate レンです. Keep えみです matter-of-fact on every repetition. |
+| Role-play | Tom invites the learner to picture the desk. Hold the first-person view and leave both response windows quiet. Ellie acknowledges the learner’s first introduction in a speaking voice. |
 
 ## Visual continuity
 
