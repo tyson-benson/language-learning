@@ -1,7 +1,7 @@
 // A sheet is shared by all four stories. Looking something up never earns a score.
 const Foundations = (() => {
   const groups = ['Sounds and writing', 'Numbers and quantities', 'Time and calendar',
-    'People and feelings', 'The world around us', 'Everyday life', 'Actions and descriptions', 'Building sentences']
+    'People and feelings', 'The world around us', 'Everyday life', 'Actions and descriptions', 'Building sentences', 'Conversation and speech styles']
   const skills = ['Reading', 'Listening', 'Speaking']
   const sheets = new Map(foundationSheets.map(sheet => [sheet.id, sheet]))
   const kanaIds = ['hiragana', 'katakana']
@@ -13,14 +13,22 @@ const Foundations = (() => {
     sheets.set(id, {id, title: index ? 'Katakana' : 'Hiragana', rows, group: 0})
   }
   const arrivals = [
-    ['names', 'desu'], ['vowels', 'hiragana'], ['beats', 'katakana'], ['names', 'questions'],
-    ['scripts', 'katakana'], ['clarification', 'requests'], ['questions', 'desu'], ['names', 'vowels']
+    ['names', 'desu','politeness'], ['vowels', 'hiragana'], ['beats', 'katakana'], ['names', 'questions'],
+    ['scripts', 'katakana'], ['clarification', 'requests','fillers'], ['questions', 'desu','aizuchi'], ['names', 'vowels']
   ]
   const podcast = [
-    ['names', 'scripts'], ['names', 'desu'], ['names', 'questions'], ['particles', 'hiragana'],
+    ['names', 'scripts','politeness'], ['names', 'desu'], ['names', 'questions','aizuchi'], ['particles', 'hiragana'],
     ['desu', 'beats'], ['questions', 'politeness'], ['names', 'desu'], ['beats', 'names']
   ]
   const related = {
+    politeness:['speech-endings','familiarity','respectful','humble','workplace','softening','character-voice'],
+    'speech-endings':['politeness','tense','negatives'], familiarity:['politeness','names','aizuchi'],
+    respectful:['humble','workplace','politeness'], humble:['respectful','workplace','politeness'],
+    workplace:['aizuchi','softening','respectful','humble'], softening:['invitations','requests','politeness'],
+    'character-voice':['interjections','onomatopoeia','speech-endings'],
+    fillers:['aizuchi','interjections','workplace'], aizuchi:['fillers','interjections','politeness'],
+    interjections:['aizuchi','fillers','onomatopoeia'], onomatopoeia:['mimetics','feelings-sounds','interjections'],
+    mimetics:['onomatopoeia','feelings-sounds','weather'], 'feelings-sounds':['mimetics','onomatopoeia','feelings'],
     names:['desu','questions'], desu:['names','negatives'], questions:['particles','politeness'],
     signs:['scripts','directions'], beats:['small-kana','vowels'], vowels:['hiragana','beats'],
     particles:['questions','locations'], scripts:['hiragana','katakana'],
@@ -34,8 +42,8 @@ const Foundations = (() => {
     clips.set(recordings[id].text.replace(/。$/, ''), id)
   }
   for (const [i, kana] of Array.from('あいうえおアイウエオ').entries()) clips.set(kana, 'intro-vowel-' + i%5)
-  function links(ids) {
-    return `<div class="fd-links"><button class="fd-label" type="button" aria-haspopup="dialog" onclick="Shelf.open('topics',this)">${icon('book')} Foundations</button>` +
+  function links(ids, label=true) {
+    return `<div class="fd-links">${label ? `<button class="fd-label" type="button" aria-haspopup="dialog" onclick="Shelf.open('topics',this)">${icon('book')} Foundations</button>` : ''}` +
       ids.map(id => `<button type="button" aria-haspopup="dialog" onclick="Shelf.open('${id}',this)">${sheets.get(id).title}${icon('chev')}</button>`).join('') + '</div>'
   }
   function roman([,reading,,override]) {

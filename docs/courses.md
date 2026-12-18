@@ -95,6 +95,26 @@ The first pilot is B01-01, Meet Ren. Keep dialogue, host commentary and practice
 4. Balance normal speech first. If a scene genuinely calls for a whisper, preserve its lower level relative to nearby speech and ease the background down if necessary. Avoid normalising an intentional whisper up to the level of an instruction. Check the finished mix on headphones and a phone speaker.
 5. Apply the selected take consistently across the scene, translation, breakdown and replay. Update the transcript, slide cues and chapter marks whenever the timing changes. Set each track’s `audioRevision` to the first 12 hexadecimal characters of the finished MP3’s SHA-256 so browsers fetch the matching mix.
 
+## Teach speech style in every episode
+
+Treat the audience as part of the communicative task. Keep the dramatised dialogue intact. For every new episode, choose a specific contrast and teach it within the planned time. Give the learner a reason for changing how they speak. A friend may start using a name without さん, a workshop leader may address a guest, or a colleague may speak on behalf of the business.
+
+| Level | What to practise | Evidence in the final task |
+| --- | --- | --- |
+| Beginner | Recognise familiar speech and start politely with someone new. Provide both kana readings. | Choose a suitable greeting, question or reply with a new person. |
+| Intermediate | Rephrase the intent with a different listener, including how to wait, acknowledge and give the floor back. | Explain a change in wording and adapt a second turn to the reply. |
+| Advanced | Track who acts, whose organisation is represented, and what an apparent change of distance achieves. | Handle a changed audience or explain a deliberate exception such as playful formality. |
+
+In each planned podcast, put an optional **Same thought, different company** segment after the relevant explanation. Have the teachers name the new listener and point out one audible change. The actor should deliver each version naturally. Keep the segment independently replayable and preserve the original scene in both replays. The current Meet Ren player offers the comparison through its shelf, with no extra recorded chapter.
+
+### Author a comparison
+
+The track files named `ways-*.js` hold one list for each permanent module ID in episode order. The first Japanese text and translation come from the episode. Each row holds a pair of style codes, two short context labels, an alternative Japanese line and a coaching note. For beginners and voiced pilots append the alternate kana first, followed by the original kana. Space the words and separate particles while retaining their spelling. For example, the particle は appears as は in kana and wa in rōmaji. Include the word boundaries even for lines that already use kana.
+
+Use `c` for casual, `p` for everyday polite, `r` for respectful, `h` for humble, `f` for formal and `s` for a special context. These are teaching cues. Choose the most relevant feature of the line. They can overlap in actual speech. Never change the subject of an action to force a respectful or humble form. An alternate can change several words while keeping the same communicative intent.
+
+Keep the original, alternate and any extra variants in stable positions. Base curriculum cards retain `ex-` IDs and existing reader lines retain `line-` IDs. New variants use `way:<key>:<position>`. The story comparison uses the zero-based line index in `ways-scenes.js`. Keep it out of role play until the learner can see both parts. Map the station sessions and podcast chapters to `Ways` keys, giving sound drills a separate application phrase. Use a matching speaker and recording for an existing performance. Never infer the speaker from text alone.
+
 ## Japanese Foundations
 
 Foundations is shared across the four Japanese tracks. A topic is a short optional explanation with a reference sheet and recall practice. Keep the main narrative understandable without a visit. The reference catalogue does not contribute extra hours to story totals.
@@ -102,8 +122,10 @@ Foundations is shared across the four Japanese tracks. A topic is a short option
 ### Linking a story to a topic
 
 1. Choose the concept that explains the current line. In Meet Ren chapter 5 the two topics are the polite ending です and the two beats of レン. A later lesson can use the same topic without creating a second copy.
-2. Use stable topic IDs from the three foundation data files. Give every module a short list in `foundationTopics`, and each voiced scene a more specific entry in `pilotTopics`. The reader uses the module's list. Each station session and podcast chapter has its own list in `foundations.js`.
+2. Use stable topic IDs from the foundation data files. Give every module a short list in `foundationTopics`, and each voiced scene a more specific entry in `pilotTopics`. The reader uses the module's list. Each station session and podcast chapter has its own list in `foundations.js`.
 3. Render `Foundations.links(ids)` beside the teaching point. Keep the underlying lesson mounted. The shelf holds the original opener, scroll position and playback state even if the learner follows several related topics. Closing the shelf restores that state. The podcast continues from its paused media time. The story reader repeats the interrupted line. One-off samples and microphone recording stop when the shelf opens.
+
+Use `foundation-conversation.js` to add response words and sound-symbolic language. Pair an expression with its context and supply a concrete English cue for recall. Use `conversationCues` for brief listen-and-reveal examples. In `conversation-links.js` link guides to relevant story moments, including a negotiation where a short acknowledgement might be mistaken for consent. The two types of listening checks are independent. Revealing a guide explanation leaves all scores untouched.
 
 ### Maintaining reference entries
 

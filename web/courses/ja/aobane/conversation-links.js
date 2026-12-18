@@ -1,0 +1,98 @@
+// Extra reading for particular story moments. Keep these tied to a task or
+// exchange so the original grammar and vocabulary links stay relevant too.
+const conversationLinks = {
+  // Everyday Aobane
+  B01: ['fillers'],
+  B05: ['softening', 'fillers'],
+  B06: ['mimetics'],
+  B07: ['onomatopoeia', 'mimetics'],
+  B08: ['speech-endings', 'aizuchi'],
+  B09: ['interjections'],
+  B10: ['speech-endings'],
+  I03: ['softening'],
+  I04: ['onomatopoeia'],
+  I05: ['fillers'],
+  I06: ['aizuchi'],
+  I07: ['interjections'],
+  I11: ['mimetics'],
+  I14: ['feelings-sounds'],
+  I15: ['respectful'],
+  I16: ['workplace', 'fillers'],
+  I20: ['softening'],
+  A01: ['fillers'],
+  A08: ['aizuchi'],
+  A11: ['respectful'],
+  A19: ['mimetics'],
+  A27: ['onomatopoeia'],
+  A29: ['feelings-sounds'],
+  A30: ['humble', 'workplace'],
+
+  // Anime and gaming
+  FB01: ['familiarity'],
+  FB02: ['speech-endings'],
+  FB04: ['interjections'],
+  FB05: ['softening'],
+  FB06: ['character-voice', 'speech-endings'],
+  FI03: ['character-voice'],
+  FI04: ['interjections'],
+  FI10: ['fillers'],
+  FI11: ['interjections'],
+  FI16: ['humble'],
+  FA01: ['character-voice', 'softening'],
+  FA09: ['character-voice', 'familiarity'],
+  FA11: ['familiarity'],
+  FA14: ['fillers'],
+  FA15: ['onomatopoeia'],
+  FA17: ['interjections', 'feelings-sounds'],
+  FA18: ['mimetics'],
+  FA19: ['onomatopoeia'],
+  FA20: ['character-voice'],
+  FA23: ['respectful', 'humble'],
+
+  // Snow partnerships
+  SB01: ['humble', 'workplace'],
+  SB02: ['softening'],
+  SB03: ['mimetics'],
+  SB05: ['workplace', 'respectful'],
+  SB07: ['aizuchi'],
+  SB10: ['humble'],
+  SI01: ['workplace'],
+  SI02: ['respectful'],
+  SI03: ['aizuchi'],
+  SI07: ['fillers'],
+  SI09: ['aizuchi', 'workplace'],
+  SA04: ['aizuchi'],
+  SA07: ['humble'],
+  SA12: ['softening'],
+  SA14: ['aizuchi'],
+
+  // The language of love
+  LB02: ['interjections'],
+  LB04: ['softening', 'feelings-sounds'],
+  LB06: ['familiarity', 'speech-endings'],
+  LB07: ['onomatopoeia', 'mimetics'],
+  LB10: ['feelings-sounds'],
+  LI01: ['interjections'],
+  LI03: ['familiarity'],
+  LI05: ['aizuchi'],
+  LI08: ['fillers'],
+  LI11: ['onomatopoeia'],
+  LI13: ['feelings-sounds'],
+  LI14: ['mimetics'],
+  LA01: ['feelings-sounds'],
+  LA02: ['onomatopoeia'],
+  LA03: ['fillers'],
+  LA06: ['familiarity'],
+  LA07: ['aizuchi'],
+  LA08: ['feelings-sounds'],
+  LA15: ['humble'],
+  LA17: ['onomatopoeia'],
+  LA19: ['interjections'],
+  LA21: ['respectful', 'onomatopoeia']
+}
+
+for (const [ref,ids] of Object.entries(conversationLinks)) {
+  for (const topics of [foundationTopics[ref],pilotTopics[ref]]) {
+    if (topics) for (const id of ids) if (!topics.includes(id)) topics.push(id)
+  }
+}

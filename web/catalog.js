@@ -8,12 +8,14 @@ const catalog = [
     languageName: 'Japanese',
     root: 'courses/ja/aobane/',
     legacyKey: 'aobane.story.v1',
-    styles: ['style.css', 'arrivals.css', 'podcast.css', 'foundations.css'],
+    styles: ['style.css', 'arrivals.css', 'podcast.css', 'foundations.css', 'ways.css'],
     scripts: [
       'curriculum.js', 'scenes.js', 'modules.js', 'special.js',
       'love-data.js', 'love.js', 'course-map.js', 'openers.js', 'recordings.js', 'arrival-data.js',
       'kana.js', 'foundation-basics.js', 'foundation-everyday.js', 'foundation-grammar.js',
-      'foundation-links.js', 'foundations.js', 'shelf.js',
+      'foundation-conversation.js', 'foundation-links.js', 'conversation-links.js', 'foundations.js',
+      'ways-core.js', 'ways-advanced.js', 'ways-fandom.js', 'ways-snow.js', 'ways-love.js',
+      'ways-more.js', 'ways-scenes.js', 'ways.js', 'shelf.js',
       'audio.js', 'arrivals.js', 'meet-ren.js', 'podcast.js', 'app.js'
     ]
   }

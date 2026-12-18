@@ -49,11 +49,23 @@ Open [Meet Ren](https://purple-stone-0a8e48d00.3.azurestaticapps.net/?lesson=mee
 
 The player remembers its position in this browser. Start practice whenever you like. Only the practice session updates exercises and review cards. The other sessions still use their existing format.
 
+### Compare ways to say it
+
+Select **Ways to say it** beside any of the 1,060 episode examples. Each comparison keeps the original line, changes the audience and explains one significant difference. Open `?lesson=FB02&reference=ways:FB02-2` to hear Ren ask a new fan which episode they have watched. Try the same question with a close friend or a guest at a screening.
+
+- **Compare** plays each model in turn. All beginner comparisons and all 15 pilot expressions include kana and optional rōmaji. The original recordings are used where available. Alternate lines use a Japanese system voice.
+- **Recognise** asks which situation fits the version you hear. A transcript is available if you need it.
+- **Say it** gives you an audience and meaning before showing a possible reply. Assess whether your wording fits. Your latest recognition and speaking results appear separately in Progress. Save a model with its audience to review later.
+
+The station sessions and podcast chapters offer short comparisons without changing the recording. The 50 scenes in the story reader have their own comparisons in **Read both** mode. Try `?reference=ways:story-LB06#love` when Ren tries out Aki’s first name.
+
 ### Look something up during a lesson
 
 Use **Kana** in the header for the hiragana and katakana charts. Select **Pair scripts** to see the two forms together. Tap a character for its sound. **Foundations** opens the searchable course library. The links below a lesson or chapter take you straight to the relevant topic. Use the button at the bottom of the shelf to return to your place. A playing podcast resumes and a paused one stays paused.
 
 Each topic has a short explanation, an example, a cheat sheet and five-item practice rounds. Use **+** to put an item in the shared review deck. Progress shows separate self-checks for reading, listening and speaking. Looking up a word leaves your scores alone.
+
+Open **Conversation and speech styles** for polite, casual, respectful and humble expressions, business calls and character speech. Try `?reference=fillers`, `?reference=aizuchi` or `?reference=interjections` to hear how speakers pause, encourage someone to continue or react. In `?reference=onomatopoeia`, follow the rain from scattered drops to a downpour. Related guides cover movement, texture, feelings and physical sensations.
 
 The reference uses the recorded cast for matching introductions and vowels. Other pronunciations use the device’s Japanese speech voice, where available. You can open the shelf directly with `?reference=hiragana`, `?reference=katakana` or `?reference=topics`. Use `?lesson=meet-ren&reference=desu` to open a specific topic over the podcast.
 

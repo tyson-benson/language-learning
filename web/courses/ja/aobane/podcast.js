@@ -127,7 +127,7 @@ function openLesson(autoplay = false) {
     const t = meetRen[s.index]
     const changed = s.index !== lastState.index
     if (changed) {
-      $('pod-topics').innerHTML = Foundations.links(Foundations.podcast[s.index])
+      $('pod-topics').innerHTML = Ways.button(Ways.podcastKeys[s.index]) + Foundations.links(Foundations.podcast[s.index])
       $('pod-index').textContent = 'Chapter ' + (s.index + 1) + ' of ' + total
       $('pod-title').textContent = t.title
       chapters.forEach((el,i) => i === s.index ? el.setAttribute('aria-current', 'step') : el.removeAttribute('aria-current'))

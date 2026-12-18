@@ -292,7 +292,7 @@ foundationSheets.push(...[
     tip: 'With a noun or な adjective in the plain present affirmative, add な before ので. 雨なので means because it’s raining.'
   },
   {
-    id: 'politeness', group: 7, title: 'Polite and casual speech',
+    id: 'politeness', group: 8, title: 'Polite and casual speech',
     intro: 'Choose wording that fits a close friend, a new acquaintance or a lodge owner.',
     point: 'Start with です and ます when meeting someone. A business call may call for more formal wording, especially when asking for someone’s time.',
     rows: [

@@ -91,3 +91,21 @@ test('the same spelling preserves its distinct reading and meaning in each topic
   assert.equal(length.voice, 'いちにち')
   assert.notEqual(date.prompt, length.prompt)
 })
+
+test('conversation lessons include listening cues, practice, connected scenes and searchable sound words',()=>{
+  const {conversationCues,conversationLinks}=vm.runInContext('({conversationCues,conversationLinks})',context)
+  const topics=['fillers','aizuchi','interjections','onomatopoeia','mimetics','feelings-sounds']
+  for(const id of topics) {
+    const guide=F.sheets.get(id)
+    assert.ok(guide.rows.length>=5)
+    const cue=conversationCues[id]
+    assert.ok(cue.question && cue.detail)
+    assert.ok(cue.clip?recordings[cue.clip]:cue.line && cue.reading)
+    assert.ok(Object.values(conversationLinks).some(ids=>ids.includes(id)))
+  }
+  assert.ok(F.sheets.get('onomatopoeia').rows.some(r=>r[0]==='ざあざあ'))
+  assert.ok(F.sheets.get('aizuchi').rows.some(r=>r[0]==='うん。'))
+  assert.ok(pilotTopics.LI05.includes('aizuchi'))
+  assert.ok(pilotTopics.FB02.includes('speech-endings'))
+  for (const cue of Object.values(conversationCues)) if(cue.clip) assert.ok(recordings[cue.clip])
+})

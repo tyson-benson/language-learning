@@ -68,6 +68,7 @@ function nextChapter(){
 
 function getStoryCard(n,i){
  const scene=chapters[n],line=scene.lines[i]
+ if (storyWays[scene.id][0]===i) return Ways.card('way:story-'+scene.id+':0')
  return {track:3,ref:scene.id,level:levels[courseMap.byId.get(scene.id).band],title:courseMap.byId.get(scene.id).module.title,clip:storyClip(n,i),prompt:line[2],text:line[1],voice:line[3]||line[1]}
 }
 function saveLine(i){
@@ -106,7 +107,7 @@ function drawLines(){
   ${roleMode===who?`<button class="link" onclick="toggleSet(openedLines,${i})">${hidden?'Reveal Japanese':'Hide Japanese'}</button>`:''}
   ${!hidden?`<button class="link" onclick="stopLines();playCard(getStoryCard(${n},${i}))" aria-label="Listen to line ${i+1}">${icon('audio')} Listen</button>
   ${!englishAll&&roleMode!==who?`<button class="link" onclick="toggleSet(englishLines,${i})">${gloss?'Hide English':'English'}</button>`:''}
-  <button class="link" onclick="saveLine(${i})" ${saved?'disabled':''}>${saved?'In review deck':'Add to review'}</button>`:''}</div></div></div>`
+  <button class="link" data-review-id="line-${n}-${i}" onclick="saveLine(${i})" ${saved?'disabled':''}>${saved?'In review deck':'Add to review'}</button>`:''}</div></div></div>`
  }).join('')
 }
 function markRead(n){
@@ -143,6 +144,7 @@ function openChapter(n){
  ${courseMap.byId.get(scene.id).band===0?`<label><input type="checkbox" ${showKana?'checked':''} onchange="showKana=this.checked;drawLines()"> Kana</label>`:''}</div>
  <div id="lines"></div>
  <div class="note"><b>Listen for this</b>${scene.note}</div>
+ ${roleMode ? '' : Ways.button('story-'+scene.id)}
  ${Foundations.links(foundationTopics[scene.id])}
  ${lessonId>=0?`<button class="link stack" onclick="start(${lessonId})">Try the lesson · ${scenes[lessonId].title2}</button>`:''}
  <div class="actions">${position>0?`<button class="link" onclick="openChapter(${order[position-1]})">Previous</button>`:''}<button class="btn hot" onclick="markRead(${n})">${position===order.length-1?'Finish scene':db.readChapters[scene.id]?'Next scene':'Mark read & continue'}</button></div></div></section>`

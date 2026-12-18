@@ -6,7 +6,7 @@ const vm = require('node:vm')
 
 // Run the actual classic scripts in catalogue order. Stub browser I/O only.
 // Audio completion is explicit so a test can navigate away mid-utterance.
-function openCourse(storage = new Map(), hash = '') {
+function openCourse(storage = new Map(), hash = '', search = '') {
   const elements = new Map()
   function element(id) {
     if (!elements.has(id)) elements.set(id, {
@@ -36,7 +36,7 @@ function openCourse(storage = new Map(), hash = '') {
     Audio, document: { getElementById: element, createElement:element,
       documentElement:element('html'), body:{append(){}} },
     localStorage: { getItem: k => storage.get(k), setItem: (k, v) => storage.set(k, v) },
-    location: { hash }, history: { replaceState() {} },
+    location: { hash,search }, URLSearchParams, history: { replaceState() {} },
     addEventListener() {}, scrollTo() {}, clearTimeout() {}, setTimeout() {}
   })
   context.window = context
@@ -437,4 +437,142 @@ test('reader navigates additions in story order and resumes the original ending'
   assert.equal(run('page'),'learn')
   for(const c of chapters.slice(0,30))db.readChapters[c.id]=true
   assert.equal(api.nextChapter(),slot('LI12'))
+})
+
+test('every episode has an audience change, with stable source keys and readable beginner and pilot alternatives', () => {
+  const {api,run}=openCourse()
+  const {Ways,curriculum,scenes,recordings,Foundations}=run('({Ways,curriculum,scenes,recordings,Foundations})')
+  let episodes=0
+  for (const m of curriculum) m.episodes.forEach((episode,i)=>{
+    const entry=Ways.entries.get(m.id+'-'+(i+1))
+    assert.ok(entry, m.id)
+    assert.equal(entry.options[0].text,episode.example)
+    assert.equal(entry.gloss,episode.gloss)
+    assert.equal(Ways.reviewKey(entry,0),'ex-'+m.id+'-'+i)
+    episodes++
+  })
+  assert.equal(episodes,1060)
+  const keys=new Set()
+  for (const entry of Ways.entries.values()) {
+    const {options,key,band,note}=entry
+    assert.ok(note.trim() && options.length>=2,key)
+    for (const field of ['style','audience','text']) assert.equal(new Set(options.map(o=>o[field])).size,options.length,key+' '+field)
+    for (const id of Ways.related(entry)) assert.ok(Foundations.sheets.has(id),key+' '+id)
+    options.forEach((opt,i)=>{
+      const id=Ways.reviewKey(entry,i)
+      assert.ok(!keys.has(id),id)
+      keys.add(id)
+      const card=api.cardContent(id)
+      assert.ok(opt.audience.trim() && opt.text.trim() && Ways.labels[opt.style],key)
+      assert.equal(card.text,opt.text,id)
+      assert.ok(card.prompt.includes(opt.audience),id)
+      assert.equal(card.style,Ways.labels[opt.style],id)
+      if (opt.clip) assert.equal(recordings[opt.clip].text.replaceAll('レン','れん'),opt.text.replaceAll('レン','れん'),id)
+      if (band===0 || scenes.some(s=>Ways.pilotKey(s)===key)) {
+        assert.ok(opt.reading?.trim(),id)
+        assert.doesNotMatch(Ways.roman(opt.reading),/[ぁ-ヺ一-龯]/u,id)
+      }
+    })
+  }
+  for (const s of scenes) {
+    const entry=Ways.entries.get(Ways.pilotKey(s))
+    assert.equal(entry.options[0].text,s.phrase)
+    assert.equal(entry.options[0].clip,run('lessonAudio')[s.ref].phrase)
+  }
+  assert.equal(Ways.roman('こんにちは。わたし は おちゃ を のみます。'),'konnichiwa. watashi wa ocha o nomimasu.')
+  assert.equal(Ways.roman('なんわ まで みた？'),'nanwa made mita?')
+})
+
+test('each story comparison follows a real line, the reader hides answers in role play, and every station chapter has a comparison',()=>{
+  const {run,api,element}=openCourse()
+  const {Ways,storyWays,chapters,arrivals,meetRen}=run('({Ways,storyWays,chapters,arrivals,meetRen})')
+  assert.equal(Object.keys(storyWays).length,chapters.length)
+  chapters.forEach((ch,i)=>{
+    const entry=Ways.entries.get('story-'+ch.id)
+    const line=storyWays[ch.id][0]
+    assert.equal(ch.lines[line][1],entry.options[0].text)
+    assert.equal(Ways.reviewKey(entry,0),'line-'+i+'-'+line)
+  })
+  const n=chapters.findIndex(c=>c.id==='LB06')
+  api.openChapter(n)
+  assert.match(element('app').innerHTML,/ways:story-LB06/)
+  run("roleMode='Ren'")
+  api.openChapter(n)
+  assert.doesNotMatch(element('app').innerHTML,/ways:story-LB06/)
+  assert.equal(Ways.arrivalsKeys.length,arrivals.length)
+  assert.equal(Ways.podcastKeys.length,meetRen.length)
+  for(const k of [...Ways.arrivalsKeys,...Ways.podcastKeys]) assert.ok(Ways.entries.has(k))
+})
+
+test('compare, listen, change audience and resume without losing the pilot or confusing practice and review',()=>{
+  const storage=new Map()
+  const {api,run,element,db,finishAudio}=openCourse(storage)
+  const shelf=run('Shelf')
+  api.start(run('scenes.findIndex(s=>s.ref==="FB02")'))
+  const lesson=element('app').innerHTML
+  assert.match(lesson,/ways:FB02-2/)
+  shelf.open('ways:FB02-2',element('sound'))
+  const body=element('fd-body')
+  function act(fd,id,i) {
+    const button={dataset:{fd,id,i:String(i)},setAttribute(){}}
+    element('dialog').click({target:{closest:()=>button}})
+  }
+  assert.match(body.innerHTML,/何話まで見た？/)
+  assert.match(body.innerHTML,/ご覧になりましたか/)
+  assert.match(body.innerHTML,/nanwa made mita/)
+  act('way-hear',null,0)
+  finishAudio('FB02-phrase')
+  act('way-save',null,0)
+  act('way-save',null,1)
+  act('way-mode','say')
+  assert.match(body.innerHTML,/Close friend/)
+  assert.doesNotMatch(body.innerHTML,/何話まで見た？/)
+  act('way-reveal')
+  assert.match(body.innerHTML,/何話まで見た？/)
+  act('way-hit')
+  act('way-mode','notice')
+  assert.doesNotMatch(body.innerHTML,/Why it changes/)
+  act('way-choose',null,1)
+  act('way-mode','compare')
+  shelf.open('speech-endings')
+  assert.match(body.innerHTML,/Return to Ways to say it/)
+  act('back-ways')
+  assert.match(body.innerHTML,/何話まで見た？/)
+  shelf.dismiss()
+  assert.equal(element('app').innerHTML,lesson)
+  assert.equal(db.history,0)
+  const after=openCourse(storage)
+  const stats=after.db.speechPractice['FB02-2']
+  assert.equal(stats.say[1],true)
+  assert.equal(Object.keys(stats.notice).length,1)
+  assert.equal(after.api.due(1).length,2)
+  assert.match(after.api.cardContent('ex-FB02-1').prompt,/New fan/)
+  assert.match(after.api.cardContent('way:FB02-2:1').prompt,/Close friend/)
+  after.api.go('progress')
+  assert.match(after.element('app').innerHTML,/Said it independently/)
+})
+
+test('a shared pilot opens beneath the comparison and a bad comparison key is ignored',()=>{
+  const {run,element}=openCourse(new Map(),'','?lesson=FB02&reference=ways:FB02-2')
+  assert.match(element('fd-body').innerHTML,/Close friend/)
+  run('Shelf.dismiss()')
+  assert.match(element('app').innerHTML,/No spoilers, please/)
+  const other=openCourse(new Map(),'','?reference=ways:not-found')
+  assert.ok(!other.element('dialog').open)
+})
+
+test('a comparison plays the cast first and closing the shelf cancels the remaining audience',()=>{
+  const {api,run,finishAudio,element}=openCourse()
+  const utterances=[]
+  api.SpeechSynthesisUtterance=class {constructor(text){this.text=text}}
+  api.speechSynthesis={speak:u=>utterances.push(u),cancel(){},getVoices:()=>[{lang:'ja-JP'}]}
+  const shelf=run('Shelf')
+  shelf.open('ways:FB02-2',element('sound'))
+  element('dialog').click({target:{closest:()=>({dataset:{fd:'way-all'}})}})
+  finishAudio('FB02-phrase')
+  assert.equal(utterances[0].text,'なんわまでみた？')
+  assert.equal(utterances[0].lang,'ja-JP')
+  shelf.dismiss()
+  utterances[0].onend()
+  assert.equal(utterances.length,1)
 })
