@@ -76,6 +76,7 @@ const Learning = (() => {
   function playlist(tracks, base, onChange, resume = {}, media = new Audio()) {
     let index = -1, position = 0, rate = 1, repeat = 'off', locked = -1
     let revision = 0, playing = false, finished = false, error = '', timer = null, closed = false
+    let pendingSeek = false, download = null, localURL = ''
     const track = () => tracks[index]
     const cueAt = time => track().cues.findLastIndex(cue => cue.at <= time)
     const endOf = line => track().cues[line + 1]?.at ?? track().duration
@@ -85,11 +86,14 @@ const Learning = (() => {
     }
     function listenForBoundary() {
       clearTimeout(timer)
-      if (!playing || locked < 0) return
+      if (!playing || locked < 0 || download || media.readyState === 0 || media.seeking) return
       const left = endOf(locked) - media.currentTime
       if (left <= .015) {
-        media.currentTime = position = track().cues[locked].at
+        position = track().cues[locked].at
+        pendingSeek = true
+        applySeek()
         report()
+        if (download || media.seeking || !playing) return
       }
       const delay = (endOf(locked) - media.currentTime) * 1000 / rate
       timer = setTimeout(listenForBoundary, Math.max(35, delay - 10))
@@ -112,10 +116,58 @@ const Learning = (() => {
       error = 'Audio paused. Press play to retry, or follow the transcript below.'
       pause()
     }
+    function releaseChapter() {
+      download?.abort()
+      download = null
+      if (localURL) URL.revokeObjectURL(localURL)
+      localURL = ''
+    }
+    // Some static hosts send the entire MP3 for a byte-range request. The
+    // browser can play it but may silently clamp every seek to the beginning.
+    // Only fetch a local, seekable copy when the current chapter needs it.
+    async function bufferChapter() {
+      if (download) return
+      if (localURL || typeof fetch !== 'function') return fail(revision)
+      const request = download = new AbortController()
+      revision++
+      media.pause()
+      clearTimeout(timer)
+      try {
+        const response = await fetch(media.src, {signal: request.signal})
+        if (!response.ok) throw new Error('Chapter unavailable')
+        const blob = await response.blob()
+        if (request !== download) return
+        localURL = URL.createObjectURL(blob)
+        media.src = localURL
+        media.playbackRate = rate
+        download = null
+        if (playing) play()
+      } catch {
+        if (request !== download) return
+        download = null
+        fail(revision)
+      }
+    }
+    function applySeek() {
+      if (closed || error || !pendingSeek || download || media.readyState === 0) return
+      const ranges = media.seekable
+      if (!localURL && ranges && position > 0 && !media.src.startsWith('file:') &&
+          (!ranges.length || ranges.end(ranges.length - 1) < position)) {
+        return bufferChapter()
+      }
+      try { media.currentTime = position }
+      catch { return bufferChapter() }
+      // A refused backward jump can leave the clock at the old, later time.
+      if (!media.seeking && Math.abs(media.currentTime - position) > .05) bufferChapter()
+    }
     function play() {
       if (closed) return
       if (finished) return load(index, 0, true)
-      if (error && media.error) return load(index, position, true)
+      if (error && (media.error || (pendingSeek && !localURL))) return load(index, position, true)
+      if (download) {
+        playing = true
+        return report()
+      }
       const id = ++revision
       error = ''
       playing = true
@@ -131,7 +183,7 @@ const Learning = (() => {
         if (id === revision && playing && media.paused && !media.ended) pause()
       }
       media.onerror = () => fail(id)
-      media.onplaying = () => { if (id === revision) listenForBoundary() }
+      media.onplaying = () => { if (id === revision) syncPosition() }
       report()
       try {
         media.play()?.catch(() => fail(id))
@@ -142,10 +194,10 @@ const Learning = (() => {
       finished = false
       position = Math.max(0, Math.min(time, track().duration - .01))
       if (repeat === 'line') locked = Math.max(0, cueAt(position))
-      media.currentTime = position
+      pendingSeek = true
       if (start) play()
       else report()
-      listenForBoundary()
+      applySeek()
     }
     function speed(value) {
       if (value !== 1 && value !== .5) return
@@ -160,6 +212,7 @@ const Learning = (() => {
       playing = false
       clearTimeout(timer)
       media.pause()
+      releaseChapter()
       index = i
       finished = false
       error = ''
@@ -169,19 +222,31 @@ const Learning = (() => {
       // A learner may still have yesterday's mix cached with different cue times.
       const {file, audioRevision} = track()
       media.src = base + file + (audioRevision ? '?v=' + encodeURIComponent(audioRevision) : '')
-      if (position) media.currentTime = position
+      pendingSeek = position > 0
+      applySeek()
       speed(rate)
       if (start) play()
     }
-    media.ontimeupdate = () => {
-      if (closed || !playing || media.seeking) return
+    // Keep the requested cue (including a saved bookmark) until the media
+    // clock confirms it. A stale zero must not replace it while loading.
+    function syncPosition() {
+      if (closed || error || download || media.readyState === 0 || media.seeking) return
+      if (pendingSeek) {
+        if (media.currentTime + .05 < position) return bufferChapter()
+        pendingSeek = false
+      }
+      if (!playing) return
       position = media.currentTime
       listenForBoundary()
       report()
     }
+    media.onloadedmetadata = applySeek
+    media.onseeked = media.ontimeupdate = syncPosition
     function close() {
       pause()
       closed = true
+      releaseChapter()
+      media.onloadedmetadata = media.onseeked = null
       media.ontimeupdate = media.onpause = media.onerror = media.onended = media.onplaying = null
       media.removeAttribute('src')
       media.load()
