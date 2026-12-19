@@ -1,0 +1,12 @@
+[
+  {
+    "id": "R001",
+    "prompt": "Introduce yourself as Haru at the microphone.",
+    "line": 0
+  },
+  {
+    "id": "R002",
+    "prompt": "You’re Ren. Confirm your name for the recording.",
+    "line": 4
+  }
+]

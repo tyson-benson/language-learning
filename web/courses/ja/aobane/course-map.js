@@ -1,311 +1,355 @@
-// Story order is independent of the permanent references used for cards and recordings.
-// Each arc carries a communication skill through several different situations.
-const coreStories = [
-  [
-    {
-      title: 'A first week in Aobane',
-      focus: 'Start by checking a destination with Ren. Use the same question patterns to find your room, order breakfast and make plans.',
-      modules: { B01:'Transport', B02:'Accommodation', B03:'Food and drink', B04:'Getting around', B05:'Making plans' }
-    },
-    {
-      title: 'From guest to host',
-      focus: 'Learn to explain what changed. By festival weekend, your friends will be looking to you for help.',
-      modules: { B06:'Shopping and rentals', B07:'Weather', B08:'Family and memories', B09:'Lost property', B10:'Hosting visitors' }
-    }
-  ],
-  [
-    {
-      title: 'A place of your own',
-      focus: 'Compare what you expected with what happened. Take that skill from a rental viewing to a shop counter and a supper with neighbours.',
-      modules: { I01:'Home and neighbourhood', I02:'Home and neighbourhood', I11:'Home and neighbourhood', I12:'Shopping and services', I03:'Food and social life' }
-    },
-    {
-      title: 'Finding a routine',
-      focus: 'Describe a problem in your own words, check what you heard and explain the next step to someone else.',
-      modules: { I13:'Culture and recreation', I14:'Health and wellbeing', I15:'Health and wellbeing', I04:'Employment', I16:'Employment' }
-    },
-    {
-      title: 'Sounds worth bringing home',
-      focus: 'Follow a change of plans in Kanazawa, then piece together two memories of a local festival. Practise asking what someone meant before you act.',
-      modules: { I05:'Travel and exploration', I06:'Culture and recreation', I17:'Food and social life', I18:'Travel and exploration', I07:'Relationships and communication' }
-    },
-    {
-      title: 'A town on the air',
-      focus: 'Check details with one person, then speak for a wider group. The year ends with live questions from Haru’s listeners.',
-      modules: { I19:'Shopping and services', I08:'Travel and exploration', I20:'Relationships and communication', I09:'Community participation', I10:'Integrated adventure' }
-    }
-  ],
-  [
-    {
-      title: 'After the broadcast',
-      focus: 'An edit changes how Emi sounds on air. Learn to hear a reservation behind a joke or a polite reply, then check before passing it on.',
-      modules: { A01:'News and journalism', A11:'News and journalism', A12:'Humour and subtext', A13:'Family and friendships', A14:'Housing and finances' }
-    },
-    {
-      title: 'Postcards from Onomichi',
-      focus: 'Listen to how people tell the same story in different places. Decide whose account you can share and what needs another question.',
-      modules: { A02:'History and identity', A15:'Regional travel and dialects', A16:'History and identity', A17:'Literature, film and art', A18:'Family and friendships' }
-    },
-    {
-      title: 'The waiting room comes to life',
-      focus: 'A short story becomes a play. Hear what a line suggests, try another delivery and settle a disagreement without speaking for a friend.',
-      modules: { A03:'Literature, film and art', A19:'Literature, film and art', A20:'Humour and subtext', A21:'Family and friendships', A22:'Integrated challenges' }
-    },
-    {
-      title: 'At the Osaka studio',
-      focus: 'Find out what a client expects, what a colleague is reluctant to say and what a visitor actually needs from your map.',
-      modules: { A04:'Professional life', A23:'Professional life', A24:'Housing and finances', A25:'Professional life', A05:'Regional travel and dialects' }
-    },
-    {
-      title: 'The first snow forecast',
-      focus: 'Read the small print behind a claim. Explain uncertainty to a specialist, a radio audience and friends trying to pick a date.',
-      modules: { A26:'Technology, science and environment', A27:'Technology, science and environment', A28:'News and journalism', A06:'Technology, science and environment', A29:'Regional travel and dialects' }
-    },
-    {
-      title: 'After the café closes',
-      focus: 'Follow Chika from a hiring promise to a late shift. Take a colleague’s concerns to the dispatcher, then work out a different compromise at the bakery.',
-      modules: { A30:'Professional life', A31:'Disputes and mediation', A07:'Disputes and mediation', A32:'Housing and finances', A33:'Integrated challenges' }
-    },
-    {
-      title: 'A call from Sendai',
-      focus: 'Ren has news he is still weighing up. Practise asking what support someone wants, respecting privacy and explaining options clearly.',
-      modules: { A08:'Family and friendships', A34:'Health, ageing and wellbeing', A35:'Health, ageing and wellbeing', A36:'Health, ageing and wellbeing', A37:'Public services and civic life' }
-    },
-    {
-      title: 'Opening night',
-      focus: 'Bring the postcards, the play and the last bus together. Respond to objections in the room and take what you learn to another town.',
-      modules: { A38:'History and identity', A39:'Disputes and mediation', A09:'Public services and civic life', A40:'Public services and civic life', A10:'Integrated challenges' }
-    }
-  ]
-]
-
-const fandomStories = [
-  [
-    {
-      title: 'A seat in the media club',
-      focus: 'Introduce yourself to Nao and Sōta. Check what a friend has seen before discussing a scene, then find each other in the game lobby.',
-      modules: { FB01:'Club conversations', FB02:'Watching together', FB03:'Game controls', FB04:'Watching together', FB05:'Club conversations' }
-    },
-    {
-      title: 'Your turn to welcome someone',
-      focus: 'Try a line from Cloud Train in everyday speech. Guide a teammate through Moonlit Post and make space for a player who is new to both stories.',
-      modules: { FB06:'Character voices', FB07:'Team play', FB08:'Recommendations', FB09:'Team play', FB10:'Club conversations' }
-    }
-  ],
-  [
-    {
-      title: 'What the screen leaves out',
-      focus: 'Hear words missing from captions, spot a route missing from a guide and check exactly what a player wants to trade.',
-      modules: { FI01:'Listening beyond subtitles', FI11:'Listening beyond subtitles', FI02:'Game systems', FI12:'Game systems' }
-    },
-    {
-      title: 'Getting into character',
-      focus: 'Hear a rival drop the act. Adapt your own tone when giving directions to a teammate, planning a costume or recommending a game.',
-      modules: { FI03:'Character voices', FI04:'Team play', FI13:'Fan culture', FI05:'Recommendations' }
-    },
-    {
-      title: 'The second time through',
-      focus: 'Compare two memories of the same journey. Follow a familiar song, retrace a decision and explain why a different team might need different skills.',
-      modules: { FI06:'Story and interpretation', FI14:'Fan culture', FI07:'Story and interpretation', FI15:'Team play' }
-    },
-    {
-      title: 'From festival to club night',
-      focus: 'Talk to an artist, check what can go on a stream and introduce a new fan to a story that moves from screen to controller.',
-      modules: { FI08:'Fan events', FI16:'Fan events', FI09:'Streaming', FI10:'Watching together' }
-    }
-  ],
-  [
-    {
-      title: 'Clues in a single word',
-      focus: 'A name, a title and an object description each change what the club thinks happened. Defend your reading and make room for a second one.',
-      modules: { FA01:'Character voices', FA11:'Character voices', FA02:'Story and interpretation', FA12:'Story and interpretation' }
-    },
-    {
-      title: 'What a voice can do',
-      focus: 'Pick up a joke on the second listen. Test how a different delivery changes a scene and how a teammate hears a call under pressure.',
-      modules: { FA03:'Humour and culture', FA13:'Team play', FA14:'Performance', FA04:'Team play' }
-    },
-    {
-      title: 'The detail everyone missed',
-      focus: 'Follow an entire mystery, separate voices in the background and put a theory to the club. Then narrate a fast run while the evidence changes on screen.',
-      modules: { FA05:'Listening beyond subtitles', FA15:'Listening beyond subtitles', FA16:'Story and interpretation', FA17:'Streaming' }
-    },
-    {
-      title: 'Across the page and screen',
-      focus: 'Choose what must survive a translation or adaptation. Test a menu label, defend a pun and discuss a divisive ending without spoiling it.',
-      modules: { FA06:'Localisation', FA18:'Localisation', FA19:'Adaptation and criticism', FA07:'Adaptation and criticism' }
-    },
-    {
-      title: 'A place on the team',
-      focus: 'Make a call during a match and explain a rule change afterwards. Hear when teasing stings and adapt the next round so everyone can follow.',
-      modules: { FA20:'Team play', FA08:'Game systems', FA21:'Humour and culture', FA22:'Accessibility' }
-    },
-    {
-      title: 'Handing over the club',
-      focus: 'Shift registers between an artist interview, a private aside and a welcome for newcomers. Nao and Sōta hand you the final club night.',
-      modules: { FA09:'Character voices', FA23:'Fan events', FA24:'Humour and culture', FA10:'Fan events' }
-    }
-  ]
-]
-
-const snowStories = [
-  [
-    {
-      title: 'Meeting people on the mountain',
-      focus: 'Introduce yourself, notice when the lodge gets busy and ask Mori about the trip from a guest’s point of view before asking for an introduction.',
-      modules: { SB01:'Introductions', SB02:'Timing and courtesy', SB03:'Building rapport', SB04:'Guest journeys', SB05:'Introductions' }
-    },
-    {
-      title: 'An invitation to come back',
-      focus: 'Explain snow.deal in a few sentences, listen to Ishii at the desk and agree with Kato on a specific reason to reconnect.',
-      modules: { SB06:'Explaining the platform', SB07:'Partner needs', SB08:'Following up', SB09:'Timing and courtesy', SB10:'Following up' }
-    }
-  ],
-  [
-    {
-      title: 'Back after the season',
-      focus: 'Renew an introduction when roles change. From a quiet lunch to a busy front desk, find out who answers a guest and how much work that takes.',
-      modules: { SI01:'Building rapport', SI11:'Building rapport', SI02:'Guest journeys', SI03:'Front desk operations' }
-    },
-    {
-      title: 'One guest, several businesses',
-      focus: 'Walk a partner through the prototype. Check what you can show and whether the school, rental shop and shuttle can serve the same group.',
-      modules: { SI04:'Demonstrations', SI05:'Permissions', SI06:'Capacity and logistics', SI12:'Capacity and logistics' }
-    },
-    {
-      title: 'A proposal worth discussing',
-      focus: 'Discuss a sample fee, rehearse the work behind an enquiry and follow up on a courteous reply without treating it as approval.',
-      modules: { SI07:'Commercial terms', SI08:'Front desk operations', SI09:'Following up', SI10:'Partner proposals' }
-    }
-  ],
-  [
-    {
-      title: 'Before the formal meeting',
-      focus: 'Seek out quieter voices before a decision. Ask what the price covers, respond to a request for exclusivity and spot a promise hidden in a photograph.',
-      modules: { SA01:'Building consensus', SA11:'Building consensus', SA02:'Commercial terms', SA12:'Commercial terms', SA03:'Guest expectations' }
-    },
-    {
-      title: 'A trial the desk can run',
-      focus: 'Set the limits of the trial and check who approves changes. Move from a private conversation over dinner to a handover that works on the first shift.',
-      modules: { SA13:'Approvals and scope', SA04:'Approvals and scope', SA14:'Partner relationships', SA05:'Front desk operations', SA15:'Guest expectations' }
-    },
-    {
-      title: 'A difficult weekend',
-      focus: 'Handle competing requests for a room and a lesson. When services change, distinguish what staff have checked from what a guest has been promised.',
-      modules: { SA06:'Availability and logistics', SA16:'Availability and logistics', SA17:'Service disruptions', SA07:'Service disruptions', SA08:'Repairing trust' }
-    },
-    {
-      title: 'Another winter together?',
-      focus: 'Hear the staff’s account before presenting results. Decide what you can offer next season and leave a partner free to decline without closing the door.',
-      modules: { SA18:'Repairing trust', SA09:'Evaluating the trial', SA19:'Joint campaigns', SA20:'Partner relationships', SA10:'Renewal and exit' }
-    }
-  ]
-]
-
-const loveStories = [
-  [
-    {
-      title: 'One seat, two coffees',
-      focus: 'Aki’s sketch gives Ren a reason to talk again. Move from asking about a seat to suggesting a day and a place for two.',
-      modules: { LB01:'First meetings', LB02:'Playful conversation', LB03:'Friends and games', LB04:'Making plans', LB05:'Small gestures' }
-    },
-    {
-      title: 'Two passengers',
-      focus: 'Try a nickname, offer help and check when a message is welcome. Find a gentle way to ask before reaching for someone’s hand.',
-      modules: { LB06:'Names and closeness', LB07:'Small gestures', LB08:'Everyday messages', LB09:'Comfort and boundaries', LB10:'Making plans' }
-    }
-  ],
-  [
-    {
-      title: 'The things you keep',
-      focus: 'A faded receipt and an old song bring back different memories. Learn to pick out the small details that make a partner feel remembered.',
-      modules: { LI01:'Shared memories', LI11:'Shared memories', LI02:'Time together', LI12:'Everyday routines' }
-    },
-    {
-      title: 'When the microphone is on',
-      focus: 'Say what feels private and admit a moment of jealousy. Aki’s new commission tests whether Ren can listen before offering a solution.',
-      modules: { LI03:'Privacy and trust', LI13:'Privacy and trust', LI04:'Work and independence', LI05:'Listening and support' }
-    },
-    {
-      title: 'Meeting each other’s people',
-      focus: 'Ask before giving feedback, find the humour in an imperfect gift and decide how to introduce someone you care about to family and colleagues.',
-      modules: { LI06:'Listening and support', LI14:'Small gestures', LI07:'Friends and family', LI15:'Work and independence' }
-    },
-    {
-      title: 'What a day together costs',
-      focus: 'Compare two ideas of a lovely day out. Set a spending limit, protect a private detail in a public drawing and talk about a future that may involve Sendai.',
-      modules: { LI08:'Money and choices', LI16:'Time together', LI09:'Privacy and trust', LI10:'Friends and family' }
-    }
-  ],
-  [
-    {
-      title: 'The date left blank',
-      focus: 'Distinguish a fear from a settled plan. Decide what to tell friends and find a way for Ren to share opening night from Sendai.',
-      modules: { LA01:'Uncertainty and change', LA11:'Privacy and trust', LA12:'Small gestures', LA02:'Life at a distance' }
-    },
-    {
-      title: 'Two rooms, one evening',
-      focus: 'Make a date out of an ordinary evening apart. Listen for the difference between wanting company, needing quiet and wanting to keep something private.',
-      modules: { LA03:'Life at a distance', LA13:'Time together', LA14:'Listening and support', LA04:'Privacy and trust' }
-    },
-    {
-      title: 'Counting down to the visit',
-      focus: 'Read the warmth and limits of a family invitation. Give time, money and a creative opportunity equal weight when planning the next visit.',
-      modules: { LA15:'Friends and family', LA05:'Money and choices', LA16:'Work and independence', LA17:'Time together' }
-    },
-    {
-      title: 'Which way is home?',
-      focus: 'Find out what a gesture means to the person receiving it. A visit in Sendai ends with a question about what going home means to each of them.',
-      modules: { LA06:'Listening and support', LA18:'Friends and family', LA19:'Small gestures', LA07:'Living together' }
-    },
-    {
-      title: 'A drawer and a little space',
-      focus: 'Separate an invitation from a decision. Talk about other people’s expectations and try dividing small responsibilities before making a bigger commitment.',
-      modules: { LA08:'Uncertainty and change', LA20:'Friends and family', LA21:'Everyday routines', LA22:'Living together' }
-    },
-    {
-      title: 'The return journey',
-      focus: 'Imagine an ordinary Tuesday, protect individual ambitions and meet again in Aobane. At Emi’s window table, the little bus has one more stop.',
-      modules: { LA09:'Living together', LA23:'Work and independence', LA24:'Time together', LA10:'Shared memories' }
-    }
-  ]
-]
-
-// Activity mix for a 25-hour module. Shorter modules use the same proportions.
-const modulePace = [
-  ['Story and explanation', 4], ['Listening and shadowing', 4],
-  ['Vocabulary and grammar', 3], ['Reading', 3],
-  ['Speaking and role-play', 4], ['Spaced review', 3],
-  ['Cultural context', 2], ['Independent assessment', 2]
-]
-
-const courseMap = (() => {
-  const content = new Map(curriculum.map(m => [m.id, m]))
-  const byId = new Map()
-  const storiesByTrack = {core:coreStories, fandom:fandomStories, snow:snowStories, love:loveStories}
-  // Chapter numbers in storage and review keys are permanent, even when new
-  // scenes are inserted between two older ones in the narrative.
+// Generated from courses/ja/aobane by node tools/course-map.cjs write.
+const modulePace = [["Story and explanation",4],["Listening and shadowing",4],["Vocabulary and grammar",3],["Reading",3],["Speaking and role-play",4],["Spaced review",3],["Cultural context",2],["Independent assessment",2]]
+const courseMap = (function assemble(index,curriculum,tracks,levels,chapters,modulePace) {
+  const content = new Map(curriculum.map(m=>[m.id,m]))
+  const byId = new Map(), episodes = new Map(), sessions = new Map()
   const chapterSlots = new Map(chapters.map((c,i)=>[c.id,i]))
   const readingOrder = []
-  const paths = tracks.map((track, trackIndex) => levels.map((_, band) => {
-    const stories = storiesByTrack[track.id][band]
+  const paths = tracks.map((track,trackIndex)=>levels.map((level,band)=>{
+    const key = track.id+'/'+level.toLowerCase()
+    const path = index.paths[key]
+    if (!path || path.targetMinutes!==track.hours[band]*60) throw Error('Unmatched course path '+key)
     const items = []
-    const arcs = stories.map(({title, focus, modules}) => {
-      const entries = Object.entries(modules).map(([id, theme]) => {
+    const arcs = path.arcs.map(arcId=>{
+      const {title,focus,modules} = index.arcs[arcId]
+      const entries = modules.map(id=>{
+        const [theme,targetMinutes,checkpointId,rows] = index.modules[id]
+        const original = content.get(id)
+        if (original?.episodes.length!==rows.length) throw Error('Unmatched curriculum '+id)
+        // The IDs and order come from the manifests. sourceSlot is the
+        // append-only index used by legacy Ways, recordings and review cards.
+        const ordered = rows.map(([epId,sourceSlot,minutes,...keys])=>{
+          const ep = {...original.episodes[sourceSlot-1],id:epId,sourceSlot,targetMinutes:minutes,sessions:keys}
+          episodes.set(epId,ep)
+          for (const key of keys) sessions.set(key,epId)
+          return ep
+        })
+        const module = {...original,targetMinutes,checkpointId,episodes:ordered}
         const chapter = chapterSlots.get(id)
-        if (chapter !== undefined) readingOrder.push(chapter)
-        const entry = {module:content.get(id), theme, track:trackIndex, band, chapter, number:items.length + 1}
-        byId.set(id, entry)
+        if (chapter!==undefined) readingOrder.push(chapter)
+        const entry = {module,theme,track:trackIndex,band,chapter,number:items.length+1,arcId}
+        byId.set(id,entry)
         items.push(entry)
         return entry
       })
-      return {title, focus, entries}
+      return {id:arcId,title,focus,entries}
     })
-    const episodes = items.reduce((sum, item) => sum + item.module.episodes.length, 0)
-    const hours = track.hours[band]
-    const moduleHours = hours / items.length
-    const pace = modulePace.map(([activity,h])=>[activity, h * moduleHours / 25])
-    return {arcs, items, episodes, hours, moduleHours, pace}
+    const count = items.reduce((total,x)=>total+x.module.episodes.length,0)
+    const moduleHours = path.moduleMinutes/60
+    const pace = modulePace.map(([activity,h])=>[activity,h*moduleHours/25])
+    return {arcs,items,episodes:count,hours:path.targetMinutes/60,moduleHours,pace,
+      episodeMinutes:path.episodeMinutes,arcMinutes:path.arcMinutes}
   }))
-  return {byId, paths, readingOrder}
-})()
+  if (byId.size!==curriculum.length || byId.size!==Object.keys(index.modules).length)
+    throw Error('Unmatched course modules')
+  return {byId,paths,readingOrder,episodes,sessions,aliases:index.aliases}
+})({
+  paths:{
+    "core/advanced":{"targetMinutes":60000,"moduleMinutes":1500,"episodeMinutes":300,"arcMinutes":7500,"arcs":["ARC007","ARC008","ARC009","ARC010","ARC011","ARC012","ARC013","ARC014"]},
+    "core/beginner":{"targetMinutes":12000,"moduleMinutes":1200,"episodeMinutes":240,"arcMinutes":6000,"arcs":["ARC001","ARC002"]},
+    "core/intermediate":{"targetMinutes":30000,"moduleMinutes":1500,"episodeMinutes":300,"arcMinutes":7500,"arcs":["ARC003","ARC004","ARC005","ARC006"]},
+    "fandom/advanced":{"targetMinutes":18000,"moduleMinutes":750,"episodeMinutes":150,"arcMinutes":3000,"arcs":["ARC021","ARC022","ARC023","ARC024","ARC025","ARC026"]},
+    "fandom/beginner":{"targetMinutes":6000,"moduleMinutes":600,"episodeMinutes":120,"arcMinutes":3000,"arcs":["ARC015","ARC016"]},
+    "fandom/intermediate":{"targetMinutes":12000,"moduleMinutes":750,"episodeMinutes":150,"arcMinutes":3000,"arcs":["ARC017","ARC018","ARC019","ARC020"]},
+    "love/advanced":{"targetMinutes":18000,"moduleMinutes":750,"episodeMinutes":150,"arcMinutes":3000,"arcs":["ARC042","ARC043","ARC044","ARC045","ARC046","ARC047"]},
+    "love/beginner":{"targetMinutes":6000,"moduleMinutes":600,"episodeMinutes":120,"arcMinutes":3000,"arcs":["ARC036","ARC037"]},
+    "love/intermediate":{"targetMinutes":12000,"moduleMinutes":750,"episodeMinutes":150,"arcMinutes":3000,"arcs":["ARC038","ARC039","ARC040","ARC041"]},
+    "snow/advanced":{"targetMinutes":30000,"moduleMinutes":1500,"episodeMinutes":300,"arcMinutes":7500,"arcs":["ARC032","ARC033","ARC034","ARC035"]},
+    "snow/beginner":{"targetMinutes":12000,"moduleMinutes":1200,"episodeMinutes":240,"arcMinutes":6000,"arcs":["ARC027","ARC028"]},
+    "snow/intermediate":{"targetMinutes":18000,"moduleMinutes":1500,"episodeMinutes":300,"arcMinutes":6000,"arcs":["ARC029","ARC030","ARC031"]}
+  },
+  arcs:{
+    "ARC001":{"title":"A first week in Aobane","focus":"Start by checking a destination with Ren. Use the same question patterns to find your room, order breakfast and make plans.","modules":["B01","B02","B03","B04","B05"]},
+    "ARC002":{"title":"From guest to host","focus":"Learn to explain what changed. By festival weekend, your friends will be looking to you for help.","modules":["B06","B07","B08","B09","B10"]},
+    "ARC003":{"title":"A place of your own","focus":"Compare what you expected with what happened. Take that skill from a rental viewing to a shop counter and a supper with neighbours.","modules":["I01","I02","I11","I12","I03"]},
+    "ARC004":{"title":"Finding a routine","focus":"Describe a problem in your own words, check what you heard and explain the next step to someone else.","modules":["I13","I14","I15","I04","I16"]},
+    "ARC005":{"title":"Sounds worth bringing home","focus":"Follow a change of plans in Kanazawa, then piece together two memories of a local festival. Practise asking what someone meant before you act.","modules":["I05","I06","I17","I18","I07"]},
+    "ARC006":{"title":"A town on the air","focus":"Check details with one person, then speak for a wider group. The year ends with live questions from Haru’s listeners.","modules":["I19","I08","I20","I09","I10"]},
+    "ARC007":{"title":"After the broadcast","focus":"An edit changes how Emi sounds on air. Learn to hear a reservation behind a joke or a polite reply, then check before passing it on.","modules":["A01","A11","A12","A13","A14"]},
+    "ARC008":{"title":"Postcards from Onomichi","focus":"Listen to how people tell the same story in different places. Decide whose account you can share and what needs another question.","modules":["A02","A15","A16","A17","A18"]},
+    "ARC009":{"title":"The waiting room comes to life","focus":"A short story becomes a play. Hear what a line suggests, try another delivery and settle a disagreement without speaking for a friend.","modules":["A03","A19","A20","A21","A22"]},
+    "ARC010":{"title":"At the Osaka studio","focus":"Find out what a client expects, what a colleague is reluctant to say and what a visitor actually needs from your map.","modules":["A04","A23","A24","A25","A05"]},
+    "ARC011":{"title":"The first snow forecast","focus":"Read the small print behind a claim. Explain uncertainty to a specialist, a radio audience and friends trying to pick a date.","modules":["A26","A27","A28","A06","A29"]},
+    "ARC012":{"title":"After the café closes","focus":"Follow Chika from a hiring promise to a late shift. Take a colleague’s concerns to the dispatcher, then work out a different compromise at the bakery.","modules":["A30","A31","A07","A32","A33"]},
+    "ARC013":{"title":"A call from Sendai","focus":"Ren has news he is still weighing up. Practise asking what support someone wants, respecting privacy and explaining options clearly.","modules":["A08","A34","A35","A36","A37"]},
+    "ARC014":{"title":"Opening night","focus":"Bring the postcards, the play and the last bus together. Respond to objections in the room and take what you learn to another town.","modules":["A38","A39","A09","A40","A10"]},
+    "ARC015":{"title":"A seat in the media club","focus":"Introduce yourself to Nao and Sōta. Check what a friend has seen before discussing a scene, then find each other in the game lobby.","modules":["FB01","FB02","FB03","FB04","FB05"]},
+    "ARC016":{"title":"Your turn to welcome someone","focus":"Try a line from Cloud Train in everyday speech. Guide a teammate through Moonlit Post and make space for a player who is new to both stories.","modules":["FB06","FB07","FB08","FB09","FB10"]},
+    "ARC017":{"title":"What the screen leaves out","focus":"Hear words missing from captions, spot a route missing from a guide and check exactly what a player wants to trade.","modules":["FI01","FI11","FI02","FI12"]},
+    "ARC018":{"title":"Getting into character","focus":"Hear a rival drop the act. Adapt your own tone when giving directions to a teammate, planning a costume or recommending a game.","modules":["FI03","FI04","FI13","FI05"]},
+    "ARC019":{"title":"The second time through","focus":"Compare two memories of the same journey. Follow a familiar song, retrace a decision and explain why a different team might need different skills.","modules":["FI06","FI14","FI07","FI15"]},
+    "ARC020":{"title":"From festival to club night","focus":"Talk to an artist, check what can go on a stream and introduce a new fan to a story that moves from screen to controller.","modules":["FI08","FI16","FI09","FI10"]},
+    "ARC021":{"title":"Clues in a single word","focus":"A name, a title and an object description each change what the club thinks happened. Defend your reading and make room for a second one.","modules":["FA01","FA11","FA02","FA12"]},
+    "ARC022":{"title":"What a voice can do","focus":"Pick up a joke on the second listen. Test how a different delivery changes a scene and how a teammate hears a call under pressure.","modules":["FA03","FA13","FA14","FA04"]},
+    "ARC023":{"title":"The detail everyone missed","focus":"Follow an entire mystery, separate voices in the background and put a theory to the club. Then narrate a fast run while the evidence changes on screen.","modules":["FA05","FA15","FA16","FA17"]},
+    "ARC024":{"title":"Across the page and screen","focus":"Choose what must survive a translation or adaptation. Test a menu label, defend a pun and discuss a divisive ending without spoiling it.","modules":["FA06","FA18","FA19","FA07"]},
+    "ARC025":{"title":"A place on the team","focus":"Make a call during a match and explain a rule change afterwards. Hear when teasing stings and adapt the next round so everyone can follow.","modules":["FA20","FA08","FA21","FA22"]},
+    "ARC026":{"title":"Handing over the club","focus":"Shift registers between an artist interview, a private aside and a welcome for newcomers. Nao and Sōta hand you the final club night.","modules":["FA09","FA23","FA24","FA10"]},
+    "ARC027":{"title":"Meeting people on the mountain","focus":"Introduce yourself, notice when the lodge gets busy and ask Mori about the trip from a guest’s point of view before asking for an introduction.","modules":["SB01","SB02","SB03","SB04","SB05"]},
+    "ARC028":{"title":"An invitation to come back","focus":"Explain snow.deal in a few sentences, listen to Ishii at the desk and agree with Kato on a specific reason to reconnect.","modules":["SB06","SB07","SB08","SB09","SB10"]},
+    "ARC029":{"title":"Back after the season","focus":"Renew an introduction when roles change. From a quiet lunch to a busy front desk, find out who answers a guest and how much work that takes.","modules":["SI01","SI11","SI02","SI03"]},
+    "ARC030":{"title":"One guest, several businesses","focus":"Walk a partner through the prototype. Check what you can show and whether the school, rental shop and shuttle can serve the same group.","modules":["SI04","SI05","SI06","SI12"]},
+    "ARC031":{"title":"A proposal worth discussing","focus":"Discuss a sample fee, rehearse the work behind an enquiry and follow up on a courteous reply without treating it as approval.","modules":["SI07","SI08","SI09","SI10"]},
+    "ARC032":{"title":"Before the formal meeting","focus":"Seek out quieter voices before a decision. Ask what the price covers, respond to a request for exclusivity and spot a promise hidden in a photograph.","modules":["SA01","SA11","SA02","SA12","SA03"]},
+    "ARC033":{"title":"A trial the desk can run","focus":"Set the limits of the trial and check who approves changes. Move from a private conversation over dinner to a handover that works on the first shift.","modules":["SA13","SA04","SA14","SA05","SA15"]},
+    "ARC034":{"title":"A difficult weekend","focus":"Handle competing requests for a room and a lesson. When services change, distinguish what staff have checked from what a guest has been promised.","modules":["SA06","SA16","SA17","SA07","SA08"]},
+    "ARC035":{"title":"Another winter together?","focus":"Hear the staff’s account before presenting results. Decide what you can offer next season and leave a partner free to decline without closing the door.","modules":["SA18","SA09","SA19","SA20","SA10"]},
+    "ARC036":{"title":"One seat, two coffees","focus":"Aki’s sketch gives Ren a reason to talk again. Move from asking about a seat to suggesting a day and a place for two.","modules":["LB01","LB02","LB03","LB04","LB05"]},
+    "ARC037":{"title":"Two passengers","focus":"Try a nickname, offer help and check when a message is welcome. Find a gentle way to ask before reaching for someone’s hand.","modules":["LB06","LB07","LB08","LB09","LB10"]},
+    "ARC038":{"title":"The things you keep","focus":"A faded receipt and an old song bring back different memories. Learn to pick out the small details that make a partner feel remembered.","modules":["LI01","LI11","LI02","LI12"]},
+    "ARC039":{"title":"When the microphone is on","focus":"Say what feels private and admit a moment of jealousy. Aki’s new commission tests whether Ren can listen before offering a solution.","modules":["LI03","LI13","LI04","LI05"]},
+    "ARC040":{"title":"Meeting each other’s people","focus":"Ask before giving feedback, find the humour in an imperfect gift and decide how to introduce someone you care about to family and colleagues.","modules":["LI06","LI14","LI07","LI15"]},
+    "ARC041":{"title":"What a day together costs","focus":"Compare two ideas of a lovely day out. Set a spending limit, protect a private detail in a public drawing and talk about a future that may involve Sendai.","modules":["LI08","LI16","LI09","LI10"]},
+    "ARC042":{"title":"The date left blank","focus":"Distinguish a fear from a settled plan. Decide what to tell friends and find a way for Ren to share opening night from Sendai.","modules":["LA01","LA11","LA12","LA02"]},
+    "ARC043":{"title":"Two rooms, one evening","focus":"Make a date out of an ordinary evening apart. Listen for the difference between wanting company, needing quiet and wanting to keep something private.","modules":["LA03","LA13","LA14","LA04"]},
+    "ARC044":{"title":"Counting down to the visit","focus":"Read the warmth and limits of a family invitation. Give time, money and a creative opportunity equal weight when planning the next visit.","modules":["LA15","LA05","LA16","LA17"]},
+    "ARC045":{"title":"Which way is home?","focus":"Find out what a gesture means to the person receiving it. A visit in Sendai ends with a question about what going home means to each of them.","modules":["LA06","LA18","LA19","LA07"]},
+    "ARC046":{"title":"A drawer and a little space","focus":"Separate an invitation from a decision. Talk about other people’s expectations and try dividing small responsibilities before making a bigger commitment.","modules":["LA08","LA20","LA21","LA22"]},
+    "ARC047":{"title":"The return journey","focus":"Imagine an ordinary Tuesday, protect individual ambitions and meet again in Aobane. At Emi’s window table, the little bus has one more stop.","modules":["LA09","LA23","LA24","LA10"]}
+  },
+  modules:{
+    "B02":["Accommodation",1200,"B02-E05",[["B02-E01",1,240],["B02-E02",2,240],["B02-E03",3,240],["B02-E04",4,240],["B02-E05",5,240]]],
+    "B03":["Food and drink",1200,"B03-E05",[["B03-E01",1,240],["B03-E02",2,240],["B03-E03",3,240],["B03-E04",4,240],["B03-E05",5,240]]],
+    "B04":["Getting around",1200,"B04-E05",[["B04-E01",1,240],["B04-E02",2,240],["B04-E03",3,240],["B04-E04",4,240],["B04-E05",5,240]]],
+    "B05":["Making plans",1200,"B05-E05",[["B05-E01",1,240],["B05-E02",2,240],["B05-E03",3,240],["B05-E04",4,240],["B05-E05",5,240]]],
+    "B06":["Shopping and rentals",1200,"B06-E05",[["B06-E01",1,240],["B06-E02",2,240],["B06-E03",3,240],["B06-E04",4,240],["B06-E05",5,240]]],
+    "B07":["Weather",1200,"B07-E05",[["B07-E01",1,240],["B07-E02",2,240],["B07-E03",3,240],["B07-E04",4,240],["B07-E05",5,240]]],
+    "B08":["Family and memories",1200,"B08-E05",[["B08-E01",1,240],["B08-E02",2,240],["B08-E03",3,240],["B08-E04",4,240],["B08-E05",5,240]]],
+    "B09":["Lost property",1200,"B09-E05",[["B09-E01",1,240],["B09-E02",2,240],["B09-E03",3,240],["B09-E04",4,240],["B09-E05",5,240]]],
+    "B10":["Hosting visitors",1200,"B10-E05",[["B10-E01",1,240],["B10-E02",2,240],["B10-E03",3,240],["B10-E04",4,240],["B10-E05",5,240]]],
+    "I01":["Home and neighbourhood",1500,"I01-E05",[["I01-E01",1,300],["I01-E02",2,300],["I01-E03",3,300],["I01-E04",4,300],["I01-E05",5,300]]],
+    "I02":["Home and neighbourhood",1500,"I02-E05",[["I02-E01",1,300],["I02-E02",2,300],["I02-E03",3,300],["I02-E04",4,300],["I02-E05",5,300]]],
+    "I11":["Home and neighbourhood",1500,"I11-E05",[["I11-E01",1,300],["I11-E02",2,300],["I11-E03",3,300],["I11-E04",4,300],["I11-E05",5,300]]],
+    "I12":["Shopping and services",1500,"I12-E05",[["I12-E01",1,300],["I12-E02",2,300],["I12-E03",3,300],["I12-E04",4,300],["I12-E05",5,300]]],
+    "I03":["Food and social life",1500,"I03-E05",[["I03-E01",1,300],["I03-E02",2,300],["I03-E03",3,300],["I03-E04",4,300],["I03-E05",5,300]]],
+    "I13":["Culture and recreation",1500,"I13-E05",[["I13-E01",1,300],["I13-E02",2,300],["I13-E03",3,300],["I13-E04",4,300],["I13-E05",5,300]]],
+    "I14":["Health and wellbeing",1500,"I14-E05",[["I14-E01",1,300],["I14-E02",2,300],["I14-E03",3,300],["I14-E04",4,300],["I14-E05",5,300]]],
+    "I15":["Health and wellbeing",1500,"I15-E05",[["I15-E01",1,300],["I15-E02",2,300],["I15-E03",3,300],["I15-E04",4,300],["I15-E05",5,300]]],
+    "I04":["Employment",1500,"I04-E05",[["I04-E01",1,300],["I04-E02",2,300],["I04-E03",3,300],["I04-E04",4,300],["I04-E05",5,300]]],
+    "I16":["Employment",1500,"I16-E05",[["I16-E01",1,300],["I16-E02",2,300],["I16-E03",3,300],["I16-E04",4,300],["I16-E05",5,300]]],
+    "I05":["Travel and exploration",1500,"I05-E05",[["I05-E01",1,300],["I05-E02",2,300,"I05-E02-S001"],["I05-E03",3,300],["I05-E04",4,300],["I05-E05",5,300]]],
+    "I06":["Culture and recreation",1500,"I06-E05",[["I06-E01",1,300],["I06-E02",2,300],["I06-E03",3,300],["I06-E04",4,300],["I06-E05",5,300]]],
+    "I17":["Food and social life",1500,"I17-E05",[["I17-E01",1,300],["I17-E02",2,300],["I17-E03",3,300],["I17-E04",4,300],["I17-E05",5,300]]],
+    "I18":["Travel and exploration",1500,"I18-E05",[["I18-E01",1,300],["I18-E02",2,300],["I18-E03",3,300],["I18-E04",4,300],["I18-E05",5,300]]],
+    "I07":["Relationships and communication",1500,"I07-E05",[["I07-E01",1,300],["I07-E02",2,300],["I07-E03",3,300],["I07-E04",4,300],["I07-E05",5,300]]],
+    "I19":["Shopping and services",1500,"I19-E05",[["I19-E01",1,300],["I19-E02",2,300],["I19-E03",3,300],["I19-E04",4,300],["I19-E05",5,300]]],
+    "I08":["Travel and exploration",1500,"I08-E05",[["I08-E01",1,300],["I08-E02",2,300],["I08-E03",3,300],["I08-E04",4,300],["I08-E05",5,300]]],
+    "I20":["Relationships and communication",1500,"I20-E05",[["I20-E01",1,300],["I20-E02",2,300],["I20-E03",3,300],["I20-E04",4,300],["I20-E05",5,300]]],
+    "I09":["Community participation",1500,"I09-E05",[["I09-E01",1,300],["I09-E02",2,300],["I09-E03",3,300],["I09-E04",4,300],["I09-E05",5,300]]],
+    "I10":["Integrated adventure",1500,"I10-E05",[["I10-E01",1,300],["I10-E02",2,300],["I10-E03",3,300],["I10-E04",4,300],["I10-E05",5,300]]],
+    "A01":["News and journalism",1500,"A01-E05",[["A01-E01",1,300],["A01-E02",2,300],["A01-E03",3,300],["A01-E04",4,300],["A01-E05",5,300]]],
+    "A11":["News and journalism",1500,"A11-E05",[["A11-E01",1,300],["A11-E02",2,300],["A11-E03",3,300],["A11-E04",4,300],["A11-E05",5,300]]],
+    "A12":["Humour and subtext",1500,"A12-E05",[["A12-E01",1,300],["A12-E02",2,300],["A12-E03",3,300],["A12-E04",4,300],["A12-E05",5,300]]],
+    "A13":["Family and friendships",1500,"A13-E05",[["A13-E01",1,300],["A13-E02",2,300],["A13-E03",3,300],["A13-E04",4,300],["A13-E05",5,300]]],
+    "A14":["Housing and finances",1500,"A14-E05",[["A14-E01",1,300],["A14-E02",2,300],["A14-E03",3,300],["A14-E04",4,300],["A14-E05",5,300]]],
+    "A02":["History and identity",1500,"A02-E05",[["A02-E01",1,300],["A02-E02",2,300],["A02-E03",3,300],["A02-E04",4,300],["A02-E05",5,300]]],
+    "A15":["Regional travel and dialects",1500,"A15-E05",[["A15-E01",1,300],["A15-E02",2,300],["A15-E03",3,300],["A15-E04",4,300],["A15-E05",5,300]]],
+    "A16":["History and identity",1500,"A16-E05",[["A16-E01",1,300],["A16-E02",2,300],["A16-E03",3,300],["A16-E04",4,300],["A16-E05",5,300]]],
+    "A17":["Literature, film and art",1500,"A17-E05",[["A17-E01",1,300],["A17-E02",2,300],["A17-E03",3,300],["A17-E04",4,300],["A17-E05",5,300]]],
+    "A18":["Family and friendships",1500,"A18-E05",[["A18-E01",1,300],["A18-E02",2,300],["A18-E03",3,300],["A18-E04",4,300],["A18-E05",5,300]]],
+    "A03":["Literature, film and art",1500,"A03-E05",[["A03-E01",1,300],["A03-E02",2,300],["A03-E03",3,300],["A03-E04",4,300],["A03-E05",5,300]]],
+    "A19":["Literature, film and art",1500,"A19-E05",[["A19-E01",1,300],["A19-E02",2,300],["A19-E03",3,300],["A19-E04",4,300],["A19-E05",5,300]]],
+    "A20":["Humour and subtext",1500,"A20-E05",[["A20-E01",1,300],["A20-E02",2,300],["A20-E03",3,300],["A20-E04",4,300],["A20-E05",5,300]]],
+    "A21":["Family and friendships",1500,"A21-E05",[["A21-E01",1,300],["A21-E02",2,300],["A21-E03",3,300],["A21-E04",4,300],["A21-E05",5,300]]],
+    "A22":["Integrated challenges",1500,"A22-E05",[["A22-E01",1,300],["A22-E02",2,300],["A22-E03",3,300],["A22-E04",4,300],["A22-E05",5,300]]],
+    "A04":["Professional life",1500,"A04-E05",[["A04-E01",1,300],["A04-E02",2,300],["A04-E03",3,300],["A04-E04",4,300],["A04-E05",5,300]]],
+    "A23":["Professional life",1500,"A23-E05",[["A23-E01",1,300],["A23-E02",2,300],["A23-E03",3,300],["A23-E04",4,300],["A23-E05",5,300]]],
+    "A24":["Housing and finances",1500,"A24-E05",[["A24-E01",1,300],["A24-E02",2,300],["A24-E03",3,300],["A24-E04",4,300],["A24-E05",5,300]]],
+    "A25":["Professional life",1500,"A25-E05",[["A25-E01",1,300],["A25-E02",2,300],["A25-E03",3,300],["A25-E04",4,300],["A25-E05",5,300]]],
+    "A05":["Regional travel and dialects",1500,"A05-E05",[["A05-E01",1,300],["A05-E02",2,300],["A05-E03",3,300],["A05-E04",4,300],["A05-E05",5,300]]],
+    "A26":["Technology, science and environment",1500,"A26-E05",[["A26-E01",1,300],["A26-E02",2,300],["A26-E03",3,300],["A26-E04",4,300],["A26-E05",5,300]]],
+    "A27":["Technology, science and environment",1500,"A27-E05",[["A27-E01",1,300],["A27-E02",2,300],["A27-E03",3,300],["A27-E04",4,300],["A27-E05",5,300]]],
+    "A28":["News and journalism",1500,"A28-E05",[["A28-E01",1,300],["A28-E02",2,300],["A28-E03",3,300],["A28-E04",4,300],["A28-E05",5,300]]],
+    "A06":["Technology, science and environment",1500,"A06-E05",[["A06-E01",1,300],["A06-E02",2,300],["A06-E03",3,300],["A06-E04",4,300],["A06-E05",5,300]]],
+    "A29":["Regional travel and dialects",1500,"A29-E05",[["A29-E01",1,300],["A29-E02",2,300],["A29-E03",3,300],["A29-E04",4,300],["A29-E05",5,300]]],
+    "A30":["Professional life",1500,"A30-E05",[["A30-E01",1,300],["A30-E02",2,300],["A30-E03",3,300],["A30-E04",4,300],["A30-E05",5,300]]],
+    "A31":["Disputes and mediation",1500,"A31-E05",[["A31-E01",1,300],["A31-E02",2,300],["A31-E03",3,300],["A31-E04",4,300],["A31-E05",5,300]]],
+    "A07":["Disputes and mediation",1500,"A07-E05",[["A07-E01",1,300],["A07-E02",2,300],["A07-E03",3,300],["A07-E04",4,300,"A07-E04-S001"],["A07-E05",5,300]]],
+    "A32":["Housing and finances",1500,"A32-E05",[["A32-E01",1,300],["A32-E02",2,300],["A32-E03",3,300],["A32-E04",4,300],["A32-E05",5,300]]],
+    "A33":["Integrated challenges",1500,"A33-E05",[["A33-E01",1,300],["A33-E02",2,300],["A33-E03",3,300],["A33-E04",4,300],["A33-E05",5,300]]],
+    "A08":["Family and friendships",1500,"A08-E05",[["A08-E01",1,300],["A08-E02",2,300],["A08-E03",3,300],["A08-E04",4,300],["A08-E05",5,300]]],
+    "A34":["Health, ageing and wellbeing",1500,"A34-E05",[["A34-E01",1,300],["A34-E02",2,300],["A34-E03",3,300],["A34-E04",4,300],["A34-E05",5,300]]],
+    "A35":["Health, ageing and wellbeing",1500,"A35-E05",[["A35-E01",1,300],["A35-E02",2,300],["A35-E03",3,300],["A35-E04",4,300],["A35-E05",5,300]]],
+    "A36":["Health, ageing and wellbeing",1500,"A36-E05",[["A36-E01",1,300],["A36-E02",2,300],["A36-E03",3,300],["A36-E04",4,300],["A36-E05",5,300]]],
+    "A37":["Public services and civic life",1500,"A37-E05",[["A37-E01",1,300],["A37-E02",2,300],["A37-E03",3,300],["A37-E04",4,300],["A37-E05",5,300]]],
+    "A38":["History and identity",1500,"A38-E05",[["A38-E01",1,300],["A38-E02",2,300],["A38-E03",3,300],["A38-E04",4,300],["A38-E05",5,300]]],
+    "A39":["Disputes and mediation",1500,"A39-E05",[["A39-E01",1,300],["A39-E02",2,300],["A39-E03",3,300],["A39-E04",4,300],["A39-E05",5,300]]],
+    "A09":["Public services and civic life",1500,"A09-E05",[["A09-E01",1,300],["A09-E02",2,300],["A09-E03",3,300],["A09-E04",4,300],["A09-E05",5,300]]],
+    "A40":["Public services and civic life",1500,"A40-E05",[["A40-E01",1,300],["A40-E02",2,300],["A40-E03",3,300],["A40-E04",4,300],["A40-E05",5,300]]],
+    "A10":["Integrated challenges",1500,"A10-E05",[["A10-E01",1,300],["A10-E02",2,300],["A10-E03",3,300],["A10-E04",4,300],["A10-E05",5,300]]],
+    "FB01":["Club conversations",600,"FB01-E05",[["FB01-E01",1,120,"FB01-E01-S001"],["FB01-E02",2,120],["FB01-E03",3,120],["FB01-E04",4,120],["FB01-E05",5,120]]],
+    "FB02":["Watching together",600,"FB02-E05",[["FB02-E01",1,120],["FB02-E02",2,120,"FB02-E02-S001"],["FB02-E03",3,120],["FB02-E04",4,120],["FB02-E05",5,120]]],
+    "FB03":["Game controls",600,"FB03-E05",[["FB03-E01",1,120],["FB03-E02",2,120],["FB03-E03",3,120],["FB03-E04",4,120],["FB03-E05",5,120]]],
+    "FB04":["Watching together",600,"FB04-E05",[["FB04-E01",1,120],["FB04-E02",2,120],["FB04-E03",3,120],["FB04-E04",4,120],["FB04-E05",5,120]]],
+    "FB05":["Club conversations",600,"FB05-E05",[["FB05-E01",1,120],["FB05-E02",2,120],["FB05-E03",3,120],["FB05-E04",4,120],["FB05-E05",5,120]]],
+    "FB06":["Character voices",600,"FB06-E05",[["FB06-E01",1,120],["FB06-E02",2,120],["FB06-E03",3,120],["FB06-E04",4,120],["FB06-E05",5,120]]],
+    "FB07":["Team play",600,"FB07-E05",[["FB07-E01",1,120],["FB07-E02",2,120],["FB07-E03",3,120],["FB07-E04",4,120],["FB07-E05",5,120]]],
+    "FB08":["Recommendations",600,"FB08-E05",[["FB08-E01",1,120],["FB08-E02",2,120],["FB08-E03",3,120],["FB08-E04",4,120],["FB08-E05",5,120]]],
+    "FB09":["Team play",600,"FB09-E05",[["FB09-E01",1,120],["FB09-E02",2,120],["FB09-E03",3,120],["FB09-E04",4,120],["FB09-E05",5,120]]],
+    "FB10":["Club conversations",600,"FB10-E05",[["FB10-E01",1,120],["FB10-E02",2,120],["FB10-E03",3,120],["FB10-E04",4,120],["FB10-E05",5,120]]],
+    "FI01":["Listening beyond subtitles",750,"FI01-E05",[["FI01-E01",1,150],["FI01-E02",2,150],["FI01-E03",3,150],["FI01-E04",4,150],["FI01-E05",5,150]]],
+    "FI11":["Listening beyond subtitles",750,"FI11-E05",[["FI11-E01",1,150],["FI11-E02",2,150],["FI11-E03",3,150],["FI11-E04",4,150],["FI11-E05",5,150]]],
+    "FI02":["Game systems",750,"FI02-E05",[["FI02-E01",1,150],["FI02-E02",2,150],["FI02-E03",3,150],["FI02-E04",4,150],["FI02-E05",5,150]]],
+    "FI12":["Game systems",750,"FI12-E05",[["FI12-E01",1,150],["FI12-E02",2,150],["FI12-E03",3,150],["FI12-E04",4,150],["FI12-E05",5,150]]],
+    "FI03":["Character voices",750,"FI03-E05",[["FI03-E01",1,150],["FI03-E02",2,150],["FI03-E03",3,150],["FI03-E04",4,150],["FI03-E05",5,150]]],
+    "FI04":["Team play",750,"FI04-E05",[["FI04-E01",1,150],["FI04-E02",2,150],["FI04-E03",3,150,"FI04-E03-S001"],["FI04-E04",4,150],["FI04-E05",5,150]]],
+    "FI13":["Fan culture",750,"FI13-E05",[["FI13-E01",1,150],["FI13-E02",2,150],["FI13-E03",3,150],["FI13-E04",4,150],["FI13-E05",5,150]]],
+    "FI05":["Recommendations",750,"FI05-E05",[["FI05-E01",1,150],["FI05-E02",2,150],["FI05-E03",3,150],["FI05-E04",4,150],["FI05-E05",5,150]]],
+    "FI06":["Story and interpretation",750,"FI06-E05",[["FI06-E01",1,150],["FI06-E02",2,150],["FI06-E03",3,150],["FI06-E04",4,150],["FI06-E05",5,150]]],
+    "FI14":["Fan culture",750,"FI14-E05",[["FI14-E01",1,150],["FI14-E02",2,150],["FI14-E03",3,150],["FI14-E04",4,150],["FI14-E05",5,150]]],
+    "FI07":["Story and interpretation",750,"FI07-E05",[["FI07-E01",1,150],["FI07-E02",2,150],["FI07-E03",3,150],["FI07-E04",4,150],["FI07-E05",5,150]]],
+    "FI15":["Team play",750,"FI15-E05",[["FI15-E01",1,150],["FI15-E02",2,150],["FI15-E03",3,150],["FI15-E04",4,150],["FI15-E05",5,150]]],
+    "FI08":["Fan events",750,"FI08-E05",[["FI08-E01",1,150],["FI08-E02",2,150],["FI08-E03",3,150],["FI08-E04",4,150],["FI08-E05",5,150]]],
+    "FI16":["Fan events",750,"FI16-E05",[["FI16-E01",1,150],["FI16-E02",2,150],["FI16-E03",3,150],["FI16-E04",4,150],["FI16-E05",5,150]]],
+    "FI09":["Streaming",750,"FI09-E05",[["FI09-E01",1,150],["FI09-E02",2,150],["FI09-E03",3,150],["FI09-E04",4,150],["FI09-E05",5,150]]],
+    "FI10":["Watching together",750,"FI10-E05",[["FI10-E01",1,150],["FI10-E02",2,150],["FI10-E03",3,150],["FI10-E04",4,150],["FI10-E05",5,150]]],
+    "FA01":["Character voices",750,"FA01-E05",[["FA01-E01",1,150],["FA01-E02",2,150],["FA01-E03",3,150,"FA01-E03-S001"],["FA01-E04",4,150],["FA01-E05",5,150]]],
+    "FA11":["Character voices",750,"FA11-E05",[["FA11-E01",1,150],["FA11-E02",2,150],["FA11-E03",3,150],["FA11-E04",4,150],["FA11-E05",5,150]]],
+    "FA02":["Story and interpretation",750,"FA02-E05",[["FA02-E01",1,150],["FA02-E02",2,150],["FA02-E03",3,150],["FA02-E04",4,150],["FA02-E05",5,150]]],
+    "FA12":["Story and interpretation",750,"FA12-E05",[["FA12-E01",1,150],["FA12-E02",2,150],["FA12-E03",3,150],["FA12-E04",4,150],["FA12-E05",5,150]]],
+    "FA03":["Humour and culture",750,"FA03-E05",[["FA03-E01",1,150],["FA03-E02",2,150],["FA03-E03",3,150],["FA03-E04",4,150],["FA03-E05",5,150]]],
+    "FA13":["Team play",750,"FA13-E05",[["FA13-E01",1,150],["FA13-E02",2,150],["FA13-E03",3,150],["FA13-E04",4,150],["FA13-E05",5,150]]],
+    "FA14":["Performance",750,"FA14-E05",[["FA14-E01",1,150],["FA14-E02",2,150],["FA14-E03",3,150],["FA14-E04",4,150],["FA14-E05",5,150]]],
+    "FA04":["Team play",750,"FA04-E05",[["FA04-E01",1,150],["FA04-E02",2,150],["FA04-E03",3,150],["FA04-E04",4,150],["FA04-E05",5,150]]],
+    "FA05":["Listening beyond subtitles",750,"FA05-E05",[["FA05-E01",1,150],["FA05-E02",2,150],["FA05-E03",3,150],["FA05-E04",4,150],["FA05-E05",5,150]]],
+    "FA15":["Listening beyond subtitles",750,"FA15-E05",[["FA15-E01",1,150],["FA15-E02",2,150],["FA15-E03",3,150],["FA15-E04",4,150],["FA15-E05",5,150]]],
+    "FA16":["Story and interpretation",750,"FA16-E05",[["FA16-E01",1,150],["FA16-E02",2,150],["FA16-E03",3,150],["FA16-E04",4,150],["FA16-E05",5,150]]],
+    "FA17":["Streaming",750,"FA17-E05",[["FA17-E01",1,150],["FA17-E02",2,150],["FA17-E03",3,150],["FA17-E04",4,150],["FA17-E05",5,150]]],
+    "FA06":["Localisation",750,"FA06-E05",[["FA06-E01",1,150],["FA06-E02",2,150],["FA06-E03",3,150],["FA06-E04",4,150],["FA06-E05",5,150]]],
+    "FA18":["Localisation",750,"FA18-E05",[["FA18-E01",1,150],["FA18-E02",2,150],["FA18-E03",3,150],["FA18-E04",4,150],["FA18-E05",5,150]]],
+    "FA19":["Adaptation and criticism",750,"FA19-E05",[["FA19-E01",1,150],["FA19-E02",2,150],["FA19-E03",3,150],["FA19-E04",4,150],["FA19-E05",5,150]]],
+    "FA07":["Adaptation and criticism",750,"FA07-E05",[["FA07-E01",1,150],["FA07-E02",2,150],["FA07-E03",3,150],["FA07-E04",4,150],["FA07-E05",5,150]]],
+    "FA20":["Team play",750,"FA20-E05",[["FA20-E01",1,150],["FA20-E02",2,150],["FA20-E03",3,150],["FA20-E04",4,150],["FA20-E05",5,150]]],
+    "FA08":["Game systems",750,"FA08-E05",[["FA08-E01",1,150],["FA08-E02",2,150],["FA08-E03",3,150],["FA08-E04",4,150],["FA08-E05",5,150]]],
+    "FA21":["Humour and culture",750,"FA21-E05",[["FA21-E01",1,150],["FA21-E02",2,150],["FA21-E03",3,150],["FA21-E04",4,150],["FA21-E05",5,150]]],
+    "FA22":["Accessibility",750,"FA22-E05",[["FA22-E01",1,150],["FA22-E02",2,150],["FA22-E03",3,150],["FA22-E04",4,150],["FA22-E05",5,150]]],
+    "FA09":["Character voices",750,"FA09-E05",[["FA09-E01",1,150],["FA09-E02",2,150],["FA09-E03",3,150],["FA09-E04",4,150],["FA09-E05",5,150]]],
+    "FA23":["Fan events",750,"FA23-E05",[["FA23-E01",1,150],["FA23-E02",2,150],["FA23-E03",3,150],["FA23-E04",4,150],["FA23-E05",5,150]]],
+    "FA24":["Humour and culture",750,"FA24-E05",[["FA24-E01",1,150],["FA24-E02",2,150],["FA24-E03",3,150],["FA24-E04",4,150],["FA24-E05",5,150]]],
+    "FA10":["Fan events",750,"FA10-E05",[["FA10-E01",1,150],["FA10-E02",2,150],["FA10-E03",3,150],["FA10-E04",4,150],["FA10-E05",5,150]]],
+    "SB01":["Introductions",1200,"SB01-E05",[["SB01-E01",1,240,"SB01-E01-S001"],["SB01-E02",2,240],["SB01-E03",3,240],["SB01-E04",4,240],["SB01-E05",5,240]]],
+    "SB02":["Timing and courtesy",1200,"SB02-E05",[["SB02-E01",1,240],["SB02-E02",2,240],["SB02-E03",3,240,"SB02-E03-S001"],["SB02-E04",4,240],["SB02-E05",5,240]]],
+    "SB03":["Building rapport",1200,"SB03-E05",[["SB03-E01",1,240],["SB03-E02",2,240],["SB03-E03",3,240],["SB03-E04",4,240],["SB03-E05",5,240]]],
+    "SB04":["Guest journeys",1200,"SB04-E05",[["SB04-E01",1,240],["SB04-E02",2,240],["SB04-E03",3,240],["SB04-E04",4,240],["SB04-E05",5,240]]],
+    "SB05":["Introductions",1200,"SB05-E05",[["SB05-E01",1,240],["SB05-E02",2,240],["SB05-E03",3,240],["SB05-E04",4,240],["SB05-E05",5,240]]],
+    "SB06":["Explaining the platform",1200,"SB06-E05",[["SB06-E01",1,240],["SB06-E02",2,240],["SB06-E03",3,240],["SB06-E04",4,240],["SB06-E05",5,240]]],
+    "SB07":["Partner needs",1200,"SB07-E05",[["SB07-E01",1,240],["SB07-E02",2,240],["SB07-E03",3,240],["SB07-E04",4,240],["SB07-E05",5,240]]],
+    "SB08":["Following up",1200,"SB08-E05",[["SB08-E01",1,240],["SB08-E02",2,240],["SB08-E03",3,240],["SB08-E04",4,240],["SB08-E05",5,240]]],
+    "SB09":["Timing and courtesy",1200,"SB09-E05",[["SB09-E01",1,240],["SB09-E02",2,240],["SB09-E03",3,240],["SB09-E04",4,240],["SB09-E05",5,240]]],
+    "SB10":["Following up",1200,"SB10-E05",[["SB10-E01",1,240],["SB10-E02",2,240],["SB10-E03",3,240],["SB10-E04",4,240],["SB10-E05",5,240]]],
+    "SI01":["Building rapport",1500,"SI01-E05",[["SI01-E01",1,300],["SI01-E02",2,300],["SI01-E03",3,300],["SI01-E04",4,300],["SI01-E05",5,300]]],
+    "SI11":["Building rapport",1500,"SI11-E05",[["SI11-E01",1,300],["SI11-E02",2,300],["SI11-E03",3,300],["SI11-E04",4,300],["SI11-E05",5,300]]],
+    "SI02":["Guest journeys",1500,"SI02-E05",[["SI02-E01",1,300],["SI02-E02",2,300],["SI02-E03",3,300],["SI02-E04",4,300],["SI02-E05",5,300]]],
+    "SI03":["Front desk operations",1500,"SI03-E05",[["SI03-E01",1,300],["SI03-E02",2,300],["SI03-E03",3,300,"SI03-E03-S001"],["SI03-E04",4,300],["SI03-E05",5,300]]],
+    "SI04":["Demonstrations",1500,"SI04-E05",[["SI04-E01",1,300],["SI04-E02",2,300],["SI04-E03",3,300],["SI04-E04",4,300],["SI04-E05",5,300]]],
+    "SI05":["Permissions",1500,"SI05-E05",[["SI05-E01",1,300],["SI05-E02",2,300],["SI05-E03",3,300],["SI05-E04",4,300],["SI05-E05",5,300]]],
+    "SI06":["Capacity and logistics",1500,"SI06-E05",[["SI06-E01",1,300],["SI06-E02",2,300],["SI06-E03",3,300],["SI06-E04",4,300],["SI06-E05",5,300]]],
+    "SI12":["Capacity and logistics",1500,"SI12-E05",[["SI12-E01",1,300],["SI12-E02",2,300],["SI12-E03",3,300],["SI12-E04",4,300],["SI12-E05",5,300]]],
+    "SI07":["Commercial terms",1500,"SI07-E05",[["SI07-E01",1,300],["SI07-E02",2,300],["SI07-E03",3,300],["SI07-E04",4,300],["SI07-E05",5,300]]],
+    "SI08":["Front desk operations",1500,"SI08-E05",[["SI08-E01",1,300],["SI08-E02",2,300],["SI08-E03",3,300],["SI08-E04",4,300],["SI08-E05",5,300]]],
+    "SI09":["Following up",1500,"SI09-E05",[["SI09-E01",1,300],["SI09-E02",2,300],["SI09-E03",3,300],["SI09-E04",4,300],["SI09-E05",5,300]]],
+    "SI10":["Partner proposals",1500,"SI10-E05",[["SI10-E01",1,300],["SI10-E02",2,300],["SI10-E03",3,300],["SI10-E04",4,300],["SI10-E05",5,300]]],
+    "SA01":["Building consensus",1500,"SA01-E05",[["SA01-E01",1,300],["SA01-E02",2,300],["SA01-E03",3,300],["SA01-E04",4,300],["SA01-E05",5,300]]],
+    "SA11":["Building consensus",1500,"SA11-E05",[["SA11-E01",1,300],["SA11-E02",2,300],["SA11-E03",3,300],["SA11-E04",4,300],["SA11-E05",5,300]]],
+    "SA02":["Commercial terms",1500,"SA02-E05",[["SA02-E01",1,300],["SA02-E02",2,300],["SA02-E03",3,300],["SA02-E04",4,300],["SA02-E05",5,300]]],
+    "SA12":["Commercial terms",1500,"SA12-E05",[["SA12-E01",1,300],["SA12-E02",2,300],["SA12-E03",3,300],["SA12-E04",4,300],["SA12-E05",5,300]]],
+    "SA03":["Guest expectations",1500,"SA03-E05",[["SA03-E01",1,300],["SA03-E02",2,300],["SA03-E03",3,300],["SA03-E04",4,300],["SA03-E05",5,300]]],
+    "SA13":["Approvals and scope",1500,"SA13-E05",[["SA13-E01",1,300],["SA13-E02",2,300],["SA13-E03",3,300],["SA13-E04",4,300],["SA13-E05",5,300]]],
+    "SA04":["Approvals and scope",1500,"SA04-E05",[["SA04-E01",1,300],["SA04-E02",2,300],["SA04-E03",3,300],["SA04-E04",4,300,"SA04-E04-S001"],["SA04-E05",5,300]]],
+    "SA14":["Partner relationships",1500,"SA14-E05",[["SA14-E01",1,300],["SA14-E02",2,300],["SA14-E03",3,300],["SA14-E04",4,300],["SA14-E05",5,300]]],
+    "SA05":["Front desk operations",1500,"SA05-E05",[["SA05-E01",1,300],["SA05-E02",2,300],["SA05-E03",3,300],["SA05-E04",4,300],["SA05-E05",5,300]]],
+    "SA15":["Guest expectations",1500,"SA15-E05",[["SA15-E01",1,300],["SA15-E02",2,300],["SA15-E03",3,300],["SA15-E04",4,300],["SA15-E05",5,300]]],
+    "SA06":["Availability and logistics",1500,"SA06-E05",[["SA06-E01",1,300],["SA06-E02",2,300],["SA06-E03",3,300],["SA06-E04",4,300],["SA06-E05",5,300]]],
+    "SA16":["Availability and logistics",1500,"SA16-E05",[["SA16-E01",1,300],["SA16-E02",2,300],["SA16-E03",3,300],["SA16-E04",4,300],["SA16-E05",5,300]]],
+    "SA17":["Service disruptions",1500,"SA17-E05",[["SA17-E01",1,300],["SA17-E02",2,300],["SA17-E03",3,300],["SA17-E04",4,300],["SA17-E05",5,300]]],
+    "SA07":["Service disruptions",1500,"SA07-E05",[["SA07-E01",1,300],["SA07-E02",2,300],["SA07-E03",3,300],["SA07-E04",4,300],["SA07-E05",5,300]]],
+    "SA08":["Repairing trust",1500,"SA08-E05",[["SA08-E01",1,300],["SA08-E02",2,300],["SA08-E03",3,300],["SA08-E04",4,300],["SA08-E05",5,300]]],
+    "SA18":["Repairing trust",1500,"SA18-E05",[["SA18-E01",1,300],["SA18-E02",2,300],["SA18-E03",3,300],["SA18-E04",4,300],["SA18-E05",5,300]]],
+    "SA09":["Evaluating the trial",1500,"SA09-E05",[["SA09-E01",1,300],["SA09-E02",2,300],["SA09-E03",3,300],["SA09-E04",4,300],["SA09-E05",5,300]]],
+    "SA19":["Joint campaigns",1500,"SA19-E05",[["SA19-E01",1,300],["SA19-E02",2,300],["SA19-E03",3,300],["SA19-E04",4,300],["SA19-E05",5,300]]],
+    "SA20":["Partner relationships",1500,"SA20-E05",[["SA20-E01",1,300],["SA20-E02",2,300],["SA20-E03",3,300],["SA20-E04",4,300],["SA20-E05",5,300]]],
+    "SA10":["Renewal and exit",1500,"SA10-E05",[["SA10-E01",1,300],["SA10-E02",2,300],["SA10-E03",3,300],["SA10-E04",4,300],["SA10-E05",5,300]]],
+    "LB01":["First meetings",600,"LB01-E05",[["LB01-E01",1,120,"LB01-E01-S001"],["LB01-E02",2,120],["LB01-E03",3,120],["LB01-E04",4,120],["LB01-E05",5,120]]],
+    "LB02":["Playful conversation",600,"LB02-E05",[["LB02-E01",1,120],["LB02-E02",2,120],["LB02-E03",3,120],["LB02-E04",4,120],["LB02-E05",5,120]]],
+    "LB03":["Friends and games",600,"LB03-E05",[["LB03-E01",1,120],["LB03-E02",2,120],["LB03-E03",3,120],["LB03-E04",4,120],["LB03-E05",5,120]]],
+    "LB04":["Making plans",600,"LB04-E05",[["LB04-E01",1,120],["LB04-E02",2,120,"LB04-E02-S001"],["LB04-E03",3,120],["LB04-E04",4,120],["LB04-E05",5,120]]],
+    "LB05":["Small gestures",600,"LB05-E05",[["LB05-E01",1,120],["LB05-E02",2,120],["LB05-E03",3,120],["LB05-E04",4,120],["LB05-E05",5,120]]],
+    "LB06":["Names and closeness",600,"LB06-E05",[["LB06-E01",1,120],["LB06-E02",2,120],["LB06-E03",3,120],["LB06-E04",4,120],["LB06-E05",5,120]]],
+    "LB07":["Small gestures",600,"LB07-E05",[["LB07-E01",1,120],["LB07-E02",2,120],["LB07-E03",3,120],["LB07-E04",4,120],["LB07-E05",5,120]]],
+    "LB08":["Everyday messages",600,"LB08-E05",[["LB08-E01",1,120],["LB08-E02",2,120],["LB08-E03",3,120],["LB08-E04",4,120],["LB08-E05",5,120]]],
+    "LB09":["Comfort and boundaries",600,"LB09-E05",[["LB09-E01",1,120],["LB09-E02",2,120],["LB09-E03",3,120],["LB09-E04",4,120],["LB09-E05",5,120]]],
+    "LB10":["Making plans",600,"LB10-E05",[["LB10-E01",1,120],["LB10-E02",2,120],["LB10-E03",3,120],["LB10-E04",4,120],["LB10-E05",5,120]]],
+    "LI01":["Shared memories",750,"LI01-E05",[["LI01-E01",1,150],["LI01-E02",2,150],["LI01-E03",3,150],["LI01-E04",4,150],["LI01-E05",5,150]]],
+    "LI11":["Shared memories",750,"LI11-E05",[["LI11-E01",1,150],["LI11-E02",2,150],["LI11-E03",3,150],["LI11-E04",4,150],["LI11-E05",5,150]]],
+    "LI02":["Time together",750,"LI02-E05",[["LI02-E01",1,150],["LI02-E02",2,150],["LI02-E03",3,150],["LI02-E04",4,150],["LI02-E05",5,150]]],
+    "LI12":["Everyday routines",750,"LI12-E05",[["LI12-E01",1,150],["LI12-E02",2,150],["LI12-E03",3,150],["LI12-E04",4,150],["LI12-E05",5,150]]],
+    "LI03":["Privacy and trust",750,"LI03-E05",[["LI03-E01",1,150],["LI03-E02",2,150],["LI03-E03",3,150],["LI03-E04",4,150],["LI03-E05",5,150]]],
+    "LI13":["Privacy and trust",750,"LI13-E05",[["LI13-E01",1,150],["LI13-E02",2,150],["LI13-E03",3,150],["LI13-E04",4,150],["LI13-E05",5,150]]],
+    "LI04":["Work and independence",750,"LI04-E05",[["LI04-E01",1,150],["LI04-E02",2,150],["LI04-E03",3,150],["LI04-E04",4,150],["LI04-E05",5,150]]],
+    "LI05":["Listening and support",750,"LI05-E05",[["LI05-E01",1,150],["LI05-E02",2,150],["LI05-E03",3,150,"LI05-E03-S001"],["LI05-E04",4,150],["LI05-E05",5,150]]],
+    "LI06":["Listening and support",750,"LI06-E05",[["LI06-E01",1,150],["LI06-E02",2,150],["LI06-E03",3,150],["LI06-E04",4,150],["LI06-E05",5,150]]],
+    "LI14":["Small gestures",750,"LI14-E05",[["LI14-E01",1,150],["LI14-E02",2,150],["LI14-E03",3,150],["LI14-E04",4,150],["LI14-E05",5,150]]],
+    "LI07":["Friends and family",750,"LI07-E05",[["LI07-E01",1,150],["LI07-E02",2,150],["LI07-E03",3,150],["LI07-E04",4,150],["LI07-E05",5,150]]],
+    "LI15":["Work and independence",750,"LI15-E05",[["LI15-E01",1,150],["LI15-E02",2,150],["LI15-E03",3,150],["LI15-E04",4,150],["LI15-E05",5,150]]],
+    "LI08":["Money and choices",750,"LI08-E05",[["LI08-E01",1,150],["LI08-E02",2,150],["LI08-E03",3,150],["LI08-E04",4,150],["LI08-E05",5,150]]],
+    "LI16":["Time together",750,"LI16-E05",[["LI16-E01",1,150],["LI16-E02",2,150],["LI16-E03",3,150],["LI16-E04",4,150],["LI16-E05",5,150]]],
+    "LI09":["Privacy and trust",750,"LI09-E05",[["LI09-E01",1,150],["LI09-E02",2,150],["LI09-E03",3,150],["LI09-E04",4,150],["LI09-E05",5,150]]],
+    "LI10":["Friends and family",750,"LI10-E05",[["LI10-E01",1,150],["LI10-E02",2,150],["LI10-E03",3,150],["LI10-E04",4,150],["LI10-E05",5,150]]],
+    "LA01":["Uncertainty and change",750,"LA01-E05",[["LA01-E01",1,150],["LA01-E02",2,150],["LA01-E03",3,150],["LA01-E04",4,150],["LA01-E05",5,150]]],
+    "LA11":["Privacy and trust",750,"LA11-E05",[["LA11-E01",1,150],["LA11-E02",2,150],["LA11-E03",3,150],["LA11-E04",4,150],["LA11-E05",5,150]]],
+    "LA12":["Small gestures",750,"LA12-E05",[["LA12-E01",1,150],["LA12-E02",2,150],["LA12-E03",3,150],["LA12-E04",4,150],["LA12-E05",5,150]]],
+    "LA02":["Life at a distance",750,"LA02-E05",[["LA02-E01",1,150],["LA02-E02",2,150],["LA02-E03",3,150],["LA02-E04",4,150],["LA02-E05",5,150]]],
+    "LA03":["Life at a distance",750,"LA03-E05",[["LA03-E01",1,150],["LA03-E02",2,150],["LA03-E03",3,150],["LA03-E04",4,150],["LA03-E05",5,150]]],
+    "LA13":["Time together",750,"LA13-E05",[["LA13-E01",1,150],["LA13-E02",2,150],["LA13-E03",3,150],["LA13-E04",4,150],["LA13-E05",5,150]]],
+    "LA14":["Listening and support",750,"LA14-E05",[["LA14-E01",1,150],["LA14-E02",2,150],["LA14-E03",3,150],["LA14-E04",4,150],["LA14-E05",5,150]]],
+    "LA04":["Privacy and trust",750,"LA04-E05",[["LA04-E01",1,150],["LA04-E02",2,150],["LA04-E03",3,150],["LA04-E04",4,150],["LA04-E05",5,150]]],
+    "LA15":["Friends and family",750,"LA15-E05",[["LA15-E01",1,150],["LA15-E02",2,150],["LA15-E03",3,150],["LA15-E04",4,150],["LA15-E05",5,150]]],
+    "LA05":["Money and choices",750,"LA05-E05",[["LA05-E01",1,150],["LA05-E02",2,150],["LA05-E03",3,150],["LA05-E04",4,150],["LA05-E05",5,150]]],
+    "LA16":["Work and independence",750,"LA16-E05",[["LA16-E01",1,150],["LA16-E02",2,150],["LA16-E03",3,150],["LA16-E04",4,150],["LA16-E05",5,150]]],
+    "LA17":["Time together",750,"LA17-E05",[["LA17-E01",1,150],["LA17-E02",2,150],["LA17-E03",3,150],["LA17-E04",4,150],["LA17-E05",5,150]]],
+    "LA06":["Listening and support",750,"LA06-E05",[["LA06-E01",1,150],["LA06-E02",2,150],["LA06-E03",3,150],["LA06-E04",4,150],["LA06-E05",5,150]]],
+    "LA18":["Friends and family",750,"LA18-E05",[["LA18-E01",1,150],["LA18-E02",2,150],["LA18-E03",3,150],["LA18-E04",4,150],["LA18-E05",5,150]]],
+    "LA19":["Small gestures",750,"LA19-E05",[["LA19-E01",1,150],["LA19-E02",2,150],["LA19-E03",3,150],["LA19-E04",4,150],["LA19-E05",5,150]]],
+    "LA07":["Living together",750,"LA07-E05",[["LA07-E01",1,150],["LA07-E02",2,150],["LA07-E03",3,150,"LA07-E03-S001"],["LA07-E04",4,150],["LA07-E05",5,150]]],
+    "LA08":["Uncertainty and change",750,"LA08-E05",[["LA08-E01",1,150],["LA08-E02",2,150],["LA08-E03",3,150],["LA08-E04",4,150],["LA08-E05",5,150]]],
+    "LA20":["Friends and family",750,"LA20-E05",[["LA20-E01",1,150],["LA20-E02",2,150],["LA20-E03",3,150],["LA20-E04",4,150],["LA20-E05",5,150]]],
+    "LA21":["Everyday routines",750,"LA21-E05",[["LA21-E01",1,150],["LA21-E02",2,150],["LA21-E03",3,150],["LA21-E04",4,150],["LA21-E05",5,150]]],
+    "LA22":["Living together",750,"LA22-E05",[["LA22-E01",1,150],["LA22-E02",2,150],["LA22-E03",3,150],["LA22-E04",4,150],["LA22-E05",5,150]]],
+    "LA09":["Living together",750,"LA09-E05",[["LA09-E01",1,150],["LA09-E02",2,150],["LA09-E03",3,150],["LA09-E04",4,150],["LA09-E05",5,150]]],
+    "LA23":["Work and independence",750,"LA23-E05",[["LA23-E01",1,150],["LA23-E02",2,150],["LA23-E03",3,150],["LA23-E04",4,150],["LA23-E05",5,150]]],
+    "LA24":["Time together",750,"LA24-E05",[["LA24-E01",1,150],["LA24-E02",2,150],["LA24-E03",3,150],["LA24-E04",4,150],["LA24-E05",5,150]]],
+    "LA10":["Shared memories",750,"LA10-E05",[["LA10-E01",1,150],["LA10-E02",2,150],["LA10-E03",3,150],["LA10-E04",4,150],["LA10-E05",5,150]]],
+    "B01":["Transport",1200,"B01-E05",[["B01-E01",1,240,"B01-E01-S001","B01-E01-S002","B01-E01-S003","B01-E01-S004","B01-E01-S005","B01-E01-S006","B01-E01-S007","B01-E01-S008","B01-E01-S009"],["B01-E02",2,240],["B01-E03",3,240,"B01-E03-S001"],["B01-E04",4,240],["B01-E05",5,240]]]
+  },
+  aliases:{
+    "session:B01-01":"B01-E01-S001",
+    "lesson:meet-ren":"B01-E01-S001",
+    "session:B01-02":"B01-E01-S002",
+    "session:B01-03":"B01-E01-S003",
+    "session:B01-04":"B01-E01-S004",
+    "session:B01-05":"B01-E01-S005",
+    "session:B01-06":"B01-E01-S006",
+    "session:B01-07":"B01-E01-S007",
+    "session:B01-08":"B01-E01-S008",
+    "session:B01-09":"B01-E01-S009",
+    "lesson:badge-mix-up":"B01-E01-S009",
+    "session:B01":"B01-E03-S001",
+    "session:I05":"I05-E02-S001",
+    "session:A07":"A07-E04-S001",
+    "session:FB01":"FB01-E01-S001",
+    "lesson:club-chat":"FB01-E01-S001",
+    "session:FB02":"FB02-E02-S001",
+    "session:FI04":"FI04-E03-S001",
+    "session:FA01":"FA01-E03-S001",
+    "session:SB01":"SB01-E01-S001",
+    "lesson:lodge-introductions":"SB01-E01-S001",
+    "session:SB02":"SB02-E03-S001",
+    "session:SI03":"SI03-E03-S001",
+    "session:SA04":"SA04-E04-S001",
+    "session:LB01":"LB01-E01-S001",
+    "lesson:window-seat":"LB01-E01-S001",
+    "session:LB04":"LB04-E02-S001",
+    "session:LI05":"LI05-E03-S001",
+    "session:LA07":"LA07-E03-S001"
+  }
+},curriculum,tracks,levels,chapters,modulePace)

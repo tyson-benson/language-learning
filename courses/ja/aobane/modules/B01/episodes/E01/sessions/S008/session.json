@@ -1,0 +1,12 @@
+{
+  "id": "B01-E01-S008",
+  "legacyKey": "B01-08",
+  "kind": "station",
+  "title": "Arrivals desk",
+  "goal": "Greet a new helper, introduce yourself and point out Ren.",
+  "topics": [
+    "names",
+    "vowels"
+  ],
+  "way": "who"
+}

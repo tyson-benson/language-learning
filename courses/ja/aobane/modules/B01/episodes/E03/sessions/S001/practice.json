@@ -1,0 +1,50 @@
+{
+  "ep": 3,
+  "min": 6,
+  "icon": "bus",
+  "title2": "Find the right bus",
+  "about": "Two buses are waiting outside the station. Ask the driver which one goes to Aobane.",
+  "role": "Read a destination sign and check before you board.",
+  "phrase": "すみません。青羽行きですか。",
+  "ruby": "すみません。<ruby>青羽<rt>あおばね</rt></ruby><ruby>行<rt>ゆ</rt></ruby>きですか。",
+  "phon": "すみません。あおばねゆきですか。",
+  "meaning": "Excuse me. Is this bus for Aobane?",
+  "notice": "Say a-o-ba-ne in four beats. On a bus sign, 行き (ゆき) after a name means “bound for”. Add ですか to check.",
+  "romaji": "Sumimasen. Aobane-yuki desu ka?",
+  "read": {
+    "q": "Which bus goes to Aobane?",
+    "context": "Ren has written your destination as 青羽 (あおばね). Match it to a display. Both buses show 行き.",
+    "opts": [
+      "桜台行き",
+      "青羽行き",
+      "駅前行き"
+    ],
+    "correct": 1,
+    "explain": "青羽 is Aobane. 桜台 is Sakuradai and 駅前 is the station front. The name before 行き tells you where the bus goes.",
+    "ja": true
+  },
+  "listen": {
+    "q": "What does the driver mean?",
+    "context": "You ask, “Is this bus for Aobane?” Listen for the first word of the reply.",
+    "voice": "いいえ。あおばねゆきは、あちらです。",
+    "jp": "いいえ。青羽行きはあちらです。",
+    "opts": [
+      "Yes, you can get on here.",
+      "The driver wants you to repeat it.",
+      "No, the Aobane bus is over there."
+    ],
+    "correct": 2,
+    "explain": "いいえ means “no”. あちらです points you over there. Move to the other bus and check again."
+  },
+  "speak": "You reach the other bus. Get the driver’s attention and ask whether it goes to Aobane.",
+  "answer": "すみません。青羽行きですか。",
+  "reply": "はい、そうです。あおばねまで行きますよ。",
+  "follow": "The driver confirms it. How would you close the exchange?",
+  "last": "ありがとうございます。",
+  "lastEn": "Thank you.",
+  "criteria": [
+    "Got the driver’s attention politely",
+    "Asked about Aobane with a clear question",
+    "Responded to the confirmation with thanks"
+  ]
+}

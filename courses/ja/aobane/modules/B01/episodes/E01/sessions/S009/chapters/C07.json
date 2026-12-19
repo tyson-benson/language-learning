@@ -1,0 +1,509 @@
+{
+  "id": "C07",
+  "topics": [
+    "politeness",
+    "names"
+  ],
+  "way": "who",
+  "title": "Hand over the mic",
+  "summary": "Take both sides of the exchange",
+  "file": "07-handover.mp3",
+  "duration": 56.399,
+  "audioRevision": "9cde0c9c325e",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.1,
+      "who": "Ellie",
+      "text": "Picture the microphone in your hand. Haru walks in. Greet him and give your name."
+    },
+    {
+      "id": "Q002",
+      "at": 5.22,
+      "who": "Ellie",
+      "text": "When he asks about Ren, turn towards your guest and introduce him."
+    },
+    {
+      "id": "Q003",
+      "at": 9.365,
+      "model": "intro-16",
+      "timings": {
+        "clear": [
+          [
+            120,
+            820
+          ],
+          [
+            1137,
+            1392
+          ],
+          [
+            1392,
+            1682
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            891
+          ],
+          [
+            1451,
+            1741
+          ],
+          [
+            1741,
+            2061
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "こ"
+        ],
+        [
+          194,
+          "ん"
+        ],
+        [
+          348,
+          "に"
+        ],
+        [
+          503,
+          "ち"
+        ],
+        [
+          657,
+          "は"
+        ],
+        [
+          1371,
+          "は"
+        ],
+        [
+          1516,
+          "る"
+        ],
+        [
+          1661,
+          "で"
+        ],
+        [
+          1821,
+          "す"
+        ]
+      ],
+      "who": "Haru",
+      "text": "こんにちは。はるです。",
+      "reading": "Konnichiwa. Haru desu."
+    },
+    {
+      "id": "Q004",
+      "at": 11.275,
+      "who": "Your turn",
+      "text": "Greet Haru as yourself."
+    },
+    {
+      "id": "Q005",
+      "at": 16.375,
+      "model": "intro-17",
+      "timings": {
+        "clear": [
+          [
+            120,
+            407
+          ],
+          [
+            407,
+            667
+          ],
+          [
+            667,
+            907
+          ],
+          [
+            907,
+            1267
+          ],
+          [
+            1267,
+            1477
+          ],
+          [
+            1477,
+            1617
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            416
+          ],
+          [
+            416,
+            746
+          ],
+          [
+            746,
+            856
+          ],
+          [
+            1109,
+            1496
+          ],
+          [
+            1496,
+            1716
+          ],
+          [
+            1716,
+            1888
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "レ"
+        ],
+        [
+          188,
+          "ン"
+        ],
+        [
+          336,
+          "さ"
+        ],
+        [
+          501,
+          "ん"
+        ],
+        [
+          666,
+          "は"
+        ],
+        [
+          1029,
+          "ど"
+        ],
+        [
+          1158,
+          "な"
+        ],
+        [
+          1287,
+          "た"
+        ],
+        [
+          1416,
+          "で"
+        ],
+        [
+          1526,
+          "す"
+        ],
+        [
+          1636,
+          "か"
+        ]
+      ],
+      "who": "Haru",
+      "text": "レンさんはどなたですか。",
+      "reading": "Ren-san wa donata desu ka?"
+    },
+    {
+      "id": "Q006",
+      "at": 18.445,
+      "who": "Your turn",
+      "text": "Turn to Ren and introduce him to Haru."
+    },
+    {
+      "id": "Q007",
+      "at": 24.445,
+      "who": "Tom",
+      "text": "Did you introduce Ren, or did you accidentally tell Haru that you’re Ren? Let’s check your line against Emi’s."
+    },
+    {
+      "id": "Q008",
+      "at": 31.57,
+      "model": "intro-8",
+      "timings": {
+        "clear": [
+          [
+            120,
+            830
+          ],
+          [
+            830,
+            1095
+          ],
+          [
+            1346,
+            1750
+          ],
+          [
+            1750,
+            2040
+          ],
+          [
+            2040,
+            2485
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            882
+          ],
+          [
+            882,
+            1142
+          ],
+          [
+            1635,
+            2232
+          ],
+          [
+            2232,
+            2602
+          ],
+          [
+            2602,
+            3052
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "こ"
+        ],
+        [
+          294,
+          "ち"
+        ],
+        [
+          548,
+          "ら"
+        ],
+        [
+          802,
+          "は"
+        ],
+        [
+          1555,
+          "レ"
+        ],
+        [
+          1854,
+          "ン"
+        ],
+        [
+          2152,
+          "さ"
+        ],
+        [
+          2337,
+          "ん"
+        ],
+        [
+          2522,
+          "で"
+        ],
+        [
+          2747,
+          "す"
+        ]
+      ],
+      "who": "Emi",
+      "text": "こちらはレンさんです。",
+      "reading": "Kochira wa Ren-san desu."
+    },
+    {
+      "id": "Q009",
+      "at": 33.64,
+      "who": "Ellie",
+      "text": "One last change. You’re Ren now. You’ve just heard your name. Step up to the microphone and say hello."
+    },
+    {
+      "id": "Q010",
+      "at": 40.119,
+      "who": "Your turn",
+      "text": "Step up to the microphone as Ren."
+    },
+    {
+      "id": "Q011",
+      "at": 45.319,
+      "model": "intro-0",
+      "timings": {
+        "clear": [
+          [
+            120,
+            916
+          ],
+          [
+            1292,
+            1551
+          ],
+          [
+            1551,
+            1895
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            1095
+          ],
+          [
+            1590,
+            1980
+          ],
+          [
+            1980,
+            2390
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "こ"
+        ],
+        [
+          235,
+          "ん"
+        ],
+        [
+          430,
+          "に"
+        ],
+        [
+          625,
+          "ち"
+        ],
+        [
+          820,
+          "は"
+        ],
+        [
+          1510,
+          "レ"
+        ],
+        [
+          1705,
+          "ン"
+        ],
+        [
+          1900,
+          "で"
+        ],
+        [
+          2105,
+          "す"
+        ]
+      ],
+      "who": "Ren",
+      "text": "こんにちは。レンです。",
+      "reading": "Konnichiwa. Ren desu."
+    },
+    {
+      "id": "Q012",
+      "at": 47.149,
+      "who": "Tom",
+      "text": "The red light comes on. You’ve got the right guest."
+    },
+    {
+      "id": "Q013",
+      "at": 50.249,
+      "who": "Tom",
+      "text": "Here’s the whole exchange once more, just the voices. Then it’s your turn to run the desk."
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.clue",
+      "alt": "Haru’s notebook reads れん. The badge beside the microphone reads エミ.",
+      "at": 0
+    },
+    {
+      "art": "station.interview",
+      "alt": "Haru holds the microphone while Emi introduces Ren at the station.",
+      "at": 9.365
+    },
+    {
+      "art": "station.turn",
+      "alt": "Ren waits for your reply.",
+      "at": 18.445
+    },
+    {
+      "art": "station.tom",
+      "alt": "Tom at the studio microphone.",
+      "at": 24.445
+    },
+    {
+      "art": "station.interview",
+      "alt": "Haru holds the microphone while Emi introduces Ren at the station.",
+      "at": 31.57
+    },
+    {
+      "art": "station.ellie",
+      "alt": "Ellie at the studio microphone.",
+      "at": 33.64
+    },
+    {
+      "art": "station.ren",
+      "alt": "Ren at the station.",
+      "at": 40.119
+    },
+    {
+      "art": "station.studio",
+      "alt": "Ellie and Tom in the recording studio.",
+      "at": 47.149
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "07-handover-clear.mp3",
+      "duration": 57.738,
+      "audioRevision": "c0583ba977c4",
+      "at": [
+        0.1,
+        5.22,
+        9.365,
+        11.432,
+        16.532,
+        18.534,
+        24.534,
+        31.659,
+        34.529,
+        41.008,
+        46.208,
+        48.488,
+        51.588
+      ]
+    },
+    "practice": {
+      "file": "07-handover-practice.mp3",
+      "duration": 59.435,
+      "audioRevision": "292a5fd11da3",
+      "at": [
+        0.1,
+        5.22,
+        9.365,
+        11.811,
+        16.911,
+        19.184,
+        25.184,
+        32.309,
+        35.731,
+        42.21,
+        47.41,
+        50.185,
+        53.285
+      ]
+    }
+  }
+}

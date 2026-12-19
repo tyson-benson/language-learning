@@ -2,6 +2,8 @@
 const course = Learning.select(catalog, new URLSearchParams(location.search).get('course'))
 const progressStore = Learning.progress(course)
 async function bootCourse() {
+  if (document.querySelector('meta[name="learning-media"][content="blob"]') && !globalThis.LEARNING_MEDIA)
+    throw Error('Missing media index')
   const find = id => document.getElementById(id)
   const picker = find('languages')
   if (catalog.length > 1) {

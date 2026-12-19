@@ -1,0 +1,12 @@
+[
+  {
+    "id": "R001",
+    "prompt": "Check politely whether someone is Ren.",
+    "line": 0
+  },
+  {
+    "id": "R002",
+    "prompt": "You are Ren. Confirm that the other person has the right name.",
+    "line": 1
+  }
+]

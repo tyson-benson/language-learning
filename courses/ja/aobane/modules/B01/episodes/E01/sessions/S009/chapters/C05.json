@@ -1,0 +1,412 @@
+{
+  "id": "C05",
+  "topics": [
+    "questions",
+    "beats"
+  ],
+  "way": "confirm",
+  "title": "Which person?",
+  "summary": "Finding someone or checking a name",
+  "file": "05-question.mp3",
+  "duration": 34.424,
+  "audioRevision": "42cc7e3de0dc",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.1,
+      "who": "Ellie",
+      "text": "Back at the desk, Haru knows the name. What he doesn’t know is which person it belongs to."
+    },
+    {
+      "id": "Q002",
+      "at": 5.97,
+      "who": "Ellie",
+      "text": "Listen for the three beats (どなた) that mean who.",
+      "mentions": [
+        "donata"
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 8.921,
+      "model": "intro-17",
+      "timings": {
+        "clear": [
+          [
+            120,
+            407
+          ],
+          [
+            407,
+            667
+          ],
+          [
+            667,
+            907
+          ],
+          [
+            907,
+            1267
+          ],
+          [
+            1267,
+            1477
+          ],
+          [
+            1477,
+            1617
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            416
+          ],
+          [
+            416,
+            746
+          ],
+          [
+            746,
+            856
+          ],
+          [
+            1109,
+            1496
+          ],
+          [
+            1496,
+            1716
+          ],
+          [
+            1716,
+            1888
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "レ"
+        ],
+        [
+          188,
+          "ン"
+        ],
+        [
+          336,
+          "さ"
+        ],
+        [
+          501,
+          "ん"
+        ],
+        [
+          666,
+          "は"
+        ],
+        [
+          1029,
+          "ど"
+        ],
+        [
+          1158,
+          "な"
+        ],
+        [
+          1287,
+          "た"
+        ],
+        [
+          1416,
+          "で"
+        ],
+        [
+          1526,
+          "す"
+        ],
+        [
+          1636,
+          "か"
+        ]
+      ],
+      "who": "Haru",
+      "text": "レンさんはどなたですか。",
+      "reading": "Ren-san wa donata desu ka?"
+    },
+    {
+      "id": "Q004",
+      "at": 10.991,
+      "who": "Tom",
+      "text": "Here’s a different question. This time Emi’s looking straight at someone. What sort of answer does she expect?"
+    },
+    {
+      "id": "Q005",
+      "at": 17.912,
+      "model": "intro-14",
+      "timings": {
+        "clear": [
+          [
+            120,
+            510
+          ],
+          [
+            510,
+            800
+          ],
+          [
+            800,
+            1120
+          ],
+          [
+            1120,
+            1365
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            657
+          ],
+          [
+            657,
+            1147
+          ],
+          [
+            1479,
+            1907
+          ],
+          [
+            1907,
+            2177
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "レ"
+        ],
+        [
+          308,
+          "ン"
+        ],
+        [
+          577,
+          "さ"
+        ],
+        [
+          822,
+          "ん"
+        ],
+        [
+          1399,
+          "で"
+        ],
+        [
+          1613,
+          "す"
+        ],
+        [
+          1827,
+          "か"
+        ]
+      ],
+      "who": "Emi",
+      "text": "レンさんですか。",
+      "reading": "Ren-san desu ka?"
+    },
+    {
+      "id": "Q006",
+      "at": 19.502,
+      "who": "Your turn",
+      "text": "What sort of answer fits?"
+    },
+    {
+      "id": "Q007",
+      "at": 22.702,
+      "who": "Ellie",
+      "text": "That one takes a yes or a no. But if I ask which person is Ren, a simple yes leaves me looking around the room. Listen to how Emi helps."
+    },
+    {
+      "id": "Q008",
+      "at": 32.184,
+      "model": "intro-8",
+      "timings": {
+        "clear": [
+          [
+            120,
+            830
+          ],
+          [
+            830,
+            1095
+          ],
+          [
+            1346,
+            1750
+          ],
+          [
+            1750,
+            2040
+          ],
+          [
+            2040,
+            2485
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            882
+          ],
+          [
+            882,
+            1142
+          ],
+          [
+            1635,
+            2232
+          ],
+          [
+            2232,
+            2602
+          ],
+          [
+            2602,
+            3052
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "こ"
+        ],
+        [
+          294,
+          "ち"
+        ],
+        [
+          548,
+          "ら"
+        ],
+        [
+          802,
+          "は"
+        ],
+        [
+          1555,
+          "レ"
+        ],
+        [
+          1854,
+          "ン"
+        ],
+        [
+          2152,
+          "さ"
+        ],
+        [
+          2337,
+          "ん"
+        ],
+        [
+          2522,
+          "で"
+        ],
+        [
+          2747,
+          "す"
+        ]
+      ],
+      "who": "Emi",
+      "text": "こちらはレンさんです。",
+      "reading": "Kochira wa Ren-san desu."
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.ellie",
+      "alt": "Ellie at the studio microphone.",
+      "at": 0
+    },
+    {
+      "art": "station.interview",
+      "alt": "Haru holds the microphone while Emi introduces Ren at the station.",
+      "at": 8.921
+    },
+    {
+      "art": "station.tom",
+      "alt": "Tom at the studio microphone.",
+      "at": 10.991
+    },
+    {
+      "art": "station.emi",
+      "alt": "Emi at the station.",
+      "at": 17.912
+    },
+    {
+      "art": "station.ellie",
+      "alt": "Ellie at the studio microphone.",
+      "at": 22.702
+    },
+    {
+      "art": "station.interview",
+      "alt": "Haru holds the microphone while Emi introduces Ren at the station.",
+      "at": 32.184
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "05-question-clear.mp3",
+      "duration": 35.316,
+      "audioRevision": "163e07e48709",
+      "at": [
+        0.1,
+        5.97,
+        8.921,
+        10.923,
+        17.844,
+        19.594,
+        22.794,
+        32.276
+      ]
+    },
+    "practice": {
+      "file": "05-question-practice.mp3",
+      "duration": 36.951,
+      "audioRevision": "f222315685db",
+      "at": [
+        0.1,
+        5.97,
+        8.921,
+        11.194,
+        18.115,
+        20.677,
+        23.877,
+        33.359
+      ]
+    },
+    "guided": {
+      "file": "05-question-guided.mp3",
+      "duration": 34.627,
+      "audioRevision": "ff547ddf7f09",
+      "at": [
+        0.1,
+        5.97,
+        8.921,
+        11.194,
+        18.115,
+        19.705,
+        22.905,
+        32.387
+      ],
+      "takes": [
+        "practice",
+        "natural",
+        "natural"
+      ]
+    }
+  }
+}

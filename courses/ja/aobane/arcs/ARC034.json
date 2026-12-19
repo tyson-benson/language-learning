@@ -1,0 +1,12 @@
+{
+  "id": "ARC034",
+  "title": "A difficult weekend",
+  "focus": "Handle competing requests for a room and a lesson. When services change, distinguish what staff have checked from what a guest has been promised.",
+  "modules": [
+    "SA06",
+    "SA16",
+    "SA17",
+    "SA07",
+    "SA08"
+  ]
+}

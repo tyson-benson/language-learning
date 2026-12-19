@@ -1,0 +1,52 @@
+{
+  "coach": "The man by the bus map says こんにちは (hello). The final は sounds like “wa” here. Listen for the name in the gap between the greeting and です.",
+  "pattern": [
+    "こんにちは",
+    "レン",
+    "です"
+  ],
+  "lines": [
+    {
+      "speaker": "ren",
+      "ja": "こんにちは。レンです。",
+      "reading": "こんにちは。れんです。",
+      "en": "Hello. I’m Ren.",
+      "roman": "Konnichiwa. Ren desu.",
+      "clip": "intro-0"
+    },
+    {
+      "speaker": "ren",
+      "ja": "お名前は？",
+      "reading": "おなまえは？",
+      "en": "And your name?",
+      "roman": "Onamae wa?",
+      "clip": "intro-11"
+    }
+  ],
+  "read": {
+    "prompt": "The station map lists your helper as レン. Which badge matches?",
+    "options": [
+      "エミ",
+      "レン",
+      "ルン"
+    ],
+    "answer": 1,
+    "why": "レン starts with レ. Look for the angled stroke, then ン. ル has an extra stroke."
+  },
+  "listen": {
+    "line": 0,
+    "prompt": "What does the man at the bus map tell you?",
+    "options": [
+      "His name is Ren.",
+      "He wants your name.",
+      "His name is Emi."
+    ],
+    "answer": 0,
+    "why": "After こんにちは, he says レンです. He is introducing himself."
+  },
+  "speak": {
+    "prompt": "Stand in front of the map. Greet Ren and put your name in the space where he said レン.",
+    "model": 0,
+    "check": "Did you say こんにちは, pause briefly, then give your own name followed by です?"
+  }
+}

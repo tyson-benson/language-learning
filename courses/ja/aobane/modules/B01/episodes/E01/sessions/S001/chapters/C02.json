@@ -1,0 +1,119 @@
+{
+  "id": "C02",
+  "topics": [
+    "names",
+    "desu"
+  ],
+  "way": "hello",
+  "leadIn": "By the station map…",
+  "file": "02-station.mp3",
+  "audioRevision": "2495bb8f39e3",
+  "title": "At the station",
+  "summary": "Emi & Ren  ·  Japanese only",
+  "duration": 11.969,
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 2.29,
+      "who": "Emi",
+      "text": "こんにちは。",
+      "reading": "Konnichiwa.",
+      "model": "emiHello"
+    },
+    {
+      "id": "Q002",
+      "at": 3.639,
+      "who": "Ren",
+      "text": "こんにちは。",
+      "reading": "Konnichiwa.",
+      "model": "renHello"
+    },
+    {
+      "id": "Q003",
+      "at": 4.567,
+      "who": "Ren",
+      "text": "レンです。",
+      "reading": "Ren desu.",
+      "model": "renName"
+    },
+    {
+      "id": "Q004",
+      "at": 5.708,
+      "who": "Ren",
+      "text": "お名前は？",
+      "reading": "Onamae wa?",
+      "model": "question"
+    },
+    {
+      "id": "Q005",
+      "at": 7.046,
+      "who": "Emi",
+      "text": "えみです。",
+      "reading": "Emi desu.",
+      "model": "emiName"
+    },
+    {
+      "id": "Q006",
+      "at": 8.393,
+      "who": "Ren",
+      "text": "ありがとうございます。",
+      "reading": "Arigatō gozaimasu.",
+      "model": "thanks"
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.station",
+      "at": 0,
+      "alt": "A red and cream train pulls in beneath the snow-capped Japanese Alps."
+    },
+    {
+      "art": "station.meet",
+      "at": 2.29,
+      "alt": "Emi bows slightly and Ren smiles in greeting beside the bus map."
+    },
+    {
+      "art": "station.ren",
+      "at": 4.567,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.emi",
+      "at": 7.046,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.handover",
+      "at": 8.393,
+      "alt": "Ren offers the badge marked エミ to Emi with both hands."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "02-station-clear.mp3",
+      "audioRevision": "c91baa3fc5f5",
+      "duration": 14.149,
+      "at": [
+        2.29,
+        4.16,
+        5.54,
+        6.93,
+        8.54,
+        10.19
+      ]
+    },
+    "practice": {
+      "file": "02-station-practice.mp3",
+      "audioRevision": "1ae6bff68240",
+      "duration": 16.529,
+      "at": [
+        2.29,
+        4.53,
+        6.47,
+        8.04,
+        9.95,
+        12.18
+      ]
+    }
+  }
+}

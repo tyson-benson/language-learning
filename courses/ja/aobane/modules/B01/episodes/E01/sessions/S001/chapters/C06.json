@@ -1,0 +1,219 @@
+{
+  "id": "C06",
+  "topics": [
+    "questions",
+    "politeness"
+  ],
+  "way": "name",
+  "file": "06-question.mp3",
+  "audioRevision": "bbc8ad9d9cd7",
+  "title": "And your name?",
+  "summary": "A short question and a polite answer",
+  "duration": 47.452,
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.12,
+      "who": "Ellie",
+      "text": "First, Ren needs to find the right badge. Here's his question."
+    },
+    {
+      "id": "Q002",
+      "at": 4.669,
+      "who": "Ren",
+      "text": "お名前は？",
+      "reading": "Onamae wa?",
+      "model": "question"
+    },
+    {
+      "id": "Q003",
+      "at": 5.877,
+      "who": "Tom",
+      "text": "That was short. Did he really just say, “Your name?”"
+    },
+    {
+      "id": "Q004",
+      "at": 10.067,
+      "who": "Ellie",
+      "text": "Pretty much. The little “o” at the start makes it polite."
+    },
+    {
+      "id": "Q005",
+      "at": 14.707,
+      "who": "Ellie",
+      "text": "The middle part means “name”. Then you hear that “wa” again."
+    },
+    {
+      "id": "Q006",
+      "at": 19.117,
+      "who": "Ellie",
+      "text": "His voice lifts, and he leaves room for an answer."
+    },
+    {
+      "id": "Q007",
+      "at": 22.562,
+      "who": "Ren",
+      "text": "お名前は？",
+      "reading": "Onamae wa?",
+      "model": "question"
+    },
+    {
+      "id": "Q008",
+      "at": 23.769,
+      "who": "Ellie",
+      "text": "Now listen to Emi. Same ending as Ren, different name."
+    },
+    {
+      "id": "Q009",
+      "at": 28.083,
+      "who": "Emi",
+      "text": "えみです。",
+      "reading": "Emi desu.",
+      "model": "emiName"
+    },
+    {
+      "id": "Q010",
+      "at": 29.22,
+      "who": "Tom",
+      "text": "I’ve heard people put “san” (さん) after a name. Should I use it when I say mine?",
+      "mentions": [
+        "san"
+      ]
+    },
+    {
+      "id": "Q011",
+      "at": 34.678,
+      "who": "Ellie",
+      "text": "Save that for someone else's name. For your own, follow Emi. Just swap her name for yours."
+    },
+    {
+      "id": "Q012",
+      "at": 40.618,
+      "who": "Ellie",
+      "text": "The last vowel in the polite ending can be very light. Listen again."
+    },
+    {
+      "id": "Q013",
+      "at": 45.464,
+      "who": "Emi",
+      "text": "えみです。",
+      "reading": "Emi desu.",
+      "model": "emiName"
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.desk",
+      "at": 0,
+      "alt": "Three name badges on the desk read ミキ, エミ and ユキ from left to right."
+    },
+    {
+      "art": "station.ren",
+      "at": 4.669,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.tom",
+      "at": 5.877,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.studio",
+      "at": 10.067,
+      "alt": "Ellie and Tom at their microphones, overlooking the station in Aobane."
+    },
+    {
+      "art": "station.ren",
+      "at": 19.117,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.emi",
+      "at": 23.769,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.tom",
+      "at": 29.22,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.studio",
+      "at": 34.678,
+      "alt": "Ellie and Tom at their microphones, overlooking the station in Aobane."
+    },
+    {
+      "art": "station.emi",
+      "at": 40.618,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "06-question-clear.mp3",
+      "audioRevision": "660b4b04cce4",
+      "duration": 48.552,
+      "at": [
+        0.12,
+        4.669,
+        6.147,
+        10.337,
+        14.977,
+        19.387,
+        22.832,
+        24.309,
+        28.623,
+        30.04,
+        35.498,
+        41.438,
+        46.284
+      ]
+    },
+    "practice": {
+      "file": "06-question-practice.mp3",
+      "audioRevision": "f259377e6f55",
+      "duration": 50.312,
+      "at": [
+        0.12,
+        4.669,
+        6.447,
+        10.637,
+        15.277,
+        19.687,
+        23.132,
+        24.909,
+        29.223,
+        31.22,
+        36.678,
+        42.618,
+        47.464
+      ]
+    },
+    "guided": {
+      "file": "06-question-guided.mp3",
+      "audioRevision": "0ea273a4e28a",
+      "duration": 48.302,
+      "at": [
+        0.12,
+        4.669,
+        5.877,
+        10.067,
+        14.707,
+        19.117,
+        22.562,
+        24.339,
+        28.653,
+        30.07,
+        35.528,
+        41.468,
+        46.314
+      ],
+      "takes": [
+        "natural",
+        "practice",
+        "clear",
+        "natural"
+      ]
+    }
+  }
+}

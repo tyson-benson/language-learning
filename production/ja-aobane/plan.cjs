@@ -21,37 +21,46 @@ function status(row,record) {
 }
 function build(input=ledger,existing=pilots(data)) {
   const modules = new Map(), episodes = new Map(), sessions = new Map(), bands = []
+  const sessionsById = new Map()
   for (const [ti,paths] of courseMap.paths.entries()) for (const [bi,path] of paths.entries()) {
     const track = tracks[ti], level = levels[bi]
     const band = {track:track.id,trackName:track.title,level,modules:[],targetMs:path.hours*hour,
-      episodeMs:path.hours*hour/path.episodes,arcMs:path.hours*hour/path.arcs.length,arcs:path.arcs.length}
+      episodeMs:path.episodeMinutes*minute,arcMs:path.arcMinutes*minute,arcs:path.arcs.length}
     bands.push(band)
     for (const [ai,arc] of path.arcs.entries()) for (const {module:m,number,theme} of arc.entries) {
-      const shared = {track:track.id,trackName:track.title,level,arc:arc.title,arcNumber:ai+1,theme,number}
+      const shared = {track:track.id,trackName:track.title,level,arc:arc.title,arcId:arc.id,arcNumber:ai+1,theme,number}
       const parent = {...shared,key:m.id,title:m.title,brief:m,focus:arc.focus,episodes:[],
-        topics:foundationTopics[m.id].map(id=>Foundations.sheets.get(id).title),targetMs:path.moduleHours*hour}
+        topics:foundationTopics[m.id].map(id=>Foundations.sheets.get(id).title),targetMs:m.targetMinutes*minute}
       if (modules.has(m.id)) throw Error('Repeated module '+m.id)
       modules.set(m.id,parent)
       band.modules.push(parent)
       for (const [i,ep] of m.episodes.entries()) {
-        const key = m.id+'-E'+String(i+1).padStart(2,'0')
-        const row = {...shared,...ep,key,parent:m.id,position:i+1,ways:Ways.entries.get(m.id+'-'+(i+1)),
-          targetMs:parent.targetMs/m.episodes.length,sessions:[]}
+        const key = ep.id
+        const row = {...shared,...ep,key,parent:m.id,position:i+1,ways:Ways.entries.get(m.id+'-'+ep.sourceSlot),
+          checkpoint:m.checkpointId===key,targetMs:ep.targetMinutes*minute,sessionIds:ep.sessions,sessions:[]}
         episodes.set(key,row)
         parent.episodes.push(row)
       }
     }
   }
   for (const s of [...existing,...input.sessions]) {
+    // Retain legacy lookup for existing reports and callers. Count a session
+    // just once, even if a ledger entry uses a different spelling of its ID.
+    const canonicalId = courseMap.aliases['session:'+s.id] ?? s.id
+    const parent = courseMap.sessions.get(canonicalId)
     const ep = episodes.get(s.episode)
-    if (!ep || !s.title || !s.id || sessions.has(s.id)) throw Error('Unknown episode or duplicate session '+s.id)
-    const result = estimate(s,ep.level)
+    if (parent && parent!==s.episode) throw Error('Wrong session parent '+s.id)
+    if (!ep || !s.title || !s.id || sessionsById.has(canonicalId)) throw Error('Unknown episode or duplicate session '+s.id)
+    const result = estimate({...s,canonicalId},ep.level)
     sessions.set(s.id,result)
+    sessionsById.set(canonicalId,result)
     ep.sessions.push(result)
   }
   for (const key of Object.keys(input.episodes)) if (!episodes.has(key)) throw Error('Unknown episode '+key)
   for (const key of Object.keys(input.modules)) if (!modules.has(key)) throw Error('Unknown module '+key)
   for (const ep of episodes.values()) {
+    const order = new Map(ep.sessionIds.map((key,i)=>[key,i]))
+    ep.sessions.sort((a,b)=>(order.get(a.canonicalId)??Infinity)-(order.get(b.canonicalId)??Infinity))
     ep.ms = sum(ep.sessions)
     status(ep,input.episodes[ep.key])
     if (ep.complete && !ep.sessions.some(s=>s.components.audio && s.components.clear))
@@ -74,7 +83,7 @@ function build(input=ledger,existing=pilots(data)) {
     const levels = bands.filter(b=>b.track===id)
     return {key:id,levels,ms:sum(levels),complete:levels.every(b=>b.complete)}
   })
-  return {modules,episodes,sessions,bands,paths,ms:sum(bands),targetMs:sum(bands,'targetMs'),releasedMs:sum(bands,'releasedMs')}
+  return {modules,episodes,sessions,sessionsById,bands,paths,ms:sum(bands),targetMs:sum(bands,'targetMs'),releasedMs:sum(bands,'releasedMs')}
 }
 
 function checklist(kind) {
@@ -99,7 +108,7 @@ function brief(plan,key) {
     header.push('**Episode '+row.position+'** · '+row.task,
       'Model for teaching or debrief · '+row.example+' — '+row.gloss,
       '**Change of audience** · '+row.ways.options.map(o=>o.audience).join(' → ')+'. '+row.ways.note,
-      row.position===5 ? '**Independent checkpoint** · '+b.checkpoint+' Attempt before revealing any model.'
+      row.checkpoint ? '**Independent checkpoint** · '+b.checkpoint+' Attempt before revealing any model.'
         : '**Build towards** · '+b.checkpoint)
   } else {
     header.push('**Arc** · '+m.focus,'**Independent checkpoint** · '+b.checkpoint,
@@ -191,7 +200,7 @@ if (require.main===module) {
     case 'summary': console.log(overview(plan).split('## Module queue')[0]); break
     case 'show': console.log(brief(plan,key).body); break
     case 'wave': console.log(JSON.stringify(wave(plan,key),null,2)); break
-    case 'audit': console.log(JSON.stringify(key ? plan.sessions.get(key) ?? plan.episodes.get(key)?.sessions ?? brief(plan,key)
+    case 'audit': console.log(JSON.stringify(key ? plan.sessionsById.get(key) ?? plan.sessions.get(key) ?? plan.episodes.get(key)?.sessions ?? brief(plan,key)
       : {model,sessions:[...plan.sessions.values()]},null,2)); break
     case 'write': case 'check': sync(plan,cmd==='write'); break
     default: throw Error('Use summary, show KEY, wave MODULE, audit [SESSION], write or check')

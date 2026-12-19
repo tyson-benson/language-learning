@@ -1,0 +1,60 @@
+{
+  "coach": "Emi greets you from behind a tray of coffees. Answer as soon as you hear her greeting. Ren’s and Emi’s introductions share the same opening and ending, which leaves just the name to listen for.",
+  "pattern": [
+    "こんにちは",
+    "えみ",
+    "です"
+  ],
+  "lines": [
+    {
+      "speaker": "emi",
+      "ja": "こんにちは。",
+      "reading": "こんにちは。",
+      "en": "Hello.",
+      "roman": "Konnichiwa.",
+      "clip": "intro-10"
+    },
+    {
+      "speaker": "emi",
+      "ja": "こんにちは。えみです。",
+      "reading": "こんにちは。えみです。",
+      "en": "Hello. I’m Emi.",
+      "roman": "Konnichiwa. Emi desu.",
+      "clip": "intro-9"
+    },
+    {
+      "speaker": "ren",
+      "ja": "こんにちは。レンです。",
+      "reading": "こんにちは。れんです。",
+      "en": "Hello. I’m Ren.",
+      "roman": "Konnichiwa. Ren desu.",
+      "clip": "intro-0"
+    }
+  ],
+  "read": {
+    "prompt": "Which part of こんにちは。えみです。 would you replace to give your own name?",
+    "options": [
+      "こんにちは",
+      "えみ",
+      "です"
+    ],
+    "answer": 1,
+    "why": "Keep the greeting and です. Replace just えみ with your name."
+  },
+  "listen": {
+    "line": 0,
+    "prompt": "Does Emi give you her name in this short clip?",
+    "options": [
+      "Yes, she says Ren.",
+      "Yes, she says Emi.",
+      "She only says hello."
+    ],
+    "answer": 2,
+    "why": "She stops after こんにちは. There is no name or です this time. A greeting back is enough."
+  },
+  "speak": {
+    "prompt": "Replay Emi’s short hello. Answer immediately with a greeting, then tell her your name.",
+    "model": 1,
+    "check": "Did you return the greeting before looking at the text? Check that your own name came before です."
+  }
+}

@@ -1,0 +1,24 @@
+[
+  {
+    "id": "R001",
+    "fields": [
+      "Ask whether this bus goes to Aobane.",
+      "青羽行きですか。",
+      "あおばねゆきですか。"
+    ]
+  },
+  {
+    "id": "R002",
+    "fields": [
+      "The driver says “over there”. Say it in Japanese.",
+      "あちらです。"
+    ]
+  },
+  {
+    "id": "R003",
+    "fields": [
+      "Thank the driver politely.",
+      "ありがとうございます。"
+    ]
+  }
+]

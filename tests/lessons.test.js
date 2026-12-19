@@ -6,7 +6,7 @@ const vm = require('node:vm')
 
 // Run the actual classic scripts in catalogue order. Stub browser I/O only.
 // Audio completion is explicit so a test can navigate away mid-utterance.
-function openCourse(storage = new Map(), hash = '', search = '') {
+function openCourse(storage = new Map(), hash = '', search = '', requests) {
   const elements = new Map()
   function element(id) {
     if (!elements.has(id)) elements.set(id, {
@@ -33,7 +33,8 @@ function openCourse(storage = new Map(), hash = '', search = '') {
     load() {}
   }
   const context = vm.createContext({
-    Audio, document: { getElementById: element, createElement:element,
+    Audio, document: { getElementById: element, createElement:name=>name==='script'?{}:element(name),
+      head:{append:script=>requests.push(script)},
       documentElement:element('html'), body:{append(){}} },
     localStorage: { getItem: k => storage.get(k), setItem: (k, v) => storage.set(k, v) },
     location: { hash,search }, URLSearchParams, history: { replaceState() {} },
@@ -47,11 +48,15 @@ function openCourse(storage = new Map(), hash = '', search = '') {
   }
   load('catalog.js')
   load('shared/platform.js')
+  load('shared/progress-ids.js')
   run(`const course = Learning.select(catalog, 'ja-aobane')
        const progressStore = Learning.progress(course)`)
   const course = run('course')
   assert.equal(course.id, 'ja-aobane')
-  for (const filename of course.scripts) load(course.root + filename)
+  for (const filename of course.scripts) {
+    if (!requests && filename==='app.js') require('./load-packages.cjs')(context,course)
+    load(course.root + filename)
+  }
 
   function finishAudio(clip) {
     assert.ok(clip, 'a recording must be assigned')
@@ -70,7 +75,7 @@ function openCourse(storage = new Map(), hash = '', search = '') {
     context.choose(question.correct)
     assert.ok(buttons.every(b => b.disabled))
   }
-  return { run, click, answer, finishAudio, element, get player(){ return player }, api: context, db: run('db') }
+  return { run, load, click, answer, finishAudio, element, get player(){ return player }, api: context, db: run('db') }
 }
 
 test('study time distinguishes playable lessons, planned work and a released overrun',()=>{
@@ -704,7 +709,7 @@ test('audio links, bookmarks and word guide preferences work across tracks witho
 
 function openDesk(storage) {
   const app = openCourse(storage)
-  const steps = app.run('BadgeDesk.steps')
+  const steps = app.run("sequenceFor(arrivals.find(s=>s.id==='B01-09')).steps")
   app.api.openArrival(app.run('arrivals.findIndex(s=>s.id==="B01-09")'))
   const entry = app.db.arrivals['B01-09']
   const html = ()=>app.element('app').innerHTML
@@ -860,4 +865,132 @@ test('session nine keeps its own transcript position, delivery, dictionary and p
   resume.api.startStation(8)
   assert.match(resume.element('app').innerHTML,/Whose badge/)
   assert.equal(resume.api.arrivalStats().done,0)
+})
+
+test('episode order affects numbering but keeps each lesson, estimate, review and checkpoint together',()=>{
+  const {api,run,db} = openCourse()
+  const item = run("courseMap.byId.get('B01')")
+  const [station,second,bus,fourth,checkpoint] = item.module.episodes
+  item.module.episodes = [checkpoint,bus,station,second,fourth]
+  db.cards['ex-B01-4'] = {stage:2,at:900}
+  const times = run('studyTimes').episodes
+  const [,task,busHtml,stationHtml] = api.moduleOutline(item).split('<div class="ep" ')
+  assert.match(task,/data-episode="B01-E05"><strong><small>Independent task/)
+  assert.match(task,/disabled>In review deck/)
+  assert.ok(busHtml.includes('Episode 2 · '+api.timeGuide(times['B01-E03'],4)))
+  assert.match(busHtml,/Open voiced pilot/)
+  assert.match(busHtml,/playExample\('B01',2\)/)
+  assert.match(busHtml,/ways:B01-3/)
+  assert.match(busHtml,/data-review-id="ex-B01-2"/)
+  assert.ok(stationHtml.includes('Episode 3 · '+api.timeGuide(times['B01-E01'],4)))
+  assert.match(stationHtml,/badge-mix-up/)
+  assert.match(stationHtml,/addExample\('B01',0,this\)/)
+  api.addExample('B01',0,{})
+  assert.ok(db.cards['ex-B01-0'])
+  assert.equal(api.cardContent('ex-B01-0').text,station.example)
+})
+
+test('the v1 browser store migrates in place without losing grades, lesson history or bookmarks',()=>{
+  const sessions=Array.from({length:15},()=>({}))
+  sessions[13]={step:2,attempt:{heard:true},visits:3}
+  const old={
+    current:13,tracks:[0,3,13,9],sessions,
+    arrivals:{'B01-09':{step:0,inProgress:true,attempt:{rounds:[{misses:[],turn:0}]}}},
+    audioLessons:{'badge-mix-up':{index:1,position:0.5}},
+    meetRen:{index:1,position:1.2,scene:'clear',examples:'guided'},
+    lastChapter:26,readChapters:{LB01:true},history:9,
+    cards:{
+      'intro-8-1':{at:2000000000001,stage:3},'line-26-0':{at:2000000000002,stage:4},
+      '13-0':{at:2000000000003,stage:5},'ex-A07-3':{at:2000000000004,stage:2},
+      'way:FB02-2:1':{at:2000000000005,stage:1}
+    }
+  }
+  const storage=new Map([['aobane.story.v1',JSON.stringify(old)]])
+  const app=openCourse(storage)
+  const saved=()=>JSON.parse(storage.get('language-learning.ja-aobane.v1'))
+  assert.equal(storage.get('aobane.story.v1'),JSON.stringify(old))
+  const data=saved()
+  assert.equal(data.progressIds.version,2)
+  assert.equal(data.progressIds.scenes[13],'SB01-E01-S001')
+  assert.equal(data.progressIds.arrivals['B01-09'],'B01-E01-S009')
+  assert.deepEqual(data.progressIds.cards['intro-8-1'],['B01-E01-S009','R002'])
+  assert.equal(data.progressIds.reader,'LA07')
+  for (const field of Object.keys(old)) assert.deepEqual(data[field],old[field])
+  app.api.openLesson(false,'meet-ren')
+  assert.equal(saved().meetRen.chapterId,'C02')
+  app.api.openLesson(false,'badge-mix-up')
+  assert.equal(saved().audioLessons['badge-mix-up'].chapterId,'C02')
+  app.api.openArrival(8)
+  assert.equal(saved().arrivals['B01-09'].attempt.stepId,'A001')
+  const again=openCourse(storage)
+  assert.equal(again.api.cardContent('13-0').ref,'SB01')
+  assert.equal(again.api.cardContent('line-26-0').ref,'LA07')
+  assert.deepEqual(saved().cards,old.cards)
+  assert.equal(saved().history,old.history)
+})
+
+test('home displays duration without loading podcasts and a late response cannot navigate away',async()=>{
+  const scripts=[]
+  const app=openCourse(new Map(),'','',scripts)
+  assert.equal(scripts.length,0)
+  assert.match(app.element('app').innerHTML,/Play lesson · \d+:\d\d/)
+  assert.throws(()=>app.run("SessionPackages.load('../other')"),/Unknown lesson/)
+  const pending=app.api.openLesson(false,'badge-mix-up')
+  const same=app.api.openArrival(8)
+  assert.equal(scripts.length,1)
+  assert.match(scripts[0].src,/packages\/B01-E01-S009\.js\?v=[a-f0-9]{12}$/)
+  app.api.go('progress')
+  const progress=app.element('app').innerHTML
+  app.load(scripts[0].src.split('?')[0])
+  scripts[0].onload()
+  await Promise.all([pending,same])
+  assert.equal(app.element('app').innerHTML,progress)
+  app.api.openArrival(8)
+  assert.match(app.element('app').innerHTML,/Whose badge/)
+  assert.equal(scripts.length,1)
+  assert.equal(app.run("SessionPackages.has('B01-E01-S001')"),false)
+})
+
+test('a failed session request can be retried and is shared with its practice',async()=>{
+  const scripts=[]
+  const app=openCourse(new Map(),'','',scripts)
+  const pending=app.api.openLesson(false,'badge-mix-up')
+  scripts[0].onerror()
+  await pending
+  assert.match(app.element('app').innerHTML,/Try again/)
+  const retry=app.element('retry-session').onclick()
+  assert.equal(scripts.length,2)
+  app.load(scripts[1].src.split('?')[0])
+  scripts[1].onload()
+  await retry
+  assert.match(app.element('app').innerHTML,/The badge mix-up/)
+  assert.match(app.player.src,/01-guest-list/)
+  app.api.openArrival(8)
+  assert.equal(scripts.length,2)
+})
+
+test('canonical links open audio, a standalone exercise and a station session',async()=>{
+  const scripts=[]
+  const app=openCourse(new Map(),'','?lesson=B01-E01-S009',scripts)
+  assert.equal(scripts.length,1)
+  app.load(scripts[0].src.split('?')[0])
+  scripts[0].onload()
+  await new Promise(setImmediate)
+  assert.match(app.player.src,/01-guest-list/)
+  assert.match(openCourse(new Map(),'','?lesson=B01-E01-S002',[]).element('app').innerHTML,/Five vowels/)
+  assert.match(openCourse(new Map(),'','?lesson=B01-E03-S001',[]).element('app').innerHTML,/Find the right bus/)
+})
+
+test('conflicting saved identities cannot replace the original browser store',()=>{
+  const key='language-learning.ja-aobane.v1'
+  const storage=new Map()
+  openCourse(storage)
+  const old=JSON.parse(storage.get(key))
+  old.cards={'0-0':{stage:1,at:1},'0-1':{stage:5,at:2}}
+  old.progressIds.cards={'0-0':['B01-E03-S001','R001'],'0-1':['B01-E03-S001','R001']}
+  storage.set(key,JSON.stringify(old))
+  const app=openCourse(storage)
+  app.api.save()
+  assert.equal(storage.get(key),JSON.stringify(old))
+  assert.match(app.element('save').textContent,/original progress preserved/)
 })

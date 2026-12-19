@@ -1,0 +1,130 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "location": {
+      "type": "string",
+      "defaultValue": "[resourceGroup().location]",
+      "metadata": { "description": "Storage and publisher identity region, e.g. australiaeast." }
+    },
+    "siteOrigin": {
+      "type": "string",
+      "defaultValue": "https://purple-stone-0a8e48d00.3.azurestaticapps.net",
+      "metadata": { "description": "Exact HTTPS origin of the learning studio, without any path, wildcard or trailing slash." }
+    },
+    "createPublisher": {
+      "type": "bool",
+      "defaultValue": true,
+      "metadata": { "description": "Create the user-assigned identity, main branch federation and container role assignment." }
+    },
+    "oidcSubjectFormat": {
+      "type": "string",
+      "defaultValue": "name",
+      "allowedValues": ["name", "immutable"],
+      "metadata": { "description": "Choose the subject claim format configured for tyson-benson/language-learning." }
+    }
+  },
+  "variables": {
+    "account": "[concat('llmedia', uniqueString(resourceGroup().id))]",
+    "container": "media",
+    "containerName": "[concat(variables('account'), '/default/', variables('container'))]",
+    "containerId": "[resourceId('Microsoft.Storage/storageAccounts/blobServices/containers', variables('account'), 'default', variables('container'))]",
+    "identity": "[concat('id-', variables('account'), '-publish')]",
+    "identityId": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', variables('identity'))]",
+    "blobContributor": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'ba92f5b4-2d11-453d-a403-e96b0029c9fe')]",
+    "subjects": {
+      "name": "repo:tyson-benson/language-learning:ref:refs/heads/main",
+      "immutable": "repo:tyson-benson@780755/language-learning@899229874:ref:refs/heads/main"
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Storage/storageAccounts",
+      "apiVersion": "2023-05-01",
+      "name": "[variables('account')]",
+      "location": "[parameters('location')]",
+      "kind": "StorageV2",
+      "sku": { "name": "Standard_LRS" },
+      "properties": {
+        "accessTier": "Hot",
+        "minimumTlsVersion": "TLS1_2",
+        "supportsHttpsTrafficOnly": true,
+        "allowSharedKeyAccess": false,
+        "allowBlobPublicAccess": true,
+        "publicNetworkAccess": "Enabled"
+      }
+    },
+    {
+      "type": "Microsoft.Storage/storageAccounts/blobServices",
+      "apiVersion": "2023-05-01",
+      "name": "[concat(variables('account'), '/default')]",
+      "dependsOn": ["[resourceId('Microsoft.Storage/storageAccounts', variables('account'))]"],
+      "properties": {
+        "defaultServiceVersion": "2023-11-03",
+        "cors": {
+          "corsRules": [
+            {
+              "allowedOrigins": ["[parameters('siteOrigin')]"],
+              "allowedMethods": ["GET", "HEAD", "OPTIONS"],
+              "allowedHeaders": ["Accept", "Range", "If-Range", "If-None-Match", "If-Modified-Since", "Cache-Control", "Pragma"],
+              "exposedHeaders": ["Accept-Ranges", "Content-Range", "Content-Length", "Content-Type", "ETag", "Last-Modified"],
+              "maxAgeInSeconds": 3600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Storage/storageAccounts/blobServices/containers",
+      "apiVersion": "2023-05-01",
+      "name": "[variables('containerName')]",
+      "dependsOn": ["[resourceId('Microsoft.Storage/storageAccounts/blobServices', variables('account'), 'default')]"],
+      "properties": { "publicAccess": "Blob" }
+    },
+    {
+      "condition": "[parameters('createPublisher')]",
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+      "apiVersion": "2023-01-31",
+      "name": "[variables('identity')]",
+      "location": "[parameters('location')]"
+    },
+    {
+      "condition": "[parameters('createPublisher')]",
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials",
+      "apiVersion": "2023-01-31",
+      "name": "[concat(variables('identity'), '/github-main')]",
+      "dependsOn": ["[variables('identityId')]"],
+      "properties": {
+        "issuer": "https://token.actions.githubusercontent.com",
+        "audiences": ["api://AzureADTokenExchange"],
+        "subject": "[variables('subjects')[parameters('oidcSubjectFormat')]]"
+      }
+    },
+    {
+      "condition": "[parameters('createPublisher')]",
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "name": "[guid(variables('containerId'), variables('identityId'), variables('blobContributor'))]",
+      "scope": "[concat('Microsoft.Storage/storageAccounts/', variables('account'), '/blobServices/default/containers/', variables('container'))]",
+      "dependsOn": ["[variables('containerId')]", "[variables('identityId')]"],
+      "properties": {
+        "roleDefinitionId": "[variables('blobContributor')]",
+        "principalId": "[if(parameters('createPublisher'), reference(variables('identityId'), '2023-01-31').principalId, '')]",
+        "principalType": "ServicePrincipal"
+      }
+    }
+  ],
+  "outputs": {
+    "MEDIA_BASE_URL": {
+      "type": "string",
+      "value": "[concat(reference(resourceId('Microsoft.Storage/storageAccounts', variables('account')), '2023-05-01').primaryEndpoints.blob, variables('container'))]"
+    },
+    "SWA_ORIGIN": { "type": "string", "value": "[parameters('siteOrigin')]" },
+    "AZURE_CLIENT_ID": {
+      "type": "string",
+      "value": "[if(parameters('createPublisher'), reference(variables('identityId'), '2023-01-31').clientId, '')]"
+    },
+    "AZURE_TENANT_ID": { "type": "string", "value": "[subscription().tenantId]" },
+    "AZURE_SUBSCRIPTION_ID": { "type": "string", "value": "[subscription().subscriptionId]" }
+  }
+}

@@ -6,15 +6,14 @@ const audioLessons = (() => {
     if (lessons.has(lesson.id)) throw Error('Duplicate audio lesson '+lesson.id)
     lessons.set(lesson.id,lesson)
   }
-  register({
-    id:'meet-ren', track:'core', title:'Meet Ren', subtitle:'Japanese with Ellie & Tom',
-    badge:'Beginner · B01 · Session 1', path:'lessons/meet-ren/', chapters:meetRen,
-    practice:'B01-01', invitation:'Ready to introduce yourself?', finish:'Now try greeting Ren yourself.',
-    replay:7, samples:GuideData.samples, cast:'Emi and Ren only', guidance:'Follow Ellie and Tom’s cues',
-    leadIn:{1:'By the station map…'}, topics:Foundations.podcast, ways:Ways.podcastKeys,
+  for (const info of stationAudio) {
+    const lesson = {...info, get chapters() { return SessionPackages.get(info.sessionId).chapters }}
+    register(lesson)
+    if (lesson.id!=='meet-ren') continue
+    lesson.samples=GuideData.samples
     // Keep bookmarks from before there were multiple deliveries and a shorter outro.
-    migrate(bookmark,mixes) {
-      const old = meetRen[bookmark.index]
+    lesson.migrate = function(bookmark,mixes) {
+      const old = lesson.chapters[bookmark.index]
       if (!bookmark.examples && old?.versions?.guided && Number.isFinite(bookmark.position)) {
         const line = old.cues.findLastIndex(c=>c.at<=bookmark.position)
         if (line>=0) bookmark.position += mixes[bookmark.index].cues[line].at - old.cues[line].at
@@ -24,27 +23,17 @@ const audioLessons = (() => {
         bookmark.position = 0
       }
     }
-  })
-  register({
-    id:'badge-mix-up', track:'core', title:'The badge mix-up', subtitle:'Japanese with Ellie & Tom',
-    badge:'Beginner · B01 · Session 9', path:'lessons/badge-mix-up/', chapters:badgePodcast,
-    practice:'B01-09', invitation:'Ready to run the desk?', finish:'Find Haru’s guest and introduce him on air.',
-    replay:7, cast:'Haru, Emi and Ren', guidance:'Follow Ellie and Tom’s cues',
-    leadIn:{1:'Beside the station microphone…'},
-    topics:[['names','scripts'],['names','beats'],['names','questions'],['names','politeness'],
-      ['questions','beats'],['names','desu'],['politeness','names'],['beats','scripts']],
-    ways:['name','who','greet','who','confirm','ren','who','who']
-  })
+  }
   function dialogue(id,ref,track,art,alt,title,invitation,parts) {
     const scene = scenes.find(s=>s.ref===ref)
-    const chapters = parts.map(([slot,summary,duration,audioRevision])=>{
+    const chapters = parts.map(([slot,summary,duration,audioRevision],i)=>{
       const model = lessonAudio[ref][slot]
       const {text,ja} = GuideData.lines.get(model)
       const who = cast[recordings[model].speaker].name
       const reading = ja.map((w,i)=>i===0 || w.role==='name'
         ? w.roman[0].toUpperCase()+w.roman.slice(1) : w.roman).join(' ')
-      return {title:who,summary,duration,audioRevision,file:model+'.mp3',
-        slides:[{file:art,alt,at:0}], cues:[{at:0,model,who,text,reading,context:ref}]}
+      return {id:"C"+String(i+1).padStart(2,"0"),title:who,summary,duration,audioRevision,file:model+'.mp3',
+        slides:[{file:art,alt,at:0}], cues:[{id:"Q001",at:0,model,who,text,reading,context:ref}]}
     })
     register({id,track,title,subtitle:'Short dialogue',badge:'Beginner · '+ref,practice:ref,
       path:'audio/',artPath:'',chapters,short:true,invitation,finish:invitation,

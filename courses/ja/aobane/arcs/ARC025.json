@@ -1,0 +1,11 @@
+{
+  "id": "ARC025",
+  "title": "A place on the team",
+  "focus": "Make a call during a match and explain a rule change afterwards. Hear when teasing stings and adapt the next round so everyone can follow.",
+  "modules": [
+    "FA20",
+    "FA08",
+    "FA21",
+    "FA22"
+  ]
+}

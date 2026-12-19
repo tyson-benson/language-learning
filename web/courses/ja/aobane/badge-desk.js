@@ -1,115 +1,11 @@
-// B01-09. A station encounter has its own practice bookmark, separate from the audio lesson.
-// Keep step order and the visitor's two turns stable for learners returning mid-conversation.
-const BadgeDesk = (() => {
-  const id = 'B01-09'
-  const audio = 'badge-mix-up'
+// Two-turn practice sequences reuse the same playback, marking and study-time logic.
+function sequenceFor(session) {
+  const id=session.id
+  const audio=stationAudio.find(a=>a.sessionId===session.sessionId).id
+  const {steps,stamp,finishTitle,finishTopics,ending}=SessionPackages.get(session.sessionId).sequence
   const labels = ['Read', 'Listen', 'Speak', 'Recall']
   const ratings = {independent:'On my own', supported:'With help', later:'Saved for later'}
-  const steps = [
-    {
-      title:'Whose badge was left behind?',
-      prompt:'Haru is lining up the first interview. His note and the badge beside the microphone disagree. Pick the badge that matches the guest on the note.',
-      slip:['First guest','れん','By the mic','エミ'],
-      badges:true, options:['ハル','レン','エミ'], answer:1,
-      hints:['ハル belongs to the producer. Look for a name ending in ン.', '', 'That’s the badge already on the desk. Read the note again.'],
-      feedback:'れん and レン both read Ren. Give ン its own beat. The badge by the microphone belongs to Emi.'
-    },
-    {
-      title:'Return the spare badge',
-      prompt:'The producer has written down who will collect each item. Whose name goes on the return envelope for the spare badge?',
-      slip:['Recorder','はる','Spare badge','えみ'],
-      badges:true, options:['れん','はる','えみ'], answer:2,
-      hints:['Ren already has his badge. Check the second entry.', 'Haru is collecting the recorder. Which name is beside the badge?', ''],
-      feedback:'えみ matches エミ. The first sound in both versions is the vowel e.'
-    },
-    {
-      title:'Check before you record',
-      prompt:'Haru needs to check the guest’s name with the man at the map. Which prompt should go on his cue card?',
-      options:['レンさんですか。','レンです。','こちらはレンさんです。'], answer:0,
-      hints:['','That would introduce Haru as Ren. Find the ending that asks a question.', 'That introduces Ren to someone else. Which line asks him directly?'],
-      feedback:'The final か makes this a question. さん belongs with the other person’s name. Leave it off your own.',
-      model:'intro-14', way:'confirm'
-    },
-    {
-      title:'Label the opening tape',
-      prompt:'The person holding the microphone introduces himself, then asks a question. Which badge belongs to the person speaking?',
-      clips:['intro-16','intro-17'], badges:true, options:['エミ','レン','ハル'], answer:2,
-      hints:['Listen for the two beats after the greeting.', 'Ren is the person he wants to find. Listen for the first name.', ''],
-      feedback:'Haru gives his own name first. The question is about someone else.', way:'who'
-    },
-    {
-      title:'Find the guest',
-      prompt:'A second voice answers the producer. Whose badge should you put by the microphone for the interview?',
-      clips:['intro-17','intro-8'], badges:true, options:['レン','エミ','ハル'], answer:0,
-      hints:['','The second speaker points out another person. Listen after こちらは.', 'Haru is asking the question. Listen for the name in both lines.'],
-      feedback:'Emi uses こちら to introduce the person beside her. Both voices name Ren.', way:'who'
-    },
-    {
-      title:'Check a muffled take',
-      prompt:'The loudspeaker cut across an introduction. What happens when the first speaker asks for help?',
-      clips:['intro-12','intro-13'], options:['She hears a new question.','He gives his name again.','She introduces herself.'], answer:1,
-      hints:['Does the second voice ask anything, or finish with です?', '', 'Who is speaking when you hear the name?'],
-      feedback:'もう一度 asks for one more time. Ren replies with his name again. The initial はい acknowledges her request.', way:'repeat'
-    },
-    {
-      title:'Keep it or record again?',
-      prompt:'The last sound check has no introduction. Listen to both voices. What can Haru safely write in the guest column?',
-      clips:['intro-14','intro-15'], options:['えみ','はる','れん'], badges:true, answer:2,
-      hints:['The woman is checking someone else’s name.', 'The reply confirms the name in the question. Play the start again.', ''],
-      feedback:'The first voice checks a name. The second confirms it with そうです. You can identify the guest without hearing him say his own name.', way:'confirm'
-    },
-    {
-      title:'At the counter',
-      role:'You’re Emi', clips:['intro-0','intro-11'], models:['intro-10','intro-7'],
-      prompts:['Listen to Ren and greet him back. Wait for his next question before you give a name.', 'Answer the question using the name on your badge, エミ.'],
-      feedback:'Did you return the greeting and then give Emi’s name without adding さん?', way:'name'
-    },
-    {
-      title:'A second sound check',
-      role:'You’re Ren', clips:['intro-14','intro-12'], models:['intro-15','intro-13'],
-      prompts:['Emi checks your badge. Confirm that she has the right person.', 'Listen to what Emi needs now. Help her catch your name over the station noise.'],
-      feedback:'Did you confirm her guess, then say your name clearly when she asked again? Give the last ン in レン a beat of its own.', way:'repeat',
-      alternate:{
-        clips:['intro-12','intro-14'], models:['intro-6','intro-15'],
-        prompts:['A station announcement drowned out your first answer. Listen and help Emi catch your name.', 'Emi has a follow-up question. Confirm the name if it matches.'],
-        feedback:'Did you repeat your name clearly, then listen for か before confirming it?', way:'confirm'
-      }
-    },
-    {
-      title:'Borrow the microphone',
-      role:'You’re Haru', clips:['intro-9','intro-8'], models:['intro-17','intro-14'],
-      prompts:['A visitor offers to help. Ask her politely which person is Ren.', 'She points someone out. Turn to him and check directly that he’s Ren.'],
-      feedback:'Did you ask the group who Ren was, then switch to a shorter question when you faced him?', way:'who'
-    },
-    {
-      title:'Back in your own shoes',
-      role:'You’re at the desk', clips:['intro-16','intro-17'], models:['intro-0','intro-8'],
-      prompts:['Haru switches on the recorder. Answer his greeting and give your own name.', 'Listen to his question. Ren is beside you. Point him out politely.'],
-      feedback:'The first example uses Ren’s name. Did you use your own name there, then add さん when introducing Ren to Haru?', way:'greet'
-    },
-    {
-      title:'A blank label',
-      prompt:'Ask a visitor their name politely. Say the line from memory.',
-      models:['intro-11'], feedback:'Did you let your voice rise after は to invite an answer?', way:'name'
-    },
-    {
-      title:'A passing train',
-      prompt:'You missed the visitor’s name. Ask to hear it again.',
-      models:['intro-12'], feedback:'Did you soften the request and ask for one more time?', way:'repeat'
-    },
-    {
-      title:'Three people at the map',
-      prompt:'The group turns towards you. Ask which person is Ren.',
-      models:['intro-17'], feedback:'Did you say Ren’s name with さん and use the polite word for “who”?', way:'who'
-    },
-    {
-      title:'The red light comes on',
-      prompt:'Ren steps forward. Introduce him to Haru as the interview begins.',
-      models:['intro-8'], feedback:'Did you direct attention to Ren and keep さん after his name?', way:'who'
-    }
-  ]
   const phase = q => q.options ? (q.clips ? 1 : 0) : (q.clips ? 2 : 3)
-  const ending = 'Haru starts the interview. Ren unfolds the bus map and points to two buses outside. Which one goes to Aobane?'
 
   // One successful pass. The second rehearsal, transcript help, repeated takes and
   // model playback are optional. Reading an audio transcript is never charged twice.
@@ -146,7 +42,7 @@ const BadgeDesk = (() => {
       d.attempt = {rounds:[]}
       d.step = 0
       d.inProgress = true
-    }
+    } else ProgressIds.resumeSteps(d,steps)
     render()
   }
   const round = () => d.attempt.rounds[d.step] ??= {misses:[],turn:0}
@@ -176,7 +72,7 @@ const BadgeDesk = (() => {
   }
   function slip(q) {
     return `<div class="bd-file"><div class="bd-paper">
-      <div class="bd-stamp">${icon('mic')} Aobane Radio</div>
+      <div class="bd-stamp">${icon('mic')} ${stamp}</div>
       <dl>${[0,2].map(n=>`<div><dt>${q.slip[n]}</dt><dd lang="ja">${q.slip[n+1]}</dd></div>`).join('')}</dl>
       </div></div>`
   }
@@ -227,13 +123,13 @@ const BadgeDesk = (() => {
   }
   function finish() {
     return `<div class="label">${icon('check')} Session complete</div>
-      <h2>Ready for the interview</h2>
+      <h2>${finishTitle}</h2>
       <dl class="ar-summary">${[['Reading',d.read],['Listening',d.listen],['Speaking',ratings[d.spoke]],['Recall',ratings[d.recall]]].map(([name,result])=>
         `<div><dt>${name}</dt><dd>${result}</dd></div>`).join('')}</dl>
       ${d.spoke==='later'||d.recall==='later' ? '<p class="gap">Return to this session when you can practise aloud.</p>' : ''}
       <p>${ending}</p>
       <div class="actions"><button class="link" onclick="go('review')">Review expressions</button>
-        <button class="btn hot" onclick="start(0)">Try the bus scene</button></div>`
+        ${index+1<arrivals.length ? '<button class="btn hot" onclick="startStation('+(index+1)+')">Next session</button>' : '<button class="btn hot" onclick="start(0)">Try the bus scene</button>'}</div>`
   }
   function render(focus) {
     cleanup()
@@ -259,13 +155,14 @@ const BadgeDesk = (() => {
         `}
         <div ${showTools?'':'hidden'}>${WordGuide.controls()}</div>
         ${way ? Ways.button(way) : ''}
-        ${Foundations.links(done ? ['signs','names'] : Foundations.arrivals[index])}
+        ${Foundations.links(done ? finishTopics : Foundations.arrivals[index])}
       </div>
       ${!done && (d.step||r.turn) ? btn('prev','Previous step','link stack') : ''}
     </section>`
     const root = main.querySelector('.badge-desk')
     lessonGuide = WordGuide.practice(root)
     root.addEventListener('click',act)
+    ProgressIds.markSteps(d,steps)
     save()
     if (focus) {
       root.querySelector(focus)?.focus({preventScroll:true})
@@ -290,7 +187,7 @@ const BadgeDesk = (() => {
     if (d.step+1<steps.length) d.step++
     else {
       const selfRating = stage=>{
-        const results = d.attempt.rounds.filter((_,i)=>phase(steps[i])===stage).map(r=>r.rating)
+        const results = d.attempt.rounds.filter((r,i)=>r && phase(steps[i])===stage).map(r=>r.rating)
         return results.includes('later') ? 'later' : results.includes('supported') ? 'supported' : 'independent'
       }
       d.spoke = selfRating(2)
@@ -334,7 +231,7 @@ const BadgeDesk = (() => {
           render('[data-bd="choose"]:not(:disabled)')
         } else {
           r.correct=true
-          const attempts=d.attempt.rounds.filter((_,i)=>phase(steps[i])===phase(q))
+          const attempts=d.attempt.rounds.filter((r,i)=>r && phase(steps[i])===phase(q))
           d[q.clips?'listen':'read']=attempts.some(a=>a.text) ? 'Transcript used' : attempts.some(a=>a.misses.length) ? 'Retried' : 'First try'
           render('[data-bd="next"]')
         }
@@ -372,4 +269,4 @@ const BadgeDesk = (() => {
     }
   }
   return {open,stop,measure,steps}
-})()
+}

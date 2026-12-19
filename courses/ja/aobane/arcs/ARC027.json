@@ -1,0 +1,12 @@
+{
+  "id": "ARC027",
+  "title": "Meeting people on the mountain",
+  "focus": "Introduce yourself, notice when the lodge gets busy and ask Mori about the trip from a guest’s point of view before asking for an introduction.",
+  "modules": [
+    "SB01",
+    "SB02",
+    "SB03",
+    "SB04",
+    "SB05"
+  ]
+}

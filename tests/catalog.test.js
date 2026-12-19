@@ -31,6 +31,7 @@ for (const file of course.scripts) {
   if (['arrivals.js','app.js','audio.js'].includes(file)) continue
   vm.runInContext(read(path.join(dir,file)),context,{filename:file})
 }
+require('./load-packages.cjs')(context,course)
 const data = vm.runInContext('({cast,recordings,scenes,lessonAudio,chapters,arrivals,curriculum,tracks})',context)
 const {cast,recordings,scenes,lessonAudio,chapters,arrivals,curriculum,tracks}=data
 test('approved Japanese cast and recorded lines are consistent',()=>{
@@ -71,9 +72,9 @@ test('arrival checks, models, cards and actor bindings are valid',()=>{
       assert.equal(recordings[l.clip].text,l.ja)
       assert.equal(recordings[l.clip].speaker,l.speaker)
     }
-    if (s.id==='B01-09') {
-      const steps = vm.runInContext('BadgeDesk.steps',context)
-      assert.equal(steps.length,15)
+    if (s.kind==='sequence') {
+      const steps = vm.runInContext('sequenceFor',context)(s).steps
+      if (s.id==='B01-09') assert.equal(steps.length,15)
       for (const q of steps) {
         if (q.options) assert.ok(q.options[q.answer] && q.feedback)
         for (const clip of [...q.clips||[],...q.models||[]]) assert.ok(recordings[clip],clip)

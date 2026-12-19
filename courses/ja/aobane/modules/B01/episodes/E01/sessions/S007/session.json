@@ -1,0 +1,13 @@
+{
+  "id": "B01-E01-S007",
+  "legacyKey": "B01-07",
+  "kind": "station",
+  "title": "Swap roles",
+  "goal": "Ask for a name and respond when it is your turn.",
+  "topics": [
+    "questions",
+    "desu",
+    "aizuchi"
+  ],
+  "way": "name"
+}

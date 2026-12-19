@@ -1,0 +1,11 @@
+{
+  "id": "ARC045",
+  "title": "Which way is home?",
+  "focus": "Find out what a gesture means to the person receiving it. A visit in Sendai ends with a question about what going home means to each of them.",
+  "modules": [
+    "LA06",
+    "LA18",
+    "LA19",
+    "LA07"
+  ]
+}

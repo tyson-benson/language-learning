@@ -45,7 +45,11 @@ function lessonMixes({scene, examples}, lesson=audioLessons.get('meet-ren')) {
 function savedLesson(id) {
   return id==='meet-ren' ? db.meetRen : db.audioLessons?.[id]
 }
-function lessonLength(tracks = lessonMixes(dialogueSettings(savedLesson('meet-ren')))) {
+function lessonDuration(lesson) {
+  const {scene,examples}=dialogueSettings(savedLesson(lesson.id))
+  return lessonLength(lesson.summary.map(t=>t.versions?.[t.versions.guided ? examples : scene] ?? t))
+}
+function lessonLength(tracks) {
   return lessonClock(tracks.reduce((n, track) => n + track.duration, 0))
 }
 function lessonLabel(id='meet-ren') {
@@ -64,12 +68,12 @@ function startStation(i) {
 
 // Use the same media clock as the transcript, even when seeking or looping.
 // Keep just the outgoing and current stills on stage, and load one shot ahead.
-function lessonSlideshow(stage, tracks, base) {
+function lessonSlideshow(stage, tracks, base, resolve = path=>path) {
   let selected, ahead
   function load(file) {
     const image = new Image()
     image.alt = ''
-    image.src = base + file
+    image.src = resolve(base + file)
     return image
   }
   return ({index, position, track = tracks[index]}) => {
@@ -103,6 +107,8 @@ function lessonSlideshow(stage, tracks, base) {
 function openLesson(autoplay = false, id='meet-ren') {
   const lesson = audioLessons.get(id)
   if (!lesson) return go('learn')
+  if (lesson.sessionId && !SessionPackages.has(lesson.sessionId))
+    return loadSession(lesson.sessionId,()=>openLesson(autoplay,id))
   cleanup()
   currentAudioLesson = lesson
   page = 'learn'
@@ -187,7 +193,7 @@ function openLesson(autoplay = false, id='meet-ren') {
   const chapters = root.querySelectorAll('[data-chapter]')
   const slider = $('pod-seek')
   const base = course.root + lesson.path
-  const showSlide = typeof Image === 'function' && lessonSlideshow(root.querySelector('.pod-art'), originals, course.root+(lesson.artPath ?? lesson.path))
+  const showSlide = typeof Image === 'function' && lessonSlideshow(root.querySelector('.pod-art'), originals, course.root+(lesson.artPath ?? lesson.path), Learning.mediaURL)
   const beats = $('pod-beats')
   const guide = lessonGuide = WordGuide.mount(root,{
     get playing(){return lessonDeck.playing}, active:true,
@@ -285,6 +291,7 @@ function openLesson(autoplay = false, id='meet-ren') {
     if (changed || !s.playing || Math.abs(s.position - savedAt) >= 3) {
       savedAt = s.position
       const record = {index:s.index, position:s.position, finished:s.finished, ...settings}
+      ProgressIds.markAudio(record,t)
       if (id==='meet-ren') db.meetRen = record
       else (db.audioLessons ??= {})[id] = record
       save()
@@ -292,6 +299,7 @@ function openLesson(autoplay = false, id='meet-ren') {
     lastState = s
   }
   lesson.migrate?.(bookmark,mixes)
+  ProgressIds.resumeAudio(bookmark,mixes)
   const deck = lessonDeck = Learning.playlist(mixes, base, redraw, bookmark)
   slider.addEventListener('input', () => deck.seek(Number(slider.value), state.playing))
   function showPlayer() {

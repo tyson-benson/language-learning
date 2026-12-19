@@ -1,0 +1,181 @@
+{
+  "id": "C03",
+  "topics": [
+    "names",
+    "questions",
+    "aizuchi"
+  ],
+  "way": "thanks",
+  "file": "03-meaning.mp3",
+  "audioRevision": "8e89ead2c449",
+  "title": "What did they say?",
+  "summary": "Japanese followed by English",
+  "duration": 25.048,
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.12,
+      "who": "Ellie",
+      "text": "Did you catch the two names? Here's the same conversation again. This time, we'll give you the English after each sentence."
+    },
+    {
+      "id": "Q002",
+      "at": 7.957,
+      "who": "Emi",
+      "text": "こんにちは。",
+      "reading": "Konnichiwa.",
+      "model": "emiHello"
+    },
+    {
+      "id": "Q003",
+      "at": 9.325,
+      "who": "Ellie",
+      "text": "Hello.",
+      "translation": "emiHello"
+    },
+    {
+      "id": "Q004",
+      "at": 10.617,
+      "who": "Ren",
+      "text": "こんにちは。",
+      "reading": "Konnichiwa.",
+      "model": "renHello"
+    },
+    {
+      "id": "Q005",
+      "at": 11.765,
+      "who": "Tom",
+      "text": "Hello.",
+      "translation": "renHello"
+    },
+    {
+      "id": "Q006",
+      "at": 13.03,
+      "who": "Ren",
+      "text": "レンです。",
+      "reading": "Ren desu.",
+      "model": "renName"
+    },
+    {
+      "id": "Q007",
+      "at": 14.141,
+      "who": "Tom",
+      "text": "I'm Ren.",
+      "translation": "renName"
+    },
+    {
+      "id": "Q008",
+      "at": 15.596,
+      "who": "Ren",
+      "text": "お名前は？",
+      "reading": "Onamae wa?",
+      "model": "question"
+    },
+    {
+      "id": "Q009",
+      "at": 16.864,
+      "who": "Tom",
+      "text": "And your name?",
+      "translation": "question"
+    },
+    {
+      "id": "Q010",
+      "at": 18.507,
+      "who": "Emi",
+      "text": "えみです。",
+      "reading": "Emi desu.",
+      "model": "emiName"
+    },
+    {
+      "id": "Q011",
+      "at": 19.704,
+      "who": "Ellie",
+      "text": "I'm Emi.",
+      "translation": "emiName"
+    },
+    {
+      "id": "Q012",
+      "at": 21.239,
+      "who": "Ren",
+      "text": "ありがとうございます。",
+      "reading": "Arigatō gozaimasu.",
+      "model": "thanks"
+    },
+    {
+      "id": "Q013",
+      "at": 23.085,
+      "who": "Tom",
+      "text": "Thank you.",
+      "translation": "thanks"
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.studio",
+      "at": 0,
+      "alt": "Ellie and Tom at their microphones, overlooking the station in Aobane."
+    },
+    {
+      "art": "station.meet",
+      "at": 7.957,
+      "alt": "Emi bows slightly and Ren smiles in greeting beside the bus map."
+    },
+    {
+      "art": "station.ren",
+      "at": 13.03,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.emi",
+      "at": 18.507,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.handover",
+      "at": 21.239,
+      "alt": "Ren offers the badge marked エミ to Emi with both hands."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "03-meaning-clear.mp3",
+      "audioRevision": "6e159613e64a",
+      "duration": 27.228,
+      "at": [
+        0.12,
+        7.957,
+        9.845,
+        11.137,
+        12.735,
+        14,
+        15.361,
+        16.816,
+        18.354,
+        19.997,
+        21.474,
+        23.009,
+        25.265
+      ]
+    },
+    "practice": {
+      "file": "03-meaning-practice.mp3",
+      "audioRevision": "251ee1bdce9e",
+      "duration": 29.608,
+      "at": [
+        0.12,
+        7.957,
+        10.215,
+        11.507,
+        13.665,
+        14.93,
+        16.471,
+        17.926,
+        19.764,
+        21.407,
+        23.464,
+        24.999,
+        27.645
+      ]
+    }
+  }
+}

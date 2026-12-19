@@ -1,0 +1,11 @@
+{
+  "id": "ARC017",
+  "title": "What the screen leaves out",
+  "focus": "Hear words missing from captions, spot a route missing from a guide and check exactly what a player wants to trade.",
+  "modules": [
+    "FI01",
+    "FI11",
+    "FI02",
+    "FI12"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "ARC033",
+  "title": "A trial the desk can run",
+  "focus": "Set the limits of the trial and check who approves changes. Move from a private conversation over dinner to a handover that works on the first shift.",
+  "modules": [
+    "SA13",
+    "SA04",
+    "SA14",
+    "SA05",
+    "SA15"
+  ]
+}

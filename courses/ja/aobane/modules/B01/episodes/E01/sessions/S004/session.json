@@ -1,0 +1,12 @@
+{
+  "id": "B01-E01-S004",
+  "legacyKey": "B01-04",
+  "kind": "station",
+  "title": "A second voice",
+  "goal": "Recognise a greeting even when a different person says it.",
+  "topics": [
+    "names",
+    "questions"
+  ],
+  "way": "hello"
+}

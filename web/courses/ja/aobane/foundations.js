@@ -12,15 +12,8 @@ const Foundations = (() => {
       ])
     sheets.set(id, {id, title: index ? 'Katakana' : 'Hiragana', rows, group: 0})
   }
-  const arrivals = [
-    ['names', 'desu','politeness'], ['vowels', 'hiragana'], ['beats', 'katakana'], ['names', 'questions'],
-    ['scripts', 'katakana'], ['clarification', 'requests','fillers'], ['questions', 'desu','aizuchi'], ['names', 'vowels'],
-    ['names','beats','scripts','politeness']
-  ]
-  const podcast = [
-    ['names', 'scripts','politeness'], ['names', 'desu'], ['names', 'questions','aizuchi'], ['particles', 'hiragana'],
-    ['desu', 'beats'], ['questions', 'politeness'], ['names', 'desu'], ['beats', 'names']
-  ]
+  const arrivalTopics = arrivals.map(s=>s.topics)
+  const podcast = stationAudio.find(a=>a.id==='meet-ren').topics
   const related = {
     politeness:['speech-endings','familiarity','respectful','humble','workplace','softening','character-voice'],
     'speech-endings':['politeness','tense','negatives'], familiarity:['politeness','names','aizuchi'],
@@ -105,5 +98,5 @@ const Foundations = (() => {
       }).join('')}</tr>`).join('')}</tbody></table>` : ''}
     </div>`
   }
-  return {groups, sheets, kanaIds, skills, arrivals, podcast, related, links, roman, voiceFor, card, alreadySaved, addCard, rate, results, progress}
+  return {groups, sheets, kanaIds, skills, arrivals:arrivalTopics, podcast, related, links, roman, voiceFor, card, alreadySaved, addCard, rate, results, progress}
 })()
