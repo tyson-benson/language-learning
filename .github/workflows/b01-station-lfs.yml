@@ -1,0 +1,56 @@
+name: Store verified B01 station media in LFS
+on:
+  push:
+    branches: ['ops/b01-station-lfs']
+    paths: ['.transfer/**']
+permissions:
+  contents: write
+jobs:
+  transfer:
+    if: github.repository == 'tyson-benson/language-learning' && github.event.before == '40a6250d2ecf80ea9c592d951b7ca6b9cb96de5c'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          lfs: false
+      - name: Check integrity and upload the verified lesson media
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install --local
+          cat > "$RUNNER_TEMP/checks" <<'END'
+          5b6aeeec90ea3d10c4a0d0e6a277c69e5ddb40b29da4b7b8c009807aaa6d1fa7  .transfer/0.bin
+          2da109898305c937f09aa7d771688a8313a251130b5231a2f546c10a87de6aa2  .transfer/1.bin
+          e7f98e5c7f20521bf71405ada6738557e174639d5d872a87276bf9f4972d5d90  .transfer/2.bin
+          7d090dda73cf153fa782adbc9e4329004ff89772065071af376fdf48f45280e4  .transfer/3.bin
+          bf20d28e988968aad414b6d00ab24416ef8817d13efe3a6ff474706ba7b86b22  .transfer/4.bin
+          8fe55472b82e1a95432f3f5e30105a086c161c66757e3f2557fbdba38d6f4c9a  .transfer/5.bin
+          2a7551150d639f2469b3aa02cc69ccf1145b886863382fa604ad06ac22e08fb8  .transfer/6.bin
+          5af8bf7b49e6f5611e2b15861e7dc498b71b69dbdc6dedb2dbfc82e2ab6106dd  .transfer/7.bin
+          14ed955e6ef4499037f77c6a315e40bd44abb9baa12d97bec8a33214ab30cd93  .transfer/8.bin
+          4a61ecb7bab41457681525fd7e6fb94a1646bc3079597f8fa6eda7e585461de3  .transfer/9.bin
+          19da745949df4b36a7e90df43111f3bfdacee768ae29069dfaa7b77ccf883beb  .transfer/10.bin
+          163e07e487092f0853817bce7662f9e9383c9ecfc3ea4d348984eab524284558  .transfer/11.bin
+          ff547ddf7f098cc1133b6548987800fd3c31a85ecdc87dae9af80cd196e6ffbf  .transfer/12.bin
+          f222315685db20728dac06de863177e4e397a79e3ab17a41d008a562d022e4f1  .transfer/13.bin
+          42cc7e3de0dc712a32605f90f6415a844ca183439e92d87a3bbbf37dbc2d1ceb  .transfer/14.bin
+          d30d43b3d2bffb188c1d51b7a073c17aaf313f6feee7b671fa709ad69cd9bcb2  .transfer/15.bin
+          1a5d91d60da45f00f61a9dc9d0aecfc20c6b542889415143d1034c1581a67f44  .transfer/16.bin
+          12e20e6276508a15662c522cda4b99944d1bd2c0aac549b7c5c4149ba147e5e9  .transfer/17.bin
+          b8bf14cd014cb86746970f4aebadcf4ba520dd0a9b1b1a023a241187f7c64f8b  .transfer/18.bin
+          c0583ba977c4a62795194f157232f35a3b330494ab06722e118319f7708af58e  .transfer/19.bin
+          292a5fd11da355603c3b18599cfc8a1df8d7037941761f2c6ca577eb02e0b913  .transfer/20.bin
+          9cde0c9c325e8ddefdc8af1f0be80908887a5da34d40b0f4eeb807cf4172bbca  .transfer/21.bin
+          2a4cd9d33fa0ec543aa59e41059f3973011dfc35fad07f626acd068a5e40be24  .transfer/22.bin
+          32123f492014006bc45010ba48c9deb093eef28e24f5fc6650840135e5e7504c  .transfer/23.bin
+          2ebac5f3c84aac9cb90afab5bb7a31c4c898bb14663a2cfa274ac8d739c9406d  .transfer/24.bin
+          f2f8e823902b7ffc175ac314360df82b2ec0227494c3b276967ee0c5de3fa4ef  .transfer/25.bin
+          cecdc0c3e74092f0b07aeba84716597a143fad337bd957b490a2838ff62f5821  .transfer/26.bin
+          END
+          sha256sum --check "$RUNNER_TEMP/checks"
+          while read -r oid file; do
+            git lfs clean "$file" < "$file" > "$RUNNER_TEMP/pointer"
+            grep -Fxq "oid sha256:$oid" "$RUNNER_TEMP/pointer"
+          done < "$RUNNER_TEMP/checks"
+          cut -c1-64 "$RUNNER_TEMP/checks" | git lfs push --object-id origin --stdin
