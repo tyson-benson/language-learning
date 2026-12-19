@@ -1,0 +1,18 @@
+{
+  "track": "core",
+  "level": "advanced",
+  "targetMinutes": 60000,
+  "moduleMinutes": 1500,
+  "episodeMinutes": 300,
+  "arcMinutes": 7500,
+  "arcs": [
+    "ARC007",
+    "ARC008",
+    "ARC009",
+    "ARC010",
+    "ARC011",
+    "ARC012",
+    "ARC013",
+    "ARC014"
+  ]
+}

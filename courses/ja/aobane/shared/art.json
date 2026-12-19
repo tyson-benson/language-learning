@@ -1,0 +1,15 @@
+{
+  "station.studio": "lessons/meet-ren/studio.webp",
+  "station.station": "lessons/meet-ren/station.webp",
+  "station.desk": "lessons/meet-ren/desk.webp",
+  "station.tom": "lessons/meet-ren/tom.webp",
+  "station.arrival": "lessons/meet-ren/arrival.webp",
+  "station.turn": "lessons/meet-ren/turn.webp",
+  "station.meet": "lessons/meet-ren/meet.webp",
+  "station.ren": "lessons/meet-ren/ren.webp",
+  "station.emi": "lessons/meet-ren/emi.webp",
+  "station.handover": "lessons/meet-ren/handover.webp",
+  "station.ellie": "lessons/meet-ren/ellie.webp",
+  "station.clue": "lessons/badge-mix-up/clue.webp",
+  "station.interview": "lessons/badge-mix-up/interview.webp"
+}

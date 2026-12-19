@@ -1,0 +1,16 @@
+{
+  "track": "fandom",
+  "level": "advanced",
+  "targetMinutes": 18000,
+  "moduleMinutes": 750,
+  "episodeMinutes": 150,
+  "arcMinutes": 3000,
+  "arcs": [
+    "ARC021",
+    "ARC022",
+    "ARC023",
+    "ARC024",
+    "ARC025",
+    "ARC026"
+  ]
+}

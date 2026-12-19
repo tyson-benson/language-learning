@@ -11,6 +11,7 @@ for (const file of course.scripts) {
   if (!['app.js','audio.js','arrivals.js','study-times.js'].includes(file))
     vm.runInContext(read(course.root+file),context,{filename:file})
 }
+require('./load-packages.cjs')(context,course)
 module.exports = vm.runInContext(`({WordGuide,GuideData,lessonMixes,audioLessons,recordings,
-  lessonAudio,scenes,arrivals,cast,Foundations,Ways,tracks,meetRen,BadgeDesk,
+  lessonAudio,scenes,arrivals,cast,Foundations,Ways,tracks,meetRen,sequenceFor,
   levels,courseMap,foundationTopics})`,context)

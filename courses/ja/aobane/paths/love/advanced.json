@@ -1,0 +1,16 @@
+{
+  "track": "love",
+  "level": "advanced",
+  "targetMinutes": 18000,
+  "moduleMinutes": 750,
+  "episodeMinutes": 150,
+  "arcMinutes": 3000,
+  "arcs": [
+    "ARC042",
+    "ARC043",
+    "ARC044",
+    "ARC045",
+    "ARC046",
+    "ARC047"
+  ]
+}

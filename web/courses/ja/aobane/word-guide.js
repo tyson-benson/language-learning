@@ -137,7 +137,7 @@ const WordGuide = (() => {
       stop()
       const id = seq
       const [file,start,end] = clip(model,slot)
-      const url = course.root + file
+      const url = Learning.mediaURL(course.root + file)
       function followSample(clock) {
         if (slot !== -1) return
         let previous = -1

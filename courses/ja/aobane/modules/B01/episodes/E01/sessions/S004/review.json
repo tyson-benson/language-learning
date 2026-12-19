@@ -1,0 +1,12 @@
+[
+  {
+    "id": "R001",
+    "prompt": "Return a daytime greeting without adding your name.",
+    "line": 0
+  },
+  {
+    "id": "R002",
+    "prompt": "Wear Emi’s badge. Greet a visitor and introduce yourself.",
+    "line": 1
+  }
+]

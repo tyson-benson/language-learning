@@ -55,8 +55,8 @@ const Ways = (() => {
   for (const [key,clip,gloss,...pair] of desk)
     add(key,'B01','At the station',recordings[clip].text,gloss,pair,clip)
   // A sound drill has no politeness level. Use Ren’s introduction for transfer.
-  const arrivalsKeys = ['greet','ren','ren','hello','confirm','repeat','name','who','who']
-  const podcastKeys = ['greet','hello','thanks','hello','ren','name','ren','thanks']
+  const arrivalsKeys = arrivals.map(s=>s.way)
+  const podcastKeys = stationAudio.find(a=>a.id==='meet-ren').ways
   function roman(reading) {
     const particles = {'は':'wa','へ':'e','を':'o','こんにちは':'konnichiwa','こんばんは':'konbanwa'}
     return reading.replace(/[ぁ-ゖーァ-ヺ]+/gu,word=>particles[word] || Kana.romaji(word))

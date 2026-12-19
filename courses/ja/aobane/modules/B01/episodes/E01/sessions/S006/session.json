@@ -1,0 +1,13 @@
+{
+  "id": "B01-E01-S006",
+  "legacyKey": "B01-06",
+  "kind": "station",
+  "title": "Listen across noise",
+  "goal": "Recover a name when the station gets noisy.",
+  "topics": [
+    "clarification",
+    "requests",
+    "fillers"
+  ],
+  "way": "repeat"
+}

@@ -1,6 +1,6 @@
 // A recording key identifies one performance. Text alone never chooses the speaker.
 const lessonPlayer = Learning.player(id =>
-  Object.hasOwn(recordings, id) ? course.root + 'audio/' + id + '.mp3' : null,
+  Object.hasOwn(recordings, id) ? Learning.mediaURL(course.root + 'audio/' + id + '.mp3') : null,
   () => {
     setStationNoise(false)
     if ($('playlines')) stopLines()

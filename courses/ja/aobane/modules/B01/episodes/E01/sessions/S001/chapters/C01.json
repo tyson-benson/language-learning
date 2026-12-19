@@ -1,0 +1,113 @@
+{
+  "id": "C01",
+  "topics": [
+    "names",
+    "scripts",
+    "politeness"
+  ],
+  "way": "greet",
+  "file": "01-welcome.mp3",
+  "audioRevision": "b654510ce9f3",
+  "title": "Meet your teachers",
+  "summary": "Ellie & Tom  ·  What to listen for",
+  "duration": 38.972,
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.12,
+      "who": "Ellie",
+      "text": "Welcome to your first Japanese lesson. I’m Ellie, your teacher."
+    },
+    {
+      "id": "Q002",
+      "at": 4.73,
+      "who": "Ellie",
+      "text": "Picture this. Your train’s just pulled in."
+    },
+    {
+      "id": "Q003",
+      "at": 7.81,
+      "who": "Ellie",
+      "text": "There’s a little wooden desk by the station map, covered in name badges."
+    },
+    {
+      "id": "Q004",
+      "at": 11.94,
+      "who": "Ellie",
+      "text": "One of them is yours. Can you spot it?"
+    },
+    {
+      "id": "Q005",
+      "at": 14.746,
+      "who": "Tom",
+      "text": "And I'm Tom, Ellie's teaching assistant."
+    },
+    {
+      "id": "Q006",
+      "at": 17.296,
+      "who": "Tom",
+      "text": "So, if I'm standing there with my suitcase, what do I actually say?"
+    },
+    {
+      "id": "Q007",
+      "at": 22.09,
+      "who": "Ellie",
+      "text": "Start with hello. Today you'll learn to catch someone's name, and give your own."
+    },
+    {
+      "id": "Q008",
+      "at": 27.24,
+      "who": "Ellie",
+      "text": "Emi's just stepped off the train."
+    },
+    {
+      "id": "Q009",
+      "at": 29.3,
+      "who": "Ellie",
+      "text": "Over by the map, Ren looks up and smiles."
+    },
+    {
+      "id": "Q010",
+      "at": 32.598,
+      "who": "Tom",
+      "text": "First time through, just listen. See if you can hear the moment Ren asks a question."
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.studio",
+      "at": 0,
+      "alt": "Ellie and Tom at their microphones, overlooking the station in Aobane."
+    },
+    {
+      "art": "station.station",
+      "at": 4.73,
+      "alt": "A red and cream train pulls in beneath the snow-capped Japanese Alps."
+    },
+    {
+      "art": "station.desk",
+      "at": 7.81,
+      "alt": "Three name badges on the desk read ミキ, エミ and ユキ from left to right."
+    },
+    {
+      "art": "station.tom",
+      "at": 14.746,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.studio",
+      "at": 22.09,
+      "alt": "Ellie and Tom at their microphones, overlooking the station in Aobane."
+    },
+    {
+      "art": "station.arrival",
+      "at": 27.24,
+      "alt": "Emi steps off the train, holding the strap of her shoulder bag."
+    },
+    {
+      "art": "station.turn",
+      "at": 29.3,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    }
+  ]
+}

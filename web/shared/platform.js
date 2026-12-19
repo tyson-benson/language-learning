@@ -16,6 +16,25 @@ const Learning = (() => {
     return catalog.find(c => c.id === id) || catalog[0]
   }
 
+  // The split build maps site-relative paths to immutable URLs. Normalize
+  // references to shared art and drop local revision queries for lookup only.
+  // The local site and offline ZIP keep their exact original references.
+  function mediaURL(path, manifest = globalThis.LEARNING_MEDIA) {
+    if (!manifest || /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(path)) return path
+    const parts = []
+    for (const part of path.split(/[?#]/,1)[0].split('/')) {
+      if (!part || part === '.') continue
+      if (part !== '..') parts.push(part)
+      else if (!parts.pop()) throw Error('Media path leaves the site root')
+    }
+    const key = parts.join('/')
+    if (Object.hasOwn(manifest,key) && manifest[key]) return manifest[key]
+    // Mirror infra/build-site.cjs. Course-level artwork stays with the shell.
+    if (key.endsWith('.mp3') || /^courses\/[^/]+\/[^/]+\/.+\/[^/]+\.webp$/.test(key))
+      throw Error('Missing media URL for '+key)
+    return path
+  }
+
   // A failed or disabled store must never prevent a learner from starting.
   function progress(course, getStore = () => window.localStorage) {
     const key = 'language-learning.' + course.id + '.v1'
@@ -272,7 +291,7 @@ const Learning = (() => {
       position = Number.isFinite(from) && from > 0 && from < track().duration ? from : 0
       // A learner may still have yesterday's mix cached with different cue times.
       const {file, audioRevision} = track()
-      media.src = base + file + (audioRevision ? '?v=' + encodeURIComponent(audioRevision) : '')
+      media.src = mediaURL(base + file + (audioRevision ? '?v=' + encodeURIComponent(audioRevision) : ''))
       media.defaultPlaybackRate = media.playbackRate = 1
       pendingSeek = position > 0
       applySeek()
@@ -307,6 +326,6 @@ const Learning = (() => {
     return {load, play, pause, seek, replaceTracks, changeRepeat, close, get playing() { return playing }}
   }
 
-  return { select, progress, player, playlist, intervals, nextReview }
+  return { select, progress, mediaURL, player, playlist, intervals, nextReview }
 })()
 if (typeof module !== 'undefined') module.exports = Learning

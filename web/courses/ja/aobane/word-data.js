@@ -122,17 +122,17 @@ const GuideData = (() => {
 
   // These six performances share a clean pronunciation source. An occurrence
   // in a different mix can override the timing without changing the dictionary.
-  const replay = meetRen.find(t=>t.file==='08-replay.mp3')
-  const practice = replay.versions.practice
+  const replay = pronunciationReplay
+  const practice = replay.practice
   for (const [model,spec] of Object.entries(station)) {
     const takes = {}
     for (const [take,table] of Object.entries(boundaries)) {
       const points = table[model]
       takes[take] = points.slice(1).map((end,i)=>[points[i],release(model,take,i,end)])
     }
-    const offset = practice.at[replay.cues.findIndex(c=>c.model===model)]
+    const offset = practice.at[replay.models.indexOf(model)]
     register(model,{...spec,takes,beats:meetRenBeats[model],
-      audio:{file:'lessons/meet-ren/'+practice.file+'?v='+practice.audioRevision,offset,cuts:takes.practice}})
+      audio:{file:replay.path+practice.file+'?v='+practice.audioRevision,offset,cuts:takes.practice}})
   }
 
   function recording(clip,spec,text=recordings[clip].text) {

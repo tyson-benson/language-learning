@@ -81,9 +81,11 @@ Before the level is complete, forecast from finished episodes of the same type a
 | At least four episodes short, below the arc threshold | Scope a new module with an independent outcome. | 20 h for a ferry cancellation and arranging another route. |
 | At least 75% of an average arc short | Write a new linked arc, checking the gap again at each module. | 80 h could support four linked modules about helping a stranded visitor. |
 
-These are commissioning rules. Check learning outcomes even when hours are met. Keep the approved baseline fixed. For a new session, extend the current episode. For a new episode or arc, issue a scope change with its own keys, dependencies, time budget and checkpoint. The current map and tests assume five episodes per module. Update the map, identity and pacing tests together before adding material outside that structure. Preserve the original five budgets, saved keys and final independent task. Place extra work through explicit story ordering, without renumbering existing learner progress.
+These are commissioning rules. Check learning outcomes even when hours are met. Keep the approved baseline fixed. For a new session, extend the current episode. For a new episode or arc, issue a scope change with its own keys, dependencies, time budget and checkpoint. The map accepts ordered episode IDs with independent targets and an explicit checkpoint. Update baseline count and pacing tests alongside an approved expansion. Preserve the original five budgets, saved keys and final independent task. Place extra work through explicit story ordering, without renumbering existing learner progress.
 
 ## Authoring and verification
+
+Follow the [source file map](../../docs/course-structure.md) and build the course scripts first. The time audit accepts a full session key such as `B01-E01-S009` or the existing alias `B01-09`.
 
 Run from the repository root with Node 24. The [pilot adapter](pilots.cjs) inventories the current sessions from the catalogue, playlists and the measured clip manifest. Some on-screen instructions are mirrored in the adapter. Update those when the screens change. The [ledger](ledger.json) contains extra timed sessions and explicit release records. Use a unique session ID and one owner episode. For instance, `B01-01` is the existing *Meet Ren* session in `B01-E01`. The session named `B01` belongs to `B01-E03`.
 
@@ -114,11 +116,14 @@ Use this shape for a new session in `sessions` only after it is playable. The va
 Use `audio`, `clear`, `clip`, `shadow` or `timed` with a positive integer `ms` and a traceable `source`. Other counted kinds are `reflect`, `recall` and `review`. Excluded rows can use `optional: true`. Keep activity IDs unique within a session. For each release put a record with non-empty `review` and `release` evidence links under the corresponding key in `episodes` or `modules`. An episode must include a session with both its main audio and Clear replay. A module needs all its children released. Editorial sign-off remains a human decision.
 
 ```sh
+node tools/course-map.cjs write
+node tools/sessions.cjs write
 node production/ja-aobane/plan.cjs write
 node production/ja-aobane/plan.cjs check
 node --test
 git lfs fsck --objects --pointers HEAD
-node infra/size.mjs
+node infra/build-site.cjs
+node infra/size.mjs dist/site
 ```
 
 Commit the generated register, backlog, B01 preview and learner labels with their inputs. CI checks for stale output. Only the small time labels ship in the web app. Planning files stay outside the site.

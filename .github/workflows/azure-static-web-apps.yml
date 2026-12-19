@@ -3,10 +3,10 @@ name: Test and publish the learning studio
 on:
   pull_request:
     branches: [main]
-    paths: ['web/**', 'tests/**', 'production/**', 'infra/**', '.gitattributes', '.github/workflows/azure-static-web-apps.yml']
+    paths: ['web/**', 'courses/**', 'tools/**', 'schemas/**', 'tests/**', 'production/**', 'infra/**', '.gitattributes', '.github/workflows/azure-static-web-apps.yml']
   push:
     branches: [main]
-    paths: ['web/**', 'infra/**', '.gitattributes', '.github/workflows/azure-static-web-apps.yml']
+    paths: ['web/**', 'courses/**', 'tools/**', 'schemas/**', 'infra/**', '.gitattributes', '.github/workflows/azure-static-web-apps.yml']
   workflow_dispatch:
 
 permissions:
@@ -15,6 +15,10 @@ permissions:
 concurrency:
   group: learning-studio-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  MEDIA_BASE_URL: ${{ vars.MEDIA_BASE_URL }}
+  SWA_ORIGIN: ${{ vars.SWA_ORIGIN }}
 
 jobs:
   studio:
@@ -28,36 +32,111 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24
-      - name: Check recordings, lessons and hosting limits
+      - name: Check recordings, source manifests and lessons
         run: |
           git lfs fsck --objects --pointers HEAD
+          node tools/course-map.cjs check
+          node tools/sessions.cjs check
           node --test
-          node infra/size.mjs
+      - name: Exercise split delivery without Azure credentials
+        run: |
+          node infra/build-site.cjs --media-base https://samplemedia.blob.core.windows.net/media
+          node -e "require('./infra/verify-media.cjs').readRelease('https://sample.azurestaticapps.net')"
+          node infra/size.mjs dist/site
+      - name: Check the configured publication package
+        run: |
+          if [[ -n "$MEDIA_BASE_URL" ]]; then
+            node infra/build-site.cjs --media-base "$MEDIA_BASE_URL"
+            node -e "require('./infra/verify-media.cjs').readRelease(process.env.SWA_ORIGIN)"
+          else
+            node infra/build-site.cjs
+          fi
+          node infra/size.mjs dist/site
+
+  publish:
+    needs: studio
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+      - name: Build from the checked commit and validate the deployment settings
+        env:
+          AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+        run: |
+          if [[ -n "$MEDIA_BASE_URL" ]]; then
+            for key in AZURE_CLIENT_ID AZURE_TENANT_ID AZURE_SUBSCRIPTION_ID; do
+              if [[ ! "${!key}" =~ ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$ ]]; then
+                echo "::error::Expected a valid $key repository variable for Blob delivery"
+                exit 1
+              fi
+            done
+            node infra/build-site.cjs --media-base "$MEDIA_BASE_URL"
+            node -e "require('./infra/verify-media.cjs').readRelease(process.env.SWA_ORIGIN)"
+          else
+            node infra/build-site.cjs
+          fi
+          node infra/size.mjs dist/site
+      - name: Sign in as the media publisher
+        if: env.MEDIA_BASE_URL != ''
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Upload immutable media and verify every public URL before publishing
+        if: env.MEDIA_BASE_URL != ''
+        run: bash infra/publish-media.sh "$SWA_ORIGIN"
       - name: Publish the tested site
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         id: deploy
         uses: Azure/static-web-apps-deploy@1a947af9992250f3bc2e68ad0754c0b0c11566c9 # v1
         with:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
           action: upload
-          app_location: web
+          app_location: dist/site
           skip_app_build: true
           output_location: ''
-      - name: Check live HTML and Japanese audio against the checkout
-        if: steps.deploy.outcome == 'success'
+      - name: Check live HTML, catalogue and Japanese audio
         env:
           SITE: ${{ steps.deploy.outputs.static_web_app_url }}
         run: |
           set -euo pipefail
-          [[ "$SITE" == https://*.azurestaticapps.net || "$SITE" == https://*.azurestaticapps.net/ ]]
-          for file in index.html catalog.js courses/ja/aobane/audio/intro-0.mp3; do
-            path=${file%index.html}
+          [[ "$SITE" =~ ^https://[a-z0-9.-]+\.azurestaticapps\.net/?$ ]]
+          files=(dist/site/index.html dist/site/catalog.js)
+          if [[ -n "$MEDIA_BASE_URL" ]]; then
+            files+=(dist/site/media-*.js)
+          else
+            files+=(dist/site/courses/ja/aobane/audio/intro-0.mp3)
+          fi
+          for file in "${files[@]}"; do
+            path=${file#dist/site/}
+            path=${path%index.html}
             for attempt in {1..10}; do
-              if curl -fsS --max-time 20 "${SITE%/}/$path?rev=$GITHUB_SHA" -o "$RUNNER_TEMP/check" && cmp -s "web/$file" "$RUNNER_TEMP/check"; then
+              if curl -fsS --max-time 20 "${SITE%/}/$path?rev=$GITHUB_SHA" -o "$RUNNER_TEMP/check" && cmp -s "$file" "$RUNNER_TEMP/check"; then
                 break
               fi
               if [[ $attempt == 10 ]]; then echo "Could not verify $file"; exit 1; fi
               sleep 6
             done
           done
+          if [[ -n "$MEDIA_BASE_URL" ]]; then
+            node <<'NODE'
+          const {readRelease,verifyMedia} = require('./infra/verify-media.cjs')
+          const release = readRelease(process.env.SWA_ORIGIN)
+          const sample = release.files.find(f=>f.path==='courses/ja/aobane/audio/intro-0.mp3')
+          if (!sample) throw Error('Missing Japanese audio sample')
+          verifyMedia({...release,files:[sample]}).then(()=>console.log('Verified Japanese audio delivery'))
+          NODE
+          fi
           echo "Published and verified [the learning studio]($SITE)" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,36 @@
+{
+  "id": "B01-E01-S001",
+  "legacyKey": "B01-01",
+  "kind": "station",
+  "title": "Meet Ren",
+  "goal": "Pick out Ren’s name at the station and greet him with your own.",
+  "topics": [
+    "names",
+    "desu",
+    "politeness"
+  ],
+  "way": "greet",
+  "audio": {
+    "id": "meet-ren",
+    "track": "core",
+    "title": "Meet Ren",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/meet-ren/",
+    "invitation": "Ready to introduce yourself?",
+    "finish": "Now try greeting Ren yourself.",
+    "cast": "Emi and Ren only",
+    "guidance": "Follow Ellie and Tom’s cues",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "station.meet"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "coach": "A bus pulls up as Ren introduces himself. Compare the greeting in quiet and with station noise. If you lose the name, ask for another try with もう一度お願いします. Listen again for the two beats before です.",
+  "pattern": [
+    "すみません",
+    "もう一度",
+    "お願いします"
+  ],
+  "lines": [
+    {
+      "speaker": "ren",
+      "ja": "こんにちは。レンです。",
+      "reading": "こんにちは。れんです。",
+      "en": "Hello. I’m Ren.",
+      "roman": "Konnichiwa. Ren desu.",
+      "clip": "intro-0"
+    },
+    {
+      "speaker": "emi",
+      "ja": "すみません。もう一度お願いします。",
+      "reading": "すみません。もういちどおねがいします。",
+      "en": "Sorry. Could you say that again, please?",
+      "roman": "Sumimasen. Mō ichido onegai shimasu.",
+      "clip": "intro-12"
+    },
+    {
+      "speaker": "ren",
+      "ja": "はい、レンです。",
+      "reading": "はい、れんです。",
+      "en": "Yes, I’m Ren.",
+      "roman": "Hai, Ren desu.",
+      "clip": "intro-13"
+    }
+  ],
+  "read": {
+    "prompt": "Which part of すみません。もう一度お願いします。 asks for “one more time”?",
+    "options": [
+      "お願いします",
+      "すみません",
+      "もう一度"
+    ],
+    "answer": 2,
+    "why": "もう一度 (もういちど) means “one more time”. すみません gets attention or apologises, and お願いします makes the request polite."
+  },
+  "listen": {
+    "line": 0,
+    "prompt": "Which badge would you hand over after hearing the introduction?",
+    "options": [
+      "エミ",
+      "レン",
+      "ハル"
+    ],
+    "answer": 1,
+    "why": "The speaker says レンです. If the sound was hard to catch, compare it with the shorter reply はい、レンです."
+  },
+  "speak": {
+    "prompt": "The bus engine covers the name. Ask politely for a repeat, then play the shorter reply and say the name you hear.",
+    "model": 1,
+    "check": "Did you say もういちど in full before おねがいします? After the repeat, could you pick out レン?"
+  }
+}

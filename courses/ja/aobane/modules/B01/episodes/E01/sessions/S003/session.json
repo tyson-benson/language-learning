@@ -1,0 +1,12 @@
+{
+  "id": "B01-E01-S003",
+  "legacyKey": "B01-03",
+  "kind": "station",
+  "title": "Two beats",
+  "goal": "Hear both beats in Ren and Emi, then introduce Ren to someone.",
+  "topics": [
+    "beats",
+    "katakana"
+  ],
+  "way": "ren"
+}

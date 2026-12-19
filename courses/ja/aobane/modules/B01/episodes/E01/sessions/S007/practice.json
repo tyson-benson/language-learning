@@ -1,0 +1,67 @@
+{
+  "coach": "Ren has a stack of badges and the guest list. お名前は？ (おなまえは) is a short way to invite someone to give their name. The last は sounds like “wa”. Listen for a lift at the end.",
+  "pattern": [
+    "お名前",
+    "は"
+  ],
+  "lines": [
+    {
+      "speaker": "ren",
+      "ja": "お名前は？",
+      "reading": "おなまえは？",
+      "en": "And your name?",
+      "roman": "Onamae wa?",
+      "clip": "intro-11"
+    },
+    {
+      "speaker": "emi",
+      "ja": "えみです。",
+      "reading": "えみです。",
+      "en": "I’m Emi.",
+      "roman": "Emi desu.",
+      "clip": "intro-7"
+    },
+    {
+      "speaker": "emi",
+      "ja": "レンさんですか。",
+      "reading": "れんさんですか。",
+      "en": "Are you Ren?",
+      "roman": "Ren-san desu ka?",
+      "clip": "intro-14"
+    },
+    {
+      "speaker": "ren",
+      "ja": "はい、そうです。",
+      "reading": "はい、そうです。",
+      "en": "Yes, that’s right.",
+      "roman": "Hai, sō desu.",
+      "clip": "intro-15"
+    }
+  ],
+  "read": {
+    "prompt": "Which line would the person handing out badges use to ask an unfamiliar visitor for their name?",
+    "options": [
+      "お名前は？",
+      "えみです。",
+      "はい、そうです。"
+    ],
+    "answer": 0,
+    "why": "お名前 means “name” in a polite question. えみです gives a name, and はい、そうです confirms one."
+  },
+  "listen": {
+    "line": 3,
+    "prompt": "Emi has just asked レンさんですか. What action follows this answer?",
+    "options": [
+      "Ask him to repeat.",
+      "Look for Emi’s badge.",
+      "Give him the レン badge."
+    ],
+    "answer": 2,
+    "why": "はい、そうです confirms that the person is Ren. The answer makes sense because you know which name Emi just checked."
+  },
+  "speak": {
+    "prompt": "Take the desk first and ask for a visitor’s name. Play Emi’s answer and point to her badge. Swap roles, listen to Ren’s question and give your real name.",
+    "model": 0,
+    "check": "Could you ask お名前は？ as the helper and then give your own name with です as the visitor?"
+  }
+}

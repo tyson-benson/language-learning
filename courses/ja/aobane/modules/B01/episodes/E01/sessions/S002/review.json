@@ -1,0 +1,12 @@
+[
+  {
+    "id": "R001",
+    "prompt": "Say the first vowel in Emi’s name. Picture its kana.",
+    "line": 3
+  },
+  {
+    "id": "R002",
+    "prompt": "Say the final vowel in the sequence あ い う え □.",
+    "line": 4
+  }
+]

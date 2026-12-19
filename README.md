@@ -14,6 +14,8 @@ The first course is [Aobane Japanese](web/courses/ja/aobane/). It follows one to
 
 The course contains 24 playable sessions. Across the four tracks, the curriculum outlines **212 modules, 1,060 episodes and 3,900 planned learning hours**. You can listen to examples and save them for review while the full lessons are in production.
 
+Use the [course structure and authoring guide](docs/course-structure.md) to find lesson files or explore the [interactive baseline map](docs/Aobane-course-structure.html).
+
 See the [production plan](production/ja-aobane/README.md), [course register](production/ja-aobane/register.md) and [first module](production/ja-aobane/B01.md). The time beside a session estimates one pass through the available lesson. Planned hours refer to the finished curriculum. The player shows the duration of the selected audio mix.
 
 ### Explore Everyday Aobane
@@ -101,7 +103,7 @@ git lfs pull
 git lfs fsck
 ```
 
-A source ZIP can contain small pointer files in place of recordings, images and fonts. For deployment, use an LFS-enabled checkout and run `node --test` before copying `web/`. To check newly added media, run `git lfs status` before committing.
+A source ZIP can contain small pointer files in place of recordings, images and fonts. For deployment, use an LFS-enabled checkout and run `node --test` before [building the publication package](infra/README.md). To check newly added media, run `git lfs status` before committing.
 
 Serve the contents of `web/` with a static server. For example, from this repository’s root run the following command and open [the studio](http://localhost:8080/).
 
@@ -117,13 +119,15 @@ Progress and review dates are local to the browser and origin. The first visit t
 
 ### Host on Azure
 
-The [hosting guide](infra/README.md) covers the Free plan, publishing from main and the point at which to move recordings to Blob Storage. The workflow checks the expanded site size and file count on each course change.
+The [hosting guide](infra/README.md) covers the Free plan, publishing from main and [enabling Azure Blob Storage](infra/media-storage.md) for recordings and lesson art. The workflow checks the actual Static Web Apps package size and file count on each course change.
 
 ### Test and extend
 
-Run the tests with a recent Node.js release. There are no npm dependencies.
+Run the checks with Node 24. There are no npm dependencies.
 
 ```sh
+node tools/course-map.cjs check
+node tools/sessions.cjs check
 node --test
 ```
 

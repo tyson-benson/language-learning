@@ -1,0 +1,12 @@
+{
+  "id": "ARC015",
+  "title": "A seat in the media club",
+  "focus": "Introduce yourself to Nao and Sōta. Check what a friend has seen before discussing a scene, then find each other in the game lobby.",
+  "modules": [
+    "FB01",
+    "FB02",
+    "FB03",
+    "FB04",
+    "FB05"
+  ]
+}

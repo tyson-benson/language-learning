@@ -1,0 +1,78 @@
+{
+  "coach": "Ren traces five kana on the back of a ticket. Give each one a single tap. For え, keep the sound steady. For お, round your lips a little and stop before the vowel glides away.",
+  "pattern": [
+    "あ",
+    "い",
+    "う",
+    "え",
+    "お"
+  ],
+  "lines": [
+    {
+      "speaker": "ren",
+      "ja": "あ",
+      "reading": "あ",
+      "en": "The vowel a.",
+      "roman": "a",
+      "clip": "intro-vowel-0"
+    },
+    {
+      "speaker": "ren",
+      "ja": "い",
+      "reading": "い",
+      "en": "The vowel i.",
+      "roman": "i",
+      "clip": "intro-vowel-1"
+    },
+    {
+      "speaker": "ren",
+      "ja": "う",
+      "reading": "う",
+      "en": "The vowel u.",
+      "roman": "u",
+      "clip": "intro-vowel-2"
+    },
+    {
+      "speaker": "ren",
+      "ja": "え",
+      "reading": "え",
+      "en": "The vowel e.",
+      "roman": "e",
+      "clip": "intro-vowel-3"
+    },
+    {
+      "speaker": "ren",
+      "ja": "お",
+      "reading": "お",
+      "en": "The vowel o.",
+      "roman": "o",
+      "clip": "intro-vowel-4"
+    }
+  ],
+  "read": {
+    "prompt": "The ticket reads あ い う □ お. What goes in the blank?",
+    "options": [
+      "あ",
+      "い",
+      "え"
+    ],
+    "answer": 2,
+    "why": "The five vowels in order are あ (a), い (i), う (u), え (e) and お (o). The fourth is え."
+  },
+  "listen": {
+    "line": 3,
+    "prompt": "Which kana matches the sound on this ticket?",
+    "options": [
+      "い",
+      "え",
+      "お"
+    ],
+    "answer": 1,
+    "why": "え is the first sound in Emi. Play い and え in either order to hear how the position of your tongue changes."
+  },
+  "speak": {
+    "prompt": "Point to each kana and say it once. Mix up the order and try again. Finish with just え, the sound at the start of Emi.",
+    "model": 3,
+    "check": "Did each vowel take one tap? Compare your last え with Ren’s and try it again without looking."
+  }
+}

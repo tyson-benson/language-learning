@@ -1,0 +1,162 @@
+{
+  "id": "C05",
+  "topics": [
+    "desu",
+    "beats"
+  ],
+  "way": "ren",
+  "file": "05-name.mp3",
+  "audioRevision": "d17f4ab0fa99",
+  "title": "I’m Ren",
+  "summary": "The two beats of レン and the ending です",
+  "duration": 35.812,
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.12,
+      "who": "Tom",
+      "text": "There! I can say hello. Now where does Ren tell us his name?"
+    },
+    {
+      "id": "Q002",
+      "at": 4.91,
+      "who": "Ellie",
+      "text": "Right here. Listen for the two beats of his name, then the short, polite ending."
+    },
+    {
+      "id": "Q003",
+      "at": 10.397,
+      "who": "Ren",
+      "text": "レンです。",
+      "reading": "Ren desu.",
+      "model": "renName"
+    },
+    {
+      "id": "Q004",
+      "at": 11.448,
+      "who": "Ellie",
+      "text": "Ren gets two beats, even though in English we'd say it in one. Listen for that little hum on the second beat."
+    },
+    {
+      "id": "Q005",
+      "at": 18.61,
+      "timings": {
+        "natural": [
+          [
+            85,
+            315
+          ],
+          [
+            315,
+            610
+          ]
+        ]
+      },
+      "who": "Ren",
+      "text": "レンです。",
+      "reading": "Ren desu.",
+      "model": "renName"
+    },
+    {
+      "id": "Q006",
+      "at": 19.941,
+      "who": "Tom",
+      "text": "Hang on. In English I said, “I'm Ren.” Where's the word for “I”?"
+    },
+    {
+      "id": "Q007",
+      "at": 25.255,
+      "who": "Ellie",
+      "text": "He's introducing himself, so it's clear who's speaking. His name and the polite ending are enough."
+    },
+    {
+      "id": "Q008",
+      "at": 31.575,
+      "who": "Ellie",
+      "text": "See if you can hear the same ending when Emi answers."
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.tom",
+      "at": 0,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.ren",
+      "at": 4.91,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.ellie",
+      "at": 11.448,
+      "alt": "Ellie holds up two fingers as she counts the beats of Ren’s name."
+    },
+    {
+      "art": "station.tom",
+      "at": 19.941,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.studio",
+      "at": 25.255,
+      "alt": "Ellie and Tom at their microphones, overlooking the station in Aobane."
+    },
+    {
+      "art": "station.meet",
+      "at": 31.575,
+      "alt": "Emi bows slightly and Ren smiles in greeting beside the bus map."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "05-name-clear.mp3",
+      "audioRevision": "f4b65f94f3ab",
+      "duration": 36.312,
+      "at": [
+        0.12,
+        4.91,
+        10.397,
+        11.698,
+        18.86,
+        20.441,
+        25.755,
+        32.075
+      ]
+    },
+    "practice": {
+      "file": "05-name-practice.mp3",
+      "audioRevision": "a7b5c1e2bbff",
+      "duration": 36.672,
+      "at": [
+        0.12,
+        4.91,
+        10.397,
+        11.878,
+        19.04,
+        20.801,
+        26.115,
+        32.435
+      ]
+    },
+    "guided": {
+      "file": "05-name-guided.mp3",
+      "audioRevision": "94af863330fe",
+      "duration": 36.242,
+      "at": [
+        0.12,
+        4.91,
+        10.397,
+        11.448,
+        18.61,
+        20.371,
+        25.685,
+        32.005
+      ],
+      "takes": [
+        "natural",
+        "practice"
+      ]
+    }
+  }
+}

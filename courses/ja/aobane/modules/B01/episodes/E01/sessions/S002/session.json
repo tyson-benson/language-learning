@@ -1,0 +1,12 @@
+{
+  "id": "B01-E01-S002",
+  "legacyKey": "B01-02",
+  "kind": "station",
+  "title": "Five vowels",
+  "goal": "Match five short sounds to あ, い, う, え and お.",
+  "topics": [
+    "vowels",
+    "hiragana"
+  ],
+  "way": "ren"
+}

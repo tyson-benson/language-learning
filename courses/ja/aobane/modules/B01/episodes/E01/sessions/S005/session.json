@@ -1,0 +1,12 @@
+{
+  "id": "B01-E01-S005",
+  "legacyKey": "B01-05",
+  "kind": "station",
+  "title": "Names in print",
+  "goal": "Match hiragana and katakana versions of the same name.",
+  "topics": [
+    "scripts",
+    "katakana"
+  ],
+  "way": "confirm"
+}

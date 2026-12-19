@@ -1,0 +1,12 @@
+{
+  "track": "snow",
+  "level": "beginner",
+  "targetMinutes": 12000,
+  "moduleMinutes": 1200,
+  "episodeMinutes": 240,
+  "arcMinutes": 6000,
+  "arcs": [
+    "ARC027",
+    "ARC028"
+  ]
+}

@@ -1,0 +1,468 @@
+{
+  "id": "C04",
+  "topics": [
+    "names",
+    "politeness"
+  ],
+  "way": "who",
+  "title": "My name or yours?",
+  "summary": "When to add さん",
+  "file": "04-names.mp3",
+  "duration": 54.956,
+  "audioRevision": "19da745949df",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.1,
+      "who": "Tom",
+      "text": "And that’s a useful clue. When Haru says his own name, listen to what comes immediately after it."
+    },
+    {
+      "id": "Q002",
+      "at": 6.585,
+      "model": "intro-16",
+      "timings": {
+        "clear": [
+          [
+            120,
+            820
+          ],
+          [
+            1137,
+            1392
+          ],
+          [
+            1392,
+            1682
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            891
+          ],
+          [
+            1451,
+            1741
+          ],
+          [
+            1741,
+            2061
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "こ"
+        ],
+        [
+          194,
+          "ん"
+        ],
+        [
+          348,
+          "に"
+        ],
+        [
+          503,
+          "ち"
+        ],
+        [
+          657,
+          "は"
+        ],
+        [
+          1371,
+          "は"
+        ],
+        [
+          1516,
+          "る"
+        ],
+        [
+          1661,
+          "で"
+        ],
+        [
+          1821,
+          "す"
+        ]
+      ],
+      "who": "Haru",
+      "text": "こんにちは。はるです。",
+      "reading": "Konnichiwa. Haru desu."
+    },
+    {
+      "id": "Q003",
+      "at": 8.495,
+      "who": "Ellie",
+      "text": "Just the polite ending (です). When you introduce yourself, give your name the same way.",
+      "mentions": [
+        "desu"
+      ]
+    },
+    {
+      "id": "Q004",
+      "at": 13.215,
+      "who": "Ellie",
+      "text": "I’ll leave a little space. Say hello and tell Haru your name."
+    },
+    {
+      "id": "Q005",
+      "at": 17.241,
+      "who": "Your turn",
+      "text": "Greet Haru and give your name."
+    },
+    {
+      "id": "Q006",
+      "at": 22.741,
+      "who": "Tom",
+      "text": "Now listen for a different ending on Ren’s name. This time, Haru’s asking about somebody else."
+    },
+    {
+      "id": "Q007",
+      "at": 28.761,
+      "model": "intro-17",
+      "timings": {
+        "clear": [
+          [
+            120,
+            407
+          ],
+          [
+            407,
+            667
+          ],
+          [
+            667,
+            907
+          ],
+          [
+            907,
+            1267
+          ],
+          [
+            1267,
+            1477
+          ],
+          [
+            1477,
+            1617
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            416
+          ],
+          [
+            416,
+            746
+          ],
+          [
+            746,
+            856
+          ],
+          [
+            1109,
+            1496
+          ],
+          [
+            1496,
+            1716
+          ],
+          [
+            1716,
+            1888
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "レ"
+        ],
+        [
+          188,
+          "ン"
+        ],
+        [
+          336,
+          "さ"
+        ],
+        [
+          501,
+          "ん"
+        ],
+        [
+          666,
+          "は"
+        ],
+        [
+          1029,
+          "ど"
+        ],
+        [
+          1158,
+          "な"
+        ],
+        [
+          1287,
+          "た"
+        ],
+        [
+          1416,
+          "で"
+        ],
+        [
+          1526,
+          "す"
+        ],
+        [
+          1636,
+          "か"
+        ]
+      ],
+      "who": "Haru",
+      "text": "レンさんはどなたですか。",
+      "reading": "Ren-san wa donata desu ka?"
+    },
+    {
+      "id": "Q008",
+      "at": 30.831,
+      "model": "intro-17",
+      "timings": {
+        "clear": [
+          [
+            120,
+            407
+          ],
+          [
+            407,
+            667
+          ],
+          [
+            667,
+            907
+          ],
+          [
+            907,
+            1267
+          ],
+          [
+            1267,
+            1477
+          ],
+          [
+            1477,
+            1617
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            416
+          ],
+          [
+            416,
+            746
+          ],
+          [
+            746,
+            856
+          ],
+          [
+            1109,
+            1496
+          ],
+          [
+            1496,
+            1716
+          ],
+          [
+            1716,
+            1888
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "レ"
+        ],
+        [
+          188,
+          "ン"
+        ],
+        [
+          336,
+          "さ"
+        ],
+        [
+          501,
+          "ん"
+        ],
+        [
+          666,
+          "は"
+        ],
+        [
+          1029,
+          "ど"
+        ],
+        [
+          1158,
+          "な"
+        ],
+        [
+          1287,
+          "た"
+        ],
+        [
+          1416,
+          "で"
+        ],
+        [
+          1526,
+          "す"
+        ],
+        [
+          1636,
+          "か"
+        ]
+      ],
+      "who": "Haru",
+      "text": "レンさんはどなたですか。",
+      "reading": "Ren-san wa donata desu ka?"
+    },
+    {
+      "id": "Q009",
+      "at": 32.901,
+      "who": "Ellie",
+      "text": "Hear that extra sound after Ren? That’s the polite title (さん) you put after someone else’s name.",
+      "mentions": [
+        "san"
+      ]
+    },
+    {
+      "id": "Q010",
+      "at": 38.601,
+      "who": "Ellie",
+      "text": "In English we might simply say Ren. In Japanese, leaving the title off can sound quite familiar."
+    },
+    {
+      "id": "Q011",
+      "at": 45.221,
+      "who": "Tom",
+      "text": "Imagine you’re at the station with a friend. You’re looking at a group photo."
+    },
+    {
+      "id": "Q012",
+      "at": 49.081,
+      "who": "Tom",
+      "text": "With that friend you could ask a more casual version. Open Ways to say it to compare the two."
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.tom",
+      "alt": "Tom at the studio microphone.",
+      "at": 0
+    },
+    {
+      "art": "station.interview",
+      "alt": "Haru holds the microphone while Emi introduces Ren at the station.",
+      "at": 6.585
+    },
+    {
+      "art": "station.ellie",
+      "alt": "Ellie at the studio microphone.",
+      "at": 8.495
+    },
+    {
+      "art": "station.turn",
+      "alt": "Ren waits for your reply.",
+      "at": 17.241
+    },
+    {
+      "art": "station.interview",
+      "alt": "Haru holds the microphone while Emi introduces Ren at the station.",
+      "at": 22.741
+    },
+    {
+      "art": "station.ellie",
+      "alt": "Ellie at the studio microphone.",
+      "at": 32.901
+    },
+    {
+      "art": "station.tom",
+      "alt": "Tom at the studio microphone.",
+      "at": 45.221
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "04-names-clear.mp3",
+      "duration": 54.977,
+      "audioRevision": "5af8bf7b49e6",
+      "at": [
+        0.1,
+        6.585,
+        8.652,
+        13.372,
+        17.398,
+        22.898,
+        28.918,
+        30.92,
+        32.922,
+        38.622,
+        45.242,
+        49.102
+      ]
+    },
+    "practice": {
+      "file": "04-names-practice.mp3",
+      "duration": 55.898,
+      "audioRevision": "4a61ecb7bab4",
+      "at": [
+        0.1,
+        6.585,
+        9.031,
+        13.751,
+        17.777,
+        23.277,
+        29.297,
+        31.57,
+        33.843,
+        39.543,
+        46.163,
+        50.023
+      ]
+    },
+    "guided": {
+      "file": "04-names-guided.mp3",
+      "duration": 55.045,
+      "audioRevision": "14ed955e6ef4",
+      "at": [
+        0.1,
+        6.585,
+        8.652,
+        13.372,
+        17.398,
+        22.898,
+        28.918,
+        30.988,
+        32.99,
+        38.69,
+        45.31,
+        49.17
+      ],
+      "takes": [
+        "clear",
+        "natural",
+        "clear"
+      ]
+    }
+  }
+}

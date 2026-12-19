@@ -1,0 +1,113 @@
+{
+  "id": "C08",
+  "topics": [
+    "beats",
+    "names"
+  ],
+  "way": "thanks",
+  "file": "08-replay.mp3",
+  "audioRevision": "1fd4d0f75f49",
+  "title": "Play it once more",
+  "summary": "Full dialogue  ·  Voices only",
+  "duration": 8.539,
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.26,
+      "who": "Emi",
+      "text": "こんにちは。",
+      "reading": "Konnichiwa.",
+      "model": "emiHello"
+    },
+    {
+      "id": "Q002",
+      "at": 1.609,
+      "who": "Ren",
+      "text": "こんにちは。",
+      "reading": "Konnichiwa.",
+      "model": "renHello"
+    },
+    {
+      "id": "Q003",
+      "at": 2.537,
+      "who": "Ren",
+      "text": "レンです。",
+      "reading": "Ren desu.",
+      "model": "renName"
+    },
+    {
+      "id": "Q004",
+      "at": 3.678,
+      "who": "Ren",
+      "text": "お名前は？",
+      "reading": "Onamae wa?",
+      "model": "question"
+    },
+    {
+      "id": "Q005",
+      "at": 5.016,
+      "who": "Emi",
+      "text": "えみです。",
+      "reading": "Emi desu.",
+      "model": "emiName"
+    },
+    {
+      "id": "Q006",
+      "at": 6.363,
+      "who": "Ren",
+      "text": "ありがとうございます。",
+      "reading": "Arigatō gozaimasu.",
+      "model": "thanks"
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.meet",
+      "at": 0,
+      "alt": "Emi bows slightly and Ren smiles in greeting beside the bus map."
+    },
+    {
+      "art": "station.ren",
+      "at": 2.537,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.emi",
+      "at": 5.016,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.handover",
+      "at": 6.363,
+      "alt": "Ren offers the badge marked エミ to Emi with both hands."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "08-replay-clear.mp3",
+      "audioRevision": "f89cc79ca804",
+      "duration": 10.719,
+      "at": [
+        0.26,
+        2.13,
+        3.51,
+        4.9,
+        6.51,
+        8.16
+      ]
+    },
+    "practice": {
+      "file": "08-replay-practice.mp3",
+      "audioRevision": "eee2489afeb5",
+      "duration": 13.099,
+      "at": [
+        0.26,
+        2.5,
+        4.44,
+        6.01,
+        7.92,
+        10.15
+      ]
+    }
+  }
+}

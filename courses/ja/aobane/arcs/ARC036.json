@@ -1,0 +1,12 @@
+{
+  "id": "ARC036",
+  "title": "One seat, two coffees",
+  "focus": "Aki’s sketch gives Ren a reason to talk again. Move from asking about a seat to suggesting a day and a place for two.",
+  "modules": [
+    "LB01",
+    "LB02",
+    "LB03",
+    "LB04",
+    "LB05"
+  ]
+}

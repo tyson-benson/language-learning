@@ -1,0 +1,73 @@
+{
+  "id": "C01",
+  "topics": [
+    "names",
+    "scripts"
+  ],
+  "way": "name",
+  "title": "The guest list",
+  "summary": "Two names, one microphone",
+  "file": "01-guest-list.mp3",
+  "duration": 32.733,
+  "audioRevision": "5b6aeeec90ea",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.1,
+      "who": "Ellie",
+      "text": "You’re back at the station. There’s a microphone on the counter, and underneath it, a name badge."
+    },
+    {
+      "id": "Q002",
+      "at": 5.62,
+      "who": "Ellie",
+      "text": "Pick it up. It says Emi."
+    },
+    {
+      "id": "Q003",
+      "at": 8.351,
+      "who": "Tom",
+      "text": "I’ve got the guest list for today’s radio interview. There’s only one name on it. Ren."
+    },
+    {
+      "id": "Q004",
+      "at": 13.731,
+      "who": "Tom",
+      "text": "Have we just given the microphone to the wrong person?"
+    },
+    {
+      "id": "Q005",
+      "at": 16.78,
+      "who": "Ellie",
+      "text": "Let’s find out. By the end of this lesson, you’ll be able to ask which person you’re looking for, and introduce someone standing next to you."
+    },
+    {
+      "id": "Q006",
+      "at": 24.839,
+      "who": "Tom",
+      "text": "As you listen, keep track of three people. Who’s asking the question? Who answers it? And who gets the microphone?"
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.clue",
+      "alt": "Haru’s notebook reads れん. The badge beside the microphone reads エミ.",
+      "at": 0
+    },
+    {
+      "art": "station.tom",
+      "alt": "Tom at the studio microphone.",
+      "at": 8.351
+    },
+    {
+      "art": "station.ellie",
+      "alt": "Ellie at the studio microphone.",
+      "at": 16.78
+    },
+    {
+      "art": "station.interview",
+      "alt": "Haru holds the microphone while Emi introduces Ren at the station.",
+      "at": 24.839
+    }
+  ]
+}

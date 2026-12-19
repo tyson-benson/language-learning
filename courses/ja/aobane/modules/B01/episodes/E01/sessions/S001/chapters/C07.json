@@ -1,0 +1,180 @@
+{
+  "id": "C07",
+  "topics": [
+    "names",
+    "desu"
+  ],
+  "way": "ren",
+  "file": "07-turn.mp3",
+  "audioRevision": "6c4a2faee284",
+  "title": "Your turn at the desk",
+  "summary": "Thank you, then a chance to speak",
+  "duration": 38.662,
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.12,
+      "who": "Tom",
+      "text": "And what does Ren say when he hands over the badge?"
+    },
+    {
+      "id": "Q002",
+      "at": 3.431,
+      "who": "Ren",
+      "text": "ありがとうございます。",
+      "reading": "Arigatō gozaimasu.",
+      "model": "thanks"
+    },
+    {
+      "id": "Q003",
+      "at": 5.218,
+      "who": "Ellie",
+      "text": "That's a polite thank you. You'll hear it again and again in Japan. For now, let's practise the bit you need at the desk."
+    },
+    {
+      "id": "Q004",
+      "at": 12.904,
+      "who": "Tom",
+      "text": "Your turn. Picture yourself at the desk."
+    },
+    {
+      "id": "Q005",
+      "at": 15.474,
+      "who": "Tom",
+      "text": "Say hello back, then tell him your name when he asks."
+    },
+    {
+      "id": "Q006",
+      "at": 19.528,
+      "who": "Ren",
+      "text": "こんにちは。",
+      "reading": "Konnichiwa.",
+      "model": "renHello"
+    },
+    {
+      "id": "Q007",
+      "at": 20.477,
+      "who": "Ren",
+      "text": "レンです。",
+      "reading": "Ren desu.",
+      "model": "renName"
+    },
+    {
+      "id": "Q008",
+      "at": 21.528,
+      "who": "Your turn",
+      "text": "Greet Ren aloud."
+    },
+    {
+      "id": "Q009",
+      "at": 24.828,
+      "who": "Ren",
+      "text": "お名前は？",
+      "reading": "Onamae wa?",
+      "model": "question"
+    },
+    {
+      "id": "Q010",
+      "at": 26.035,
+      "who": "Your turn",
+      "text": "Say your name, then です.",
+      "mentions": [
+        "desu"
+      ]
+    },
+    {
+      "id": "Q011",
+      "at": 30.335,
+      "who": "Ren",
+      "text": "ありがとうございます。",
+      "reading": "Arigatō gozaimasu.",
+      "model": "thanks"
+    },
+    {
+      "id": "Q012",
+      "at": 32.762,
+      "who": "Ellie",
+      "text": "You've just made your first introduction."
+    },
+    {
+      "id": "Q013",
+      "at": 34.862,
+      "who": "Ellie",
+      "text": "Listen to that scene one last time, without the station sounds."
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.handover",
+      "at": 0,
+      "alt": "Ren offers the badge marked エミ to Emi with both hands."
+    },
+    {
+      "art": "station.studio",
+      "at": 5.218,
+      "alt": "Ellie and Tom at their microphones, overlooking the station in Aobane."
+    },
+    {
+      "art": "station.tom",
+      "at": 12.904,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.turn",
+      "at": 15.474,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.studio",
+      "at": 32.762,
+      "alt": "Ellie and Tom at their microphones, overlooking the station in Aobane."
+    },
+    {
+      "art": "station.station",
+      "at": 34.862,
+      "alt": "A red and cream train pulls in beneath the snow-capped Japanese Alps."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "07-turn-clear.mp3",
+      "audioRevision": "39311e0ecf78",
+      "duration": 40.452,
+      "at": [
+        0.12,
+        3.431,
+        5.628,
+        13.314,
+        15.884,
+        19.938,
+        21.337,
+        22.638,
+        25.938,
+        27.415,
+        31.715,
+        34.552,
+        36.652
+      ]
+    },
+    "practice": {
+      "file": "07-turn-practice.mp3",
+      "audioRevision": "00d46e1e682f",
+      "duration": 42.272,
+      "at": [
+        0.12,
+        3.431,
+        6.018,
+        13.704,
+        16.274,
+        20.328,
+        22.287,
+        23.768,
+        27.068,
+        28.845,
+        33.145,
+        36.372,
+        38.472
+      ]
+    }
+  }
+}

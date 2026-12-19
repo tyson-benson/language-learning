@@ -8,7 +8,7 @@ Object.assign(icons,{
  screen:'<rect x="2" y="4" width="20" height="14" rx="3"/><path d="m10 8 5 3-5 3zM8 21h8"/>',
  ridge:'<path d="M1 19 10 4l5 8 3-5 5 12ZM7 10l3 2 3-2m-2 9 4-7"/>'
 })
-// Retain existing session indexes so that the first three releases can resume.
+// Map legacy pilot slots to permanent session IDs at the storage boundary.
 const metadata = {
   B01:['core',0], I05:['core',1], A07:['core',2],
   FB02:['fandom',0], FI04:['fandom',1], FA01:['fandom',2],
@@ -19,7 +19,8 @@ const metadata = {
 for (const s of scenes) [s.trackId, s.levelIndex] = metadata[s.ref]
 const fresh = () => ({current:0, tracks:[0,3,6,9], readChapters:{}, arrivals:{},
   sessions:scenes.map(()=>({})), cards:{}, slow:false, history:0})
-let db=progressStore.load(fresh),persistent=true
+const progressIds=ProgressIds.create({aliases:courseMap.aliases,scenes,arrivals,chapters,tracks,legacySlots})
+let db=progressIds.restore(progressStore.load(fresh)),persistent=true
 if (!Array.isArray(db.sessions) || !Number.isInteger(db.current) || !scenes[db.current]) db=fresh()
 const sceneTrack = i => tracks.findIndex(t => t.id === scenes[i].trackId)
 const sceneLevel = i => scenes[i].levelIndex
@@ -33,13 +34,12 @@ function addArrivalCards(i) {
   })
 }
 function stationFeature(heroAudio) {
-  // Keep both full audio lessons within reach as the learner moves through the sessions.
-  const badge = heroAudio.id !== 'badge-mix-up'
-  const audio = audioLessons.get(badge ? 'badge-mix-up' : 'meet-ren')
+  const audio = stationAudio.find(a=>a.id!==heroAudio.id)
+  if (!audio) return ''
   const i = arrivals.findIndex(s=>s.id===audio.practice)
   const practice = db.arrivals?.[audio.practice]?.inProgress ? 'Resume practice' : 'Practice'
   return `<section class="box station-feature">
-    <img src="${course.root}${audio.path}${badge?'clue':'meet'}.webp" alt="">
+    <img src="${Learning.mediaURL(course.root+audio.cover)}" alt="">
     <div><div class="label">Audio lesson · Session ${i+1}</div>
       <h2>${audio.title}</h2><p>${arrivals[i].goal} About ${studyTimes.sessions[audio.practice]} with practice.</p></div>
     <div class="entry-actions">
@@ -57,7 +57,7 @@ function pilotStart() {
     const paired = audio.practice === next.id
     const audioFirst = paired && !p.inProgress
     const caption = paired
-      ? lessonLabel(audio.id) + ' · ' + lessonLength(lessonMixes(dialogueSettings(savedLesson(audio.id)),audio))
+      ? lessonLabel(audio.id) + ' · ' + lessonDuration(audio)
       : audio.title + ' · Audio lesson'
     const listen = `<button class="${audioFirst?'btn hot':'all-stops'}" onclick="openLesson(true,'${audio.id}')">${icon('audio')} ${caption}</button>`
     const practise = `<button class="${audioFirst?'all-stops':'btn hot'}" onclick="openArrival(${i})">${audioFirst?'Go to practice':label + ' session ' + (i+1)}</button>`
@@ -114,7 +114,11 @@ function switcher(){
  return `<div class="routes" role="group" aria-label="Course track">${tracks.map((t,i)=>`<button class="route" aria-pressed="${selected===i}" onclick="chooseTrack(${i})">${icon(t.icon)}<span>${t.title}</span></button>`).join('')}</div>`
 }
 
-function save(){persistent=progressStore.save(db); $('save').textContent=persistent?'Progress saved on this device':'Session only · storage unavailable'}
+function save(){
+ const safe=progressIds.canSave(db)
+ persistent=safe && progressStore.save(progressIds.snapshot(db))
+ $('save').textContent=persistent?'Progress saved on this device':safe?'Session only · storage unavailable':'Session only · original progress preserved'
+}
 let page='learn', level=0,step=0,idx=0,show=false,follow=false,answer=false,feedback='',activeCard=null,revealed=false,recorder=null,stream=null,url='',timer=0,nonce=0,signalTimer=0
 function signal(msg){$('notice').textContent=msg;$('notice').hidden=false;clearTimeout(signalTimer);signalTimer=setTimeout(()=>$('notice').hidden=true,5000)}
 function pronounce(t){return t.replaceAll('snow.deal','スノーディール').replaceAll('何話','なんわ').replaceAll('１話','いちわ').replaceAll('２話','にわ').replaceAll('３話','さんわ').replaceAll('青羽行き','あおばねゆき').replaceAll('青羽','あおばね').replaceAll('桜台行き','さくらだいゆき').replaceAll('金沢行き','かなざわゆき').replaceAll('上演日','じょうえんび')}
@@ -137,7 +141,7 @@ function settings(){
  $('modal').innerHTML=`<div class="between"><h2>Japanese audio</h2><button class="iconbtn" aria-label="Close" onclick="stopAudio();$('modal').close()">${icon('close')}</button></div>
  <p>All pilot lessons use the recorded cast. Outside the pilots, the curriculum and story reader use a Japanese device voice for lines still awaiting recording.</p>
  <p><label><input type="checkbox" ${db.slow?'checked':''} onchange="db.slow=this.checked;save()"> Slow down all examples</label></p>
- <div class="actions"><button class="btn" onclick="playRecorded(arrivals[0].lines[0].clip)">${icon('audio')} Hear Ren</button></div>
+ <div class="actions"><button class="btn" onclick="playRecorded('intro-0')">${icon('audio')} Hear Ren</button></div>
  <p class="small">Your microphone is optional. Recordings stay in this tab and are discarded when you leave the exercise.</p>
  <details><summary>Meet the 19 voices</summary><div class="cast-list">${Object.entries(cast).map(([key,actor])=>{
     const sample=Object.keys(recordings).find(id=>recordings[id].speaker===key)
@@ -195,7 +199,7 @@ function intro(label,title,desc){return `<div class="intro"><div class="label">$
 function addExample(ref,e,button){
  const id='ex-'+ref+'-'+e
  if(!db.cards[id]){
- const line=courseMap.byId.get(ref).module.episodes[e]
+ const line=courseMap.byId.get(ref).module.episodes.find(ep=>ep.sourceSlot===e+1)
  const other=Object.keys(db.cards).find(k=>cardContent(k).text.replace(/\s/g,'')===line.example.replace(/\s/g,''))
  if(other){signal('This expression is already in your shared review deck.');return}
  db.cards[id]={stage:0,at:0}
@@ -216,22 +220,24 @@ function timeGuide(estimate,target) {
  if (estimate?.complete) return 'About '+estimate.time
  return target+' h planned'+(estimate?' · About '+estimate.time+' available':'')
 }
-function moduleOutline(item, moduleHours) {
+function moduleOutline(item) {
  const {module:a, theme, number, chapter} = item
  const badge = String(number).padStart(2,'0')
  const estimate = studyTimes.modules[a.id]
  const skills = {reading:'Reading', listening:'Listening', speaking:'Speaking', language:'Grammar & usage', script:'Script & literacy'}
  return `<details class="plan-module"><summary><span class="tag">${badge}</span>
-   <span>${a.title}<small>${theme} · ${a.id}</small><small>${timeGuide(estimate,moduleHours)}</small></span>
+   <span>${a.title}<small>${theme} · ${a.id}</small><small>${timeGuide(estimate,a.targetMinutes/60)}</small></span>
    ${icon('chev')}</summary>
    <div class="inside"><p>${a.story}</p>
    ${chapter!==undefined ? `<button class="link gap" onclick="openChapter(${chapter})">${icon('book')} Read this scene</button>` : ''}
    <div class="skills">${Object.entries(skills).map(([tag,label])=>`<p><strong>${label}</strong>${a[tag]}</p>`).join('')}</div>
    ${Foundations.links(foundationTopics[a.id])}
-   ${a.episodes.map((e,i)=>{
+   ${a.episodes.map((e,position)=>{
+     // Only the displayed episode number follows the current story order.
+     const i = e.sourceSlot-1
      const saved = db.cards['ex-'+a.id+'-'+i]
-     const time = studyTimes.episodes[a.id+'-E'+String(i+1).padStart(2,'0')]
-     return `<div class="ep"><strong><small>${i===a.episodes.length-1?'Independent task':'Episode '+(i+1)} · ${timeGuide(time,moduleHours/a.episodes.length)}</small>${e.title}</strong>
+     const time = studyTimes.episodes[e.id]
+     return `<div class="ep" data-episode="${e.id}"><strong><small>${e.id===a.checkpointId?'Independent task':'Episode '+(position+1)} · ${timeGuide(time,e.targetMinutes/60)}</small>${e.title}</strong>
        <div><p>${e.task}</p>${episodeLink(a.id,i)}</div>
        <div class="row"><button class="iconbtn" aria-label="Listen to example" onclick="playExample('${a.id}',${i})">${icon('audio')}</button>
          <div><span class="jp" lang="ja">${e.example}</span><p class="small">${e.gloss}</p>
@@ -250,7 +256,7 @@ function outline(path, choice='') {
    count+=entries.length
    const heading = `<div class="story-heading">
      <div class="label">Story arc ${i+1}</div><h3>${arc.title}</h3><p>${arc.focus}</p></div>`
-   return `<section>${heading}${entries.map(item=>moduleOutline(item,path.moduleHours)).join('')}</section>`
+   return `<section>${heading}${entries.map(moduleOutline).join('')}</section>`
  }).join('')
  const status = choice ? `<p class="gap">Showing ${count} of ${path.items.length} modules · <button class="link" onclick="$('plan-filter').value='';filterPlan('');$('plan-filter').focus()">Show all</button></p>` : ''
  return status+groups
@@ -454,10 +460,16 @@ $('course-name').lang='ja'
 save()
 function openCourseLink() {
  const params = new URLSearchParams(location.search)
- const lesson = params.get('lesson')
+ const key = params.get('lesson')
  const reference = params.get('reference')
- const pilot = scenes.findIndex(s=>s.ref===lesson)
- if (audioLessons.has(lesson)) openLesson(false,lesson)
+ const session = courseMap.aliases['lesson:'+key] || courseMap.aliases['session:'+key] || key
+ const arrival = arrivals.findIndex(s=>s.sessionId===session)
+ const audio = audioLessons.get(key) || [...audioLessons.values()].find(a=>courseMap.aliases['lesson:'+a.id]===key)
+ const pilot = scenes.findIndex(s=>s.ref===key || courseMap.aliases['session:'+s.ref]===session)
+ const packageId = audio?.sessionId || (arrivals[arrival]?.kind==='sequence' && session)
+ if (packageId && !SessionPackages.has(packageId)) return loadSession(packageId,openCourseLink)
+ if (audio) openLesson(false,audio.id)
+ else if (arrival>=0) openArrival(arrival)
  else if (pilot>=0) start(pilot)
  else if (linkedLevel>=0) go('curriculum',linkedLevel)
  else go('learn')

@@ -1,0 +1,14 @@
+{
+  "track": "love",
+  "level": "intermediate",
+  "targetMinutes": 12000,
+  "moduleMinutes": 750,
+  "episodeMinutes": 150,
+  "arcMinutes": 3000,
+  "arcs": [
+    "ARC038",
+    "ARC039",
+    "ARC040",
+    "ARC041"
+  ]
+}

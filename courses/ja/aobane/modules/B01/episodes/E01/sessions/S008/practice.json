@@ -1,0 +1,77 @@
+{
+  "coach": "Haru joins the welcome desk with a radio microphone. He needs Ren for a short interview. In レンさんはどなたですか, the name comes first. どなた asks politely who someone is.",
+  "pattern": [
+    "こちら",
+    "は",
+    "レンさん",
+    "です"
+  ],
+  "lines": [
+    {
+      "speaker": "haru",
+      "ja": "こんにちは。はるです。",
+      "reading": "こんにちは。はるです。",
+      "en": "Hello. I’m Haru.",
+      "roman": "Konnichiwa. Haru desu.",
+      "clip": "intro-16"
+    },
+    {
+      "speaker": "haru",
+      "ja": "レンさんはどなたですか。",
+      "reading": "れんさんはどなたですか。",
+      "en": "Which person is Ren?",
+      "roman": "Ren-san wa donata desu ka?",
+      "clip": "intro-17"
+    },
+    {
+      "speaker": "emi",
+      "ja": "こちらはレンさんです。",
+      "reading": "こちらはれんさんです。",
+      "en": "This is Ren.",
+      "roman": "Kochira wa Ren-san desu.",
+      "clip": "intro-8"
+    },
+    {
+      "speaker": "ren",
+      "ja": "こんにちは。レンです。",
+      "reading": "こんにちは。れんです。",
+      "en": "Hello. I’m Ren.",
+      "roman": "Konnichiwa. Ren desu.",
+      "clip": "intro-0"
+    },
+    {
+      "speaker": "ren",
+      "ja": "え",
+      "reading": "え",
+      "en": "The vowel e.",
+      "roman": "e",
+      "clip": "intro-vowel-3"
+    }
+  ],
+  "read": {
+    "prompt": "The radio crew’s note says れん. Which badge should you point to?",
+    "options": [
+      "ハル",
+      "エミ",
+      "レン"
+    ],
+    "answer": 2,
+    "why": "れん and レン both identify Ren. はる matches ハル, and えみ matches エミ."
+  },
+  "listen": {
+    "line": 1,
+    "prompt": "Haru has already introduced himself. What does he need from you now?",
+    "options": [
+      "He wants you to repeat your own name.",
+      "He wants you to point out Ren.",
+      "He wants to meet Emi."
+    ],
+    "answer": 1,
+    "why": "レンさん is the person he is asking about. どなたですか asks “who is it?” Introduce Ren with こちらはレンさんです."
+  },
+  "speak": {
+    "prompt": "Greet Haru, give your own name, then point out Ren. After the exchange, go back to the five vowels and say the one that begins Emi’s name from memory.",
+    "model": 2,
+    "check": "Did you greet Haru, use your own name without さん and introduce Ren with さん? After that, could you recall え?"
+  }
+}

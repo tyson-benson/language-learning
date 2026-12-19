@@ -1,0 +1,157 @@
+{
+  "id": "C04",
+  "topics": [
+    "particles",
+    "hiragana"
+  ],
+  "way": "hello",
+  "file": "04-hello.mp3",
+  "audioRevision": "f1273c48893a",
+  "title": "Two hellos",
+  "summary": "Why the last は sounds like “wa”",
+  "duration": 31.476,
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.12,
+      "who": "Tom",
+      "text": "I caught the first word twice. Was Ren just saying the same thing back to her?"
+    },
+    {
+      "id": "Q002",
+      "at": 5.404,
+      "who": "Ellie",
+      "text": "Exactly. It's daytime, and they've only just met. Listen to how they greet each other."
+    },
+    {
+      "id": "Q003",
+      "at": 11.265,
+      "who": "Emi",
+      "text": "こんにちは。",
+      "reading": "Konnichiwa.",
+      "model": "emiHello"
+    },
+    {
+      "id": "Q004",
+      "at": 12.574,
+      "who": "Ren",
+      "text": "こんにちは。",
+      "reading": "Konnichiwa.",
+      "model": "renHello"
+    },
+    {
+      "id": "Q005",
+      "at": 13.663,
+      "who": "Ellie",
+      "text": "Listen to the very end. You hear “wa”."
+    },
+    {
+      "id": "Q006",
+      "at": 16.853,
+      "who": "Ellie",
+      "text": "If you're following the Japanese, that last character usually sounds like “ha”."
+    },
+    {
+      "id": "Q007",
+      "at": 21.643,
+      "who": "Ellie",
+      "text": "In this greeting, we say “wa”. Try greeting Emi back."
+    },
+    {
+      "id": "Q008",
+      "at": 26.307,
+      "who": "Emi",
+      "text": "こんにちは。",
+      "reading": "Konnichiwa.",
+      "model": "emiHello"
+    },
+    {
+      "id": "Q009",
+      "at": 27.616,
+      "who": "Your turn",
+      "text": "Say hello to Emi."
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.tom",
+      "at": 0,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.studio",
+      "at": 5.404,
+      "alt": "Ellie and Tom at their microphones, overlooking the station in Aobane."
+    },
+    {
+      "art": "station.meet",
+      "at": 11.265,
+      "alt": "Emi bows slightly and Ren smiles in greeting beside the bus map."
+    },
+    {
+      "art": "station.studio",
+      "at": 16.853,
+      "alt": "Ellie and Tom at their microphones, overlooking the station in Aobane."
+    },
+    {
+      "art": "station.emi",
+      "at": 26.307,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "04-hello-clear.mp3",
+      "audioRevision": "d4066856e884",
+      "duration": 32.966,
+      "at": [
+        0.12,
+        5.404,
+        11.265,
+        13.094,
+        14.633,
+        17.823,
+        22.613,
+        27.277,
+        29.106
+      ]
+    },
+    "practice": {
+      "file": "04-hello-practice.mp3",
+      "audioRevision": "441410d2b056",
+      "duration": 34.266,
+      "at": [
+        0.12,
+        5.404,
+        11.265,
+        13.464,
+        15.563,
+        18.753,
+        23.543,
+        28.207,
+        30.406
+      ]
+    },
+    "guided": {
+      "file": "04-hello-guided.mp3",
+      "audioRevision": "367c7ddc3bc7",
+      "duration": 31.996,
+      "at": [
+        0.12,
+        5.404,
+        11.265,
+        12.574,
+        13.663,
+        16.853,
+        21.643,
+        26.307,
+        28.136
+      ],
+      "takes": [
+        "natural",
+        "natural",
+        "clear"
+      ]
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "coach": "The desk list is handwritten in hiragana and the badges are printed in katakana. れん and レン both sound like Ren. Likewise, えみ and エミ both say Emi. A final か turns the name check into a question.",
+  "pattern": [
+    "れん",
+    "レン",
+    "えみ",
+    "エミ"
+  ],
+  "lines": [
+    {
+      "speaker": "emi",
+      "ja": "レンさんですか。",
+      "reading": "れんさんですか。",
+      "en": "Are you Ren?",
+      "roman": "Ren-san desu ka?",
+      "clip": "intro-14"
+    },
+    {
+      "speaker": "ren",
+      "ja": "はい、そうです。",
+      "reading": "はい、そうです。",
+      "en": "Yes, that’s right.",
+      "roman": "Hai, sō desu.",
+      "clip": "intro-15"
+    },
+    {
+      "speaker": "ren",
+      "ja": "レンです。",
+      "reading": "れんです。",
+      "en": "I’m Ren.",
+      "roman": "Ren desu.",
+      "clip": "intro-6"
+    }
+  ],
+  "read": {
+    "prompt": "The list says えみ and れん. You have already handed out エミ. Which badge is still on the desk?",
+    "options": [
+      "エン",
+      "レン",
+      "レミ"
+    ],
+    "answer": 1,
+    "why": "エミ matches えみ. The remaining name れん is written レン on the other badge."
+  },
+  "listen": {
+    "line": 0,
+    "prompt": "Which name is Emi checking?",
+    "options": [
+      "れん",
+      "えみ",
+      "はる"
+    ],
+    "answer": 0,
+    "why": "She asks レンさんですか. レン and れん are two ways of writing the same name."
+  },
+  "speak": {
+    "prompt": "Someone has left a badge behind. Ask the man by the map whether he is Ren. If he says はい、そうです, hand it over.",
+    "model": 0,
+    "check": "Did you include さん after the name and finish with ですか so the listener could answer?"
+  }
+}

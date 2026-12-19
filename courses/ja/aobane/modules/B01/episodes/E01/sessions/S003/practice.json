@@ -1,0 +1,61 @@
+{
+  "coach": "Tap れ・ん and え・み. The ん in れん gets a whole beat. Hold that nasal sound for the second tap without adding a vowel. Emi uses さん after someone else’s name.",
+  "pattern": [
+    "れ",
+    "ん",
+    "え",
+    "み"
+  ],
+  "lines": [
+    {
+      "speaker": "ren",
+      "ja": "レンです。",
+      "reading": "れんです。",
+      "en": "I’m Ren.",
+      "roman": "Ren desu.",
+      "clip": "intro-6"
+    },
+    {
+      "speaker": "emi",
+      "ja": "えみです。",
+      "reading": "えみです。",
+      "en": "I’m Emi.",
+      "roman": "Emi desu.",
+      "clip": "intro-7"
+    },
+    {
+      "speaker": "emi",
+      "ja": "こちらはレンさんです。",
+      "reading": "こちらはれんさんです。",
+      "en": "This is Ren.",
+      "roman": "Kochira wa Ren-san desu.",
+      "clip": "intro-8"
+    }
+  ],
+  "read": {
+    "prompt": "Which name has ん on its second beat?",
+    "options": [
+      "れん",
+      "えみ",
+      "はる"
+    ],
+    "answer": 0,
+    "why": "Read the marks one at a time. れ + ん is Ren, え + み is Emi and は + る is Haru."
+  },
+  "listen": {
+    "line": 1,
+    "prompt": "A second person sets down a tray of coffee. Which badge belongs to the speaker?",
+    "options": [
+      "はる",
+      "れん",
+      "えみ"
+    ],
+    "answer": 2,
+    "why": "The opening vowel is え. The next beat is み. Together they make えみ."
+  },
+  "speak": {
+    "prompt": "Someone joins you at the map. Point Ren out to them with こちらは… (“This is…”). Give his name two taps.",
+    "model": 2,
+    "check": "Could you hear both れ and ん before さん? Use さん for Ren and leave it off your own name."
+  }
+}

@@ -21,7 +21,7 @@ function reading(id, fields) {
   return {id,kind:'read',enWords,jaChars}
 }
 
-module.exports = function pilots({arrivals,scenes,lessonAudio,audioLessons,lessonMixes,BadgeDesk}) {
+module.exports = function pilots({arrivals,scenes,lessonAudio,audioLessons,lessonMixes,sequenceFor,courseMap}) {
   const sessions = []
   const lessons = new Map()
   for (const lesson of audioLessons.values()) {
@@ -64,9 +64,9 @@ module.exports = function pilots({arrivals,scenes,lessonAudio,audioLessons,lesso
   // The station sessions are parts of ONE episode. The few instructions
   // embedded directly in arrivals.js mirror its learn(), quiz() and rolePlay().
   for (const s of arrivals) {
-    const {read,act,play} = session(s.id,'B01-E01',s.title)
-    if (s.id==='B01-09') {
-      BadgeDesk.measure({read,act,play})
+    const {read,act,play} = session(s.id,courseMap.sessions.get(s.sessionId),s.title)
+    if (s.kind==='sequence') {
+      sequenceFor(s).measure({read,act,play})
       continue
     }
     const hear = (id,i)=>play(id,s.lines[i].clip)
@@ -166,7 +166,7 @@ module.exports = function pilots({arrivals,scenes,lessonAudio,audioLessons,lesso
   }
 
   for (const s of scenes) {
-    const episode = s.ref+'-E'+String(s.ep).padStart(2,'0')
+    const episode = courseMap.sessions.get(s.sessionId ?? courseMap.aliases['session:'+s.ref])
     const {read,act,play} = session(s.ref,episode,s.title)
     const clips = lessonAudio[s.ref]
     read('intro',s.about,s.notice)

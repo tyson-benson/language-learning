@@ -14,6 +14,7 @@ const course = vm.runInContext("catalog.find(c => c.id === 'ja-aobane')", contex
 for (const file of course.scripts) {
   if (!['shelf.js','audio.js','arrivals.js','podcast.js','app.js'].includes(file)) load(course.root + file)
 }
+require('./load-packages.cjs')(context,course)
 const {Foundations: F, foundationSheets, foundationTopics, pilotTopics, curriculum, scenes, meetRen, arrivals, recordings} =
   vm.runInContext('({Foundations, foundationSheets, foundationTopics, pilotTopics, curriculum, scenes, meetRen, arrivals, recordings})', context)
 
