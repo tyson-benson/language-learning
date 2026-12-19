@@ -604,3 +604,14 @@ const arrivals = [
     ]
   }
 ]
+
+// Revisit the desk recordings in the context of a live interview.
+arrivals.push({
+  id:'B01-09', title:'The badge mix-up',
+  goal:'Match Haru’s guest list to a badge and introduce Ren on air.',
+  lines:[16,17,8,0,13,14].map(n=>arrivals.flatMap(s=>s.lines).find(l=>l.clip==='intro-'+n)),
+  cards:[
+    {prompt:'Introduce yourself as Haru at the microphone.',line:0},
+    {prompt:'You’re Ren. Confirm your name for the recording.',line:4}
+  ]
+})

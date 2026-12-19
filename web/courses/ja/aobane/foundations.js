@@ -14,7 +14,8 @@ const Foundations = (() => {
   }
   const arrivals = [
     ['names', 'desu','politeness'], ['vowels', 'hiragana'], ['beats', 'katakana'], ['names', 'questions'],
-    ['scripts', 'katakana'], ['clarification', 'requests','fillers'], ['questions', 'desu','aizuchi'], ['names', 'vowels']
+    ['scripts', 'katakana'], ['clarification', 'requests','fillers'], ['questions', 'desu','aizuchi'], ['names', 'vowels'],
+    ['names','beats','scripts','politeness']
   ]
   const podcast = [
     ['names', 'scripts','politeness'], ['names', 'desu'], ['names', 'questions','aizuchi'], ['particles', 'hiragana'],

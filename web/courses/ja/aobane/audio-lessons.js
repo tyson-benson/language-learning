@@ -25,6 +25,16 @@ const audioLessons = (() => {
       }
     }
   })
+  register({
+    id:'badge-mix-up', track:'core', title:'The badge mix-up', subtitle:'Japanese with Ellie & Tom',
+    badge:'Beginner · B01 · Session 9', path:'lessons/badge-mix-up/', chapters:badgePodcast,
+    practice:'B01-09', invitation:'Ready to run the desk?', finish:'Find Haru’s guest and introduce him on air.',
+    replay:7, cast:'Haru, Emi and Ren', guidance:'Follow Ellie and Tom’s cues',
+    leadIn:{1:'Beside the station microphone…'},
+    topics:[['names','scripts'],['names','beats'],['names','questions'],['names','politeness'],
+      ['questions','beats'],['names','desu'],['politeness','names'],['beats','scripts']],
+    ways:['name','who','greet','who','confirm','ren','who','who']
+  })
   function dialogue(id,ref,track,art,alt,title,invitation,parts) {
     const scene = scenes.find(s=>s.ref===ref)
     const chapters = parts.map(([slot,summary,duration,audioRevision])=>{

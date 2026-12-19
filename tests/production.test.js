@@ -17,7 +17,7 @@ test('the register covers every planned episode once, in story order, without cr
   assert.equal(plan.paths[0].complete,false)
   assert.equal(plan.releasedMs,0)
   assert.equal([...plan.episodes.values()].filter(e=>e.ms).length,16)
-  assert.equal(plan.sessions.size,23)
+  assert.equal(plan.sessions.size,24)
   assert.equal(plan.episodes.get('B01-E01').sessions.length,arrivals.length)
   assert.equal(plan.episodes.get('B01-E03').sessions[0].id,'B01')
   assert.equal(plan.episodes.get('B01-E02').ms,0)
@@ -71,6 +71,20 @@ test('Meet Ren counts exactly the default mix, one separate Clear replay, and di
     assert.ok(plan.sessions.get(id).components.audio>0)
     assert.equal(plan.sessions.get(id).components.clear,undefined)
   }
+})
+
+test('the guest list counts one route through eight chapters and fifteen activities',()=>{
+  const session = plan.sessions.get('B01-09')
+  const c = session.components
+  assert.equal(session.episode,'B01-E01')
+  assert.equal(session.display,'20 min')
+  assert.equal(c.audio,282383)
+  assert.equal(c.clear,9489)
+  assert.equal(c.clip,28080)
+  for (const [kind,count] of Object.entries({mcq:7,listen:4,speak:8,recall:4,reflect:8}))
+    assert.equal(c[kind],count*model.seconds[kind]*1000,kind)
+  assert.ok(c.english>0 && c.japanese>0)
+  assert.equal(session.activities.filter(a=>a.kind==='audio').length,8)
 })
 
 test('a standard route excludes detours, rejects invalid rows and keeps short unit fractions',()=>{

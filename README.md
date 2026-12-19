@@ -7,12 +7,12 @@ The first course is [Aobane Japanese](web/courses/ja/aobane/). It follows one to
 
 | Track | Start here | Other playable scenes |
 | --- | --- | --- |
-| Everyday Aobane | Meet Ren, then complete the eight station sessions | Find the right bus, catch a train connection and negotiate a late bus |
+| Everyday Aobane | Meet Ren and work through nine station sessions | Find the right bus, catch a train connection and negotiate a late bus |
 | Anime & gaming | Join Nao and Sōta in the media club | Avoid spoilers, coordinate on voice chat and interpret a scene |
 | Snow partnerships | Introduce yourself to a lodge owner | Arrange a meeting, discuss double bookings and agree what a resort pilot permits |
 | The language of love | Take the window seat beside Aki | Make an invitation, listen after a missed call and discuss moving in together |
 
-The pilot contains 23 playable sessions. Across the four tracks, the curriculum outlines **212 modules, 1,060 episodes and 3,900 planned learning hours**. You can listen to examples and save them for review while the full lessons are in production.
+The course contains 24 playable sessions. Across the four tracks, the curriculum outlines **212 modules, 1,060 episodes and 3,900 planned learning hours**. You can listen to examples and save them for review while the full lessons are in production.
 
 See the [production plan](production/ja-aobane/README.md), [course register](production/ja-aobane/register.md) and [first module](production/ja-aobane/B01.md). The time beside a session estimates one pass through the available lesson. Planned hours refer to the finished curriculum. The player shows the duration of the selected audio mix.
 
@@ -49,7 +49,9 @@ Every track has five episodes per module. Intermediate and advanced episodes all
 
 Open [Meet Ren](https://purple-stone-0a8e48d00.3.azurestaticapps.net/?lesson=meet-ren) or choose the audio lesson on the Aobane home screen. Ellie and Tom introduce the station scene before Emi and Ren speak. Eleven illustrations follow the eight chapters from the radio studio to the welcome desk. Tap a chapter or a transcript line to jump there, loop a phrase or replay the dialogue without the station sounds.
 
-Choose how Emi and Ren speak in the station scene, the bilingual replay, the role-play and the final dialogue. Each option uses its own recording. Ellie and Tom always speak at their usual pace.
+In **The badge mix-up** (session 9), Haru’s guest list says れん. The badge beside his microphone says エミ. Find the right guest and introduce him on air. Select **Listen** on the home page or open `/?lesson=badge-mix-up`. **Practice** takes you straight to the radio desk. The player and the 15 practice steps save your place separately.
+
+Choose how the Japanese cast speak in the station scene, the bilingual replay, the role-play and the final dialogue. Each option uses its own recording. Ellie and Tom always speak at their usual pace.
 
 - **Natural** lets you hear the exchange as it happens at the desk.
 - **Clear** gives you more time to catch each word and speak along.
@@ -67,7 +69,7 @@ Try **Replay line** at お名前は？ in chapter 3 of Meet Ren. Watch 名前 an
 - **English** adds translations where they are optional. Chapter 3 always pairs both languages.
 - **Word guide** controls role colours. Choose **On hover or tap**, **Always** or **Off**. These preferences carry across the course on this device.
 
-The same guide covers the recorded examples, listening transcripts and speaking models in all eight station sessions and 15 pilots. Listening answers stay hidden until you reveal the transcript or answer correctly. The guide uses local entries and recordings. Device narration, review cards and your own microphone recordings have no word timings.
+The same guide covers the recorded examples, listening transcripts and speaking models in all nine station sessions and 15 pilots. Listening answers stay hidden until you reveal the transcript or answer correctly. The guide uses local entries and recordings. Device narration, review cards and your own microphone recordings have no word timings.
 
 ### Compare ways to say it
 

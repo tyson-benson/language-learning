@@ -32,20 +32,40 @@ function addArrivalCards(i) {
       db.cards['intro-' + i + '-' + j] = {stage:0,at:0}
   })
 }
+function stationFeature(heroAudio) {
+  // Keep both full audio lessons within reach as the learner moves through the sessions.
+  const badge = heroAudio.id !== 'badge-mix-up'
+  const audio = audioLessons.get(badge ? 'badge-mix-up' : 'meet-ren')
+  const i = arrivals.findIndex(s=>s.id===audio.practice)
+  const practice = db.arrivals?.[audio.practice]?.inProgress ? 'Resume practice' : 'Practice'
+  return `<section class="box station-feature">
+    <img src="${course.root}${audio.path}${badge?'clue':'meet'}.webp" alt="">
+    <div><div class="label">Audio lesson · Session ${i+1}</div>
+      <h2>${audio.title}</h2><p>${arrivals[i].goal} About ${studyTimes.sessions[audio.practice]} with practice.</p></div>
+    <div class="entry-actions">
+      <button class="btn" onclick="openLesson(true,'${audio.id}')">${icon('audio')} Listen</button>
+      <button class="link" onclick="openArrival(${i})">${practice}</button>
+    </div></section>`
+}
 function pilotStart() {
   const p = arrivalStats()
   const i = selected === 0 ? p.next : scenes.findIndex(s=>s.trackId===tracks[selected].id && s.ep===1 && s.levelIndex===0)
   if (!selected) {
     const label = p.inProgress ? 'Resume' : p.done === p.total ? 'Replay' : 'Start'
     const next = arrivals[i]
-    const audioFirst = i === 0 && !p.inProgress && !p.done
-    const listen = `<button class="${audioFirst?'btn hot':'all-stops'}" onclick="openLesson(true)">${icon('audio')} ${i ? 'Meet Ren · Audio lesson' : lessonLabel() + ' · ' + lessonLength()}</button>`
+    const audio = stationLesson(i) || audioLessons.get('meet-ren')
+    const paired = audio.practice === next.id
+    const audioFirst = paired && !p.inProgress
+    const caption = paired
+      ? lessonLabel(audio.id) + ' · ' + lessonLength(lessonMixes(dialogueSettings(savedLesson(audio.id)),audio))
+      : audio.title + ' · Audio lesson'
+    const listen = `<button class="${audioFirst?'btn hot':'all-stops'}" onclick="openLesson(true,'${audio.id}')">${icon('audio')} ${caption}</button>`
     const practise = `<button class="${audioFirst?'all-stops':'btn hot'}" onclick="openArrival(${i})">${audioFirst?'Go to practice':label + ' session ' + (i+1)}</button>`
     return `<section class="hero track0"><div><div class="eyebrow">Beginner · The bus to Aobane · ${p.done} of ${p.total} complete</div>
       <h1>${next.title}</h1><p>${next.goal}</p>
-      <p class="study-time">About ${studyTimes.sessions[next.id]} for ${i?'this session':'audio and practice'}.</p>
+      <p class="study-time">About ${studyTimes.sessions[next.id]} for ${paired?'audio and practice':'this session'}.</p>
       <div class="entry-actions">${audioFirst?listen+practise:practise+listen}</div>
-      <button class="pod-stops" onclick="arrivalMenu()">All eight sessions ${icon('chev')}</button></div></section>`
+      <button class="pod-stops" onclick="arrivalMenu()">All ${p.total} sessions ${icon('chev')}</button></div></section>` + stationFeature(audio)
   }
   const chapter = scenes[i], entry = db.sessions[i]
   const audio = [...audioLessons.values()].find(a=>a.practice===chapter.ref)
@@ -185,7 +205,7 @@ function addExample(ref,e,button){
 function episodeLink(id,i){
  const station=id==='B01' && !i
  const index=scenes.findIndex(s=>s.ref===id && s.ep===i+1)
- const practice=station ? '<button class="link" onclick="arrivalMenu()">Open eight beginner sessions</button>'
+ const practice=station ? `<button class="link" onclick="arrivalMenu()">Open ${arrivals.length} beginner sessions</button>`
    : index<0 ? '' : `<button class="link" onclick="start(${index})">Open voiced pilot</button>`
  const links=[...audioLessons.values()].filter(a=>
    station && arrivals.some(s=>s.id===a.practice) || index>=0 && a.practice===id)

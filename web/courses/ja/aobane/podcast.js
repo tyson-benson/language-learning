@@ -34,7 +34,7 @@ function lessonMixes({scene, examples}, lesson=audioLessons.get('meet-ren')) {
       if (!cue.model) return {...cue, at}
       const take = mix?.takes?.[example] ?? mode
       example++
-      const beats = take === 'practice' ? GuideData.lines.get(cue.model).beats : null
+      const beats = take === 'practice' ? cue.beatMap ?? GuideData.lines.get(cue.model).beats : null
       const marks = beats?.map(([ms]) => (80 + ms) / 1000)
       return WordGuide.timed({...cue, at, take:t.versions?take:null, beats, marks}, cue.model, take)
     })
@@ -53,8 +53,12 @@ function lessonLabel(id='meet-ren') {
   const action = b?.finished ? 'Replay' : b?.index || b?.position > 1 ? 'Resume' : 'Play'
   return action + (audioLessons.get(id).short ? ' dialogue' : ' lesson')
 }
+function stationLesson(i) {
+  return [...audioLessons.values()].find(lesson => lesson.practice === arrivals[i]?.id)
+}
 function startStation(i) {
-  if (!i && !db.arrivals?.['B01-01']?.inProgress) openLesson(true)
+  const lesson = stationLesson(i)
+  if (lesson && !db.arrivals?.[lesson.practice]?.inProgress) openLesson(true, lesson.id)
   else openArrival(i)
 }
 

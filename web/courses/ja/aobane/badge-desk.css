@@ -1,0 +1,64 @@
+/* Session 9. Both the source slip and the badges are live, selectable type. */
+.badge-desk .bd-file {
+  display:grid; place-items:center; margin:20px 0 6px; padding:20px;
+  border-radius:14px; background:#eaf1f1;
+}
+.badge-desk .bd-paper {
+  width:min(345px,100%); padding:12px 20px; background:#fffcf3;
+  border:1px solid #e0d9c6; box-shadow:2px 3px 0 #fffaf0,3px 4px 0 #dcd9ce,2px 5px 10px #183d4a19;
+  transform:rotate(-1.6deg); position:relative;
+}
+.badge-desk .bd-paper::after {
+  content:''; width:11px; height:31px; position:absolute; right:14px; top:-5px;
+  border:2px solid #758591; border-radius:9px; transform:rotate(5deg);
+}
+.badge-desk .bd-stamp {
+  font-weight:700; color:#a83923; text-transform:uppercase; font-size:12px; letter-spacing:.1em;
+}
+.badge-desk .bd-paper dl { margin:9px 0 0 }
+.badge-desk .bd-paper dl div {
+  display:flex; align-items:baseline; justify-content:space-between; gap:5px;
+  border-top:1px dashed #cfc6b4; padding:3px 0;
+}
+.badge-desk .bd-paper dt { font-size:15px }
+.badge-desk .bd-paper dd {
+  margin:0; font:700 25px/1.6 'Yu Mincho',serif; letter-spacing:.15em; white-space:nowrap
+}
+.badge-desk .bd-badges {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:26px auto 12px;
+  max-width:540px;
+}
+.badge-desk .bd-tag {
+  position:relative; background:white; color:var(--ink); border:2px solid #acc0c6; border-radius:11px;
+  padding:27px 0 15px; font-size:clamp(22px,4vw,31px); box-shadow:0 3px 0 #dae4e6;
+}
+.badge-desk .bd-tag::before {
+  content:''; position:absolute; top:9px; left:calc(50% - 15px);
+  width:30px; height:5px; border-radius:4px; background:#b7cace;
+}
+.badge-desk .bd-tag::after {
+  content:''; position:absolute; left:calc(50% - 8px); top:-11px; width:16px; height:23px;
+  background:linear-gradient(90deg,#237772,#439890,#237772); border-radius:2px;
+}
+.badge-desk .bd-tag:hover:not(:disabled), .badge-desk .bd-tag.right {
+  border-color:var(--teal); background:var(--tint); color:var(--teal);
+}
+.badge-desk .bd-tag.wrong { background:#fff4f0; border-color:#b43a21; color:#b43a21 }
+.badge-desk .bd-tag:is(.right,.wrong) { opacity:1; box-shadow:none }
+.badge-desk .bd-tag svg { position:absolute; top:3px; right:4px; width:18px; height:18px }
+.badge-desk #bd-audio:empty { display:none }
+.badge-desk .ar-example .link { font-size:14px; margin-top:4px }
+.badge-desk .ar-example p.jp { font-weight:600 }
+.badge-desk #clip audio { width:100%; margin:6px 0 }
+.badge-desk .btn:disabled { color:white; background:#566c79; opacity:1 }
+.badge-desk .choice:disabled, .badge-desk .bd-tag:disabled { opacity:1 }
+.badge-desk .bd-tag:disabled:not(.right,.wrong), .badge-desk .choice:disabled:not(.right,.wrong) {
+  color:var(--muted); background:var(--paper); box-shadow:none;
+}
+@media (max-width:520px) {
+  .badge-desk .bd-file { padding:14px 12px }
+  .badge-desk .bd-paper { padding:9px 12px }
+  .badge-desk .bd-badges { gap:7px }
+  .badge-desk .bd-tag svg { top:2px; right:1px; width:14px; height:14px }
+  .badge-desk .ar-top { gap:6px }
+}
