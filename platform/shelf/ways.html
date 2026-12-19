@@ -1,0 +1,57 @@
+@let page = api();
+@let panel = page.panel;
+<div class="fd-heading"><div class="label">{{page.ref}} · {{page.title}}</div><h3>{{page.gloss}}</h3></div>
+<div class="fd-controls" role="group" aria-label="Ways to say it">
+  @for (mode of page.modes; track mode[0]) {
+    <button type="button" data-fd="way-mode" [attr.data-id]="mode[0]" [attr.aria-pressed]="page.active === mode[0]">{{mode[1]}}</button>
+  }
+</div>
+@if (panel.view === 'compare') {
+  <div class="fd-opts way-controls">
+    <button type="button" data-fd="way-all" class="link"><svg shelfIcon="audio"></svg> Compare aloud</button>
+    @if (panel.roman !== undefined) {
+      <button type="button" data-fd="way-roman" [attr.aria-pressed]="panel.roman">Rōmaji</button>
+    }
+  </div>
+  @for (version of panel.versions; track version.index) {
+    <section [wayVersion]="version"></section>
+  }
+  <p class="fd-tip"><b>Why it changes</b><br>{{panel.detail}}</p>
+  <button type="button" class="btn fd-wide" data-fd="way-mode" data-id="say">Change the audience</button>
+  <p class="fd-hint">The first line is from the lesson. {{panel.hint}}</p>
+  <div class="fd-links" [shelfLinks]="panel.related"></div>
+} @else {
+  <div class="way-exercise">
+    @switch (panel.view) {
+      @case ('notice') {
+        <p>Which situation did we pair with this version?</p>
+        <button type="button" data-fd="way-hear" [attr.data-i]="panel.index" class="btn"><svg shelfIcon="audio"></svg> Listen</button>
+        <details class="way-transcript"><summary>Read the line</summary><p class="jp" lang="ja">{{panel.text}}</p></details>
+        @for (audience of panel.audiences; track $index) {
+          <button type="button" data-fd="way-choose" class="btn outline fd-wide" [attr.data-i]="$index">{{audience}}</button>
+        }
+      }
+      @case ('say') {
+        <p>Change the audience</p>
+        <h3>{{panel.audience}}</h3>
+        <p>Say it aloud in your own words. Which ending would fit?</p>
+        <button type="button" data-fd="way-reveal" class="btn fd-wide">Show one way to say it</button>
+      }
+      @case ('answer') {
+        <section [wayVersion]="panel.version"></section>
+        <p class="fd-tip">{{panel.note}}</p>
+        @if (panel.feedback) {
+          <p role="status">{{panel.feedback}}</p>
+          <button type="button" data-fd="way-next" class="btn fd-wide">Next audience</button>
+        } @else {
+          <p>Did your wording suit this listener?</p>
+          <div class="fd-rates">
+            <button type="button" data-fd="way-miss" class="btn outline">Not yet</button>
+            <button type="button" data-fd="way-hit" class="btn">Yes</button>
+          </div>
+        }
+      }
+    }
+    <p class="fd-hint">Recognition and speaking are tracked separately. No microphone needed.</p>
+  </div>
+}

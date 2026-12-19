@@ -27,6 +27,7 @@ export interface CourseReader {
 export interface ProgressService {
   currentTrack(): string
   lastSession(track: string): string | undefined
+  hasReadingProgress?(track: string): boolean
   backup?(): Promise<string>
 }
 export interface ReviewScheduler {
@@ -67,6 +68,7 @@ export function dashboard(studio: Studio, now: number) {
     ?? sessions[0]
   return {
     track, sessions, audio, next,
+    continueReading: track.reader && !!studio.progress.hasReadingProgress?.(track.id),
     done: sessions.filter(s => s.done).length,
     reviews: studio.reviews.summary(now),
     status: studio.sync.status()

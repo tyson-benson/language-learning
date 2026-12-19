@@ -1,6 +1,8 @@
 // End-to-end checks use only the assembled files. Intercept split Blob URLs
 // from the staged release so PRs never need Azure credentials or live media.
 import {checkLayout} from './check-layout.mjs'
+import {checkShelf} from './check-shelf.mjs'
+import {checkReader} from './check-reader.mjs'
 import {checkPractice} from './check-practice.mjs'
 import {checkRecording} from './check-recording.mjs'
 import {checkPlayer} from './check-player.mjs'
@@ -54,11 +56,12 @@ try {
   const page=await browser.newPage({viewport,hasTouch:engine==='webkit',acceptDownloads:true})
   page.on('pageerror',err=>{ errors.push(err.message); console.error(err) })
   page.setDefaultTimeout(9000)
-  let bundles=0, recordings=0, practice=0, study=0
+  let bundles=0, recordings=0, practice=0, study=0, references=0
   page.on('request', req=>{
     if (/\/dashboard-[\da-f]+\.js$/.test(req.url())) bundles++
     if (/\/practice-[\da-f]+\.js$/.test(req.url())) practice++
     if (/\/study-[\da-f]+\.js$/.test(req.url())) study++
+    if (/\/(?:shelf|reader)-[\da-f]+\.js$/.test(req.url())) references++
     if (req.url().includes('.mp3')) recordings++
   })
   async function serveMedia(route) {
@@ -95,7 +98,7 @@ try {
     await page.setViewportSize({width,height:844})
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow at '+width)
   }
-  assert.equal(practice+study,0,'Learn should not load either feature bundle')
+  assert.equal(practice+study+references,0,'Learn should not load feature bundles')
   await click('.summary button:nth-child(2)')
   await page.getByRole('button',{name:'Reveal answer'}).click()
   await click('.rating button:last-child')
@@ -193,6 +196,7 @@ try {
   })
   await visible('studio-player .pod')
   await visible('dialog.fd-shelf[open]')
+  await visible('studio-shelf .fd-kana')
   assert.match(await page.locator('#fd-return').innerText(),/The badge mix-up/)
   assert.equal(await page.evaluate(()=>lessonDeck.playing),false)
   await page.keyboard.press('Escape')
@@ -282,6 +286,8 @@ try {
   await checkLayout(browser,engine,base,staged)
   await checkPractice(browser,engine,base,staged)
   await checkRecording(browser,engine,base,staged)
+  await checkShelf(browser,engine,base,staged)
+  await checkReader(browser,engine,base,staged)
 } finally {
   await browser.close()
   server.closeAllConnections()

@@ -94,5 +94,5 @@ export async function checkScreens(page, base) {
   await button(plan,'Read this scene').first().click()
   await page.locator('.reader #lines').waitFor()
   await navigate('learn')
-  await page.getByRole('button',{name:'Read the story'}).waitFor()
+  await page.getByRole('button',{name:'Continue reading'}).waitFor()
 }

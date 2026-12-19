@@ -1,0 +1,129 @@
+@let page = api();
+<div class="fd-heading">
+  <div class="label">{{page.group}}</div>
+  <h3>{{page.title}}</h3>
+</div>
+<div class="fd-controls" role="group" aria-label="Topic view">
+  @for (view of page.views; track view.id) {
+    <button type="button" data-fd="view" [attr.data-id]="view.id" [attr.aria-pressed]="view.active">{{view.label}}</button>
+  }
+</div>
+@switch (page.screen) {
+  @case ('guide') {
+    <div class="fd-guide">
+      <p class="fd-intro">{{page.intro}}</p>
+      <p>{{page.point}}</p>
+      <div class="fd-example">
+        <div class="between">
+          <span class="label">In Aobane</span>
+          <button [shelfHear]="page.example"></button>
+        </div>
+        <span style="display:contents" [shelfReading]="page.example"></span>
+        <p>{{page.example.meaning}}</p>
+        <div class="fd-opts">
+          <button type="button" data-fd="roman" [attr.aria-pressed]="page.roman">Rōmaji</button>
+          <span>{{page.example.saved ? 'In review' : 'Add to review'}}</span>
+          <button [shelfSave]="page.example"></button>
+        </div>
+      </div>
+      <p class="fd-tip">{{page.tip}}</p>
+      @if (page.cue; as cue) {
+        <section class="fd-pause">
+          <div class="between">
+            <h4>Listen in context</h4>
+            <button type="button" data-fd="cue" class="link"><svg shelfIcon="audio"></svg> Listen</button>
+          </div>
+          <p>{{cue.question}}</p>
+          <details>
+            <summary>Read the line and explanation</summary>
+            <p lang="ja" class="jp">{{cue.line}}</p>
+            <p>{{cue.detail}}</p>
+          </details>
+        </section>
+      }
+      <button type="button" data-fd="view" data-id="sheet" class="btn fd-wide">Open cheat sheet · {{page.count}} entries <svg shelfIcon="chev"></svg></button>
+      <div class="fd-related">Related topics<div class="fd-links" [shelfLinks]="page.related"></div></div>
+    </div>
+  }
+  @case ('sheet') {
+    <div class="fd-opts">
+      <span>{{page.rows.length}} entries</span>
+      <button type="button" data-fd="roman" [attr.aria-pressed]="page.roman">Rōmaji</button>
+    </div>
+    <div class="fd-rows">
+      @for (row of page.rows; track row.index) {
+        <div class="fd-word">
+          <button [shelfHear]="row"></button>
+          <div class="fd-definition">
+            @if (row.colour) { <i class="fd-swatch" [style.background]="row.colour" aria-hidden="true"></i> }
+            <div><span style="display:contents" [shelfReading]="row"></span></div>
+            <p>{{row.meaning}}</p>
+          </div>
+          <button [shelfSave]="row"></button>
+        </div>
+      }
+    </div>
+    <p class="fd-hint">Tap the speaker to listen or + to add an entry to Review.</p>
+    <button type="button" data-fd="practice" class="btn fd-wide">Practise this topic</button>
+  }
+  @case ('skills') {
+    <div class="fd-guide">
+      <p>Pick a skill for a five-item self-check.</p>
+      @for (skill of page.skills; track $index) {
+        <button type="button" data-fd="start" class="fd-entry" [attr.data-i]="$index">
+          <span>{{skill.label}}<small>{{skill.description}}</small></span><svg shelfIcon="chev"></svg>
+        </button>
+      }
+      <p class="fd-hint">Audio uses the lesson cast where available and your device’s Japanese voice for other entries.</p>
+    </div>
+  }
+  @case ('question') {
+    <div class="fd-task">
+      <span class="label">{{page.label}}</span>
+      <p>{{page.task}}</p>
+      <div class="fd-prompt">
+        @switch (page.prompt) {
+          @case ('read') { <span lang="ja">{{page.text}}</span> }
+          @case ('listen') { <button type="button" data-fd="sound" class="btn"><svg shelfIcon="audio"></svg> Listen</button> }
+          @case ('say') { {{page.text}} }
+        }
+      </div>
+      @if (page.answer; as row) {
+        <div class="fd-example">
+          <span style="display:contents" [shelfReading]="row"></span>
+          <p>{{row.meaning}}</p>
+          <div class="fd-opts">
+            <button [shelfHear]="row"></button>
+            <span>{{row.saved ? 'In review' : 'Add to review'}}</span>
+            <button [shelfSave]="row"></button>
+          </div>
+        </div>
+        <p>Did you recall it on your own?</p>
+        <div class="fd-rates">
+          <button type="button" data-fd="miss" class="btn outline">Not yet</button>
+          <button type="button" data-fd="hit" class="btn">Got it</button>
+        </div>
+      } @else {
+        <button type="button" data-fd="reveal" class="btn fd-wide">Reveal answer</button>
+      }
+    </div>
+  }
+  @case ('summary') {
+    <div class="fd-guide">
+      <h3>{{page.recalled}} of {{page.rows.length}} recalled</h3>
+      <p>Saved to your {{page.skill}} progress. Keep any tricky items in Review for later.</p>
+      @for (row of page.rows; track row.index) {
+        <div class="fd-word">
+          <button [shelfHear]="row"></button>
+          <div>
+            <span style="display:contents" [shelfReading]="row"></span>
+            <p>{{row.meaning}}</p>
+          </div>
+          <button [shelfSave]="row"></button>
+        </div>
+      }
+      <button type="button" data-fd="again" class="btn fd-wide">Another five</button>&ngsp;
+      <button type="button" data-fd="practice" class="link fd-wide">Choose a skill</button>
+    </div>
+  }
+}

@@ -23,6 +23,19 @@ function fixture() {
   return {db, mark, studio, actions, model:()=>dashboard(studio,500)}
 }
 
+test('the story action resumes from the first scene without leaking to another track',()=>{
+  const {db,studio,model} = fixture()
+  studio.selectTrack('love')
+  assert.equal(model().continueReading,false)
+  db.lastChapter=0
+  assert.equal(model().continueReading,true)
+  studio.selectTrack('core')
+  assert.equal(model().continueReading,false)
+  studio.selectTrack('love')
+  db.lastChapter=null
+  assert.equal(model().continueReading,false)
+})
+
 test('typed reader uses story order, resolves all 24 stable sessions and routes to the original controllers',()=>{
   const {studio, actions, model} = fixture()
   const ids = new Set()

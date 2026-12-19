@@ -1,0 +1,41 @@
+@let page = api();
+<div class="fd-chart">
+  <div class="fd-controls" role="group" aria-label="Sound groups">
+    @for (group of page.groups; track group.id) {
+      <button type="button" data-fd="chart" [attr.data-id]="group.id" [attr.aria-pressed]="group.id === page.tab">{{group.title}}</button>
+    }
+  </div>
+  <div class="fd-opts">
+    <button type="button" data-fd="roman" [attr.aria-pressed]="page.roman">Rōmaji</button>
+    @if (page.tab !== 'loan') {
+      <button type="button" data-fd="pair" [attr.aria-pressed]="page.both">Pair scripts</button>
+    }
+    <button type="button" data-fd="practice" class="link">Practise <svg shelfIcon="chev"></svg></button>
+  </div>
+  <div class="fd-kana {{page.tab}}" [class.paired]="page.both" [class.plain]="!page.roman" role="group" [attr.aria-label]="page.label">
+    @for (cell of page.cells; track $index) {
+      @if (cell) {
+        <button type="button" data-fd="kana" [attr.aria-label]="cell.symbol + ' · ' + cell.roman"
+                [attr.aria-pressed]="cell.index === page.selected?.index" [attr.data-row]="cell.index">
+          <span lang="ja">{{cell.symbol}}@if (page.both) { <i>{{cell.partner}}</i> }</span>
+          @if (page.roman) { <small>{{cell.roman}}</small> }
+        </button>
+      } @else {
+        <span aria-hidden="true"></span>
+      }
+    }
+  </div>
+  <div id="fd-tile">
+    @if (page.selected; as row) {
+      <div class="fd-pick">
+        <button [shelfHear]="row"></button>
+        <b lang="ja">{{row.jp}}</b> {{row.meaning}}<span>{{row.saved ? 'In review' : 'Add to review'}}</span>
+        <button [shelfSave]="row"></button>
+      </div>
+    } @else {
+      <p class="fd-tap"><svg shelfIcon="audio"></svg> Tap a kana to hear it.</p>
+    }
+  </div>
+  <p class="fd-hint">{{page.hint}}</p>
+  <div class="fd-links" [shelfLinks]="page.related"></div>
+</div>

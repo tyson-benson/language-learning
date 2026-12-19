@@ -53,7 +53,10 @@ async function save(name, bytes, budget) {
 // requested by the splitter, keeping a single instance of Angular and its DI.
 const split = await build({
   ...options, format:'esm', splitting:true, outdir:'dist/chunks',
-  entryPoints:{dashboard:'dist/shell/shell.js', study:'dist/shell/study.js', practice:'dist/shell/practice/practice.js'}
+  entryPoints:{
+    dashboard:'dist/shell/shell.js', study:'dist/shell/study.js', practice:'dist/shell/practice/practice.js',
+    shelf:'dist/shell/shelf/shelf.js', reader:'dist/shell/reader/mount.js'
+  }
 })
 const modules = new Map(split.outputFiles.map(file=>[basename(file.path), file.text]))
 const shared = [...modules.keys()].filter(name=>name.startsWith('chunk-')).sort()
@@ -80,6 +83,8 @@ const runtime = shared.map((path,i)=>`export * as runtime${i} from './${path}'`)
 const dashboard = await save('dashboard', await classic('Dashboard', `export * from './dashboard.js';\n${runtime}`),115000)
 const study = await save('study', await classic('Study',modules.get('study.js')),14000)
 const practice = await save('practice', await classic('Practice',modules.get('practice.js')),16000)
+const shelf = await save('shelf', await classic('Shelf',modules.get('shelf.js')),14000)
+const reader = await save('reader', await classic('Reader',modules.get('reader.js')),6000)
 const service = await build({...options, entryPoints:['dist/shell/bridge.js'],format:'iife',globalName:'LearningShell'})
 const bridge = await save('studio',service.outputFiles[0].contents,16000)
 const revision = sha(Buffer.concat(await Promise.all([
@@ -87,5 +92,6 @@ const revision = sha(Buffer.concat(await Promise.all([
   'web/courses/ja/aobane/course-map.js',
   'courses/ja/aobane/shared/word-recordings.json'
 ].map(path => readFile(path)))))
-await writeFile(index, html.replace(marker, '<script id="learning-shell" src="' + bridge + '" data-dashboard="' +
-  dashboard + '" data-study="' + study + '" data-practice="' + practice + '" data-revision="' + revision + '" defer></script>'))
+const attributes = Object.entries({dashboard, study, practice, shelf, reader, revision})
+  .map(([name,value])=>`data-${name}="${value}"`).join(' ')
+await writeFile(index, html.replace(marker, `<script id="learning-shell" src="${bridge}" ${attributes} defer></script>`))

@@ -33,6 +33,7 @@ export interface AobaneController {
     sessions: readonly Practice[]
     cards: Record<string, { at: number }>
     lastSession?: Record<string, string>
+    lastChapter?: number | null
   }
   bookmark(id: string): Bookmark | undefined
   duration(lesson: AudioLesson): string
@@ -119,6 +120,7 @@ export function aobane(controller: AobaneController): Studio {
     progress: {
       currentTrack: () => tracks[controller.selected()]!.id,
       lastSession: track => controller.progress().lastSession?.[track],
+      hasReadingProgress: track => track === 'love' && controller.progress().lastChapter != null,
       backup: controller.backup
     },
     media: {

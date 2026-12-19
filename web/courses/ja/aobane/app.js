@@ -600,8 +600,9 @@ function progress(){
 }
 
 function confirmReset(){$('modal').innerHTML=`<h2>Clear this device?</h2><p>Remove reading progress, pilot lesson history and scheduled reviews for all four tracks stored in this browser.</p><div class="actions"><button class="link" onclick="$('modal').close()">Cancel</button><button class="btn hot" onclick="db=fresh();selected=0;roleMode='';try{history.replaceState(null,'','#core')}catch{};save(true);$('modal').close();go('progress')">Clear practice data</button></div>`;$('modal').showModal()}
-let restoreStudio=false, restoreLesson, restorePractice
+let restoreStudio=false, restoreLesson, restorePractice, restoreReader
 window.addEventListener('pagehide',()=>{
+ restoreReader=studioView?.reading
  restorePractice=activePractice?.draw
  restoreLesson=currentAudioLesson?.id
  restoreStudio=!!studioView?.visible
@@ -609,6 +610,7 @@ window.addEventListener('pagehide',()=>{
 })
 window.addEventListener('pageshow',e=>{
  if(!e.persisted)return
+ if(restoreReader)return renderReader()
  if(restorePractice)return restorePractice()
  if(restoreLesson)return openLesson(false,restoreLesson)
  if(restoreStudio)return ({learn:home,curriculum:map,progress,review})[page]()

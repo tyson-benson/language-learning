@@ -16,7 +16,7 @@
           </button>
         }
         <button [class]="next.audio && !next.started ? 'secondary' : 'primary'" (click)="studio.practice(next.id)">{{practiceLabel(next)}}</button>
-        @if (data.track.reader) {<button class="secondary" (click)="studio.read()">Read the story</button>}
+        @if (data.track.reader) {<button class="secondary" (click)="studio.read()">{{ data.continueReading ? 'Continue reading' : 'Read the story' }}</button>}
       </div>
       <div class="estimate">About {{next.time}} {{ next.audio ? 'with listening and practice' : 'of practice' }}</div>
     </div>

@@ -1,4 +1,4 @@
-// The only script required by the classic course. Defer Angular and both
+// The only script required by the classic course. Defer Angular and the
 // feature bundles until requested, even in an extracted offline ZIP.
 export {openGuestStore} from './guest-store.ts'
 import {aobane, type AobaneController} from './aobane/adapter.ts'
@@ -8,12 +8,18 @@ import type {DashboardView} from './studio.ts'
 import type * as Dashboard from './shell.ts'
 import type * as Practice from './practice/practice.ts'
 import type * as Study from './study.ts'
+import type * as Shelf from './shelf/shelf.ts'
+import type * as Reader from './reader/mount.ts'
+import type {ReaderApi} from './reader/reader.ts'
 
+declare const LearningShelf: typeof Shelf
+declare const LearningReader: typeof Reader
 declare const LearningDashboard: typeof Dashboard
 declare const LearningPractice: typeof Practice
 declare const LearningStudy: typeof Study
 type Shell = Awaited<ReturnType<typeof Dashboard.mount>>
-type Bundle = 'dashboard' | 'study' | 'practice'
+type Screen = 'dashboard' | 'study' | 'practice' | 'reader'
+type Bundle = Screen | 'shelf'
 const tag = document.currentScript as HTMLScriptElement
 export const revision = tag.dataset['revision']
 const scripts = new Map<Bundle, Promise<void>>()
@@ -46,7 +52,7 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
   let player: PlayerPage | undefined
   let generation = 0
   let feature: HTMLElement | undefined
-  let study: DashboardView | undefined
+  let child: DashboardView | undefined
   let destroyPractice: (() => void) | undefined
 
   function read(): Page {
@@ -55,7 +61,7 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
   }
 
   const refresh = () => {
-    if (study) study.refresh()
+    if (child) child.refresh()
     else if (host.isConnected && !player) live?.refresh()
   }
   const hide = () => {
@@ -63,8 +69,8 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     host.remove()
     destroyPractice?.()
     destroyPractice = undefined
-    study?.destroy()
-    study = undefined
+    child?.destroy()
+    child = undefined
     feature?.remove()
     feature = undefined
     // Release the old lesson's listeners and word guide nodes before re-entry.
@@ -89,7 +95,7 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
 
   // One shared application. Only the latest navigation may render, start
   // playback or fall back to classic, even if an earlier download fails.
-  function attach(bundle: Bundle, container: HTMLElement, onFailure: () => void,
+  function attach(bundle: Screen, container: HTMLElement, onFailure: () => void,
                   ready: (shell: Shell, target: HTMLElement) => void) {
     const request = ++generation
     const target = bundle === 'dashboard' ? host : document.createElement('studio-' + bundle)
@@ -124,10 +130,10 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
 
   function show(container: HTMLElement, name: Exclude<Page['name'], 'idle' | 'player'>, onFailure: () => void) {
     if (!enabled) return false
-    if (host.isConnected || study) { refresh(); return true }
+    if (host.isConnected || feature?.localName === 'studio-study') { refresh(); return true }
     const bundle = name === 'learn' ? 'dashboard' : 'study'
     attach(bundle, container, onFailure, (shell, target) => {
-      if (bundle === 'study') study = LearningStudy.mount(shell.app, target, currentPage)
+      if (bundle === 'study') child = LearningStudy.mount(shell.app, target, currentPage)
       refresh()
       window.addEventListener('online', refresh)
       window.addEventListener('offline', refresh)
@@ -137,6 +143,44 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     })
     return true
   }
+  function showReader(container: HTMLElement, read: () => ReaderApi, onFailure: () => void) {
+    if (!enabled) return false
+    attach('reader', container, onFailure, (shell, target) => {
+      child = LearningReader.mount(shell.app, target, read)
+      child.refresh()
+    })
+    return true
+  }
+
+  // An overlay has a separate lifetime. Leave the lesson, keyboard position
+  // and navigation generation alone. A failed overlay never disables a page.
+  function openShelf(container: HTMLElement, ready: (view: ReturnType<typeof Shelf.mount>) => void,
+                     onFailure: () => void) {
+    const application = live ?? pending
+    if (!enabled || !application) return false
+    const target = document.createElement('studio-shelf')
+    target.textContent = 'Loading…'
+    container.replaceChildren(target)
+    function mount(shell: Shell) {
+      if (!target.isConnected) return
+      try {
+        ready(LearningShelf.mount(shell.app, target))
+      } catch (error) {
+        console.error(error)
+        onFailure()
+      }
+    }
+    if (live && loaded.has('shelf')) mount(live)
+    else Promise.resolve(application)
+      .then(async shell => {
+        if (!target.isConnected) return
+        await load('shelf')
+        mount(shell)
+      })
+      .catch(() => { if (target.isConnected) onFailure() })
+    return true
+  }
+
   function showPractice(container: HTMLElement, page: Practice.PracticePage, ready: () => void, onFailure: () => void) {
     if (!enabled) return false
     attach('practice', container, onFailure, (shell, target) => {
@@ -160,7 +204,8 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     return true
   }
   return {
-    show, showPlayer, showPractice, hide, toggle, refresh,
+    show, showPlayer, showPractice, showReader, openShelf, hide, toggle, refresh,
+    get reading() { return feature?.localName === 'studio-reader' },
     get enabled() { return enabled },
     get visible() { return host.isConnected || feature?.localName === 'studio-study' }
   }

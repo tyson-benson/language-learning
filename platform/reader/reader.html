@@ -1,0 +1,86 @@
+@let data = api();
+<section class="narrow reader">
+  <div class="between">
+    <button class="link" (click)="data.leave()">Back to lessons</button>
+    <span class="small">{{data.completed}}</span>
+  </div>
+  <select #scene aria-label="Choose a scene" (change)="data.open(scene.value)">
+    @for (group of data.groups; track group.level) {
+      <optgroup [label]="group.level">
+        @for (option of group.options; track option.slot) {
+          <option [value]="option.slot" [selected]="option.slot === data.slot">{{option.label}}</option>
+        }
+      </optgroup>
+    }
+  </select>
+  <div class="box">
+    <div class="label">{{data.heading}}</div>
+    <h1>{{data.title}}</h1>
+    <p>{{data.setting}}</p>
+    <div class="tabs modes">
+      @for (role of data.roles; track role) {
+        <button [class.on]="data.role === role" [attr.aria-pressed]="data.role === role" (click)="data.chooseRole(role)">{{role ? 'Be ' + role : 'Read both'}}</button>
+      }
+    </div>
+    @if (data.role) {
+      <p class="small">Say your lines in Japanese from the English cues. Reveal each model when you’re ready.</p>
+    }
+    <p class="small gap">{{data.recorded ? 'Recorded with the Aobane cast' : 'Practice reading · browser voice for unrecorded lines'}}</p>
+    <div class="readtools">
+      @if (!data.role) {
+        <button class="link" id="playlines" (click)="data.play()">
+          @if (data.playing) { Stop playback } @else { <svg studioIcon="audio"></svg> Play scene }
+        </button>
+      }
+      <label><input #english type="checkbox" [checked]="data.english" (change)="data.setEnglish(english.checked)"> English</label>
+      @if (data.kana !== undefined) {
+        <label><input #kana type="checkbox" [checked]="data.kana" (change)="data.setKana(kana.checked)"> Kana</label>
+      }
+    </div>
+    <div id="lines">
+      @for (line of data.lines; track line.card; let index = $index) {
+        <div class="utterance {{line.speaker.toLowerCase()}}">
+          <div class="wholabel">{{line.speaker}}{{line.mine ? ' · You' : ''}}</div>
+          <div class="words">
+            @if (line.japanese) { <div class="jp" lang="ja">{{line.japanese}}</div> }
+            @if (line.reading) { <p class="kana" lang="ja">{{line.reading}}</p> }
+            @if (line.english) { <p>{{line.english}}</p> }
+            <div class="linetools">
+              @if (line.mine) {
+                <button class="link" (click)="data.reveal(index)">{{line.japanese ? 'Hide Japanese' : 'Reveal Japanese'}}</button>
+              }
+              @if (line.japanese) {
+                <button class="link" (click)="data.listen(index)" [attr.aria-label]="'Listen to line ' + (index+1)"><svg studioIcon="audio"></svg> Listen</button>
+                @if (!data.english && !line.mine) {
+                  <button class="link" (click)="data.translate(index)">{{line.english ? 'Hide English' : 'English'}}</button>
+                }
+                <button class="link" [attr.data-review-id]="line.card" (click)="data.save(index)" [disabled]="line.saved">{{line.saved ? 'In review deck' : 'Add to review'}}</button>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+    <div class="note"><b>Listen for this</b>{{data.note}}</div>
+    @if (data.links.way; as way) {
+      <button #ways type="button" class="ways-open" aria-haspopup="dialog" (click)="data.links.open(way.id, ways)">
+        <span class="ways-badge ways-{{way.style}}">{{way.label}}</span><span><svg studioIcon="talk"></svg> Ways to say it</span>
+      </button>
+    }
+    <div class="fd-links">
+      <button #topics class="fd-label" type="button" aria-haspopup="dialog" (click)="data.links.open('topics', topics)"><svg studioIcon="book"></svg> Foundations</button>
+      @for (topic of data.links.topics; track topic.id) {
+        <button #sheet type="button" aria-haspopup="dialog" (click)="data.links.open(topic.id, sheet)">{{topic.title}}<svg studioIcon="chev"></svg></button>
+      }
+    </div>
+    @if (data.lesson) {
+      <button class="link stack" (click)="data.practise()">Try the lesson · {{data.lesson}}</button>
+    }
+    <div class="actions">
+      @if (data.previous !== undefined) {
+        <button class="link" (click)="data.open(data.previous)">Previous</button>
+      }
+      <button class="btn hot" (click)="data.next()">{{data.nextLabel}}</button>
+    </div>
+  </div>
+</section>

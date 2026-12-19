@@ -21,7 +21,8 @@
 .ways-s { background:#f7e8ee; color:#863053 }
 .ways-f { background:#eaf0f4; color:#294857 }
 #fd-body .way-controls { justify-content:space-between }
-#fd-body .way-controls .link { margin:0 }
+#fd-body .way-controls .link { margin:0; gap:6px }
+#fd-body .way-controls .link svg { transform:none; width:17px }
 .way-line { border-radius:16px; padding:15px 16px 4px; background:#f3f6f7; margin:0 0 10px }
 .way-line:first-of-type { background:#ecf7f4 }
 .way-context { display:flex; justify-content:space-between; align-items:center; gap:6px 10px; flex-wrap:wrap; font-size:15px }
@@ -46,4 +47,4 @@
 .fd-pause .link { display:inline-flex; align-items:center; gap:6px; min-height:40px }
 .fd-pause summary { cursor:pointer; color:var(--teal); padding:10px 0; font-size:15px; font-weight:700 }
 .fd-pause .jp { margin:6px 0; font-weight:500; color:var(--ink) }
-#fd-body > .fd-tip { border-left:3px solid var(--accent); margin:18px 0; padding-left:14px; color:var(--ink) }
+#fd-body > .fd-tip, #fd-body studio-ways > .fd-tip { border-left:3px solid var(--accent); margin:18px 0; padding-left:14px; color:var(--ink) }
