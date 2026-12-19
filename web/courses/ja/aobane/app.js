@@ -43,6 +43,7 @@ function pilotStart() {
     const practise = `<button class="${audioFirst?'all-stops':'btn hot'}" onclick="openArrival(${i})">${audioFirst?'Go to practice':label + ' session ' + (i+1)}</button>`
     return `<section class="hero track0"><div><div class="eyebrow">Beginner · The bus to Aobane · ${p.done} of ${p.total} complete</div>
       <h1>${next.title}</h1><p>${next.goal}</p>
+      <p class="study-time">About ${studyTimes.sessions[next.id]} for ${i?'this session':'audio and practice'}.</p>
       <div class="entry-actions">${audioFirst?listen+practise:practise+listen}</div>
       <button class="pod-stops" onclick="arrivalMenu()">All eight sessions ${icon('chev')}</button></div></section>`
   }
@@ -52,7 +53,7 @@ function pilotStart() {
   const label = entry.step ? 'Resume' : entry.done ? 'Replay' : 'Start'
   const extra = selected === 3 ? `<button class="all-stops" onclick="openChapter(${nextChapter()})">${db.lastChapter==null?'Read the story':'Continue reading'}</button>` : ''
   return `<section class="hero track${selected}"><div>
-    <div class="eyebrow">Beginner · ${chapter.ref} · ${chapter.min} min</div><h1>${chapter.title}</h1><p>${chapter.about}</p>
+    <div class="eyebrow">Beginner · ${chapter.ref} · About ${studyTimes.sessions[chapter.ref]} with practice</div><h1>${chapter.title}</h1><p>${chapter.about}</p>
     <div class="entry-actions"><button class="btn hot" onclick="start(${i})">${icon('play')} ${label} lesson</button>${listen}${extra}</div>
   </div></section>`
 }
@@ -158,14 +159,18 @@ function home(){
  const t=tracks[selected]
  const order=scenes.map((_,i)=>i).filter(i=>sceneTrack(i)===selected && (selected===0 || scenes[i].ep!==1))
  main.innerHTML=switcher()+pilotStart()+`
- <div class="section"><div class="between"><h2>${t.heading}</h2><button class="link" onclick="go('curriculum')">Explore ${totalHours(t)} planned hours</button></div><p>${t.description}</p></div>
+ <div class="section"><div class="between"><h2>${t.heading}</h2><button class="link" onclick="go('curriculum')">Explore ${trackTime(t)}</button></div><p>${t.description}</p></div>
  <div class="grid">${order.map(i=>{
    const c=scenes[i],d=db.sessions[i],band=sceneLevel(i)
-   return `<button class="tile i${band}" onclick="start(${i})"><span class="between"><span class="levelicon">${icon(c.icon)}</span><span class="tag">${levels[band]}</span></span><span class="cardtitle">${c.title2}</span><span style="color:var(--muted)">${c.role}</span><span class="meta">${d.step?'Resume':d.done?icon('check')+' Completed':icon('time')+' '+c.min+' min'} &nbsp; · &nbsp; ${c.ref} / ${c.ep}</span></button>`
+   return `<button class="tile i${band}" onclick="start(${i})"><span class="between"><span class="levelicon">${icon(c.icon)}</span><span class="tag">${levels[band]}</span></span><span class="cardtitle">${c.title2}</span><span style="color:var(--muted)">${c.role}</span><span class="meta">${d.step?'Resume':d.done?icon('check')+' Completed':icon('time')+' About '+studyTimes.sessions[c.ref]} &nbsp; · &nbsp; ${c.ref} / ${c.ep}</span></button>`
  }).join('')}</div>`
 }
 
 const totalHours=t=>t.hours.reduce((a,b)=>a+b,0).toLocaleString('en')
+function trackTime(t) {
+ const estimate = studyTimes.tracks[t.id]
+ return estimate?.complete ? 'about '+estimate.time : totalHours(t)+' planned hours'
+}
 function intro(label,title,desc){return `<div class="intro"><div class="label">${label}</div><h1>${title}</h1><p>${desc}</p></div>`}
 function addExample(ref,e,button){
  const id='ex-'+ref+'-'+e
@@ -187,20 +192,26 @@ function episodeLink(id,i){
  return practice+links.map(a=>
    ` <button class="link" onclick="openLesson(true,'${a.id}')">${icon('audio')} ${a.title}</button>`).join('')
 }
+function timeGuide(estimate,target) {
+ if (estimate?.complete) return 'About '+estimate.time
+ return target+' h planned'+(estimate?' · About '+estimate.time+' available':'')
+}
 function moduleOutline(item, moduleHours) {
  const {module:a, theme, number, chapter} = item
  const badge = String(number).padStart(2,'0')
+ const estimate = studyTimes.modules[a.id]
  const skills = {reading:'Reading', listening:'Listening', speaking:'Speaking', language:'Grammar & usage', script:'Script & literacy'}
  return `<details class="plan-module"><summary><span class="tag">${badge}</span>
-   <span>${a.title}<small>${theme} · ${a.id}</small></span>
-   <span class="small">${moduleHours} h</span>${icon('chev')}</summary>
+   <span>${a.title}<small>${theme} · ${a.id}</small><small>${timeGuide(estimate,moduleHours)}</small></span>
+   ${icon('chev')}</summary>
    <div class="inside"><p>${a.story}</p>
    ${chapter!==undefined ? `<button class="link gap" onclick="openChapter(${chapter})">${icon('book')} Read this scene</button>` : ''}
    <div class="skills">${Object.entries(skills).map(([tag,label])=>`<p><strong>${label}</strong>${a[tag]}</p>`).join('')}</div>
    ${Foundations.links(foundationTopics[a.id])}
    ${a.episodes.map((e,i)=>{
      const saved = db.cards['ex-'+a.id+'-'+i]
-     return `<div class="ep"><strong><small>${i===a.episodes.length-1?'Independent task':'Episode '+(i+1)} · ${moduleHours/a.episodes.length} h</small>${e.title}</strong>
+     const time = studyTimes.episodes[a.id+'-E'+String(i+1).padStart(2,'0')]
+     return `<div class="ep"><strong><small>${i===a.episodes.length-1?'Independent task':'Episode '+(i+1)} · ${timeGuide(time,moduleHours/a.episodes.length)}</small>${e.title}</strong>
        <div><p>${e.task}</p>${episodeLink(a.id,i)}</div>
        <div class="row"><button class="iconbtn" aria-label="Listen to example" onclick="playExample('${a.id}',${i})">${icon('audio')}</button>
          <div><span class="jp" lang="ja">${e.example}</span><p class="small">${e.gloss}</p>
@@ -251,10 +262,13 @@ function map() {
  const count=paths.reduce((sum,p)=>sum+p.episodes,0)
  const modules=paths.reduce((sum,p)=>sum+p.items.length,0)
  const sample=scenes.findIndex(s=>s.trackId===t.id && s.levelIndex===level)
- const description=`Each module has five episodes. Allow ${path.hours/path.episodes} hours per episode, including practice and review. Try what you’ve learnt in a new situation at the end.`
- main.innerHTML=switcher()+intro(`${totalHours(t)} planned hours · ${modules} modules · ${count} episodes`,t.long,description)+
+ const timed = studyTimes.levels[t.id+'-'+levels[level]]
+ const duration = timed?.complete ? 'About '+timed.time : path.hours.toLocaleString('en')+' hours'
+ const available = !timed?.complete && timed ? ' About '+timed.time+' of study is available at this level.' : ''
+ const description=`Each module has five episodes. Study time includes practice and review.${available} Try what you’ve learnt in a new situation at the end.`
+ main.innerHTML=switcher()+intro(`${trackTime(t)} · ${modules} modules · ${count} episodes`,t.long,description)+
  `<div class="tabs">${levels.map((a,i)=>`<button aria-pressed="${level===i}" class="${level===i?'on':''}" onclick="stopAudio();level=${i};map()">${a}</button>`).join('')}</div>
- <section class="mapintro between"><div><div class="label">${path.hours.toLocaleString('en')} hours · ${path.items.length} modules · ${path.episodes} episodes</div>
+ <section class="mapintro between"><div><div class="label">${duration} · ${path.items.length} modules · ${path.episodes} episodes${timed?.complete?'':' planned'}</div>
  <h2 class="gap">${t.bands[level]}</h2><p>${t.goals[level]}</p></div>
  <button class="btn white" onclick="start(${sample})">${icon('play')} Try sample lesson</button></section>
  ${planTools(path)}

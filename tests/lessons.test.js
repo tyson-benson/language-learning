@@ -73,6 +73,26 @@ function openCourse(storage = new Map(), hash = '', search = '') {
   return { run, click, answer, finishAudio, element, get player(){ return player }, api: context, db: run('db') }
 }
 
+test('study time distinguishes playable lessons, planned work and a released overrun',()=>{
+  const {api,element,run} = openCourse(new Map(),'#core')
+  const html = ()=>element('app').innerHTML
+  assert.match(html(),/About 7 min for audio and practice/)
+  api.arrivalMenu()
+  for (const item of run('arrivals'))
+    assert.ok(html().includes('About '+run('studyTimes').sessions[item.id]))
+  api.go('curriculum',0)
+  const times = run('studyTimes')
+  assert.ok(html().includes('About '+times.levels['core-Beginner'].time))
+  times.tracks.core={complete:true,time:'1,733 h'}
+  assert.equal(api.trackTime({id:'core'}),'about 1,733 h')
+  assert.ok(html().includes(api.timeGuide(times.modules.B01,20)))
+  assert.ok(html().includes(api.timeGuide(times.episodes['B01-E01'],4)))
+  assert.equal(api.timeGuide({complete:false,time:'35 min'},4),'4 h planned · About 35 min available')
+  assert.equal(api.timeGuide(undefined,4),'4 h planned')
+  assert.equal(api.timeGuide({complete:true,time:'5 h 30 min'},4),'About 5 h 30 min')
+  assert.doesNotMatch(html(),/undefined|NaN/)
+})
+
 test('all eight station sessions reach review, including five shuffled vowels', () => {
   const storage = new Map()
   const { api, click, db, run, finishAudio } = openCourse(storage)
