@@ -262,13 +262,18 @@ const WordGuide = (() => {
       let end = Math.max(box.bottom,...matches.map(rect=>rect.bottom))
       const top = Math.max(10,(document.querySelector('body > header')?.getBoundingClientRect().bottom || 0)+6)
       // Long, wrapped sentences sometimes leave room for just the selected word.
-      if (Math.max(start-top-6,innerHeight-end-16)<180) {
+      const stickyHeight = 180
+      if (Math.max(start-top-6,innerHeight-end-16)<stickyHeight) {
         start = box.top
         end = box.bottom
       }
       const above = start - top - 6, below = innerHeight - end - 16
       const up = above >= card.scrollHeight+2 || above >= below
-      card.style.maxHeight = Math.min(innerHeight-20,Math.max(180,up ? above : below))+'px'
+      // On a short landscape screen, scroll the actions with the definition
+      // so the card fits beside the selected word without hiding the meaning.
+      const space = Math.min(innerHeight-20,up ? above : below)
+      card.classList.toggle('wg-compact',space < stickyHeight)
+      card.style.maxHeight = Math.max(0,space)+'px'
       const {width,height} = card.getBoundingClientRect()
       const y = up ? start-height-6 : end+6
       card.style.top = Math.max(10,Math.min(Math.max(top,y),innerHeight-height-10))+'px'
@@ -322,7 +327,10 @@ const WordGuide = (() => {
       const {model, wg, sample} = el.dataset
       if (model) {
         show(el,true)
-        if (event.detail === 0) setting('listen').focus({preventScroll:true})
+        if (event.detail === 0) {
+          const first = card.classList.contains('wg-compact') ? 'close' : 'listen'
+          setting(first).focus({preventScroll:true})
+        }
         return true
       }
       if (wg === 'close') hideAndReturn()

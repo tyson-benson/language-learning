@@ -185,9 +185,9 @@ const studioView = globalThis.LearningShell?.connect({
  useClassic(){studioView.toggle(false);go('learn')}
 }, currentStudioPage)
 function cleanup({retainClips=false}={}){
- studioView?.hide()
  Shelf.dismiss(false)
  leaveLesson(retainClips)
+ studioView?.hide()
  nonce++
  storyPlayback++
  stopArrival()
@@ -550,16 +550,17 @@ function progress(){
 }
 
 function confirmReset(){$('modal').innerHTML=`<h2>Clear this device?</h2><p>Remove reading progress, pilot lesson history and scheduled reviews for all four tracks stored in this browser.</p><div class="actions"><button class="link" onclick="$('modal').close()">Cancel</button><button class="btn hot" onclick="db=fresh();selected=0;roleMode='';try{history.replaceState(null,'','#core')}catch{};save(true);$('modal').close();go('progress')">Clear practice data</button></div>`;$('modal').showModal()}
-let restoreStudio=false
+let restoreStudio=false, restoreLesson
 window.addEventListener('pagehide',()=>{
+ restoreLesson=currentAudioLesson?.id
  restoreStudio=!!studioView?.visible
  cleanup()
 })
 window.addEventListener('pageshow',e=>{
  if(!e.persisted)return
+ if(restoreLesson)return openLesson(false,restoreLesson)
  if(restoreStudio)return ({learn:home,curriculum:map,progress,review})[page]()
- if(main.querySelector('.pod'))openLesson(false,currentAudioLesson.id)
- else if(main.querySelector('.arrival[data-session] .wg-scope, .arrival.wg-scope'))openArrival(arrivals.findIndex(s=>s.id===main.querySelector('.arrival').dataset.session))
+ if(main.querySelector('.arrival[data-session] .wg-scope, .arrival.wg-scope'))openArrival(arrivals.findIndex(s=>s.id===main.querySelector('.arrival').dataset.session))
  else if(main.querySelector('.lesson.wg-scope'))lesson()
 })
 $('course-name').textContent='青羽 · Japanese'
@@ -575,11 +576,14 @@ function openCourseLink() {
  const pilot = scenes.findIndex(s=>s.ref===key || courseMap.aliases['session:'+s.ref]===session)
  const packageId = audio?.sessionId || (arrivals[arrival]?.kind==='sequence' && session)
  if (packageId && !SessionPackages.has(packageId)) return loadSession(packageId,openCourseLink)
- if (audio) openLesson(false,audio.id)
- else if (arrival>=0) openArrival(arrival)
+ if (audio) return openLesson(false,audio.id,openReference)
+ if (arrival>=0) openArrival(arrival)
  else if (pilot>=0) start(pilot)
  else if (linkedLevel>=0) go('curriculum',linkedLevel)
  else go('learn')
- if (reference==='topics' || Foundations.sheets.has(reference) || (reference?.startsWith('ways:') && Ways.entries.has(reference.slice(5)))) Shelf.open(reference,main)
+ openReference()
+ function openReference() {
+  if (reference==='topics' || Foundations.sheets.has(reference) || (reference?.startsWith('ways:') && Ways.entries.has(reference.slice(5)))) Shelf.open(reference,main)
+ }
 }
 openCourseLink()

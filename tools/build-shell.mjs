@@ -24,8 +24,9 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex').slice(0,16
 async function bundle(entry, name, globalName, budget) {
   const result = await build({
     entryPoints:['dist/shell/' + entry + '.js'], bundle:true, write:false, format:'iife',
-    platform:'browser', target:'es2022', minify:true, legalComments:'inline', globalName,
-    define:{ngDevMode:'false', ngJitMode:'false', ngI18nClosureMode:'false'},
+    // Select native RxJS modules and remove server-only Angular code.
+    platform:'browser', conditions:['es2015'], target:'es2022', minify:true, legalComments:'inline', globalName,
+    define:{ngDevMode:'false', ngServerMode:'false', ngJitMode:'false', ngI18nClosureMode:'false'},
     plugins:[{
       name:'angular-linker',
       setup(builder) {
@@ -42,7 +43,7 @@ async function bundle(entry, name, globalName, budget) {
   })
   const bytes = result.outputFiles[0].contents
   const size = gzipSync(bytes).length
-  if (size > budget) throw Error(name + ' exceeded the compressed budget of ' + budget + ' bytes')
+  if (size > budget) throw Error(name + ' (' + size + ' bytes) exceeded the compressed budget of ' + budget + ' bytes')
   const file = name + '-' + sha(bytes) + '.js'
   console.log(file, bytes.length, 'bytes,', size, 'gzip')
   await writeFile(join(output, file), bytes)

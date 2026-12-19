@@ -2,6 +2,7 @@ import {Component, InjectionToken, inject, signal} from '@angular/core'
 import {createApplication} from '@angular/platform-browser'
 import {CurriculumComponent} from './curriculum/curriculum.ts'
 import {DashboardComponent, LearnerDashboard, STUDIO} from './dashboard/dashboard.ts'
+import {PlayerComponent} from './player/player.ts'
 import {ProgressComponent} from './progress/progress.ts'
 import {ReviewComponent} from './review/review.ts'
 import type {Page} from './pages.ts'
@@ -11,11 +12,12 @@ const CURRENT_PAGE = new InjectionToken<() => Page>('Current learning page')
 
 @Component({
   selector: 'learning-dashboard',
-  imports: [DashboardComponent, CurriculumComponent, ReviewComponent, ProgressComponent],
+  imports: [DashboardComponent, CurriculumComponent, ReviewComponent, ProgressComponent, PlayerComponent],
   host: {style:'display:contents'},
   template: `
     @let current = page();
     @switch (current.name) {
+      @case ('player') { <studio-player [api]="current.api" [state]="current.state" /> }
       @case ('learn') { <studio-learn /> }
       @case ('curriculum') { <studio-curriculum [api]="current.api" /> }
       @case ('review') { <studio-review [api]="current.api" /> }
@@ -45,7 +47,10 @@ export const mount: Mount = async (host, studio, currentPage = () => ({name:'lea
   try {
     const view = app.bootstrap(LearnerShell, host)
     return {
-      refresh: () => view.instance.refresh(),
+      refresh: immediate => {
+        view.instance.refresh()
+        if (immediate) view.changeDetectorRef.detectChanges()
+      },
       destroy: () => app.destroy()
     }
   } catch (error) {

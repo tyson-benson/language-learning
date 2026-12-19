@@ -20,7 +20,12 @@
   .pod-art img + img { animation:pod-reveal .2s ease-out }
   @keyframes pod-reveal { from { opacity:0 } to { opacity:1 } }
 }
-.pod-now { padding:13px 24px; min-height:126px; display:flex; flex-direction:column; justify-content:center; align-items:center; background:var(--ink); color:white; text-align:center }
+.pod-now { padding:13px 24px; min-height:130px; display:flex; flex-direction:column; justify-content:center; align-items:center; background:var(--ink); color:white; text-align:center }
+/* Reserve the translation and beat rows per chapter to keep playback
+   controls still between cues. Longer captions can grow without clipping. */
+.pod-now[data-caption=beats],
+.pod[data-english=true] .pod-now[data-caption=translation] { min-height:var(--caption-extra,160px) }
+.pod[data-english=true] .pod-now[data-caption=beats] { min-height:var(--caption-both,192px) }
 #pod-index,#pod-who { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.12em }
 #pod-who { color:#a2edd9 }
 #pod-words { margin-top:4px; font-size:17px; line-height:1.45; color:inherit; text-wrap:pretty }
@@ -87,7 +92,7 @@
 }
 @media(max-width:1090px) {
   .pod-layout { gap:16px }
-  .pod-now { min-height:144px; padding:12px 19px }
+  .pod-now { min-height:144px; --caption-both:184px; padding:12px 19px }
   #pod-words { font-size:16px }
   .pod-rail li button { gap:10px; padding:12px 8px }
 }
@@ -109,7 +114,7 @@
 @media(max-width:500px) {
   .pod-next { justify-content:center }
   .pod-next .btn { width:100% }
-  .pod-now { padding:12px 14px; min-height:166px }
+  .pod-now { padding:12px 14px; min-height:166px; --caption-extra:166px; --caption-both:180px }
   .pod-console { padding:10px 12px 14px }
   .pod-title > div:first-child { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 8px }
   .pod-title h2 { font-size:18px }
@@ -121,6 +126,9 @@
   #pod-hint { font-size:12px }
   .pod-delivery { margin-top:10px }
   .pod-time { margin:0 0 3px }
+}
+@media(max-width:375px) {
+  .pod-now { min-height:176px; --caption-extra:186px; --caption-both:186px }
 }
 @media(max-width:360px) {
   .pod-takes button { font-size:13px }

@@ -113,7 +113,7 @@ npm run build
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist/site
 ```
 
-Open [the studio](http://127.0.0.1:8080/) and choose **Open learner dashboard** on Learn, or open [the Angular pilot](http://127.0.0.1:8080/?view=dashboard) directly. Curriculum, Review and Progress open in Angular too. Choose **Use classic view** on Learn to switch all four screens back. Both views use the same player and save on the same origin. The bundled `dist/site/` directory also works when extracted and opened locally. Serving the raw `web/` directory gives the classic authoring preview without the compiled services or dashboard.
+Open [the studio](http://127.0.0.1:8080/) and choose **Open learner dashboard** on Learn, or open [the Angular pilot](http://127.0.0.1:8080/?view=dashboard) directly. Curriculum, Review, Progress and the audio player also open in Angular. Try [Meet Ren](http://127.0.0.1:8080/?view=dashboard&lesson=meet-ren), choose chapter 2, turn on English and select **Sound it out**. Select an expression in the transcript, then its timestamp. Choose **Use classic view** on Learn to switch back. Both views share one playback engine and save on the same origin. The bundled `dist/site/` directory also works when extracted and opened locally. Serving the raw `web/` directory gives the classic authoring preview without the compiled services or dashboard.
 
 The pilot plays saved MP3s without an API key or a live generation request. A Japanese system voice is used for additional reading material without a recording. The story reader includes four complete recorded scenes (LB01, LB04, LI05 and LA07). The Audio menu lets you listen to any of the 19 cast members.
 

@@ -1,6 +1,7 @@
 // End-to-end checks use only the assembled files. Intercept split Blob URLs
 // from the staged release so PRs never need Azure credentials or live media.
 import {checkLayout} from './check-layout.mjs'
+import {checkPlayer} from './check-player.mjs'
 import {checkScreens} from './check-screens.mjs'
 import {chromium, webkit} from 'playwright'
 import {readFile} from 'node:fs/promises'
@@ -20,8 +21,10 @@ const release = existsSync('dist/media-manifest.json')
 const media = new Map(release?.files.map(file=>[release.base + '/' + file.blob, file]))
 const types = {'.html':'text/html; charset=UTF-8','.css':'text/css','.js':'text/javascript',
   '.webp':'image/webp','.svg':'image/svg+xml','.woff':'font/woff','.mp3':'audio/mpeg'}
+let waitForShell
 const server = createServer(async(req,res)=>{
   const path = new URL(req.url,'http://localhost').pathname
+  if (waitForShell && /^\/dashboard-[a-f0-9]+\.js$/.test(path)) await waitForShell
   const file = resolve(site,path==='/'?'index.html':'.'+path)
   if (!file.startsWith(site+sep)) return res.writeHead(403).end()
   const bytes = await readFile(file).catch(()=>null)
@@ -101,7 +104,7 @@ try {
   await page.locator('#session-title').filter({hasText:'The badge mix-up'}).waitFor()
   await page.locator('.feature .primary').focus()
   await page.keyboard.press('Enter')
-  await visible('.pod')
+  await visible('studio-player .pod')
   await page.waitForFunction(()=>Number(document.getElementById('pod-seek').value)>4.1)
   await click('[data-control="toggle"]')
   assert.match(page.url(),/lesson=badge-mix-up/)
@@ -131,14 +134,70 @@ try {
   await visible('.dashboard-open')
   assert.equal(bundles,1)
   assert.ok(recordings>0)
-  await page.goto(base+'?view=dashboard&lesson=B01-E01-S009')
+  await page.goto(base+'?lesson=B01-E01-S009')
   await visible('.pod')
-  assert.equal(bundles,1,'direct lesson must not download Angular')
+  assert.equal(bundles,1,'classic audio links must not download Angular')
+  await page.goto(base+'?view=dashboard&lesson=B01-E01-S009')
+  await visible('studio-player .pod')
+  assert.equal(bundles,2,'opt-in audio links load the player once')
+  // Teardown on pagehide must save the bookmark and reconnect the same
+  // lesson paused when the browser restores the back/forward cache.
+  const position=await page.locator('#pod-seek').inputValue()
+  await page.evaluate(()=>{
+    window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}))
+    window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))
+  })
+  await visible('studio-player [data-control="toggle"][aria-label="Play"]')
+  assert.equal(await page.locator('#pod-seek').inputValue(),position)
   await learn()
   await visible('#session-title')
   assert.match(await page.locator('.feature').innerText(),/Resume practice/)
   assert.equal(await health(),'mirrored')
+  // Hold just the opt-in script, leaving navigation and overlays usable.
+  async function delayPlayer(lesson,whileLoading) {
+    const gate = Promise.withResolvers()
+    waitForShell = gate.promise
+    try {
+      await page.goto(base+'?view=dashboard&lesson='+lesson,{waitUntil:'domcontentloaded'})
+      await whileLoading()
+    } finally {
+      waitForShell = undefined
+      gate.resolve()
+    }
+  }
+  const loading=()=>page.locator('learning-dashboard').filter({hasText:'Loading'}).waitFor()
+  await delayPlayer('club-chat',async()=>{
+    await loading()
+    await click('[data-page="curriculum"]')
+  })
+  await visible('studio-curriculum')
+  assert.equal(await page.evaluate(()=>lessonDeck === null),true)
+  await delayPlayer('B01-09',async()=>{
+    await click('[data-bd="audio"]')
+    await loading()
+    await click('[aria-label="Kana charts"]')
+  })
+  await visible('studio-player .pod')
+  await visible('dialog.fd-shelf[open]')
+  assert.match(await page.locator('#fd-return').innerText(),/The badge mix-up/)
+  assert.equal(await page.evaluate(()=>lessonDeck.playing),false)
+  await page.keyboard.press('Escape')
+  await visible('studio-player [data-control="toggle"][aria-label="Play"]')
+  await click('[data-control="practice"]')
+  await visible('.badge-desk')
+  assert.equal(await page.evaluate(()=>lessonDeck === null),true)
+  const topic = base+'?view=dashboard&lesson=meet-ren&reference=desu'
+  await page.goto(topic)
+  await visible('dialog.fd-shelf[open]')
+  await page.keyboard.press('Escape')
+  await visible('studio-player .pod')
   await page.route('**/dashboard-*.js',route=>route.abort())
+  await page.goto(topic)
+  await visible('dialog.fd-shelf[open]')
+  await page.keyboard.press('Escape')
+  await visible('.pod')
+  assert.equal(await page.locator('studio-player').count(),0)
+  assert.match(await page.locator('#notice').innerText(),/classic view/)
   await page.goto(base+'?view=dashboard')
   await visible('.dashboard-open')
   assert.match(await page.locator('#notice').innerText(),/classic view/)
@@ -171,7 +230,7 @@ try {
     await page.goto(pathToFileURL(resolve(site,'index.html')).href+'?view=dashboard')
     await visible('#session-title')
     await click('.recording')
-    await visible('.pod')
+    await visible('studio-player .pod')
   }
   const learner=await browser.newPage({viewport,hasTouch:engine==='webkit'})
   learner.setDefaultTimeout(9000)
@@ -182,7 +241,9 @@ try {
   await page.close()
   assert.deepEqual(errors,[])
   console.log(engine,release?'split':'bundled + file','dashboard, playback, review, guest backup and fallback passed')
-  await checkLayout(browser,engine,base,release && {url:release.base+'/**',handle:serveMedia})
+  const staged = release && {url:release.base+'/**',handle:serveMedia}
+  await checkPlayer(browser,engine,base,staged)
+  await checkLayout(browser,engine,base,staged)
 } finally {
   await browser.close()
   server.closeAllConnections()

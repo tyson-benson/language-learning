@@ -1,8 +1,9 @@
 // The only entry used by classic scripts. The much larger Angular runtime
-// stays off the lesson and classic entry paths until a learner opens one
-// of the migrated screens. A classic script also works in extracted ZIPs.
+// loads only on the opt-in screens, including direct audio links.
+// A classic script also works in extracted ZIPs.
 export {openGuestStore} from './guest-store.ts'
 import {aobane, type AobaneController} from './aobane/adapter.ts'
+import type {PlayerPage, PlayerState} from './player/model.ts'
 import type {Page} from './pages.ts'
 import type {DashboardView, Mount} from './studio.ts'
 
@@ -30,13 +31,25 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
   let pending: Promise<DashboardView> | undefined
   let live: DashboardView | undefined
   let timer: number | undefined
-  let fallback: () => void
+  let player: PlayerPage | undefined
+  let generation = 0
+
+  function read(): Page {
+    if (!host.isConnected) return {name:'idle'}
+    return player ?? currentPage()
+  }
 
   const refresh = () => {
-    if (host.isConnected) live?.refresh()
+    if (host.isConnected && !player) live?.refresh()
   }
   const hide = () => {
+    generation++
     host.remove()
+    // Release the old lesson's listeners and word guide nodes before re-entry.
+    if (player) {
+      player = undefined
+      live?.refresh(true)
+    }
     window.clearInterval(timer)
     window.removeEventListener('online', refresh)
     window.removeEventListener('offline', refresh)
@@ -52,42 +65,57 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
       history.replaceState(null, '', url)
     } catch { /* in-memory setting */ }
   }
+  function attach(container: HTMLElement, onFailure: () => void, ready: () => void) {
+    const request = ++generation
+    container.replaceChildren(host)
+    if (live) return ready()
+    host.textContent = 'Loading…'
+    pending ??= loadDashboard()
+      .then(() => LearningDashboard.mount(host, aobane(controller), read))
+      .then(view => live = view)
+      .finally(() => { pending = undefined })
+    pending.then(() => {
+      if (request === generation) ready()
+    }, () => {
+      loading = undefined
+      if (request !== generation) return
+      hide()
+      toggle(false)
+      onFailure()
+    })
+  }
   function show(container: HTMLElement, onFailure: () => void) {
     if (!enabled) return false
-    fallback = onFailure
     if (host.isConnected) { refresh(); return true }
-    container.replaceChildren(host)
-    const ready = () => {
-      if (!host.isConnected) return
+    attach(container, onFailure, () => {
       refresh()
       window.addEventListener('online', refresh)
       window.addEventListener('offline', refresh)
       window.addEventListener('focus', refresh)
       window.addEventListener('storage', refresh)
       timer = window.setInterval(refresh, 60000)
-    }
-    if (live) ready()
-    else {
-      host.textContent = 'Loading…'
-      if (pending) return true
-      pending = loadDashboard().then(() => LearningDashboard.mount(host, aobane(controller), currentPage))
-      const request = pending
-      request.then(view => {
-        live = view
-        if (pending !== request) return
-        pending = undefined
-        ready()
-      }, () => {
-        if (pending !== request) return
-        pending = undefined
-        loading = undefined
-        if (!host.isConnected) return
-        hide()
-        toggle(false)
-        fallback()
-      })
-    }
+    })
     return true
   }
-  return {show, hide, toggle, refresh, get visible() { return host.isConnected }}
+  function showPlayer(container: HTMLElement, page: PlayerPage, onFailure: () => void,
+                      start: (update: (state: PlayerState) => void) => void) {
+    if (!enabled) return false
+    player = page
+    attach(container, onFailure, () => {
+      // Keep the original play gesture when Angular is already loaded. The
+      // playlist needs its stage, seek bar and transcript before it can start.
+      live!.refresh(true)
+      start(state => {
+        if (player?.api !== page.api) return
+        player = {...page, state}
+        live!.refresh(true)
+      })
+    })
+    return true
+  }
+  return {
+    show, showPlayer, hide, toggle, refresh,
+    get enabled() { return enabled },
+    get visible() { return host.isConnected }
+  }
 }
