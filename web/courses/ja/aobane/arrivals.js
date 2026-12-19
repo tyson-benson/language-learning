@@ -19,7 +19,7 @@ const arrivalUI = (() => {
   const speaking = { independent: 'On my own', supported: 'With help', later: 'Saved for later' }
   const number = i => String(i + 1).padStart(2, '0')
   const safe = s => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-  const name = line => safe(cast[line.speaker]?.name || line.speaker)
+  const describe = (line, index) => ({...line, index, speaker: cast[line.speaker]?.name || line.speaker})
   const shuffle = values => {
     const a = values.slice()
     for (let i = a.length - 1; i > 0; i--) {
@@ -63,6 +63,17 @@ const arrivalUI = (() => {
     enter()
     const p = stats()
     const action = p.inProgress ? 'Resume' : p.done === p.total ? 'Replay' : 'Start'
+    const sessions = arrivals.map((item, i) => {
+      const r = db.arrivals[item.id]
+      return {
+        id:item.id, number:number(i), title:item.title, goal:item.goal, time:studyTimes.sessions[item.id],
+        done:!!r?.done, badge:r?.inProgress ? 'Resume' : r?.done ? 'Replay' : 'Start'
+      }
+    })
+    function ready() { save(); topPage() }
+    if (studioView?.enabled && renderPractice('arrival', {
+      kind:'menu', done:p.done, next:p.next, action, sessions, leave:()=>go('learn'), start:startStation
+    }, ready, menu)) return
     main.innerHTML = `<section class="narrow arrival">
       <div class="ar-top"><button class="link" onclick="go('learn')">All lessons</button>
         <span>${p.done} of ${p.total} complete</span></div>
@@ -72,24 +83,22 @@ const arrivalUI = (() => {
         <p>Before you catch the bus to Aobane, meet the people at the station. Learn to greet them, read their badges and give your name.</p>
         <button class="btn white" onclick="startStation(${p.next})">${icon('play')} ${action} ${number(p.next)} · ${safe(arrivals[p.next].title)}</button>
       </div>
-      <ol class="ar-route">${arrivals.map((item, i) => {
-        const r = db.arrivals[item.id]
-        const badge = r?.inProgress ? 'Resume' : r?.done ? 'Replay' : 'Start'
-        return `<li><button class="${r?.done ? 'ar-finished' : ''}" onclick="startStation(${i})">
-          <span class="ar-stop">${r?.done ? icon('check') : number(i)}</span>
+      <ol class="ar-route">${sessions.map((item, i) =>
+        `<li><button class="${item.done ? 'ar-finished' : ''}" onclick="startStation(${i})">
+          <span class="ar-stop">${item.done ? icon('check') : item.number}</span>
           <span class="ar-stopname"><strong>${safe(item.title)}</strong>
-            <span>${safe(item.goal)} About ${studyTimes.sessions[item.id]}</span></span>
-          <span class="ar-open">${badge} ${icon('chev')}</span></button></li>`
-      }).join('')}</ol>
+            <span>${safe(item.goal)} About ${item.time}</span></span>
+          <span class="ar-open">${item.badge} ${icon('chev')}</span></button></li>`
+      ).join('')}</ol>
     </section>`
-    save()
-    topPage()
+    ready()
   }
   function open(i) {
     if (!arrivals[i]) return menu()
     enter()
     index = i
     s = arrivals[i]
+    rememberSession(s.sessionId)
     d = db.arrivals[s.id] ??= {}
     if (!d.inProgress) {
       d.attempt = { read: [], listen: [], round: 0 }
@@ -105,11 +114,45 @@ const arrivalUI = (() => {
   function primary(text, action = 'next') {
     return `<div class="actions"><button class="btn hot" data-ar="${action}">${safe(text)}</button></div>`
   }
-  function render() {
-    cleanup()
+  function activity(pos) {
+    if (pos === 0) return {
+      kind:'discover', goal:s.goal, lines:s.lines.map(describe), pattern:s.pattern ?? [], coach:s.coach
+    }
+    if (pos === 1 || pos === 2) return quizData()
+    if (pos === 3) return {
+      kind:'speak', prompt:s.speak.prompt, check:s.speak.check, coach:is(8) ? s.coach : undefined,
+      models:(is(8) ? [3, s.speak.model] : [s.speak.model]).map(i => describe(s.lines[i], i)),
+      vowels:s.lines.map(l => l.ja).join('　')
+    }
+    return {
+      kind:'complete', deferred:d.spoke === 'later',
+      scores:[['Reading', d.read], ['Listening', d.listen], ['Speaking', speaking[d.spoke]]],
+      next:index === arrivals.length - 1 ? 'Try the bus scene' : 'Next · ' + arrivals[index + 1].title
+    }
+  }
+  function render(feedback = false) {
+    // A retry replaces the question but can reuse its preloaded recording.
+    cleanup({retainClips:feedback})
     active = true
     const done = !d.inProgress
     const pos = done ? stages.length : d.step
+    const waysKey = pos === 0 || done ? Ways.arrivalsKeys[index] : undefined
+    const topics = Foundations.arrivals[index]
+    function ready() {
+      const root = main.querySelector('.arrival')
+      if (pos === 0) lessonPlayer.warm(s.lines.map(line => line.clip))
+      if (pos === 2) lessonPlayer.warm([s.lines[currentQuestion().line].clip])
+      if (pos === 3) lessonPlayer.warm([s.lines[s.speak.model].clip, ...s.lines.map(line => line.clip)])
+      if (pos===0 || pos===2 || pos===3) lessonGuide = WordGuide.practice(root.querySelector('.ar-guide') || root)
+      save()
+      if (feedback) focusFeedback()
+      else topPage()
+    }
+    if (studioView?.enabled && renderPractice('arrival', {
+      kind:'session', id:s.id, title:s.title, position:number(index) + ' / ' + number(arrivals.length - 1),
+      audioLabel:is(1) ? lessonLabel() : undefined, stages, step:pos, activity:activity(pos),
+      links:practiceReferences(topics, waysKey), menu, listen:()=>openLesson(true), review:()=>go('review'), act
+    }, ready, ()=>render(feedback))) return
     const body = done ? finish() : pos === 0 ? learn() : pos === 3 ? speak() : quiz()
     main.innerHTML = `<section class="narrow arrival" data-session="${s.id}">
       <div class="ar-top"><button class="link" onclick="arrivalMenu()">${icon('train')} All sessions</button><span>B01 · ${number(index)} / ${number(arrivals.length - 1)}</span></div>
@@ -118,29 +161,26 @@ const arrivalUI = (() => {
       <ol class="ar-rail" aria-label="Session progress">${stages.map((label, i) =>
         `<li ${i === pos ? 'aria-current="step"' : i < pos ? 'class="ar-finished"' : ''}>${label}</li>`).join('')}</ol>
       <div class="box lesson" id="ar-panel">${body}
-        ${pos===0 || done ? Ways.button(Ways.arrivalsKeys[index]) : ''}
-        ${Foundations.links(Foundations.arrivals[index])}
+        ${waysKey ? Ways.button(waysKey) : ''}
+        ${Foundations.links(topics)}
       </div>
       ${!done && pos > 0 ? '<button class="link stack" data-ar="prev">Previous step</button>' : ''}
     </section>`
-    const root = main.querySelector('.arrival')
-    if (pos===0 || pos===2 || pos===3) lessonGuide = WordGuide.practice(root.querySelector('.ar-guide') || root)
-    root.addEventListener('click', act)
-    save()
-    topPage()
+    main.querySelector('.arrival').addEventListener('click', act)
+    ready()
   }
 
   function words(line, roman = false) {
     return `<div class="wg-pair" data-word-clip="${line.clip}">
-      <div class="jp" lang="ja">${WordGuide.japanese(line.clip)}</div>
+      <div class="jp" lang="ja">${WordGuide.japanese(line.clip, false, true)}</div>
       ${line.reading && line.reading !== line.ja ? `<div class="ar-reading" lang="ja">${safe(line.reading)}</div>` : ''}
       ${roman && line.roman ? `<div class="ar-roman">${safe(line.roman)}</div>` : ''}
       <p class="wg-en">${WordGuide.english(line.clip)}</p></div>`
   }
   function lineCard(i) {
-    const line = s.lines[i]
+    const line = describe(s.lines[i], i)
     return `<div class="ar-example">
-      <div class="ar-speaker">${name(line)}</div>${words(line, true)}
+      <div class="ar-speaker">${safe(line.speaker)}</div>${words(line, true)}
       <div class="ar-controls">
         <button class="btn" data-ar="hear" data-line="${i}">${icon('audio')} Listen</button>
         <button class="btn outline" data-ar="slow" data-line="${i}">Slow</button>
@@ -149,7 +189,7 @@ const arrivalUI = (() => {
   function vowelBank() {
     return `<div class="ar-vowels">${s.lines.map((line, i) =>
       `<div class="wg-pair" data-word-clip="${line.clip}">
-        ${WordGuide.japanese(line.clip)}
+        ${WordGuide.japanese(line.clip, false, true)}
         <button data-ar="hear" data-line="${i}" aria-label="Play ${safe(line.ja)}">${safe(line.roman)}${icon('audio')}</button>
       </div>`).join('')}</div>`
   }
@@ -194,32 +234,45 @@ const arrivalUI = (() => {
   function playButton(i, text, action = 'hear') {
     return `<button class="btn outline" data-ar="${action}" data-line="${i}">${icon('audio')} ${safe(text)}</button>`
   }
-  function quiz() {
+  function quizData() {
     const q = currentQuestion(), r = q.state
     const listening = d.step === 2
     const progress = listening && is(2) ? ` · Vowel ${d.attempt.round + 1} of ${s.lines.length}` : ''
-    const listenTools = listening ? `
+    const locked = listening && !r.text && !r.done && !r.heard
+    const options = q.options.map((label, i) => {
+      const wrong = !!r.misses?.includes(i), right = !!r.done && i === q.answer
+      const ja = /[ぁ-ヿ一-鿿]/.test(label) && !/[a-z]/i.test(label)
+      return {label, ja, wrong, right, disabled:wrong || !!r.done || locked}
+    })
+    const retry = listening ? 'Listen again and try another answer.' : 'Look closely at the writing and try again.'
+    return {
+      kind:'quiz', label:(listening ? 'Listening' : 'Reading') + progress, prompt:q.prompt, options,
+      audio:listening ? describe(s.lines[q.line], q.line) : undefined, revealed:!!(r.text || r.done), locked,
+      feedback:r.done ? q.why : r.misses?.length ? retry : '',
+      next:!r.done ? '' : !listening ? 'Try listening' : hasRound() ? 'Next vowel' : 'Practise speaking'
+    }
+  }
+  function quiz() {
+    const q = quizData(), line = q.audio?.index
+    const listenTools = q.audio ? `
       ${is(6) ? '<p>Try the clean clip first. Then listen again at the bus stop.</p>' : ''}
       <div class="ar-controls">
-        <button class="btn" data-ar="hear" data-line="${q.line}">${icon('audio')} ${is(6) ? 'Clean' : 'Play'}</button>
-        ${is(6) ? playButton(q.line, 'At the station', 'noise') : ''}
-        <button class="btn outline" data-ar="slow" data-line="${q.line}">Slow</button>
-        <button class="link" data-ar="text" ${r.text || r.done ? 'hidden' : ''}>Show transcript</button>
+        <button class="btn" data-ar="hear" data-line="${line}">${icon('audio')} ${is(6) ? 'Clean' : 'Play'}</button>
+        ${is(6) ? playButton(line, 'At the station', 'noise') : ''}
+        <button class="btn outline" data-ar="slow" data-line="${line}">Slow</button>
+        <button class="link" data-ar="text" ${q.revealed ? 'hidden' : ''}>Show transcript</button>
       </div>
-      <div class="sample" id="ar-transcript" ${r.text || r.done ? '' : 'hidden'}>${words(s.lines[q.line], true)}${WordGuide.controls()}</div>
-      <p role="status" class="small" id="ar-unlock">${r.text || r.done || r.heard ? '' : 'Listen to the clip or read the transcript to unlock the answers.'}</p>` : ''
-    const options = q.options.map((o, i) => {
-      const wrong = r.misses?.includes(i), right = r.done && i === q.answer
-      const disabled = wrong || r.done || (listening && !r.heard && !r.text)
-      const ja = /[ぁ-ヿ一-鿿]/.test(o) && !/[a-z]/i.test(o)
-      return `<button class="choice ${wrong ? 'wrong' : right ? 'right' : ''}" data-ar="choose" data-option="${i}" ${disabled ? 'disabled' : ''}>
+      <div class="sample" id="ar-transcript" ${q.revealed ? '' : 'hidden'}>${words(q.audio, true)}${WordGuide.controls()}</div>
+      <p role="status" class="small" id="ar-unlock">${q.locked ? 'Listen to the clip or read the transcript to unlock the answers.' : ''}</p>` : ''
+    const options = q.options.map(({label, ja, wrong, right, disabled}, i) =>
+      `<button class="choice ${wrong ? 'wrong' : right ? 'right' : ''}" data-ar="choose" data-option="${i}" ${disabled ? 'disabled' : ''}>
         <span class="letter">${right ? icon('check') : wrong ? icon('close') : 'ABCDE'[i]}</span>
-        <span ${ja ? 'class="jp" lang="ja"' : ''}>${safe(o)}</span></button>`
-    }).join('')
-    const feedback = r.done
-      ? `<div class="feedback yes">${icon('check')} ${safe(q.why)}</div>${primary(!listening ? 'Try listening' : hasRound() ? 'Next vowel' : 'Practise speaking')}`
-      : r.misses?.length ? `<div class="feedback">${listening ? 'Listen again and try another answer.' : 'Look closely at the writing and try again.'}</div>` : ''
-    return `<div class="ar-guide"><div class="label">${listening ? 'Listening' : 'Reading'}${progress}</div>` +
+        <span ${ja ? 'class="jp" lang="ja"' : ''}>${safe(label)}</span></button>`
+    ).join('')
+    const feedback = q.next
+      ? `<div class="feedback yes">${icon('check')} ${safe(q.feedback)}</div>${primary(q.next)}`
+      : q.feedback ? `<div class="feedback">${safe(q.feedback)}</div>` : ''
+    return `<div class="ar-guide"><div class="label">${q.label}</div>` +
       panel(q.prompt, `${listenTools}<div id="ar-answers">${options}</div><div aria-live="polite" id="ar-feedback">${feedback}</div>`)+'</div>'
   }
   function hasRound() {
@@ -244,13 +297,23 @@ const arrivalUI = (() => {
         : attempts.some(x => x.misses?.length) ? 'Retried' : 'First try'
       if (!hasRound()) d[d.step === 1 ? 'read' : 'listen'] = label
     }
+    if (studioView?.enabled) return render(true)
     save()
     if (d.step===2) lessonGuide.close()
     $('ar-panel').innerHTML = quiz() + Foundations.links(Foundations.arrivals[index])
     if (d.step===2) lessonGuide = WordGuide.practice($('ar-panel').querySelector('.ar-guide'))
-    const focus = r.done ? $('ar-feedback').querySelector('button') : $('ar-answers').querySelector('button:not(:disabled)')
+    focusFeedback()
+  }
+  function focusFeedback() {
+    const r = currentQuestion().state
+    const choices = [...$('ar-answers').querySelectorAll('button:not(:disabled)')]
+    // Advance to the next available answer. After a miss at the end of a long
+    // list, stay near the feedback instead of jumping back to the first choice.
+    const focus = r.done ? $('ar-feedback').querySelector('button')
+      : choices.find(button => +button.dataset.option > r.misses.at(-1)) || choices.at(-1)
     focus?.focus({ preventScroll: true })
     $('ar-feedback').scrollIntoView({ block: 'nearest' })
+    focus?.scrollIntoView({ block: 'nearest' })
   }
 
   function rolePlay() {
@@ -298,14 +361,13 @@ const arrivalUI = (() => {
       </div>`)
   }
   function finish() {
-    const last = index === arrivals.length - 1
-    const stats = [['Reading', d.read], ['Listening', d.listen], ['Speaking', speaking[d.spoke]]]
+    const {scores, deferred, next} = activity(stages.length)
     return `<div class="label">${icon('check')} Session complete</div>` + panel(s.title, `
-      <dl class="ar-summary">${stats.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
-      <p>${d.spoke === 'later' ? 'Replay this session when you can speak aloud. ' : ''}Practise the expressions again in your review deck.</p>
+      <dl class="ar-summary">${scores.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
+      <p>${deferred ? 'Replay this session when you can speak aloud. ' : ''}Practise the expressions again in your review deck.</p>
       <div class="actions">
         <button class="link" onclick="go('review')">Review expressions</button>
-        <button class="btn hot" data-ar="continue">${last ? 'Try the bus scene' : 'Next · ' + safe(arrivals[index + 1].title)}</button>
+        <button class="btn hot" data-ar="continue">${safe(next)}</button>
       </div>`)
   }
 

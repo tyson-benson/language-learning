@@ -23,6 +23,7 @@ body > header { position:sticky; top:0; z-index:6 }
 .fd-progress table { margin-top:12px; width:100%; table-layout:fixed; border-collapse:collapse; font-size:14px }
 .fd-progress th,.fd-progress td { text-align:center; border-bottom:1px solid var(--line); padding:10px 0 }
 .fd-progress th:first-child { text-align:left; width:40% }
+.fd-progress .link svg { height:15px }
 .fd-progress .link { text-align:left; font-size:inherit }
 .fd-open { overflow:hidden }
 dialog.fd-shelf { --pad:26px; margin:0 0 0 auto; border:0; border-radius:0; padding:0; width:min(100%,490px); max-width:none; max-height:none; height:100%; height:100dvh; color:var(--ink); background:white; box-shadow:-16px 0 65px #082b3a26; overflow:hidden }

@@ -4,7 +4,7 @@ const { readFileSync, writeFileSync } = require('node:fs')
 const { join } = require('node:path')
 const { createHash } = require('node:crypto')
 const { execFileSync } = require('node:child_process')
-const { GuideData } = require('../tests/audio-data')
+const { GuideData } = require('../tools/course-reader.cjs').readCourse('ja-aobane')
 
 const files = new Set()
 for (const { audio, pronunciations } of GuideData.lines.values()) {
@@ -19,4 +19,4 @@ const rows = [...files].sort().map(file=>{
   const ms = Math.round(pcm.length / 32)
   return '  '+JSON.stringify(file)+': '+JSON.stringify({hash,ms})
 })
-writeFileSync(join(__dirname,'../tests/word-recordings.json'),'{\n'+rows.join(',\n')+'\n}\n')
+writeFileSync(join(__dirname,'../courses/ja/aobane/shared/word-recordings.json'),'{\n'+rows.join(',\n')+'\n}\n')

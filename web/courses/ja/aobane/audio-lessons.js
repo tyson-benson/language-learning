@@ -1,6 +1,6 @@
 // IDs here are public links and bookmark keys. All playlists use the same
 // timed bilingual player. Short scenes reuse intact recordings, one per turn.
-const audioLessons = (() => {
+function buildAudioLessons(pilotKey) {
   const lessons = new Map()
   function register(lesson) {
     if (lessons.has(lesson.id)) throw Error('Duplicate audio lesson '+lesson.id)
@@ -37,7 +37,7 @@ const audioLessons = (() => {
     })
     register({id,track,title,subtitle:'Short dialogue',badge:'Beginner · '+ref,practice:ref,
       path:'audio/',artPath:'',chapters,short:true,invitation,finish:invitation,
-      topics:parts.map(()=>pilotTopics[ref]),ways:parts.map(()=>Ways.pilotKey(scene))})
+      topics:parts.map(()=>pilotTopics[ref]),ways:parts.map(()=>pilotKey(scene))})
   }
   dialogue('club-chat','FB01','fandom','cafe.webp','Friends at a table in the café.',
     'In the club chat','Ready to introduce yourself to the club?',[
@@ -62,4 +62,4 @@ const audioLessons = (() => {
       ['last','A word of thanks',1.36,'13a9ab76ff31']
     ])
   return lessons
-})()
+}

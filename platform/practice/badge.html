@@ -1,0 +1,112 @@
+@let data = api();
+@let screen = data.screen;
+<section class="narrow arrival badge-desk" [attr.data-session]="data.id" (click)="data.act($event)">
+  <div class="ar-top">
+    <button class="link" (click)="data.menu()"><svg practiceIcon="train"></svg> All sessions</button>
+    <button type="button" class="link" data-bd="audio"><svg practiceIcon="audio"></svg> Audio lesson</button>
+  </div>
+  <h1>{{data.title}}</h1>
+  <ol class="ar-rail" aria-label="Session progress">
+    @for (label of data.labels; track $index) {
+      <li [attr.aria-current]="$index === data.stage ? 'step' : null" [class.ar-finished]="$index < data.stage">{{label}}</li>
+    }
+  </ol>
+  <div class="box lesson">
+    @if (screen.kind === 'summary') {
+      <div class="label"><svg practiceIcon="check"></svg> Session complete</div>
+      <h2>{{screen.title}}</h2>
+      <dl class="ar-summary">
+        @for (score of screen.scores; track score[0]) {
+          <div><dt>{{score[0]}}</dt><dd>{{score[1]}}</dd></div>
+        }
+      </dl>
+      @if (screen.deferred) { <p class="gap">Return to this session when you can practise aloud.</p> }
+      <p>{{screen.ending}}</p>
+      <div class="actions">
+        <button class="link" (click)="data.review()">Review expressions</button>
+        <button class="btn hot" (click)="data.continue()">{{screen.next}}</button>
+      </div>
+    } @else {
+      <div class="label">{{screen.label}}</div>
+      <h2>{{screen.title}}</h2>
+      <p>{{screen.prompt}}</p>
+      @if (screen.kind === 'question' && screen.slip) {
+        <div class="bd-file"><div class="bd-paper">
+          <div class="bd-stamp"><svg practiceIcon="mic"></svg> {{screen.stamp}}</div>
+          <dl>
+            @for (position of [0,2]; track position) {
+              <div><dt>{{screen.slip[position]}}</dt><dd lang="ja">{{screen.slip[position+1]}}</dd></div>
+            }
+          </dl>
+        </div></div>
+      }
+      @if (screen.audio; as audio) {
+        <div class="ar-controls">
+          <button type="button" class="btn" data-bd="play"><svg practiceIcon="audio"></svg> {{audio.label}}</button>
+          @if (!audio.transcript) { <button type="button" class="link" data-bd="text">Show transcript</button> }
+        </div>
+        <div id="bd-audio" class="small" role="status">{{audio.status}}</div>
+        @for (line of audio.transcript; track $index) {
+          <div class="ar-example" [badgeExample]="line"></div>
+        }
+      }
+      @if (screen.kind === 'question') {
+        <div [class.bd-badges]="screen.badges">
+          @for (option of screen.options; track $index) {
+            <button type="button" data-bd="choose" [attr.data-choice]="$index" [disabled]="option.disabled"
+                    [class.bd-tag]="screen.badges" [class.choice]="!screen.badges"
+                    [class.right]="option.mark === 'check'" [class.wrong]="option.mark === 'close'">
+              @if (screen.badges) {
+                <span [attr.lang]="option.japanese ? 'ja' : null">{{option.text}}</span>
+                @if (option.mark; as mark) { <svg [practiceIcon]="mark"></svg> }
+              } @else {
+                <span class="letter">@if (option.mark; as mark) { <svg [practiceIcon]="mark"></svg> } @else { {{'ABC'[$index]}} }</span>
+                <span>@if (option.japanese) { <span lang="ja">{{option.text}}</span> } @else { {{option.text}} }</span>
+              }
+            </button>
+          }
+        </div>
+        <div id="bd-feedback" aria-live="polite">
+          @if (screen.answer; as answer) {
+            <div class="feedback yes"><svg practiceIcon="check"></svg> {{answer.feedback}}</div>
+            @if (answer.model; as model) { <div class="ar-example" [badgeExample]="model"></div> }
+            <div class="actions"><button type="button" class="btn hot" data-bd="next">{{answer.next}}</button></div>
+          } @else if (screen.hint) { <div class="feedback">{{screen.hint}}</div> }
+        </div>
+      } @else {
+        @if (!screen.checked) {
+          <div class="ar-controls">
+            <button type="button" class="btn outline" data-bd="record" id="record"><svg practiceIcon="mic"></svg> Record myself</button>
+            @if (!screen.hint) { <button type="button" class="link" data-bd="hint">Help me answer</button> }
+          </div>
+          <div id="clip"></div>
+          <p class="small">Recording is optional. Play it back before opening help or moving on.</p>
+        }
+        @if (screen.examples.length) {
+          <h3 class="stack">{{screen.checked ? 'Compare your answer' : 'One possible answer'}}</h3>
+          @for (example of screen.examples; track $index) {
+            <div class="ar-example" [badgeExample]="example"></div>
+          }
+        }
+        @if (screen.checked) {
+          <div class="note">{{screen.feedback}}</div>
+          <h3 class="stack">How did you do?</h3>
+          @if (screen.supported) { <p class="small">You opened the transcript or a model before checking.</p> }
+          <div class="tools">
+            @if (!screen.supported) { <button type="button" class="btn" data-bd="independent">On my own</button> }
+            <button type="button" class="btn" [class.outline]="!screen.supported" data-bd="supported">With help</button>
+            <button type="button" class="link" data-bd="later">Practise later</button>
+          </div>
+          @if (screen.alternate) { <button type="button" class="link stack" data-bd="swap">Try a different cue</button> }
+        } @else {
+          <div class="actions">
+            <button type="button" class="btn hot" [attr.data-bd]="screen.first ? 'reply' : 'check'" [disabled]="screen.locked">{{screen.first ? 'Hear the next turn' : 'Check my answer'}}</button>
+          </div>
+        }
+      }
+    }
+    <div [hidden]="!data.showTools" practiceWords="" kind="controls"></div>
+    <practice-links [api]="data.links" />
+  </div>
+  @if (data.previous) { <button type="button" class="link stack" data-bd="prev">Previous step</button> }
+</section>

@@ -2,7 +2,7 @@
 // estimates of playable material, independent of the old tile labels (s.min).
 // Do not charge for controls, transcript/reading aids alongside playback,
 // optional model buttons, retries, alternate branches or the open review deck.
-const recordings = require('../../tests/word-recordings.json')
+const recordings = require('../../courses/ja/aobane/shared/word-recordings.json')
 
 function reading(id, fields) {
   let enWords = 0, jaChars = 0
@@ -21,7 +21,32 @@ function reading(id, fields) {
   return {id,kind:'read',enWords,jaChars}
 }
 
-module.exports = function pilots({arrivals,scenes,lessonAudio,audioLessons,lessonMixes,sequenceFor,courseMap}) {
+// One successful pass. The second rehearsal, transcript help, repeated takes and
+// model playback are optional. Reading an audio transcript is never charged twice.
+function measureSequence({steps,ending},{read,play,act}) {
+  steps.forEach((q,i)=>{
+    const key = 'desk-'+(i+1)
+    read(key+'-task', q.title, ...(q.prompts || [q.prompt]), ...(q.slip || []), ...(q.options || []))
+    q.clips?.forEach((clip,n)=>play(key+'-line-'+n,clip))
+    if (q.options) {
+      if (q.clips) act(key+'-listen','listen')
+      act(key+'-choice','mcq')
+    } else {
+      if (q.clips) act(key+'-turns','speak',q.prompts.length)
+      else act(key+'-recall','recall')
+      act(key+'-check','reflect')
+    }
+    read(key+'-feedback',q.feedback)
+  })
+  read('desk-end',ending)
+}
+
+module.exports = function pilots({arrivals,scenes,lessonAudio,audioLessons,delivery,sequence,courseMap}) {
+  // Select the same takes as the player, without rendering words or slides.
+  function performance(track,scene) {
+    const mode = delivery(track,{scene,examples:'guided'})
+    return track.versions?.[mode] ?? track
+  }
   const sessions = []
   const lessons = new Map()
   for (const lesson of audioLessons.values()) {
@@ -33,7 +58,7 @@ module.exports = function pilots({arrivals,scenes,lessonAudio,audioLessons,lesso
     const lesson = lessons.get(id)
     let notes = 'Practice only. No audio lesson or Clear replay credited.'
     if (lesson) {
-      const chapters = lessonMixes({scene:'natural',examples:'guided'},lesson)
+      const chapters = lesson.chapters.map(t=>performance(t,'natural'))
       for (const [i,track] of chapters.entries()) {
         activities.push({id:'chapter-'+(i+1),kind:'audio',source:lesson.path+track.file,
           ms:Math.round(track.duration*1000)})
@@ -41,7 +66,7 @@ module.exports = function pilots({arrivals,scenes,lessonAudio,audioLessons,lesso
       // Keep the natural replay in the complete lesson. Add only the separate
       // Clear dialogue. The embedded speaking windows already run on this clock.
       if (lesson.chapters[lesson.replay]?.versions?.clear) {
-        const clear = lessonMixes({scene:'clear',examples:'guided'},lesson)[lesson.replay]
+        const clear = performance(lesson.chapters[lesson.replay],'clear')
         activities.push({id:'clear-replay',kind:'clear',source:lesson.path+clear.file,
           ms:Math.round(clear.duration*1000)})
         notes = 'Natural scene and Guided examples, including the final natural replay. One additional Clear replay. Embedded answer windows count only inside the audio.'
@@ -66,7 +91,7 @@ module.exports = function pilots({arrivals,scenes,lessonAudio,audioLessons,lesso
   for (const s of arrivals) {
     const {read,act,play} = session(s.id,courseMap.sessions.get(s.sessionId),s.title)
     if (s.kind==='sequence') {
-      sequenceFor(s).measure({read,act,play})
+      measureSequence(sequence(s),{read,act,play})
       continue
     }
     const hear = (id,i)=>play(id,s.lines[i].clip)

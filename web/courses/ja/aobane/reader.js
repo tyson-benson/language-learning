@@ -1,0 +1,98 @@
+// Shared course data for the player, dashboard and production tooling.
+// Packages register by the permanent ID and revision from session-index.js.
+// Only the browser installs a network loader. The CLI registers from disk.
+const SessionPackages = (() => {
+  const loaded=new Map()
+  function revision(id) {
+    if (!Object.hasOwn(sessionRevisions,id)) throw Error('Unknown lesson package')
+    return sessionRevisions[id]
+  }
+  function register(id,version,payload) {
+    if (version!==revision(id)) throw Error('Lesson version mismatch')
+    loaded.set(id,payload)
+  }
+  function get(id) {
+    if (!loaded.has(id)) throw Error('Lesson package unavailable '+id)
+    return loaded.get(id)
+  }
+  return {register,get,has:id=>loaded.has(id),revision}
+})()
+
+const CourseReader = (() => {
+  const sheets = new Map(foundationSheets.map(sheet => [sheet.id, sheet]))
+  const kanaIds = ['hiragana', 'katakana']
+  for (const [index, id] of kanaIds.entries()) {
+    const rows = Kana.charts.filter(chart => index || chart.id !== 'loan')
+      .flatMap(chart => chart.rows.flat().filter(Boolean)).map(sound => [
+        index ? sound.k : sound.h, index ? sound.k : sound.h, sound.r, sound.r
+      ])
+    sheets.set(id, {id, title: index ? 'Katakana' : 'Hiragana', rows, group: 0})
+  }
+
+  const pairs = {...coreWays,...advancedWays,...fandomWays,...snowWays,...loveWays,...moreWays}
+  const entries = new Map()
+  function add(key, ref, title, text, gloss, pair, clip) {
+    const [styles, here, other, alternate, note, altKana, kana] = pair
+    const {track,band} = courseMap.byId.get(ref)
+    const options = [
+      {style:styles[0], audience:here, text, reading:kana, clip},
+      {style:styles[1], audience:other, text:alternate, reading:altKana}
+    ]
+    entries.set(key, {key,ref,title,gloss,note,track,band,options})
+  }
+  for (const m of curriculum) {
+    m.episodes.forEach((e,i) => {
+      const pilot = scenes.find(s => s.ref===m.id && s.ep===i+1 && s.phrase===e.example)
+      add(m.id+'-'+(i+1),m.id,e.title,e.example,e.gloss,pairs[m.id][i],pilot && lessonAudio[m.id].phrase)
+    })
+  }
+  // Ren’s name is written in hiragana for the first curriculum example.
+  entries.get('B01-1').options[0].clip = 'intro-0'
+  // A third audience makes sense for an interview, but would be unusual in the club.
+  const fan = entries.get('FB02-2')
+  fan.options.push({style:'r',audience:'Invited guest at a screening',text:'何話までご覧になりましたか。',reading:'なんわ まで ごらん に なりました か。'})
+  fan.note += ' ご覧になる honours the guest who watched. For your own viewing, use 見ました.'
+  const bus = scenes.find(s=>s.ref==='B01')
+  add('bus','B01',bus.title,bus.phrase,bus.meaning,
+    ['pc','Driver at the station','Friend beside you','ねえ、これ青羽行き？','すみません gets the driver’s attention. A friend can follow your glance and これ.',
+     'ねえ、これ あおばねゆき？','すみません。あおばねゆき です か。'],lessonAudio.B01.phrase)
+  function pilotKey(s) { return s.ref==='B01' ? 'bus' : s.ref+'-'+s.ep }
+
+  for (const chapter of chapters) {
+    const [index,pair] = storyWays[chapter.id]
+    const [who,text,en] = chapter.lines[index]
+    const clip = Object.keys(recordings).find(k=>recordings[k].text===text && cast[recordings[k].speaker].name===who)
+    add('story-'+chapter.id,chapter.id,courseMap.byId.get(chapter.id).module.title,text,en,pair,clip)
+  }
+  const desk = [
+    ['greet','intro-0','Hello. I’m Ren.','ph','New passenger','Visiting delegation','こんにちは。レンと申します。','です suits a first meeting at the station. と申します gives a more formal introduction.','こんにちは。れん と もうします。','こんにちは。れん です。'],
+    ['name','intro-11','And your name?','ph','Passenger at the desk','Guest on a business call','お名前を伺ってもよろしいですか。','The desk gives お名前は？ a clear context. With a caller, 伺う presents your request humbly.','おなまえ を うかがって も よろしい です か。','おなまえ は？'],
+    ['ren','intro-6','I’m Ren.','ph','Passenger arriving in town','Hosts at a reception','レンと申します。','Keep both beats of レン in either introduction. Use 申します when giving your own name formally.','れん と もうします。','れん です。'],
+    ['hello','intro-10','Hello.','pc','New arrival','Close friend at the café','やっほー！','A cheerful やっほー fits a reunion with a friend. Start with こんにちは when you meet the staff.','やっほー！','こんにちは。'],
+    ['confirm','intro-14','Are you Ren?','pc','Someone at the station','Online friend you know well','レン？','When meeting someone in person for the first time, さんですか makes a gentle check.','れん？','れん さん です か。'],
+    ['repeat','intro-12','Sorry. Could you say that again?','pc','Station worker','Friend on the platform','ごめん、もう一回言って。','The apology changes too. Try ごめん with a friend and すみません at the desk.','ごめん、もう いっかい いって。','すみません。もう いちど おねがいします。'],
+    ['yes','intro-15','Yes, that’s right.','pc','Someone checking a name','Friend checking a name','うん、そうだよ。','はい confirms the name here. Mid-story, the same はい can just show that you’re listening.','うん、そう だ よ。','はい、そう です。'],
+    ['who','intro-17','Which person is Ren?','rc','Staff at the desk','Friend looking at a photo','レンってどの人？','どなた asks about a person respectfully. Friends going through photos might ask どの人？','れん って どの ひと？','れん さん は どなた です か。'],
+    ['thanks','B01-last','Thank you.','pc','Passenger at the desk','Friend handing you a badge','ありがとう。','Listen for ございます after ありがとう. Even with a friend, keeping it can give a thank-you extra weight.','ありがとう。','ありがとう ございます。']
+  ]
+  for (const [key,clip,gloss,...pair] of desk)
+    add(key,'B01','At the station',recordings[clip].text,gloss,pair,clip)
+  // A sound drill has no politeness level. Use Ren’s introduction for transfer.
+  const arrivalsKeys = arrivals.map(s=>s.way)
+  const podcastKeys = stationAudio.find(a=>a.id==='meet-ren').ways
+
+  function delivery(track,{scene,examples}) {
+    return track.versions?.guided ? examples : track.versions ? scene : 'natural'
+  }
+  function sequence(session) {
+    return SessionPackages.get(session.sessionId).sequence
+  }
+  return {
+    tracks, levels, courseMap, scenes, arrivals, chapters, lessonAudio, recordings, cast,
+    foundationTopics, sheets, kanaIds, entries, pilotKey, arrivalsKeys, podcastKeys,
+    audioLessons:buildAudioLessons(pilotKey), delivery, sequence, GuideData
+  }
+})()
+
+// Existing lesson controllers read this name directly.
+const {audioLessons} = CourseReader

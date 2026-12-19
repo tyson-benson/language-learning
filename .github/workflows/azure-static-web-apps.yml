@@ -3,10 +3,10 @@ name: Test and publish the learning studio
 on:
   pull_request:
     branches: [main]
-    paths: ['web/**', 'courses/**', 'tools/**', 'schemas/**', 'tests/**', 'production/**', 'infra/**', '.gitattributes', '.github/workflows/azure-static-web-apps.yml']
+    paths: ['platform/**', 'package.json', 'package-lock.json', 'web/**', 'courses/**', 'tools/**', 'schemas/**', 'tests/**', 'production/**', 'infra/**', '.gitattributes', '.github/workflows/azure-static-web-apps.yml']
   push:
     branches: [main]
-    paths: ['web/**', 'courses/**', 'tools/**', 'schemas/**', 'infra/**', '.gitattributes', '.github/workflows/azure-static-web-apps.yml']
+    paths: ['platform/**', 'package.json', 'package-lock.json', 'web/**', 'courses/**', 'tools/**', 'schemas/**', 'infra/**', '.gitattributes', '.github/workflows/azure-static-web-apps.yml']
   workflow_dispatch:
 
 permissions:
@@ -32,6 +32,9 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24
+          cache: npm
+      - name: Install pinned build dependencies
+        run: npm ci --ignore-scripts
       - name: Check recordings, source manifests and lessons
         run: |
           git lfs fsck --objects --pointers HEAD
@@ -43,6 +46,10 @@ jobs:
           node infra/build-site.cjs --media-base https://samplemedia.blob.core.windows.net/media
           node -e "require('./infra/verify-media.cjs').readRelease('https://sample.azurestaticapps.net')"
           node infra/size.mjs dist/site
+      - name: Exercise the dashboard and player with local media
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:browser
       - name: Check the configured publication package
         run: |
           if [[ -n "$MEDIA_BASE_URL" ]]; then
@@ -69,6 +76,9 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24
+          cache: npm
+      - name: Install pinned build dependencies
+        run: npm ci --ignore-scripts
       - name: Build from the checked commit and validate the deployment settings
         env:
           AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}

@@ -1,0 +1,77 @@
+@let data = api();
+@let log = summary();
+<studio-tracks [api]="data.tracks" />
+<div class="intro">
+  <div class="label">Practice log</div>
+  <h1>{{data.title}}</h1>
+  <p>Speaking is self-assessed. Your deck has {{data.history}} review attempt{{data.history === 1 ? '' : 's'}} across all tracks.</p>
+</div>
+<div class="grid">
+  <div class="box" style="margin:0">
+    <div class="metric">{{log.completed}} / {{log.rows.length}}</div>
+    <p>Pilots completed</p>
+  </div>
+  <div class="box" style="margin:0">
+    <div class="metric">{{data.totalCards}}</div>
+    <p>Expressions in this track</p>
+  </div>
+  <div class="box" style="margin:0">
+    <div class="metric">{{data.dueCards}}</div>
+    <p>Cards due in this track</p>
+  </div>
+</div>
+<div class="box">
+  @for (row of log.rows; track row.ref) {
+    <div class="line between">
+      <div>
+        <div class="label">{{row.ref}} · {{row.level}}</div>
+        <h3 [id]="'practice-' + row.ref">{{row.title}}</h3>
+        <p class="gap"><b>Reading</b> · {{row.read}} &nbsp; <b>Listening</b> · {{row.listen}}<br><b>Speaking</b> · {{row.speak}}</p>
+      </div>
+      <button class="btn outline" [attr.aria-describedby]="'practice-' + row.ref" (click)="data.practice(row.ref)">{{row.action}}</button>
+    </div>
+  }
+</div>
+@if (data.ways.length) {
+  <div class="box fd-progress">
+    <h2>Ways to say it</h2>
+    <p>Latest self-checks in this track, counted separately for each audience.</p>
+    <p><b>Recognised the context</b> · {{log.notice}}</p>
+    <p><b>Said it independently</b> · {{log.say}}</p>
+  </div>
+}
+<div class="box fd-progress">
+  <div class="between">
+    <h2 id="progress-topics">Foundations</h2>
+    <button #allTopics class="link" aria-haspopup="dialog" (click)="data.openTopic('topics', allTopics)">All topics <svg studioIcon="chev"></svg></button>
+  </div>
+  @if (data.topics.length) {
+    <p>Your latest self-checks across all stories. Each score shows items recalled out of those tried.</p>
+    <table aria-labelledby="progress-topics">
+      <thead>
+        <tr>
+          <th scope="col">Topic</th>
+          @for (skill of data.skills; track skill) {
+            <th scope="col">{{skill}}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (topic of data.topics; track topic.id) {
+          <tr>
+            <th scope="row"><button #openTopic class="link" aria-haspopup="dialog" (click)="data.openTopic(topic.id, openTopic)">{{topic.title}}</button></th>
+            @for (score of topic.scores; track $index) {
+              <td>{{score.count ? score.recalled + '/' + score.count : '–'}}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <p>Practise a topic in any story to track your reading, listening and speaking here.</p>
+  }
+</div>
+<div class="tools">
+  <button class="btn" (click)="data.review()">Review this track</button>
+  <button class="link" aria-haspopup="dialog" (click)="data.confirmReset()">Reset {{data.languageName}} progress</button>
+</div>

@@ -3,15 +3,7 @@ const Foundations = (() => {
   const groups = ['Sounds and writing', 'Numbers and quantities', 'Time and calendar',
     'People and feelings', 'The world around us', 'Everyday life', 'Actions and descriptions', 'Building sentences', 'Conversation and speech styles']
   const skills = ['Reading', 'Listening', 'Speaking']
-  const sheets = new Map(foundationSheets.map(sheet => [sheet.id, sheet]))
-  const kanaIds = ['hiragana', 'katakana']
-  for (const [index, id] of kanaIds.entries()) {
-    const rows = Kana.charts.filter(chart => index || chart.id !== 'loan')
-      .flatMap(chart => chart.rows.flat().filter(Boolean)).map(sound => [
-        index ? sound.k : sound.h, index ? sound.k : sound.h, sound.r, sound.r
-      ])
-    sheets.set(id, {id, title: index ? 'Katakana' : 'Hiragana', rows, group: 0})
-  }
+  const {sheets,kanaIds} = CourseReader
   const arrivalTopics = arrivals.map(s=>s.topics)
   const podcast = stationAudio.find(a=>a.id==='meet-ren').topics
   const related = {

@@ -7,6 +7,8 @@ Choose a language tag for the teaching language and a permanent ID for the parti
 | `web/catalog.js` | Trusted catalogue entries and the load order for each course |
 | `web/index.html` and `web/shared/boot.js` | Select a registered course, load its styles and scripts, and display the language switcher when there are multiple entries |
 | `web/shared/platform.js` | Cancel stale audio callbacks, play recordings and playlists, save progress per course, schedule reviews |
+| `platform/studio.ts` | Typed course, progress, review, media and storage interfaces for the [learner dashboard](frontend-architecture.md) |
+| `platform/aobane/adapter.ts` | Translate Japanese session IDs, bookmarks and player commands for the dashboard |
 | `web/courses/ja/aobane/` | Japanese script, readings, track navigation, exercises, role-play, voice choices, artwork and fonts |
 | `tests/` | Platform isolation, content checks, and interactive learning paths with simulated browser I/O |
 
@@ -37,9 +39,11 @@ Choose a language tag for the teaching language and a permanent ID for the parti
 
 Start with the [file map, naming and build guide](course-structure.md).
 
+The catalogue lists Aobane’s `content` scripts first. Keep those independent of the browser and generated study times. Both the web app and the [headless loader](../tools/course-reader.cjs) use the same [course reader](../web/courses/ja/aobane/reader.js) and package revisions. The browser adds view scripts and loads packages on demand. The production CLI reads all packages from disk. The measured word recordings live in `courses/ja/aobane/shared/word-recordings.json`.
+
 - The [E01 session sources](../courses/ja/aobane/modules/B01/episodes/E01/sessions/) and `arrivals.js` handle the station route and its first eight sessions. A learner can replay a line slowly, use a transcript, take a speaking turn and schedule review. The vowel exercise uses five separated sounds from one take by Ren. Session six adds optional local background noise.
-- The [S009 chapters and exercises](../courses/ja/aobane/modules/B01/episodes/E01/sessions/S009/) and `badge-desk.js` add session B01-09. Match a recording by its clip key and a station lesson by its `practice` key. Preserve activity IDs and turn order when editing a handover. Its `measure` function follows the same prompts and clips as the learner. Rebuild the [production register](../production/ja-aobane/README.md) after any required text, audio or route change.
-- `scenes.js`, `special.js`, `love.js` and `openers.js` define playable scenes. Their order preserves saved progress from the original app. Append new scenes or supply a migration before changing their order. Add the new reference to the track and level mapping in `app.js`.
+- The [S009 chapters and exercises](../courses/ja/aobane/modules/B01/episodes/E01/sessions/S009/) and `badge-desk.js` add session B01-09. Match a recording by its clip key and a station lesson by its `practice` key. Preserve activity IDs and turn order when editing a handover. The `measureSequence` function in [pilots.cjs](../production/ja-aobane/pilots.cjs) uses the same exercise sequence as the learner. Rebuild the [production register](../production/ja-aobane/README.md) after any required text, audio or route change.
+- `scenes.js`, `special.js`, `love-scenes.js` and `openers.js` define playable scenes. Their order preserves saved progress from the original app. Append new scenes or supply a migration before changing their order. Add the new reference to the track and level mapping in `app.js`.
 - `curriculum.js`, `modules.js` and `love-data.js` hold the wider plans and story chapters. The generated `course-map.js` reads narrative order, themes and pacing from the compiled manifests. The four Japanese tracks share a review deck.
 - `recordings.js` maps stable character keys to approved ElevenLabs voices and stable line IDs to Japanese text and speakers. `lessonAudio` maps each exercise slot, alternate response and review card to its recording. A clip ID resolves to `audio/<id>.mp3`. Use the character key to select the correct voice, even when two people say the same words.
 - Keep API keys, signed links, raw audition takes and learner recordings out of source control. Keep the bundled font licences with their font files. A new recording should be reviewed for correct names, pitch, pauses, readings and speaker continuity before replacing a selected performance.

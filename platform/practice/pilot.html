@@ -1,0 +1,146 @@
+@let data = api();
+@let task = data.activity;
+<section class="narrow">
+  <div class="lessonbar">
+    <div class="between">
+      <div>
+        <div class="label">{{data.level}} · {{data.ref}} / {{data.episode}}</div>
+        <h2>{{data.title}}</h2>
+      </div>
+      <button class="iconbtn" aria-label="Exit lesson" (click)="data.leave()"><svg practiceIcon="close"></svg></button>
+    </div>
+    <div class="steps">
+      @for (i of [0,1,2,3]; track i) {
+        <span [class.done]="i < data.step" [class.current]="i === data.step"></span>
+      }
+    </div>
+  </div>
+  <div class="box lesson">
+    @switch (task.kind) {
+      @case ('expression') {
+        <div class="label">Meet the expression · {{task.speaker}}</div>
+        <h2>{{data.subtitle}}</h2>
+        <p>{{task.about}}</p>
+        <div class="sample">
+          <div style="display:contents" [practiceWords]="task.phrase" kind="pair" [settings]="{furigana:true}"></div>
+          <div class="audio">
+            <button class="btn" (click)="data.play('phrase')"><svg practiceIcon="audio"></svg> Listen</button>
+            <button class="btn outline" (click)="data.play('phrase',true)">Slow</button>
+            @if (task.romaji) {
+              <button class="link" (click)="roman.set(!roman())" [attr.aria-expanded]="roman()">Rōmaji</button>
+              <span [hidden]="!roman()">{{task.romaji}}</span>
+            }
+          </div>
+          <div style="display:contents" practiceWords="" kind="controls"></div>
+        </div>
+        <practice-links [api]="task.ways" />
+        <p>{{task.notice}}</p>
+        <div class="actions"><button class="btn hot" (click)="data.move(1)">Try reading</button></div>
+      }
+      @case ('quiz') {
+        @let q = task.question;
+        <div class="label">{{task.reply ? 'Listening' : 'Reading'}}</div>
+        <h2>{{q.q}}</h2>
+        <p>{{q.context}}</p>
+        @if (q.lines) {
+          <div class="jp sample" lang="ja">@for (line of q.lines; track $index) { @if (!$first) { <br> }{{line}} }</div>
+        }
+        @if (task.reply) {
+          <div class="audio">
+            <button class="btn" (click)="data.listen(false)"><svg practiceIcon="audio"></svg> Play reply</button>
+            <button class="btn outline" (click)="data.listen(true)">Slow</button>
+            <button class="link" (click)="data.transcript()">Show transcript</button>
+          </div>
+          <div id="transcript" class="sample" hidden>
+            <div style="display:contents" [practiceWords]="task.reply" kind="pair" [settings]="{optional:true}"></div>
+            <div style="display:contents" practiceWords="" kind="controls" [settings]="{showEnglish:true}"></div>
+          </div>
+        }
+        <div id="answers">
+          @for (option of q.opts; track $index; let i = $index) {
+            <button class="choice" [disabled]="attempts.has(i) || !!result()?.correct"
+              [class.right]="attempts.get(i) === true" [class.wrong]="attempts.get(i) === false" (click)="choose(i)">
+              <span class="letter">{{'ABC'[i]}}</span><span [class.jp]="q.ja" [attr.lang]="q.ja ? 'ja' : null">{{option}}</span>
+            </button>
+          }
+        </div>
+        <div id="feedback" aria-live="polite">
+          @if (result(); as grade) {
+            @if (grade.correct) {
+              <div class="feedback yes"><b>That’s right.</b> {{grade.message}}</div>
+              <div class="actions">
+                <button class="btn hot" (click)="data.move(data.step+1)">{{task.reply ? 'Practise speaking' : 'Try listening'}}</button>
+              </div>
+            } @else {
+              <div class="feedback">Try again. {{grade.message}}</div>
+            }
+          }
+        </div>
+      }
+      @case ('speaking') {
+        <div class="label">Speaking · Two turns</div>
+        <h2>Talk it through</h2>
+        <p>{{task.prompt}}</p>
+        <div class="tools">
+          <button id="record" class="btn outline" (click)="data.record()"><svg practiceIcon="mic"></svg> Record myself</button>
+          <button class="link" (click)="data.showModel()">See one possible answer</button>
+        </div>
+        <div id="clip"></div>
+        <p class="small gap">Say it aloud or record up to 45 seconds. Recording is optional and stays in this tab.</p>
+        <div id="model" hidden class="sample">
+          <div style="display:contents" [practiceWords]="task.model" kind="pair" [settings]="{optional:true}"></div>
+          <button class="link gap" (click)="data.play('answer')"><svg practiceIcon="audio"></svg> Listen to the model</button>
+        </div>
+        @if (!reply()) {
+          <div class="actions" id="turn"><button class="btn hot" (click)="nextTurn(false)">Hear the reply</button></div>
+        }
+        <div id="reply">
+          @if (reply(); as line) {
+            <div class="divider"></div>
+            <h3>Your second turn</h3>
+            <p class="label">{{line.speaker}}</p>
+            <div class="sample">
+              <div style="display:contents" [practiceWords]="line.clip" kind="pair" [settings]="{optional:true}"></div>
+              <button class="link gap" (click)="data.play('reply')"><svg practiceIcon="audio"></svg> Replay</button>
+            </div>
+            <p>{{line.follow}}</p>
+            <div class="actions"><button class="btn" (click)="compare()">Compare and self-assess</button></div>
+            @if (line.alternate) { <button class="link gap" (click)="nextTurn(true)">Try a different reply</button> }
+            <div id="compare">
+              @if (comparing()) {
+                <div class="sample">
+                  <div style="display:contents" [practiceWords]="line.example" kind="pair" [settings]="{context:data.ref}"></div>
+                  <button class="link gap" (click)="data.play('last')"><svg practiceIcon="audio"></svg> Hear example</button>
+                </div>
+                <h3>How did you do?</h3>
+                <ul class="checklist">@for (point of line.criteria; track $index) { <li>{{point}}</li> }</ul>
+                <p class="small">Different wording is fine. Choose the option that matches your attempt.</p>
+                <div class="tools">
+                  <button class="btn" (click)="data.rate('independent')">On my own</button>
+                  <button class="btn outline" (click)="data.rate('supported')">With help</button>
+                  <button class="link" (click)="data.rate('later')">Practise later</button>
+                </div>
+              }
+            </div>
+          }
+        </div>
+        <div style="display:contents" practiceWords="" kind="controls" [settings]="{showEnglish:true}"></div>
+      }
+      @case ('complete') {
+        <div class="label"><svg practiceIcon="check"></svg> Pilot complete</div>
+        <h2>{{data.subtitle}}</h2>
+        <p>{{task.summary}}</p>
+        <div class="note stack"><b>Next time, change the situation</b>{{task.checkpoint}}</div>
+        <p class="gap">Three expressions from this lesson are in your review deck.</p>
+        <div class="actions">
+          <button class="link" (click)="data.leave()">All lessons</button>
+          <button class="btn hot" (click)="data.review()">Review expressions</button>
+        </div>
+      }
+    }
+    <practice-links [api]="data.links" />
+  </div>
+  @if (data.step > 0 && data.step < 4) {
+    <button class="link stack" (click)="data.move(data.step-1)">Previous step</button>
+  }
+</section>

@@ -2,7 +2,8 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const {readSources,pack,assemble,sync,modulePace} = require('../tools/course-map.cjs')
 const {courseMap,tracks,levels,audioLessons} = require('./audio-data')
-const {build,brief} = require('../production/ja-aobane/plan.cjs')
+const {readCourse} = require('../tools/course-reader.cjs')
+const {build,buildFrom,brief} = require('../production/ja-aobane/plan.cjs')
 const {minute,hour} = require('../production/ja-aobane/timing.cjs')
 
 test('the generated map preserves the approved 1,272 issue keys, parents and time allocations',()=>{
@@ -110,20 +111,17 @@ test('the map rejects unreachable, misparented and ambiguous content before buil
 })
 
 test('production briefs retain Ways, sessions and checkpoint ownership when episodes move',()=>{
-  const m = courseMap.byId.get('B01').module
-  const original = m.episodes
-  try {
-    const [station,second,bus,fourth,checkpoint] = original
-    m.episodes = [checkpoint,bus,station,second,fourth]
-    const plan = build()
-    const row = plan.episodes.get('B01-E03')
-    assert.equal(row.position,2)
-    assert.equal(row.ways.key,'B01-3')
-    assert.equal(row.sessions[0].canonicalId,'B01-E03-S001')
-    assert.equal(row.targetMs,240*minute)
-    assert.match(brief(plan,'B01-E05').body,/\*\*Independent checkpoint\*\*/)
-    assert.match(brief(plan,'B01-E04').body,/\*\*Build towards\*\*/)
-  } finally {
-    m.episodes = original
-  }
+  const reader = readCourse('ja-aobane')
+  const m = reader.courseMap.byId.get('B01').module
+  const [station,second,bus,fourth,checkpoint] = m.episodes
+  m.episodes = [checkpoint,bus,station,second,fourth]
+  const plan = buildFrom(reader)
+  const row = plan.episodes.get('B01-E03')
+  assert.equal(row.position,2)
+  assert.equal(row.ways.key,'B01-3')
+  assert.equal(row.sessions[0].canonicalId,'B01-E03-S001')
+  assert.equal(row.targetMs,240*minute)
+  assert.match(brief(plan,'B01-E05').body,/\*\*Independent checkpoint\*\*/)
+  assert.match(brief(plan,'B01-E04').body,/\*\*Build towards\*\*/)
+  assert.equal(build().episodes.get('B01-E03').position,3)
 })

@@ -1,0 +1,66 @@
+@let deck = api();
+<section class="narrow">
+  <div class="intro">
+    <div class="label">Spaced repetition</div>
+    <h1>Review expressions</h1>
+    <p>Say the Japanese aloud before revealing the model. Each rating sets the next review time.</p>
+  </div>
+  <div class="tabs filters" role="group" aria-label="Review by track">
+    @for (option of deck.filters; track option.id) {
+      <button [class.on]="deck.filter === option.id" [attr.aria-pressed]="deck.filter === option.id"
+              (click)="deck.selectFilter(option.id)">{{option.label}} · {{option.due}}</button>
+    }
+  </div>
+  <div class="box">
+    @if (deck.card; as card) {
+      <div class="between">
+        <span class="tag">{{card.track}} · {{card.ref}}</span>
+        <b>{{card.due}} due</b>
+      </div>
+      <div class="flash">
+        <div class="label center">{{card.level}} · {{card.title}}</div>
+        <p id="review-prompt">{{card.prompt}}</p>
+        @if (deck.revealed) {
+          <div id="review-answer" class="jp gap" lang="ja">{{card.text}}</div>
+          @if (card.style) {
+            <b class="small">{{card.style}}</b><br>
+          }
+          @if (card.reading && card.reading !== card.text) {
+            <span lang="ja">{{card.reading}}</span><br>
+          }
+          <button #nextAction class="link gap" aria-describedby="review-answer" (click)="deck.listen()"><svg studioIcon="audio"></svg>&ngsp;Listen</button>
+          @if (card.note) {
+            <p class="small gap">{{card.note}}</p>
+          }
+        } @else {
+          <button #nextAction class="btn stack" aria-describedby="review-prompt" (click)="advance($event)">Reveal answer</button>
+        }
+      </div>
+      @if (deck.revealed) {
+        <p id="review-question" class="center">How easily did you recall it?</p>
+        <div class="rating" role="group" aria-labelledby="review-question">
+          <button class="btn outline" (click)="advance($event, 0)">Again<small>10 min</small></button>
+          <button class="btn outline" (click)="advance($event, 1)">Hard<small>1 day</small></button>
+          <button class="btn" (click)="advance($event, 2)">Good<small>{{card.interval}} day{{card.interval > 1 ? 's' : ''}}</small></button>
+        </div>
+      }
+    } @else {
+      <h2 id="review-status">{{deck.total ? 'All caught up' : deck.foundations ? 'Build a Foundations deck' : 'Build your first deck'}}</h2>
+      <p class="gap">@if (deck.total) {
+        Your next review here is due {{deck.next}}.
+      } @else if (deck.foundations) {
+        Use + beside a word or phrase to add it to Review.
+      } @else {
+        Complete a pilot lesson or save any example from the curriculum.
+      }</p>
+      <div class="tools">
+        @if (deck.foundations) {
+          <button #nextAction class="btn" aria-describedby="review-status" aria-haspopup="dialog" (click)="deck.explore(nextAction)">Explore Foundations</button>
+        } @else {
+          <button #nextAction class="btn hot" aria-describedby="review-status" (click)="deck.startLesson()">{{deck.total ? 'Practise a lesson' : 'Start lesson'}}</button>
+          <button class="link" (click)="deck.browse()">Browse examples</button>
+        }
+      </div>
+    }
+  </div>
+</section>

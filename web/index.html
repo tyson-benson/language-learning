@@ -5,17 +5,19 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Language learning</title>
   <meta name="theme-color" content="#142f43">
-  <script src="catalog.js?v=9" defer></script>
-  <script src="shared/platform.js?v=7" defer></script>
+  <script src="catalog.js?v=11" defer></script>
+  <script src="shared/media-session.js?v=1" defer></script>
+  <script src="shared/platform.js?v=8" defer></script>
   <script src="shared/progress-ids.js?v=1" defer></script>
-  <script src="shared/boot.js?v=7" defer></script>
+  <!-- learning-shell -->
+  <script src="shared/boot.js?v=11" defer></script>
 </head>
 <body>
   <div id="languages" hidden></div>
   <header><div class="wrap head">
-    <button class="brand" id="brand" onclick="go('learn')"><img id="mark" width="44" height="44" alt=""><span id="course-title"></span></button>
+    <button class="brand" id="brand"><img id="mark" width="44" height="44" alt=""><span id="course-title"></span></button>
     <nav aria-label="Main navigation" id="nav"></nav>
-    <button class="sound" onclick="settings()" id="sound"></button>
+    <button class="sound" id="sound"></button>
   </div></header>
   <main class="wrap" id="app" tabindex="-1" aria-busy="true"><p>Loading lessons…</p></main>
   <footer class="wrap"><span id="course-name"></span><span>Learning studio</span><span id="save"></span></footer>

@@ -1,0 +1,112 @@
+@let data = api();
+@let current = state();
+@let unit = data.short ? 'Line' : 'Chapter';
+@let chapter = data.chapters[current.index]!;
+<section class="pod wg-scope" [class.pod-short]="data.short">
+  <div class="pod-heading">
+    <button class="link" data-control="back" (click)="data.control('back')">‹ All lessons</button>
+    <h1>{{data.title}}</h1><p>{{data.subtitle}}</p>
+    <span>{{data.badge}}</span>
+  </div>
+  <div class="pod-layout">
+    <div class="pod-main">
+      <!-- The slideshow and word guide keep stable nodes across transport updates. -->
+      <div class="pod-art"></div>
+      <div class="pod-now wg-pair">
+        <span id="pod-who"></span><p id="pod-words"></p>
+        <span id="pod-beats" lang="ja" aria-hidden="true" hidden></span>
+        <span id="pod-reading"></span><span id="pod-gloss" class="wg-en"></span>
+      </div>
+      <div class="pod-console">
+        <div class="pod-title">
+          <div>
+            <span id="pod-index">{{unit}} {{current.index + 1}} of {{data.chapters.length}}</span>
+            <h2 id="pod-title" aria-live="polite">{{current.title}}</h2>
+          </div>
+          <button data-control="loop" id="pod-loop" [hidden]="data.short" [attr.aria-pressed]="current.repeat === 'chapter'"
+                  aria-label="Repeat chapter" title="Repeat chapter" (click)="data.control('loop')">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 5h11l-2-2m2 2-2 2m2-2a4 4 0 0 1 4 4v2M18 19H7l2 2m-2-2 2-2m-2 2a4 4 0 0 1-4-4v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="pod-time">
+          <span id="pod-elapsed"></span>
+          <input #seek id="pod-seek" type="range" [attr.aria-label]="unit + ' position'" min="0" step=".01" value="0" (input)="data.seek(seek.valueAsNumber)">
+          <span id="pod-duration">{{current.lengths[current.index]}}</span>
+        </div>
+        <div class="pod-controls">
+          <button data-control="repeat" class="link" (click)="data.control('repeat')">Replay line</button>
+          @let prev = data.short ? 'Previous line' : 'Previous chapter';
+          <button data-control="prev" type="button" [title]="prev" [attr.aria-label]="prev" [disabled]="current.index === 0" (click)="data.control('prev')">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h3v16H5zm14 0L8 12l11 8z"/></svg>
+          </button>
+          <button data-control="toggle" type="button" [title]="current.playLabel" [attr.aria-label]="current.playLabel" (click)="data.control('toggle')">
+            @if (current.playing) {
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>
+            } @else { <svg studioIcon="play"></svg> }
+          </button>
+          @let next = data.short ? 'Next line' : 'Next chapter';
+          <button data-control="next" type="button" [title]="next" [attr.aria-label]="next" [disabled]="current.index === data.chapters.length - 1" (click)="data.control('next')">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M16 4h3v16h-3zM5 4l11 8-11 8z"/></svg>
+          </button>
+          <button data-control="line" [attr.aria-pressed]="current.repeat === 'line'" class="link" (click)="data.control('line')">{{current.repeat === 'line' ? 'Stop loop' : 'Loop line'}}</button>
+        </div>
+        <div class="pod-delivery" [hidden]="!data.multipleTakes">
+          <div class="pod-caption">
+            <strong id="pod-scope">{{current.guided ? 'Japanese examples' : 'Japanese dialogue'}}</strong>
+            <span id="pod-hint">{{current.hint}}</span>
+          </div>
+          <div class="pod-takes" role="group" aria-labelledby="pod-scope" aria-describedby="pod-hint">
+            <button type="button" data-take="guided" [hidden]="!current.guided" [attr.aria-pressed]="current.mode === 'guided'" (click)="data.take('guided')">Guided</button>
+            @for (option of data.options; track option[0]) {
+              <button type="button" [attr.data-take]="option[0]" [attr.aria-pressed]="current.mode === option[0]" (click)="data.take(option[0])">{{option[1]}}</button>
+            }
+          </div>
+        </div>
+        <p id="pod-error" role="status" [hidden]="!current.error">{{current.error}}</p>
+        <div id="pod-guide"></div>
+      </div>
+      <div id="pod-topics">
+        <button #ways type="button" class="ways-open" aria-haspopup="dialog" (click)="data.openShelf(chapter.ways,ways)">
+          <span class="ways-badge ways-{{chapter.style}}">{{chapter.label}}</span><span><svg studioIcon="talk"></svg> Ways to say it</span>
+        </button>
+        <div class="fd-links">
+          <button #topics class="fd-label" type="button" aria-haspopup="dialog" (click)="data.openShelf('topics',topics)"><svg studioIcon="book"></svg> Foundations</button>
+          @for (topic of chapter.topics; track topic.id) {
+            <button #sheet type="button" aria-haspopup="dialog" (click)="data.openShelf(topic.id,sheet)">{{topic.title}}<svg studioIcon="chev"></svg></button>
+          }
+        </div>
+      </div>
+    </div>
+    <aside class="pod-rail">
+      <div class="between"><h2>{{data.short ? 'Dialogue' : 'Chapters'}}</h2><span id="pod-length">{{current.duration}}</span></div>
+      <ol>
+        @for (item of data.chapters; track $index; let i = $index) {
+          <li><button [attr.data-chapter]="i" [attr.aria-current]="i === current.index ? 'step' : null" (click)="data.jump(i)">
+            <span class="pod-number">{{item.number}}</span><span><b>{{item.title}}</b><small>{{item.summary}}</small></span><time [id]="'pod-length-' + i">{{current.lengths[i]}}</time>
+          </button></li>
+        }
+      </ol>
+      @if (data.short) {
+        <button type="button" data-control="restart" class="btn outline" (click)="data.control('restart')"><svg studioIcon="play"></svg> Replay dialogue</button>
+      }
+      <div class="pod-replay" [hidden]="!data.replay">
+        <strong>Replay dialogue</strong>
+        <div>
+          @for (option of data.options; track option[0]) {
+            <button type="button" [attr.data-replay]="option[0]" [attr.aria-label]="'Replay dialogue · ' + option[1]" (click)="data.replayAs(option[0])"><svg studioIcon="play"></svg>{{option[1]}}</button>
+          }
+        </div>
+      </div>
+    </aside>
+  </div>
+  <div class="pod-next">
+    <p id="pod-invite">{{data.invitation}}</p>
+    <button class="btn hot" data-control="practice" (click)="data.control('practice')">{{data.practiceLabel}} <svg studioIcon="chev"></svg></button>
+  </div>
+  <details class="pod-transcript" [open]="data.short">
+    <summary>{{data.short ? 'Dialogue' : 'Chapter'}} transcript <svg studioIcon="chev"></svg></summary>
+    <p id="wg-help" [hidden]="!current.hasWords">Choose {{data.short ? 'a number' : 'a time'}} to play a line. Hover over a word or tap it for its meaning.</p>
+    <div id="pod-lines"></div>
+  </details>
+  <aside id="wg-card" aria-label="Word guide" hidden></aside>
+</section>
