@@ -113,7 +113,7 @@ npm run build
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist/site
 ```
 
-Open [the studio](http://127.0.0.1:8080/) and choose **Open learner dashboard** on Learn, or open [the Angular pilot](http://127.0.0.1:8080/?view=dashboard) directly. Choose **Use classic view** to switch back. Both views use the same player and save on the same origin. The bundled `dist/site/` directory also works when extracted and opened locally. Serving the raw `web/` directory gives the classic authoring preview without the compiled services or dashboard.
+Open [the studio](http://127.0.0.1:8080/) and choose **Open learner dashboard** on Learn, or open [the Angular pilot](http://127.0.0.1:8080/?view=dashboard) directly. Curriculum, Review and Progress open in Angular too. Choose **Use classic view** on Learn to switch all four screens back. Both views use the same player and save on the same origin. The bundled `dist/site/` directory also works when extracted and opened locally. Serving the raw `web/` directory gives the classic authoring preview without the compiled services or dashboard.
 
 The pilot plays saved MP3s without an API key or a live generation request. A Japanese system voice is used for additional reading material without a recording. The story reader includes four complete recorded scenes (LB01, LB04, LI05 and LA07). The Audio menu lets you listen to any of the 19 cast members.
 
@@ -127,7 +127,7 @@ The [hosting guide](infra/README.md) covers the Free plan, publishing from main 
 
 ### Test and extend
 
-Run the checks after installing dependencies. The browser checks exercise the most recent build in `dist/site/`.
+Run the checks after installing dependencies. The browser checks exercise the most recent build in `dist/site/`, including [visual comparisons with the classic course](docs/frontend-architecture.md#visual-regression-checks).
 
 ```sh
 node tools/course-map.cjs check

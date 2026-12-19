@@ -1,7 +1,10 @@
+import type {Page} from './pages.ts'
+import type {Icon} from './shared/icon.ts'
+
 // Everything the dashboard can see. Only the course adapter knows about the
 // original storage keys, script globals and numeric exercise positions.
 export type Course = Readonly<{ id: string; title: string; language: string; languageName: string }>
-export type Track = Readonly<{ id: string; title: string; art: string; reader: boolean }>
+export type Track = Readonly<{ id: string; title: string; art: string; reader: boolean; icon: Icon }>
 export type Session = Readonly<{
   id: string
   trackId: string
@@ -72,4 +75,4 @@ export function dashboard(studio: Studio, now: number) {
 
 export type Dashboard = ReturnType<typeof dashboard>
 export type DashboardView = { refresh(): void; destroy(): void }
-export type Mount = (host: HTMLElement, studio: Studio) => Promise<DashboardView>
+export type Mount = (host: HTMLElement, studio: Studio, currentPage?: () => Page) => Promise<DashboardView>

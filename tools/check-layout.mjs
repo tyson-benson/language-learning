@@ -1,0 +1,105 @@
+import {mkdir, writeFile} from 'node:fs/promises'
+import assert from 'node:assert/strict'
+
+// Render the same learner in two independent contexts. Compare in the same
+// browser run to avoid committing machine-dependent fonts or screenshot files.
+export async function checkLayout(browser, engine, base, serveMedia) {
+  const output = 'dist/visual/' + engine
+  const errors = []
+  const reference = process.env.PROTOTYPE_ORIGIN
+  if (reference && !['127.0.0.1','localhost'].includes(new URL(reference).hostname))
+    throw Error('Serve the prototype on loopback')
+  const pages = await Promise.all(['classic','dashboard'].map(async view=>{
+    const page = await browser.newPage({viewport:{width:1280,height:900},reducedMotion:'reduce'})
+    page.setDefaultTimeout(9000)
+    page.on('pageerror', e=>errors.push(e.message))
+    if (serveMedia) await page.route(serveMedia.url,serveMedia.handle)
+    await page.addInitScript(()=>{
+      localStorage.setItem('aobane.story.v1',JSON.stringify({
+        current:0, sessions:[{}], history:7,
+        arrivals:{'B01-01':{done:true,read:'First try',listen:'Retried',spoke:'independent'}},
+        cards:{'0-0':{stage:1,at:1000},'ex-B01-0':{stage:0,at:2000}},
+        speechPractice:{'B01-1':{notice:{0:true,1:false},say:{1:false}}},
+        foundationPractice:{desu:{0:{'です':true}}}
+      }))
+    })
+    await page.goto(view==='classic' && reference ? reference : base+'?view='+view)
+    await page.locator(view==='classic'?'.hero':'#session-title').waitFor()
+    await page.addStyleTag({content:'* {animation:none!important;transition:none!important;scroll-behavior:auto!important}'})
+    return page
+  }))
+  let count = 0
+  const diffs = []
+  async function capture(page, screen, width, variant) {
+    await page.setViewportSize({width,height:844})
+    await page.mouse.move(0,0)
+    const issues = await page.evaluate(async () => {
+      window.scrollTo(0,0)
+      await document.fonts.ready
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+      const result = []
+      if (document.documentElement.scrollWidth > innerWidth) result.push('horizontal scroll')
+      for (const el of document.querySelectorAll('main button,nav button,main .row,main .between,main .metric')) {
+        if (el.clientWidth && el.scrollWidth > el.clientWidth+1) result.push(el.textContent.trim().slice(0,36)+' overflows '+(el.scrollWidth-el.clientWidth)+'px')
+      }
+      const buttons = [...document.querySelectorAll('.route')]
+      if (buttons.length && new Set(buttons.map(b=>b.offsetHeight)).size > 1) result.push('uneven track controls')
+      const log = document.querySelector('.grid + .box')
+      if (log && log.getBoundingClientRect().top - log.previousElementSibling.getBoundingClientRect().bottom < 12)
+        result.push('no gap between progress summary and log')
+      const filters = [...document.querySelectorAll('.filters button')]
+      if (filters.length && filters.filter(b=>b.offsetTop===filters.at(-1).offsetTop).length === 1)
+        result.push('stranded review filter')
+      const skills = [...document.querySelectorAll('.skills strong')]
+      if (innerWidth>740 && skills.length && skills[0].offsetTop !== skills[1].offsetTop)
+        result.push('uneven skill labels')
+      return result
+    })
+    if (issues.length && !(reference && variant==='classic')) errors.push({variant,screen,width,issues:issues.slice(0,4)})
+    const png = await page.screenshot({fullPage:true,animations:'disabled'})
+    return {png, height:png.readUInt32BE(20), variant}
+  }
+  async function compare(screen, widths) {
+    for (const width of widths) {
+      const name = screen + '-' + width
+      const [a,b] = await Promise.all(pages.map((p,i)=>capture(p,screen,width,i?'angular':'classic')))
+      const match = a.png.equals(b.png)
+      if (!match || process.env.KEEP_VISUAL) {
+        await mkdir(output,{recursive:true})
+        for (const {png,variant} of [a,b]) await writeFile(output+'/'+name+'-'+variant+'.png',png)
+      }
+      if (!match) diffs.push([name,a.height,b.height])
+      count++
+    }
+  }
+  async function navigate(i, screen, selector) {
+    await Promise.all(pages.map(async(page,index)=>{
+      await page.locator('nav button').nth(i).click()
+      await page.locator((index?'studio-'+screen+' ':'')+selector).first().waitFor()
+    }))
+  }
+  try {
+    const widths = [320,390,768,1280]
+    await navigate(3,'progress','.metric')
+    await compare('progress',widths)
+    await navigate(2,'review','.flash')
+    await compare('question',[390,1280])
+    await Promise.all(pages.map(async p=>{
+      await p.getByRole('button',{name:'Reveal answer'}).click()
+      await p.locator('.rating').waitFor()
+    }))
+    await compare('answer',widths)
+    await navigate(1,'curriculum','.plan-module')
+    await compare('curriculum',widths)
+    await Promise.all(pages.map(async p=>{
+      await p.locator('.plan-module summary').first().click()
+      await p.locator('[data-episode="B01-E01"]').waitFor()
+    }))
+    await compare('expanded',widths)
+    console.log(engine, count-diffs.length+'/'+count, 'identical page captures',JSON.stringify(diffs))
+    assert.deepEqual(errors,[])
+    if (!reference) assert.deepEqual(diffs,[], 'Inspect the pairs in '+output)
+  } finally {
+    await Promise.all(pages.map(page=>page.close()))
+  }
+}

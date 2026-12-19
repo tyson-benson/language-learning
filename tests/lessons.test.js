@@ -244,6 +244,19 @@ test('review requires a reveal and a rating persists after reloading', () => {
   assert.ok(!reloaded.api.due().includes(id))
 })
 
+test('review displays the same interval as the scheduler for older out-of-range cards', () => {
+  const {api,db,run,element}=openCourse()
+  db.cards['0-0']={stage:8,at:1}
+  db.cards['ex-FB01-0']={stage:1,at:2}
+  api.go('review')
+  run('revealed=true;review()')
+  assert.match(element('app').innerHTML,/Good<small>60 days/)
+  assert.deepEqual([...api.reviewSnapshot().filters].map(f=>f.due),[2,1,1,0,0,0])
+  api.grade(2)
+  assert.equal(db.cards['0-0'].stage,5)
+  assert.equal(api.reviewSnapshot().card.id,'ex-FB01-0')
+})
+
 test('Meet Ren opens with the audio lesson, remembers a chapter and returns to the right practice step', () => {
   const storage = new Map()
   const first = openCourse(storage)

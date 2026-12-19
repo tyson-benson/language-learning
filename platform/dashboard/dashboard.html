@@ -1,23 +1,9 @@
 @let data = model();
-<div class="tracks" role="group" aria-label="Course track">
-  @for (track of reader.tracks; track track.id) {
-    <button [attr.aria-pressed]="track.id === data.track.id" (click)="chooseTrack(track.id)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        @switch (track.id) {
-          @case ('fandom') {<path d="M8 6h8c3 0 4 3 5 10s-4 4-6 0H9c-2 4-7 7-6 0S5 6 8 6ZM7 11h4m-2-2v4m6-1h.1m2-2h.1"/>}
-          @case ('snow') {<path d="m2 19 8-14 4 7 3-4 5 11H2Zm4-7 3 2 3-3 3 3"/>}
-          @case ('love') {<path d="M12 21 4 13C-2 6 7 0 12 7c5-7 14-1 8 6Z"/>}
-          @default {<path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/>}
-        }
-      </svg>
-      {{track.title}}
-    </button>
-  }
-</div>
+<studio-tracks [api]="picker()" />
 
 @if (data.next; as next) {
   <section class="feature" aria-labelledby="session-title">
-    <img class="landscape" [src]="data.track.art" alt="" fetchpriority="high">
+    <img class="landscape" [class.love]="data.track.id === 'love'" [src]="data.track.art" alt="" fetchpriority="high">
     <div class="story">
       <span class="kicker">{{next.level}} · {{next.episode}}</span>
       <h1 id="session-title">{{next.title}}</h1>

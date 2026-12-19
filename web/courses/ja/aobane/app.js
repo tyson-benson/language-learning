@@ -121,7 +121,7 @@ function save(reset=false){
  persistent=safe && (reset===true && progressStore.reset
    ? progressStore.reset(progressIds.snapshot(db))
    : progressStore.save(progressIds.snapshot(db)))
- dashboardView?.refresh()
+ studioView?.refresh()
  $('save').textContent=progressStore.health==='conflict'?'Conflicting saves · local copies preserved · session only':persistent?'Progress saved on this device':safe?'Session only · storage unavailable':'Session only · original progress preserved'
 }
 let page='learn', level=0,step=0,idx=0,show=false,follow=false,answer=false,feedback='',activeCard=null,revealed=false,recorder=null,stream=null,url='',timer=0,nonce=0,signalTimer=0
@@ -167,7 +167,7 @@ $('nav').addEventListener('click',event=>{
 
 // Keep a single set of player controllers and one progress record across views.
 // The raw course and the ZIP still open without a server or module loader.
-const dashboardView = globalThis.LearningShell?.connect({
+const studioView = globalThis.LearningShell?.connect({
  course, catalog, content:CourseReader, times:studyTimes.sessions,
  selected:()=>selected, progress:()=>db, bookmark:savedLesson,
  duration:lesson=>lesson.short?lessonLength(lesson.chapters):lessonDuration(lesson),
@@ -182,10 +182,10 @@ const dashboardView = globalThis.LearningShell?.connect({
    next.hash=''
    location.assign(next)
  },
- useClassic(){dashboardView.toggle(false);go('learn')}
-})
+ useClassic(){studioView.toggle(false);go('learn')}
+}, currentStudioPage)
 function cleanup({retainClips=false}={}){
- dashboardView?.hide()
+ studioView?.hide()
  Shelf.dismiss(false)
  leaveLesson(retainClips)
  nonce++
@@ -219,8 +219,8 @@ function lessonLink(id) {
    history.replaceState(null,'',url)
  } catch {}
 }
-function go(v,band=sceneLevel(db.current)){
- cleanup();page=v;activeCard=null;revealed=false;level=band;filter=-1;nav()
+function go(v,band=sceneLevel(db.current),reviewTrack=-1){
+ cleanup();page=v;activeCard=null;revealed=false;level=band;filter=reviewTrack;nav()
  if (v!=='curriculum') lessonLink()
  const draw={learn:home,curriculum:map,review:review,progress:progress}
  draw[v]()
@@ -232,11 +232,14 @@ for (const type of ['focusin','pointerover']) {
    if(id)warmLesson(id)
  })
 }
-function home(){
- if(dashboardView?.show(main,()=>{
-   home()
+function showStudio(classic){
+ return studioView?.show(main,()=>{
+   classic()
    signal('Dashboard unavailable. Your lessons are open in classic view.')
- }))return
+ })
+}
+function home(){
+ if(showStudio(home))return
  const t=tracks[selected]
  const order=scenes.map((_,i)=>i).filter(i=>sceneTrack(i)===selected && (selected===0 || scenes[i].ep!==1))
  main.innerHTML=switcher()+pilotStart()+`
@@ -245,10 +248,10 @@ function home(){
    const c=scenes[i],d=db.sessions[i],band=sceneLevel(i)
    return `<button class="tile i${band}" onclick="start(${i})"><span class="between"><span class="levelicon">${icon(c.icon)}</span><span class="tag">${levels[band]}</span></span><span class="cardtitle">${c.title2}</span><span style="color:var(--muted)">${c.role}</span><span class="meta">${d.step?'Resume':d.done?icon('check')+' Completed':icon('time')+' About '+studyTimes.sessions[c.ref]} &nbsp; · &nbsp; ${c.ref} / ${c.ep}</span></button>`
  }).join('')}</div>`
- if(dashboardView){
+ if(studioView){
    const button=document.createElement('button')
    button.textContent='Open learner dashboard'
-   button.addEventListener('click',()=>{dashboardView.toggle(true);go('learn')})
+   button.addEventListener('click',()=>{studioView.toggle(true);go('learn')})
    button.className='link dashboard-open'
    main.querySelector('.section .between').append(button)
  }
@@ -267,7 +270,9 @@ function addExample(ref,e,button){
  const other=Object.keys(db.cards).find(k=>cardContent(k).text.replace(/\s/g,'')===line.example.replace(/\s/g,''))
  if(other){signal('This expression is already in your shared review deck.');return}
  db.cards[id]={stage:0,at:0}
- save();nav();button.textContent='In review deck';button.disabled=true;signal('Added to your review deck.')
+ save();nav()
+ if(button){button.textContent='In review deck';button.disabled=true}
+ signal('Added to your review deck.')
  }
 }
 function episodeLink(id,i){
@@ -348,7 +353,16 @@ function planTools(path) {
 }
 
 function map() {
- const t=tracks[selected], paths=courseMap.paths[selected], path=paths[level]
+ const t=tracks[selected]
+ try {
+   const url=new URL(location.href)
+   url.searchParams.delete('lesson')
+   url.searchParams.delete('reference')
+   url.hash=t.id+'/'+levels[level].toLowerCase()
+   history.replaceState(null,'',url)
+ } catch {}
+ if(showStudio(map))return
+ const paths=courseMap.paths[selected], path=paths[level]
  const count=paths.reduce((sum,p)=>sum+p.episodes,0)
  const modules=paths.reduce((sum,p)=>sum+p.items.length,0)
  const sample=scenes.findIndex(s=>s.trackId===t.id && s.levelIndex===level)
@@ -364,13 +378,6 @@ function map() {
  ${planTools(path)}
  <p class="small plan-info"><b>Ways to say it</b> · ${['Start by recognising what sounds familiar and what suits a first meeting.', 'Try each idea with a different listener. Notice how the relationship changes your choice of words.', 'Listen for changes in role, distance and intent. Try to explain the choice before checking the note.'][level]} Pilot lessons are playable. The other episodes are plans with examples you can hear and save for review.</p>
  <div id="plan-list">${outline(path)}</div>`
- try {
-   const url=new URL(location.href)
-   url.searchParams.delete('lesson')
-   url.searchParams.delete('reference')
-   url.hash=t.id+'/'+levels[level].toLowerCase()
-   history.replaceState(null,'',url)
- } catch {}
 }
 function start(i){
  cleanup();page='learn';idx=i;selected=sceneTrack(i);db.tracks[selected]=db.current=i;const d=db.sessions[i];step=d.step||0;variant=(d.visits||0)%2;rememberSession(scenes[i].sessionId??courseMap.aliases['session:'+scenes[i].ref]);lessonLink(scenes[i].ref);nav();move(step)
@@ -477,22 +484,47 @@ function cardContent(id){
 const gaps=Learning.intervals
 function cardsFor(t=-1){return Object.keys(db.cards).filter(k=>t<0||cardContent(k).track===t)}
 function due(t=-1){return cardsFor(t).filter(k=>db.cards[k].at<=Date.now()).sort((a,b)=>db.cards[a].at-db.cards[b].at)}
-function review(){
- const list=due(filter),all=cardsFor(filter)
+function reviewSnapshot(){
+ // Resolve each due card once so all six counts share a clock, even on a large deck.
+ const now=Date.now(), list=[]
+ const filters=['All tracks','Aobane','Anime & gaming','Snow partners','Love','Foundations']
+   .map((label,i)=>({id:i-1,label,due:0}))
+ let total=0,first=Infinity
+ for(const [id,entry] of Object.entries(db.cards)){
+   const owner=cardContent(id).track
+   const included=filter===-1 || filter===owner
+   if(included){total++;first=Math.min(first,entry.at)}
+   if(entry.at>now)continue
+   filters[0].due++
+   filters[owner+1].due++
+   if(included)list.push(id)
+ }
+ list.sort((a,b)=>db.cards[a].at-db.cards[b].at)
+ let card
  if(!list.length)lessonPlayer.clear()
- const first=all.length?Math.min(...all.map(k=>db.cards[k].at)):0
- const next=first?new Date(first).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):''
+ else{
+   activeCard=list.includes(activeCard)?activeCard:list[0]
+   const c=cardContent(activeCard)
+   const stage=Math.max(0,Math.min(gaps.length-1,db.cards[activeCard].stage|0))
+   card={...c,id:activeCard,track:c.track===4?'Foundations':tracks[c.track].title,
+     due:list.length,interval:gaps[stage]}
+   lessonPlayer.warm([c.clip])
+ }
+ const next=total && !card?new Date(first).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):''
+ return {filter,filters,total,foundations:filter===4,card,next,revealed}
+}
+function review(){
+ if(showStudio(review))return
+ const {filters,total,card:c,next}=reviewSnapshot()
  let html=intro('Spaced repetition','Review expressions','Say the Japanese aloud before revealing the model. Each rating sets the next review time.')
- html+=`<div class="tabs filters">${['All tracks','Aobane','Anime & gaming','Snow partners','Love','Foundations'].map((n,i)=>`<button class="${filter===i-1?'on':''}" onclick="filter=${i-1};activeCard=null;revealed=false;review()" aria-pressed="${filter===i-1}">${n} · ${due(i-1).length}</button>`).join('')}</div>`
- if(!list.length && filter===4) {
- html+=`<div class="box"><h2>${all.length?'All caught up':'Build a Foundations deck'}</h2><p class="gap">${all.length?'Your next review here is due '+next+'.':'Use + beside a word or phrase to add it to Review.'}</p><div class="tools"><button class="btn" onclick="Shelf.open('topics',this)">Explore Foundations</button></div></div>`
- }else if(!list.length){
- html+=`<div class="box"><h2>${all.length?'All caught up':'Build your first deck'}</h2><p class="gap">${all.length?'Your next review here is due '+next+'.':'Complete a pilot lesson or save any example from the curriculum.'}</p><div class="tools"><button class="btn hot" onclick="start(${filter<0?db.current:db.tracks[filter]})">${all.length?'Practise a lesson':'Start lesson'}</button><button class="link" onclick="if(filter>=0){selected=filter;db.current=db.tracks[filter]};go('curriculum')">Browse examples</button></div></div>`
+ html+=`<div class="tabs filters">${filters.map(({label,id,due})=>`<button class="${filter===id?'on':''}" onclick="filter=${id};activeCard=null;revealed=false;review()" aria-pressed="${filter===id}">${label} · ${due}</button>`).join('')}</div>`
+ if(!c && filter===4) {
+ html+=`<div class="box"><h2>${total?'All caught up':'Build a Foundations deck'}</h2><p class="gap">${total?'Your next review here is due '+next+'.':'Use + beside a word or phrase to add it to Review.'}</p><div class="tools"><button class="btn" onclick="Shelf.open('topics',this)">Explore Foundations</button></div></div>`
+ }else if(!c){
+ html+=`<div class="box"><h2>${total?'All caught up':'Build your first deck'}</h2><p class="gap">${total?'Your next review here is due '+next+'.':'Complete a pilot lesson or save any example from the curriculum.'}</p><div class="tools"><button class="btn hot" onclick="start(${filter<0?db.current:db.tracks[filter]})">${total?'Practise a lesson':'Start lesson'}</button><button class="link" onclick="if(filter>=0){selected=filter;db.current=db.tracks[filter]};go('curriculum')">Browse examples</button></div></div>`
  }else{
- activeCard=list.includes(activeCard)?activeCard:list[0]
- const c=cardContent(activeCard),card=db.cards[activeCard],interval=gaps[card.stage]
- lessonPlayer.warm([c.clip])
- html+=`<div class="box"><div class="between"><span class="tag">${c.track===4?'Foundations':tracks[c.track].title} · ${c.ref}</span><b>${list.length} due</b></div><div class="flash"><div class="label center">${c.level} · ${c.title}</div><p>${c.prompt}</p>
+ const interval=c.interval
+ html+=`<div class="box"><div class="between"><span class="tag">${c.track} · ${c.ref}</span><b>${c.due} due</b></div><div class="flash"><div class="label center">${c.level} · ${c.title}</div><p>${c.prompt}</p>
  ${revealed?`<div class="jp gap" lang="ja">${c.text}</div>${c.style?`<b class="small">${c.style}</b><br>`:''}${c.reading && c.reading!==c.text?`<span lang="ja">${c.reading}</span><br>`:''}<button class="link gap" onclick="playCard(cardContent(activeCard))">${icon('audio')} Listen</button>${c.note?`<p class="small gap">${c.note}</p>`:''}`:`<button class="btn stack" onclick="revealed=true;review()">Reveal answer</button>`}</div>
  ${revealed?`<p class="center">How easily did you recall it?</p><div class="rating"><button class="btn outline" onclick="grade(0)">Again<small>10 min</small></button><button class="btn outline" onclick="grade(1)">Hard<small>1 day</small></button><button class="btn" onclick="grade(2)">Good<small>${interval} day${interval>1?'s':''}</small></button></div>`:''}</div>`
  }
@@ -506,25 +538,26 @@ function grade(g) {
  db.history++;revealed=false;activeCard=null;save();nav();review()
 }
 function progress(){
+ if(showStudio(progress))return
  const list=practiceLog()
  const n=list.filter(x=>x.session.done).length
- main.innerHTML=switcher()+intro('Practice log',tracks[selected].long,'Speaking is self-assessed. Your deck has '+db.history+' review attempts across all tracks.')+
+ main.innerHTML=switcher()+intro('Practice log',tracks[selected].long,'Speaking is self-assessed. Your deck has '+db.history+' review attempt'+(db.history===1?'':'s')+' across all tracks.')+
  `<div class="grid">${[[n+' / '+list.length,'Pilots completed'],[cardsFor(selected).length,'Expressions in this track'],[due(selected).length,'Cards due in this track']].map(m=>`<div class="box" style="margin:0"><div class="metric">${m[0]}</div><p>${m[1]}</p></div>`).join('')}</div>
  <div class="box">${list.map(({title,ref,level,session:d,open})=>`<div class="line between"><div><div class="label">${ref} · ${levels[level]}</div><h3>${title}</h3><p class="gap"><b>Reading</b> · ${d.read||'No attempt'} &nbsp; <b>Listening</b> · ${d.listen||'No attempt'}<br><b>Speaking</b> · ${({independent:'Self-rated independent',supported:'With help',later:'Deferred'})[d.spoke]||'No attempt'}</p></div><button class="btn outline" onclick="${open}">${d.inProgress||d.step?'Resume':d.done?'Replay':'Start'}</button></div>`).join('')}</div>
  ${Ways.progress(selected)}
  ${Foundations.progress()}
- <div class="tools"><button class="btn" onclick="go('review');filter=selected;review()">Review this track</button><button class="link" onclick="confirmReset()">Reset Japanese progress</button></div>`
+ <div class="tools"><button class="btn" onclick="go('review',level,selected)">Review this track</button><button class="link" onclick="confirmReset()">Reset Japanese progress</button></div>`
 }
 
 function confirmReset(){$('modal').innerHTML=`<h2>Clear this device?</h2><p>Remove reading progress, pilot lesson history and scheduled reviews for all four tracks stored in this browser.</p><div class="actions"><button class="link" onclick="$('modal').close()">Cancel</button><button class="btn hot" onclick="db=fresh();selected=0;roleMode='';try{history.replaceState(null,'','#core')}catch{};save(true);$('modal').close();go('progress')">Clear practice data</button></div>`;$('modal').showModal()}
-let restoreDashboard=false
+let restoreStudio=false
 window.addEventListener('pagehide',()=>{
- restoreDashboard=!!dashboardView?.visible
+ restoreStudio=!!studioView?.visible
  cleanup()
 })
 window.addEventListener('pageshow',e=>{
  if(!e.persisted)return
- if(restoreDashboard)return go('learn')
+ if(restoreStudio)return ({learn:home,curriculum:map,progress,review})[page]()
  if(main.querySelector('.pod'))openLesson(false,currentAudioLesson.id)
  else if(main.querySelector('.arrival[data-session] .wg-scope, .arrival.wg-scope'))openArrival(arrivals.findIndex(s=>s.id===main.querySelector('.arrival').dataset.session))
  else if(main.querySelector('.lesson.wg-scope'))lesson()

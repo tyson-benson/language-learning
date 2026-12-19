@@ -1,8 +1,9 @@
 // The only entry used by classic scripts. The much larger Angular runtime
-// stays off the lesson and classic entry paths until a learner opens Learn
-// with the dashboard enabled. A classic script also works in extracted ZIPs.
+// stays off the lesson and classic entry paths until a learner opens one
+// of the migrated screens. A classic script also works in extracted ZIPs.
 export {openGuestStore} from './guest-store.ts'
 import {aobane, type AobaneController} from './aobane/adapter.ts'
+import type {Page} from './pages.ts'
 import type {DashboardView, Mount} from './studio.ts'
 
 declare const LearningDashboard: { mount: Mount }
@@ -23,12 +24,13 @@ function loadDashboard() {
   return loading
 }
 
-export function connect(controller: AobaneController) {
+export function connect(controller: AobaneController, currentPage: () => Page) {
   let enabled = new URLSearchParams(location.search).get('view') === 'dashboard'
   const host = document.createElement('learning-dashboard')
   let pending: Promise<DashboardView> | undefined
   let live: DashboardView | undefined
   let timer: number | undefined
+  let fallback: () => void
 
   const refresh = () => {
     if (host.isConnected) live?.refresh()
@@ -50,8 +52,10 @@ export function connect(controller: AobaneController) {
       history.replaceState(null, '', url)
     } catch { /* in-memory setting */ }
   }
-  function show(container: HTMLElement, fallback: () => void) {
+  function show(container: HTMLElement, onFailure: () => void) {
     if (!enabled) return false
+    fallback = onFailure
+    if (host.isConnected) { refresh(); return true }
     container.replaceChildren(host)
     const ready = () => {
       if (!host.isConnected) return
@@ -64,8 +68,9 @@ export function connect(controller: AobaneController) {
     }
     if (live) ready()
     else {
-      host.textContent = 'Loading dashboard…'
-      pending ??= loadDashboard().then(() => LearningDashboard.mount(host, aobane(controller)))
+      host.textContent = 'Loading…'
+      if (pending) return true
+      pending = loadDashboard().then(() => LearningDashboard.mount(host, aobane(controller), currentPage))
       const request = pending
       request.then(view => {
         live = view

@@ -1,5 +1,7 @@
 // End-to-end checks use only the assembled files. Intercept split Blob URLs
 // from the staged release so PRs never need Azure credentials or live media.
+import {checkLayout} from './check-layout.mjs'
+import {checkScreens} from './check-screens.mjs'
 import {chromium, webkit} from 'playwright'
 import {readFile} from 'node:fs/promises'
 import {existsSync} from 'node:fs'
@@ -52,14 +54,15 @@ try {
     if (/\/dashboard-[\da-f]+\.js$/.test(req.url())) bundles++
     if (req.url().includes('.mp3')) recordings++
   })
-  if (release) await page.route(release.base+'/**',async route=>{
+  async function serveMedia(route) {
     const request=route.request()
     const file=media.get(request.url())
     assert.ok(file,request.url())
     const result=response(await readFile(resolve('dist/media',file.blob)),request.headers().range,file.type)
     result.headers['Access-Control-Allow-Origin']=origin
     await route.fulfill(result)
-  })
+  }
+  if (release) await page.route(release.base+'/**',serveMedia)
   const click=selector=>page.locator(selector).first().click()
   const visible=selector=>page.locator(selector).first().waitFor({state:'visible'})
   const learn=()=>click('[data-page="learn"]')
@@ -72,6 +75,7 @@ try {
         audioLessons:{'badge-mix-up':{index:1,position:4}}
       }))
   })
+
   await page.goto(base)
   await visible('.dashboard-open')
   assert.equal(bundles,0,'classic load must not download Angular')
@@ -138,6 +142,10 @@ try {
   await page.goto(base+'?view=dashboard')
   await visible('.dashboard-open')
   assert.match(await page.locator('#notice').innerText(),/classic view/)
+  await page.goto(base+'?view=dashboard#core/advanced')
+  await visible('#plan-filter')
+  assert.match(await page.locator('#notice').innerText(),/classic view/)
+  assert.equal(await page.locator('.plan-module').count(),40)
   await page.unroute('**/dashboard-*.js')
   const previous=await page.evaluate(key=>localStorage.getItem(key),key)
   await page.route('**/studio-*.js',route=>route.abort())
@@ -165,8 +173,16 @@ try {
     await click('.recording')
     await visible('.pod')
   }
+  const learner=await browser.newPage({viewport,hasTouch:engine==='webkit'})
+  learner.setDefaultTimeout(9000)
+  learner.on('pageerror',err=>{errors.push(err.message);console.error(err)})
+  if (release) await learner.route(release.base+'/**',serveMedia)
+  await checkScreens(learner,base)
+  await learner.close()
+  await page.close()
   assert.deepEqual(errors,[])
   console.log(engine,release?'split':'bundled + file','dashboard, playback, review, guest backup and fallback passed')
+  await checkLayout(browser,engine,base,release && {url:release.base+'/**',handle:serveMedia})
 } finally {
   await browser.close()
   server.closeAllConnections()

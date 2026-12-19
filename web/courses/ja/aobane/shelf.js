@@ -405,7 +405,7 @@ const Shelf = (() => {
         reviewChanged=true
       }
       const source = main.querySelector('[data-review-id="'+card+'"]')
-      if (source) {
+      if (source && !studioView?.visible) {
         source.textContent = 'In review deck'
         source.disabled = true
       }

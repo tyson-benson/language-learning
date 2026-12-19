@@ -10,7 +10,7 @@ const art = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAO
 export const studio: Studio = {
   reader:{
     course:catalog[1]!, catalog,
-    tracks:[{id:'core', title:'Core', art, reader:false}],
+    tracks:[{id:'core', title:'Core', icon:'book', art, reader:false}],
     sessions:()=>['Arrivals','Badge desk'].map((title, i)=>({
       id:'session-'+i, title, episode:'B01', level:'Beginner', time:'10 min',
       goal:'Introduce yourself', trackId:'core', started:i===1, done:false

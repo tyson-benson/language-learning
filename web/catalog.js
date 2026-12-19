@@ -24,7 +24,7 @@ const catalog = [
     ],
     get scripts() {
       return [...this.content, 'packages.js', 'love.js', 'foundations.js', 'ways.js', 'shelf.js',
-        'audio.js', 'arrivals.js', 'badge-desk.js', 'word-guide.js', 'podcast.js', 'study-times.js', 'app.js']
+        'audio.js', 'arrivals.js', 'badge-desk.js', 'word-guide.js', 'podcast.js', 'study-times.js', 'studio-pages.js', 'app.js']
     }
   }
 ]

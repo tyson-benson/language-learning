@@ -1,0 +1,124 @@
+@let data = api();
+@let course = plan();
+@let path = course.path;
+<studio-tracks [api]="data.tracks"/>
+<div class="intro">
+  <div class="label">{{course.overview}}</div>
+  <h1>{{data.track.long}}</h1>
+  <p>Each module has five episodes. Study time includes practice and review.{{course.available}} Try what you’ve learnt in a new situation at the end.</p>
+</div>
+<div class="tabs">
+  @for (name of data.levels; track name; let i = $index) {
+    <button [attr.aria-pressed]="i === data.level" [class.on]="i === data.level" (click)="data.selectLevel(i)">{{name}}</button>
+  }
+</div>
+<section class="mapintro between">
+  <div>
+    <div class="label">{{course.duration}}</div>
+    <h2 class="gap">{{data.track.bands[data.level]}}</h2>
+    <p>{{data.track.goals[data.level]}}</p>
+  </div>
+  @if (data.sample >= 0) {
+    <button class="btn white" (click)="data.start(data.sample)"><svg studioIcon="play"></svg> Try sample lesson</button>
+  }
+</section>
+
+<div class="plan-tools">
+  <label for="plan-filter">Explore by story or theme</label>
+  <select #picker id="plan-filter" [value]="choice()" (change)="filter(picker.value)">
+    <option value="">All {{path.items.length}} modules</option>
+    <optgroup label="Story arcs">
+      @for (arc of course.arcs; track arc.key) {
+        <option [value]="arc.key">{{arc.number}}. {{arc.title}}</option>
+      }
+    </optgroup>
+    <optgroup label="Themes">
+      @for (name of course.themes; track name) {<option>{{name}}</option>}
+    </optgroup>
+  </select>
+  @if (data.level > 0) {
+    <details class="pace">
+      <summary>Inside a typical {{path.moduleHours}}-hour module <svg studioIcon="chev"></svg></summary>
+      <div class="pace-list">
+        @for (entry of path.pace; track entry[0]) {
+          <div class="between">{{entry[0]}}<b>{{entry[1]}} h</b></div>
+        }
+      </div>
+      <p>These estimates cover all five episodes. A lesson takes only part of an episode.</p>
+    </details>
+  }
+</div>
+<p class="small plan-info"><b>Ways to say it</b> · {{tips[data.level]}} Pilot lessons are playable. The other episodes are plans with examples you can hear and save for review.</p>
+<div id="plan-list">
+  @if (choice()) {
+    <p class="gap">Showing {{list().count}} of {{path.items.length}} modules · <button class="link" (click)="filter(''); picker.focus()">Show all</button></p>
+  }
+  @for (arc of list().arcs; track choice() + arc.key) {
+    <section>
+      <div class="story-heading">
+        <div class="label">Story arc {{arc.number}}</div><h3>{{arc.title}}</h3><p>{{arc.focus}}</p>
+      </div>
+      @for (item of arc.entries; track item.module.id) {
+        @let m = item.module;
+        <details #panel class="plan-module" (toggle)="onToggle(panel)">
+          <summary>
+            <span class="tag">{{item.badge}}</span>
+            <span>{{m.title}}<small>{{item.theme}} · {{m.id}}</small><small>{{item.time}}</small></span>
+            <svg studioIcon="chev"></svg>
+          </summary>
+          @if (panel.open) {
+            @let expanded = details(data, m);
+            <div class="inside">
+              <p>{{m.story}}</p>
+              @if (item.chapter !== undefined) {
+                <button class="link gap" (click)="data.openChapter(item.chapter)"><svg studioIcon="book"></svg> Read this scene</button>
+              }
+              <div class="skills">
+                <p><strong>Reading</strong>{{m.reading}}</p>
+                <p><strong>Listening</strong>{{m.listening}}</p>
+                <p><strong>Speaking</strong>{{m.speaking}}</p>
+                <p><strong>Grammar &amp; usage</strong>{{m.language}}</p>
+                <p><strong>Script &amp; literacy</strong>{{m.script}}</p>
+              </div>
+              <div class="fd-links">
+                <button #topics class="fd-label" type="button" aria-haspopup="dialog" (click)="data.openShelf('topics',topics)"><svg studioIcon="book"></svg> Foundations</button>
+                @for (topic of expanded.topics; track topic.id) {
+                  <button #sheet type="button" aria-haspopup="dialog" (click)="data.openShelf(topic.id,sheet)">{{topic.title}}<svg studioIcon="chev"></svg></button>
+                }
+              </div>
+              @for (e of expanded.episodes; track e.id) {
+                <div class="ep" [attr.data-episode]="e.id">
+                  <strong [id]="'episode-' + e.id"><small>{{e.heading}}</small>{{e.title}}</strong>
+                  <div>
+                    <p>{{e.task}}</p>
+                    @if (e.station) {
+                      <button class="link" (click)="data.arrivalMenu()">Open {{data.arrivals.length}} beginner sessions</button>
+                    } @else if (e.scene >= 0) {
+                      <button class="link" (click)="data.start(e.scene)">Open voiced pilot</button>
+                    }
+                    @for (audio of e.audio; track audio.id) {
+                      {{' '}}<button class="link" [attr.data-warm-lesson]="audio.id" (click)="data.listen(audio.id)"><svg studioIcon="audio"></svg> {{audio.title}}</button>
+                    }
+                  </div>
+                  <div class="row">
+                    <button class="iconbtn" aria-label="Listen to example" [attr.aria-describedby]="'episode-' + e.id" (click)="data.playExample(m.id,e.slot)"><svg studioIcon="audio"></svg></button>
+                    <div>
+                      <span class="jp" lang="ja">{{e.example}}</span>
+                      <p class="small">{{e.gloss}}</p>
+                      <button #ways type="button" class="ways-open" aria-haspopup="dialog" (click)="data.openShelf(e.ways,ways)">
+                        <span class="ways-badge ways-{{e.style}}">{{e.label}}</span><span><svg studioIcon="talk"></svg> Ways to say it</span>
+                      </button>
+                      @let saved = data.saved(e.card);
+                      <button class="link gap" [attr.data-review-id]="e.card" [attr.aria-describedby]="'episode-' + e.id" [disabled]="saved" (click)="data.addExample(m.id,e.slot)">{{saved ? 'In review deck' : 'Add to review'}}</button>
+                    </div>
+                  </div>
+                </div>
+              }
+              <div class="note"><b>Independent checkpoint</b>{{m.checkpoint}}</div>
+            </div>
+          }
+        </details>
+      }
+    </section>
+  }
+</div>

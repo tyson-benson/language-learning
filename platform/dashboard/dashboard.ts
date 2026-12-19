@@ -1,11 +1,11 @@
-import {Component, ElementRef, Injectable, InjectionToken, effect, inject, signal} from '@angular/core'
-import {createApplication} from '@angular/platform-browser'
-import {dashboard, type Mount, type Session, type Studio} from '../studio.ts'
+import {Component, ElementRef, Injectable, InjectionToken, computed, effect, inject, signal} from '@angular/core'
+import {TrackSwitcherComponent, type TrackPicker} from '../shared/track-switcher.ts'
+import {dashboard, type Session, type Studio} from '../studio.ts'
 
-const STUDIO = new InjectionToken<Studio>('Learning studio')
+export const STUDIO = new InjectionToken<Studio>('Learning studio')
 
 @Injectable()
-class LearnerDashboard {
+export class LearnerDashboard {
   readonly studio = inject(STUDIO)
   readonly model = signal(dashboard(this.studio, Date.now()))
   readonly online = signal(navigator.onLine)
@@ -36,11 +36,12 @@ class LearnerDashboard {
 }
 
 @Component({
-  selector: 'learning-dashboard',
+  selector: 'studio-learn',
+  imports: [TrackSwitcherComponent],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css'
 })
-class DashboardComponent {
+export class DashboardComponent {
   readonly state = inject(LearnerDashboard)
   readonly model = this.state.model
   readonly studio = this.state.studio
@@ -58,6 +59,12 @@ class DashboardComponent {
     })
   }
 
+  readonly picker = computed<TrackPicker>(() => ({
+    options:this.reader.tracks,
+    selected:this.model().track.id,
+    select:id => this.chooseTrack(id)
+  }))
+
   chooseTrack(track: string) {
     this.showAll.set(false)
     this.studio.selectTrack(track)
@@ -68,21 +75,5 @@ class DashboardComponent {
   }
   practiceLabel(item: Session) {
     return item.started ? 'Resume practice' : item.done ? 'Practise again' : 'Start practice'
-  }
-}
-
-export const mount: Mount = async (host, studio) => {
-  const app = await createApplication({
-    providers: [{provide: STUDIO, useValue: studio}, LearnerDashboard]
-  })
-  try {
-    const view = app.bootstrap(DashboardComponent, host)
-    return {
-      refresh: () => view.instance.state.refresh(),
-      destroy: () => app.destroy()
-    }
-  } catch (error) {
-    app.destroy()
-    throw error
   }
 }

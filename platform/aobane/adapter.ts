@@ -1,5 +1,5 @@
 import { canonicalSessionId } from '../learning-events.ts'
-import type { Course, Session, Studio } from '../studio.ts'
+import type { Course, Session, Studio, Track } from '../studio.ts'
 
 type Practice = { step?: number; inProgress?: boolean; done?: boolean }
 type Bookmark = { index?: number; position?: number; finished?: boolean }
@@ -10,7 +10,7 @@ type AudioLesson = {
 
 // Structural contract for the data-only CourseReader also used by the timing CLI.
 export type AobaneReader = {
-  tracks: readonly { id: string; title: string }[]
+  tracks: readonly { id: string; title: string; icon: Track['icon'] }[]
   levels: readonly string[]
   courseMap: {
     aliases: Readonly<Record<string, string>>
@@ -58,7 +58,7 @@ const art: Record<string,string> = {
 export function aobane(controller: AobaneController): Studio {
   const { content, course, catalog } = controller
   const tracks = content.tracks.map(t => ({
-    id: t.id, title: t.title, art: course.root + (art[t.id] ?? art['core']), reader: t.id === 'love'
+    id: t.id, title: t.title, icon: t.icon, art: course.root + (art[t.id] ?? art['core']), reader: t.id === 'love'
   }))
   const recordings = new Map([...content.audioLessons.values()].map(a => [a.practice, a]))
   const activities = new Map<string, {

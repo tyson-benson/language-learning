@@ -48,7 +48,7 @@ async function bundle(entry, name, globalName, budget) {
   await writeFile(join(output, file), bytes)
   return file
 }
-const dashboard = await bundle('dashboard/dashboard','dashboard','LearningDashboard',115000)
+const dashboard = await bundle('shell','dashboard','LearningDashboard',115000)
 const bridge = await bundle('bridge','studio','LearningShell',16000)
 const revision = sha(Buffer.concat(await Promise.all([
   'web/courses/ja/aobane/session-index.js',
