@@ -1,0 +1,97 @@
+// Compile templates ahead of time and link Angular's partially compiled libraries.
+// Classic scripts preserve file:// support without shipping a browser compiler.
+import {execFileSync} from 'node:child_process'
+import {createHash} from 'node:crypto'
+import {readFile, writeFile, rm} from 'node:fs/promises'
+import {basename, join} from 'node:path'
+import {fileURLToPath} from 'node:url'
+import {gzipSync} from 'node:zlib'
+import {build} from 'esbuild'
+import {transformAsync} from '@babel/core'
+import linker from '@angular/compiler-cli/linker/babel'
+
+const output = 'dist/site'
+const index = join(output, 'index.html')
+const html = await readFile(index, 'utf8')
+const marker = '<!-- learning-shell -->'
+if (html.split(marker).length !== 2) throw Error('Build the clean site before compiling the shell')
+await rm('dist/shell', {recursive:true, force:true})
+const compiler = new URL(import.meta.resolve('@angular/compiler-cli/package.json'))
+const {bin} = JSON.parse(await readFile(compiler, 'utf8'))
+execFileSync(process.execPath, [fileURLToPath(new URL(bin.ngc, compiler)), '-p', 'platform/tsconfig.json'], {stdio:'inherit'})
+
+const sha = bytes => createHash('sha256').update(bytes).digest('hex').slice(0,16)
+const options = {
+  bundle:true, write:false,
+  // Select native RxJS modules and remove server-only Angular code.
+  platform:'browser', conditions:['es2015'], target:'es2022', minify:true, legalComments:'inline', charset:'utf8',
+  define:{ngDevMode:'false', ngServerMode:'false', ngJitMode:'false', ngI18nClosureMode:'false'},
+  plugins:[{
+    name:'angular-linker',
+    setup(builder) {
+      builder.onLoad({filter:/[\\/]@angular[\\/].*\.mjs$/}, async ({path}) => {
+        const source = await readFile(path, 'utf8')
+        if (!source.includes('ɵɵngDeclare')) return
+        const result = await transformAsync(source, {
+          filename:path, babelrc:false, configFile:false, plugins:[[linker, {linkerJitMode:false}]]
+        })
+        return {contents:result.code, loader:'js'}
+      })
+    }
+  }]
+}
+async function save(name, bytes, budget) {
+  const size = gzipSync(bytes).length
+  if (size > budget) throw Error(name + ' (' + size + ' bytes) exceeded the compressed budget of ' + budget + ' bytes')
+  const file = name + '-' + sha(bytes) + '.js'
+  console.log(file, bytes.length, 'bytes,', size, 'gzip')
+  await writeFile(join(output, file), bytes)
+  return file
+}
+// Split after linking. Repackage the ES entries as classic scripts so the
+// preview also runs without an HTTP server. Export only the shared symbols
+// requested by the splitter, keeping a single instance of Angular and its DI.
+const split = await build({
+  ...options, format:'esm', splitting:true, outdir:'dist/chunks',
+  entryPoints:{
+    dashboard:'dist/shell/shell.js', study:'dist/shell/study.js', practice:'dist/shell/practice/practice.js',
+    shelf:'dist/shell/shelf/shelf.js', reader:'dist/shell/reader/mount.js'
+  }
+})
+const modules = new Map(split.outputFiles.map(file=>[basename(file.path), file.text]))
+const shared = [...modules.keys()].filter(name=>name.startsWith('chunk-')).sort()
+if (!shared.length) throw Error('Expected a shared Angular runtime')
+async function classic(entry, contents) {
+  const result = await build({
+    ...options, format:'iife', globalName:'Learning'+entry, stdin:{contents},
+    plugins:[{
+      name:'shared-runtime',
+      setup(builder) {
+        builder.onResolve({filter:/^\.\//}, args=>({path:args.path.slice(2), namespace:'split'}))
+        builder.onLoad({filter:/.*/, namespace:'split'}, ({path})=>{
+          if (!modules.has(path)) throw Error('Unexpected import '+path)
+          const index = shared.indexOf(path)
+          return {contents:index>=0 && entry!=='Dashboard'
+            ? 'module.exports=LearningDashboard.runtime'+index : modules.get(path)}
+        })
+      }
+    }]
+  })
+  return result.outputFiles[0].contents
+}
+const runtime = shared.map((path,i)=>`export * as runtime${i} from './${path}'`).join('\n')
+const dashboard = await save('dashboard', await classic('Dashboard', `export * from './dashboard.js';\n${runtime}`),115000)
+const study = await save('study', await classic('Study',modules.get('study.js')),14000)
+const practice = await save('practice', await classic('Practice',modules.get('practice.js')),16000)
+const shelf = await save('shelf', await classic('Shelf',modules.get('shelf.js')),14000)
+const reader = await save('reader', await classic('Reader',modules.get('reader.js')),6000)
+const service = await build({...options, entryPoints:['dist/shell/bridge.js'],format:'iife',globalName:'LearningShell'})
+const bridge = await save('studio',service.outputFiles[0].contents,16000)
+const revision = sha(Buffer.concat(await Promise.all([
+  'web/courses/ja/aobane/session-index.js',
+  'web/courses/ja/aobane/course-map.js',
+  'courses/ja/aobane/shared/word-recordings.json'
+].map(path => readFile(path)))))
+const attributes = Object.entries({dashboard, study, practice, shelf, reader, revision})
+  .map(([name,value])=>`data-${name}="${value}"`).join(' ')
+await writeFile(index, html.replace(marker, `<script id="learning-shell" src="${bridge}" ${attributes} defer></script>`))

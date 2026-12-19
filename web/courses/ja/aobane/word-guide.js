@@ -25,7 +25,7 @@ const WordGuide = (() => {
     return `<button type="button" class="wg-token" lang="${lang}" data-model="${model}" data-slot="${index}"
       data-role="${w.role}" aria-label="${text} · ${roles[w.role]} · Word guide">${ruby || text}</button>`
   }
-  function japanese(model,furigana=false) {
+  function japanese(model,furigana=false,practice=false) {
     const {text,ja,ruby} = lines.get(model)
     let offset = 0
     const html = ja.map((word,i)=>{
@@ -41,7 +41,13 @@ const WordGuide = (() => {
           pos += group?.length ?? 1
         }
       }
-      return punctuation + token(model,i,null,label)
+      const button = token(model,i,null,label)
+      // Browsers can break before punctuation following an inline button.
+      // In practice keep it beside the word, outside its dictionary target.
+      const suffix = practice && text.slice(offset).match(/^[。、！？?!…」』）]+/)
+      if (!suffix) return punctuation + button
+      offset += suffix[0].length
+      return `${punctuation}<span class="wg-tied">${button}${suffix[0]}</span>`
     }).join('')
     return html + escapeText(text.slice(offset))
   }
@@ -52,7 +58,7 @@ const WordGuide = (() => {
   }
   function pair(clip,{furigana=false,optional=false,context}={}) {
     return `<div class="wg-pair" data-word-clip="${clip}">
-      <p class="jp${furigana?' large':''}" lang="ja">${japanese(clip,furigana)}</p>
+      <p class="jp${furigana?' large':''}" lang="ja">${japanese(clip,furigana,true)}</p>
       <p class="wg-en${optional?' wg-extra':''}">${english(clip,context)}</p></div>`
   }
   function host({text,mentions=[]}) {
@@ -262,13 +268,18 @@ const WordGuide = (() => {
       let end = Math.max(box.bottom,...matches.map(rect=>rect.bottom))
       const top = Math.max(10,(document.querySelector('body > header')?.getBoundingClientRect().bottom || 0)+6)
       // Long, wrapped sentences sometimes leave room for just the selected word.
-      if (Math.max(start-top-6,innerHeight-end-16)<180) {
+      const stickyHeight = 180
+      if (Math.max(start-top-6,innerHeight-end-16)<stickyHeight) {
         start = box.top
         end = box.bottom
       }
       const above = start - top - 6, below = innerHeight - end - 16
       const up = above >= card.scrollHeight+2 || above >= below
-      card.style.maxHeight = Math.min(innerHeight-20,Math.max(180,up ? above : below))+'px'
+      // On a short landscape screen, scroll the actions with the definition
+      // so the card fits beside the selected word without hiding the meaning.
+      const space = Math.min(innerHeight-20,up ? above : below)
+      card.classList.toggle('wg-compact',space < stickyHeight)
+      card.style.maxHeight = Math.max(0,space)+'px'
       const {width,height} = card.getBoundingClientRect()
       const y = up ? start-height-6 : end+6
       card.style.top = Math.max(10,Math.min(Math.max(top,y),innerHeight-height-10))+'px'
@@ -322,7 +333,10 @@ const WordGuide = (() => {
       const {model, wg, sample} = el.dataset
       if (model) {
         show(el,true)
-        if (event.detail === 0) setting('listen').focus({preventScroll:true})
+        if (event.detail === 0) {
+          const first = card.classList.contains('wg-compact') ? 'close' : 'listen'
+          setting(first).focus({preventScroll:true})
+        }
         return true
       }
       if (wg === 'close') hideAndReturn()

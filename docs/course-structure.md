@@ -39,6 +39,7 @@ All source paths below start in [courses/ja/aobane](../courses/ja/aobane/).
 
 ```sh
 git lfs pull
+npm ci --ignore-scripts
 node tools/course-map.cjs write
 node tools/sessions.cjs write
 node production/ja-aobane/plan.cjs write

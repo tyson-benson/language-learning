@@ -119,7 +119,7 @@ test('seeking, silent gaps, a line loop and switching takes all update the activ
 })
 
 const {createHash} = require('node:crypto')
-const fingerprints = require('./word-recordings.json')
+const fingerprints = require('../courses/ja/aobane/shared/word-recordings.json')
 const root = join(__dirname,'../web/courses/ja/aobane')
 const hashOf = path => createHash('sha256').update(readFileSync(join(root,path))).digest('hex').slice(0,12)
 const {lines} = GuideData

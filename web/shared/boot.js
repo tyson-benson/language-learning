@@ -1,10 +1,12 @@
 // URL parameters can select only entries from the trusted, local catalogue.
 const course = Learning.select(catalog, new URLSearchParams(location.search).get('course'))
-const progressStore = Learning.progress(course)
+let progressStore = Learning.progress(course)
 async function bootCourse() {
   if (document.querySelector('meta[name="learning-media"][content="blob"]') && !globalThis.LEARNING_MEDIA)
     throw Error('Missing media index')
   const find = id => document.getElementById(id)
+  // A partial update must never start an older writer against a mirrored save.
+  if (find('learning-shell') && !globalThis.LearningShell) throw Error('Missing progress service')
   const picker = find('languages')
   if (catalog.length > 1) {
     picker.hidden = false
@@ -27,7 +29,7 @@ async function bootCourse() {
   for (const href of course.styles) {
     const sheet = document.createElement('link')
     sheet.rel = 'stylesheet'
-    sheet.href = course.root + href
+    sheet.href = course.root + href + '?v=14'
     document.head.append(sheet)
   }
   // Fetch course files in parallel, preserving catalogue execution order.
@@ -37,11 +39,17 @@ async function bootCourse() {
     script.async = false
     script.onload = resolve
     script.onerror = reject
-    script.src = course.root + file
+    script.src = course.root + file + '?v=14'
     document.head.append(script)
   })
-  await Promise.all(course.scripts.slice(0,-1).map(load))
-  await load(course.scripts.at(-1))
+  const scripts = course.scripts
+  const shell = globalThis.LearningShell
+  const prepare = shell && course.guestStore === 'aobane-v1'
+    ? shell.openGuestStore(progressStore, {...course, revision:shell.revision})
+    : progressStore
+  const [ready] = await Promise.all([prepare, ...scripts.slice(0,-1).map(load)])
+  progressStore = ready
+  await load(scripts.at(-1))
 }
 bootCourse().catch(() => {
   document.getElementById('app').textContent = 'A course file could not load. Open index.html with the complete course folder, or reload the page.'

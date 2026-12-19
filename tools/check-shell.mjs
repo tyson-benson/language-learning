@@ -1,0 +1,295 @@
+// End-to-end checks use only the assembled files. Intercept split Blob URLs
+// from the staged release so PRs never need Azure credentials or live media.
+import {checkLayout} from './check-layout.mjs'
+import {checkShelf} from './check-shelf.mjs'
+import {checkReader} from './check-reader.mjs'
+import {checkPractice} from './check-practice.mjs'
+import {checkRecording} from './check-recording.mjs'
+import {checkPlayer} from './check-player.mjs'
+import {checkScreens} from './check-screens.mjs'
+import {chromium, webkit} from 'playwright'
+import {readFile} from 'node:fs/promises'
+import {existsSync} from 'node:fs'
+import {createServer} from 'node:http'
+import {extname, resolve, sep} from 'node:path'
+import {pathToFileURL} from 'node:url'
+import {once} from 'node:events'
+import assert from 'node:assert/strict'
+
+const engine = process.argv[2] ?? 'chromium'
+const browserType = {chromium, webkit}[engine]
+if (!browserType) throw Error('Use chromium or webkit')
+const site = resolve('dist/site')
+const release = existsSync('dist/media-manifest.json')
+  ? JSON.parse(await readFile('dist/media-manifest.json','utf8')) : undefined
+const media = new Map(release?.files.map(file=>[release.base + '/' + file.blob, file]))
+const types = {'.html':'text/html; charset=UTF-8','.css':'text/css','.js':'text/javascript',
+  '.webp':'image/webp','.svg':'image/svg+xml','.woff':'font/woff','.mp3':'audio/mpeg'}
+let waitForShell, delayedBundle
+const server = createServer(async(req,res)=>{
+  const path = new URL(req.url,'http://localhost').pathname
+  if (waitForShell && path.startsWith('/'+delayedBundle+'-')) await waitForShell
+  const file = resolve(site,path==='/'?'index.html':'.'+path)
+  if (!file.startsWith(site+sep)) return res.writeHead(403).end()
+  const bytes = await readFile(file).catch(()=>null)
+  if (!bytes) return res.writeHead(404).end()
+  const {status,headers,body} = response(bytes,req.headers.range,types[extname(file)])
+  res.writeHead(status,headers).end(body)
+})
+function response(bytes,range,type) {
+  const parts = range?.match(/^bytes=(\d+)-(\d*)$/)
+  const start = Number(parts?.[1] || 0)
+  const end = Math.min(Number(parts?.[2] || bytes.length-1),bytes.length-1)
+  const headers = {'Content-Type':type,'Accept-Ranges':'bytes','Content-Length':String(end-start+1)}
+  if (parts) headers['Content-Range']='bytes '+start+'-'+end+'/'+bytes.length
+  return {status:parts?206:200,headers,body:bytes.subarray(start,end+1)}
+}
+const browser = await browserType.launch({executablePath:process.env[engine.toUpperCase()+'_PATH']})
+const errors = []
+const key = 'language-learning.ja-aobane.v1'
+try {
+  server.listen(0,'127.0.0.1')
+  await once(server,'listening')
+  const origin='http://127.0.0.1:'+server.address().port
+  const base=origin+'/'
+  const viewport=engine==='webkit'?{width:390,height:844}:{width:1220,height:900}
+  const page=await browser.newPage({viewport,hasTouch:engine==='webkit',acceptDownloads:true})
+  page.on('pageerror',err=>{ errors.push(err.message); console.error(err) })
+  page.setDefaultTimeout(9000)
+  let bundles=0, recordings=0, practice=0, study=0, references=0
+  page.on('request', req=>{
+    if (/\/dashboard-[\da-f]+\.js$/.test(req.url())) bundles++
+    if (/\/practice-[\da-f]+\.js$/.test(req.url())) practice++
+    if (/\/study-[\da-f]+\.js$/.test(req.url())) study++
+    if (/\/(?:shelf|reader)-[\da-f]+\.js$/.test(req.url())) references++
+    if (req.url().includes('.mp3')) recordings++
+  })
+  async function serveMedia(route) {
+    const request=route.request()
+    const file=media.get(request.url())
+    assert.ok(file,request.url())
+    const result=response(await readFile(resolve('dist/media',file.blob)),request.headers().range,file.type)
+    result.headers['Access-Control-Allow-Origin']=origin
+    await route.fulfill(result)
+  }
+  if (release) await page.route(release.base+'/**',serveMedia)
+  const click=selector=>page.locator(selector).first().click()
+  const visible=selector=>page.locator(selector).first().waitFor({state:'visible'})
+  const learn=()=>click('[data-page="learn"]')
+  const title=()=>page.locator('#session-title').innerText()
+  const health=()=>page.evaluate(async()=>{await progressStore.flush();return progressStore.health})
+  await page.addInitScript(()=>{
+    if (location.protocol==='http:' && !localStorage.getItem('language-learning.ja-aobane.v1'))
+      localStorage.setItem('aobane.story.v1',JSON.stringify({
+        current:0,sessions:[{}],history:7,cards:{'0-0':{stage:1,at:1000}},
+        audioLessons:{'badge-mix-up':{index:1,position:4}}
+      }))
+  })
+
+  await page.goto(base)
+  await visible('.dashboard-open')
+  assert.equal(bundles,0,'classic load must not download Angular')
+  assert.equal(await health(),'mirrored')
+  await click('.dashboard-open')
+  await visible('#session-title')
+  assert.equal(await title(),'The badge mix-up')
+  assert.match(await page.locator('.summary').innerText(),/1 due for review/)
+  for (const width of [320,390,768,1220,viewport.width]) {
+    await page.setViewportSize({width,height:844})
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow at '+width)
+  }
+  assert.equal(practice+study+references,0,'Learn should not load feature bundles')
+  await click('.summary button:nth-child(2)')
+  await page.getByRole('button',{name:'Reveal answer'}).click()
+  await click('.rating button:last-child')
+  await learn()
+  await visible('#session-title')
+  await page.getByText('0 due for review',{exact:true}).waitFor()
+  await click('.tracks button:nth-child(3)')
+  await page.getByText('The first hello',{exact:true}).first().waitFor()
+  assert.match(page.url(),/#snow$/)
+  await click('.tracks button:nth-child(1)')
+  await page.locator('#session-title').filter({hasText:'The badge mix-up'}).waitFor()
+  await page.locator('.feature .primary').focus()
+  await page.keyboard.press('Enter')
+  await visible('studio-player .pod')
+  await page.waitForFunction(()=>Number(document.getElementById('pod-seek').value)>4.1)
+  await click('[data-control="toggle"]')
+  assert.match(page.url(),/lesson=badge-mix-up/)
+  await click('[data-control="back"]')
+  await visible('#session-title')
+  assert.equal(await title(),'The badge mix-up')
+  assert.equal(study,1)
+  assert.equal(practice,0,'Review and audio should not load practice')
+  await click('.feature .secondary')
+  await visible('studio-badge .badge-desk')
+  assert.equal(practice,1)
+  await learn()
+  await visible('#session-title')
+  await page.locator('.feature .primary').filter({hasText:'Resume practice'}).waitFor()
+  await click('[aria-label="Kana charts"]')
+  await visible('dialog[open]')
+  await page.keyboard.press('Escape')
+  assert.equal(await health(),'mirrored')
+  const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key)
+  assert.equal(saved.history,8)
+  assert.equal(saved.arrivals['B01-09'].inProgress,true)
+  assert.equal(saved.lastSession.core,'B01-E01-S009')
+  assert.equal(saved.audioLessons['badge-mix-up'].index,1)
+  const download=page.waitForEvent('download')
+  await page.getByRole('button',{name:'Download progress'}).click()
+  const backup=JSON.parse(await readFile(await (await download).path(),'utf8'))
+  assert.equal(backup.state.history,8)
+  assert.equal(backup.state.guestMirror,undefined)
+  await page.getByRole('button',{name:'Use classic view'}).click()
+  await visible('.dashboard-open')
+  assert.equal(bundles,1)
+  assert.ok(recordings>0)
+  await page.goto(base+'?lesson=B01-E01-S009')
+  await visible('.pod')
+  assert.equal(bundles,1,'classic audio links must not download Angular')
+  await page.goto(base+'?view=dashboard&lesson=B01-E01-S009')
+  await visible('studio-player .pod')
+  assert.equal(bundles,2,'opt-in audio links load the player once')
+  // Teardown on pagehide must save the bookmark and reconnect the same
+  // lesson paused when the browser restores the back/forward cache.
+  const position=await page.locator('#pod-seek').inputValue()
+  await page.evaluate(()=>{
+    window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}))
+    window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))
+  })
+  await visible('studio-player [data-control="toggle"][aria-label="Play"]')
+  assert.equal(await page.locator('#pod-seek').inputValue(),position)
+  await learn()
+  await visible('#session-title')
+  assert.match(await page.locator('.feature').innerText(),/Resume practice/)
+  assert.equal(await health(),'mirrored')
+  // Hold just the opt-in script, leaving navigation and overlays usable.
+  async function delayBundle(lesson,whileLoading,bundle='dashboard') {
+    delayedBundle = bundle
+    const gate = Promise.withResolvers()
+    waitForShell = gate.promise
+    try {
+      await page.goto(base+'?view=dashboard&lesson='+lesson,{waitUntil:'domcontentloaded'})
+      await whileLoading()
+    } finally {
+      waitForShell = undefined
+      gate.resolve()
+    }
+  }
+  const loading=()=>page.locator('learning-dashboard').filter({hasText:'Loading'}).waitFor()
+  await delayBundle('club-chat',async()=>{
+    await loading()
+    await click('[data-page="curriculum"]')
+  })
+  await visible('studio-curriculum')
+  assert.equal(await page.evaluate(()=>lessonDeck === null),true)
+  await delayBundle('B01-09',async()=>{
+    await page.locator('studio-practice').filter({hasText:'Loading'}).waitFor()
+    await click('[data-page="progress"]')
+  },'practice')
+  await visible('studio-progress .metric')
+  assert.equal(await page.locator('studio-practice').count(),0)
+  await delayBundle('badge-mix-up',async()=>{
+    await loading()
+    await click('[aria-label="Kana charts"]')
+  })
+  await visible('studio-player .pod')
+  await visible('dialog.fd-shelf[open]')
+  await visible('studio-shelf .fd-kana')
+  assert.match(await page.locator('#fd-return').innerText(),/The badge mix-up/)
+  assert.equal(await page.evaluate(()=>lessonDeck.playing),false)
+  await page.keyboard.press('Escape')
+  await visible('studio-player [data-control="toggle"][aria-label="Play"]')
+  await click('[data-control="practice"]')
+  await visible('studio-badge .badge-desk')
+  assert.equal(await page.evaluate(()=>lessonDeck === null),true)
+  await click('[data-bd="audio"]')
+  await visible('studio-player .pod')
+  await click('[data-control="practice"]')
+  await visible('studio-badge .badge-desk')
+  const topic = base+'?view=dashboard&lesson=meet-ren&reference=desu'
+  await page.goto(topic)
+  await visible('dialog.fd-shelf[open]')
+  await page.keyboard.press('Escape')
+  await visible('studio-player .pod')
+  await page.route('**/dashboard-*.js',route=>route.abort())
+  await page.goto(topic)
+  await visible('dialog.fd-shelf[open]')
+  await page.keyboard.press('Escape')
+  await visible('.pod')
+  assert.equal(await page.locator('studio-player').count(),0)
+  assert.match(await page.locator('#notice').innerText(),/classic view/)
+  await page.goto(base+'?view=dashboard')
+  await visible('.dashboard-open')
+  assert.match(await page.locator('#notice').innerText(),/classic view/)
+  await page.goto(base+'?view=dashboard#core/advanced')
+  await visible('#plan-filter')
+  assert.match(await page.locator('#notice').innerText(),/classic view/)
+  assert.equal(await page.locator('.plan-module').count(),40)
+  await page.unroute('**/dashboard-*.js')
+  await page.route('**/study-*.js',route=>route.abort())
+  await page.goto(base+'?view=dashboard#core/advanced')
+  await visible('#plan-filter')
+  assert.match(await page.locator('#notice').innerText(),/classic view/)
+  assert.equal(await page.locator('studio-study').count(),0)
+  await page.unroute('**/study-*.js')
+  await page.route('**/practice-*.js',route=>route.abort())
+  await page.goto(base+'?view=dashboard&lesson=B01-09&reference=desu')
+  await visible('dialog.fd-shelf[open]')
+  await page.keyboard.press('Escape')
+  await visible('.badge-desk')
+  assert.equal(await page.locator('studio-practice').count(),0)
+  assert.match(await page.locator('#notice').innerText(),/classic view/)
+  await page.unroute('**/practice-*.js')
+  const previous=await page.evaluate(key=>localStorage.getItem(key),key)
+  await page.route('**/studio-*.js',route=>route.abort())
+  await page.goto(base)
+  await page.getByText(/A course file could not load/).waitFor()
+  assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),previous)
+  await page.unroute('**/studio-*.js')
+  await page.addInitScript(()=>{
+    if(location.search.includes('noMirror')) Object.defineProperty(window,'indexedDB',{value:undefined})
+  })
+  await page.goto(base+'?view=dashboard&noMirror')
+  await visible('#session-title')
+  assert.equal(await health(),'local-only')
+  await page.locator('.feature .primary').filter({hasText:'Resume practice'}).waitFor()
+  assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).history,key),8)
+  await page.evaluate(key=>localStorage.setItem(key,'{broken'),key)
+  await page.goto(base+'?view=dashboard')
+  await visible('#session-title')
+  assert.equal(await health(),'invalid')
+  assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),'{broken')
+  assert.equal(await page.getByRole('button',{name:'Download progress'}).count(),0)
+  if (!release) {
+    await page.goto(pathToFileURL(resolve(site,'index.html')).href+'?view=dashboard')
+    await visible('#session-title')
+    await click('.recording')
+    await visible('studio-player .pod')
+    await click('[data-control="practice"]')
+    await visible('studio-practice .lesson')
+    await click('[data-page="progress"]')
+    await visible('studio-progress .metric')
+  }
+  const learner=await browser.newPage({viewport,hasTouch:engine==='webkit'})
+  learner.setDefaultTimeout(9000)
+  learner.on('pageerror',err=>{errors.push(err.message);console.error(err)})
+  if (release) await learner.route(release.base+'/**',serveMedia)
+  await checkScreens(learner,base)
+  await learner.close()
+  await page.close()
+  assert.deepEqual(errors,[])
+  console.log(engine,release?'split':'bundled + file','dashboard, playback, review, guest backup and fallback passed')
+  const staged = release && {url:release.base+'/**',handle:serveMedia}
+  await checkPlayer(browser,engine,base,staged)
+  await checkLayout(browser,engine,base,staged)
+  await checkPractice(browser,engine,base,staged)
+  await checkRecording(browser,engine,base,staged)
+  await checkShelf(browser,engine,base,staged)
+  await checkReader(browser,engine,base,staged)
+} finally {
+  await browser.close()
+  server.closeAllConnections()
+  server.close()
+}

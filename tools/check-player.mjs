@@ -1,0 +1,203 @@
+import {mkdir, writeFile} from 'node:fs/promises'
+import assert from 'node:assert/strict'
+
+// Use actual MP3s and lesson files. Only take screenshots at rest. The slider
+// drives both players to the same beat without depending on playback speed.
+export async function checkPlayer(browser, engine, base, serveMedia) {
+  const errors = [], diffs = []
+  const output = 'dist/visual/' + engine
+  const reference = process.env.PROTOTYPE_ORIGIN
+  if (reference && !['127.0.0.1','localhost'].includes(new URL(reference).hostname))
+    throw Error('Serve the prototype on loopback')
+  const pages = await Promise.all(['classic','dashboard'].map(async view=>{
+    const page = await browser.newPage({viewport:{width:1280,height:844},reducedMotion:'reduce'})
+    page.setDefaultTimeout(9000)
+    page.on('pageerror',e=>errors.push(e.message))
+    if (serveMedia) await page.route(serveMedia.url,serveMedia.handle)
+    return {page,view}
+  }))
+  const both = fn=>Promise.all(pages.map(({page,view})=>fn(page,view)))
+  async function open(lesson) {
+    await both(async (page,view)=>{
+      const origin = view==='classic' && reference ? reference : base
+      await page.goto(origin+'?view='+view+'&lesson='+lesson)
+      await page.locator(view==='classic'?'.pod':'studio-player .pod').waitFor()
+      assert.equal(await page.locator('studio-player').count(),view==='classic'?0:1)
+      await page.addStyleTag({content:'* {animation:none!important;transition:none!important;scroll-behavior:auto!important}'})
+      await page.locator('.pod-art img[alt]:not([alt=""])').waitFor()
+    })
+  }
+  let count = 0
+  async function compare(screen, widths) {
+    for (const width of widths) {
+      const name = 'player-'+screen+'-'+width
+      const [classic,angular] = await both(async (page,view)=>{
+        // Reset scroll before resizing so Chromium repaints the offscreen
+        // English underlines at the same scale in both browser contexts.
+        await page.mouse.move(0,0)
+        await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}))
+        await page.setViewportSize({width,height:844})
+        const overflow = await page.evaluate(async()=>{
+          document.activeElement.blur()
+          window.scrollTo({top:0,behavior:'instant'})
+          await document.fonts.ready
+          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+          return document.documentElement.scrollWidth-innerWidth
+        })
+        if (!(reference && view==='classic')) assert.ok(overflow<=0,name+' overflows by '+overflow+'px')
+        return page.screenshot({fullPage:true,animations:'disabled'})
+      })
+      const match = classic.equals(angular)
+      if (!match) diffs.push(name)
+      if (!match || process.env.KEEP_VISUAL) {
+        await mkdir(output,{recursive:true})
+        await writeFile(output+'/'+name+'-classic.png',classic)
+        await writeFile(output+'/'+name+'-angular.png',angular)
+      }
+      count++
+    }
+  }
+  async function chapter(page, index) {
+    await page.locator('[data-chapter="'+index+'"]').click()
+    await page.locator('[data-control="toggle"][aria-label="Pause"]').click()
+  }
+  const seek = (page,seconds)=>page.locator('#pod-seek').evaluate((slider,value)=>{
+    slider.value = value
+    slider.dispatchEvent(new Event('input',{bubbles:true}))
+  },seconds)
+  try {
+    const widths = [390,320,768,1280]
+    await open('meet-ren')
+    await compare('intro',widths)
+    await both(async page=>{
+      await chapter(page,1)
+      await page.locator('.pod-transcript summary').click()
+      await page.locator('[data-wg="english"]').click()
+      await page.locator('[data-take="clear"]').click()
+      assert.equal(await page.locator('[data-take="clear"]').getAttribute('aria-pressed'),'true')
+      const clear = Number(await page.locator('#pod-seek').getAttribute('max'))
+      await page.locator('[data-take="practice"]').click()
+      assert.ok(Number(await page.locator('#pod-seek').getAttribute('max')) > clear)
+      await seek(page,'6.7')
+      await page.locator('.pod-art img[alt*="jacket badge"]').waitFor()
+      assert.equal(await page.locator('#pod-beats .sounding').innerText(),'レ')
+      assert.equal(await page.locator('#pod-words .wg-spoken').innerText(),'レン')
+      assert.equal(await page.locator('#pod-gloss .wg-spoken').innerText(),'Ren')
+      await page.locator('#pod-lines [data-cue="2"][aria-current="true"]').waitFor()
+      await page.locator('#pod-loop').click()
+      assert.equal(await page.locator('#pod-loop').getAttribute('aria-pressed'),'true')
+    })
+    await compare('dialogue',widths)
+    await both(async page=>{
+      await page.locator('#pod-loop').click()
+      assert.equal(await page.locator('#pod-loop').getAttribute('aria-pressed'),'false')
+      const word = page.locator('#pod-words .wg-spoken')
+      await word.hover()
+      await page.locator('#wg-card').waitFor()
+      assert.match(await page.locator('#wg-description').innerText(),/a given name/)
+      assert.equal(await page.locator('#pod-gloss .wg-match').innerText(),'Ren')
+      await word.click()
+      await page.keyboard.press('Escape')
+      await page.locator('#wg-card').waitFor({state:'hidden'})
+      // Clicking the line body should start at Emi’s entrance (9.95s).
+      await page.locator('[data-pair="4"] .wg-row b').click()
+      await page.waitForFunction(()=>Number(document.querySelector('#pod-seek').value)>10)
+      await page.locator('[data-control="toggle"][aria-label="Pause"]').click()
+      await page.locator('.pod-art img[alt*="hand to her chest"]').waitFor()
+      await page.locator('[data-cue="4"][aria-current="true"]').waitFor()
+      await seek(page,'10.4')
+    })
+    await open('meet-ren')
+    await both(async page=>{
+      await page.locator('[data-take="practice"][aria-pressed="true"]').waitFor()
+      assert.equal(await page.locator('#pod-seek').inputValue(),'10.4')
+      assert.equal(await page.locator('[data-chapter][aria-current="step"]').getAttribute('data-chapter'),'1')
+      await page.locator('[data-wg="options"]').click()
+      await page.locator('#wg-colours').selectOption('always')
+      await page.locator('[data-colours="always"] #wg-options').waitFor()
+      await page.locator('.pod-art img[alt*="hand to her chest"]').waitFor()
+    })
+    await compare('guide',[390,1280])
+    await both(async (page,view)=>{
+      await page.locator('[data-wg="options"]').click()
+      await chapter(page,4)
+      await page.locator('[data-take="guided"][aria-pressed="true"]').waitFor()
+      // The teacher plays the original line and then the articulated take.
+      await seek(page,'10.55')
+      const play = page.locator('[data-control="toggle"]')
+      const before = await play.evaluate(button=>button.offsetTop)
+      assert.match(await page.locator('#pod-who').textContent(),/Natural/)
+      assert.equal(await page.locator('#pod-beats').isVisible(),false)
+      await seek(page,'18.84')
+      assert.match(await page.locator('#pod-who').textContent(),/Sound it out/)
+      assert.equal(await page.locator('#pod-beats .sounding').innerText(),'レ')
+      await page.locator('.pod-art img[alt*="two fingers"]').waitFor()
+      if (!reference || view==='dashboard') {
+        assert.equal(await play.evaluate(button=>button.offsetTop),before,'Keep Play still as the beat row appears')
+      }
+    })
+    await compare('guided',[390,1280])
+    await open('club-chat')
+    await both(async page=>{
+      assert.equal(await page.locator('.pod-delivery').isVisible(),false)
+      await page.locator('[data-turn="1"]').click()
+      await page.locator('[data-control="toggle"][aria-label="Pause"]').click()
+      await seek(page,'0.3')
+      await page.locator('[data-turn="1"][aria-current="true"]').waitFor()
+      assert.equal(await page.locator('[data-control="next"]').getAttribute('aria-label'),'Next line')
+    })
+    await compare('short',[390,1280])
+    // Both renderers share word-guide CSS. Comparing their pixels alone
+    // cannot detect an orphaned full stop or a dictionary covering its word.
+    await open('badge-mix-up')
+    await both(async (page,view)=>{
+      if (reference && view==='classic') return
+      await page.setViewportSize({width:390,height:844})
+      await page.locator('[data-wg="options"]').click()
+      await page.locator('#wg-colours').selectOption('inspect')
+      await page.locator('[data-wg="options"]').click()
+      await chapter(page,1)
+      await page.locator('[data-take="practice"]').click()
+      await seek(page,'5.2')
+      await page.locator('.pod-transcript summary').click()
+      const line = page.locator('.wg-row .wg-ja').filter({hasText:'レンさんはどなたですか。'})
+      assert.ok(await line.evaluate(el=>{
+        const dot = document.createRange()
+        dot.selectNodeContents(el.lastChild)
+        return dot.getBoundingClientRect().top < el.lastElementChild.getBoundingClientRect().bottom
+      }), 'The full stop should stay with the final word')
+      await page.setViewportSize({width:680,height:320})
+      await page.locator('#pod-words .wg-token').first().evaluate(word=>{
+        word.scrollIntoView({block:'center',behavior:'instant'})
+        word.click()
+      })
+      await page.locator('#wg-card').waitFor()
+      assert.ok(await page.evaluate(()=>{
+        const card = document.querySelector('#wg-card').getBoundingClientRect()
+        const word = document.querySelector('[aria-describedby="wg-description"]').getBoundingClientRect()
+        return card.top>=0 && card.bottom<=innerHeight && (word.bottom<=card.top || word.top>=card.bottom)
+      }), 'Dictionary must fit beside the selected word in landscape')
+    })
+    for (const [id,title,lines,link] of [
+      ['lodge-introductions','At the lodge',4,'.ways-open'],
+      ['window-seat','The window seat',5,'.fd-links button:last-child']
+    ]) {
+      await open(id)
+      await both(async page=>{
+        assert.equal(await page.locator('.pod-heading h1').innerText(),title)
+        assert.equal(await page.locator('.pod-transcript [data-turn]').count(),lines)
+        await page.locator('#pod-topics '+link).click()
+        await page.locator('dialog.fd-shelf[open]').waitFor()
+        await page.keyboard.press('Escape')
+        await page.locator('dialog.fd-shelf').waitFor({state:'hidden'})
+        await chapter(page,lines-1)
+        assert.ok(await page.locator('[data-control="next"]').isDisabled())
+      })
+    }
+    console.log(engine,count-diffs.length+'/'+count,'identical player captures',JSON.stringify(diffs))
+    assert.deepEqual(errors,[])
+    if (!reference) assert.deepEqual(diffs,[],'Inspect the pairs in '+output)
+  } finally {
+    await both(page=>page.close())
+  }
+}

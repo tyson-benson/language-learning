@@ -29,6 +29,7 @@ const Shelf = (() => {
   let lastKana = 'hiragana'
   let comparison, currentPractice, playback = 0
   let progressChanged, reviewChanged
+  let view, loading = false, revision = 0
   const btn = (action, content, extra='') => `<button type="button" data-fd="${action}" ${extra}>${content}</button>`
   function mount() {
     $('sound').insertAdjacentHTML('beforebegin', `<div class="fd-access">
@@ -56,6 +57,7 @@ const Shelf = (() => {
     dialog.addEventListener('input', e => {
       if (e.target.id !== 'fd-search') return
       query = e.target.value
+      if (view) return update()
       $('fd-quick').hidden = !!query.trim()
       $('fd-list').innerHTML = results()
     })
@@ -74,7 +76,7 @@ const Shelf = (() => {
     tab = 'basic'
     tile = null
     const pod = lessonDeck
-    const reader = $('playlines')?.textContent.includes('Stop')
+    const reader = !!$('playlines') && storyPlaying
     const sceneAt = storyCursor
     const autoplay = pod?.playing
     resume = () => {
@@ -86,19 +88,40 @@ const Shelf = (() => {
     if (reader) stopLines()
     stopAudio()
     setStationNoise(false)
-    const context = pod ? currentAudioLesson.title : main.querySelector('.arrival h1, .lessonbar h2, .reader h1')?.textContent
+    const context = currentAudioLesson?.title || main.querySelector('.arrival h1, .lessonbar h2, .reader h1')?.textContent
     const label = context || ({learn:'lessons',curriculum:'curriculum',review:'review',progress:'progress'})[page]
     $('fd-return').innerHTML = (autoplay || reader ? icon('play') + ' Resume ' : '<span aria-hidden="true">←</span> Back to ') +
       escape(label) + (pod ? `<small>${escape($('pod-index').textContent.split(' of ')[0])} · ${$('pod-elapsed').textContent}</small>` : '')
     document.documentElement.classList.add('fd-open')
     dialog.showModal()
+    // The native dialog and return controls are immediately available. Only
+    // the body is lazy, and closing removes the old target before it can mount.
+    loading = !!studioView?.enabled
     navigate(id === 'kana' ? lastKana : id)
+    if (!loading) return
+    function fallback() {
+      view?.destroy()
+      view = undefined
+      loading = false
+      paint()
+    }
+    if (!studioView.openShelf($('fd-body'), mounted=>{
+      loading = false
+      view = mounted
+      paint()
+    },fallback)) fallback()
   }
   function dismiss(restore=true) {
     if (!dialog?.open) return
     playback++
     stopAudio()
     dialog.close()
+    if (loading || view) {
+      view?.destroy()
+      view = undefined
+      loading = false
+      $('fd-body').replaceChildren()
+    }
     document.documentElement.classList.remove('fd-open')
     if (restore) {
       origin?.focus({preventScroll:true})
@@ -139,37 +162,104 @@ const Shelf = (() => {
     dialog.querySelector('.fd-x').setAttribute('aria-label',comparing ? 'Close Ways to say it' : 'Close Foundations')
     $('fd-tabs').innerHTML = [['hiragana','Hiragana'],['katakana','Katakana'],['topics','All topics']].map(([id,label]) =>
       btn(id,label,`aria-pressed="${id===active}"`)).join('')
+    revision++
+    if (!loading) paint(focus)
+  }
+  function update() {
+    const comparing = topic.startsWith('ways:')
+    const content = comparing ? waysPage() : topic==='topics'
+      ? {kind:'library',query,quick:links(quick),results:searchResults()}
+      : chart() && mode==='read' && !drill ? kanaPage() : lessonPage()
+    view.update({revision,back:!!comparison && !comparing,content})
+  }
+  function paint(focus) {
     const body = $('fd-body')
-    const back = comparison && !comparing ? btn('back-ways','Return to Ways to say it','class="link ways-back"') : ''
-    body.innerHTML = back + (comparing ? waysPanel() : topic === 'topics' ? library() : drill ? exercise() :
-      chart() && mode==='read' ? kanaChart() : lesson())
+    if (view) update()
+    else {
+      const comparing = topic.startsWith('ways:')
+      const back = comparison && !comparing ? btn('back-ways','Return to Ways to say it','class="link ways-back"') : ''
+      body.innerHTML = back + (comparing ? waysPanel() : topic === 'topics' ? library() : drill ? exercise() :
+        chart() && mode==='read' ? kanaChart() : lesson())
+    }
     body.scrollTop = topic === 'topics' ? lastShelfTop : 0
     const target = focus && dialog.querySelector(focus)
     const focusTarget = target || body
     focusTarget.focus({preventScroll:true})
+    if (drill?.show) {
+      const rates = body.querySelector('.fd-rates')
+      if (rates && rates.getBoundingClientRect().bottom > body.getBoundingClientRect().bottom)
+        body.querySelector('.fd-task .fd-example')?.scrollIntoView({block:'start'})
+    }
   }
 
   function library() {
     return `<div class="fd-library"><h3>Explore Japanese</h3>
       <label class="fd-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
       <input type="search" id="fd-search" value="${escape(query)}" aria-label="Find a topic or word" placeholder="Find a topic or word" autocomplete="off"></label>
-      <div id="fd-quick" ${query.trim() ? 'hidden' : ''}>${F.links(['politeness','fillers','aizuchi','interjections','onomatopoeia'],false)}</div>
+      <div id="fd-quick" ${query.trim() ? 'hidden' : ''}>${F.links(quick,false)}</div>
       <div id="fd-list">${results()}</div></div>`
   }
-  function entry(s, matched) {
-    const detail = matched ? matched[0] + ' · ' + matched[2] : s.rows.length + (F.kanaIds.includes(s.id) ? ' sounds' : ' entries')
-    return btn('open', `<span>${escape(s.title)}<small>${escape(detail)}</small></span>${icon('chev')}`,`class="fd-entry" data-id="${s.id}" data-match="${s.rows.indexOf(matched)}"`)
+  function links(ids) {
+    return ids.map(id=>({id,title:F.sheets.get(id).title}))
+  }
+  function word(row) {
+    return {
+      index:rowIndex(row),jp:row[0],reading:row[1],meaning:row[2],
+      roman:db.hideRoman || chart() ? '' : F.roman(row),saved:F.alreadySaved(row)
+    }
+  }
+  const quick = ['politeness','fillers','aizuchi','interjections','onomatopoeia']
+  function entryData(s,match=-1) {
+    const row = s.rows[match]
+    const detail = row ? row[0] + ' · ' + row[2] : s.rows.length + (F.kanaIds.includes(s.id) ? ' sounds' : ' entries')
+    return {id:s.id,title:s.title,match,detail}
+  }
+  function searchResults() {
+    const q = lookup(query)
+    if (q) {
+      const matches = entries.flatMap(s => {
+        const i = s.words.findIndex(text=>text.includes(q))
+        return s.terms.includes(q) || i >= 0 ? [entryData(s,i)] : []
+      })
+      const status = matches.length ? matches.length+' matching '+(matches.length===1?'topic':'topics') :
+        'No matches. Try another word in English, kana or kanji.'
+      return {matches,status}
+    }
+    return {groups:F.groups.map((title,i)=>{
+      const items=entries.filter(s=>s.group===i)
+      return {
+        title,seal:'あ数時人生家動文話'[i],count:items.length,
+        items:selectedGroup===i ? items.map(s=>entryData(s)) : undefined
+      }
+    })}
+  }
+  function results() {
+    const result = searchResults()
+    const entry = item => btn('open',`<span>${escape(item.title)}<small>${escape(item.detail)}</small></span>${icon('chev')}`,
+      `class="fd-entry" data-id="${item.id}" data-match="${item.match}"`)
+    if (result.matches) return `<p class="small" role="status">${result.status}</p>` + result.matches.map(entry).join('')
+    return result.groups.map(({title,seal,count,items},i)=>
+      `<div class="fd-group">${btn('group',`<span class="fd-seal" lang="ja">${seal}</span><span>${title}<small>${count} topics</small></span>${icon('chev')}`,
+        `data-i="${i}" aria-expanded="${!!items}"`)}
+      ${items ? items.map(entry).join('') : ''}</div>`
+    ).join('')
+  }
+  function selectKana(index) {
+    tile = index
+    if (view) update()
+    else {
+      dialog.querySelector('.fd-kana [aria-pressed=true]')?.setAttribute('aria-pressed','false')
+      dialog.querySelector(`[data-fd="kana"][data-row="${index}"]`).setAttribute('aria-pressed','true')
+      $('fd-tile').innerHTML=tileInfo()
+    }
+    dialog.querySelector('.fd-kana [aria-pressed=true]')?.scrollIntoView({block:'nearest'})
   }
   function openResult(id, index) {
     if (F.kanaIds.includes(id)) {
       const match = F.sheets.get(id).rows[index]?.[0]
       tab = Kana.charts.find(c=>c.rows.flat().some(p=>p && (p.k===match || p.h===match)))?.id || 'basic'
       navigate(id)
-      if (match) {
-        tile = index
-        dialog.querySelector(`[data-fd="kana"][data-row="${index}"]`).setAttribute('aria-pressed','true')
-        $('fd-tile').innerHTML=tileInfo()
-      }
+      if (match) selectKana(index)
       return
     }
     navigate(id,lookup(query) ? 'sheet' : 'read')
@@ -179,21 +269,8 @@ const Shelf = (() => {
       word.scrollIntoView({block:'nearest'})
     }
   }
-  function results() {
-    const q = lookup(query)
-    if (q) {
-      const matches = entries.flatMap(s => {
-        const i = s.words.findIndex(text=>text.includes(q))
-        return s.terms.includes(q) || i >= 0 ? [entry(s,s.rows[i])] : []
-      })
-      return `<p class="small" role="status">${matches.length ? matches.length+' matching '+(matches.length===1?'topic':'topics') : 'No matches. Try another word in English, kana or kanji.'}</p>` + matches.join('')
-    }
-    return F.groups.map((g, i) => {
-      const items = entries.filter(s=>s.group===i)
-      return `<div class="fd-group">${btn('group',`<span class="fd-seal" lang="ja">${'あ数時人生家動文話'[i]}</span><span>${g}<small>${items.length} topics</small></span>${icon('chev')}`,
-        `data-i="${i}" aria-expanded="${selectedGroup===i}"`)}
-      ${selectedGroup===i ? items.map(s=>entry(s)).join('') : ''}</div>`
-    }).join('')
+  function saveLabel(row) {
+    return '<span class="fd-save-label">'+(F.alreadySaved(row)?'In review':'Add to review')+'</span>'
   }
   function saved(row) {
     const added = F.alreadySaved(row)
@@ -214,68 +291,133 @@ const Shelf = (() => {
     message('')
     playCard(F.voiceFor(row))
   }
-  function kanaChart() {
+  function kanaPage() {
     const isK = topic === 'katakana'
     const current = Kana.charts.find(c=>c.id===tab)
-    const both = db.pairKana && tab !== 'loan'
-    const table = current.rows.map(row=>row.map(c=>{
-      if (!c) return '<span aria-hidden="true"></span>'
+    const cells = current.rows.flat().map(c=>{
+      if (!c) return null
       const symbol = isK ? c.k : c.h
-      const partner = isK ? c.h : c.k
-      const index = sheet().rows.findIndex(([jp])=>jp===symbol)
-      return btn('kana',`<span lang="ja">${symbol}${both ? '<i>'+partner+'</i>' : ''}</span>${db.hideRoman?'':'<small>'+c.r+'</small>'}`,
-        `aria-label="${symbol} · ${c.r}" aria-pressed="${tile===index}" data-row="${index}"`)
-    }).join('')).join('')
+      return {symbol,partner:isK ? c.h : c.k,roman:c.r,index:sheet().rows.findIndex(([jp])=>jp===symbol)}
+    })
+    const hint = {
+      basic:'Each row follows a, i, u, e, o. The final ん or ン takes one beat of its own.',
+      voiced:'Two strokes change the first sound, as in か → が. A small circle gives the p sound in ぱ.',
+      combined:'The smaller second kana joins the first. Say each pair in one beat.',
+      loan:'These combinations help write borrowed sounds, as in ティー for tea.'
+    }[tab]
+    return {
+      kind:'kana',tab,label:sheet().title+' · '+current.title,
+      groups:Kana.charts.filter(c=>isK||c.id!=='loan').map(({id,title})=>({id,title})),
+      both:!!db.pairKana && tab!=='loan',roman:!db.hideRoman,cells,
+      selected:tile===null ? undefined : word(at(tile)),hint,related:links(['vowels','beats','small-kana'])
+    }
+  }
+  function kanaChart() {
+    const page = kanaPage()
+    const table = page.cells.map(cell=>{
+      if (!cell) return '<span aria-hidden="true"></span>'
+      const {symbol,partner,index,roman} = cell
+      return btn('kana',`<span lang="ja">${symbol}${page.both ? '<i>'+partner+'</i>' : ''}</span>${page.roman?'<small>'+roman+'</small>':''}`,
+        `aria-label="${symbol} · ${roman}" aria-pressed="${tile===index}" data-row="${index}"`)
+    }).join('')
     return `<div class="fd-chart">
-      <div class="fd-controls" role="group" aria-label="Sound groups">${Kana.charts.filter(c=>isK||c.id!=='loan').map(c=>
+      <div class="fd-controls" role="group" aria-label="Sound groups">${page.groups.map(c=>
         btn('chart',c.title,`data-id="${c.id}" aria-pressed="${c.id===tab}"`)).join('')}</div>
-      <div class="fd-opts">${btn('roman','Rōmaji',`aria-pressed="${!db.hideRoman}"`)}
-      ${tab==='loan'?'':btn('pair','Pair scripts',`aria-pressed="${!!both}"`)}
+      <div class="fd-opts">${btn('roman','Rōmaji',`aria-pressed="${page.roman}"`)}
+      ${tab==='loan'?'':btn('pair','Pair scripts',`aria-pressed="${page.both}"`)}
       ${btn('practice','Practise '+icon('chev'),'class="link"')}</div>
-      <div class="fd-kana ${current.id}${both?' paired':''}${db.hideRoman?' plain':''}" role="group" aria-label="${sheet().title} · ${current.title}">${table}</div>
+      <div class="fd-kana ${tab}${page.both?' paired':''}${page.roman?'':' plain'}" role="group" aria-label="${page.label}">${table}</div>
       <div id="fd-tile">${tileInfo()}</div>
-      <p class="fd-hint">${({
-        basic:'Each row follows a, i, u, e, o. The final ん or ン takes one beat of its own.',
-        voiced:'Two strokes change the first sound, as in か → が. A small circle gives the p sound in ぱ.',
-        combined:'The smaller second kana joins the first. Say each pair in one beat.',
-        loan:'These combinations help write borrowed sounds, as in ティー for tea.'
-      })[tab]}</p>
-      ${F.links(['vowels','beats','small-kana'])}
+      <p class="fd-hint">${page.hint}</p>
+      ${F.links(page.related.map(item=>item.id))}
     </div>`
   }
   function tileInfo() {
     if (tile === null) return '<p class="fd-tap">' + icon('audio') + ' Tap a kana to hear it.</p>'
     const row = at(tile)
-    return `<div class="fd-pick">${listenButton(row)}<b lang="ja">${row[0]}</b> ${escape(row[2])}<span>Add to review</span>${saved(row)}</div>`
+    return `<div class="fd-pick">${listenButton(row)}<b lang="ja">${row[0]}</b> ${escape(row[2])}${saveLabel(row)}${saved(row)}</div>`
   }
+  function topicViews() {
+    const list = [['read',chart()?'Chart':'Lesson'],['sheet','Cheat sheet'],['practice','Practise']]
+    return list.filter(([id])=>id!=='sheet'||!chart()).map(([id,label])=>({id,label,active:mode===id}))
+  }
+  function swatchColour([jp]) {
+    if (topic !== 'colours') return
+    return {赤:'#d32e3f', 青:'#265db5', 白:'#fff', 黒:'#161a22', 黄色:'#ffdc27', 緑:'#008958', 茶色:'#824c2e', 紫:'#8241a5', ピンク:'#ff98bd', オレンジ色:'#ff8a29', 灰色:'#8f959a', 水色:'#9bdffa', 紺色:'#172d59'}[jp]
+  }
+  function topicCue() {
+    const cue = conversationCues[topic]
+    if (cue) return {question:cue.question, line:cue.clip ? recordings[cue.clip].text : cue.line, detail:cue.detail}
+  }
+  function relatedTopics() {
+    return F.related[topic] || entries.filter(x=>x.group===sheet().group && x.id!==topic).slice(0,2).map(x=>x.id)
+  }
+  function topicSkills() {
+    const names = chart() ? ['Say the sound','Recall the kana','Say the sound from rōmaji'] :
+      ['Read the Japanese and recall the meaning.','Listen and recall the meaning.','Say the Japanese from an English prompt.']
+    return F.skills.map((title,i)=>{
+      const {count,recalled}=F.results(topic,i)
+      const detail = count ? ` · ${recalled}/${count} recalled` : ''
+      return {label:title+detail, description:names[i]}
+    })
+  }
+  function drillPrompt() {
+    const {rows,index,skill} = drill
+    const tasks = chart() ? ['Read this kana aloud.','Picture the kana you hear.','Say the sound, then picture the kana.'] :
+      ['What does this mean?','What did you hear?','How would you say this in Japanese?']
+    return {
+      label:F.skills[skill]+' · '+(index+1)+' of '+rows.length,
+      task:tasks[skill], prompt:['read','listen','say'][skill],
+      text:skill===1 ? '' : rows[index][skill]
+    }
+  }
+  function lessonPage() {
+    const s = sheet()
+    const page = {kind:'lesson',group:F.groups[s.group],title:s.title,views:topicViews(),roman:!db.hideRoman}
+    if (drill) {
+      const {rows,index,skill,show,n} = drill
+      if (index===rows.length) return {
+        ...page,screen:'summary',recalled:n,skill:F.skills[skill].toLowerCase(),rows:rows.map(row=>word(row))
+      }
+      return {...page,screen:'question',...drillPrompt(),answer:show ? word(rows[index]) : undefined}
+    }
+    if (mode==='practice') return {...page,screen:'skills',skills:topicSkills()}
+    if (mode==='sheet') return {
+      ...page,screen:'sheet',rows:s.rows.map(row=>({...word(row),colour:swatchColour(row)}))
+    }
+    return {
+      ...page,screen:'guide',intro:s.intro,point:s.point,example:word(s.example),tip:s.tip,
+      cue:topicCue(),count:s.rows.length,related:links(relatedTopics())
+    }
+  }
+
   function modes() {
-    return `<div class="fd-controls" role="group" aria-label="Topic view">${[['read',chart()?'Chart':'Lesson'],['sheet','Cheat sheet'],['practice','Practise']].filter(([id])=>id!=='sheet'||!chart()).map(([id,label]) =>
-      btn('view',label,`data-id="${id}" aria-pressed="${mode===id}"`)).join('')}</div>`
+    return `<div class="fd-controls" role="group" aria-label="Topic view">${topicViews().map(({id,label,active})=>
+      btn('view',label,`data-id="${id}" aria-pressed="${active}"`)).join('')}</div>`
   }
   function heading() {
     return `<div class="fd-heading"><div class="label">${F.groups[sheet().group]}</div><h3>${sheet().title}</h3></div>` + modes()
   }
-  function swatch([jp]) {
-    if (topic !== 'colours') return ''
-    const colour = {赤:'#d32e3f', 青:'#265db5', 白:'#fff', 黒:'#161a22', 黄色:'#ffdc27', 緑:'#008958', 茶色:'#824c2e', 紫:'#8241a5', ピンク:'#ff98bd', オレンジ色:'#ff8a29', 灰色:'#8f959a', 水色:'#9bdffa', 紺色:'#172d59'}[jp]
+  function swatch(row) {
+    const colour = swatchColour(row)
+    if (!colour) return ''
     return `<i class="fd-swatch" style="background:${colour}" aria-hidden="true"></i>`
   }
-  function listeningPause(id) {
-    const cue = conversationCues[id]
+  function listeningPause() {
+    const cue = topicCue()
     if (!cue) return ''
-    const line = cue.clip ? recordings[cue.clip].text : cue.line
     return `<section class="fd-pause">
       <div class="between"><h4>Listen in context</h4>${btn('cue',icon('audio')+' Listen','class="link"')}</div>
       <p>${escape(cue.question)}</p>
       <details><summary>Read the line and explanation</summary>
-        <p lang="ja" class="jp">${escape(line)}</p><p>${escape(cue.detail)}</p>
+        <p lang="ja" class="jp">${escape(cue.line)}</p><p>${escape(cue.detail)}</p>
       </details>
     </section>`
   }
   function lesson() {
     const s = sheet()
     if (mode === 'practice') return chooseSkill()
-    const related = F.related[topic] || entries.filter(x=>x.group===s.group && x.id!==topic).slice(0,2).map(x=>x.id)
+    const related = relatedTopics()
     const roman = btn('roman','Rōmaji',`aria-pressed="${!db.hideRoman}"`)
     if (mode === 'sheet') return heading() + `
       <div class="fd-opts"><span>${s.rows.length} entries</span>${roman}</div>
@@ -287,21 +429,17 @@ const Shelf = (() => {
       <div class="fd-guide"><p class="fd-intro">${escape(s.intro)}</p><p>${escape(s.point)}</p>
       <div class="fd-example"><div class="between"><span class="label">In Aobane</span>${listenButton(s.example)}</div>
         ${reading(s.example)}<p>${escape(s.example[2])}</p>
-        <div class="fd-opts">${roman}<span>Add to review</span>${saved(s.example)}</div>
+        <div class="fd-opts">${roman}${saveLabel(s.example)}${saved(s.example)}</div>
       </div>
       <p class="fd-tip">${escape(s.tip)}</p>
-      ${listeningPause(topic)}
+      ${listeningPause()}
       ${btn('view','Open cheat sheet · '+s.rows.length+' entries '+icon('chev'),'data-id="sheet" class="btn fd-wide"')}
       <div class="fd-related">Related topics${F.links(related)}</div></div>`
   }
   function chooseSkill() {
-    const names = chart() ? ['Say the sound','Recall the kana','Say the sound from rōmaji'] :
-      ['Read the Japanese and recall the meaning.','Listen and recall the meaning.','Say the Japanese from an English prompt.']
-    return heading() + `<div class="fd-guide"><p>Pick a skill for a five-item self-check.</p>${F.skills.map((title,i)=>{
-      const {count,recalled}=F.results(topic,i)
-      const detail = count ? ` · ${recalled}/${count} recalled` : ''
-      return btn('start',`<span>${title}${detail}<small>${names[i]}</small></span>${icon('chev')}`,`data-i="${i}" class="fd-entry"`)
-    }).join('')}<p class="fd-hint">Audio uses the lesson cast where available and your device’s Japanese voice for other entries.</p></div>`
+    return heading() + `<div class="fd-guide"><p>Pick a skill for a five-item self-check.</p>${topicSkills().map(({label,description},i)=>
+      btn('start',`<span>${label}<small>${description}</small></span>${icon('chev')}`,`data-i="${i}" class="fd-entry"`)
+    ).join('')}<p class="fd-hint">Audio uses the lesson cast where available and your device’s Japanese voice for other entries.</p></div>`
   }
   function begin(skill) {
     const source = chart() ? Kana.charts.find(c=>c.id===tab).rows.flat().filter(Boolean).map(c=>
@@ -322,75 +460,102 @@ const Shelf = (() => {
       ${rows.map(row=>`<div class="fd-word">${listenButton(row)}<div>${reading(row)}<p>${escape(row[2])}</p></div>${saved(row)}</div>`).join('')}
       ${btn('again','Another five','class="btn fd-wide"')} ${btn('practice','Choose a skill','class="link fd-wide"')}</div>`
     const row = rows[index]
-    const task = chart() ? ['Read this kana aloud.','Picture the kana you hear.','Say the sound, then picture the kana.'] :
-      ['What does this mean?','What did you hear?','How would you say this in Japanese?']
-    const prompt = [`<span lang="ja">${escape(row[0])}</span>`,btn('sound',icon('audio')+' Listen','class="btn"'),escape(row[2])][skill]
+    const {label,task,prompt,text} = drillPrompt()
+    const content = prompt==='read' ? `<span lang="ja">${escape(text)}</span>` :
+      prompt==='listen' ? btn('sound',icon('audio')+' Listen','class="btn"') : escape(text)
     return heading()+`<div class="fd-task">
-      <span class="label">${F.skills[skill]} · ${index+1} of ${rows.length}</span>
-      <p>${task[skill]}</p><div class="fd-prompt">${prompt}</div>
+      <span class="label">${label}</span>
+      <p>${task}</p><div class="fd-prompt">${content}</div>
       ${show ? `<div class="fd-example">${reading(row)}<p>${escape(row[2])}</p>
-      <div class="fd-opts">${listenButton(row)}<span>Add to review</span>${saved(row)}</div></div>
+      <div class="fd-opts">${listenButton(row)}${saveLabel(row)}${saved(row)}</div></div>
       <p>Did you recall it on your own?</p><div class="fd-rates">${btn('miss','Not yet','class="btn outline"')}${btn('hit','Got it','class="btn"')}</div>`
       : btn('reveal','Reveal answer','class="btn fd-wide"')}</div>`
   }
   function wayKey(index) { return Ways.reviewKey(comparison,index) }
-  function wayRow(item,index) {
-    const {text,reading,audience,style} = item
-    const added = !!db.cards[wayKey(index)]
-    const extra = `data-i="${index}"`
-    return `<section class="way-line">
-      <div class="way-context"><b>${escape(audience)}</b><span class="ways-badge ways-${style}">${Ways.labels[style]}</span></div>
-      <p class="jp" lang="ja">${escape(text)}</p>
-      ${reading?`<p class="way-sound" lang="ja">${escape(reading)}</p>${db.hideRoman?'':`<p class="way-roman">${escape(Ways.roman(reading))}</p>`}`:''}
-      <div class="way-buttons">
-      ${btn('way-hear',icon('audio')+' Listen',extra+` aria-label="Listen · ${escape(audience)}"`)}
-      ${btn('way-slow','Slow',extra+` aria-label="Slow · ${escape(audience)}"`)}
-      ${btn('way-save',icon(added?'check':'plus')+(added?'In review':'Review'),extra+` aria-label="${added?'In review':'Add to review'} · ${escape(audience)}" ${added?'disabled':''}`)}
-      </div></section>`
+  function wayVersion({audience,style,text,reading},index) {
+    return {
+      index, audience, style, text, reading, label:Ways.labels[style],
+      roman:reading && !db.hideRoman ? Ways.roman(reading) : undefined,
+      saved:!!db.cards[wayKey(index)]
+    }
   }
-  function waysPanel() {
+  function waysPage() {
     const {ref,title,gloss,note,options,key} = comparison
     const modes = [['compare','Compare'],['notice','Recognise'],['say','Say it']]
     const active = currentPractice?.skill || 'compare'
+    const page = {kind:'ways',ref,title,gloss,modes,active}
+    if (!currentPractice) {
+      const extra = key==='story-LA06' ? ' At Mori’s lodge, よろしいですか genuinely checks a busy owner’s convenience.' :
+        options.some(o=>o.style==='s') ? ' Learn to recognise this special use before trying it in conversation.' : ''
+      const hint = options[0].clip ? 'Hear the recorded cast first, then your device’s Japanese voice.' :
+        'Audio uses your device’s Japanese voice.'
+      return {...page,panel:{
+        view:'compare',versions:options.map(wayVersion),detail:note+extra,hint,related:links(Ways.related(comparison)),
+        roman:options.every(o=>o.reading) ? !db.hideRoman : undefined
+      }}
+    }
+    const {index,revealed,result} = currentPractice
+    const item = options[index]
+    if (!revealed) {
+      return {...page,panel:active==='notice'
+        ? {view:'notice',index,text:item.text,audiences:options.map(o=>o.audience)}
+        : {view:'say',audience:item.audience}}
+    }
+    let feedback
+    if (result!==undefined) {
+      feedback = active==='notice'
+        ? result ? 'You recognised the context.' : 'Compare the wording and try again later.'
+        : result ? 'You recalled it independently.' : 'Keep practising this version.'
+    }
+    return {...page,panel:{view:'answer',version:wayVersion(item,index),note,feedback}}
+  }
+
+  function wayRow({text,reading,roman,audience,style,label,saved,index}) {
+    const extra = `data-i="${index}"`
+    return `<section class="way-line">
+      <div class="way-context"><b>${escape(audience)}</b><span class="ways-badge ways-${style}">${label}</span></div>
+      <p class="jp" lang="ja">${escape(text)}</p>
+      ${reading?`<p class="way-sound" lang="ja">${escape(reading)}</p>`:''}
+      ${roman?`<p class="way-roman">${escape(roman)}</p>`:''}
+      <div class="way-buttons">
+      ${btn('way-hear',icon('audio')+' Listen',extra+` aria-label="Listen · ${escape(audience)}"`)}
+      ${btn('way-slow','Slow',extra+` aria-label="Slow · ${escape(audience)}"`)}
+      ${btn('way-save',icon(saved?'check':'plus')+(saved?'In review':'Review'),extra+` aria-label="${saved?'In review':'Add to review'} · ${escape(audience)}" ${saved?'disabled':''}`)}
+      </div></section>`
+  }
+  function waysPanel() {
+    const {ref,title,gloss,modes,active,panel} = waysPage()
     const head = `<div class="fd-heading"><div class="label">${ref} · ${escape(title)}</div><h3>${escape(gloss)}</h3></div>
       <div class="fd-controls" role="group" aria-label="Ways to say it">${modes.map(([id,name])=>
         btn('way-mode',name,`data-id="${id}" aria-pressed="${id===active}"`)).join('')}</div>`
-    if (currentPractice) return head+wayExercise()
-    const related = Ways.related(comparison)
-    const extra = key==='story-LA06' ? ' At Mori’s lodge, よろしいですか genuinely checks a busy owner’s convenience.' :
-      options.some(o=>o.style==='s') ? ' Learn to recognise this special use before trying it in conversation.' : ''
+    if (panel.view!=='compare') return head+wayExercise(panel)
     return head+`<div class="fd-opts way-controls">
       ${btn('way-all',icon('audio')+' Compare aloud','class="link"')}
-      ${options.every(o=>o.reading)?btn('way-roman','Rōmaji',`aria-pressed="${!db.hideRoman}"`):''}
+      ${panel.roman!==undefined?btn('way-roman','Rōmaji',`aria-pressed="${panel.roman}"`):''}
       </div>
-      ${options.map(wayRow).join('')}
-      <p class="fd-tip"><b>Why it changes</b><br>${escape(note+extra)}</p>
+      ${panel.versions.map(wayRow).join('')}
+      <p class="fd-tip"><b>Why it changes</b><br>${escape(panel.detail)}</p>
       <button type="button" class="btn fd-wide" data-fd="way-mode" data-id="say">Change the audience</button>
-      <p class="fd-hint">The first line is from the lesson. ${options[0].clip?'Hear the recorded cast first, then your device’s Japanese voice.':'Audio uses your device’s Japanese voice.'}</p>
-      ${F.links(related)}`
+      <p class="fd-hint">The first line is from the lesson. ${panel.hint}</p>
+      ${F.links(panel.related.map(link=>link.id))}`
   }
-  function wayExercise() {
-    const {options,note} = comparison
-    const {index,skill,revealed,result} = currentPractice
-    const item = options[index]
-    const listening = skill==='notice'
-    const prompt = listening ?
-      `<p>Which situation did we pair with this version?</p>
-       ${btn('way-hear',icon('audio')+' Listen',`data-i="${index}" class="btn"`)}
-       <details class="way-transcript"><summary>Read the line</summary><p class="jp" lang="ja">${escape(item.text)}</p></details>` :
-      `<p>Change the audience</p><h3>${escape(item.audience)}</h3><p>Say it aloud in your own words. Which ending would fit?</p>`
-    let next
-    if (result!==undefined) {
-      const feedback = listening ? result?'You recognised the context.':'Compare the wording and try again later.' :
-        result?'You recalled it independently.':'Keep practising this version.'
-      next = `<p role="status">${feedback}</p>${btn('way-next','Next audience','class="btn fd-wide"')}`
-    } else if (revealed) {
-      next = `<p>Did your wording suit this listener?</p><div class="fd-rates">${btn('way-miss','Not yet','class="btn outline"')}${btn('way-hit','Yes','class="btn"')}</div>`
-    } else if (listening) {
-      next = options.map((o,i)=>btn('way-choose',escape(o.audience),`class="btn outline fd-wide" data-i="${i}"`)).join('')
-    } else next = btn('way-reveal','Show one way to say it','class="btn fd-wide"')
-    return `<div class="way-exercise">${revealed ? wayRow(item,index)+`<p class="fd-tip">${escape(note)}</p>` : prompt}
-      ${next}<p class="fd-hint">Recognition and speaking are tracked separately. No microphone needed.</p></div>`
+  function wayExercise(panel) {
+    let content
+    if (panel.view==='notice') {
+      content = `<p>Which situation did we pair with this version?</p>
+        ${btn('way-hear',icon('audio')+' Listen',`data-i="${panel.index}" class="btn"`)}
+        <details class="way-transcript"><summary>Read the line</summary><p class="jp" lang="ja">${escape(panel.text)}</p></details>
+        ${panel.audiences.map((audience,i)=>btn('way-choose',escape(audience),`class="btn outline fd-wide" data-i="${i}"`)).join('')}`
+    } else if (panel.view==='say') {
+      content = `<p>Change the audience</p><h3>${escape(panel.audience)}</h3><p>Say it aloud in your own words. Which ending would fit?</p>
+        ${btn('way-reveal','Show one way to say it','class="btn fd-wide"')}`
+    } else {
+      const next = panel.feedback
+        ? `<p role="status">${panel.feedback}</p>${btn('way-next','Next audience','class="btn fd-wide"')}`
+        : `<p>Did your wording suit this listener?</p><div class="fd-rates">${btn('way-miss','Not yet','class="btn outline"')}${btn('way-hit','Yes','class="btn"')}</div>`
+      content = wayRow(panel.version)+`<p class="fd-tip">${escape(panel.note)}</p>`+next
+    }
+    return `<div class="way-exercise">${content}<p class="fd-hint">Recognition and speaking are tracked separately. No microphone needed.</p></div>`
   }
   function waysAction(b) {
     const {fd,id,i} = b.dataset
@@ -405,13 +570,16 @@ const Shelf = (() => {
         reviewChanged=true
       }
       const source = main.querySelector('[data-review-id="'+card+'"]')
-      if (source) {
+      if (source && !studioView?.visible && !studioView?.reading) {
         source.textContent = 'In review deck'
         source.disabled = true
       }
-      b.innerHTML = icon('check')+'In review'
-      b.setAttribute('aria-label','In review · '+options[index].audience)
-      b.disabled = true
+      if (view) update()
+      else {
+        b.innerHTML = icon('check')+'In review'
+        b.setAttribute('aria-label','In review · '+options[index].audience)
+        b.disabled = true
+      }
       message('Saved with the audience in your review prompt.')
       return
     }
@@ -454,11 +622,13 @@ const Shelf = (() => {
     switch (fd) {
       case 'close': return dismiss()
       case 'hiragana': case 'katakana': case 'topics': return navigate(fd)
+      case 'related': return navigate(id)
       case 'open': return openResult(id, Number(b.dataset.match))
       case 'view': return navigate(topic,id)
       case 'group':
         selectedGroup = selectedGroup===Number(i) ? -1 : Number(i)
-        $('fd-list').innerHTML = results()
+        if (view) update()
+        else $('fd-list').innerHTML = results()
         const group = dialog.querySelector(`[data-fd="group"][data-i="${i}"]`)
         group.focus({preventScroll:true})
         group.scrollIntoView({block:'nearest'})
@@ -477,15 +647,16 @@ const Shelf = (() => {
         return
       }
       case 'kana':
-        tile = Number(row)
-        dialog.querySelector('.fd-kana [aria-pressed=true]')?.setAttribute('aria-pressed','false')
-        b.setAttribute('aria-pressed','true')
-        $('fd-tile').innerHTML=tileInfo()
+        selectKana(Number(row))
         return speak(at(tile))
       case 'save':
         F.addCard(topic,at(Number(row)))
         reviewChanged=true
-        b.outerHTML = saved(at(Number(row)))
+        if (view) update()
+        else {
+          if (b.previousElementSibling?.matches('span.fd-save-label')) b.previousElementSibling.textContent = 'In review'
+          b.outerHTML = saved(at(Number(row)))
+        }
         message('Saved to your review deck.')
         return
       case 'hear': return speak(at(Number(row)))
@@ -500,7 +671,7 @@ const Shelf = (() => {
       case 'sound': return speak(drill.rows[drill.index])
       case 'reveal':
         drill.show=true
-        return render()
+        return render('[data-fd="miss"]')
       case 'miss': case 'hit':
         F.rate(topic,drill.rows[drill.index],drill.skill,fd==='hit')
         progressChanged=true

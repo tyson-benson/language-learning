@@ -23,6 +23,7 @@ body > header { position:sticky; top:0; z-index:6 }
 .fd-progress table { margin-top:12px; width:100%; table-layout:fixed; border-collapse:collapse; font-size:14px }
 .fd-progress th,.fd-progress td { text-align:center; border-bottom:1px solid var(--line); padding:10px 0 }
 .fd-progress th:first-child { text-align:left; width:40% }
+.fd-progress .link svg { height:15px }
 .fd-progress .link { text-align:left; font-size:inherit }
 .fd-open { overflow:hidden }
 dialog.fd-shelf { --pad:26px; margin:0 0 0 auto; border:0; border-radius:0; padding:0; width:min(100%,490px); max-width:none; max-height:none; height:100%; height:100dvh; color:var(--ink); background:white; box-shadow:-16px 0 65px #082b3a26; overflow:hidden }
@@ -55,7 +56,7 @@ dialog.fd-shelf { --pad:26px; margin:0 0 0 auto; border:0; border-radius:0; padd
 .fd-opts>button[aria-pressed] { display:inline-flex; gap:6px; align-items:center; min-height:38px; font-weight:400 }
 .fd-opts>button[aria-pressed]::before { content:''; border:1px solid #92aaa9; width:15px; height:15px; line-height:15px; border-radius:5px; display:inline-block; font-size:12px }
 .fd-opts>button[aria-pressed=true]::before { content:'✓'; color:white; background:var(--teal); border-color:var(--teal) }
-.fd-opts .link { display:inline-flex; align-items:center; margin-left:auto; font-size:14px }
+.fd-opts .link { min-height:42px; display:inline-flex; align-items:center; margin-left:auto; font-size:14px }
 .fd-opts > span:first-child { margin-right:auto }
 .fd-kana { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:3px; border-radius:12px; padding:2px }
 .fd-kana.combined { grid-template-columns:repeat(3,minmax(0,1fr)) }
@@ -73,6 +74,10 @@ dialog.fd-shelf { --pad:26px; margin:0 0 0 auto; border:0; border-radius:0; padd
 .fd-kana.paired [lang=ja] { font-size:clamp(16px,5vw,20px) }
 .fd-kana.plain button { min-height:clamp(37px,5.6dvh,52px) }
 .fd-tap,.fd-pick { min-height:46px; font-size:14px; gap:9px }
+/* Keep the selected sound and its save button accessible on short screens.
+   The negative offset cancels the bottom padding of the scrollable body. */
+#fd-tile:has(.fd-pick) { position:sticky; bottom:-18px; background:white; box-shadow:0 -1px 0 var(--line); z-index:1 }
+#fd-body:has(.fd-pick) { scroll-padding-bottom:56px }
 .fd-tap { justify-content:center }
 .fd-pick b { font-size:25px }
 .fd-pick>span,.fd-example .fd-opts>span { margin-left:auto; font-size:13px; color:var(--muted) }
@@ -100,7 +105,7 @@ dialog.fd-shelf { --pad:26px; margin:0 0 0 auto; border:0; border-radius:0; padd
 .fd-example>p { color:var(--ink); margin-top:6px; font-size:16px }
 .fd-example .fd-opts { border-top:1px solid #c7e0d6; margin-top:14px }
 .fd-example strong[lang=ja],.fd-word strong[lang=ja] { display:block; font-size:22px; line-height:1.5; letter-spacing:0 }
-.fd-example>span[lang=ja],.fd-word span[lang=ja] { display:block; font-size:14px; color:var(--muted); line-height:1.5 }
+.fd-example span[lang=ja],.fd-word span[lang=ja] { display:block; font-size:14px; color:var(--muted); line-height:1.5 }
 .fd-example small,.fd-word small { display:block; color:var(--teal); overflow-wrap:anywhere; font-size:14px }
 .fd-wide { width:100%; min-height:44px; margin-top:6px; font-size:15px }
 .fd-related { margin:22px 0 4px; font-weight:700 }

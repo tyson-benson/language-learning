@@ -244,6 +244,19 @@ test('review requires a reveal and a rating persists after reloading', () => {
   assert.ok(!reloaded.api.due().includes(id))
 })
 
+test('review displays the same interval as the scheduler for older out-of-range cards', () => {
+  const {api,db,run,element}=openCourse()
+  db.cards['0-0']={stage:8,at:1}
+  db.cards['ex-FB01-0']={stage:1,at:2}
+  api.go('review')
+  run('revealed=true;review()')
+  assert.match(element('app').innerHTML,/Good<small>60 days/)
+  assert.deepEqual([...api.reviewSnapshot().filters].map(f=>f.due),[2,1,1,0,0,0])
+  api.grade(2)
+  assert.equal(db.cards['0-0'].stage,5)
+  assert.equal(api.reviewSnapshot().card.id,'ex-FB01-0')
+})
+
 test('Meet Ren opens with the audio lesson, remembers a chapter and returns to the right practice step', () => {
   const storage = new Map()
   const first = openCourse(storage)
@@ -843,6 +856,7 @@ test('session nine keeps its own transcript position, delivery, dictionary and p
   action({take:'practice'})
   const at = app.run("currentAudioLesson.chapters[2].versions.practice.at[3]")
   assert.equal(app.player.currentTime,at)
+  assert.equal(app.db.audioLessons['badge-mix-up'].delivery,'practice')
   assert.match(app.element('pod-words').innerHTML,/どなた/)
   assert.match(app.element('pod-gloss').innerHTML,/Which person/)
   assert.match(app.element('pod-who').textContent,/Haru · Sound it out/)
@@ -854,7 +868,10 @@ test('session nine keeps its own transcript position, delivery, dictionary and p
   assert.equal(after.player.playbackRate,1)
   assert.match(after.player.src,/03-pairs-practice\.mp3/)
   const act = dataset=>after.element('.pod').click({target:{closest:()=>({dataset})}})
+  act({chapter:'0'})
+  assert.equal(after.db.audioLessons['badge-mix-up'].delivery,'natural')
   act({chapter:'4'})
+  assert.equal(after.db.audioLessons['badge-mix-up'].delivery,'guided')
   assert.match(after.player.src,/05-question-guided\.mp3/)
   assert.match(after.element('pod-lines').innerHTML,/data-model="donata"/)
   act({replay:'clear'})

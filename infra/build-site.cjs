@@ -80,6 +80,7 @@ function buildSite({source='web', out='dist', mediaBase}={}) {
 if (require.main===module) {
   const {values} = parseArgs({options:{'media-base':{type:'string'}}})
   const {base,files} = buildSite({mediaBase:values['media-base']})
+  require('node:child_process').execFileSync(process.execPath,['tools/build-shell.mjs'],{stdio:'inherit'})
   console.log(base ? 'Built dist/site with '+files.length+' immutable media URLs' : 'Built self-contained dist/site')
 }
 
