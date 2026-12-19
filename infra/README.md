@@ -11,12 +11,13 @@ The [template](azuredeploy.json) creates one public Azure Static Web App on the 
 
 ## Build and inspect
 
-Use Node 24 from the repository root. Expand Git LFS and prepare the current course packages before running the build. The build replaces the generated site, media and manifest in `dist/`. The source files under `web/` stay unchanged.
+Use Node 24.15 or newer within 24.x from the repository root. Expand Git LFS and prepare the current course packages before running the build. The build replaces the generated site, media and manifest in `dist/`. The source files under `web/` stay unchanged. The CLI also compiles the [Angular dashboard and shared TypeScript services](../docs/frontend-architecture.md) into the site in both delivery modes.
 
 The bundled build works locally, including when opened from an extracted ZIP.
 
 ```bash
 git lfs pull
+npm ci --ignore-scripts
 node tools/course-map.cjs check
 node tools/sessions.cjs check
 node infra/build-site.cjs

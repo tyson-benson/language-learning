@@ -1,0 +1,111 @@
+@let data = model();
+<div class="tracks" role="group" aria-label="Course track">
+  @for (track of reader.tracks; track track.id) {
+    <button [attr.aria-pressed]="track.id === data.track.id" (click)="chooseTrack(track.id)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        @switch (track.id) {
+          @case ('fandom') {<path d="M8 6h8c3 0 4 3 5 10s-4 4-6 0H9c-2 4-7 7-6 0S5 6 8 6ZM7 11h4m-2-2v4m6-1h.1m2-2h.1"/>}
+          @case ('snow') {<path d="m2 19 8-14 4 7 3-4 5 11H2Zm4-7 3 2 3-3 3 3"/>}
+          @case ('love') {<path d="M12 21 4 13C-2 6 7 0 12 7c5-7 14-1 8 6Z"/>}
+          @default {<path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/>}
+        }
+      </svg>
+      {{track.title}}
+    </button>
+  }
+</div>
+
+@if (data.next; as next) {
+  <section class="feature" aria-labelledby="session-title">
+    <img class="landscape" [src]="data.track.art" alt="" fetchpriority="high">
+    <div class="story">
+      <span class="kicker">{{next.level}} · {{next.episode}}</span>
+      <h1 id="session-title">{{next.title}}</h1>
+      <p>{{next.goal}}</p>
+      <div class="choices">
+        @if (next.audio && !next.started) {
+          <button class="primary" (pointerenter)="studio.media.prepare(next.id)" (focus)="studio.media.prepare(next.id)" (click)="studio.media.play(next.id)">
+            <svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M4 2.8Q4 1 6 2l10 6q1.5 1 0 2L6 16q-2 1-2-.8Z"/></svg>
+            {{playLabel(next)}} · {{next.audio.duration}}
+          </button>
+        }
+        <button [class]="next.audio && !next.started ? 'secondary' : 'primary'" (click)="studio.practice(next.id)">{{practiceLabel(next)}}</button>
+        @if (data.track.reader) {<button class="secondary" (click)="studio.read()">Read the story</button>}
+      </div>
+      <div class="estimate">About {{next.time}} {{ next.audio ? 'with listening and practice' : 'of practice' }}</div>
+    </div>
+  </section>
+}
+<div class="summary">
+  <button (click)="studio.navigate('progress')">
+    <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 19v-5m7 5V9m7 10V4"/></svg></span>
+    <span><b>{{data.done}} of {{data.sessions.length}} complete</b><small>Sessions in this track</small></span>
+    <span class="arrow" aria-hidden="true">›</span>
+  </button>
+  <button (click)="studio.reviews.open()">
+    <span class="disc review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h15v13H3zM6 4h15v13M7 12h7m-7 4h5"/></svg></span>
+    <span><b>{{data.reviews.due}} due for review</b><small>{{data.reviews.total}} saved across all tracks</small></span>
+    <span class="arrow" aria-hidden="true">›</span>
+  </button>
+</div>
+
+@if (data.audio.length) {
+  <section aria-labelledby="audio-title">
+    <div class="section-head"><h2 id="audio-title">Audio lessons</h2></div>
+    <div class="episodes">
+      @for (session of data.audio; track session.id) {
+        @if (session.audio; as audio) {
+          <article>
+            <button class="recording" (click)="studio.media.play(session.id)" (pointerenter)="studio.media.prepare(session.id)" (focus)="studio.media.prepare(session.id)">
+              <span class="cover"><img [src]="audio.image" alt=""><span class="play"><svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M5 2 16 9 5 16Z"/></svg></span></span>
+              <span><small>{{audio.position || (audio.finished ? 'Listened' : session.level)}}</small><b>{{audio.title}}</b>
+              <span class="duration">{{playLabel(session)}} · {{audio.duration}}</span></span>
+            </button>
+            <button class="practise" (click)="studio.practice(session.id)" [attr.aria-label]="practiceLabel(session) + ' · ' + session.title">{{practiceLabel(session)}}</button>
+          </article>
+        }
+      }
+    </div>
+  </section>
+}
+<section class="sessions" aria-labelledby="session-list">
+  <div class="section-head">
+    <h2 id="session-list">Practice sessions</h2>
+    <button class="link" (click)="studio.navigate('curriculum')">View curriculum</button>
+  </div>
+  @for (session of data.sessions.slice(0,showAll() ? undefined : 4); track session.id; let i = $index) {
+    <button class="session" (click)="studio.practice(session.id)">
+      <span class="step" [class.completed]="session.done" aria-hidden="true">{{session.done ? '✓' : i + 1}}</span>
+      <span><b>{{session.title}}</b><small>{{session.level}} · {{session.time}}</small></span>
+      <span class="start">{{session.started ? 'Resume' : session.done ? 'Replay' : 'Start'}}</span>
+      <span class="arrow" aria-hidden="true">›</span>
+    </button>
+  }
+  @if (data.sessions.length > 4) {
+    <button class="link expand" [attr.aria-expanded]="showAll()" (click)="showAll.set(!showAll())">{{showAll() ? 'Show fewer sessions' : 'Show all ' + data.sessions.length + ' sessions'}}</button>
+  }
+</section>
+<div class="preferences">
+  @if (reader.catalog.length > 1) {
+    <label>Course
+      <select #course (change)="studio.changeCourse(course.value)">
+        @for (entry of reader.catalog; track entry.id) {
+          <option [value]="entry.id" [selected]="entry.id === reader.course.id">{{entry.languageName}} · {{entry.title}}</option>
+        }
+      </select>
+    </label>
+  }
+  <span role="status">
+    @if (!state.online()) {Offline · }
+    @switch (data.status) {
+      @case ('conflict') {Conflicting saves · local copies preserved. New work is session only.}
+      @case ('temporary') {Session only · progress could not be saved}
+      @default {Progress saved on this device only}
+    }
+  </span>
+  @if (studio.progress.backup && data.status === 'device') {
+    <button class="link" (click)="state.download()">Download progress</button>
+  }
+  <button class="link" (click)="studio.useClassic()">Use classic view</button>
+  <span role="status">{{state.message()}}</span>
+</div>

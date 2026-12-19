@@ -1,26 +1,14 @@
 // Only generated catalogue entries may select a script. Keep classic scripts so
 // learners can also open a complete ZIP via file:// without a development server.
-const SessionPackages = (() => {
-  const loaded=new Map(), pending=new Map()
-  function revision(id) {
-    if (!Object.hasOwn(sessionRevisions,id)) throw Error('Unknown lesson package')
-    return sessionRevisions[id]
-  }
-  function register(id,version,payload) {
-    if (version!==revision(id)) throw Error('Lesson version mismatch')
-    loaded.set(id,payload)
-  }
-  function get(id) {
-    if (!loaded.has(id)) throw Error('Lesson package unavailable '+id)
-    return loaded.get(id)
-  }
+SessionPackages.load = (() => {
+  const pending=new Map()
   function load(id) {
-    const version=revision(id)
-    if (loaded.has(id)) return Promise.resolve(get(id))
+    const version=SessionPackages.revision(id)
+    if (SessionPackages.has(id)) return Promise.resolve(SessionPackages.get(id))
     if (!pending.has(id)) {
       const request=new Promise((resolve,reject)=>{
         const script=document.createElement('script')
-        script.onload=()=>loaded.has(id) ? resolve(get(id)) : reject(Error('Stale lesson package'))
+        script.onload=()=>SessionPackages.has(id) ? resolve(SessionPackages.get(id)) : reject(Error('Stale lesson package'))
         script.onerror=()=>reject(Error('Could not load lesson package'))
         script.src=course.root+'packages/'+id+'.js?v='+version
         document.head.append(script)
@@ -29,7 +17,7 @@ const SessionPackages = (() => {
     }
     return pending.get(id)
   }
-  return {register,get,has:id=>loaded.has(id),load}
+  return load
 })()
 
 function loadSession(id,open) {

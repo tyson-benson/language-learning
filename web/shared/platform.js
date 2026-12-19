@@ -56,7 +56,11 @@ const Learning = (() => {
     }
   }
 
-  function player(resolve, report, audio = new Audio()) {
+  function player(resolve, report, audio = new Audio(), cache = globalThis.LearningMedia?.create()) {
+    let localURL = ''
+    function warm(ids) {
+      if (cache?.enabled) cache.warm(ids.map(resolve).filter(Boolean))
+    }
     let version = 0, active = false, playing = false, clock, frame
     function tick() {
       if (!playing || !clock) return
@@ -75,6 +79,8 @@ const Learning = (() => {
       clock?.(null)
       clock = null
       audio.onended = audio.onerror = null
+      if (localURL) URL.revokeObjectURL(localURL)
+      localURL = ''
     }
     function stop() {
       finish()
@@ -97,6 +103,7 @@ const Learning = (() => {
       const path = resolve(id)
       const fail = () => {
         if (token !== version) return
+        if (localURL) cache?.clear()
         stop()
         report(id)
       }
@@ -107,24 +114,42 @@ const Learning = (() => {
         finish()
         ended?.()
       }
-      audio.src = path
+      const blob = cache?.take(path)
+      if (blob) localURL = URL.createObjectURL(blob)
+      audio.src = localURL || path
       audio.preservesPitch = true
       audio.defaultPlaybackRate = audio.playbackRate = slow ? 0.78 : 1
       active = true
       clock = onPosition
       resume()
     }
-    return { play, stop, pause, resume, get playing(){return playing}, get active(){return active} }
+    return { play, stop, pause, resume, warm, clear:()=>cache?.clear(), get playing(){return playing}, get active(){return active} }
+  }
+  function trackURL(base, {file, audioRevision}) {
+    return mediaURL(base + file + (audioRevision ? '?v=' + encodeURIComponent(audioRevision) : ''))
   }
   // One media element keeps a playlist running across chapter boundaries on mobile.
   // A recording has its own clock. Alternate cuts share cue order, not timestamps.
-  function playlist(tracks, base, onChange, resume = {}, media = new Audio()) {
+  function playlist(tracks, base, onChange, resume = {}, media = new Audio(),
+                    cache = globalThis.LearningMedia?.create(), originals = tracks) {
     let index = -1, position = 0, repeat = 'off', locked = -1
     let revision = 0, playing = false, finished = false, error = '', timer = null, closed = false
     let pendingSeek = false, download = null, localURL = ''
     const track = () => tracks[index]
     const cueAt = time => track().cues.findLastIndex(cue => cue.at <= time)
     const endOf = line => track().cues[line + 1]?.at ?? track().duration
+    function prepareNext() {
+      if (!cache?.enabled) return
+      const original = originals[index]
+      // Prepare the next chapter and only short alternate performances.
+      // A long explanation with several mixes can exceed the lesson itself.
+      const alternates = original?.versions
+        ? [original, ...Object.values(original.versions)].filter(t => t.duration <= 20) : []
+      const paths = [tracks[index + 1], ...alternates]
+        .filter(t => t && t.file !== track().file)
+        .map(t => trackURL(base,t))
+      cache.warm(paths,trackURL(base,track()))
+    }
     function report() {
       if (closed) return
       const line = locked >= 0 ? locked : cueAt(position)
@@ -238,7 +263,11 @@ const Learning = (() => {
       media.onpause = () => {
         if (id === revision && playing && media.paused && !media.ended) pause()
       }
-      media.onerror = () => fail(id)
+      media.onerror = () => {
+        if (id !== revision) return
+        if (localURL) cache?.clear()
+        fail(id)
+      }
       media.onplaying = () => { if (id === revision) syncPosition() }
       report()
       try {
@@ -261,7 +290,10 @@ const Learning = (() => {
       const from = locked >= 0 ? locked : cueAt(position)
       tracks = updated
       if (jumpTo !== undefined) return load(jumpTo)
-      if (previous.file === track().file) return report()
+      if (previous.file === track().file) {
+        prepareNext()
+        return report()
+      }
       const oldCue = previous.cues[from]
       // Replay a changed performance from its first sound. Unchanged speech
       // and response windows retain their offset within the same cue.
@@ -290,13 +322,17 @@ const Learning = (() => {
       }
       position = Number.isFinite(from) && from > 0 && from < track().duration ? from : 0
       // A learner may still have yesterday's mix cached with different cue times.
-      const {file, audioRevision} = track()
-      media.src = mediaURL(base + file + (audioRevision ? '?v=' + encodeURIComponent(audioRevision) : ''))
+      const url = trackURL(base,track())
+      const blob = cache?.take(url)
+      if (blob) localURL = URL.createObjectURL(blob)
+      if (cache) media.preload = cache.enabled ? 'auto' : 'metadata'
+      media.src = localURL || url
       media.defaultPlaybackRate = media.playbackRate = 1
       pendingSeek = position > 0
       applySeek()
       if (start) play()
       else report()
+      prepareNext()
     }
     // Keep the requested cue (including a saved bookmark) until the media
     // clock confirms it. A stale zero must not replace it while loading.
@@ -316,6 +352,7 @@ const Learning = (() => {
     function close() {
       pause()
       closed = true
+      cache?.clear()
       releaseChapter()
       media.onloadedmetadata = media.onseeked = null
       media.ontimeupdate = media.onpause = media.onerror = media.onended = media.onplaying = null
@@ -326,6 +363,6 @@ const Learning = (() => {
     return {load, play, pause, seek, replaceTracks, changeRepeat, close, get playing() { return playing }}
   }
 
-  return { select, progress, mediaURL, player, playlist, intervals, nextReview }
+  return { select, progress, mediaURL, trackURL, player, playlist, intervals, nextReview }
 })()
 if (typeof module !== 'undefined') module.exports = Learning

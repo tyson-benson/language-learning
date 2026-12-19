@@ -103,19 +103,23 @@ git lfs pull
 git lfs fsck
 ```
 
-A source ZIP can contain small pointer files in place of recordings, images and fonts. For deployment, use an LFS-enabled checkout and run `node --test` before [building the publication package](infra/README.md). To check newly added media, run `git lfs status` before committing.
+A source ZIP can contain small pointer files in place of recordings, images and fonts. Use an LFS-enabled checkout and run `git lfs status` before committing new media.
 
-Serve the contents of `web/` with a static server. For example, from this repository’s root run the following command and open [the studio](http://localhost:8080/).
+Use Node 24.15 or a newer 24.x release. From the repository root, build the complete studio and serve the generated site.
 
 ```sh
-python3 -m http.server 8080 --bind 127.0.0.1 --directory web
+npm ci --ignore-scripts
+npm run build
+python3 -m http.server 8080 --bind 127.0.0.1 --directory dist/site
 ```
+
+Open [the studio](http://127.0.0.1:8080/) and choose **Open learner dashboard** on Learn, or open [the Angular pilot](http://127.0.0.1:8080/?view=dashboard) directly. Choose **Use classic view** to switch back. Both views use the same player and save on the same origin. The bundled `dist/site/` directory also works when extracted and opened locally. Serving the raw `web/` directory gives the classic authoring preview without the compiled services or dashboard.
 
 The pilot plays saved MP3s without an API key or a live generation request. A Japanese system voice is used for additional reading material without a recording. The story reader includes four complete recorded scenes (LB01, LB04, LI05 and LA07). The Audio menu lets you listen to any of the 19 cast members.
 
 The microphone is optional and requires a compatible browser running on localhost or HTTPS. A learner can speak aloud and compare against the example without turning it on. The recording stays in the tab until the learner leaves the exercise. Speaking results are self-assessments.
 
-Progress and review dates are local to the browser and origin. The first visit to the new Japanese course imports the older Aobane progress on that origin. Opening a different host or port creates separate storage.
+Progress and review dates are local to the browser and origin. The first visit to the new Japanese course imports the older Aobane progress on that origin. Opening a different host or port creates separate storage. Work in one tab. Use **Download progress** on the dashboard to keep a private JSON snapshot. See [guest storage and recovery limits](docs/guest-store.md) before clearing browser data.
 
 ### Host on Azure
 
@@ -123,12 +127,15 @@ The [hosting guide](infra/README.md) covers the Free plan, publishing from main 
 
 ### Test and extend
 
-Run the checks with Node 24. There are no npm dependencies.
+Run the checks after installing dependencies. The browser checks exercise the most recent build in `dist/site/`.
 
 ```sh
 node tools/course-map.cjs check
 node tools/sessions.cjs check
-node --test
+npm test
+npx playwright install chromium webkit
+npm run test:browser
+npm run test:browser -- webkit
 ```
 
-Read [Adding a language course](docs/courses.md) before extending the catalogue. [Vocabulary](VOCAB.md) and [resources](RESOURCES.md) remain separate study notes.
+See [frontend architecture](docs/frontend-architecture.md) for the migration plan and [Adding a language course](docs/courses.md) before extending the catalogue. [Vocabulary](VOCAB.md) and [resources](RESOURCES.md) remain separate study notes.

@@ -2,12 +2,11 @@
 // Short lessons remain sessions, regardless of how many are in one episode.
 const {readFileSync,writeFileSync} = require('node:fs')
 const {join} = require('node:path')
-const data = require('../../tests/audio-data')
+const data = require('../../tools/course-reader.cjs').readCourse('ja-aobane')
 const pilots = require('./pilots.cjs')
 const checks = require('./checklists.json')
 const ledger = require('./ledger.json')
 const {model,estimate,label,reconcile,minute,hour} = require('./timing.cjs')
-const {courseMap,tracks,levels,Ways,Foundations,foundationTopics} = data
 
 const sum = (rows,field='ms')=>rows.reduce((n,row)=>n+row[field],0)
 const decimal = ms=>Number((ms/minute).toFixed(2))
@@ -19,7 +18,11 @@ function status(row,record) {
   row.complete = !!record
   row.status = record ? 'Released' : row.ms ? 'Partial' : 'Outlined'
 }
-function build(input=ledger,existing=pilots(data)) {
+function build(input,existing) {
+  return buildFrom(data,input,existing)
+}
+function buildFrom(reader,input=ledger,existing=pilots(reader)) {
+  const {courseMap,tracks,levels,entries,sheets,foundationTopics} = reader
   const modules = new Map(), episodes = new Map(), sessions = new Map(), bands = []
   const sessionsById = new Map()
   for (const [ti,paths] of courseMap.paths.entries()) for (const [bi,path] of paths.entries()) {
@@ -30,13 +33,13 @@ function build(input=ledger,existing=pilots(data)) {
     for (const [ai,arc] of path.arcs.entries()) for (const {module:m,number,theme} of arc.entries) {
       const shared = {track:track.id,trackName:track.title,level,arc:arc.title,arcId:arc.id,arcNumber:ai+1,theme,number}
       const parent = {...shared,key:m.id,title:m.title,brief:m,focus:arc.focus,episodes:[],
-        topics:foundationTopics[m.id].map(id=>Foundations.sheets.get(id).title),targetMs:m.targetMinutes*minute}
+        topics:foundationTopics[m.id].map(id=>sheets.get(id).title),targetMs:m.targetMinutes*minute}
       if (modules.has(m.id)) throw Error('Repeated module '+m.id)
       modules.set(m.id,parent)
       band.modules.push(parent)
       for (const [i,ep] of m.episodes.entries()) {
         const key = ep.id
-        const row = {...shared,...ep,key,parent:m.id,position:i+1,ways:Ways.entries.get(m.id+'-'+ep.sourceSlot),
+        const row = {...shared,...ep,key,parent:m.id,position:i+1,ways:entries.get(m.id+'-'+ep.sourceSlot),
           checkpoint:m.checkpointId===key,targetMs:ep.targetMinutes*minute,sessionIds:ep.sessions,sessions:[]}
         episodes.set(key,row)
         parent.episodes.push(row)
@@ -206,4 +209,4 @@ if (require.main===module) {
     default: throw Error('Use summary, show KEY, wave MODULE, audit [SESSION], write or check')
   }
 }
-module.exports = {build,brief,wave,csv,overview,sync}
+module.exports = {build,buildFrom,brief,wave,csv,overview,sync}

@@ -90,6 +90,7 @@ const arrivalUI = (() => {
     enter()
     index = i
     s = arrivals[i]
+    rememberSession(s.sessionId)
     d = db.arrivals[s.id] ??= {}
     if (!d.inProgress) {
       d.attempt = { read: [], listen: [], round: 0 }
@@ -124,6 +125,9 @@ const arrivalUI = (() => {
       ${!done && pos > 0 ? '<button class="link stack" data-ar="prev">Previous step</button>' : ''}
     </section>`
     const root = main.querySelector('.arrival')
+    if (pos === 0) lessonPlayer.warm(s.lines.map(line => line.clip))
+    if (pos === 2) lessonPlayer.warm([s.lines[currentQuestion().line].clip])
+    if (pos === 3) lessonPlayer.warm([s.lines[s.speak.model].clip, ...s.lines.map(line => line.clip)])
     if (pos===0 || pos===2 || pos===3) lessonGuide = WordGuide.practice(root.querySelector('.ar-guide') || root)
     root.addEventListener('click', act)
     save()

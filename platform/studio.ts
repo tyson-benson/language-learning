@@ -1,0 +1,75 @@
+// Everything the dashboard can see. Only the course adapter knows about the
+// original storage keys, script globals and numeric exercise positions.
+export type Course = Readonly<{ id: string; title: string; language: string; languageName: string }>
+export type Track = Readonly<{ id: string; title: string; art: string; reader: boolean }>
+export type Session = Readonly<{
+  id: string
+  trackId: string
+  title: string
+  episode: string
+  level: string
+  goal: string
+  time: string
+  audio?: { title: string; image: string; duration: string; position: string; finished: boolean }
+  started: boolean
+  done: boolean
+}>
+export type SaveState = 'device' | 'conflict' | 'temporary'
+export interface CourseReader {
+  course: Course
+  catalog: readonly Course[]
+  tracks: readonly Track[]
+  sessions(track: string): readonly Session[]
+}
+export interface ProgressService {
+  currentTrack(): string
+  lastSession(track: string): string | undefined
+  backup?(): Promise<string>
+}
+export interface ReviewScheduler {
+  summary(now: number): { due: number; total: number }
+  open(): void
+}
+export interface SyncStatus {
+  status(): SaveState
+}
+export interface MediaPlayer {
+  prepare(session: string): void
+  play(session: string): void
+}
+export interface Studio {
+  reader: CourseReader
+  progress: ProgressService
+  reviews: ReviewScheduler
+  sync: SyncStatus
+  media: MediaPlayer
+  practice(session: string): void
+  selectTrack(track: string): void
+  read(): void
+  navigate(page: 'curriculum' | 'progress'): void
+  changeCourse(id: string): void
+  useClassic(): void
+}
+
+export function dashboard(studio: Studio, now: number) {
+  const track = studio.reader.tracks.find(t => t.id === studio.progress.currentTrack())
+  if (!track) throw Error('Unknown course track')
+  const sessions = studio.reader.sessions(track.id)
+  const audio = sessions.filter(s => s.audio)
+  const started = (s: Session) => s.started || !!s.audio?.position && !s.audio.finished
+  const last = studio.progress.lastSession(track.id)
+  const next = sessions.find(s => s.id === last && started(s))
+    ?? sessions.find(s => !s.done && started(s))
+    ?? sessions.find(s => !s.done)
+    ?? sessions[0]
+  return {
+    track, sessions, audio, next,
+    done: sessions.filter(s => s.done).length,
+    reviews: studio.reviews.summary(now),
+    status: studio.sync.status()
+  }
+}
+
+export type Dashboard = ReturnType<typeof dashboard>
+export type DashboardView = { refresh(): void; destroy(): void }
+export type Mount = (host: HTMLElement, studio: Studio) => Promise<DashboardView>

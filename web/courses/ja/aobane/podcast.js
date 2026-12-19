@@ -2,7 +2,36 @@
 let lessonDeck = null
 let lessonGuide = null
 let currentAudioLesson = null
-function leaveLesson() {
+let lessonHint = null
+
+// The dashboard and catalogue can announce intent without starting a lesson
+// or writing progress. A delayed package must never navigate on its own.
+async function warmLesson(id) {
+  if (!globalThis.LearningMedia?.enabled) return
+  const lesson = audioLessons.get(id) ?? [...audioLessons.values()].find(a => a.sessionId === id)
+  if (!lesson || lessonHint?.lesson === lesson) return
+  lessonHint?.cache.clear()
+  const hint = lessonHint = {lesson, cache:LearningMedia.create()}
+  try {
+    if (lesson.sessionId) await SessionPackages.load(lesson.sessionId)
+    if (hint !== lessonHint) return
+    const saved = savedLesson(lesson.id)
+    const bookmark = saved?.finished ? {} : {...saved}
+    const settings = dialogueSettings(saved)
+    const chapters = lesson.chapters
+    ProgressIds.resumeAudio(bookmark,chapters)
+    const t = chapters[bookmark.index] ?? chapters[0]
+    const mix = t.versions?.[CourseReader.delivery(t,settings)] ?? t
+    hint.cache.warm([Learning.trackURL(course.root + lesson.path,mix)])
+  } catch {
+    // Normal loading owns error UI and can retry if the hint failed.
+    if (lessonHint === hint) lessonHint = null
+  }
+}
+function leaveLesson(retainClips=false) {
+  lessonHint?.cache.clear()
+  lessonHint = null
+  if (!retainClips) lessonPlayer.clear()
   lessonGuide?.close()
   lessonGuide = null
   lessonDeck?.close()
@@ -23,7 +52,7 @@ function dialogueSettings(saved) {
 // Select once per change. Transcript, slides, looping and audio use this same timeline.
 function lessonMixes({scene, examples}, lesson=audioLessons.get('meet-ren')) {
   return lesson.chapters.map(t => {
-    const mode = t.versions?.guided ? examples : t.versions ? scene : 'natural'
+    const mode = CourseReader.delivery(t, {scene, examples})
     const mix = t.versions?.[mode]
     const cuts = new Map([[0,0]])
     let example = 0
@@ -109,11 +138,14 @@ function openLesson(autoplay = false, id='meet-ren') {
   if (!lesson) return go('learn')
   if (lesson.sessionId && !SessionPackages.has(lesson.sessionId))
     return loadSession(lesson.sessionId,()=>openLesson(autoplay,id))
+  const prepared = lessonHint?.lesson === lesson ? lessonHint.cache : undefined
+  if (prepared) lessonHint = null
   cleanup()
   currentAudioLesson = lesson
   page = 'learn'
   selected = tracks.findIndex(track=>track.id===lesson.track)
   db.current = db.tracks[selected]
+  rememberSession(lesson.sessionId ?? courseMap.aliases['lesson:'+id])
   lessonLink(id)
   nav()
   const saved = savedLesson(id)
@@ -290,7 +322,8 @@ function openLesson(autoplay = false, id='meet-ren') {
     $('pod-elapsed').textContent = clock(s.position)
     if (changed || !s.playing || Math.abs(s.position - savedAt) >= 3) {
       savedAt = s.position
-      const record = {index:s.index, position:s.position, finished:s.finished, ...settings}
+      const record = {index:s.index, position:s.position, finished:s.finished, ...settings,
+        delivery:t.versions ? t.mode : 'natural'}
       ProgressIds.markAudio(record,t)
       if (id==='meet-ren') db.meetRen = record
       else (db.audioLessons ??= {})[id] = record
@@ -300,7 +333,7 @@ function openLesson(autoplay = false, id='meet-ren') {
   }
   lesson.migrate?.(bookmark,mixes)
   ProgressIds.resumeAudio(bookmark,mixes)
-  const deck = lessonDeck = Learning.playlist(mixes, base, redraw, bookmark)
+  const deck = lessonDeck = Learning.playlist(mixes, base, redraw, bookmark, undefined, prepared, originals)
   slider.addEventListener('input', () => deck.seek(Number(slider.value), state.playing))
   function showPlayer() {
     const player = root.querySelector('.pod-main')

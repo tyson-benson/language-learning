@@ -2,30 +2,10 @@
 function sequenceFor(session) {
   const id=session.id
   const audio=stationAudio.find(a=>a.sessionId===session.sessionId).id
-  const {steps,stamp,finishTitle,finishTopics,ending}=SessionPackages.get(session.sessionId).sequence
+  const {steps,stamp,finishTitle,finishTopics,ending}=CourseReader.sequence(session)
   const labels = ['Read', 'Listen', 'Speak', 'Recall']
   const ratings = {independent:'On my own', supported:'With help', later:'Saved for later'}
   const phase = q => q.options ? (q.clips ? 1 : 0) : (q.clips ? 2 : 3)
-
-  // One successful pass. The second rehearsal, transcript help, repeated takes and
-  // model playback are optional. Reading an audio transcript is never charged twice.
-  function measure({read,play,act}) {
-    steps.forEach((q,i)=>{
-      const key = 'desk-'+(i+1)
-      read(key+'-task', q.title, ...(q.prompts || [q.prompt]), ...(q.slip || []), ...(q.options || []))
-      q.clips?.forEach((clip,n)=>play(key+'-line-'+n,clip))
-      if (q.options) {
-        if (q.clips) act(key+'-listen','listen')
-        act(key+'-choice','mcq')
-      } else {
-        if (q.clips) act(key+'-turns','speak',q.prompts.length)
-        else act(key+'-recall','recall')
-        act(key+'-check','reflect')
-      }
-      read(key+'-feedback',q.feedback)
-    })
-    read('desk-end',ending)
-  }
 
   let d, index, active = false, epoch = 0
   function stop() { epoch++; active = false }
@@ -34,6 +14,7 @@ function sequenceFor(session) {
     page = 'learn'
     selected = 0
     db.current = db.tracks[0]
+    rememberSession(session.sessionId)
     lessonLink()
     nav()
     index = arrivals.findIndex(s=>s.id===id)
@@ -132,7 +113,7 @@ function sequenceFor(session) {
         ${index+1<arrivals.length ? '<button class="btn hot" onclick="startStation('+(index+1)+')">Next session</button>' : '<button class="btn hot" onclick="start(0)">Try the bus scene</button>'}</div>`
   }
   function render(focus) {
-    cleanup()
+    cleanup({retainClips:d.inProgress})
     active = true
     const done = !d.inProgress
     const r = done ? null : round()
@@ -160,6 +141,10 @@ function sequenceFor(session) {
       ${!done && (d.step||r.turn) ? btn('prev','Previous step','link stack') : ''}
     </section>`
     const root = main.querySelector('.badge-desk')
+    if (q) {
+      const clips = q.options ? q.clips : q.clips?.slice(r.turn)
+      lessonPlayer.warm([...(clips ?? []), ...(q.models ?? []), q.model])
+    }
     lessonGuide = WordGuide.practice(root)
     root.addEventListener('click',act)
     ProgressIds.markSteps(d,steps)
@@ -268,5 +253,5 @@ function sequenceFor(session) {
         return next()
     }
   }
-  return {open,stop,measure,steps}
+  return {open,stop,steps}
 }

@@ -8,16 +8,13 @@ Object.assign(icons,{
  screen:'<rect x="2" y="4" width="20" height="14" rx="3"/><path d="m10 8 5 3-5 3zM8 21h8"/>',
  ridge:'<path d="M1 19 10 4l5 8 3-5 5 12ZM7 10l3 2 3-2m-2 9 4-7"/>'
 })
-// Map legacy pilot slots to permanent session IDs at the storage boundary.
-const metadata = {
-  B01:['core',0], I05:['core',1], A07:['core',2],
-  FB02:['fandom',0], FI04:['fandom',1], FA01:['fandom',2],
-  SB02:['snow',0], SI03:['snow',1], SA04:['snow',2],
-  LB04:['love',0], LI05:['love',1], LA07:['love',2],
-  FB01:['fandom',0], SB01:['snow',0], LB01:['love',0]
+// Use the same generated course map as production and the dashboard.
+for (const scene of scenes) {
+ const entry=courseMap.byId.get(scene.ref)
+ scene.trackId=tracks[entry.track].id
+ scene.levelIndex=entry.band
 }
-for (const s of scenes) [s.trackId, s.levelIndex] = metadata[s.ref]
-const fresh = () => ({current:0, tracks:[0,3,6,9], readChapters:{}, arrivals:{},
+const fresh = () => ({current:0, tracks:tracks.map(t=>scenes.findIndex(s=>s.trackId===t.id)), readChapters:{}, arrivals:{},
   sessions:scenes.map(()=>({})), cards:{}, slow:false, history:0})
 const progressIds=ProgressIds.create({aliases:courseMap.aliases,scenes,arrivals,chapters,tracks,legacySlots})
 let db=progressIds.restore(progressStore.load(fresh)),persistent=true
@@ -43,7 +40,7 @@ function stationFeature(heroAudio) {
     <div><div class="label">Audio lesson · Session ${i+1}</div>
       <h2>${audio.title}</h2><p>${arrivals[i].goal} About ${studyTimes.sessions[audio.practice]} with practice.</p></div>
     <div class="entry-actions">
-      <button class="btn" onclick="openLesson(true,'${audio.id}')">${icon('audio')} Listen</button>
+      <button class="btn" data-warm-lesson="${audio.id}" onclick="openLesson(true,'${audio.id}')">${icon('audio')} Listen</button>
       <button class="link" onclick="openArrival(${i})">${practice}</button>
     </div></section>`
 }
@@ -59,7 +56,7 @@ function pilotStart() {
     const caption = paired
       ? lessonLabel(audio.id) + ' · ' + lessonDuration(audio)
       : audio.title + ' · Audio lesson'
-    const listen = `<button class="${audioFirst?'btn hot':'all-stops'}" onclick="openLesson(true,'${audio.id}')">${icon('audio')} ${caption}</button>`
+    const listen = `<button class="${audioFirst?'btn hot':'all-stops'}" data-warm-lesson="${audio.id}" onclick="openLesson(true,'${audio.id}')">${icon('audio')} ${caption}</button>`
     const practise = `<button class="${audioFirst?'all-stops':'btn hot'}" onclick="openArrival(${i})">${audioFirst?'Go to practice':label + ' session ' + (i+1)}</button>`
     return `<section class="hero track0"><div><div class="eyebrow">Beginner · The bus to Aobane · ${p.done} of ${p.total} complete</div>
       <h1>${next.title}</h1><p>${next.goal}</p>
@@ -69,7 +66,7 @@ function pilotStart() {
   }
   const chapter = scenes[i], entry = db.sessions[i]
   const audio = [...audioLessons.values()].find(a=>a.practice===chapter.ref)
-  const listen = audio ? `<button class="all-stops" onclick="openLesson(true,'${audio.id}')">${icon('audio')} ${lessonLabel(audio.id)} · ${lessonLength(audio.chapters)}</button>` : ''
+  const listen = audio ? `<button class="all-stops" data-warm-lesson="${audio.id}" onclick="openLesson(true,'${audio.id}')">${icon('audio')} ${lessonLabel(audio.id)} · ${lessonLength(audio.chapters)}</button>` : ''
   const label = entry.step ? 'Resume' : entry.done ? 'Replay' : 'Start'
   const extra = selected === 3 ? `<button class="all-stops" onclick="openChapter(${nextChapter()})">${db.lastChapter==null?'Read the story':'Continue reading'}</button>` : ''
   return `<section class="hero track${selected}"><div>
@@ -105,19 +102,27 @@ window.addEventListener('hashchange',()=>{
  go(band>=0?'curriculum':'learn',band)
 })
 
-function chooseTrack(t){
+function chooseTrack(t,redraw=true){
  selected=t;db.current=db.tracks[t];save()
  try{history.replaceState(null,'','#'+tracks[t].id)}catch{}
- go(page)
+ if(redraw)go(page)
 }
 function switcher(){
  return `<div class="routes" role="group" aria-label="Course track">${tracks.map((t,i)=>`<button class="route" aria-pressed="${selected===i}" onclick="chooseTrack(${i})">${icon(t.icon)}<span>${t.title}</span></button>`).join('')}</div>`
 }
 
-function save(){
+function rememberSession(id){
+ if(!id)return
+ db.lastSession??={}
+ db.lastSession[tracks[selected].id]=id
+}
+function save(reset=false){
  const safe=progressIds.canSave(db)
- persistent=safe && progressStore.save(progressIds.snapshot(db))
- $('save').textContent=persistent?'Progress saved on this device':safe?'Session only · storage unavailable':'Session only · original progress preserved'
+ persistent=safe && (reset===true && progressStore.reset
+   ? progressStore.reset(progressIds.snapshot(db))
+   : progressStore.save(progressIds.snapshot(db)))
+ dashboardView?.refresh()
+ $('save').textContent=progressStore.health==='conflict'?'Conflicting saves · local copies preserved · session only':persistent?'Progress saved on this device':safe?'Session only · storage unavailable':'Session only · original progress preserved'
 }
 let page='learn', level=0,step=0,idx=0,show=false,follow=false,answer=false,feedback='',activeCard=null,revealed=false,recorder=null,stream=null,url='',timer=0,nonce=0,signalTimer=0
 function signal(msg){$('notice').textContent=msg;$('notice').hidden=false;clearTimeout(signalTimer);signalTimer=setTimeout(()=>$('notice').hidden=true,5000)}
@@ -153,13 +158,55 @@ $('modal').addEventListener('close',stopAudio)
 
 $('sound').innerHTML=icon('audio')+'<span>Audio</span>'
 Shelf.mount()
-function cleanup(){Shelf.dismiss(false);leaveLesson();nonce++;storyPlayback++;stopArrival();stopAudio();setStationNoise(false);clearTimeout(timer);if(recorder?.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());if(url)URL.revokeObjectURL(url);recorder=null;stream=null;url=''}
+$('brand').addEventListener('click',()=>go('learn'))
+$('sound').addEventListener('click',settings)
+$('nav').addEventListener('click',event=>{
+ const target=event.target.closest('[data-page]')
+ if(target)go(target.dataset.page)
+})
+
+// Keep a single set of player controllers and one progress record across views.
+// The raw course and the ZIP still open without a server or module loader.
+const dashboardView = globalThis.LearningShell?.connect({
+ course, catalog, content:CourseReader, times:studyTimes.sessions,
+ selected:()=>selected, progress:()=>db, bookmark:savedLesson,
+ duration:lesson=>lesson.short?lessonLength(lesson.chapters):lessonDuration(lesson),
+ clock:lessonClock, mediaURL:Learning.mediaURL, warmLesson, openLesson, openArrival, start,
+ chooseTrack:index=>chooseTrack(index,false), go, read:()=>openChapter(nextChapter()),
+ status:()=>progressStore.health==='conflict'?'conflict':persistent?'device':'temporary',
+ backup:progressStore.backup?.bind(progressStore),
+ changeCourse(id){
+   if(!catalog.some(entry=>entry.id===id))return
+   const next=new URL(location.href)
+   next.search=new URLSearchParams({course:id,view:'dashboard'})
+   next.hash=''
+   location.assign(next)
+ },
+ useClassic(){dashboardView.toggle(false);go('learn')}
+})
+function cleanup({retainClips=false}={}){
+ dashboardView?.hide()
+ Shelf.dismiss(false)
+ leaveLesson(retainClips)
+ nonce++
+ storyPlayback++
+ stopArrival()
+ stopAudio()
+ setStationNoise(false)
+ clearTimeout(timer)
+ if(recorder?.state==='recording')recorder.stop()
+ stream?.getTracks().forEach(t=>t.stop())
+ if(url)URL.revokeObjectURL(url)
+ recorder=null
+ stream=null
+ url=''
+}
 function nav(){
  if(page!=='curriculum' && location.hash.includes('/')) {
    try { history.replaceState(null,'','#'+tracks[selected].id) } catch {}
  }
  const n=due().length
- $('nav').innerHTML=['learn','curriculum','review','progress'].map((x,i)=>`<button ${page===x?'aria-current="page"':''} onclick="go('${x}')">${['Learn','Curriculum','Review','Progress'][i]}${i===2&&n?'<span class="badge">'+n+'</span>':''}</button>`).join('')
+ $('nav').innerHTML=['learn','curriculum','review','progress'].map((x,i)=>`<button ${page===x?'aria-current="page"':''} data-page="${x}">${['Learn','Curriculum','Review','Progress'][i]}${i===2&&n?'<span class="badge">'+n+'</span>':''}</button>`).join('')
 }
 function topPage(){window.scrollTo(0,0);main.focus({preventScroll:true})}
 function lessonLink(id) {
@@ -179,7 +226,17 @@ function go(v,band=sceneLevel(db.current)){
  draw[v]()
  topPage()
 }
+for (const type of ['focusin','pointerover']) {
+ main.addEventListener(type,event=>{
+   const id=event.target.closest('[data-warm-lesson]')?.dataset.warmLesson
+   if(id)warmLesson(id)
+ })
+}
 function home(){
+ if(dashboardView?.show(main,()=>{
+   home()
+   signal('Dashboard unavailable. Your lessons are open in classic view.')
+ }))return
  const t=tracks[selected]
  const order=scenes.map((_,i)=>i).filter(i=>sceneTrack(i)===selected && (selected===0 || scenes[i].ep!==1))
  main.innerHTML=switcher()+pilotStart()+`
@@ -188,6 +245,13 @@ function home(){
    const c=scenes[i],d=db.sessions[i],band=sceneLevel(i)
    return `<button class="tile i${band}" onclick="start(${i})"><span class="between"><span class="levelicon">${icon(c.icon)}</span><span class="tag">${levels[band]}</span></span><span class="cardtitle">${c.title2}</span><span style="color:var(--muted)">${c.role}</span><span class="meta">${d.step?'Resume':d.done?icon('check')+' Completed':icon('time')+' About '+studyTimes.sessions[c.ref]} &nbsp; · &nbsp; ${c.ref} / ${c.ep}</span></button>`
  }).join('')}</div>`
+ if(dashboardView){
+   const button=document.createElement('button')
+   button.textContent='Open learner dashboard'
+   button.addEventListener('click',()=>{dashboardView.toggle(true);go('learn')})
+   button.className='link dashboard-open'
+   main.querySelector('.section .between').append(button)
+ }
 }
 
 const totalHours=t=>t.hours.reduce((a,b)=>a+b,0).toLocaleString('en')
@@ -214,7 +278,7 @@ function episodeLink(id,i){
  const links=[...audioLessons.values()].filter(a=>
    station && arrivals.some(s=>s.id===a.practice) || index>=0 && a.practice===id)
  return practice+links.map(a=>
-   ` <button class="link" onclick="openLesson(true,'${a.id}')">${icon('audio')} ${a.title}</button>`).join('')
+   ` <button class="link" data-warm-lesson="${a.id}" onclick="openLesson(true,'${a.id}')">${icon('audio')} ${a.title}</button>`).join('')
 }
 function timeGuide(estimate,target) {
  if (estimate?.complete) return 'About '+estimate.time
@@ -309,7 +373,7 @@ function map() {
  } catch {}
 }
 function start(i){
- cleanup();page='learn';idx=i;selected=sceneTrack(i);db.tracks[selected]=db.current=i;const d=db.sessions[i];step=d.step||0;variant=(d.visits||0)%2;lessonLink(scenes[i].ref);nav();move(step)
+ cleanup();page='learn';idx=i;selected=sceneTrack(i);db.tracks[selected]=db.current=i;const d=db.sessions[i];step=d.step||0;variant=(d.visits||0)%2;rememberSession(scenes[i].sessionId??courseMap.aliases['session:'+scenes[i].ref]);lessonLink(scenes[i].ref);nav();move(step)
 }
 function addLessonCards(){
  const s=scenes[idx]
@@ -327,6 +391,9 @@ function move(n){
 function lesson(){
  const s=scenes[idx],d=db.sessions[idx]
  const {phrase,listen:reply}=lessonAudio[s.ref]
+ if(step===0)lessonPlayer.warm([phrase])
+ if(step===2)lessonPlayer.warm([slotId(idx,'listen')])
+ if(step===3)lessonPlayer.warm(['reply','answer','last'].map(slot=>slotId(idx,slot)))
  let html=''
  if(step===0)html=`<div class="label">Meet the expression · ${actor('phrase')}</div><h2>${s.title2}</h2><p>${s.about}</p>
  <div class="sample">${WordGuide.pair(phrase,{furigana:true})}<div class="audio"><button class="btn" onclick="speakSlot('phrase')">${icon('audio')} Listen</button><button class="btn outline" onclick="speakSlot('phrase',true)">Slow</button>${s.romaji?`<button class="link" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">Rōmaji</button><span hidden>${s.romaji}</span>`:''}</div>${WordGuide.controls()}</div>
@@ -412,6 +479,7 @@ function cardsFor(t=-1){return Object.keys(db.cards).filter(k=>t<0||cardContent(
 function due(t=-1){return cardsFor(t).filter(k=>db.cards[k].at<=Date.now()).sort((a,b)=>db.cards[a].at-db.cards[b].at)}
 function review(){
  const list=due(filter),all=cardsFor(filter)
+ if(!list.length)lessonPlayer.clear()
  const first=all.length?Math.min(...all.map(k=>db.cards[k].at)):0
  const next=first?new Date(first).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):''
  let html=intro('Spaced repetition','Review expressions','Say the Japanese aloud before revealing the model. Each rating sets the next review time.')
@@ -423,6 +491,7 @@ function review(){
  }else{
  activeCard=list.includes(activeCard)?activeCard:list[0]
  const c=cardContent(activeCard),card=db.cards[activeCard],interval=gaps[card.stage]
+ lessonPlayer.warm([c.clip])
  html+=`<div class="box"><div class="between"><span class="tag">${c.track===4?'Foundations':tracks[c.track].title} · ${c.ref}</span><b>${list.length} due</b></div><div class="flash"><div class="label center">${c.level} · ${c.title}</div><p>${c.prompt}</p>
  ${revealed?`<div class="jp gap" lang="ja">${c.text}</div>${c.style?`<b class="small">${c.style}</b><br>`:''}${c.reading && c.reading!==c.text?`<span lang="ja">${c.reading}</span><br>`:''}<button class="link gap" onclick="playCard(cardContent(activeCard))">${icon('audio')} Listen</button>${c.note?`<p class="small gap">${c.note}</p>`:''}`:`<button class="btn stack" onclick="revealed=true;review()">Reveal answer</button>`}</div>
  ${revealed?`<p class="center">How easily did you recall it?</p><div class="rating"><button class="btn outline" onclick="grade(0)">Again<small>10 min</small></button><button class="btn outline" onclick="grade(1)">Hard<small>1 day</small></button><button class="btn" onclick="grade(2)">Good<small>${interval} day${interval>1?'s':''}</small></button></div>`:''}</div>`
@@ -447,10 +516,15 @@ function progress(){
  <div class="tools"><button class="btn" onclick="go('review');filter=selected;review()">Review this track</button><button class="link" onclick="confirmReset()">Reset Japanese progress</button></div>`
 }
 
-function confirmReset(){$('modal').innerHTML=`<h2>Clear this device?</h2><p>Remove reading progress, pilot lesson history and scheduled reviews for all four tracks stored in this browser.</p><div class="actions"><button class="link" onclick="$('modal').close()">Cancel</button><button class="btn hot" onclick="db=fresh();selected=0;roleMode='';try{history.replaceState(null,'','#core')}catch{};save();$('modal').close();go('progress')">Clear practice data</button></div>`;$('modal').showModal()}
-window.addEventListener('pagehide',cleanup)
+function confirmReset(){$('modal').innerHTML=`<h2>Clear this device?</h2><p>Remove reading progress, pilot lesson history and scheduled reviews for all four tracks stored in this browser.</p><div class="actions"><button class="link" onclick="$('modal').close()">Cancel</button><button class="btn hot" onclick="db=fresh();selected=0;roleMode='';try{history.replaceState(null,'','#core')}catch{};save(true);$('modal').close();go('progress')">Clear practice data</button></div>`;$('modal').showModal()}
+let restoreDashboard=false
+window.addEventListener('pagehide',()=>{
+ restoreDashboard=!!dashboardView?.visible
+ cleanup()
+})
 window.addEventListener('pageshow',e=>{
  if(!e.persisted)return
+ if(restoreDashboard)return go('learn')
  if(main.querySelector('.pod'))openLesson(false,currentAudioLesson.id)
  else if(main.querySelector('.arrival[data-session] .wg-scope, .arrival.wg-scope'))openArrival(arrivals.findIndex(s=>s.id===main.querySelector('.arrival').dataset.session))
  else if(main.querySelector('.lesson.wg-scope'))lesson()
