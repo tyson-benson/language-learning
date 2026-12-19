@@ -85,6 +85,8 @@ main.wrap{padding-top:22px}
 .story-heading{margin:36px 0 18px;max-width:790px}
 .story-heading h3{margin:5px 0 6px;font:700 clamp(23px,3vw,28px)/1.25 Lora,Georgia,serif;letter-spacing:-.03em}
 .plan-module summary small{display:block;font-weight:400;margin-top:2px}
+.plan-module summary>svg{margin-left:auto;flex-shrink:0}
+.hero p.study-time{font-size:15px;margin-top:8px}
 .plan-module summary .tag{font-variant-numeric:tabular-nums}
 .plan-module .ep .link{margin-top:6px}
 .plan-module .ep>*{min-width:0;overflow-wrap:anywhere}

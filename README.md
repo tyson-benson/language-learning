@@ -14,6 +14,8 @@ The first course is [Aobane Japanese](web/courses/ja/aobane/). It follows one to
 
 The pilot contains 23 playable sessions. Across the four tracks, the curriculum outlines **212 modules, 1,060 episodes and 3,900 planned learning hours**. You can listen to examples and save them for review while the full lessons are in production.
 
+See the [production plan](production/ja-aobane/README.md), [course register](production/ja-aobane/register.md) and [first module](production/ja-aobane/B01.md). The time beside a session estimates one pass through the available lesson. Planned hours refer to the finished curriculum. The player shows the duration of the selected audio mix.
+
 ### Explore Everyday Aobane
 
 | Level | Story arcs | Modules | Episodes | Hours per module | Planned hours |

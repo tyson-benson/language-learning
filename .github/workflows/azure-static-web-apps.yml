@@ -3,7 +3,7 @@ name: Test and publish the learning studio
 on:
   pull_request:
     branches: [main]
-    paths: ['web/**', 'tests/**', 'infra/**', '.gitattributes', '.github/workflows/azure-static-web-apps.yml']
+    paths: ['web/**', 'tests/**', 'production/**', 'infra/**', '.gitattributes', '.github/workflows/azure-static-web-apps.yml']
   push:
     branches: [main]
     paths: ['web/**', 'infra/**', '.gitattributes', '.github/workflows/azure-static-web-apps.yml']

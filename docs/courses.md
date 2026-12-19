@@ -69,6 +69,10 @@ Keep the original hour targets. Allocate 25% more study time to an intermediate 
 
 Each specialist arc spans four or five modules. Give each module a primary theme for browsing, a reason to revisit an earlier skill and a distinct final task. Keep the tenth original module as each level’s finale.
 
+### Measure a playable session
+
+Follow the [production guide](../production/ja-aobane/README.md) to record required reading, audio, dialogue replay, practice and assigned review. Keep the time budget for commissioning separate from what the learner can complete. After changing lessons or signing off an episode, run `node production/ja-aobane/plan.cjs write` and commit the updated register and study times. The [B01 plan](../production/ja-aobane/B01.md) shows a worked session.
+
 ### Preserve lesson identity
 
 1. Assign a permanent ID in the track’s data file and add its Foundations links in `foundation-links.js`. Keep existing IDs and episode positions stable because saved examples use `ex-<module ID>-<episode index>`.

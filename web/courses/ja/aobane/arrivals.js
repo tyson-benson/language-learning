@@ -68,7 +68,7 @@ const arrivalUI = (() => {
         return `<li><button class="${r?.done ? 'ar-finished' : ''}" onclick="startStation(${i})">
           <span class="ar-stop">${r?.done ? icon('check') : number(i)}</span>
           <span class="ar-stopname"><strong>${safe(item.title)}</strong>
-            <span>${safe(item.goal)}</span></span>
+            <span>${safe(item.goal)} About ${studyTimes.sessions[item.id]}</span></span>
           <span class="ar-open">${badge} ${icon('chev')}</span></button></li>`
       }).join('')}</ol>
     </section>`

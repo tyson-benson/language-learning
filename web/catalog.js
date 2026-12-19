@@ -19,7 +19,7 @@ const catalog = [
       'audio.js', 'arrivals.js', 'meet-ren.js', 'station-words.js', 'pilot-words.js', 'pilot-times.js',
       'core-replies.js', 'fandom-replies.js', 'snow-replies.js', 'love-replies.js', 'dialogue-words.js',
       'core-turns.js', 'fandom-turns.js', 'snow-turns.js', 'snow-advanced-turns.js', 'love-turns.js', 'advanced-turns.js',
-      'word-data.js', 'word-guide.js', 'audio-lessons.js', 'podcast.js', 'app.js'
+      'word-data.js', 'word-guide.js', 'audio-lessons.js', 'podcast.js', 'study-times.js', 'app.js'
     ]
   }
 ]
