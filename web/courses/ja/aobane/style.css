@@ -87,6 +87,24 @@ main.wrap{padding-top:22px}
 .plan-module summary small{display:block;font-weight:400;margin-top:2px}
 .plan-module summary>svg{margin-left:auto;flex-shrink:0}
 .hero p.study-time{font-size:15px;margin-top:8px}
+.station-feature {
+  display:grid; grid-template-columns:19% 1fr auto; align-items:center; gap:clamp(16px,2.2vw,28px);
+  padding:16px 28px 16px 16px; margin-top:20px
+}
+.station-feature img {width:100%; aspect-ratio:16/9; border-radius:12px}
+.station-feature h2 {font-size:clamp(22px,2.4vw,28px); margin:4px 0}
+.station-feature p {text-wrap:pretty}
+.station-feature .link {min-height:44px}
+@media(max-width:920px){
+  .station-feature {grid-template-columns:24% 1fr auto; padding:16px}
+  .station-feature .entry-actions {flex-direction:column; gap:2px}
+}
+@media(max-width:660px){
+  .station-feature {grid-template-columns:30% 1fr; gap:12px; margin-top:14px}
+  .station-feature .label {font-size:11px; letter-spacing:.06em}
+  .station-feature p {font-size:14px}
+  .station-feature .entry-actions {grid-column:1/-1; flex-direction:row; gap:20px}
+}
 .plan-module summary .tag{font-variant-numeric:tabular-nums}
 .plan-module .ep .link{margin-top:6px}
 .plan-module .ep>*{min-width:0;overflow-wrap:anywhere}

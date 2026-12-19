@@ -21,7 +21,7 @@ function reading(id, fields) {
   return {id,kind:'read',enWords,jaChars}
 }
 
-module.exports = function pilots({arrivals,scenes,lessonAudio,audioLessons,lessonMixes}) {
+module.exports = function pilots({arrivals,scenes,lessonAudio,audioLessons,lessonMixes,BadgeDesk}) {
   const sessions = []
   const lessons = new Map()
   for (const lesson of audioLessons.values()) {
@@ -61,10 +61,14 @@ module.exports = function pilots({arrivals,scenes,lessonAudio,audioLessons,lesso
     return {read,act,play}
   }
 
-  // The eight station sessions are parts of ONE episode. The few instructions
+  // The station sessions are parts of ONE episode. The few instructions
   // embedded directly in arrivals.js mirror its learn(), quiz() and rolePlay().
   for (const s of arrivals) {
     const {read,act,play} = session(s.id,'B01-E01',s.title)
+    if (s.id==='B01-09') {
+      BadgeDesk.measure({read,act,play})
+      continue
+    }
     const hear = (id,i)=>play(id,s.lines[i].clip)
     const vowels = s.id==='B01-02'
     if (s.id==='B01-08') {

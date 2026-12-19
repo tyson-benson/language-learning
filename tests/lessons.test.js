@@ -93,10 +93,10 @@ test('study time distinguishes playable lessons, planned work and a released ove
   assert.doesNotMatch(html(),/undefined|NaN/)
 })
 
-test('all eight station sessions reach review, including five shuffled vowels', () => {
+test('the first eight station sessions reach review, including five shuffled vowels', () => {
   const storage = new Map()
   const { api, click, db, run, finishAudio } = openCourse(storage)
-  const sessions = run('arrivals')
+  const sessions = run('arrivals.slice(0,8)')
   assert.equal(sessions.length, 8)
   api.arrivalMenu()
   for (const [i, lesson] of sessions.entries()) {
@@ -384,7 +384,7 @@ test('curriculum links, filters and sample lessons follow the chosen track and l
   api.go('curriculum',0)
   assert.match(html(),/200 hours · 10 modules · 50 episodes/)
   assert.match(html(),/Independent task · 4 h/)
-  assert.match(html(),/Open eight beginner sessions/)
+  assert.match(html(),/Open 9 beginner sessions/)
   for (let track=1;track<=3;track++) {
     api.chooseTrack(track)
     for(let band=0;band<3;band++){
@@ -700,4 +700,164 @@ test('audio links, bookmarks and word guide preferences work across tracks witho
     assert.ok(next.run('db.sessions[idx].attempt.text'))
     assert.equal(next.element('transcript').hidden,false)
   }
+})
+
+function openDesk(storage) {
+  const app = openCourse(storage)
+  const steps = app.run('BadgeDesk.steps')
+  app.api.openArrival(app.run('arrivals.findIndex(s=>s.id==="B01-09")'))
+  const entry = app.db.arrivals['B01-09']
+  const html = ()=>app.element('app').innerHTML
+  function press(bd,choice) {
+    const b = {dataset:{bd,choice}}
+    app.element('.badge-desk').click({target:{closest:()=>b}})
+  }
+  function solve(i) {
+    const {clips,answer} = steps[i]
+    if (clips) {
+      press('play')
+      clips.forEach(app.finishAudio)
+    }
+    press('choose',answer)
+    press('next')
+  }
+  return {...app,entry,steps,html,press,solve}
+}
+
+test('the badge desk resumes feedback, requires both voices and keeps assisted answers separate',()=>{
+  const storage = new Map()
+  const first = openDesk(storage)
+  assert.match(first.html(),/First guest[\s\S]*れん[\s\S]*By the mic[\s\S]*エミ/)
+  first.press('choose',2)
+  const app = openDesk(storage)
+  assert.match(app.html(),/badge already on the desk/)
+  for (let i=0;i<3;i++) app.solve(i)
+  assert.equal(app.entry.read,'Retried')
+  const q = app.steps[3]
+  assert.doesNotMatch(app.html(),/data-word-clip/)
+  app.press('play')
+  app.finishAudio(q.clips[0])
+  app.press('choose',q.answer)
+  app.press('next')
+  assert.equal(app.entry.step,3)
+  const stale = app.player.onended
+  app.api.go('learn')
+  stale()
+  assert.ok(!app.entry.attempt.rounds[3].heard)
+  const resume = openDesk(storage)
+  resume.press('text')
+  assert.match(resume.html(),/data-word-clip="intro-16"/)
+  assert.match(resume.html(),/data-word-clip="intro-17"/)
+  resume.press('choose',q.answer)
+  resume.press('next')
+  for (let i=4;i<7;i++) resume.solve(i)
+  assert.equal(resume.entry.listen,'Transcript used')
+  assert.equal(resume.entry.step,7)
+  resume.press('prev')
+  assert.match(resume.html(),/data-bd="next"/)
+  resume.press('next')
+  assert.equal(resume.entry.step,7)
+  assert.doesNotMatch(resume.html(),/data-word-clip/)
+})
+
+test('the radio handover resumes a half-finished exchange and records assistance, recall and review',()=>{
+  const storage = new Map()
+  const first = openDesk(storage)
+  for (let i=0;i<7;i++) first.solve(i)
+  assert.equal(first.entry.read,'First try')
+  assert.equal(first.entry.listen,'First try')
+  first.press('check')
+  first.press('independent')
+  assert.equal(first.entry.step,7)
+  first.press('play')
+  first.finishAudio('intro-0')
+  first.press('reply')
+  const app = openDesk(storage)
+  const {entry,steps,press,finishAudio,html} = app
+  assert.equal(entry.attempt.rounds[7].turn,1)
+  press('play')
+  finishAudio('intro-11')
+  press('hint')
+  assert.match(html(),/data-word-clip="intro-7"/)
+  press('check')
+  assert.doesNotMatch(html(),/data-bd="independent"/)
+  press('supported')
+  for (let i=8;i<=10;i++) {
+    const q = steps[i]
+    for (const route of [q, q.alternate].filter(Boolean)) {
+      if (route!==q) press('swap')
+      press('play')
+      finishAudio(route.clips[0])
+      press('reply')
+      finishAudio(route.clips[1])
+      press('check')
+      for (const model of route.models) assert.ok(html().includes('data-word-clip="'+model+'"'))
+    }
+    press('independent')
+  }
+  assert.equal(entry.step,11)
+  assert.equal(app.api.cardsFor(0).length,0)
+  for (let i=11;i<15;i++) {
+    assert.doesNotMatch(html(),/data-word-clip/)
+    press('check')
+    assert.ok(html().includes('data-word-clip="'+steps[i].models[0]+'"'))
+    press(i===13 ? 'later' : 'independent')
+  }
+  assert.equal(entry.spoke,'supported')
+  assert.equal(entry.recall,'later')
+  assert.equal(entry.inProgress,false)
+  assert.equal(entry.done,true)
+  assert.equal(entry.step,0)
+  assert.equal(entry.visits,1)
+  assert.match(html(),/Try the bus scene/)
+  const reloaded = openCourse(storage)
+  const cards = reloaded.api.cardsFor(0).map(reloaded.api.cardContent)
+  assert.ok(cards.length>0)
+  assert.equal(new Set(cards.map(card=>card.text)).size,cards.length)
+  for (const card of cards) {
+    reloaded.api.playCard(card)
+    reloaded.finishAudio(card.clip)
+  }
+  const repeat = openDesk(storage)
+  assert.equal(repeat.entry.step,0)
+  assert.equal(repeat.entry.inProgress,true)
+  assert.deepEqual([...repeat.entry.attempt.rounds[0].misses],[])
+  assert.equal(repeat.api.arrivalStats().done,1)
+})
+
+test('session nine keeps its own transcript position, delivery, dictionary and practice attempt',()=>{
+  const storage = new Map()
+  const app = openCourse(storage)
+  assert.match(app.element('app').innerHTML,/The badge mix-up/)
+  assert.match(app.api.episodeLink('B01',0),/badge-mix-up/)
+  app.api.startStation(8)
+  const action = dataset=>app.element('.pod').click({target:{closest:()=>({dataset})}})
+  assert.match(app.player.src,/badge-mix-up\/01-guest-list\.mp3/)
+  action({chapter:'2'})
+  action({cue:'3'})
+  action({take:'practice'})
+  const at = app.run("currentAudioLesson.chapters[2].versions.practice.at[3]")
+  assert.equal(app.player.currentTime,at)
+  assert.match(app.element('pod-words').innerHTML,/どなた/)
+  assert.match(app.element('pod-gloss').innerHTML,/Which person/)
+  assert.match(app.element('pod-who').textContent,/Haru · Sound it out/)
+  assert.equal(app.element('pod-beats').hidden,false)
+  assert.equal(app.db.arrivals['B01-09'],undefined)
+  assert.equal(app.db.meetRen,undefined)
+  const after = openCourse(storage,'','?lesson=badge-mix-up')
+  assert.equal(after.player.currentTime,at)
+  assert.equal(after.player.playbackRate,1)
+  assert.match(after.player.src,/03-pairs-practice\.mp3/)
+  const act = dataset=>after.element('.pod').click({target:{closest:()=>({dataset})}})
+  act({chapter:'4'})
+  assert.match(after.player.src,/05-question-guided\.mp3/)
+  assert.match(after.element('pod-lines').innerHTML,/data-model="donata"/)
+  act({replay:'clear'})
+  assert.match(after.player.src,/08-voices-clear\.mp3/)
+  act({control:'practice'})
+  assert.match(after.element('app').innerHTML,/Whose badge/)
+  const resume = openCourse(storage)
+  resume.api.startStation(8)
+  assert.match(resume.element('app').innerHTML,/Whose badge/)
+  assert.equal(resume.api.arrivalStats().done,0)
 })

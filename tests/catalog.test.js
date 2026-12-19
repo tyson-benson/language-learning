@@ -65,14 +65,23 @@ test('each practice prompt and alternate has a matching recording',()=>{
   }
 })
 test('arrival checks, models, cards and actor bindings are valid',()=>{
-  assert.equal(arrivals.length,8)
+  assert.equal(arrivals.length,9)
   for(const s of arrivals){
     for(const l of s.lines){
       assert.equal(recordings[l.clip].text,l.ja)
       assert.equal(recordings[l.clip].speaker,l.speaker)
     }
-    for(const q of [s.listen,s.read]) assert.ok(q.options[q.answer] && q.why)
-    assert.ok(s.lines[s.listen.line] && s.lines[s.speak.model])
+    if (s.id==='B01-09') {
+      const steps = vm.runInContext('BadgeDesk.steps',context)
+      assert.equal(steps.length,15)
+      for (const q of steps) {
+        if (q.options) assert.ok(q.options[q.answer] && q.feedback)
+        for (const clip of [...q.clips||[],...q.models||[]]) assert.ok(recordings[clip],clip)
+      }
+    } else {
+      for(const q of [s.listen,s.read]) assert.ok(q.options[q.answer] && q.why)
+      assert.ok(s.lines[s.listen.line] && s.lines[s.speak.model])
+    }
     for(const card of s.cards) assert.ok(s.lines[card.line])
   }
 })

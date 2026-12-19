@@ -115,7 +115,7 @@ const GuideData = (() => {
   const lines = new Map()
   function register(id, spec) {
     if (lines.has(id)) throw new Error('Duplicate word guide '+id)
-    const ja = spec.ja.map(item=>typeof item==='string' ? words[item] : entry(...item))
+    const ja = spec.ja.map(item=>typeof item==='string' ? words[item] : Array.isArray(item) ? entry(...item) : item)
     const text = spec.text ?? ja.map(w=>w.text).join('')+'。'
     lines.set(id,{...spec,text,ja})
   }
@@ -169,10 +169,13 @@ const GuideData = (() => {
 
   // Inline Japanese in host commentary points at a specific recorded token.
   function mention(id,source,i) {
-    const {audio} = lines.get(source)
-    register(id,{ja:[id],text:words[id].text,en:[],audio:{...audio,cuts:[audio.cuts[i]]}})
+    const {audio,ja} = lines.get(source)
+    const word = ja[i]
+    register(id,{ja:[word],text:word.text,en:[],audio:{...audio,cuts:[audio.cuts[i]]}})
   }
   mention('san','intro-14',1)
   mention('desu','renName',1)
+  mention('donata','intro-17',3)
+  mention('kochira','intro-8',0)
   return {lines,samples,register,recording}
 })()

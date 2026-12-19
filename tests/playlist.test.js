@@ -3,7 +3,7 @@ const assert = require('node:assert/strict')
 const {readFileSync, readdirSync} = require('node:fs')
 const {createHash} = require('node:crypto')
 const path = require('node:path')
-const {meetRen:tracks,lessonMixes:mixes} = require('./audio-data')
+const {meetRen:tracks,lessonMixes:mixes,audioLessons} = require('./audio-data')
 const {playlist} = require('../web/shared/platform')
 const dir = path.join(__dirname,'../web/courses/ja/aobane')
 const folder = path.join(dir, 'lessons/meet-ren')
@@ -42,12 +42,13 @@ test('eight complete tracks, six Japanese lines, six English glosses and a clean
   assert.equal(tracks[6].cues.filter(c=>c.who==='Your turn').length,2)
   assert.ok(tracks.every(t=>t.cues.every(c=>!c.text.includes('half speed'))))
 })
-test('every mix preserves host speech, reply windows and slide cuts on its own clock', () => {
+for (const lesson of audioLessons.values()) if (!lesson.short)
+test(lesson.title+' preserves host speech, reply windows and slide cuts on each clock', () => {
   const span = (t,i) => (t.cues[i+1]?.at ?? t.duration) - t.cues[i].at
   for (const mode of ['natural','clear','practice','guided']) {
-    const chapters = mixes({scene:mode==='guided'?'natural':mode, examples:mode})
+    const chapters = mixes({scene:mode==='guided'?'natural':mode, examples:mode},lesson)
     for (const [i,t] of chapters.entries()) {
-      const base = tracks[i]
+      const base = lesson.chapters[i]
       assert.equal(t.cues.length,base.cues.length)
       if (i===0) assert.equal(t.file,base.file)
       else if (t.mode!=='natural') {
@@ -318,4 +319,37 @@ test('errors can be retried and leaving the lesson cancels late media events', a
   old()
   assert.equal(ui.index,4)
   assert.ok(!audio.file && audio.paused)
+})
+
+test('the station interview has matching cast, bilingual replay, media and guided examples',()=>{
+  const lesson = audioLessons.get('badge-mix-up')
+  const folder = path.join(dir,lesson.path)
+  const series = mixes({scene:'natural',examples:'guided'},lesson)
+  const order = t=>Array.from(t.cues.filter(c=>c.model),c=>c.model)
+  assert.equal(series.length,8)
+  assert.deepEqual(Array.from(series[1].cues,c=>c.who),['Haru','Haru','Emi','Ren'])
+  assert.deepEqual(order(series[1]),order(series[lesson.replay]))
+  assert.deepEqual(order(series[1]),order(series[2]))
+  assert.deepEqual(Array.from(series[2].cues.filter(c=>c.translation),c=>c.translation),order(series[1]))
+  assert.equal(series.flatMap(t=>t.cues).filter(c=>c.who==='Your turn').length,8)
+  const takes = i=>Array.from(series[i].cues,c=>c.take).filter(Boolean)
+  assert.deepEqual(takes(3),['clear','natural','clear'])
+  assert.deepEqual(takes(4),['practice','natural','natural'])
+  assert.deepEqual(takes(5),['practice','clear','clear','natural'])
+  const files = new Set()
+  for (const t of lesson.chapters) {
+    for (const {file,duration} of [t,...Object.values(t.versions||{})]) {
+      files.add(file)
+      const data = readFileSync(path.join(folder,file))
+      assert.equal(data.toString('ascii',0,3),'ID3')
+      assert.ok(Math.abs(data.length/10000-duration)<.18,file)
+    }
+    for (const shot of t.slides) {
+      if (!shot.file.startsWith('../')) files.add(shot.file)
+      assert.ok(shot.alt)
+      assert.equal(readFileSync(path.join(folder,shot.file)).toString('ascii',8,12),'WEBP')
+    }
+    for (const cue of t.cues) assert.doesNotMatch(cue.text,/\[.*?\]/)
+  }
+  assert.deepEqual([...files].sort(),readdirSync(folder).sort())
 })

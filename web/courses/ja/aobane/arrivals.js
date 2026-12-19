@@ -1,7 +1,10 @@
 // B01 · A voice at the station. Audio, recording and reviews use the course services.
 function arrivalMenu() { arrivalUI.menu() }
-function openArrival(i) { arrivalUI.open(i) }
-function stopArrival() { arrivalUI.stop() }
+function openArrival(i) {
+  if (arrivals[i]?.id === 'B01-09') return BadgeDesk.open()
+  arrivalUI.open(i)
+}
+function stopArrival() { arrivalUI.stop(); BadgeDesk.stop() }
 function arrivalStats() { return arrivalUI.stats() }
 
 const arrivalUI = (() => {
@@ -346,7 +349,7 @@ const arrivalUI = (() => {
         else d.step++
         break
       case 'continue':
-        return index + 1 < arrivals.length ? open(index + 1) : start(0)
+        return index + 1 < arrivals.length ? startStation(index + 1) : start(0)
       case 'hear':
       case 'slow':
       case 'noise': return hear(+b.dataset.line, action)

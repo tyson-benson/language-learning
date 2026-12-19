@@ -22,7 +22,7 @@ The 47 arcs span 12 track and level combinations. Each of the current modules ha
 
 | Phase | Work | Evidence to proceed |
 | --- | --- | --- |
-| 1 · Establish the format | Start with [B01-E01](https://github.com/tyson-benson/language-learning/issues/7). Keep the eight existing short sessions. Build the badge handover in [B01](B01.md), then finish the episode and E02–E05. | A beginner reads unfamiliar signs, checks the destination, acts correctly on both answers and can return later for recall. Estimate, actual study time, production effort, recording cost and delivery size are recorded separately. |
+| 1 · Establish the format | Start with [B01-E01](https://github.com/tyson-benson/language-learning/issues/7). Review the ninth session, [The badge mix-up](B01.md), then finish the episode and E02–E05. | A beginner reads unfamiliar signs, checks the destination, acts correctly on both answers and can return later for recall. Estimate, actual study time, production effort, recording cost and delivery size are recorded separately. |
 | 2 · Check the range | Finish one representative episode in each of the other 11 track and level combinations. Reuse the pilots where they fit. Start with FB01-E01, SB01-E01 and LB01-E01. Test rapid fan talk, business register and emotional subtext. | The same player, word guide, comparison, assessment and timing rules work with more speakers, denser reading and subtle replies. Recheck media capacity before scaling. |
 | 3 · Prove continuity | Finish B02–B05 to complete *A first week in Aobane*. The habit of checking a name becomes checking a reservation, an order, a direction and a plan. | A delayed task in B05 reuses earlier skills without restating the answers. Progress, bookmarks and review cards survive a track change. |
 | 4 · Produce by arc | Complete beginner arcs in all four tracks, then intermediate, then advanced. Follow the [story order](../../web/courses/ja/aobane/course-map.js) within each path. Skip items already signed off. Keep one active module and at most two episodes in production per team. | Review the arc for plot, politeness, vocabulary recurrence and independent reading, listening and speaking. Reforecast delivery and time at every arc boundary. |
@@ -59,7 +59,7 @@ Use one successful pass through the assigned route, including its finite later r
 
 English starts a little below the 238 wpm adult silent non-fiction mean reported by [Brysbaert (2019)](https://doi.org/10.1016/j.jml.2019.104047). Japanese rates and response allowances are initial design assumptions. [The timing model](timing.cjs) keeps them in one place. The pilot audit excludes optional reader visits, Foundations, dictionary use, alternate branches, unassigned replays, device narration, navigation and time away. For simultaneous work record a single interval covering the longer activity. If a passage becomes required later, charge for that one independent reading.
 
-**Meet Ren** has 239.730 s of chapters, a 10.719 s Clear replay, 5.280 s of practice clips, 126 English words, 39 Japanese characters and 95 s of response time. That is 424.09 s, or **about 7 min**. The eight station sessions total 33 min 32 s, displayed as **about 35 min**. The current five-episode module also contains a bus practice session. Only its available portion contributes to playable time.
+**Meet Ren** has 239.730 s of chapters, a 10.719 s Clear replay, 5.280 s of practice clips, 126 English words, 39 Japanese characters and 95 s of response time. That is 424.09 s, or **about 7 min**. The nine station sessions total 52 min 21 s, displayed as **about 50 min**. The current five-episode module also contains a bus practice session. Only its available portion contributes to playable time.
 
 Round only after summing each session, episode, module, level or track independently. Use the nearest minute under 10 minutes, five minutes under one hour, 15 minutes under four hours, then 30 minutes. A positive session shows at least one minute. Keep full precision for differences. An outline has a target, a partial lesson has an available estimate and a completed lesson shows its own estimated time.
 
@@ -90,7 +90,7 @@ Run from the repository root with Node 24. The [pilot adapter](pilots.cjs) inven
 ```sh
 node production/ja-aobane/plan.cjs summary
 node production/ja-aobane/plan.cjs show B01-E01
-node production/ja-aobane/plan.cjs audit B01-01
+node production/ja-aobane/plan.cjs audit B01-09
 node production/ja-aobane/plan.cjs wave B01 | node production/ja-aobane/github.cjs
 ```
 
