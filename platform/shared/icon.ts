@@ -1,7 +1,7 @@
 import {Component, input} from '@angular/core'
 
 // The same stroke artwork and viewBox as the classic course controls.
-const paths = {
+export const paths = {
   book: 'M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 1v14',
   pad: 'M7 5c-3 0-4 3-5 10-1 6 3 5 6 0h8c3 5 7 6 6 0-1-7-2-10-5-10zM6 10h4m-2-2v4m7-1h.1m2.4-2h.1',
   ridge: 'M1 19 10 4l5 8 3-5 5 12ZM7 10l3 2 3-2m-2 9 4-7',

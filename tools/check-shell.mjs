@@ -1,6 +1,8 @@
 // End-to-end checks use only the assembled files. Intercept split Blob URLs
 // from the staged release so PRs never need Azure credentials or live media.
 import {checkLayout} from './check-layout.mjs'
+import {checkPractice} from './check-practice.mjs'
+import {checkRecording} from './check-recording.mjs'
 import {checkPlayer} from './check-player.mjs'
 import {checkScreens} from './check-screens.mjs'
 import {chromium, webkit} from 'playwright'
@@ -21,10 +23,10 @@ const release = existsSync('dist/media-manifest.json')
 const media = new Map(release?.files.map(file=>[release.base + '/' + file.blob, file]))
 const types = {'.html':'text/html; charset=UTF-8','.css':'text/css','.js':'text/javascript',
   '.webp':'image/webp','.svg':'image/svg+xml','.woff':'font/woff','.mp3':'audio/mpeg'}
-let waitForShell
+let waitForShell, delayedBundle
 const server = createServer(async(req,res)=>{
   const path = new URL(req.url,'http://localhost').pathname
-  if (waitForShell && /^\/dashboard-[a-f0-9]+\.js$/.test(path)) await waitForShell
+  if (waitForShell && path.startsWith('/'+delayedBundle+'-')) await waitForShell
   const file = resolve(site,path==='/'?'index.html':'.'+path)
   if (!file.startsWith(site+sep)) return res.writeHead(403).end()
   const bytes = await readFile(file).catch(()=>null)
@@ -52,9 +54,11 @@ try {
   const page=await browser.newPage({viewport,hasTouch:engine==='webkit',acceptDownloads:true})
   page.on('pageerror',err=>{ errors.push(err.message); console.error(err) })
   page.setDefaultTimeout(9000)
-  let bundles=0, recordings=0
+  let bundles=0, recordings=0, practice=0, study=0
   page.on('request', req=>{
     if (/\/dashboard-[\da-f]+\.js$/.test(req.url())) bundles++
+    if (/\/practice-[\da-f]+\.js$/.test(req.url())) practice++
+    if (/\/study-[\da-f]+\.js$/.test(req.url())) study++
     if (req.url().includes('.mp3')) recordings++
   })
   async function serveMedia(route) {
@@ -91,6 +95,7 @@ try {
     await page.setViewportSize({width,height:844})
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow at '+width)
   }
+  assert.equal(practice+study,0,'Learn should not load either feature bundle')
   await click('.summary button:nth-child(2)')
   await page.getByRole('button',{name:'Reveal answer'}).click()
   await click('.rating button:last-child')
@@ -111,8 +116,11 @@ try {
   await click('[data-control="back"]')
   await visible('#session-title')
   assert.equal(await title(),'The badge mix-up')
+  assert.equal(study,1)
+  assert.equal(practice,0,'Review and audio should not load practice')
   await click('.feature .secondary')
-  await visible('.badge-desk')
+  await visible('studio-badge .badge-desk')
+  assert.equal(practice,1)
   await learn()
   await visible('#session-title')
   await page.locator('.feature .primary').filter({hasText:'Resume practice'}).waitFor()
@@ -154,7 +162,8 @@ try {
   assert.match(await page.locator('.feature').innerText(),/Resume practice/)
   assert.equal(await health(),'mirrored')
   // Hold just the opt-in script, leaving navigation and overlays usable.
-  async function delayPlayer(lesson,whileLoading) {
+  async function delayBundle(lesson,whileLoading,bundle='dashboard') {
+    delayedBundle = bundle
     const gate = Promise.withResolvers()
     waitForShell = gate.promise
     try {
@@ -166,14 +175,19 @@ try {
     }
   }
   const loading=()=>page.locator('learning-dashboard').filter({hasText:'Loading'}).waitFor()
-  await delayPlayer('club-chat',async()=>{
+  await delayBundle('club-chat',async()=>{
     await loading()
     await click('[data-page="curriculum"]')
   })
   await visible('studio-curriculum')
   assert.equal(await page.evaluate(()=>lessonDeck === null),true)
-  await delayPlayer('B01-09',async()=>{
-    await click('[data-bd="audio"]')
+  await delayBundle('B01-09',async()=>{
+    await page.locator('studio-practice').filter({hasText:'Loading'}).waitFor()
+    await click('[data-page="progress"]')
+  },'practice')
+  await visible('studio-progress .metric')
+  assert.equal(await page.locator('studio-practice').count(),0)
+  await delayBundle('badge-mix-up',async()=>{
     await loading()
     await click('[aria-label="Kana charts"]')
   })
@@ -184,8 +198,12 @@ try {
   await page.keyboard.press('Escape')
   await visible('studio-player [data-control="toggle"][aria-label="Play"]')
   await click('[data-control="practice"]')
-  await visible('.badge-desk')
+  await visible('studio-badge .badge-desk')
   assert.equal(await page.evaluate(()=>lessonDeck === null),true)
+  await click('[data-bd="audio"]')
+  await visible('studio-player .pod')
+  await click('[data-control="practice"]')
+  await visible('studio-badge .badge-desk')
   const topic = base+'?view=dashboard&lesson=meet-ren&reference=desu'
   await page.goto(topic)
   await visible('dialog.fd-shelf[open]')
@@ -206,6 +224,20 @@ try {
   assert.match(await page.locator('#notice').innerText(),/classic view/)
   assert.equal(await page.locator('.plan-module').count(),40)
   await page.unroute('**/dashboard-*.js')
+  await page.route('**/study-*.js',route=>route.abort())
+  await page.goto(base+'?view=dashboard#core/advanced')
+  await visible('#plan-filter')
+  assert.match(await page.locator('#notice').innerText(),/classic view/)
+  assert.equal(await page.locator('studio-study').count(),0)
+  await page.unroute('**/study-*.js')
+  await page.route('**/practice-*.js',route=>route.abort())
+  await page.goto(base+'?view=dashboard&lesson=B01-09&reference=desu')
+  await visible('dialog.fd-shelf[open]')
+  await page.keyboard.press('Escape')
+  await visible('.badge-desk')
+  assert.equal(await page.locator('studio-practice').count(),0)
+  assert.match(await page.locator('#notice').innerText(),/classic view/)
+  await page.unroute('**/practice-*.js')
   const previous=await page.evaluate(key=>localStorage.getItem(key),key)
   await page.route('**/studio-*.js',route=>route.abort())
   await page.goto(base)
@@ -231,6 +263,10 @@ try {
     await visible('#session-title')
     await click('.recording')
     await visible('studio-player .pod')
+    await click('[data-control="practice"]')
+    await visible('studio-practice .lesson')
+    await click('[data-page="progress"]')
+    await visible('studio-progress .metric')
   }
   const learner=await browser.newPage({viewport,hasTouch:engine==='webkit'})
   learner.setDefaultTimeout(9000)
@@ -244,6 +280,8 @@ try {
   const staged = release && {url:release.base+'/**',handle:serveMedia}
   await checkPlayer(browser,engine,base,staged)
   await checkLayout(browser,engine,base,staged)
+  await checkPractice(browser,engine,base,staged)
+  await checkRecording(browser,engine,base,staged)
 } finally {
   await browser.close()
   server.closeAllConnections()

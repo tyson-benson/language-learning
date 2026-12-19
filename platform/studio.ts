@@ -75,4 +75,4 @@ export function dashboard(studio: Studio, now: number) {
 
 export type Dashboard = ReturnType<typeof dashboard>
 export type DashboardView = { refresh(immediate?: boolean): void; destroy(): void }
-export type Mount = (host: HTMLElement, studio: Studio, currentPage?: () => Page) => Promise<DashboardView>
+export type Mount<T = unknown> = (host: HTMLElement, studio: Studio, currentPage?: () => Page) => Promise<DashboardView & T>

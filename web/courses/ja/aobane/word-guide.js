@@ -25,7 +25,7 @@ const WordGuide = (() => {
     return `<button type="button" class="wg-token" lang="${lang}" data-model="${model}" data-slot="${index}"
       data-role="${w.role}" aria-label="${text} · ${roles[w.role]} · Word guide">${ruby || text}</button>`
   }
-  function japanese(model,furigana=false) {
+  function japanese(model,furigana=false,practice=false) {
     const {text,ja,ruby} = lines.get(model)
     let offset = 0
     const html = ja.map((word,i)=>{
@@ -41,7 +41,13 @@ const WordGuide = (() => {
           pos += group?.length ?? 1
         }
       }
-      return punctuation + token(model,i,null,label)
+      const button = token(model,i,null,label)
+      // Browsers can break before punctuation following an inline button.
+      // In practice keep it beside the word, outside its dictionary target.
+      const suffix = practice && text.slice(offset).match(/^[。、！？?!…」』）]+/)
+      if (!suffix) return punctuation + button
+      offset += suffix[0].length
+      return `${punctuation}<span class="wg-tied">${button}${suffix[0]}</span>`
     }).join('')
     return html + escapeText(text.slice(offset))
   }
@@ -52,7 +58,7 @@ const WordGuide = (() => {
   }
   function pair(clip,{furigana=false,optional=false,context}={}) {
     return `<div class="wg-pair" data-word-clip="${clip}">
-      <p class="jp${furigana?' large':''}" lang="ja">${japanese(clip,furigana)}</p>
+      <p class="jp${furigana?' large':''}" lang="ja">${japanese(clip,furigana,true)}</p>
       <p class="wg-en${optional?' wg-extra':''}">${english(clip,context)}</p></div>`
   }
   function host({text,mentions=[]}) {

@@ -68,3 +68,39 @@ function currentStudioPage() {
   }
   return {name:'learn'}
 }
+
+function practiceReferences(ids,key) {
+  const style = key && Ways.entries.get(key).options[0].style
+  return {
+    topics:ids.map(id=>({id,title:Foundations.sheets.get(id).title})),
+    way:key ? {id:'ways:'+key, style, label:Ways.labels[style]} : undefined,
+    open:(id,trigger)=>Shelf.open(id,trigger)
+  }
+}
+
+function practiceWords(host,kind,clip,settings) {
+  switch (kind) {
+    case 'japanese': host.innerHTML=WordGuide.japanese(clip,settings.furigana,true); break
+    case 'english': host.innerHTML=WordGuide.english(clip,settings.context); break
+    case 'pair': host.innerHTML=WordGuide.pair(clip,settings); break
+    case 'controls': host.innerHTML=WordGuide.controls(settings.showEnglish); break
+  }
+}
+
+let activePractice
+function renderPractice(kind,api,ready,draw) {
+  const view = activePractice = {draw,pending:true}
+  function mounted() {
+    view.pending = false
+    view.afterReady?.()
+  }
+  return studioView.showPractice(main,{kind,api,words:practiceWords},()=>{
+    ready()
+    mounted()
+  },()=>{
+    activePractice = undefined
+    draw()
+    signal('Practice unavailable in the dashboard. Your lesson is open in classic view.')
+    mounted()
+  })
+}

@@ -33,84 +33,125 @@ function sequenceFor(session) {
   }
   function pass(r) { return r.turn ? r.second : r }
   const ready = p => p.text || p.heard
+  const exampleData = clip => ({clip,speaker:cast[recordings[clip].speaker].name})
+
+  // Both views use the same disclosure and grading rules. Only pass revealed
+  // transcripts and examples to the view, never the hidden answer key.
+  function screenFor(q,r,stage) {
+    if (!q) return {
+      kind:'summary',title:finishTitle,ending,
+      scores:[['Reading',d.read],['Listening',d.listen],['Speaking',ratings[d.spoke]],['Recall',ratings[d.recall]]],
+      deferred:d.spoke==='later'||d.recall==='later',
+      next:index+1<arrivals.length ? 'Next session' : 'Try the bus scene'
+    }
+    const p = pass(r)
+    const info = {
+      label:(q.role || labels[stage])+' · '+(d.step+1)+' of '+steps.length+(q.prompts?' · Turn '+(r.turn+1)+'/2':''),
+      title:q.title,prompt:q.prompts ? q.prompts[r.turn] : q.prompt
+    }
+    if (q.clips) {
+      const clips = q.options ? q.clips : [q.clips[r.turn]]
+      info.audio = {
+        label:p.heard ? 'Replay' : q.options ? 'Play exchange' : 'Hear your cue',
+        status:ready(p) ? '' : 'Listen or open the transcript to continue.',
+        transcript:p.text || r.correct || r.checked ? clips.map(exampleData) : undefined
+      }
+    }
+    if (q.options) {
+      const options = q.options.map((text,i)=>{
+        const wrong = r.misses.includes(i), right = r.correct && i===q.answer
+        return {
+          text,japanese:/[ぁ-ヿ]/.test(text),
+          mark:right ? 'check' : wrong ? 'close' : null,
+          disabled:!!((q.clips && !ready(r)) || r.correct || wrong)
+        }
+      })
+      const answer = r.correct ? {
+        feedback:q.feedback,model:q.model ? exampleData(q.model) : undefined,
+        next:stage!==phase(steps[d.step+1]) ? stage===0 ? 'Check the tapes' : 'Take a role' : 'Continue'
+      } : undefined
+      return {
+        ...info,kind:'question',stamp,slip:q.slip,badges:!!q.badges,options,answer,
+        hint:r.misses.length ? q.hints[r.misses.at(-1)] : undefined
+      }
+    }
+    const examples = r.checked ? q.models : p.hint ? [q.models[r.turn]] : []
+    return {
+      ...info,kind:'speaking',checked:!!r.checked,hint:!!p.hint,alternate:!!q.alternate,
+      supported:!!(r.text || r.second?.text || r.help),
+      examples:examples.map(exampleData),feedback:q.feedback,
+      first:!!q.clips && !r.turn,locked:!!q.clips && !ready(p)
+    }
+  }
+
   const btn = (action,label,css='btn',extra='') =>
     `<button type="button" class="${css}" data-bd="${action}" ${extra}>${label}</button>`
-  function example(clip) {
-    return `<div class="ar-example"><div class="ar-speaker">${cast[recordings[clip].speaker].name}</div>
+  function example({clip,speaker}) {
+    return `<div class="ar-example"><div class="ar-speaker">${speaker}</div>
       ${WordGuide.pair(clip,{furigana:true})}
       ${btn('example',icon('audio')+' Listen','link',`data-clip="${clip}"`)}</div>`
   }
-  function player(q,r) {
-    const clips = q.options ? q.clips : [q.clips[r.turn]]
-    const p = pass(r)
-    const reveal = p.text || r.correct || r.checked
+  function player({label,status,transcript}) {
     return `<div class="ar-controls">
-      ${btn('play',icon('audio')+(p.heard ? ' Replay' : q.options ? ' Play exchange' : ' Hear your cue'))}
-      ${reveal ? '' : btn('text','Show transcript','link')}
+      ${btn('play',icon('audio')+' '+label)}
+      ${transcript ? '' : btn('text','Show transcript','link')}
       </div>
-      <div id="bd-audio" class="small" role="status">${ready(p) ? '' : 'Listen or open the transcript to continue.'}</div>
-      ${reveal ? clips.map(example).join('') : ''}`
+      <div id="bd-audio" class="small" role="status">${status}</div>
+      ${transcript ? transcript.map(example).join('') : ''}`
   }
   function slip(q) {
     return `<div class="bd-file"><div class="bd-paper">
-      <div class="bd-stamp">${icon('mic')} ${stamp}</div>
+      <div class="bd-stamp">${icon('mic')} ${q.stamp}</div>
       <dl>${[0,2].map(n=>`<div><dt>${q.slip[n]}</dt><dd lang="ja">${q.slip[n+1]}</dd></div>`).join('')}</dl>
       </div></div>`
   }
-  function decide(q,r) {
-    const buttons = q.options.map((label,i)=>{
-      const wrong = r.misses.includes(i), right = r.correct && i===q.answer
-      const state = right ? 'right' : wrong ? 'wrong' : ''
-      const mark = right ? icon('check') : wrong ? icon('close') : ''
-      const disable = (q.clips && !ready(r)) || r.correct || wrong
-      const option = /[ぁ-ヿ]/.test(label) ? `<span lang="ja">${label}</span>` : label
+  function decide(q) {
+    const buttons = q.options.map(({text,japanese,mark:iconName,disabled},i)=>{
+      const state = iconName==='check' ? 'right' : iconName==='close' ? 'wrong' : ''
+      const mark = iconName ? icon(iconName) : ''
+      const option = japanese ? `<span lang="ja">${text}</span>` : text
       const content = q.badges ? option+mark : `<span class="letter">${mark || 'ABC'[i]}</span><span>${option}</span>`
-      return btn('choose',content,(q.badges ? 'bd-tag ' : 'choice ')+state,`data-choice="${i}" ${disable?'disabled':''}`)
+      return btn('choose',content,(q.badges ? 'bd-tag ' : 'choice ')+state,`data-choice="${i}" ${disabled?'disabled':''}`)
     })
-    const feedback = r.correct
-      ? `<div class="feedback yes">${icon('check')} ${q.feedback}</div>
-         ${q.model ? example(q.model) : ''}
-         <div class="actions">${btn('next',phase(q)!==phase(steps[d.step+1]) ? phase(q)===0 ? 'Check the tapes' : 'Take a role' : 'Continue','btn hot')}</div>`
-      : r.misses.length ? `<div class="feedback">${q.hints[r.misses.at(-1)]}</div>` : ''
-    return `${q.slip ? slip(q) : ''}${q.clips ? player(q,r) : ''}
+    const feedback = q.answer
+      ? `<div class="feedback yes">${icon('check')} ${q.answer.feedback}</div>
+         ${q.answer.model ? example(q.answer.model) : ''}
+         <div class="actions">${btn('next',q.answer.next,'btn hot')}</div>`
+      : q.hint ? `<div class="feedback">${q.hint}</div>` : ''
+    return `${q.slip ? slip(q) : ''}${q.audio ? player(q.audio) : ''}
       <div class="${q.badges?'bd-badges':''}">${buttons.join('')}</div>
       <div id="bd-feedback" aria-live="polite">${feedback}</div>`
   }
-  function speak(q,r) {
-    const p = pass(r)
-    const locked = q.clips && !ready(p)
-    const first = q.clips && !r.turn
-    const support = r.text || r.second?.text || r.help
-    const action = first ? 'reply' : 'check'
-    const answers = r.checked ? q.models : p.hint ? [q.models[r.turn]] : []
-    return `${q.clips ? player(q,r) : ''}
-      ${!r.checked ? `<div class="ar-controls">
+  function speak(q) {
+    const action = q.first ? 'reply' : 'check'
+    return `${q.audio ? player(q.audio) : ''}
+      ${!q.checked ? `<div class="ar-controls">
         ${btn('record',icon('mic')+' Record myself','btn outline','id="record"')}
-        ${p.hint ? '' : btn('hint','Help me answer','link')}
+        ${q.hint ? '' : btn('hint','Help me answer','link')}
         </div><div id="clip"></div>
         <p class="small">Recording is optional. Play it back before opening help or moving on.</p>` : ''}
-      ${answers.length ? `<h3 class="stack">${r.checked?'Compare your answer':'One possible answer'}</h3>${answers.map(example).join('')}` : ''}
-      ${r.checked ? `
+      ${q.examples.length ? `<h3 class="stack">${q.checked?'Compare your answer':'One possible answer'}</h3>${q.examples.map(example).join('')}` : ''}
+      ${q.checked ? `
         <div class="note">${q.feedback}</div>
         <h3 class="stack">How did you do?</h3>
-        ${support ? '<p class="small">You opened the transcript or a model before checking.</p>' : ''}
+        ${q.supported ? '<p class="small">You opened the transcript or a model before checking.</p>' : ''}
         <div class="tools">
-          ${support ? '' : btn('independent','On my own')}
-          ${btn('supported','With help',support?'btn':'btn outline')}
+          ${q.supported ? '' : btn('independent','On my own')}
+          ${btn('supported','With help',q.supported?'btn':'btn outline')}
           ${btn('later','Practise later','link')}
         </div>
         ${q.alternate ? btn('swap','Try a different cue','link stack') : ''}
-      ` : `<div class="actions">${btn(action,first?'Hear the next turn':'Check my answer','btn hot',locked?'disabled':'')}</div>`}`
+      ` : `<div class="actions">${btn(action,q.first?'Hear the next turn':'Check my answer','btn hot',q.locked?'disabled':'')}</div>`}`
   }
-  function finish() {
+  function finish(summary) {
     return `<div class="label">${icon('check')} Session complete</div>
-      <h2>${finishTitle}</h2>
-      <dl class="ar-summary">${[['Reading',d.read],['Listening',d.listen],['Speaking',ratings[d.spoke]],['Recall',ratings[d.recall]]].map(([name,result])=>
+      <h2>${summary.title}</h2>
+      <dl class="ar-summary">${summary.scores.map(([name,result])=>
         `<div><dt>${name}</dt><dd>${result}</dd></div>`).join('')}</dl>
-      ${d.spoke==='later'||d.recall==='later' ? '<p class="gap">Return to this session when you can practise aloud.</p>' : ''}
-      <p>${ending}</p>
+      ${summary.deferred ? '<p class="gap">Return to this session when you can practise aloud.</p>' : ''}
+      <p>${summary.ending}</p>
       <div class="actions"><button class="link" onclick="go('review')">Review expressions</button>
-        ${index+1<arrivals.length ? '<button class="btn hot" onclick="startStation('+(index+1)+')">Next session</button>' : '<button class="btn hot" onclick="start(0)">Try the bus scene</button>'}</div>`
+        <button class="btn hot" onclick="${index+1<arrivals.length ? 'startStation('+(index+1)+')' : 'start(0)'}">${summary.next}</button></div>`
   }
   function render(focus) {
     cleanup({retainClips:d.inProgress})
@@ -119,8 +160,17 @@ function sequenceFor(session) {
     const r = done ? null : round()
     const q = done ? null : task(r)
     const stage = done ? labels.length : phase(q)
-    const showTools = !done && (r.checked || pass(r).text || pass(r).hint || (r.correct && (q.model || q.clips)))
+    const screen = screenFor(q,r,stage)
+    const showTools = !done && !!(screen.audio?.transcript ||
+      (screen.kind==='question' ? screen.answer?.model : screen.examples.length))
     const way = done ? Ways.arrivalsKeys[index] : r.correct || r.checked ? q.way : ''
+    const topics = done ? finishTopics : Foundations.arrivals[index]
+    const previous = !done && !!(d.step || r.turn)
+    if (studioView?.enabled && renderPractice('badge',{
+      id,title:arrivals[index].title,stage,labels,screen,previous,showTools,act,
+      links:practiceReferences(topics,way),menu:arrivalMenu,review:()=>go('review'),
+      continue:()=>index+1<arrivals.length ? startStation(index+1) : start(0)
+    },mounted,()=>render(focus))) return
     main.innerHTML = `<section class="narrow arrival badge-desk" data-session="${id}">
       <div class="ar-top"><button class="link" onclick="arrivalMenu()">${icon('train')} All sessions</button>
         ${btn('audio',icon('audio')+' Audio lesson','link')}</div>
@@ -128,31 +178,35 @@ function sequenceFor(session) {
       <ol class="ar-rail" aria-label="Session progress">${labels.map((label,i)=>
         `<li ${i===stage?'aria-current="step"':i<stage?'class="ar-finished"':''}>${label}</li>`).join('')}</ol>
       <div class="box lesson">
-        ${done ? finish() : `
-          <div class="label">${q.role || labels[stage]} · ${d.step+1} of ${steps.length}${q.prompts?' · Turn '+(r.turn+1)+'/2':''}</div>
-          <h2>${q.title}</h2>
-          <p>${q.prompts ? q.prompts[r.turn] : q.prompt}</p>
-          ${q.options ? decide(q,r) : speak(q,r)}
+        ${done ? finish(screen) : `
+          <div class="label">${screen.label}</div>
+          <h2>${screen.title}</h2>
+          <p>${screen.prompt}</p>
+          ${screen.kind==='question' ? decide(screen) : speak(screen)}
         `}
         <div ${showTools?'':'hidden'}>${WordGuide.controls()}</div>
         ${way ? Ways.button(way) : ''}
-        ${Foundations.links(done ? finishTopics : Foundations.arrivals[index])}
+        ${Foundations.links(topics)}
       </div>
-      ${!done && (d.step||r.turn) ? btn('prev','Previous step','link stack') : ''}
+      ${previous ? btn('prev','Previous step','link stack') : ''}
     </section>`
-    const root = main.querySelector('.badge-desk')
-    if (q) {
-      const clips = q.options ? q.clips : q.clips?.slice(r.turn)
-      lessonPlayer.warm([...(clips ?? []), ...(q.models ?? []), q.model])
+    mounted()
+    main.querySelector('.badge-desk').addEventListener('click',act)
+
+    function mounted() {
+      const root = main.querySelector('.badge-desk')
+      if (q) {
+        const clips = q.options ? q.clips : q.clips?.slice(r.turn)
+        lessonPlayer.warm([...(clips ?? []), ...(q.models ?? []), q.model])
+      }
+      lessonGuide = WordGuide.practice(root)
+      ProgressIds.markSteps(d,steps)
+      save()
+      if (focus) {
+        root.querySelector(focus)?.focus({preventScroll:true})
+        root.querySelector(focus)?.scrollIntoView({block:'nearest'})
+      } else topPage()
     }
-    lessonGuide = WordGuide.practice(root)
-    root.addEventListener('click',act)
-    ProgressIds.markSteps(d,steps)
-    save()
-    if (focus) {
-      root.querySelector(focus)?.focus({preventScroll:true})
-      root.querySelector(focus)?.scrollIntoView({block:'nearest'})
-    } else topPage()
   }
   function play(q,r) {
     const token = ++epoch

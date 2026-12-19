@@ -185,6 +185,7 @@ const studioView = globalThis.LearningShell?.connect({
  useClassic(){studioView.toggle(false);go('learn')}
 }, currentStudioPage)
 function cleanup({retainClips=false}={}){
+ activePractice=undefined
  Shelf.dismiss(false)
  leaveLesson(retainClips)
  studioView?.hide()
@@ -233,7 +234,7 @@ for (const type of ['focusin','pointerover']) {
  })
 }
 function showStudio(classic){
- return studioView?.show(main,()=>{
+ return studioView?.show(main,page,()=>{
    classic()
    signal('Dashboard unavailable. Your lessons are open in classic view.')
  })
@@ -395,12 +396,38 @@ function move(n){
  save();nav();lesson();topPage()
 }
 
+function pilotSummary(d){
+ return d.spoke==='independent'?'You reported completing both turns on your own.':d.spoke==='supported'?'You practised with support. Try both turns again later with the model hidden.':'You saved speaking for later. Repeat this scene when you can speak aloud.'
+}
+function pilotActivity(s,d,phrase,reply) {
+ if(step===0) return {
+  kind:'expression',speaker:actor('phrase'),phrase,about:s.about,romaji:s.romaji,
+  notice:s.notice,ways:practiceReferences([],Ways.pilotKey(s))
+ }
+ if(step===1||step===2){
+  const q=step===1?s.read:s.listen
+  return {kind:'quiz',question:{q:q.q,context:q.context,opts:q.opts,ja:q.ja,lines:q.text?.split('<br>')},
+    reply:step===2?reply:undefined}
+ }
+ if(step===3)return {kind:'speaking',prompt:s.speak,model:slotId(idx,'answer')}
+ return {kind:'complete',summary:pilotSummary(d),checkpoint:curriculum.find(a=>a.id===s.ref).checkpoint}
+}
 function lesson(){
  const s=scenes[idx],d=db.sessions[idx]
  const {phrase,listen:reply}=lessonAudio[s.ref]
  if(step===0)lessonPlayer.warm([phrase])
  if(step===2)lessonPlayer.warm([slotId(idx,'listen')])
  if(step===3)lessonPlayer.warm(['reply','answer','last'].map(slot=>slotId(idx,slot)))
+ function ready(){
+  if(step===0 || step===2 || step===3) lessonGuide = WordGuide.practice(main.querySelector('.lesson'))
+ }
+ if(studioView?.enabled && renderPractice('pilot',{
+  level:levels[sceneLevel(idx)],ref:s.ref,episode:s.ep,title:s.title,subtitle:s.title2,step,
+  links:practiceReferences(pilotTopics[s.ref]),activity:pilotActivity(s,d,phrase,reply),
+  leave:()=>go('learn'),review:()=>go('review'),move,play:speakSlot,listen,transcript,
+  choose:gradeChoice,focusAnswer,record:recordClip,showModel,turn:pilotTurn,hearReply,
+  compare:scrollComparison,rate:rateSpeech
+ },ready,lesson))return
  let html=''
  if(step===0)html=`<div class="label">Meet the expression · ${actor('phrase')}</div><h2>${s.title2}</h2><p>${s.about}</p>
  <div class="sample">${WordGuide.pair(phrase,{furigana:true})}<div class="audio"><button class="btn" onclick="speakSlot('phrase')">${icon('audio')} Listen</button><button class="btn outline" onclick="speakSlot('phrase',true)">Slow</button>${s.romaji?`<button class="link" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">Rōmaji</button><span hidden>${s.romaji}</span>`:''}</div>${WordGuide.controls()}</div>
@@ -421,34 +448,57 @@ function lesson(){
  <div class="tools"><button id="record" class="btn outline" onclick="recordClip()">${icon('mic')} Record myself</button><button class="link" onclick="showModel()">See one possible answer</button></div><div id="clip"></div><p class="small gap">Say it aloud or record up to 45 seconds. Recording is optional and stays in this tab.</p>
  <div id="model" hidden class="sample">${WordGuide.pair(slotId(idx,'answer'),{optional:true})}<button class="link gap" onclick="speakSlot('answer')">${icon('audio')} Listen to the model</button></div>
  <div class="actions" id="turn"><button class="btn hot" onclick="nextTurn()">Hear the reply</button></div><div id="reply"></div>${WordGuide.controls(true)}`
- if(step===4)html=`<div class="label">${icon('check')} Pilot complete</div><h2>${s.title2}</h2><p>${d.spoke==='independent'?'You reported completing both turns on your own.':d.spoke==='supported'?'You practised with support. Try both turns again later with the model hidden.':'You saved speaking for later. Repeat this scene when you can speak aloud.'}</p><div class="note stack"><b>Next time, change the situation</b>${curriculum.find(a=>a.id===s.ref).checkpoint}</div><p class="gap">Three expressions from this lesson are in your review deck.</p><div class="actions"><button class="link" onclick="go('learn')">All lessons</button><button class="btn hot" onclick="go('review')">Review expressions</button></div>`
+ if(step===4)html=`<div class="label">${icon('check')} Pilot complete</div><h2>${s.title2}</h2><p>${pilotSummary(d)}</p><div class="note stack"><b>Next time, change the situation</b>${curriculum.find(a=>a.id===s.ref).checkpoint}</div><p class="gap">Three expressions from this lesson are in your review deck.</p><div class="actions"><button class="link" onclick="go('learn')">All lessons</button><button class="btn hot" onclick="go('review')">Review expressions</button></div>`
  main.innerHTML=`<section class="narrow"><div class="lessonbar"><div class="between"><div><div class="label">${levels[sceneLevel(idx)]} · ${s.ref} / ${s.ep}</div><h2>${s.title}</h2></div><button class="iconbtn" aria-label="Exit lesson" onclick="go('learn')">${icon('close')}</button></div><div class="steps">${Array.from({length:4},(_,i)=>`<span class="${i<step?'done':i===step?'current':''}"></span>`).join('')}</div></div><div class="box lesson">${html}${Foundations.links(pilotTopics[s.ref])}</div>${step>0&&step<4?`<button class="link stack" onclick="move(${step-1})">Previous step</button>`:''}</section>`
- if(step===0 || step===2 || step===3) lessonGuide = WordGuide.practice(main.querySelector('.lesson'))
+ ready()
 }
 function listen(slow){const n=nonce;speakSlot('listen',slow,()=>{if(n===nonce){db.sessions[idx].attempt.heard=true;save()}})}
 function transcript(){$('transcript').hidden=false;db.sessions[idx].attempt.text=true;save()}
-function choose(i){
+function gradeChoice(i){
  const d=db.sessions[idx],a=d.attempt,tag=step===1?'read':'listen',q=scenes[idx][tag],yes=q.correct===i
- const btns=[...$('answers').children];btns[i].classList.add(yes?'right':'wrong')
- btns[i].disabled=true
  if(a[tag]===undefined){a[tag]=yes;d[tag]=step===2&&a.text?'Transcript used':step===2&&!a.heard?'No audio evidence':yes?'First try':'Retried';save()}
- if(!yes){$('feedback').innerHTML=`<div class="feedback">Try again. ${q.hint||[['Look for the two characters 青羽.','Listen for はい or いいえ.'],['Match the time as well as the city.','Listen for the number before に.'],['Allow time to clean up and walk.','Listen for the qualification at the very end.']][idx][step-1]}</div>`;return}
- btns.forEach(b=>b.disabled=true)
- $('feedback').innerHTML=`<div class="feedback yes"><b>That’s right.</b> ${q.explain}</div><div class="actions"><button class="btn hot" onclick="move(${step+1})">${step===1?'Try listening':'Practise speaking'}</button></div>`
- if(step===2)$('transcript').hidden=false
+ if(yes&&step===2)$('transcript').hidden=false
+ return {correct:yes,message:yes?q.explain:q.hint||[['Look for the two characters 青羽.','Listen for はい or いいえ.'],['Match the time as well as the city.','Listen for the number before に.'],['Allow time to clean up and walk.','Listen for the qualification at the very end.']][idx][step-1]}
+}
+function focusAnswer(){
+ const next=$('feedback').querySelector('button') || $('answers').querySelector('button:enabled')
+ next?.focus({preventScroll:true})
  $('feedback').scrollIntoView({block:'nearest'})
+ next?.scrollIntoView({block:'nearest'})
+}
+function choose(i){
+ const {correct,message}=gradeChoice(i)
+ const btns=[...$('answers').children];btns[i].classList.add(correct?'right':'wrong')
+ btns[i].disabled=true
+ if(correct)btns.forEach(b=>b.disabled=true)
+ $('feedback').innerHTML=correct
+  ? `<div class="feedback yes"><b>That’s right.</b> ${message}</div><div class="actions"><button class="btn hot" onclick="move(${step+1})">${step===1?'Try listening':'Practise speaking'}</button></div>`
+  : `<div class="feedback">Try again. ${message}</div>`
+ focusAnswer()
 }
 function showModel(){$('model').hidden=false;db.sessions[idx].attempt.model=true;save()}
 function turnData(){const s=scenes[idx];return variant&&s.alt?{...s,...s.alt}:s}
+function pilotTurn(swap){
+ if(swap)variant=1-variant
+ const s=turnData()
+ return {speaker:actor('reply'),clip:slotId(idx,'reply'),follow:s.follow,alternate:!!s.alt,
+   example:slotId(idx,'last'),criteria:s.criteria}
+}
 function nextTurn(){
  const s=turnData();if(recorder?.state==='recording')recorder.stop()
  $('turn').hidden=true;$('turn').style.display='none'
  $('reply').innerHTML=`<div class="divider"></div><h3>Your second turn</h3><p class="label">${actor('reply')}</p><div class="sample">${WordGuide.pair(slotId(idx,'reply'),{optional:true})}<button class="link gap" onclick="speakSlot('reply')">${icon('audio')} Replay</button></div><p>${s.follow}</p><div class="actions"><button class="btn" onclick="compare()">Compare and self-assess</button></div>${s.alt?'<button class="link gap" onclick="variant=1-variant;nextTurn()">Try a different reply</button>':''}<div id="compare"></div>`
+ hearReply()
+}
+function hearReply(){
  speakSlot('reply');$('reply').scrollIntoView({block:'nearest'})
 }
 function compare(){
  const s=turnData()
  $('compare').innerHTML=`<div class="sample">${WordGuide.pair(slotId(idx,'last'),{context:s.ref})}<button class="link gap" onclick="speakSlot('last')">${icon('audio')} Hear example</button></div><h3>How did you do?</h3><ul class="checklist">${s.criteria.map(x=>'<li>'+x+'</li>').join('')}</ul><p class="small">Different wording is fine. Choose the option that matches your attempt.</p><div class="tools"><button class="btn" onclick="rateSpeech('independent')">On my own</button><button class="btn outline" onclick="rateSpeech('supported')">With help</button><button class="link" onclick="rateSpeech('later')">Practise later</button></div>`
+ scrollComparison()
+}
+function scrollComparison(){
  $('compare').scrollIntoView({block:'nearest'})
 }
 function rateSpeech(v){const d=db.sessions[idx];d.spoke=v;d.model=!!d.attempt.model;move(4)}
@@ -464,7 +514,7 @@ async function recordClip(){
  r.ondataavailable=e=>{if(e.data.size)parts.push(e.data)}
  r.onstop=()=>{st.getTracks().forEach(t=>t.stop());if(n!==nonce||!$('clip'))return;clearTimeout(timer);if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob(parts,{type:r.mimeType}));$('clip').innerHTML=`<audio controls src="${url}"></audio>`;b.innerHTML=icon('mic')+' Record again';b.disabled=false}
  r.start();b.textContent='Stop recording';b.disabled=false;timer=setTimeout(()=>{if(r.state==='recording')r.stop()},45000)
- }catch{stream?.getTracks().forEach(t=>t.stop());if(n===nonce){b.disabled=false;$('clip').innerHTML='<p class="gap">Microphone unavailable. Say your answer aloud, then compare it with the model.</p>'}}
+ }catch{if(n===nonce){stream?.getTracks().forEach(t=>t.stop());b.disabled=false;$('clip').innerHTML='<p class="gap">Microphone unavailable. Say your answer aloud, then compare it with the model.</p>'}}
 }
 function cardContent(id){
  if(id.startsWith('way:'))return Ways.card(id)
@@ -550,14 +600,16 @@ function progress(){
 }
 
 function confirmReset(){$('modal').innerHTML=`<h2>Clear this device?</h2><p>Remove reading progress, pilot lesson history and scheduled reviews for all four tracks stored in this browser.</p><div class="actions"><button class="link" onclick="$('modal').close()">Cancel</button><button class="btn hot" onclick="db=fresh();selected=0;roleMode='';try{history.replaceState(null,'','#core')}catch{};save(true);$('modal').close();go('progress')">Clear practice data</button></div>`;$('modal').showModal()}
-let restoreStudio=false, restoreLesson
+let restoreStudio=false, restoreLesson, restorePractice
 window.addEventListener('pagehide',()=>{
+ restorePractice=activePractice?.draw
  restoreLesson=currentAudioLesson?.id
  restoreStudio=!!studioView?.visible
  cleanup()
 })
 window.addEventListener('pageshow',e=>{
  if(!e.persisted)return
+ if(restorePractice)return restorePractice()
  if(restoreLesson)return openLesson(false,restoreLesson)
  if(restoreStudio)return ({learn:home,curriculum:map,progress,review})[page]()
  if(main.querySelector('.arrival[data-session] .wg-scope, .arrival.wg-scope'))openArrival(arrivals.findIndex(s=>s.id===main.querySelector('.arrival').dataset.session))
@@ -581,7 +633,8 @@ function openCourseLink() {
  else if (pilot>=0) start(pilot)
  else if (linkedLevel>=0) go('curriculum',linkedLevel)
  else go('learn')
- openReference()
+ if(activePractice?.pending)activePractice.afterReady=openReference
+ else openReference()
  function openReference() {
   if (reference==='topics' || Foundations.sheets.has(reference) || (reference?.startsWith('ways:') && Ways.entries.has(reference.slice(5)))) Shelf.open(reference,main)
  }

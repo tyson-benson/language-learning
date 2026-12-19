@@ -117,7 +117,10 @@
 
 /* Practice uses the same controls without taking over the answer buttons. */
 .wg-scope [hidden] { display:none !important }
+.lesson .link, .lessonbar ~ .link { min-height:44px }
 .lesson .wg-pair { overflow-wrap:anywhere }
+.lesson .wg-tied { display:inline-flex; align-items:last baseline; max-width:100%; white-space:nowrap }
+.lesson .wg-tied > .wg-token { white-space:normal }
 .lesson .wg-token { max-width:100%; text-align:inherit; overflow-wrap:anywhere }
 .lesson .wg-token:lang(ja) { min-width:1.05em; text-align:center }
 .lesson .wg-token:lang(en) { padding-inline:0; line-height:1.6 }

@@ -29,7 +29,7 @@ async function bootCourse() {
   for (const href of course.styles) {
     const sheet = document.createElement('link')
     sheet.rel = 'stylesheet'
-    sheet.href = course.root + href + '?v=12'
+    sheet.href = course.root + href + '?v=13'
     document.head.append(sheet)
   }
   // Fetch course files in parallel, preserving catalogue execution order.
@@ -39,7 +39,7 @@ async function bootCourse() {
     script.async = false
     script.onload = resolve
     script.onerror = reject
-    script.src = course.root + file + '?v=12'
+    script.src = course.root + file + '?v=13'
     document.head.append(script)
   })
   const scripts = course.scripts
