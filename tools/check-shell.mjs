@@ -1,5 +1,6 @@
 // End-to-end checks use only the assembled files. Intercept split Blob URLs
 // from the staged release so PRs never need Azure credentials or live media.
+import {checkMobile,checkNativeRecording} from './check-mobile.mjs'
 import {checkDialogs} from './check-dialogs.mjs'
 import {checkLayout} from './check-layout.mjs'
 import {checkRecovery} from './check-recovery.mjs'
@@ -50,11 +51,27 @@ function response(bytes,range,type) {
 const browser = await browserType.launch({executablePath:process.env[engine.toUpperCase()+'_PATH']})
 const errors = []
 const key = 'language-learning.ja-aobane.v1'
-try {
+async function run() {
   server.listen(0,'127.0.0.1')
   await once(server,'listening')
   const origin='http://127.0.0.1:'+server.address().port
   const base=origin+'/'
+  async function serveMedia(route) {
+    const request=route.request()
+    const file=media.get(request.url())
+    assert.ok(file,request.url())
+    const result=response(await readFile(resolve('dist/media',file.blob)),request.headers().range,file.type)
+    result.headers['Access-Control-Allow-Origin']=origin
+    await route.fulfill(result)
+  }
+  const staged = release && {url:release.base+'/**',handle:serveMedia}
+  await checkMobile(browser,engine,base,staged)
+  await checkNativeRecording(browser,engine,base,staged)
+  if (process.argv.includes('--mobile-only')) {
+    await checkRecording(browser,engine,base,staged)
+    return
+  }
+
   const viewport=engine==='webkit'?{width:390,height:844}:{width:1220,height:900}
   const page=await browser.newPage({viewport,hasTouch:engine==='webkit',acceptDownloads:true})
   page.on('pageerror',err=>{ errors.push(err.message); console.error(err) })
@@ -67,14 +84,6 @@ try {
     if (/\/(?:shelf|reader)-[\da-f]+\.js$/.test(req.url())) references++
     if (req.url().includes('.mp3')) recordings++
   })
-  async function serveMedia(route) {
-    const request=route.request()
-    const file=media.get(request.url())
-    assert.ok(file,request.url())
-    const result=response(await readFile(resolve('dist/media',file.blob)),request.headers().range,file.type)
-    result.headers['Access-Control-Allow-Origin']=origin
-    await route.fulfill(result)
-  }
   if (release) await page.route(release.base+'/**',serveMedia)
   const click=selector=>page.locator(selector).first().click()
   const visible=selector=>page.locator(selector).first().waitFor({state:'visible'})
@@ -89,7 +98,7 @@ try {
       }))
   })
 
-  await page.goto(base)
+  await page.goto(base+'?view=classic')
   await visible('.dashboard-open')
   const menu = page.locator('#nav studio-navigation')
   const currentPage = () => page.locator('#nav [aria-current="page"]').getAttribute('data-page')
@@ -156,17 +165,18 @@ try {
   assert.equal(backup.state.guestMirror,undefined)
   await page.getByRole('button',{name:'Use classic view'}).click()
   await visible('.dashboard-open')
+  assert.equal(new URL(page.url()).searchParams.get('view'),'classic')
   assert.equal(await menu.count(),0)
   await checkFrame(page,false)
   assert.equal(await currentPage(),'learn')
   assert.equal(bundles,1)
   assert.ok(recordings>0)
-  await page.goto(base+'?lesson=B01-E01-S009')
+  await page.goto(base+'?view=classic&lesson=B01-E01-S009')
   await visible('.pod')
   assert.equal(bundles,1,'classic audio links must not download Angular')
-  await page.goto(base+'?view=dashboard&lesson=B01-E01-S009')
+  await page.goto(base+'?lesson=B01-E01-S009')
   await visible('studio-player .pod')
-  assert.equal(bundles,2,'opt-in audio links load the player once')
+  assert.equal(bundles,2,'ordinary audio links load the dashboard once')
   // Teardown on pagehide must save the bookmark and reconnect the same
   // lesson paused when the browser restores the back/forward cache.
   const position=await page.locator('#pod-seek').inputValue()
@@ -180,7 +190,7 @@ try {
   await visible('#session-title')
   assert.match(await page.locator('.feature').innerText(),/Resume practice/)
   assert.equal(await health(),'mirrored')
-  // Hold just the opt-in script, leaving navigation and overlays usable.
+  // Hold just one script, leaving navigation and overlays usable.
   async function delayBundle(lesson,whileLoading,bundle='dashboard') {
     delayedBundle = bundle
     const gate = Promise.withResolvers()
@@ -239,7 +249,7 @@ try {
   await visible('studio-player .pod')
   await click('[data-control="practice"]')
   await visible('studio-badge .badge-desk')
-  const topic = base+'?view=dashboard&lesson=meet-ren&reference=desu'
+  const topic = base+'?lesson=meet-ren&reference=desu'
   await page.goto(topic)
   await visible('dialog.fd-shelf[open]')
   await page.keyboard.press('Escape')
@@ -251,8 +261,9 @@ try {
   await visible('.pod')
   assert.equal(await page.locator('studio-player').count(),0)
   assert.match(await page.locator('#notice').innerText(),/classic view/)
-  await page.goto(base+'?view=dashboard')
+  await page.goto(base)
   await visible('.dashboard-open')
+  assert.equal(new URL(page.url()).searchParams.get('view'),'classic')
   await checkFrame(page,false)
   assert.match(await page.locator('#notice').innerText(),/classic view/)
   await page.goto(base+'?view=dashboard#core/advanced')
@@ -260,6 +271,31 @@ try {
   assert.match(await page.locator('#notice').innerText(),/classic view/)
   assert.equal(await page.locator('.plan-module').count(),40)
   await page.unroute('**/dashboard-*.js')
+  // Simulate a connection that stalls without failing. The original page
+  // must remain usable when the late script eventually arrives.
+  const stalled = await browser.newPage()
+  const gate = Promise.withResolvers()
+  try {
+    await stalled.clock.install()
+    await stalled.route('**/dashboard-*.js',async route=>{
+      await gate.promise
+      await route.continue()
+    })
+    await stalled.goto(base,{waitUntil:'domcontentloaded'})
+    await stalled.locator('learning-dashboard').filter({hasText:'Loading'}).waitFor()
+    await stalled.clock.fastForward(16000)
+    await stalled.locator('.dashboard-open').waitFor()
+    assert.equal(new URL(stalled.url()).searchParams.get('view'),'classic')
+    gate.resolve()
+    await stalled.waitForLoadState('load')
+    await stalled.waitForFunction(()=>typeof LearningDashboard !== 'undefined')
+    assert.equal(await stalled.locator('studio-navigation,studio-learn').count(),0)
+    await stalled.locator('.dashboard-open').click()
+    await stalled.locator('studio-learn #session-title').waitFor()
+  } finally {
+    gate.resolve()
+    await stalled.close()
+  }
   await page.route('**/player-*.js',route=>route.abort())
   await page.goto(base+'?view=dashboard&lesson=meet-ren')
   await visible('.pod')
@@ -307,7 +343,10 @@ try {
   assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),'{broken')
   assert.equal(await page.getByRole('button',{name:'Download progress'}).count(),0)
   if (!release) {
-    await page.goto(pathToFileURL(resolve(site,'index.html')).href+'?view=dashboard')
+    const offline = pathToFileURL(resolve(site,'index.html')).href
+    await page.goto(offline)
+    await visible('.dashboard-open')
+    await page.goto(offline+'?view=dashboard')
     await visible('#session-title')
     await click('.recording')
     await visible('studio-player .pod')
@@ -325,7 +364,6 @@ try {
   await page.close()
   assert.deepEqual(errors,[])
   console.log(engine,release?'split':'bundled + file','dashboard, playback, review, guest backup and fallback passed')
-  const staged = release && {url:release.base+'/**',handle:serveMedia}
   await checkStatus(browser,engine,base,staged)
   await checkRecovery(browser,base,staged)
   // Collect both views' regression results, even when the first comparison fails.
@@ -340,6 +378,10 @@ try {
   await checkRecording(browser,engine,base,staged)
   await checkShelf(browser,engine,base,staged)
   await checkReader(browser,engine,base,staged)
+}
+
+try {
+  await run()
 } finally {
   await browser.close()
   server.closeAllConnections()

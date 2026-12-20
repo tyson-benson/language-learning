@@ -1,5 +1,5 @@
-// The only script required by the classic course. Defer Angular and the
-// feature bundles until requested, even in an extracted offline ZIP.
+import {useDashboard} from './navigation.ts'
+export {courseLink} from './navigation.ts'
 export {openGuestStore} from './guest-store.ts'
 export {guestLanguage} from './profile/model.ts'
 import type * as Learner from './learner/panel.ts'
@@ -51,12 +51,18 @@ function load(name: Bundle) {
   return pending
 }
 
+// Fetch the hosted dashboard alongside course data. Classic and offline
+// visits can still open the course without downloading Angular.
+const initialDashboard = useDashboard(location.search, location.protocol)
+if (initialDashboard) void load('dashboard').catch(() => {})
+
 export function connect(controller: AobaneController, currentPage: () => Page) {
-  let enabled = new URLSearchParams(location.search).get('view') === 'dashboard'
+  let enabled = initialDashboard
   const host = document.createElement('learning-dashboard')
   let pending: Promise<Shell> | undefined
   let live: Shell | undefined
   let timer: number | undefined
+  let loadTimer: number | undefined
   let player: ReturnType<typeof Player.mount> | undefined
   let generation = 0
   let feature: HTMLElement | undefined
@@ -171,6 +177,7 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
   }
   const hide = () => {
     generation++
+    window.clearTimeout(loadTimer)
     host.remove()
     practice?.destroy()
     practice = undefined
@@ -213,6 +220,7 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     }
     function start() {
       if (request !== generation) return
+      window.clearTimeout(loadTimer)
       try {
         ready(live!, target)
       } catch (error) {
@@ -223,6 +231,9 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     // Synchronous when warm to retain user activation for play and recording.
     if (live && loaded.has(bundle)) return start()
     target.textContent = 'Loading…'
+    // A stalled script may never emit an error. Invalidate the request on
+    // fallback so a late download cannot replace the active classic page.
+    loadTimer = window.setTimeout(fail, 15000)
     Promise.resolve(application())
       .then(() => request === generation && bundle !== 'dashboard' ? load(bundle) : undefined)
       .then(start, fail)

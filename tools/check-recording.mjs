@@ -197,5 +197,5 @@ export async function checkRecording(browser,engine,base,serveMedia) {
       await page.close()
     }
   }))
-  console.log(engine,'practice recording, retry, time limit, interruptions and cleanup passed')
+  console.log(engine,'simulated practice recording, retry, time limit, interruptions and cleanup passed')
 }

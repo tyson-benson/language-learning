@@ -1,6 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {checkedProfile, courseLink, enrol, guestLanguage, guestProfileKey, languageSettings, newProfile}
+import {courseLink, useDashboard} from '../platform/navigation.ts'
+import {checkedProfile, enrol, guestLanguage, guestProfileKey, languageSettings, newProfile}
   from '../platform/profile/model.ts'
 import {accountProfiles, guestProfiles, ProfileError, SessionError} from '../platform/profile/store.ts'
 
@@ -51,7 +52,8 @@ test('one guest profile keeps per-language preferences and independent course po
 test('switching uses only catalogue IDs and discards previous deep links', () => {
   const search = '?view=dashboard&lesson=meet-ren&course=ja-aobane&reference=topics'
   assert.equal(courseLink(catalog,'zh-market',search),'?course=zh-market&view=dashboard')
-  assert.equal(courseLink(catalog,'ja-harbour','?view=classic'),'?course=ja-harbour')
+  assert.equal(courseLink(catalog,'ja-harbour','?view=classic'),'?course=ja-harbour&view=classic')
+  assert.equal(courseLink(catalog,'ja-harbour','?lesson=old&view=unknown'),'?course=ja-harbour')
   assert.throws(() => courseLink(catalog,'https://example.com',''))
 })
 
@@ -192,4 +194,14 @@ test('expiry, account switches and unsafe endpoints fail closed', async () => {
     return send(...args)
   })
   await assert.rejects(delayed.load(), SessionError)
+})
+
+test('hosted links open Angular by default and extracted files keep the classic start', () => {
+  for (const protocol of ['http:', 'https:', 'file:']) {
+    for (const search of ['', '?lesson=meet-ren', '?view=unknown']) {
+      assert.equal(useDashboard(search,protocol),protocol !== 'file:')
+    }
+    assert.equal(useDashboard('?view=classic&reference=desu',protocol),false)
+    assert.equal(useDashboard('?view=dashboard&lesson=FB02',protocol),true)
+  }
 })

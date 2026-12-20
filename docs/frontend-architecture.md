@@ -1,25 +1,27 @@
 # Migrating the learner studio to Angular
 
-The shared header, footer, status notifications, Learn, Curriculum, Review, Progress, the player, interactive practice, the reference shelf, the story reader and the audio and reset dialogs share one opt-in Angular application. Keep the classic route available while testing real devices and guest recovery. Keep course data, review logic and the time-sensitive audio engine independent of the renderer. This lets [content production](https://github.com/users/tyson-benson/projects/4) continue while the [platform roadmap](https://github.com/tyson-benson/language-learning/issues/1281) progresses.
+The shared header, footer, status notifications, Learn, Curriculum, Review, Progress, the player, interactive practice, the reference shelf, the story reader and the audio and reset dialogs share one Angular application. Hosted builds open Angular by default, including existing lesson and reference links. Keep the classic route available while testing real devices and guest recovery. Keep course data, review logic and the time-sensitive audio engine independent of the renderer. This lets [content production](https://github.com/users/tyson-benson/projects/4) continue while the [platform roadmap](https://github.com/tyson-benson/language-learning/issues/1281) progresses.
 
 ## Try the change
 
-Follow [Run locally](../README.md#run-locally). Use the same hostname, port and browser profile throughout. Open Learn, choose **Open learner dashboard**, then start a lesson. Return to Learn and resume, or switch tracks. Use **Download progress** to save a local snapshot. **Use classic view** on Learn restores the original screens and player. These actions share a single guest save.
+Follow [Run locally](../README.md#run-locally). Use the same hostname, port and browser profile throughout. Start a lesson from Learn. Return to Learn and resume, or switch tracks. Use **Download progress** to save a local snapshot. **Use classic view** on Learn restores the original screens and player. These actions share a single guest save.
 
 | Address on the built site | Expected result |
 | --- | --- |
-| `/` or `/?view=classic` | Classic Learn screen. No Angular download. |
-| `/?view=dashboard` | Angular Learn with the next session and the current track’s audio and practice list. |
-| `/?view=dashboard#core/advanced` | The Advanced curriculum opens directly with its 40 modules. Expanding a module renders its episodes. |
-| `/?view=dashboard&lesson=B01-E01-S009` | The badge mix-up opens in Angular, using the saved chapter and delivery. |
-| `/?view=dashboard&lesson=B01-09` | Start or resume the 15-step badge desk practice. **Audio lesson** returns to the playlist. |
-| `/?view=dashboard&lesson=FB02` | Practise the anime club exchange, including a second reply and a self-assessment. |
-| `/?view=dashboard&lesson=FB01&reference=desu` | A reference opens over the exercise. Closing it returns to the same step. |
-| `/?lesson=meet-ren&reference=desu` | The original link opens the topic and classic player together without downloading Angular. |
-| `/?view=dashboard&lesson=meet-ren&reference=desu` | The topic opens after the Angular player mounts. Closing it returns to the same recording. |
-| `/?view=dashboard&reference=hiragana` | Pair the scripts, listen to a sound or save it for review. |
-| `/?view=dashboard&lesson=FB02&reference=ways:FB02-2` | Compare three audiences. Follow a link into Foundations, then return to the comparison. |
-| `/?view=dashboard#love` | Select **Read the story** or **Continue reading**. Choose either role or play both parts of a recorded scene. |
+| `/?view=classic` | Classic Learn screen. Angular loads only if you switch views or open the learner tools. |
+| `/` or `/?view=dashboard` | Angular Learn with the next session and the current track’s audio and practice list. |
+| `/#core/advanced` | The Advanced curriculum opens directly with its 40 modules. Expanding a module renders its episodes. |
+| `/?lesson=B01-E01-S009` | The badge mix-up opens in Angular, using the saved chapter and delivery. |
+| `/?lesson=B01-09` | Start or resume the 15-step badge desk practice. **Audio lesson** returns to the playlist. |
+| `/?lesson=FB02` | Practise the anime club exchange, including a second reply and a self-assessment. |
+| `/?lesson=FB01&reference=desu` | A reference opens over the exercise. Closing it returns to the same step. |
+| `/?view=classic&lesson=meet-ren&reference=desu` | This link opens the topic and classic player together without downloading Angular. |
+| `/?lesson=meet-ren&reference=desu` | The topic opens after the Angular player mounts. Closing it returns to the same recording. |
+| `/?reference=hiragana` | Pair the scripts, listen to a sound or save it for review. |
+| `/?lesson=FB02&reference=ways:FB02-2` | Compare three audiences. Follow a link into Foundations, then return to the comparison. |
+| `/#love` | Select **Read the story** or **Continue reading**. Choose either role or play both parts of a recorded scene. |
+
+The [navigation rules](../platform/navigation.ts) keep explicit view choices when changing courses and discard lesson and reference IDs from the previous course. Opening a bundled file directly still starts in classic mode. Choose **Open learner dashboard** to switch. Both renderers use the same storage bridge.
 
 ## Who owns what
 
@@ -29,7 +31,7 @@ Follow [Run locally](../README.md#run-locally). Use the same hostname, port and 
 | [Aobane reader](../web/courses/ja/aobane/reader.js) and [Node loader](../tools/course-reader.cjs) | Read the same course data in the browser and the production planner. The planner can measure all 24 playable sessions without mounting a UI. The existing time report is unchanged. |
 | [Studio interfaces and dashboard model](../platform/studio.ts) | Select a resume destination by permanent session ID, count completed sessions and ask for due cards at the supplied time. |
 | [Japanese adapter](../platform/aobane/adapter.ts) | Convert aliases, legacy indices, bookmarks and chapter clocks to the shared model. Keep course-specific artwork and actions here. A new language supplies its own adapter. |
-| [Bridge](../platform/bridge.ts) and [shell](../platform/shell.ts) | Load one Angular application on request. Switch screens with a discriminated union. Ignore delayed loads after navigation and detach the player before opening practice. |
+| [Bridge](../platform/bridge.ts) and [shell](../platform/shell.ts) | Load one Angular application for the selected view. Switch screens with a discriminated union. Ignore delayed loads after navigation and detach the player before opening practice. |
 | [Shared controls](../platform/frame.ts) | Keep the same header, footer and notice across screen changes. The header opens Learn, navigation destinations, Kana, Foundations and Audio. The footer reports save health independently of temporary notifications. |
 | [Dialog controls](../platform/controls.ts) and [dialog templates](../platform/dialog.html) | The course handles playback, saved speed and reset. The native dialog handles focus and Escape. |
 | [Study screens](../platform/study.ts) and [feature lifecycle](../platform/shared/feature.ts) | Create a child view in the same application for Curriculum, Review or Progress. Keep the current component through a filter or card change. Destroy it on navigation. |
@@ -46,7 +48,7 @@ Follow [Run locally](../README.md#run-locally). Use the same hostname, port and 
 | [Guest store](guest-store.md) and [events](learning-events.md) | Retain the v1 browser record as primary, mirror it to IndexedDB and journal selected transitions locally. Review schedules remain in the snapshot. [Restore](../platform/learner/panel.ts) verifies the selected backup, confirms the replacement and retains one undo copy. Account sync and full event capture remain separate. |
 | [Profile editor](learner-profile.md) | Share settings and enrolment across the catalogue. Open the same editor from either built view. The [staging identity](identity.md) and [profile API](learner-api.md) are opt-in. |
 
-The [build](../tools/build-shell.mjs) runs the Angular compiler in strict mode, links framework libraries and writes eight content-hashed scripts by default. The bridge is always present in the build. The opt-in screens share the dashboard runtime. The separate player script loads on lesson intent or direct entry. Study, practice, the shelf, the reader and the learner tools each load on first use. Opening the learner tools in classic mode loads Angular without switching the underlying view. The bundler derives the common imports from one linked ES module graph, then emits classic scripts that share that runtime. This preserves extracted ZIP delivery without a second copy of Angular. It adds a compiler, a linker, a lockfile and a browser check to maintain. Rebuild after source edits. The raw `web/` tree remains a classic authoring preview. Avoid using it on the same origin as a mirrored production save.
+The [build](../tools/build-shell.mjs) runs the Angular compiler in strict mode, links framework libraries and writes eight content-hashed scripts by default. The bridge is always present in the build. The dashboard script loads alongside course data on Angular visits and provides the shared runtime. The separate player script loads on lesson intent or direct entry. Study, practice, the shelf, the reader and the learner tools each load on first use. Opening the learner tools in classic mode loads Angular without switching the underlying view. The bundler derives the common imports from one linked ES module graph, then emits classic scripts that share that runtime. This preserves extracted ZIP delivery without a second copy of Angular. It adds a compiler, a linker, a lockfile and a browser check to maintain. Rebuild after source edits. The raw `web/` tree remains a classic authoring preview. Avoid using it on the same origin as a mirrored production save.
 
 During startup, classic controls work until the Angular application can render all three regions. An open dialog delays the switch so the original trigger can regain keyboard focus. Switching back restores the original controls and their listeners. Both views use the current navigation and save state and share a five-second notification timer. A replacement notice starts its own five seconds. Changes from another tab or the local mirror refresh save health without writing a new snapshot.
 
@@ -77,7 +79,7 @@ node tools/compare-dashboard.mjs webkit
 
 These historical measurements predate splitting the player from the dashboard. The timing sample ran alongside browser tests on a shared runner. Seven fresh browser contexts per view and engine used the same two-course fixture, local gzip server and 390 × 844 touch viewport. Time covers requesting the view script through mounting and forcing layout. Both views passed keyboard resume, review, active course, course change and offline status checks. Shared course loading, the bridge and real audio are excluded. The TypeScript sample implements only those controls. It is a lower bound for a simpler screen. These timings do not predict network or physical phone performance. See [separate audio measurements](playback.md) for the shared player.
 
-The build limits the bridge to 16,000 compressed bytes, the optional shell to 115,000, the player to 10,000, study and shelf to 14,000 each, practice to 16,000, the reader to 6,000 and learner tools to 18,000. Learn may warm the player for the next recording and leaves the other five feature scripts unloaded. The browser journey checks which scripts load before and after a learner enters a feature.
+The build limits the bridge to 16,000 compressed bytes, the dashboard to 115,000, the player to 10,000, study and shelf to 14,000 each, practice to 16,000, the reader to 6,000 and learner tools to 18,000. Learn may warm the player for the next recording and leaves the other five feature scripts unloaded. The browser journey checks which scripts load before and after a learner enters a feature.
 
 ## Visual regression checks
 
@@ -101,7 +103,7 @@ The [previous prototype](https://github.com/tyson-benson/language-learning/tree/
 
 [Recording checks](../tools/check-recording.mjs) simulate permission and capture, use the browser’s native playback control with a silent WAV, check the 45-second cutoff and verify disposal on replacement and navigation. They cover empty takes, device errors, denied retries, interrupted permission requests and late grants. They never access a real microphone.
 
-Run `npm run test:browser` and `npm run test:browser -- webkit`. GitHub runs the Chromium journey. The default comparison requires matching PNG bytes within each engine. Differing pairs are written under `dist/visual/<engine>/`. Set `KEEP_VISUAL=1` to keep every pair locally. For a historical comparison, serve a separate checkout of the reference on loopback and set `PROTOTYPE_ORIGIN=http://127.0.0.1:8184/`. This reports differences for inspection, including intentional shared CSS changes. The built page still has to pass layout checks. Use a bundled build for historical checks.
+Run `npm run test:browser` and `npm run test:browser -- webkit`. GitHub runs the Chromium journey and the WebKit mobile checks. The default comparison requires matching PNG bytes within each engine. Differing pairs are written under `dist/visual/<engine>/`. Set `KEEP_VISUAL=1` to keep every pair locally. For a historical comparison, serve a separate checkout of the reference on loopback and set `PROTOTYPE_ORIGIN=http://127.0.0.1:8184/`. This reports differences for inspection, including intentional shared CSS changes. The built page still has to pass layout checks. Use a bundled build for historical checks.
 
 The [shared controls checks](../tools/check-status.mjs) compare the header, footer and a visible notification at 390 and 1280 pixels. They also exercise notification replacement and expiry, a progress conflict between two tabs and protection of the newer save. The shell checks cover opening Kana during startup, keyboard focus after handover and restoring the classic controls on a failed download.
 
@@ -111,9 +113,11 @@ The [recovery check](../tools/check-recovery.mjs) crosses from classic to the da
 
 The [interactive journey](../tools/check-screens.mjs) saves and grades an expression, checks progress, opens the reference shelf and practice, follows a direct Advanced link, saves through Ways inside a filtered module and changes tracks to read a scene. Use touchscreen hardware for final checks of native controls, keyboard focus, font rendering and audio interruption.
 
+The [mobile checks](../tools/check-mobile.mjs) use a touch viewport for playback, Kana interruption, transcript seeking, landscape layout and bookmark restoration. Chromium must record and replay a generated tone using its native recorder, then release the track and recording URL. WebKit runs this check when supported. The Linux WebKit build lacks `MediaRecorder`, so it checks the unavailable message and completion of both speaking turns without a recording. Both browsers also exercise permission changes and interruptions with a simulated recorder. These checks never access a microphone. Run just these checks with `npm run test:browser -- webkit --mobile-only` or substitute `chromium`.
+
 ## Rollout and recovery
 
-1. Verify the dashboard on a physical phone, including microphone permission, interruption, seek, transcript, reconnect and focus return. Rehearse hosted media delivery before broader rollout.
+1. Before retiring classic, test the hosted site on iOS Safari and Android Chrome. Allow and deny microphone access, record and replay a reply, interrupt playback by locking the phone, return to the transcript, seek and reconnect. Check focus return, audio output and the restored bookmark.
 2. Keep the migrated screens in the same application. Preserve the offline ZIP entry point. Add account and sync status only after recovery works across devices.
 3. Keep the shared audio controller, dialog frame and word guide while testing both routes. Confirm bookmarks, checkpoints and recovery with real learner saves. Retire each old view only after parity and a release rehearsal. Preserve the original links and permanent IDs.
-4. To disable the pilot, return to classic Learn with `?view=classic` and retain the current storage bridge. An unavailable dashboard falls back automatically. If the shared bridge itself is missing, the built page stops before writing progress. Restore the complete matching build. A historical writer cannot maintain the mirror revision, so avoid rolling back the storage layer separately or clearing browser data to fix a load failure.
+4. To return to classic for a visit, open `?view=classic` or choose **Use classic view**. If a screen fails to load or takes longer than 15 seconds, the course switches to classic and keeps the same save. To change the hosted default across the site, change `useDashboard` and redeploy with the current storage bridge. If the shared bridge itself is missing, the built page stops before writing progress. Restore the complete matching build. A historical writer cannot maintain the mirror revision, so avoid rolling back the storage layer separately or clearing browser data to fix a load failure.

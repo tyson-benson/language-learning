@@ -32,7 +32,7 @@ export async function checkRecovery(browser, base, staged) {
     assert.equal(await health(),'mirrored')
   }
   try {
-    await page.goto(base)
+    await page.goto(base+'?view=classic')
     await page.locator('[data-page=progress]').click()
     await click('Learner profile')
     await modal.getByLabel('Display name').fill('River')
@@ -46,7 +46,7 @@ export async function checkRecovery(browser, base, staged) {
     await modal.waitFor({state:'detached'})
     assert.equal(JSON.parse(await raw()).slow,true)
 
-    await page.goto(base+'?view=dashboard#snow')
+    await page.goto(base+'#snow')
     await page.locator('#session-title').waitFor()
     await click('Learner profile')
     assert.equal(await modal.getByLabel('Display name').inputValue(),'River')

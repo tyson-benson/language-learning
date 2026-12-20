@@ -273,7 +273,7 @@ const studioView = globalThis.LearningShell?.connect({
  changeCourse(id){
    if(!catalog.some(entry=>entry.id===id))return
    const next=new URL(location.href)
-   next.search=new URLSearchParams({course:id,view:'dashboard'})
+   next.search=globalThis.LearningShell.courseLink(catalog,id,location.search)
    next.hash=''
    location.assign(next)
  },
