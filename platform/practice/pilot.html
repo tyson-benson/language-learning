@@ -46,12 +46,13 @@
           <div class="jp sample" lang="ja">@for (line of q.lines; track $index) { @if (!$first) { <br> }{{line}} }</div>
         }
         @if (task.reply) {
+          @let disclosed = transcriptVisible() || !!result()?.correct;
           <div class="audio">
             <button class="btn" (click)="data.listen(false)"><svg practiceIcon="audio"></svg> Play reply</button>
             <button class="btn outline" (click)="data.listen(true)">Slow</button>
-            <button class="link" (click)="data.transcript()">Show transcript</button>
+            <button class="link" aria-controls="transcript" [attr.aria-expanded]="disclosed" (click)="transcriptVisible.set(true); data.markTranscript()">Show transcript</button>
           </div>
-          <div id="transcript" class="sample" hidden>
+          <div id="transcript" class="sample" [hidden]="!disclosed">
             <div style="display:contents" [practicePair]="task.reply" [optional]="true"></div>
             <div style="display:contents" practiceGuide [showEnglish]="true"></div>
           </div>
@@ -82,12 +83,12 @@
         <h2>Talk it through</h2>
         <p>{{task.prompt}}</p>
         <div class="tools">
-          <button id="record" class="btn outline" (click)="data.record()"><svg practiceIcon="mic"></svg> Record myself</button>
-          <button class="link" (click)="data.showModel()">See one possible answer</button>
+          <button id="record" studioRecord class="btn outline" (click)="data.record()"></button>
+          <button class="link" aria-controls="model" [attr.aria-expanded]="modelVisible()" (click)="modelVisible.set(true); data.markModel()">See one possible answer</button>
         </div>
-        <div id="clip"></div>
+        <div id="clip" studioClip></div>
         <p class="small gap">Say it aloud or record up to 45 seconds. Recording is optional and stays in this tab.</p>
-        <div id="model" hidden class="sample">
+        <div id="model" [hidden]="!modelVisible()" class="sample">
           <div style="display:contents" [practicePair]="task.model" [optional]="true"></div>
           <button class="link gap" (click)="data.play('answer')"><svg practiceIcon="audio"></svg> Listen to the model</button>
         </div>

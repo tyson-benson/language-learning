@@ -11,12 +11,11 @@ function stopAudio() {
   lessonGuide?.stopSound()
   lessonPlayer.stop()
   window.speechSynthesis?.cancel()
-  document.getElementById('clip')?.querySelector('audio')?.pause()
+  interruptRecording()
 }
 function playRecorded(id, slow = false, onEnded) {
-  if (recorder?.state === 'recording') recorder.stop()
+  interruptRecording()
   window.speechSynthesis?.cancel()
-  document.getElementById('clip')?.querySelector('audio')?.pause()
   const follow = !lessonDeck && !Shelf.isOpen && !$('modal').open ? lessonGuide?.follow(id) : null
   lessonPlayer.play(id, slow || db.slow, onEnded, follow)
 }
@@ -84,4 +83,111 @@ function setStationNoise(on) {
     source.connect(filter).connect(amp).connect(ctx.destination)
     source.start()
   } catch { signal('The station sound is unavailable. The voice will play on its own.') }
+}
+
+// Both views share one microphone. A take owns its permission request, stream
+// and callbacks. Only the current take can replace the last playable result.
+const microphone = (() => {
+  const unavailable = 'Microphone unavailable. Say your answer aloud, then compare it with the model.'
+  let current, url = ''
+
+  function update(message = '') {
+    renderRecording({phase:current?.phase ?? 'idle', url, message})
+  }
+  function release(take) {
+    clearTimeout(take.timer)
+    take.stream?.getTracks().forEach(track => track.stop())
+    take.stream = undefined
+  }
+  function discard() {
+    const take = current
+    current = undefined
+    if (!take) return
+    try {
+      if (take.recorder?.state === 'recording') take.recorder.stop()
+    } finally {
+      release(take)
+    }
+  }
+  function failed(take) {
+    if (current !== take) return
+    discard()
+    update(unavailable)
+  }
+  function finish(take) {
+    if (current !== take) return
+    if (!take.parts.length) {
+      discard()
+      update('No audio captured. Try recording again or say your answer aloud.')
+      return
+    }
+    let next
+    try {
+      next = URL.createObjectURL(new Blob(take.parts, {type:take.recorder.mimeType}))
+    } catch {
+      failed(take)
+      return
+    }
+    current = undefined
+    release(take)
+    if (url) URL.revokeObjectURL(url)
+    url = next
+    update()
+  }
+  function stop() {
+    const take = current
+    if (!take || take.phase === 'stopping') return
+    if (take.phase === 'requesting') {
+      discard()
+      update()
+      return
+    }
+    // The browser sends the last chunk and stop event asynchronously.
+    take.phase = 'stopping'
+    update()
+    try {
+      take.recorder.stop()
+      release(take)
+    } catch {
+      failed(take)
+    }
+  }
+  async function toggle() {
+    if (current) {
+      if (current.phase === 'recording') stop()
+      return
+    }
+    stopAudio()
+    setStationNoise(false)
+    const take = current = {phase:'requesting', parts:[]}
+    update()
+    try {
+      if (!window.MediaRecorder || !navigator.mediaDevices?.getUserMedia) return failed(take)
+      take.stream = await navigator.mediaDevices.getUserMedia({audio:true})
+      if (current !== take) return release(take)
+      const recorder = take.recorder = new MediaRecorder(take.stream)
+      recorder.ondataavailable = event => {
+        if (current === take && event.data.size) take.parts.push(event.data)
+      }
+      recorder.onerror = () => failed(take)
+      recorder.onstop = () => finish(take)
+      recorder.start()
+      take.phase = 'recording'
+      take.timer = setTimeout(() => { if (current === take) stop() }, 45000)
+      update()
+    } catch {
+      failed(take)
+    }
+  }
+  function clear() {
+    discard()
+    if (url) URL.revokeObjectURL(url)
+    url = ''
+  }
+  return {toggle, stop, clear}
+})()
+
+function interruptRecording() {
+  microphone.stop()
+  document.getElementById('clip')?.querySelector('audio')?.pause()
 }

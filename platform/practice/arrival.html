@@ -24,7 +24,7 @@
   </section>
 } @else {
   @let task = data.activity;
-  <section class="narrow arrival" [attr.data-session]="data.id" (click)="data.act($event)">
+  <section class="narrow arrival" [attr.data-session]="data.id" (click)="data.act($event, feedback)">
     <div class="ar-top">
       <button class="link" (click)="data.menu()"><svg practiceIcon="train"></svg> All sessions</button>
       <span>B01 · {{data.position}}</span>
@@ -73,17 +73,17 @@
                 @if (data.id === 'B01-05') {
                   <p class="small">Read each name, then check the printed badge.</p>
                   <div class="ar-beatline">
-                    @for (i of [0,2]; track i) { <button data-ar="print" [attr.data-index]="i" lang="ja">{{task.pattern[i]}}</button> }
+                    @for (i of [0,2]; track i) { <button data-ar="print" [attr.data-index]="i" lang="ja">{{printedNames()[i] ?? task.pattern[i]}}</button> }
                   </div>
                 } @else {
                   @let pairs = data.id === 'B01-03';
                   <p class="small">{{pairs ? 'Give each name two taps. You’ll hear the speaker after the second beat.' : 'Tap each tile as you say it.'}}</p>
                   <div class="ar-beatline" [class.ar-pairs]="pairs">
                     @for (tile of task.pattern; track $index) {
-                      <button data-ar="tap" [attr.data-tile]="$index" lang="ja" aria-pressed="false">{{tile}}</button>
+                      <button data-ar="tap" [attr.data-tile]="$index" lang="ja" [attr.aria-pressed]="$index < beatCount()">{{tile}}</button>
                     }
                   </div>
-                  <div role="status" class="small" id="ar-beat-count"></div>
+                  <div role="status" class="small" id="ar-beat-count">{{beatMessage()}}</div>
                 }
               </div>
             }
@@ -92,6 +92,8 @@
           <div class="actions"><button class="btn hot" data-ar="next">Try reading</button></div>
         }
         @case ('quiz') {
+          @let locked = task.locked && !listening();
+          @let revealed = task.revealed || listening() === 'transcript';
           <div class="ar-guide">
             <div class="label">{{task.label}}</div>
             <h2>{{task.prompt}}</h2>
@@ -104,17 +106,17 @@
                   <button class="btn outline" data-ar="noise" [attr.data-line]="line.index"><svg practiceIcon="audio"></svg> At the station</button>
                 }
                 <button class="btn outline" data-ar="slow" [attr.data-line]="line.index">Slow</button>
-                <button class="link" data-ar="text" [hidden]="task.revealed">Show transcript</button>
+                <button class="link" data-ar="text" [hidden]="revealed">Show transcript</button>
               </div>
-              <div class="sample" id="ar-transcript" [hidden]="!task.revealed">
+              <div class="sample" id="ar-transcript" [hidden]="!revealed">
                 <div [stationLine]="line"></div>
                 <div style="display:contents" practiceGuide></div>
               </div>
-              <p role="status" class="small" id="ar-unlock">{{task.locked ? 'Listen to the clip or read the transcript to unlock the answers.' : ''}}</p>
+              <p role="status" class="small" id="ar-unlock">{{locked ? 'Listen to the clip or read the transcript to unlock the answers.' : ''}}</p>
             }
             <div id="ar-answers">
               @for (item of task.options; track $index) {
-                <button class="choice" [class.wrong]="item.wrong" [class.right]="item.right" data-ar="choose" [attr.data-option]="$index" [disabled]="item.disabled">
+                <button class="choice" [class.wrong]="item.wrong" [class.right]="item.right" data-ar="choose" [attr.data-option]="$index" [disabled]="locked || item.disabled">
                   <span class="letter">
                     @if (item.right) { <svg practiceIcon="check"></svg> }
                     @else if (item.wrong) { <svg practiceIcon="close"></svg> }
@@ -145,7 +147,7 @@
                   <button class="btn outline" data-ar="hear" data-line="1"><svg practiceIcon="audio"></svg> Hear Ren’s question</button>
                 }
                 @case ('B01-02') {
-                  <div class="ar-prompt" id="ar-mix" lang="ja">{{task.vowels}}</div>
+                  <div class="ar-prompt" id="ar-mix" lang="ja">{{shuffledVowels() || task.vowels}}</div>
                   <button class="link" data-ar="shuffle">Shuffle vowels</button>
                 }
                 @case ('B01-04') {
@@ -166,9 +168,9 @@
                     <div class="ar-beatline">
                       @for (badge of ['レン','ハル','エミ']; track badge) { <button lang="ja" data-ar="badge" [attr.data-badge]="$index">{{badge}}</button> }
                     </div>
-                    <p role="status" id="ar-match"></p>
-                    <button class="btn" data-ar="swap">Swap roles</button>
-                    <div id="ar-swap" hidden>
+                    <p role="status" id="ar-match">{{badgeMatch()}}</p>
+                    <button class="btn" data-ar="swap" [hidden]="swapped()">Swap roles</button>
+                    <div id="ar-swap" [hidden]="!swapped()">
                       <b>2 · You are the visitor</b>
                       <p>Listen and answer with your name.</p>
                       <button class="btn outline" data-ar="hear" data-line="0"><svg practiceIcon="audio"></svg> Hear the question</button>
@@ -188,12 +190,12 @@
             </div>
           }
           <div class="ar-controls">
-            <button id="record" class="btn outline" data-ar="record"><svg practiceIcon="mic"></svg> Record myself</button>
-            <button class="link" data-ar="model">Show an example</button>
+            <button id="record" studioRecord class="btn outline" data-ar="record"></button>
+            <button class="link" data-ar="model" [hidden]="modelShown()">Show an example</button>
           </div>
-          <div id="clip"></div>
+          <div id="clip" studioClip></div>
           <p class="small">Recording is optional. Your clip stays in this tab until you leave the step.</p>
-          <div id="ar-model" hidden>
+          <div id="ar-model" [hidden]="!modelShown()">
             @for (line of task.models; track line.index) { <div [stationExample]="line"></div> }
             <div style="display:contents" practiceGuide></div>
             @if (task.coach) { <div class="note">{{task.coach}}</div> }

@@ -121,7 +121,7 @@ Open [Kana](http://127.0.0.1:8080/?view=dashboard&reference=hiragana) and turn o
 
 The pilot plays saved MP3s without an API key or a live generation request. A Japanese system voice is used for additional reading material without a recording. The story reader includes four complete recorded scenes (LB01, LB04, LI05 and LA07). The Audio menu lets you listen to any of the 19 cast members.
 
-The microphone is optional and requires a compatible browser running on localhost or HTTPS. A learner can speak aloud and compare against the example without turning it on. The recording stays in the tab until the learner leaves the exercise. Speaking results are self-assessments.
+The microphone is optional and requires a compatible browser running on localhost or HTTPS. A learner can speak aloud and compare against the example without turning it on. Record up to 45 seconds, listen to your take and try again. If a retake fails, the previous clip is still available. Recordings stay in the tab and are discarded when you leave the step. Speaking results are self-assessments.
 
 Progress and review dates are local to the browser and origin. The first visit to the new Japanese course imports the older Aobane progress on that origin. Opening a different host or port creates separate storage. Work in one tab. Use **Download progress** on the dashboard to keep a private JSON snapshot. In either built view, choose **Progress → Restore progress** to compare a file or recover a damaged save. You can [undo the last restore](docs/guest-store.md). Keep the download outside the browser before clearing site data.
 

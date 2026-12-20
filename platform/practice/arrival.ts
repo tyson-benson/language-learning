@@ -1,6 +1,7 @@
-import {Component, input} from '@angular/core'
+import {ChangeDetectorRef, Component, inject, input, signal} from '@angular/core'
 import {WordLine} from '../shared/words.ts'
 import {PracticeIcon, PracticeLinks, PracticeEnglish, PracticeGuide, PracticeJapanese, type PracticeReferences} from './shared.ts'
+import {RecordButton, RecordingClip} from './recording.ts'
 
 type Line = {
   index: number
@@ -27,6 +28,17 @@ type Activity =
   | {kind: 'speak'; prompt: string; check: string; vowels: string; models: readonly Line[]; coach?: string}
   | {kind: 'complete'; scores: readonly (readonly [string,string])[]; deferred: boolean; next: string}
 
+interface StationFeedback {
+  unlock(transcript: boolean): void
+  beatCount(): number
+  showBeats(count: number, message: string): void
+  showName(index: number, name: string): void
+  showVowels(vowels: string): void
+  showMatch(message: string): void
+  swapRoles(): void
+  showModel(): void
+}
+
 export type ArrivalApi =
   | {
       kind: 'menu'
@@ -52,7 +64,7 @@ export type ArrivalApi =
       menu(): void
       listen(): void
       review(): void
-      act(event: MouseEvent): void
+      act(event: MouseEvent, feedback: StationFeedback): void
     }
 
 @Component({
@@ -91,10 +103,40 @@ class StationExample {
 
 @Component({
   selector: 'studio-arrival',
-  imports: [PracticeIcon, PracticeLinks, PracticeGuide, WordLine, PracticeJapanese, StationExample, StationLine],
+  imports: [RecordButton, RecordingClip, PracticeIcon, PracticeLinks, PracticeGuide, WordLine, PracticeJapanese, StationExample, StationLine],
   host: {style:'display:contents'},
   templateUrl: './arrival.html'
 })
 export class ArrivalComponent {
   readonly api = input.required<ArrivalApi>()
+  private readonly changes = inject(ChangeDetectorRef)
+  readonly listening = signal<'heard' | 'transcript' | undefined>(undefined)
+  readonly beatCount = signal(0)
+  readonly beatMessage = signal('')
+  readonly printedNames = signal<Record<number, string>>({})
+  readonly shuffledVowels = signal('')
+  readonly badgeMatch = signal('')
+  readonly swapped = signal(false)
+  readonly modelShown = signal(false)
+  readonly feedback: StationFeedback = {
+    unlock: transcript => this.listening.set(transcript ? 'transcript' : 'heard'),
+    beatCount: this.beatCount,
+    showBeats: (count, message) => {
+      this.beatCount.set(count)
+      this.beatMessage.set(message)
+    },
+    showName: (index, name) => this.printedNames.update(names => ({...names, [index]: name})),
+    showVowels: vowels => this.shuffledVowels.set(vowels),
+    showMatch: message => this.badgeMatch.set(message),
+    swapRoles: () => {
+      this.swapped.set(true)
+      // Make the visitor's question focusable in this click.
+      this.changes.detectChanges()
+    },
+    showModel: () => {
+      this.modelShown.set(true)
+      // Reveal the mounted word guide before the controller scrolls to it.
+      this.changes.detectChanges()
+    }
+  }
 }

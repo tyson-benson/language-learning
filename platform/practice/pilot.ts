@@ -1,5 +1,6 @@
 import {ChangeDetectorRef, Component, inject, input, signal} from '@angular/core'
 import {PracticeIcon, PracticeLinks, PracticeGuide, PracticePair, type PracticeReferences} from './shared.ts'
+import {RecordButton, RecordingClip} from './recording.ts'
 
 type Quiz = {
   q: string
@@ -37,11 +38,11 @@ export interface PilotApi {
   move(step: number): void
   play(slot: 'phrase' | 'reply' | 'answer' | 'last', slow?: boolean): void
   listen(slow: boolean): void
-  transcript(): void
+  markTranscript(): void
   choose(index: number): Result
   focusAnswer(): void
   record(): void
-  showModel(): void
+  markModel(): void
   turn(swap: boolean): Reply
   hearReply(): void
   compare(): void
@@ -50,7 +51,7 @@ export interface PilotApi {
 
 @Component({
   selector:'studio-pilot',
-  imports:[PracticeIcon, PracticeLinks, PracticeGuide, PracticePair],
+  imports:[RecordButton, RecordingClip, PracticeIcon, PracticeLinks, PracticeGuide, PracticePair],
   host:{style:'display:contents'},
   templateUrl:'./pilot.html'
 })
@@ -62,6 +63,8 @@ export class PilotComponent {
   readonly result = signal<Result | undefined>(undefined)
   readonly reply = signal<Reply | undefined>(undefined)
   readonly comparing = signal(false)
+  readonly transcriptVisible = signal(false)
+  readonly modelVisible = signal(false)
 
   choose(index: number) {
     if (this.result()?.correct || this.attempts.has(index)) return
