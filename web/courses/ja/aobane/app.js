@@ -122,16 +122,62 @@ function rememberSession(id){
  db.lastSession??={}
  db.lastSession[tracks[selected].id]=id
 }
+const saveLabels={
+ device:'Progress saved on this device',
+ conflict:'Conflicting saves · local copies preserved · session only',
+ protected:'Session only · original progress preserved',
+ temporary:'Session only · storage unavailable'
+}
+let savedMessage='', noticeMessage='', noticeTimer
+function reportStatus(){
+ const state={saved:savedMessage,notice:noticeMessage}
+ function classic(){
+  const saved=$('save'),notice=$('notice')
+  if(saved.textContent!==state.saved)saved.textContent=state.saved
+  if(notice.textContent!==state.notice)notice.textContent=state.notice
+  notice.hidden=!state.notice
+ }
+ if(studioView)studioView.showStatus(state,classic)
+ else classic()
+}
+function saveState(){
+ const health=progressStore.health
+ if(health==='conflict')return 'conflict'
+ if(health==='invalid'||!progressIds.canSave(db))return 'protected'
+ if(health==='unavailable'||!persistent)return 'temporary'
+ return 'device'
+}
+// Checking a mirror or another tab must never write a new snapshot.
+function refreshStatus(afterSave=false){
+ const message=saveLabels[saveState()]
+ const changed=savedMessage!==message
+ if(changed){
+  savedMessage=message
+  reportStatus()
+ }
+ if(changed||afterSave)studioView?.refresh()
+}
 function save(reset=false){
- const safe=progressIds.canSave(db)
- persistent=safe && (reset===true && progressStore.reset
+ persistent=progressIds.canSave(db) && (reset===true && progressStore.reset
    ? progressStore.reset(progressIds.snapshot(db))
    : progressStore.save(progressIds.snapshot(db)))
- studioView?.refresh()
- $('save').textContent=progressStore.health==='conflict'?'Conflicting saves · local copies preserved · session only':persistent?'Progress saved on this device':safe?'Session only · storage unavailable':'Session only · original progress preserved'
+ refreshStatus(true)
+ progressStore.flush?.().then(()=>refreshStatus())
 }
-let page='learn', level=0,step=0,idx=0,show=false,follow=false,answer=false,feedback='',activeCard=null,revealed=false,nonce=0,signalTimer=0
-function signal(msg){$('notice').textContent=msg;$('notice').hidden=false;clearTimeout(signalTimer);signalTimer=setTimeout(()=>$('notice').hidden=true,5000)}
+window.addEventListener('storage',event=>{
+ if(event.key===null || event.key===progressStore.key || event.key===course.legacyKey)refreshStatus()
+})
+window.addEventListener('focus',()=>refreshStatus())
+function signal(message){
+ clearTimeout(noticeTimer)
+ noticeMessage=message
+ reportStatus()
+ noticeTimer=setTimeout(()=>{
+  noticeMessage=''
+  reportStatus()
+ },5000)
+}
+let page='learn', level=0,step=0,idx=0,show=false,follow=false,answer=false,feedback='',activeCard=null,revealed=false,nonce=0
 function pronounce(t){return t.replaceAll('snow.deal','スノーディール').replaceAll('何話','なんわ').replaceAll('１話','いちわ').replaceAll('２話','にわ').replaceAll('３話','さんわ').replaceAll('青羽行き','あおばねゆき').replaceAll('青羽','あおばね').replaceAll('桜台行き','さくらだいゆき').replaceAll('金沢行き','かなざわゆき').replaceAll('上演日','じょうえんび')}
 const voice=()=>window.speechSynthesis?.getVoices().find(v=>v.lang.startsWith('ja'))
 let voiceMessage='This browser has no Japanese voice. Use the transcript or enable Japanese speech on your device.'
@@ -213,13 +259,15 @@ $('nav').addEventListener('click',event=>{
 
 // Keep a single set of player controllers and one progress record across views.
 // The raw course and the ZIP still open without a server or module loader.
+const courseName='青羽 · '+course.languageName
 const studioView = globalThis.LearningShell?.connect({
+ courseName,settings,reference:(topic,trigger)=>Shelf.open(topic,trigger),
  course, catalog, content:CourseReader, times:studyTimes.sessions,
  selected:()=>selected, progress:()=>db, bookmark:savedLesson,
  duration:lesson=>lesson.short?lessonLength(lesson.chapters):lessonDuration(lesson),
  clock:lessonClock, mediaURL:Learning.mediaURL, warmLesson, openLesson, openArrival, start,
  chooseTrack:index=>chooseTrack(index,false), go, read:()=>openChapter(nextChapter()),
- status:()=>progressStore.health==='conflict'?'conflict':persistent?'device':'temporary',
+ status(){const state=saveState();return state==='protected'?'temporary':state},
  backup:progressStore.backup?.bind(progressStore),
  manage:progressStore.recovery && manageLearner,
  changeCourse(id){
@@ -269,7 +317,7 @@ function nav(){
  function classic(){
   $('nav').innerHTML=['learn','curriculum','review','progress'].map((x,i)=>`<button ${page===x?'aria-current="page"':''} data-page="${x}">${['Learn','Curriculum','Review','Progress'][i]}${i===2&&n?'<span class="badge">'+n+'</span>':''}</button>`).join('')
  }
- if(studioView)studioView.showNavigation($('nav'),{page,due:n},classic)
+ if(studioView)studioView.showNavigation({page,due:n},classic)
  else classic()
 }
 function topPage(){window.scrollTo(0,0);main.focus({preventScroll:true})}
@@ -708,6 +756,7 @@ window.addEventListener('pagehide',()=>{
 })
 window.addEventListener('pageshow',e=>{
  if(!e.persisted)return
+ refreshStatus()
  if(restoreReader)return renderReader()
  if(restorePractice)return restorePractice()
  if(restoreLesson)return openLesson(false,restoreLesson)
@@ -715,8 +764,8 @@ window.addEventListener('pageshow',e=>{
  if(main.querySelector('.arrival[data-session] .wg-scope, .arrival.wg-scope'))openArrival(arrivals.findIndex(s=>s.id===main.querySelector('.arrival').dataset.session))
  else if(main.querySelector('.lesson.wg-scope'))lesson()
 })
-$('course-name').textContent='青羽 · Japanese'
-$('course-name').lang='ja'
+$('course-name').textContent=courseName
+$('course-name').lang=course.language
 save()
 function openCourseLink() {
  const params = new URLSearchParams(location.search)

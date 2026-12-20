@@ -10,7 +10,7 @@
   <script src="shared/platform.js?v=8" defer></script>
   <script src="shared/progress-ids.js?v=1" defer></script>
   <!-- learning-shell -->
-  <script src="shared/boot.js?v=16" defer></script>
+  <script src="shared/boot.js?v=17" defer></script>
 </head>
 <body>
   <div id="languages" hidden></div>
@@ -20,8 +20,8 @@
     <button class="sound" id="sound" aria-haspopup="dialog"></button>
   </div></header>
   <main class="wrap" id="app" tabindex="-1" aria-busy="true"><p>Loading lessons…</p></main>
-  <footer class="wrap"><span id="course-name"></span><span>Learning studio</span><span id="save"></span></footer>
-  <dialog id="modal" aria-label="Audio settings"></dialog><div id="notice" role="status" hidden></div>
+  <footer class="wrap"><span id="course-name"></span><span>Learning studio</span><span id="save" role="status" aria-atomic="true"></span></footer>
+  <dialog id="modal" aria-label="Audio settings"></dialog><div id="notice" role="status" aria-atomic="true" hidden></div>
   <noscript>Enable JavaScript to open the lessons.</noscript>
 </body>
 </html>

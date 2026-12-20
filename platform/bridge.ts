@@ -9,7 +9,8 @@ import type * as Player from './player/player.ts'
 import type {Page} from './pages.ts'
 import type {DashboardView} from './studio.ts'
 import type * as Dashboard from './shell.ts'
-import type {DialogModel, Navigation} from './controls.ts'
+import type {DialogModel} from './controls.ts'
+import type {Navigation, Status} from './frame.ts'
 import type * as Practice from './practice/practice.ts'
 import type * as Study from './study.ts'
 import type * as Shelf from './shelf/shelf.ts'
@@ -61,27 +62,43 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
   let feature: HTMLElement | undefined
   let child: DashboardView | undefined
   let practice: ReturnType<typeof Practice.mount> | undefined
-  let menu: ReturnType<typeof Dashboard.mountNavigation> | undefined
-  let navigation: {host: HTMLElement; state: Navigation; classic(): void} | undefined
+  let frame: ReturnType<typeof Dashboard.mountFrame> | undefined
+  let navigation: {state: Navigation; classic(): void} | undefined
+  let status: {state: Status; classic(): void} | undefined
 
-  // Navigation outlives individual pages. On a cold deep link the plain
-  // buttons remain usable until the application can render the latest state.
-  function updateNavigation() {
-    if (!navigation) return
-    if (enabled && live) {
-      try {
-        menu ??= LearningDashboard.mountNavigation(live.app, navigation.host)
-        menu.update(navigation.state)
-        return
-      } catch (error) { console.error(error) }
+  // The frame persists through route changes. Keep the cold-start buttons
+  // usable, and never detach the opener while a native dialog owns focus.
+  function syncFrame() {
+    const shell = enabled ? live : undefined
+    if (!navigation || !status || Boolean(frame) === Boolean(shell)) return
+    const dialog = document.querySelector('dialog[open]')
+    if (dialog) {
+      dialog.addEventListener('close', syncFrame, {once:true})
+      return
     }
-    menu?.destroy()
-    menu = undefined
-    navigation.classic()
+    if (shell) {
+      try {
+        frame = LearningDashboard.mountFrame(shell.app, controller, navigation.state, status.state)
+      } catch (error) {
+        // The original controls are still usable if a region failed to mount.
+        console.error(error)
+      }
+    } else {
+      frame?.destroy()
+      frame = undefined
+      navigation.classic()
+      status.classic()
+    }
   }
-  function showNavigation(host: HTMLElement, state: Navigation, classic: () => void) {
-    navigation = {host, state, classic}
-    updateNavigation()
+  function showNavigation(state: Navigation, classic: () => void) {
+    navigation = {state, classic}
+    if (frame) frame.navigate(state)
+    else classic()
+  }
+  function showStatus(state: Status, classic: () => void) {
+    status = {state, classic}
+    if (frame) frame.report(state)
+    else classic()
   }
   function openDialog(dialog: HTMLDialogElement, model: DialogModel) {
     if (!enabled || !live) return
@@ -102,7 +119,7 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
       .then(() => LearningDashboard.mount(host, aobane(controller), read))
       .then(view => {
         live = view
-        if (enabled) updateNavigation()
+        syncFrame()
         return view
       })
       .finally(() => { pending = undefined }))
@@ -172,7 +189,7 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
   }
   function toggle(value: boolean) {
     enabled = value
-    if (!enabled && menu) updateNavigation()
+    syncFrame()
     try {
       const url = new URL(location.href)
       url.searchParams.set('view', value ? 'dashboard' : 'classic')
@@ -289,7 +306,7 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     return true
   }
   return {
-    show, showPlayer, warmPlayer, showPractice, showReader, showNavigation, openDialog, openWordCard,
+    show, showPlayer, warmPlayer, showPractice, showReader, showNavigation, showStatus, openDialog, openWordCard,
     openShelf, openLearner, hide, toggle, refresh,
     get renderRecording() { return practice?.renderRecording },
     get highlightClip() { return player?.highlight ?? practice?.highlight },
