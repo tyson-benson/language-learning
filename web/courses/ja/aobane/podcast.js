@@ -7,6 +7,7 @@ let lessonHint = null
 // The dashboard and catalogue can announce intent without starting a lesson
 // or writing progress. A delayed package must never navigate on its own.
 async function warmLesson(id) {
+  if (typeof studioView !== 'undefined') studioView?.warmPlayer()
   if (!globalThis.LearningMedia?.enabled) return
   const lesson = audioLessons.get(id) ?? [...audioLessons.values()].find(a => a.sessionId === id)
   if (!lesson || lessonHint?.lesson === lesson) return
@@ -199,7 +200,16 @@ function openLesson(autoplay = false, id='meet-ren', onReady) {
     }
   })
   const index = Number.isInteger(bookmark.index) && mixes[bookmark.index] ? bookmark.index : 0
+  const parts = WordGuide.parts
   const api = {
+    script:{
+      parts, roles:Object.entries(WordGuide.roles), labels:dialogueLabels, clock,
+      leadIn:lesson.leadIn, finish:lesson.finish,
+      samples:(lesson.samples ?? []).map(id=>({
+        id, title:GuideData.lines.get(id).title,
+        japanese:parts.japanese(id), english:parts.english(id)
+      }))
+    },
     title:lesson.title, subtitle:lesson.subtitle, badge:lesson.badge, invitation:lesson.invitation,
     short:!!short, replay:lesson.replay!=null, multipleTakes, options, chapters, practiceLabel,
     jump, control, take, replayAs, seek, openShelf:Shelf.open
@@ -213,32 +223,23 @@ function openLesson(autoplay = false, id='meet-ren', onReady) {
   function startPlayer(update,angular) {
     root = main.querySelector('.pod')
     const slider = $('pod-seek')
-    if (angular) $('pod-guide').innerHTML = WordGuide.panels({extras:lesson.samples ?? []})
     const base = course.root + lesson.path
     const showSlide = typeof Image === 'function' && lessonSlideshow(root.querySelector('.pod-art'), originals, course.root+(lesson.artPath ?? lesson.path), Learning.mediaURL)
-    const beats = $('pod-beats')
+    const beats = !angular && $('pod-beats')
     const guide = lessonGuide = WordGuide.mount(root,{
       get playing(){return lessonDeck.playing}, active:true,
       pause:()=>lessonDeck.pause(), resume:()=>short && state.finished ? lessonDeck.load(0) : lessonDeck.play()
-    },short)
-    if (short) $('pod-lines').innerHTML = mixes.map((t,i)=>WordGuide.transcript(t,clock,i)).join('')
+    },short,angular)
+    if (!angular && short) $('pod-lines').innerHTML = mixes.map((t,i)=>WordGuide.transcript(t,clock,i)).join('')
     let lastState = {}, savedAt = -1
-    function redraw(s) {
-      state = s
-      if (showSlide) showSlide(s)
+    function classicScript(s,changed,lineChanged) {
       const t = s.track
-      const changed = t !== lastState.track
-      if (changed || s.playing !== lastState.playing || s.finished !== lastState.finished ||
-          s.error !== lastState.error || s.repeat !== lastState.repeat) update(controls(s))
-      if (changed) {
-        slider.max = t.duration
-        if (!short) {
-          const caption = t.cues.some(c=>c.beats) ? 'beats' : t.cues.some(c=>c.pair) ? 'translation' : 'speech'
-          root.querySelector('.pod-now').setAttribute('data-caption',caption)
-          $('pod-lines').innerHTML = WordGuide.transcript(t,clock)
-        }
+      if (changed && !short) {
+        const caption = t.cues.some(c=>c.beats) ? 'beats' : t.cues.some(c=>c.pair) ? 'translation' : 'speech'
+        root.querySelector('.pod-now').setAttribute('data-caption',caption)
+        $('pod-lines').innerHTML = WordGuide.transcript(t,clock)
       }
-      if (changed || s.line !== lastState.line || s.finished !== lastState.finished) {
+      if (lineChanged) {
         const cue = t.cues[s.line]
         $('pod-who').textContent = s.finished ? 'Lesson complete' : cue?.take && t.versions
           ? cue.who + ' · ' + dialogueLabels[cue.take] : cue?.who || 'Listen'
@@ -261,10 +262,30 @@ function openLesson(autoplay = false, id='meet-ren', onReady) {
         root.querySelectorAll(short?'[data-turn]':'[data-cue]').forEach((el,i) =>
           !s.finished && i === (short?s.index:s.line) ? el.setAttribute('aria-current','true') : el.removeAttribute('aria-current'))
       }
-      if (!beats.hidden && (changed || s.line !== lastState.line || s.mark !== lastState.mark)) {
+      if (!beats.hidden && (lineChanged || s.mark !== lastState.mark)) {
         beats.querySelectorAll('[data-mark]').forEach(el => {
           el.classList.toggle('sounding', Number(el.dataset.mark) === s.mark)
         })
+      }
+    }
+    function redraw(s) {
+      state = s
+      if (showSlide) showSlide(s)
+      const t = s.track
+      const changed = t !== lastState.track
+      const lineChanged = changed || s.line !== lastState.line || s.finished !== lastState.finished
+      const controlsChanged = changed || s.playing !== lastState.playing || s.finished !== lastState.finished ||
+        s.error !== lastState.error || s.repeat !== lastState.repeat
+      if (changed) slider.max = t.duration
+      if (angular) {
+        const boundary = lineChanged || s.word !== lastState.word || s.mark !== lastState.mark
+        if (controlsChanged || boundary) update(controlsChanged ? controls(s) : undefined, boundary ? {
+          track:t, dialogue:short ? mixes : undefined, index:s.index, line:s.line,
+          word:s.word, mark:s.mark, finished:s.finished
+        } : undefined)
+      } else {
+        if (controlsChanged) update(controls(s))
+        classicScript(s,changed,lineChanged)
       }
       guide.update(s,changed)
       slider.value = s.position

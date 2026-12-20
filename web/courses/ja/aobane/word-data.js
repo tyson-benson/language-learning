@@ -153,9 +153,9 @@ const GuideData = (() => {
     // Retain the authored furigana on just the kanji, including in inflected words.
     const ruby = new Map()
     let pos = 0
-    for (const [html,base] of s.ruby.matchAll(/<ruby>(.+?)<rt>.*?<\/rt><\/ruby>/g)) {
+    for (const [,base,reading] of s.ruby.matchAll(/<ruby>(.+?)<rt>(.*?)<\/rt><\/ruby>/g)) {
       const start = s.phrase.indexOf(base,pos)
-      ruby.set(start,{html,length:base.length})
+      ruby.set(start,{base,reading})
       pos = start+base.length
     }
     recording(phrase,{...pilotWords[s.ref],cuts:pilotTimes[s.ref],ruby},s.phrase)

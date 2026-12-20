@@ -1,11 +1,12 @@
 import {Component, inject, input, type ApplicationRef} from '@angular/core'
+import {ClipHighlights} from '../shared/words.ts'
 import {attachFeature} from '../shared/feature.ts'
 import {ArrivalComponent, type ArrivalApi} from './arrival.ts'
 import {BadgeComponent, type BadgeApi} from './badge.ts'
 import {PilotComponent, type PilotApi} from './pilot.ts'
-import {RENDER_WORDS, type RenderWords} from './shared.ts'
+import {PRACTICE_WORDS, type PracticeWords} from './shared.ts'
 
-export type PracticePage = {words: RenderWords} & (
+export type PracticePage = {words: PracticeWords} & (
   | {kind:'arrival'; api: ArrivalApi}
   | {kind:'badge'; api: BadgeApi}
   | {kind:'pilot'; api: PilotApi}
@@ -15,7 +16,7 @@ export type PracticePage = {words: RenderWords} & (
   selector:'studio-practice',
   imports:[ArrivalComponent, BadgeComponent, PilotComponent],
   host:{style:'display:contents'},
-  providers:[{provide:RENDER_WORDS, useFactory:(): RenderWords => inject(Practice).page().words}],
+  providers:[ClipHighlights, {provide:PRACTICE_WORDS, useFactory:(): PracticeWords => inject(Practice).page().words}],
   template:`
     @if (page(); as current) {
       @switch (current.kind) {
@@ -36,7 +37,7 @@ export function mount(app: ApplicationRef, host: HTMLElement, page: PracticePage
   try {
     view.setInput('page', page)
     view.changeDetectorRef.detectChanges()
-    return () => view.destroy()
+    return {highlight:view.injector.get(ClipHighlights).follow, destroy:() => view.destroy()}
   } catch (error) {
     view.destroy()
     throw error

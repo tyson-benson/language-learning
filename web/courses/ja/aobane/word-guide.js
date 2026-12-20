@@ -17,60 +17,90 @@ const WordGuide = (() => {
     return {...cue, pair:model, wordTimes, slots, boundaries:ticks}
   }
 
-  function token(model,index,label,ruby) {
-    if (index < 0) return `<span class="wg-context" data-slot="${index}">${escapeText(label)}</span>`
-    const w = lines.get(model).ja[index]
-    const lang = label ? 'en' : 'ja'
-    const text = escapeText(label || w.text)
-    return `<button type="button" class="wg-token" lang="${lang}" data-model="${model}" data-slot="${index}"
-      data-role="${w.role}" aria-label="${text} · ${roles[w.role]} · Word guide">${ruby || text}</button>`
+  // Both renderers use the same unescaped text, dictionary slots and readings.
+  // A negative English slot follows the recording but has no dictionary link.
+  function token(model,slot,gloss) {
+    if (slot < 0) return {slot,text:gloss}
+    const word = lines.get(model).ja[slot]
+    const text = gloss ?? word.text
+    return {model,slot,text,lang:gloss == null ? 'ja' : 'en',role:word.role,
+      label:text+' · '+roles[word.role]+' · Word guide'}
   }
-  function japanese(model,furigana=false,practice=false) {
+  function readings(ruby,text,start,end) {
+    const groups = []
+    let plain = start
+    for (let pos=start;pos<end;pos++) {
+      const group = ruby.get(pos)
+      if (!group) continue
+      if (pos > plain) groups.push({base:text.slice(plain,pos)})
+      groups.push(group)
+      plain = pos + group.base.length
+    }
+    if (!groups.length) return
+    if (plain < end) groups.push({base:text.slice(plain,end)})
+    return groups
+  }
+  function japaneseParts(model,furigana=false,practice=false) {
     const {text,ja,ruby} = lines.get(model)
+    const parts = []
     let offset = 0
-    const html = ja.map((word,i)=>{
+    for (const [i,word] of ja.entries()) {
       const start = text.indexOf(word.text,offset)
       if (start < 0) throw new Error('Unmatched word in '+model+' at '+i)
-      const punctuation = escapeText(text.slice(offset,start))
+      if (start > offset) parts.push(text.slice(offset,start))
       offset = start + word.text.length
-      let label = ''
-      if (furigana && ruby) {
-        for (let pos=start;pos<offset;) {
-          const group = ruby.get(pos)
-          label += group ? group.html : escapeText(text[pos])
-          pos += group?.length ?? 1
-        }
-      }
-      const button = token(model,i,null,label)
+      const part = token(model,i)
+      if (furigana && ruby?.size) part.ruby = readings(ruby,text,start,offset)
       // Browsers can break before punctuation following an inline button.
       // In practice keep it beside the word, outside its dictionary target.
-      const suffix = practice && text.slice(offset).match(/^[。、！？?!…」』）]+/)
-      if (!suffix) return punctuation + button
-      offset += suffix[0].length
-      return `${punctuation}<span class="wg-tied">${button}${suffix[0]}</span>`
-    }).join('')
-    return html + escapeText(text.slice(offset))
+      const suffix = practice && text.slice(offset).match(/^[。、！？?!…」』）]+/)?.[0]
+      if (suffix) {
+        part.suffix = suffix
+        offset += suffix.length
+      }
+      parts.push(part)
+    }
+    if (offset < text.length) parts.push(text.slice(offset))
+    return parts
   }
-  function english(model,context) {
+  function englishParts(model,context) {
     const line = lines.get(model)
     const parts = line.glosses?.[context] ?? line.en
-    return parts.map(piece => typeof piece === 'string' ? escapeText(piece) : token(model,piece[1],piece[0])).join('')
+    return parts.map(piece => typeof piece === 'string' ? piece : token(model,piece[1],piece[0]))
   }
-  function pair(clip,{furigana=false,optional=false,context}={}) {
-    return `<div class="wg-pair" data-word-clip="${clip}">
-      <p class="jp${furigana?' large':''}" lang="ja">${japanese(clip,furigana,true)}</p>
-      <p class="wg-en${optional?' wg-extra':''}">${english(clip,context)}</p></div>`
-  }
-  function host({text,mentions=[]}) {
-    let pos = 0, html = ''
+  function hostParts({text,mentions=[]}) {
+    const parts = []
+    let pos = 0
     for (const id of mentions) {
       const word = lines.get(id).ja[0].text
       const at = text.indexOf(word,pos)
       if (at<0) throw Error('Missing Japanese term '+id+' in '+text)
-      html += escapeText(text.slice(pos,at)) + token(id,0)
+      if (at > pos) parts.push(text.slice(pos,at))
+      parts.push(token(id,0))
       pos = at + word.length
     }
-    return html + escapeText(text.slice(pos))
+    if (pos < text.length) parts.push(text.slice(pos))
+    return parts
+  }
+  const parts = {japanese:japaneseParts, english:englishParts, host:hostParts}
+
+  function renderPart(part) {
+    if (typeof part === 'string') return escapeText(part)
+    const {slot,text,model,role,lang,label,ruby,suffix} = part
+    if (slot < 0) return `<span class="wg-context" data-slot="${slot}">${escapeText(text)}</span>`
+    const content = ruby ? ruby.map(({base,reading}) => reading == null ? escapeText(base) :
+      `<ruby>${escapeText(base)}<rt>${escapeText(reading)}</rt></ruby>`).join('') : escapeText(text)
+    const button = `<button type="button" class="wg-token" lang="${lang}" data-model="${model}" data-slot="${slot}"
+      data-role="${role}" aria-label="${escapeText(label)}">${content}</button>`
+    return suffix ? `<span class="wg-tied">${button}${suffix}</span>` : button
+  }
+  const japanese = (model,furigana,practice) => parts.japanese(model,furigana,practice).map(renderPart).join('')
+  const english = (model,context) => parts.english(model,context).map(renderPart).join('')
+  const host = cue => parts.host(cue).map(renderPart).join('')
+  function pair(clip,{furigana=false,optional=false,context}={}) {
+    return `<div class="wg-pair" data-word-clip="${clip}">
+      <p class="jp${furigana?' large':''}" lang="ja">${japanese(clip,furigana,true)}</p>
+      <p class="wg-en${optional?' wg-extra':''}">${english(clip,context)}</p></div>`
   }
   function panels({extras=samples,showEnglish=true}={}) {
     return `<div class="wg-tools">
@@ -209,7 +239,7 @@ const WordGuide = (() => {
   }
 
 
-  function mount(root,transport,short=false) {
+  function mount(root,transport,short=false,angular=false) {
     const prefs = db.wordGuide = {
       colours:['always','off'].includes(db.wordGuide?.colours) ? db.wordGuide.colours : 'inspect',
       follow:db.wordGuide?.follow !== false,
@@ -219,6 +249,7 @@ const WordGuide = (() => {
     let wordCard
     const panel = $('wg-options')
     const sound = pronunciation()
+    const highlightClip = typeof studioView !== 'undefined' && studioView?.highlightClip
     let active, pinned = false, dismissTimer, previous, listening, keyboardReturn, bilingual = false
     const setting = name => root.querySelector('[data-wg="'+name+'"]')
     function preferences() {
@@ -245,6 +276,7 @@ const WordGuide = (() => {
       listening = null
     }
     function highlightSample(slot) {
+      if (highlightClip) return highlightClip(listening.dataset.sample,slot)
       listening.closest('.wg-sample').querySelectorAll('.wg-token').forEach(el=>{
         el.classList.toggle('wg-spoken',Number(el.dataset.slot)===slot)
       })
@@ -433,6 +465,8 @@ const WordGuide = (() => {
       }
       if (changed || s.finished || (active && !active.isConnected)) clear()
       if (s.playing && listening) stopSound()
+      // The Angular view already bound both highlights to this boundary.
+      if (angular) return
       const slot = !cue?.pair || s.word < 0 || s.finished ? null : cue.slots?.[s.word] ?? s.word
       const key = [s.index,s.line,slot].join('/')
       if (key === previous && !changed) return
@@ -461,6 +495,7 @@ const WordGuide = (() => {
         const slot = seconds==null ? -1 : line.cuts.findIndex(([a,b])=>a<=ms && ms<b)
         if (slot === last) return
         last = slot
+        if (highlightClip) return highlightClip(id,slot)
         root.querySelectorAll('[data-word-clip="'+id+'"] .wg-token').forEach(el=>{
           el.classList.toggle('wg-spoken',Number(el.dataset.slot)===slot)
         })
@@ -490,5 +525,5 @@ const WordGuide = (() => {
     })
     return guide
   }
-  return {mount, panels, transcript, japanese, english, pair, host, timed, controls, practice, clip, roles}
+  return {mount, panels, transcript, japanese, english, pair, host, timed, controls, practice, clip, roles, parts}
 })()

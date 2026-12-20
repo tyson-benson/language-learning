@@ -23,6 +23,8 @@ export async function checkPlayer(browser, engine, base, serveMedia) {
       await page.goto(origin+'?view='+view+'&lesson='+lesson)
       await page.locator(view==='classic'?'.pod':'studio-player .pod').waitFor()
       assert.equal(await page.locator('studio-player').count(),view==='classic'?0:1)
+      for (const part of ['#pod-lines[studioTranscript]','#pod-guide[studioGuide]','.pod-now[studioCaption]'])
+        assert.equal(await page.locator(part).count(),view==='classic'?0:1,lesson+' '+part)
       await page.addStyleTag({content:'* {animation:none!important;transition:none!important;scroll-behavior:auto!important}'})
       await page.locator('.pod-art img[alt]:not([alt=""])').waitFor()
     })
@@ -149,8 +151,43 @@ export async function checkPlayer(browser, engine, base, serveMedia) {
       await page.locator('.pod-art img[alt*="hand to her chest"]').waitFor()
     })
     await compare('guide',[390,1280])
-    await both(async (page,view)=>{
+    await both(async page=>{
+      const follow = page.locator('[data-wg="follow"]')
+      await follow.click()
+      await page.locator('[data-take="clear"]').click()
+      assert.equal(await follow.getAttribute('aria-pressed'),'false')
+      assert.equal(await page.locator('#wg-colours').inputValue(),'always')
+      assert.ok(await page.locator('#wg-options').isVisible())
+      assert.equal(await page.locator('[data-wg="english"]').getAttribute('aria-pressed'),'true')
+      await follow.click()
+      await page.locator('[data-take="practice"]').click()
       await page.locator('[data-wg="options"]').click()
+      await chapter(page,2)
+      await page.locator('.pod-transcript summary').click()
+      const transcript = page.locator('#pod-lines')
+      assert.deepEqual(await transcript.locator('[data-cue]').evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.cue))),
+        Array.from({length:13},(_,i)=>i),'Each recording needs exactly one transcript jump')
+      assert.equal(await transcript.locator('.wg-en').count(),6)
+      assert.ok(await page.locator('[data-wg="english"]').isDisabled())
+      // English “I'm Ren” reverses the order of the two Japanese words.
+      // Keep keyboard focus on です as the spoken highlight moves to レン.
+      await seek(page,'16.65')
+      const pair = transcript.locator('[data-pair="5"]')
+      const ending = pair.locator('.wg-ja .wg-token').filter({hasText:'です'})
+      assert.deepEqual(await pair.locator('.wg-spoken').allTextContents(),['です',"'m"])
+      await ending.focus()
+      await seek(page,'17')
+      assert.ok(await ending.evaluate(el=>el===document.activeElement),'A word change must preserve the focused transcript token')
+      assert.deepEqual(await pair.locator('.wg-spoken').allTextContents(),['レン','Ren'])
+      assert.deepEqual(await page.locator('.pod-now .wg-spoken').allTextContents(),['レン','Ren'])
+      assert.equal(await transcript.locator('[aria-current="true"]').getAttribute('data-cue'),'6')
+      await page.keyboard.press('Escape')
+      await page.locator('#wg-card').waitFor({state:'hidden'})
+      await page.locator('.pod-art img[alt*="jacket badge"]').waitFor()
+    })
+    await compare('translation',[390,1280])
+    await both(async (page,view)=>{
+      await page.locator('.pod-transcript summary').click()
       await chapter(page,4)
       await page.locator('[data-take="guided"][aria-pressed="true"]').waitFor()
       // The teacher plays the original line and then the articulated take.
@@ -193,9 +230,13 @@ export async function checkPlayer(browser, engine, base, serveMedia) {
       await page.locator('.pod-transcript summary').click()
       const line = page.locator('.wg-row .wg-ja').filter({hasText:'レンさんはどなたですか。'})
       assert.ok(await line.evaluate(el=>{
+        // Template anchors may follow the last text node in Angular.
+        const punctuation = Array.from(el.childNodes).findLast(n=>n.nodeType===Node.TEXT_NODE && n.textContent.endsWith('。'))
+        if (!punctuation) return false
         const dot = document.createRange()
-        dot.selectNodeContents(el.lastChild)
-        return dot.getBoundingClientRect().top < el.lastElementChild.getBoundingClientRect().bottom
+        dot.selectNodeContents(punctuation)
+        const lastWord = Array.from(el.querySelectorAll('.wg-token')).at(-1)
+        return dot.getBoundingClientRect().top < lastWord.getBoundingClientRect().bottom
       }), 'The full stop should stay with the final word')
       await page.setViewportSize({width:680,height:320})
       await page.locator('#pod-words .wg-token').first().evaluate(word=>{

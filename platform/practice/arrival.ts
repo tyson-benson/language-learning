@@ -1,5 +1,6 @@
 import {Component, input} from '@angular/core'
-import {PracticeIcon, PracticeLinks, PracticeWords, type PracticeReferences} from './shared.ts'
+import {WordLine} from '../shared/words.ts'
+import {PracticeIcon, PracticeLinks, PracticeEnglish, PracticeGuide, PracticeJapanese, type PracticeReferences} from './shared.ts'
 
 type Line = {
   index: number
@@ -56,14 +57,14 @@ export type ArrivalApi =
 
 @Component({
   selector: 'div[stationLine]',
-  imports: [PracticeWords],
+  imports: [WordLine, PracticeJapanese, PracticeEnglish],
   host: {class:'wg-pair', '[attr.data-word-clip]':'stationLine().clip'},
   template: `
     @let line = stationLine();
-    <div class="jp" lang="ja" [practiceWords]="line.clip" kind="japanese"></div>
+    <div class="jp" lang="ja" [clip]="line.clip" [studioWords]="line.clip | practiceJapanese"></div>
     @if (line.reading && line.reading !== line.ja) { <div class="ar-reading" lang="ja">{{line.reading}}</div> }
     @if (line.roman) { <div class="ar-roman">{{line.roman}}</div> }
-    <p class="wg-en" [practiceWords]="line.clip" kind="english"></p>
+    <p class="wg-en" [clip]="line.clip" [studioWords]="line.clip | practiceEnglish"></p>
   `
 })
 class StationLine {
@@ -90,7 +91,7 @@ class StationExample {
 
 @Component({
   selector: 'studio-arrival',
-  imports: [PracticeIcon, PracticeLinks, PracticeWords, StationExample, StationLine],
+  imports: [PracticeIcon, PracticeLinks, PracticeGuide, WordLine, PracticeJapanese, StationExample, StationLine],
   host: {style:'display:contents'},
   templateUrl: './arrival.html'
 })

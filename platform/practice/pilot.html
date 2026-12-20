@@ -22,7 +22,7 @@
         <h2>{{data.subtitle}}</h2>
         <p>{{task.about}}</p>
         <div class="sample">
-          <div style="display:contents" [practiceWords]="task.phrase" kind="pair" [settings]="{furigana:true}"></div>
+          <div style="display:contents" [practicePair]="task.phrase" [furigana]="true"></div>
           <div class="audio">
             <button class="btn" (click)="data.play('phrase')"><svg practiceIcon="audio"></svg> Listen</button>
             <button class="btn outline" (click)="data.play('phrase',true)">Slow</button>
@@ -31,7 +31,7 @@
               <span [hidden]="!roman()">{{task.romaji}}</span>
             }
           </div>
-          <div style="display:contents" practiceWords="" kind="controls"></div>
+          <div style="display:contents" practiceGuide></div>
         </div>
         <practice-links [api]="task.ways" />
         <p>{{task.notice}}</p>
@@ -52,8 +52,8 @@
             <button class="link" (click)="data.transcript()">Show transcript</button>
           </div>
           <div id="transcript" class="sample" hidden>
-            <div style="display:contents" [practiceWords]="task.reply" kind="pair" [settings]="{optional:true}"></div>
-            <div style="display:contents" practiceWords="" kind="controls" [settings]="{showEnglish:true}"></div>
+            <div style="display:contents" [practicePair]="task.reply" [optional]="true"></div>
+            <div style="display:contents" practiceGuide [showEnglish]="true"></div>
           </div>
         }
         <div id="answers">
@@ -88,7 +88,7 @@
         <div id="clip"></div>
         <p class="small gap">Say it aloud or record up to 45 seconds. Recording is optional and stays in this tab.</p>
         <div id="model" hidden class="sample">
-          <div style="display:contents" [practiceWords]="task.model" kind="pair" [settings]="{optional:true}"></div>
+          <div style="display:contents" [practicePair]="task.model" [optional]="true"></div>
           <button class="link gap" (click)="data.play('answer')"><svg practiceIcon="audio"></svg> Listen to the model</button>
         </div>
         @if (!reply()) {
@@ -100,7 +100,7 @@
             <h3>Your second turn</h3>
             <p class="label">{{line.speaker}}</p>
             <div class="sample">
-              <div style="display:contents" [practiceWords]="line.clip" kind="pair" [settings]="{optional:true}"></div>
+              <div style="display:contents" [practicePair]="line.clip" [optional]="true"></div>
               <button class="link gap" (click)="data.play('reply')"><svg practiceIcon="audio"></svg> Replay</button>
             </div>
             <p>{{line.follow}}</p>
@@ -109,7 +109,7 @@
             <div id="compare">
               @if (comparing()) {
                 <div class="sample">
-                  <div style="display:contents" [practiceWords]="line.example" kind="pair" [settings]="{context:data.ref}"></div>
+                  <div style="display:contents" [practicePair]="line.example" [context]="data.ref"></div>
                   <button class="link gap" (click)="data.play('last')"><svg practiceIcon="audio"></svg> Hear example</button>
                 </div>
                 <h3>How did you do?</h3>
@@ -124,7 +124,7 @@
             </div>
           }
         </div>
-        <div style="display:contents" practiceWords="" kind="controls" [settings]="{showEnglish:true}"></div>
+        <div style="display:contents" practiceGuide [showEnglish]="true"></div>
       }
       @case ('complete') {
         <div class="label"><svg practiceIcon="check"></svg> Pilot complete</div>

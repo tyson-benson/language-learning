@@ -1,5 +1,5 @@
 import {Component, input} from '@angular/core'
-import {PracticeIcon, PracticeLinks, PracticeWords, type PracticeReferences} from './shared.ts'
+import {PracticeIcon, PracticeLinks, PracticeGuide, PracticePair, type PracticeReferences} from './shared.ts'
 
 type Example = {clip: string; speaker: string}
 type Option = {
@@ -62,11 +62,11 @@ export interface BadgeApi {
 
 @Component({
   selector: 'div[badgeExample]',
-  imports: [PracticeWords, PracticeIcon],
+  imports: [PracticePair, PracticeIcon],
   template: `
     @let item = badgeExample();
     <div class="ar-speaker">{{item.speaker}}</div>
-    <div [practiceWords]="item.clip" kind="pair" [settings]="{furigana:true}" style="display:contents"></div>
+    <div [practicePair]="item.clip" [furigana]="true" style="display:contents"></div>
     <button type="button" class="link" data-bd="example" [attr.data-clip]="item.clip"><svg practiceIcon="audio"></svg> Listen</button>
   `
 })
@@ -76,7 +76,7 @@ class BadgeExample {
 
 @Component({
   selector: 'studio-badge',
-  imports: [BadgeExample, PracticeIcon, PracticeLinks, PracticeWords],
+  imports: [BadgeExample, PracticeIcon, PracticeLinks, PracticeGuide],
   host: {style:'display:contents'},
   templateUrl: './badge.html'
 })
