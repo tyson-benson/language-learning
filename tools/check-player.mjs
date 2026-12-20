@@ -28,7 +28,7 @@ export async function checkPlayer(browser, engine, base, serveMedia) {
     })
   }
   let count = 0
-  async function compare(screen, widths) {
+  async function compare(screen, widths, detail) {
     for (const width of widths) {
       const name = 'player-'+screen+'-'+width
       const [classic,angular] = await both(async (page,view)=>{
@@ -45,6 +45,7 @@ export async function checkPlayer(browser, engine, base, serveMedia) {
           return document.documentElement.scrollWidth-innerWidth
         })
         if (!(reference && view==='classic')) assert.ok(overflow<=0,name+' overflows by '+overflow+'px')
+        if (detail) return detail(page,view)
         return page.screenshot({fullPage:true,animations:'disabled'})
       })
       const match = classic.equals(angular)
@@ -88,6 +89,31 @@ export async function checkPlayer(browser, engine, base, serveMedia) {
       assert.equal(await page.locator('#pod-loop').getAttribute('aria-pressed'),'true')
     })
     await compare('dialogue',widths)
+    // Pin only after resizing and centring the word. A full-page capture
+    // would move this fixed-position dictionary away from its anchor.
+    await compare('dictionary',[390,1280],async (page,view)=>{
+      const word = page.locator('#pod-words .wg-spoken')
+      const card = page.locator('#wg-card')
+      await word.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}))
+      await word.press('Enter')
+      await card.waitFor()
+      assert.equal(await card.locator('studio-word-card').count(),view==='classic'?0:1)
+      assert.equal(await card.locator('.wg-head strong').innerText(),'レン')
+      if (!reference || view==='dashboard') {
+        assert.ok(await card.evaluate(el=>{
+          const box = el.getBoundingClientRect()
+          const anchor = document.querySelector('#pod-words .wg-spoken').getBoundingClientRect()
+          return el.contains(document.activeElement) && box.left>=0 && box.right<=innerWidth &&
+            box.top>=0 && box.bottom<=innerHeight && (box.top>=anchor.bottom || box.bottom<=anchor.top)
+        }),'Keyboard dictionary must have focus and leave its word visible')
+      }
+      const png = await card.screenshot({animations:'disabled'})
+      await page.keyboard.press('Escape')
+      await card.waitFor({state:'hidden'})
+      if (!reference || view==='dashboard')
+        assert.ok(await word.evaluate(el=>document.activeElement===el),'Escape returns focus to Ren')
+      return png
+    })
     await both(async page=>{
       await page.locator('#pod-loop').click()
       assert.equal(await page.locator('#pod-loop').getAttribute('aria-pressed'),'false')
@@ -97,6 +123,11 @@ export async function checkPlayer(browser, engine, base, serveMedia) {
       assert.match(await page.locator('#wg-description').innerText(),/a given name/)
       assert.equal(await page.locator('#pod-gloss .wg-match').innerText(),'Ren')
       await word.click()
+      const ending = page.locator('#pod-words .wg-token').filter({hasText:'です'})
+      await ending.press('Enter')
+      assert.equal(await page.locator('#wg-description b').innerText(),'Am · is · are')
+      assert.equal(await word.getAttribute('aria-describedby'),null)
+      assert.equal(await ending.getAttribute('aria-describedby'),'wg-description')
       await page.keyboard.press('Escape')
       await page.locator('#wg-card').waitFor({state:'hidden'})
       // Clicking the line body should start at Emi’s entrance (9.95s).

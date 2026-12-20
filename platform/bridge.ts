@@ -90,6 +90,10 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
       return undefined
     }
   }
+  function openWordCard(host: HTMLElement, practice: boolean) {
+    if (!enabled || !live) return
+    return LearningDashboard.mountWordCard(live.app, host, practice)
+  }
 
   function application() {
     return live ?? (pending ??= load('dashboard')
@@ -283,7 +287,8 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     return true
   }
   return {
-    show, showPlayer, showPractice, showReader, showNavigation, openDialog, openShelf, openLearner, hide, toggle, refresh,
+    show, showPlayer, showPractice, showReader, showNavigation, openDialog, openWordCard,
+    openShelf, openLearner, hide, toggle, refresh,
     get reading() { return feature?.localName === 'studio-reader' },
     get enabled() { return enabled },
     get visible() { return host.isConnected || feature?.localName === 'studio-study' }
