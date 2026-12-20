@@ -51,6 +51,7 @@ jobs:
           npm run test:browser -- chromium --bundled-only
           node tools/check-session-publishing.mjs
           node tools/check-guest-journal.mjs
+          node tools/check-profile-preview.mjs
           SAMPLES=2 node tools/check-playback.mjs chromium
       - name: Check out the previous compatible release
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6

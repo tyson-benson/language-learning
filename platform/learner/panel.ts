@@ -5,6 +5,7 @@ import {inspectProgress, InvalidProgress, type RecoveryContext} from '../aobane/
 import type {Candidate, Recovery, WrappedStore} from '../guest-store.ts'
 import {LearnerProfile, type ProfileContext} from '../profile/profile.ts'
 import type {Identity, SignIn} from '../identity/session.ts'
+import {previewGuest, type GuestPreview} from './guest-preview.ts'
 
 export type Panel = 'profile' | 'recovery'
 export type Context = RecoveryContext & {store:WrappedStore; profile:ProfileContext}
@@ -31,6 +32,7 @@ class LearnerPanel implements OnDestroy {
   private backup?: Summary
   readonly identity = signal<Identity | undefined>(undefined)
   readonly provider = signal<SignIn | undefined>(undefined)
+  readonly guest = signal<GuestPreview | {status:'loading'} | undefined>(undefined)
   readonly profile = computed<ProfileContext>(() => {
     const identity = this.identity()
     const {catalog,courseId} = this.context.profile
@@ -89,6 +91,7 @@ class LearnerPanel implements OnDestroy {
       if (this.disposed) return
       this.identity.set(identity)
       identity.session.addEventListener('abort', () => {
+        this.guest.set(undefined)
         this.identity.set(undefined)
         if (!this.busy()) this.error.set('Session ended. Sign in again to reopen your test profile.')
       }, {once:true})
@@ -101,6 +104,19 @@ class LearnerPanel implements OnDestroy {
     try { await client.logout() }
     catch { this.error.set('Your profile is closed. Your browser may still be signed in to Microsoft.') }
     finally { this.busy.set(false) }
+  }
+
+  async toggleGuest(account: Identity) {
+    if (account !== this.identity() || account.session.aborted || this.disposed) return
+    if (this.guest()) {
+      this.guest.set(undefined)
+      return
+    }
+    // Hiding, reopening or switching accounts invalidates a pending preview.
+    const request = {status:'loading'} as const
+    this.guest.set(request)
+    const result = await previewGuest(this.context, account.session)
+    if (this.guest() === request && this.identity() === account) this.guest.set(result)
   }
 
   async choose(label: string, source: Candidate | File) {
@@ -155,6 +171,7 @@ class LearnerPanel implements OnDestroy {
 
   ngOnDestroy() {
     this.disposed = true
+    this.guest.set(undefined)
     this.provider()?.dispose()
   }
 }

@@ -55,3 +55,9 @@ without all five variables removes the feature.
 - Run `node --test tests/learner-identity.test.mjs` for local build and session
   checks. These use a simulated identity provider. A real hosted popup, account
   recovery and API interaction require the staging setup above.
+
+## Preview guest progress
+
+After the API accepts a signed-in test account, choose **Preview guest progress** in the profile. The current course summary counts completed sessions, saved cards, reviews and audio bookmarks for everyone who studied as a guest in this browser. It never copies guest work into an account. If local copies disagree, review them separately in Restore progress. Hiding the preview, closing the dialog, switching accounts or ending the session discards it.
+
+After a bundled guest build, run `node tools/check-profile-preview.mjs` with Chromium installed. The test supplies a simulated sign-in provider and profile responses only inside Playwright. It checks a narrow viewport, two accounts, session expiry, conflicts and unchanged browser storage. A real tenant is still needed for consent, sign-in, sign-out and recovery verification.
