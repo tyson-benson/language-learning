@@ -4,6 +4,25 @@ This [isolated .NET 10 Function](../api/Learner.Api) runs separately from the st
 
 **Use disposable test accounts.** A worker keeps an in-memory map of verified issuer and subject pairs to random learner IDs, profiles and revision tags. Restarting the process, scaling to zero or deploying a build clears that map. Different workers have different maps. A stale save must fail after a restart. A new GET will report a new learner ID and an empty profile. Never automatically upload a cached profile after this happens. Persistent identities and progress belong to #1291, cross-device sync to #1292.
 
+## First hosted rehearsal
+
+On 21 December 2026 the [manual staging run](https://github.com/tyson-benson/language-learning/actions/runs/50693413656) published [d798669](https://github.com/tyson-benson/language-learning/commit/d798669b39f88b222d0d024dca791b34c6a6c37b) to the separate Australia East Flex worker. Profiles remained disabled. The deployment identity has site read and publish permission on that Function App only. The Free staging site reserves the browser origin for a later identity build.
+
+| Hosted check from the GitHub runner | Observed |
+| --- | --- |
+| First health request | HTTP 200 in 2,116 ms |
+| Ten subsequent health requests | All HTTP 200, median 198.5 ms, p95 628 ms |
+| GET and PUT preflight from staging | Both HTTP 204 with the matching origin and requested headers |
+| Untrusted origin preflight | HTTP 204 with no permission to read the response |
+| Anonymous profile read | Expected HTTP 503 with a correlated unavailable error |
+| Overall | 15 checks, zero unexpected responses |
+
+These timings include the network path. The initial request does not prove the host was cold. Azure confirmed an unfiltered monthly group budget and an 80% actual-cost email alert. Usage was still settling at the first check. Reconcile later using the [usage report](../infra/api/README.md#measure-and-verify).
+
+With the API blocked in Chromium, the same run recovered one grade and recorded zero guest API calls both on the Azure studio and in the offline bundle. The [studio release](https://github.com/tyson-benson/language-learning/actions/runs/50692374831) matched all 134 reference captures. Its two-account preview used a simulated identity provider. Live identity and persistence tests remain separate.
+
+For the next replacement, retain the checked package and checksum from the staging run before the 14-day retention ends. Restore that package using the [rollback procedure](../infra/api/README.md#release-and-roll-back). The first release had no earlier hosted binary to restore. Until a replacement is verified, keep profiles off and stop the staging worker if needed. Guest lessons and saves continue independently.
+
 ## Check the API locally
 
 Use the .NET 10 SDK and Azure Functions Core Tools v4. Run these commands at the repository root.
