@@ -70,9 +70,12 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - name: Build a self-contained course for offline practice
+      - name: Check guest storage, account isolation and studio regressions
         run: |
           npm ci --ignore-scripts
+          node --test tests/*.test.js tests/*.test.mjs
+      - name: Build a self-contained course for offline practice
+        run: |
           npm run build
           npx playwright install --with-deps chromium
       - name: Exercise guest playback and review with the API blocked in Chromium
