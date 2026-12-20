@@ -36,8 +36,11 @@ async function difference(page, classic, angular) {
 // After a seek or viewport change, wait for the current slide and two
 // identical frames in each independent page. Never choose a frame based
 // on the other renderer's image.
-async function settledPlayer(page,name) {
-  await page.locator('.pod-art img[alt]:not([alt=""])').evaluate(image=>image.decode())
+async function settledPlayer(page,name,prototype) {
+  const current = page.locator('.pod-art img[alt]:not([alt=""])')
+  await current.evaluate(image=>image.decode())
+  assert.ok(await current.isVisible(),name+' must show the current slide')
+  if (!prototype) assert.equal(await page.locator('.pod-art img:visible').count(),1,name+' must show one slide with reduced motion')
   let previous
   for (let attempt=0;attempt<5;attempt++) {
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(resolve)))
@@ -95,7 +98,7 @@ export async function checkPlayer(browser, engine, base, serveMedia) {
         })
         if (!(reference && view==='classic')) assert.ok(overflow<=0,name+' overflows by '+overflow+'px')
         if (detail) return detail(page,view)
-        return settledPlayer(page,name+' '+view)
+        return settledPlayer(page,name+' '+view,reference && view==='classic')
       })
       const match = classic.equals(angular)
       if (!match) {
@@ -212,6 +215,9 @@ export async function checkPlayer(browser, engine, base, serveMedia) {
       await follow.click()
       await page.locator('[data-take="practice"]').click()
       await page.locator('[data-wg="options"]').click()
+      // Start the chapter at its first capture width, so the incoming
+      // illustration is decoded and painted at the mobile layout size.
+      await page.setViewportSize({width:390,height:844})
       await chapter(page,2)
       await page.locator('.pod-transcript summary').click()
       const transcript = page.locator('#pod-lines')
@@ -238,6 +244,7 @@ export async function checkPlayer(browser, engine, base, serveMedia) {
     await compare('translation',[390,1280])
     await both(async (page,view)=>{
       await page.locator('.pod-transcript summary').click()
+      await page.setViewportSize({width:390,height:844})
       await chapter(page,4)
       await page.locator('[data-take="guided"][aria-pressed="true"]').waitFor()
       // The teacher plays the original line and then the articulated take.

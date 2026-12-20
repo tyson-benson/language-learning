@@ -16,6 +16,10 @@
 .pod-art { position:relative; aspect-ratio:16/9; background:var(--ink) }
 .pod-art:empty { background:var(--ink) url(aobane.webp) center/cover }
 .pod-art img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
+/* Without a crossfade, the previous slide must not tint the rounded corners. */
+@media(prefers-reduced-motion:reduce) {
+  .pod-art img:not(:last-child) { display:none }
+}
 @media(prefers-reduced-motion:no-preference) {
   .pod-art img + img { animation:pod-reveal .2s ease-out }
   @keyframes pod-reveal { from { opacity:0 } to { opacity:1 } }
