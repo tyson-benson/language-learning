@@ -3,13 +3,14 @@ import assert from 'node:assert/strict'
 // Fresh origin storage. Exercise the compiled editor from the classic course,
 // restore on the dashboard, then damage the primary and recover from IndexedDB.
 export async function checkRecovery(browser, base, staged) {
-  const page = await browser.newPage({viewport:{width:320,height:540}})
+  const context = await browser.newContext({viewport:{width:320,height:540}})
+  const page = await context.newPage()
   const key = 'language-learning.ja-aobane.v1'
   const errors = [], api = []
-  page.setDefaultTimeout(9000)
-  page.on('pageerror', e => errors.push(e.message))
-  if (staged) await page.route(staged.url,staged.handle)
-  await page.route('**/api/**',route => { api.push(route.request().url()); return route.abort() })
+  context.setDefaultTimeout(9000)
+  context.on('weberror', e => errors.push(e.error().message))
+  if (staged) await context.route(staged.url,staged.handle)
+  await context.route('**/api/**',route => { api.push(route.request().url()); return route.abort() })
   const click = name => page.getByRole('button',{name,exact:true}).click()
   const modal = page.locator('.learner-dialog')
   const raw = () => page.evaluate(key=>localStorage.getItem(key),key)
@@ -56,9 +57,8 @@ export async function checkRecovery(browser, base, staged) {
     // A newer profile in a second tab must survive a stale save attempt.
     await click('Learner profile')
     await modal.getByLabel('Display name').fill('Stale edit')
-    const second = await page.context().newPage()
+    const second = await context.newPage()
     try {
-      if (staged) await second.route(staged.url,staged.handle)
       await second.goto(base+'?view=dashboard')
       await second.getByRole('button',{name:'Learner profile'}).click()
       await second.getByLabel('Display name').fill('River updated')
@@ -177,5 +177,5 @@ export async function checkRecovery(browser, base, staged) {
     assert.deepEqual(errors,[])
     assert.deepEqual(api,[])
     console.log('Guest profile, import preview, conflict comparison, undo, damaged copies and narrow dialogs passed')
-  } finally { await page.close() }
+  } finally { await context.close() }
 }
