@@ -96,9 +96,11 @@ The [publishing rehearsal](course-structure.md#validate-a-publication) covers [#
 
 The [guest journal](guest-store.md) implements [#1286][i1286] in a separate release. The rehearsal covers an interrupted commit, an offline reload with available course files, a renamed lesson, a real review and the older player’s local-only rollback. The existing course remains usable without any account service.
 
-The [API rehearsal](../infra/api/README.md) for [#1289][i1289] runs the packaged worker through a disabled → test → disabled cycle and checks guest playback and review recovery with the API blocked. Main also exercises the public Azure lesson. The [API workflow](../.github/workflows/learner-api.yml) has no Azure credentials and cannot provision staging.
+The [first hosted API release](learner-api.md#first-hosted-rehearsal) for [#1289][i1289] passed with profiles disabled. The [manual publisher](../.github/workflows/learner-api.yml) can publish to the staging Function App from main. Checks run without Azure credentials. The public studio remains guest-only.
 
-Next, verify the isolated Azure worker with the spending alert active. Record hosted timings, CORS results, a rollback and actual group cost when available. Exercise account isolation [#1290][i1290] and SQL durability [#1291][i1291] separately. The database path triggers checks, with SQL migrations and replay tests still due under #1291. Leave cross-device upload disabled until [#1292][i1292].
+For [#1290][i1290], the [guest preview](identity.md#preview-guest-progress) passed with two simulated accounts, including sign-out, expiry and a conflicting save. Next, exercise real External ID sign-in and recovery with two disposable identities on the separate staging site. Check independent course positions, signed-in writes, stale revisions and a return to disabled profiles. Reconcile delayed group charges and rehearse replacing the worker with the first verified release.
+
+In parallel, build the SQL migrations and replay tests for [#1291][i1291]. The database path already triggers CI. Verify isolation, recovery and cost before enabling database writes in a hosted environment. Leave cross-device upload disabled until [#1292][i1292].
 
 Review the [compiled playback measurements](playback.md#compiled-angular-results) against [#1282][i1282]. Confirm the service boundaries for [#1284][i1284] and document the remaining trade-offs for [#1288][i1288].
 
