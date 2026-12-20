@@ -231,7 +231,8 @@ function openLesson(autoplay = false, id='meet-ren', onReady) {
       pause:()=>lessonDeck.pause(), resume:()=>short && state.finished ? lessonDeck.load(0) : lessonDeck.play()
     },short,angular)
     if (!angular && short) $('pod-lines').innerHTML = mixes.map((t,i)=>WordGuide.transcript(t,clock,i)).join('')
-    let lastState = {}, savedAt = -1
+    const checkpoint = sessionProgress.playback(id,settings)
+    let lastState = {}
     function classicScript(s,changed,lineChanged) {
       const t = s.track
       if (changed && !short) {
@@ -292,15 +293,7 @@ function openLesson(autoplay = false, id='meet-ren', onReady) {
       slider.style.setProperty('--played', 100 * s.position / t.duration + '%')
       slider.setAttribute('aria-valuetext',clock(s.position) + ' of ' + clock(t.duration))
       $('pod-elapsed').textContent = clock(s.position)
-      if (changed || !s.playing || Math.abs(s.position - savedAt) >= 3) {
-        savedAt = s.position
-        const record = {index:s.index, position:s.position, finished:s.finished, ...settings,
-          delivery:t.versions ? t.mode : 'natural'}
-        ProgressIds.markAudio(record,t)
-        if (id==='meet-ren') db.meetRen = record
-        else (db.audioLessons ??= {})[id] = record
-        save()
-      }
+      checkpoint(s)
       lastState = s
     }
     deck = lessonDeck = Learning.playlist(mixes, base, redraw, bookmark, undefined, prepared, originals)

@@ -1,6 +1,7 @@
 // End-to-end checks use only the assembled files. Intercept split Blob URLs
 // from the staged release so PRs never need Azure credentials or live media.
 import {checkLearn} from './check-learn.mjs'
+import {checkBadgeJourney} from './check-badge-journey.mjs'
 import {checkBundled} from './check-bundled.mjs'
 import {execFileSync} from 'node:child_process'
 import {checkMobile,checkNativeRecording} from './check-mobile.mjs'
@@ -391,6 +392,7 @@ async function run() {
   const compare = check=>check(browser,engine,base,staged,classicBase)
   let pairs = await compare(checkStatus)
   await checkRecovery(browser,base,staged)
+  await checkBadgeJourney(browser,engine,base,staged)
   // Collect both views' regression results, even when the first comparison fails.
   const failures = []
   for (const check of [checkPlayer, checkPractice]) {
