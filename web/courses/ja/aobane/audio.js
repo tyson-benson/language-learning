@@ -3,7 +3,7 @@ const lessonPlayer = Learning.player(id =>
   Object.hasOwn(recordings, id) ? Learning.mediaURL(course.root + 'audio/' + id + '.mp3') : null,
   () => {
     setStationNoise(false)
-    if ($('playlines')) stopLines()
+    if (storyPlaying) stopLines()
     audioWarning('Recording unavailable. Try again or use the transcript.')
   }
 )

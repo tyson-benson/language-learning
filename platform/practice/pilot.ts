@@ -1,5 +1,5 @@
-import {ChangeDetectorRef, Component, inject, input, signal} from '@angular/core'
-import {PracticeIcon, PracticeLinks, PracticeGuide, PracticePair, type PracticeReferences} from './shared.ts'
+import {ChangeDetectorRef, Component, ElementRef, inject, input, signal, viewChild} from '@angular/core'
+import {focusAfterAnswer, PracticeIcon, PracticeLinks, PracticeGuide, PracticePair, type PracticeReferences} from './shared.ts'
 import {RecordButton, RecordingClip} from './recording.ts'
 
 type Quiz = {
@@ -40,12 +40,9 @@ export interface PilotApi {
   listen(slow: boolean): void
   markTranscript(): void
   choose(index: number): Result
-  focusAnswer(): void
   record(): void
   markModel(): void
   turn(swap: boolean): Reply
-  hearReply(): void
-  compare(): void
   rate(result: 'independent' | 'supported' | 'later'): void
 }
 
@@ -58,6 +55,17 @@ export interface PilotApi {
 export class PilotComponent {
   readonly api = input.required<PilotApi>()
   private readonly changes = inject(ChangeDetectorRef)
+  private readonly lesson = viewChild.required<ElementRef<HTMLElement>>('lesson')
+  private readonly answers = viewChild<ElementRef<HTMLElement>>('answers')
+  private readonly answerStatus = viewChild<ElementRef<HTMLElement>>('answerStatus')
+  private readonly replyPanel = viewChild<ElementRef<HTMLElement>>('replyPanel')
+  private readonly comparison = viewChild<ElementRef<HTMLElement>>('comparison')
+
+  guideRoot() {
+    const {step} = this.api()
+    return step === 0 || step === 2 || step === 3 ? this.lesson().nativeElement : undefined
+  }
+
   readonly roman = signal(false)
   readonly attempts = new Map<number,boolean>()
   readonly result = signal<Result | undefined>(undefined)
@@ -72,7 +80,7 @@ export class PilotComponent {
     this.attempts.set(index, result.correct)
     this.result.set(result)
     this.changes.detectChanges()
-    this.api().focusAnswer()
+    focusAfterAnswer(this.answers()!.nativeElement, this.answerStatus()!.nativeElement)
   }
 
   nextTurn(swap: boolean) {
@@ -80,12 +88,13 @@ export class PilotComponent {
     this.reply.set(this.api().turn(swap))
     // Register the new word nodes before the first playback callback.
     this.changes.detectChanges()
-    this.api().hearReply()
+    this.api().play('reply')
+    this.replyPanel()?.nativeElement.scrollIntoView({block:'nearest'})
   }
 
   compare() {
     this.comparing.set(true)
     this.changes.detectChanges()
-    this.api().compare()
+    this.comparison()?.nativeElement.scrollIntoView({block:'nearest'})
   }
 }

@@ -1,6 +1,6 @@
-import {ChangeDetectorRef, Component, inject, input, signal} from '@angular/core'
+import {ChangeDetectorRef, Component, ElementRef, inject, input, output, signal, viewChild} from '@angular/core'
 import {WordLine} from '../shared/words.ts'
-import {PracticeIcon, PracticeLinks, PracticeEnglish, PracticeGuide, PracticeJapanese, type PracticeReferences} from './shared.ts'
+import {focusAfterAnswer, PracticeIcon, PracticeLinks, PracticeEnglish, PracticeGuide, PracticeJapanese, type PracticeReferences} from './shared.ts'
 import {RecordButton, RecordingClip} from './recording.ts'
 
 type Line = {
@@ -27,6 +27,12 @@ type Activity =
     }
   | {kind: 'speak'; prompt: string; check: string; vowels: string; models: readonly Line[]; coach?: string}
   | {kind: 'complete'; scores: readonly (readonly [string,string])[]; deferred: boolean; next: string}
+
+type StationClip = {kind:'hear' | 'slow' | 'noise'; line:number}
+type StationAction =
+  | StationClip
+  | {kind:'print' | 'tap' | 'choose' | 'badge'; index:number}
+  | {kind:'prev' | 'next' | 'continue' | 'text' | 'shuffle' | 'swap' | 'record' | 'model' | 'independent' | 'supported' | 'later'}
 
 interface StationFeedback {
   unlock(transcript: boolean): void
@@ -64,7 +70,8 @@ export type ArrivalApi =
       menu(): void
       listen(): void
       review(): void
-      act(event: MouseEvent, feedback: StationFeedback): void
+      choice?: number
+      act(action: StationAction, feedback: StationFeedback): void
     }
 
 @Component({
@@ -92,13 +99,14 @@ class StationLine {
     <div class="ar-speaker">{{line.speaker}}</div>
     <div [stationLine]="line"></div>
     <div class="ar-controls">
-      <button class="btn" data-ar="hear" [attr.data-line]="line.index"><svg practiceIcon="audio"></svg> Listen</button>
-      <button class="btn outline" data-ar="slow" [attr.data-line]="line.index">Slow</button>
+      <button class="btn" data-ar="hear" (click)="listen.emit({kind:'hear',line:line.index})" [attr.data-line]="line.index"><svg practiceIcon="audio"></svg> Listen</button>
+      <button class="btn outline" data-ar="slow" (click)="listen.emit({kind:'slow',line:line.index})" [attr.data-line]="line.index">Slow</button>
     </div>
   `
 })
 class StationExample {
   readonly stationExample = input.required<Line>()
+  readonly listen = output<StationClip>()
 }
 
 @Component({
@@ -110,6 +118,28 @@ class StationExample {
 export class ArrivalComponent {
   readonly api = input.required<ArrivalApi>()
   private readonly changes = inject(ChangeDetectorRef)
+  private readonly session = viewChild<ElementRef<HTMLElement>>('session')
+  private readonly quiz = viewChild<ElementRef<HTMLElement>>('quiz')
+  private readonly answers = viewChild<ElementRef<HTMLElement>>('answers')
+  private readonly answerStatus = viewChild<ElementRef<HTMLElement>>('answerStatus')
+  private readonly swappedRole = viewChild<ElementRef<HTMLElement>>('swappedRole')
+  private readonly model = viewChild<ElementRef<HTMLElement>>('model')
+
+  guideRoot() {
+    const data = this.api()
+    if (data.kind !== 'session') return
+    if (data.step === 2) return this.quiz()?.nativeElement
+    if (data.step === 0 || data.step === 3) return this.session()?.nativeElement
+    return undefined
+  }
+
+  focusFeedback() {
+    const data = this.api()
+    if (data.kind !== 'session' || data.choice === undefined) return false
+    focusAfterAnswer(this.answers()!.nativeElement, this.answerStatus()!.nativeElement, data.choice)
+    return true
+  }
+
   readonly listening = signal<'heard' | 'transcript' | undefined>(undefined)
   readonly beatCount = signal(0)
   readonly beatMessage = signal('')
@@ -132,11 +162,12 @@ export class ArrivalComponent {
       this.swapped.set(true)
       // Make the visitor's question focusable in this click.
       this.changes.detectChanges()
+      this.swappedRole()?.nativeElement.querySelector('button')?.focus()
     },
     showModel: () => {
       this.modelShown.set(true)
-      // Reveal the mounted word guide before the controller scrolls to it.
       this.changes.detectChanges()
+      this.model()?.nativeElement.scrollIntoView({block:'nearest'})
     }
   }
 }

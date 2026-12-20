@@ -142,7 +142,7 @@ function reportStatus(){
   if(notice.textContent!==state.notice)notice.textContent=state.notice
   notice.hidden=!state.notice
  }
- if(studioView)studioView.showStatus(state,classic)
+ if(studioView)studioView.showStatus(state)
  else classic()
 }
 function saveState(){
@@ -186,7 +186,7 @@ let page='learn', level=0,step=0,idx=0,show=false,follow=false,answer=false,feed
 function pronounce(t){return t.replaceAll('snow.deal','スノーディール').replaceAll('何話','なんわ').replaceAll('１話','いちわ').replaceAll('２話','にわ').replaceAll('３話','さんわ').replaceAll('青羽行き','あおばねゆき').replaceAll('青羽','あおばね').replaceAll('桜台行き','さくらだいゆき').replaceAll('金沢行き','かなざわゆき').replaceAll('上演日','じょうえんび')}
 const voice=()=>window.speechSynthesis?.getVoices().find(v=>v.lang.startsWith('ja'))
 let voiceMessage='This browser has no Japanese voice. Use the transcript or enable Japanese speech on your device.'
-function unavailable(){if(Shelf.message("This device has no Japanese voice for this item. You can still use the printed reading."))return;if($('playlines'))stopLines();if($('transcript'))transcript();audioWarning(voiceMessage)}
+function unavailable(){if(Shelf.message("This device has no Japanese voice for this item. You can still use the printed reading."))return;if(storyPlaying)stopLines();if($('transcript'))transcript();audioWarning(voiceMessage)}
 function say(t,slow=false,done=null){
  stopAudio()
  const ss=window.speechSynthesis
@@ -265,17 +265,6 @@ if(!globalThis.LearningShell?.enabled){
  })
 }
 
-// Switching renderers is an explicit, temporary escape hatch. Keep unsaved
-// sessions in this document instead of reloading over a protected snapshot.
-async function switchView(view){
- await progressStore.flush?.()
- if(saveState()!=='device')return signal('Progress is only in this tab. Keep this view open to continue studying.')
- const url=new URL(location.href)
- url.searchParams.set('view',view)
- location.replace(url)
-}
-// Keep a single set of player controllers and one progress record across views.
-// The raw course and the ZIP still open without a server or module loader.
 const courseName='青羽 · '+course.languageName
 const studioView = globalThis.LearningShell?.connect({
  courseName,settings,trackChanged,reference:(topic,trigger)=>Shelf.open(topic,trigger),
@@ -290,11 +279,10 @@ const studioView = globalThis.LearningShell?.connect({
  changeCourse(id){
    if(!catalog.some(entry=>entry.id===id))return
    const next=new URL(location.href)
-   next.search=globalThis.LearningShell.courseLink(catalog,id,location.search)
+   next.search=globalThis.LearningShell.courseLink(catalog,id)
    next.hash=''
    location.assign(next)
- },
- useClassic(){switchView('classic')}
+ }
 }, currentStudioPage)
 function manageLearner(panel) {
  studioView.openLearner(panel,{
@@ -323,6 +311,7 @@ function cleanup({retainClips=false}={}){
  studioView?.hide()
  nonce++
  storyPlayback++
+ storyPlaying=false
  stopArrival()
  stopAudio()
  setStationNoise(false)
@@ -335,7 +324,7 @@ function nav(){
  function classic(){
   $('nav').innerHTML=['learn','curriculum','review','progress'].map((x,i)=>`<button ${page===x?'aria-current="page"':''} data-page="${x}">${['Learn','Curriculum','Review','Progress'][i]}${i===2&&n?'<span class="badge">'+n+'</span>':''}</button>`).join('')
  }
- if(studioView)studioView.showNavigation({page,due:n},classic)
+ if(studioView)studioView.showNavigation({page,due:n})
  else classic()
 }
 function topPage(){window.scrollTo(0,0);main.focus({preventScroll:true})}
@@ -375,13 +364,6 @@ function home(){
    const c=scenes[i],d=db.sessions[i],band=sceneLevel(i)
    return `<button class="tile i${band}" onclick="start(${i})"><span class="between"><span class="levelicon">${icon(c.icon)}</span><span class="tag">${levels[band]}</span></span><span class="cardtitle">${c.title2}</span><span style="color:var(--muted)">${c.role}</span><span class="meta">${d.step?'Resume':d.done?icon('check')+' Completed':icon('time')+' About '+studyTimes.sessions[c.ref]} &nbsp; · &nbsp; ${c.ref} / ${c.ep}</span></button>`
  }).join('')}</div>`
- if(studioView){
-   const button=document.createElement('button')
-   button.textContent='Open learner dashboard'
-   button.addEventListener('click',()=>switchView('dashboard'))
-   button.className='link dashboard-open'
-   main.querySelector('.section .between').append(button)
- }
 }
 
 const totalHours=t=>t.hours.reduce((a,b)=>a+b,0).toLocaleString('en')
@@ -519,7 +501,7 @@ function addLessonCards(){
 function move(n){
  cleanup();step=n;show=follow=answer=false;feedback='';const d=db.sessions[idx];d.step=n
  if(n===0){d.attempt={}}if(n===4){d.done=true;d.visits=(d.visits||0)+1;d.step=0;addLessonCards()}
- save();nav();lesson();topPage()
+ save();nav();lesson();if(!studioView?.enabled)topPage()
 }
 
 function pilotSummary(d){
@@ -551,9 +533,8 @@ function lesson(){
   level:levels[sceneLevel(idx)],ref:s.ref,episode:s.ep,title:s.title,subtitle:s.title2,step,
   links:practiceReferences(pilotTopics[s.ref]),activity:pilotActivity(s,d,phrase,reply),
   leave:()=>go('learn'),review:()=>go('review'),move,play:speakSlot,listen,markTranscript,
-  choose:gradeChoice,focusAnswer,record:recordClip,markModel,turn:pilotTurn,hearReply,
-  compare:scrollComparison,rate:rateSpeech
- },ready,lesson))return
+  choose:gradeChoice,record:recordClip,markModel,turn:pilotTurn,rate:rateSpeech
+ },undefined,lesson))return
  let html=''
  if(step===0)html=`<div class="label">Meet the expression · ${actor('phrase')}</div><h2>${s.title2}</h2><p>${s.about}</p>
  <div class="sample">${WordGuide.pair(phrase,{furigana:true})}<div class="audio"><button class="btn" onclick="speakSlot('phrase')">${icon('audio')} Listen</button><button class="btn outline" onclick="speakSlot('phrase',true)">Slow</button>${s.romaji?`<button class="link" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">Rōmaji</button><span hidden>${s.romaji}</span>`:''}</div>${WordGuide.controls()}</div>
@@ -786,7 +767,7 @@ if(!studioView?.enabled){
  $('course-name').textContent=courseName
  $('course-name').lang=course.language
 }
-// The raw authoring preview can still run without the compiled bridge.
+// The isolated course tests also exercise these scripts without a UI bundle.
 function previewLink(){
  const params = new URLSearchParams(location.search)
  const key = params.get('lesson')

@@ -30,7 +30,7 @@ function sequenceFor(session) {
       },
       addReviews() { addArrivalCards(index); nav() },
       play:(clip,ended)=>playRecorded(clip,false,ended),
-      heard,changed
+      heard,changed:render
     })
     d = activity.progress
     render()
@@ -42,18 +42,6 @@ function sequenceFor(session) {
       $('bd-audio').textContent = message
       if (!answered) main.querySelectorAll('.badge-desk [data-bd="choose"]:not(.wrong), .badge-desk [data-bd="reply"], .badge-desk [data-bd="check"]').forEach(b=>{b.disabled=false})
     }
-  }
-  function changed(focus) {
-    const targets = {
-      play:'[data-bd="play"]',
-      retry:'[data-bd="choose"]:not(:disabled)',
-      next:'[data-bd="next"]'
-    }
-    if (focus==='model') {
-      const {task,round} = activity.current()
-      render('[data-clip="'+task.models[round.turn]+'"]')
-    } else render(targets[focus])
-    if (focus==='retry' || focus==='next') $('bd-feedback').scrollIntoView({block:'nearest'})
   }
   const exampleData = clip => ({clip,speaker:cast[recordings[clip].speaker].name})
 
@@ -188,11 +176,11 @@ function sequenceFor(session) {
     const topics = done ? finishTopics : Foundations.arrivals[index]
     const previous = !done && !!(d.step || r.turn)
     if (studioView?.enabled && renderPractice('badge',{
-      id,title:arrivals[index].title,stage,labels,screen,previous,showTools,act,
+      id,title:arrivals[index].title,stage,labels,screen,previous,showTools,act,focus,
       onAudioComplete:notify=>{ reportAudio=notify },
       links:practiceReferences(topics,way),menu:arrivalMenu,review:()=>go('review'),
       continue:()=>index+1<arrivals.length ? startStation(index+1) : start(0)
-    },mounted,()=>render(focus))) return
+    },warm,()=>render(focus))) return
     main.innerHTML = `<section class="narrow arrival badge-desk" data-session="${id}">
       <div class="ar-top"><button class="link" onclick="arrivalMenu()">${icon('train')} All sessions</button>
         ${btn('audio',icon('audio')+' Audio lesson','link')}</div>
@@ -212,25 +200,32 @@ function sequenceFor(session) {
       </div>
       ${previous ? btn('prev','Previous step','link stack') : ''}
     </section>`
-    mounted()
-    main.querySelector('.badge-desk').addEventListener('click',event=>{
+    warm()
+    const root = main.querySelector('.badge-desk')
+    lessonGuide = WordGuide.practice(root)
+    if (focus) {
+      const targets = {
+        play:'[data-bd="play"]',
+        retry:'[data-bd="choose"]:not(:disabled)',
+        next:'[data-bd="next"]'
+      }
+      const target = root.querySelector(focus==='model' ? '[data-clip="'+q.models[r.turn]+'"]' : targets[focus])
+      target?.focus({preventScroll:true})
+      target?.scrollIntoView({block:'nearest'})
+      if (focus==='retry' || focus==='next') $('bd-feedback').scrollIntoView({block:'nearest'})
+    } else topPage()
+    root.addEventListener('click',event=>{
       const b = event.target.closest('button[data-bd]')
       if (!b || b.disabled) return
       const {bd,choice,clip} = b.dataset
       act({kind:bd,choice:Number(choice),clip})
     })
 
-    function mounted() {
-      const root = main.querySelector('.badge-desk')
+    function warm() {
       if (q) {
         const clips = q.options ? q.clips : q.clips?.slice(r.turn)
         lessonPlayer.warm([...(clips ?? []), ...(q.models ?? []), q.model])
       }
-      lessonGuide = WordGuide.practice(root)
-      if (focus) {
-        root.querySelector(focus)?.focus({preventScroll:true})
-        root.querySelector(focus)?.scrollIntoView({block:'nearest'})
-      } else topPage()
     }
   }
   function act(action) {

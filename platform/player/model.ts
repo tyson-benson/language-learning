@@ -1,3 +1,4 @@
+import type {Playhead} from './playhead.ts'
 import type {ScriptSource} from './script.ts'
 export type Delivery = 'natural' | 'clear' | 'practice'
 export type PlayerAction = 'back' | 'prev' | 'next' | 'toggle' | 'loop' | 'repeat' | 'line' | 'restart' | 'practice'
@@ -23,6 +24,8 @@ export interface PlayerApi {
   }[]
   control(action: PlayerAction): void
   jump(index: number): void
+  playLine(index: number): void
+  slides(paint: (...images: HTMLImageElement[]) => void): (frame: Playhead) => void
   take(value: Delivery | 'guided'): void
   replayAs(value: Delivery): void
   seek(seconds: number): void

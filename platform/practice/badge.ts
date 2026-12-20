@@ -1,6 +1,6 @@
-import {Component, input, output, signal} from '@angular/core'
+import {Component, ElementRef, input, output, signal, viewChild} from '@angular/core'
 import {PracticeIcon, PracticeLinks, PracticeGuide, PracticePair, type PracticeReferences} from './shared.ts'
-import type {SequenceAction} from '../aobane/sequence.ts'
+import type {SequenceAction, SequencePorts} from '../aobane/sequence.ts'
 import {RecordButton, RecordingClip} from './recording.ts'
 
 type Example = {clip: string; speaker: string}
@@ -53,6 +53,7 @@ export interface BadgeApi {
   readonly stage: number
   readonly labels: readonly string[]
   readonly screen: Task | Summary
+  readonly focus?: Parameters<SequencePorts['changed']>[0]
   readonly previous: boolean
   readonly showTools: boolean
   readonly links: PracticeReferences
@@ -70,10 +71,11 @@ export interface BadgeApi {
     @let item = badgeExample();
     <div class="ar-speaker">{{item.speaker}}</div>
     <div [practicePair]="item.clip" [furigana]="true" style="display:contents"></div>
-    <button type="button" class="link" data-bd="example" (click)="listen.emit(item.clip)" [attr.data-clip]="item.clip"><svg practiceIcon="audio"></svg> Listen</button>
+    <button type="button" class="link" #button data-bd="example" (click)="listen.emit(item.clip)" [attr.data-clip]="item.clip"><svg practiceIcon="audio"></svg> Listen</button>
   `
 })
 class BadgeExample {
+  readonly button = viewChild.required<ElementRef<HTMLButtonElement>>('button')
   readonly badgeExample = input.required<Example>()
   readonly listen = output<string>()
 }
@@ -87,6 +89,28 @@ class BadgeExample {
 export class BadgeComponent {
   readonly api = input.required<BadgeApi>()
   readonly completion = signal('')
+
+  private readonly guide = viewChild.required<ElementRef<HTMLElement>>('guide')
+  private readonly play = viewChild<ElementRef<HTMLButtonElement>>('play')
+  private readonly next = viewChild<ElementRef<HTMLButtonElement>>('next')
+  private readonly choices = viewChild<ElementRef<HTMLElement>>('choices')
+  private readonly answerStatus = viewChild<ElementRef<HTMLElement>>('answerStatus')
+  private readonly help = viewChild<BadgeExample>('help')
+
+  guideRoot() { return this.guide().nativeElement }
+
+  focusFeedback() {
+    const focus = this.api().focus
+    if (!focus) return false
+    const target = focus === 'play' ? this.play()?.nativeElement
+      : focus === 'next' ? this.next()?.nativeElement
+      : focus === 'model' ? this.help()?.button().nativeElement
+      : this.choices()?.nativeElement.querySelector<HTMLButtonElement>('button:enabled')
+    target?.focus({preventScroll:true})
+    target?.scrollIntoView({block:'nearest'})
+    if (focus === 'next' || focus === 'retry') this.answerStatus()?.nativeElement.scrollIntoView({block:'nearest'})
+    return true
+  }
 
   ngOnInit() {
     this.api().onAudioComplete(message => this.completion.set(message))

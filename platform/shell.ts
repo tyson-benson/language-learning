@@ -7,11 +7,8 @@ import type {Studio} from './studio.ts'
 
 export {mountDialog} from './controls.ts'
 export {mountShelfDialog} from './shelf-dialog.ts'
-export {mountWordCard} from './shared/word-card.ts'
 
-// The classic profile dialog needs the same course and backup services,
-// but it must leave its existing page and listeners in place.
-export function application(read: () => Studio) {
+function application(read: () => Studio) {
   return createApplication({providers: [{provide: STUDIO, useFactory: read}, LearnerDashboard]})
 }
 

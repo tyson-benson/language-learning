@@ -56,7 +56,7 @@ const split = await build({
   ...options, format:'esm', splitting:true, outdir:'dist/chunks',
   entryPoints:{
     dashboard:'dist/shell/shell.js', player:'dist/shell/player/player.js',
-    study:'dist/shell/study.js', practice:'dist/shell/practice/practice.js',
+    guide:'dist/shell/shared/word-guide.js', study:'dist/shell/study.js', practice:'dist/shell/practice/practice.js',
     shelf:'dist/shell/shelf/shelf.js', reader:'dist/shell/reader/mount.js',
     learner:'dist/shell/learner/panel.js'
   }
@@ -85,6 +85,7 @@ async function classic(entry, contents) {
 const runtime = shared.map((path,i)=>`export * as runtime${i} from './${path}'`).join('\n')
 const dashboard = await save('dashboard', await classic('Dashboard', `export * from './dashboard.js';\n${runtime}`),115000)
 const player = await save('player', await classic('Player',modules.get('player.js')),10000)
+const guide = await save('guide', await classic('Guide',modules.get('guide.js')),7000)
 const study = await save('study', await classic('Study',modules.get('study.js')),14000)
 const practice = await save('practice', await classic('Practice',modules.get('practice.js')),16000)
 const shelf = await save('shelf', await classic('Shelf',modules.get('shelf.js')),14000)
@@ -97,6 +98,6 @@ const revision = sha(Buffer.concat(await Promise.all([
   'web/courses/ja/aobane/course-map.js',
   'courses/ja/aobane/shared/word-recordings.json'
 ].map(path => readFile(path)))))
-const attributes = Object.entries({dashboard, player, study, practice, shelf, reader, learner, revision, ...await buildIdentity()})
+const attributes = Object.entries({dashboard, player, guide, study, practice, shelf, reader, learner, revision, ...await buildIdentity()})
   .map(([name,value])=>`data-${name}="${value}"`).join(' ')
 await writeFile(index, html.replace(marker, `<script id="learning-shell" src="${bridge}" ${attributes} defer></script>`))

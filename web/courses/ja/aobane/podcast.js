@@ -99,8 +99,12 @@ function startStation(i) {
 
 // Use the same media clock as the transcript, even when seeking or looping.
 // Keep just the outgoing and current stills on stage, and load one shot ahead.
-function lessonSlideshow(stage, tracks, base, resolve = path=>path) {
-  let selected, ahead
+function lessonSlides(tracks, base, resolve, paint) {
+  let selected, ahead, previous
+  function clear() {
+    previous = undefined
+    paint()
+  }
   function load(file) {
     const image = new Image()
     image.alt = ''
@@ -113,26 +117,30 @@ function lessonSlideshow(stage, tracks, base, resolve = path=>path) {
     const shot = slides[i]
     if (shot === selected) return
     selected = shot
-    if (!shot) return stage.replaceChildren()
+    if (!shot) return clear()
     const image = ahead?.file === shot.file ? ahead.image : load(shot.file)
     function reveal() {
       // A different chapter may have been selected while the file was loading.
       if (selected !== shot) return
-      if (!image.naturalWidth) return stage.replaceChildren()
-      const previous = stage.lastElementChild
+      if (!image.naturalWidth) return clear()
       if (previous?.src === image.src) {
         previous.alt = shot.alt
         return
       }
       image.alt = shot.alt
       if (previous) previous.alt = ''
-      stage.replaceChildren(...(previous ? [previous, image] : [image]))
+      paint(...(previous ? [previous, image] : [image]))
+      previous = image
     }
     if (image.complete) reveal()
     else image.onload = image.onerror = reveal
     const next = slides[i + 1] || tracks[index + 1]?.slides?.[0]
     ahead = next && {file: next.file, image: load(next.file)}
   }
+}
+
+function lessonSlideshow(stage, tracks, base, resolve = path=>path) {
+  return lessonSlides(tracks,base,resolve,(...images)=>stage.replaceChildren(...images))
 }
 
 // Classic and Angular views share the same playlist, timing and actions.
@@ -168,7 +176,8 @@ function openLesson(autoplay = false, id='meet-ren', onReady) {
   lesson.migrate?.(bookmark,mixes)
   ProgressIds.resumeAudio(bookmark,mixes)
 
-  let state, deck, root
+  let state, deck
+  const art = course.root + (lesson.artPath ?? lesson.path)
   let lengths = mixes.map(t => clock(t.duration))
   function controls(s) {
     const t = s.track
@@ -212,16 +221,17 @@ function openLesson(autoplay = false, id='meet-ren', onReady) {
     },
     title:lesson.title, subtitle:lesson.subtitle, badge:lesson.badge, invitation:lesson.invitation,
     short:!!short, replay:lesson.replay!=null, multipleTakes, options, chapters, practiceLabel,
-    jump, control, take, replayAs, seek, openShelf:Shelf.open
+    slides:paint=>lessonSlides(originals,art,Learning.mediaURL,paint),
+    jump, playLine, control, take, replayAs, seek, openShelf:Shelf.open
   }
   const initial = controls({index,track:mixes[index],playing:false,repeat:'off',error:''})
   studioView.showPlayer(main, {name:'player',api,state:initial}, update=>startPlayer(update,true))
 
   function startPlayer(update,angular) {
-    root = main.querySelector('.pod')
-    const slider = $('pod-seek')
+    const root = main.querySelector('.pod')
+    const slider = !angular && $('pod-seek')
     const base = course.root + lesson.path
-    const showSlide = typeof Image === 'function' && lessonSlideshow(root.querySelector('.pod-art'), originals, course.root+(lesson.artPath ?? lesson.path), Learning.mediaURL)
+    const showSlide = !angular && typeof Image === 'function' && lessonSlideshow(root.querySelector('.pod-art'),originals,art,Learning.mediaURL)
     const beats = !angular && $('pod-beats')
     const guide = lessonGuide = WordGuide.mount(root,{
       get playing(){return lessonDeck.playing}, active:true,
@@ -268,48 +278,49 @@ function openLesson(autoplay = false, id='meet-ren', onReady) {
     }
     function redraw(s) {
       state = s
-      if (showSlide) showSlide(s)
       const t = s.track
       const changed = t !== lastState.track
       const lineChanged = changed || s.line !== lastState.line || s.finished !== lastState.finished
       const controlsChanged = changed || s.playing !== lastState.playing || s.finished !== lastState.finished ||
         s.error !== lastState.error || s.repeat !== lastState.repeat
-      if (changed) slider.max = t.duration
       if (angular) {
         const boundary = lineChanged || s.word !== lastState.word || s.mark !== lastState.mark
-        if (controlsChanged || boundary) update(controlsChanged ? controls(s) : undefined, boundary ? {
+        update(controlsChanged ? controls(s) : undefined, boundary ? {
           track:t, dialogue:short ? mixes : undefined, index:s.index, line:s.line,
           word:s.word, mark:s.mark, finished:s.finished
-        } : undefined)
+        } : undefined, s)
       } else {
+        if (showSlide) showSlide(s)
         if (controlsChanged) update(controls(s))
         classicScript(s,changed,lineChanged)
+        if (changed) slider.max = t.duration
+        slider.value = s.position
+        slider.style.setProperty('--played', 100 * s.position / t.duration + '%')
+        slider.setAttribute('aria-valuetext',clock(s.position) + ' of ' + clock(t.duration))
+        $('pod-elapsed').textContent = clock(s.position)
       }
       guide.update(s,changed)
-      slider.value = s.position
-      slider.style.setProperty('--played', 100 * s.position / t.duration + '%')
-      slider.setAttribute('aria-valuetext',clock(s.position) + ' of ' + clock(t.duration))
-      $('pod-elapsed').textContent = clock(s.position)
       checkpoint(s)
       lastState = s
     }
     deck = lessonDeck = Learning.playlist(mixes, base, redraw, bookmark, undefined, prepared, originals)
-    if (!angular) slider.addEventListener('input', () => seek(Number(slider.value)))
-    root.addEventListener('click', event => {
-      const el = event.target.closest('button') || event.target.closest('.wg-row')?.querySelector('.wg-jump')
-      if (!el || el.disabled || guide.click(el,event)) return
-      const data = el.dataset
-      if (data.turn !== undefined) return jump(Number(data.turn))
-      if (data.cue !== undefined) {
-        deck.seek(state.track.cues[Number(data.cue)].at)
-        return showPlayer()
-      }
-      if (angular) return
-      if (data.chapter !== undefined) return jump(Number(data.chapter))
-      if (data.take) return take(data.take)
-      if (data.replay) return replayAs(data.replay)
-      if (data.control) control(data.control)
-    })
+    if (!angular) {
+      slider.addEventListener('input', () => seek(Number(slider.value)))
+      root.addEventListener('click', event => {
+        const el = event.target.closest('button') || event.target.closest('.wg-row')?.querySelector('.wg-jump')
+        if (!el || el.disabled || guide.click(el,event)) return
+        const data = el.dataset
+        if (data.turn !== undefined || data.cue !== undefined) playLine(Number(data.turn ?? data.cue))
+        else if (data.chapter !== undefined) jump(Number(data.chapter))
+        else if (data.replay) replayAs(data.replay)
+        else if (data.take) return take(data.take)
+        else if (data.control === 'restart') control('restart')
+        else if (data.control) return control(data.control)
+        else return
+        const player = root.querySelector('.pod-main')
+        if (player.getBoundingClientRect().top < 0) player.scrollIntoView({block:'start'})
+      })
+    }
     // A learner can open a reference or audio settings during a cold load.
     // Leave focus and sound with that dialog until they return to the player.
     if (!Shelf.isOpen && !$('modal').open) {
@@ -321,13 +332,12 @@ function openLesson(autoplay = false, id='meet-ren', onReady) {
   function seek(seconds) {
     deck.seek(seconds,state.playing)
   }
-  function showPlayer() {
-    const player = root.querySelector('.pod-main')
-    if (player.getBoundingClientRect().top < 0) player.scrollIntoView({block:'start'})
+  function playLine(index) {
+    if (short) jump(index)
+    else deck.seek(state.track.cues[index].at)
   }
   function jump(index) {
     deck.load(index)
-    showPlayer()
   }
   function selectTake(key, value, jumpTo) {
     if (settings[key] !== value) {
@@ -343,7 +353,6 @@ function openLesson(autoplay = false, id='meet-ren', onReady) {
   function replayAs(value) {
     deck.changeRepeat('off')
     selectTake('scene',value,lesson.replay)
-    showPlayer()
   }
   function control(action) {
     const t = state.track
@@ -369,7 +378,7 @@ function openLesson(autoplay = false, id='meet-ren', onReady) {
   }
 }
 
-// Keep this renderer available for the raw course, classic links and recovery.
+// The raw course and explicit classic links still use this renderer.
 function classicPlayer(lesson,practiceLabel,options,multipleTakes) {
   const {short,chapters:originals} = lesson
   const takes = options.map(([key,label]) => `<button type="button" data-take="${key}">${label}</button>`).join('')

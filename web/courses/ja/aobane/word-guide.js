@@ -245,11 +245,19 @@ const WordGuide = (() => {
       follow:db.wordGuide?.follow !== false,
       english:db.wordGuide?.english === true
     }
-    const card = $('wg-card')
-    let wordCard
-    const panel = $('wg-options')
     const sound = pronunciation()
-    const highlightClip = typeof studioView !== 'undefined' && studioView?.highlightClip
+    if (angular) return studioView.openWordGuide(root,{
+      preferences:prefs, transport, sound,
+      save(value) { db.wordGuide = value; save() },
+      entry(model,slot) {
+        const word = lines.get(model).ja[slot]
+        return {...word,label:roles[word.role]}
+      },
+      cuts:id=>lines.get(id)?.cuts,
+      unavailable:()=>signal('Recording unavailable. Try again.')
+    })
+    const card = $('wg-card')
+    const panel = $('wg-options')
     let active, pinned = false, dismissTimer, previous, listening, keyboardReturn, bilingual = false
     const setting = name => root.querySelector('[data-wg="'+name+'"]')
     function preferences() {
@@ -276,7 +284,6 @@ const WordGuide = (() => {
       listening = null
     }
     function highlightSample(slot) {
-      if (highlightClip) return highlightClip(listening.dataset.sample,slot)
       listening.closest('.wg-sample').querySelectorAll('.wg-token').forEach(el=>{
         el.classList.toggle('wg-spoken',Number(el.dataset.slot)===slot)
       })
@@ -318,25 +325,6 @@ const WordGuide = (() => {
       card.style.top = Math.max(10,Math.min(Math.max(top,y),innerHeight-height-10))+'px'
       card.style.left = Math.max(10,Math.min(box.left+(box.width-width)/2,innerWidth-width-10))+'px'
     }
-    function renderCard(w) {
-      if (typeof studioView !== 'undefined' && studioView?.enabled) {
-        try {
-          wordCard ??= studioView.openWordCard(card,!!transport.practice)
-          if (wordCard) {
-            wordCard.show(w,roles[w.role])
-            // The Angular view is reused, including these transient controls.
-            setting('resume').hidden = true
-            $('wg-status').textContent = ''
-            return
-          }
-        } catch (error) {
-          wordCard?.destroy()
-          wordCard = undefined
-          console.error(error)
-        }
-      }
-      classicCard(w)
-    }
     function show(el,pin = false) {
       clearTimeout(dismissTimer)
       if (pinned && !pin) return
@@ -347,7 +335,7 @@ const WordGuide = (() => {
         const w = lines.get(model).ja[slot]
         const scope = el.closest('.wg-pair')
         scope.querySelectorAll('[data-slot="'+slot+'"]').forEach(other=>other.classList.add('wg-match'))
-        renderCard(w)
+        classicCard(w)
         card.hidden = false
         card.scrollTop = 0
         el.setAttribute('aria-describedby','wg-description')
@@ -465,8 +453,6 @@ const WordGuide = (() => {
       }
       if (changed || s.finished || (active && !active.isConnected)) clear()
       if (s.playing && listening) stopSound()
-      // The Angular view already bound both highlights to this boundary.
-      if (angular) return
       const slot = !cue?.pair || s.word < 0 || s.finished ? null : cue.slots?.[s.word] ?? s.word
       const key = [s.index,s.line,slot].join('/')
       if (key === previous && !changed) return
@@ -479,8 +465,6 @@ const WordGuide = (() => {
     }
     function close() {
       clear()
-      wordCard?.destroy()
-      wordCard = undefined
       sound.close()
       for (const [event,fn] of Object.entries(handlers)) window.removeEventListener?.(event,fn)
     }
@@ -495,7 +479,6 @@ const WordGuide = (() => {
         const slot = seconds==null ? -1 : line.cuts.findIndex(([a,b])=>a<=ms && ms<b)
         if (slot === last) return
         last = slot
-        if (highlightClip) return highlightClip(id,slot)
         root.querySelectorAll('[data-word-clip="'+id+'"] .wg-token').forEach(el=>{
           el.classList.toggle('wg-spoken',Number(el.dataset.slot)===slot)
         })
@@ -507,7 +490,8 @@ const WordGuide = (() => {
     return panels({extras:[],showEnglish})+'<aside id="wg-card" aria-label="Word guide" hidden></aside>'
   }
   function practice(root) {
-    root.classList.add('wg-scope')
+    const angular = typeof studioView !== 'undefined' && studioView?.enabled
+    if (!angular) root.classList.add('wg-scope')
     const guide = mount(root,{
       practice:true,
       get playing(){return lessonPlayer.playing},
@@ -515,7 +499,8 @@ const WordGuide = (() => {
       beforeListen:interruptRecording,
       pause(){lessonPlayer.pause();setStationNoise(false)},
       resume(){lessonPlayer.resume()}
-    })
+    },false,angular)
+    if (angular) return guide
     root.addEventListener('click',event=>{
       const button = event.target.closest('.wg-token,[data-wg]')
       if (button && !button.disabled) guide.click(button,event)

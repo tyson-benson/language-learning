@@ -25,7 +25,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      VISUAL_REFERENCE: e436e78a9f66fcc9e05d23aae20c4c5309f6e825 # Last approved dual-view release
+      VISUAL_REFERENCE: e436e78a9f66fcc9e05d23aae20c4c5309f6e825 # Visual design reference
+      ROLLBACK_REFERENCE: c781b57d0737fcd96794c8b1c63428310f7b67d1 # Final deployed dual-view build
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -49,6 +50,20 @@ jobs:
           npm run build
           npm run test:browser -- chromium --bundled-only
           SAMPLES=2 node tools/check-playback.mjs chromium
+      - name: Check out the previous compatible release
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ env.ROLLBACK_REFERENCE }}
+          path: dist/rollback
+          lfs: true
+          persist-credentials: false
+      - name: Compile the rollback build with its original lockfile
+        working-directory: dist/rollback
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+      - name: Rehearse same-origin cutover and rollback
+        run: npm run test:browser -- chromium --cutover "$ROLLBACK_REFERENCE"
       - name: Check out the independent visual reference
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:

@@ -16,6 +16,11 @@ export async function checkLearn(browser,engine,base,reference,staged) {
       await page.goto(i ? base : reference+'?view=dashboard')
       await page.locator('studio-learn #session-title').waitFor()
       await page.getByRole('button',{name:'Download progress'}).waitFor()
+      // The retired view switch is the only deliberate design change. Remove
+      // exactly that one button from the old page, never from the candidate.
+      const switcher = page.getByRole('button',{name:'Use classic view',exact:true})
+      assert.equal(await switcher.count(),i ? 0 : 1)
+      if (!i) await switcher.evaluate(button=>button.remove())
       await page.addStyleTag({content:'* {animation:none!important;transition:none!important;scroll-behavior:auto!important}'})
       await page.evaluate(()=>Promise.all([...document.images].map(img=>img.decode())))
     }))

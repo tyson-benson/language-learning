@@ -15,7 +15,7 @@
       }
     </div>
   </div>
-  <div class="box lesson">
+  <div #lesson class="box lesson">
     @switch (task.kind) {
       @case ('expression') {
         <div class="label">Meet the expression · {{task.speaker}}</div>
@@ -57,7 +57,7 @@
             <div style="display:contents" practiceGuide [showEnglish]="true"></div>
           </div>
         }
-        <div id="answers">
+        <div #answers id="answers">
           @for (option of q.opts; track $index; let i = $index) {
             <button class="choice" [disabled]="attempts.has(i) || !!result()?.correct"
               [class.right]="attempts.get(i) === true" [class.wrong]="attempts.get(i) === false" (click)="choose(i)">
@@ -65,7 +65,7 @@
             </button>
           }
         </div>
-        <div id="feedback" aria-live="polite">
+        <div #answerStatus id="feedback" aria-live="polite">
           @if (result(); as grade) {
             @if (grade.correct) {
               <div class="feedback yes"><b>That’s right.</b> {{grade.message}}</div>
@@ -95,7 +95,7 @@
         @if (!reply()) {
           <div class="actions" id="turn"><button class="btn hot" (click)="nextTurn(false)">Hear the reply</button></div>
         }
-        <div id="reply">
+        <div #replyPanel id="reply">
           @if (reply(); as line) {
             <div class="divider"></div>
             <h3>Your second turn</h3>
@@ -107,7 +107,7 @@
             <p>{{line.follow}}</p>
             <div class="actions"><button class="btn" (click)="compare()">Compare and self-assess</button></div>
             @if (line.alternate) { <button class="link gap" (click)="nextTurn(true)">Try a different reply</button> }
-            <div id="compare">
+            <div #comparison id="compare">
               @if (comparing()) {
                 <div class="sample">
                   <div style="display:contents" [practicePair]="line.example" [context]="data.ref"></div>

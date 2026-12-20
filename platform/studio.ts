@@ -53,7 +53,6 @@ export interface Studio {
   read(): void
   navigate(page: 'curriculum' | 'progress'): void
   changeCourse(id: string): void
-  useClassic(): void
 }
 
 export function dashboard(studio: Studio, now: number) {

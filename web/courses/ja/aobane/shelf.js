@@ -75,20 +75,18 @@ const Shelf = (() => {
     tab = 'basic'
     tile = null
     const pod = lessonDeck
-    const reader = !!$('playlines') && storyPlaying
-    const sceneAt = storyCursor
+    const resumeStory = interruptStory()
     const autoplay = pod?.playing
     resume = () => {
       if (autoplay && pod === lessonDeck) pod.play()
-      else if (reader && $('playlines')) playLines(sceneAt)
+      else resumeStory?.()
     }
     if (pod) pod.pause()
-    if (reader) stopLines()
     stopAudio()
     setStationNoise(false)
     const context = currentAudioLesson?.title || main.querySelector('.arrival h1, .lessonbar h2, .reader h1')?.textContent
     const label = context || ({learn:'lessons',curriculum:'curriculum',review:'review',progress:'progress'})[page]
-    const playing = !!(autoplay || reader)
+    const playing = !!(autoplay || resumeStory)
     const bookmark = pod ? $('pod-index').textContent.split(' of ')[0] + ' · ' + $('pod-elapsed').textContent : ''
     if (studioView?.enabled) {
       view = studioView.openShelfDialog({

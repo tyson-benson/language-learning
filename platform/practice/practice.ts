@@ -1,4 +1,4 @@
-import {Component, inject, input, type ApplicationRef} from '@angular/core'
+import {Component, inject, input, viewChild, type ApplicationRef} from '@angular/core'
 import {RecordingState} from './recording.ts'
 import {ClipHighlights} from '../shared/words.ts'
 import {attachFeature} from '../shared/feature.ts'
@@ -6,6 +6,11 @@ import {ArrivalComponent, type ArrivalApi} from './arrival.ts'
 import {BadgeComponent, type BadgeApi} from './badge.ts'
 import {PilotComponent, type PilotApi} from './pilot.ts'
 import {PRACTICE_WORDS, type PracticeWords} from './shared.ts'
+
+export interface Activation {
+  guideRoot?: HTMLElement
+  focus(): void
+}
 
 export type PracticePage = {words: PracticeWords} & (
   | {kind:'arrival'; api: ArrivalApi}
@@ -21,14 +26,15 @@ export type PracticePage = {words: PracticeWords} & (
   template:`
     @if (page(); as current) {
       @switch (current.kind) {
-        @case ('arrival') { <studio-arrival [api]="current.api" /> }
-        @case ('badge') { <studio-badge [api]="current.api" /> }
-        @case ('pilot') { <studio-pilot [api]="current.api" /> }
+        @case ('arrival') { <studio-arrival #exercise [api]="current.api" /> }
+        @case ('badge') { <studio-badge #exercise [api]="current.api" /> }
+        @case ('pilot') { <studio-pilot #exercise [api]="current.api" /> }
       }
     }
   `
 })
 class Practice {
+  readonly exercise = viewChild.required<ArrivalComponent | PilotComponent | BadgeComponent>('exercise')
   readonly page = input.required<PracticePage>()
 }
 
@@ -39,7 +45,18 @@ export function mount(app: ApplicationRef, host: HTMLElement, page: PracticePage
     view.setInput('page', page)
     view.changeDetectorRef.detectChanges()
     return {
-      highlight:view.injector.get(ClipHighlights).follow,
+      guide:view.injector.get(ClipHighlights),
+      activation(): Activation {
+        const exercise = view.instance.exercise()
+        return {
+          guideRoot: exercise.guideRoot(),
+          focus() {
+            if ('focusFeedback' in exercise && exercise.focusFeedback()) return
+            window.scrollTo(0,0)
+            host.closest('main')?.focus({preventScroll:true})
+          }
+        }
+      },
       renderRecording:view.injector.get(RecordingState).update,
       destroy:() => view.destroy()
     }

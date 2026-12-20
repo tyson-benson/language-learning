@@ -1,8 +1,8 @@
-import {useDashboard} from './navigation.ts'
 export {resolveCourseLink, resolveTrack} from './aobane/routes.ts'
 export {courseLink} from './navigation.ts'
 export {openGuestStore} from './guest-store.ts'
 export {guestLanguage} from './profile/model.ts'
+import type * as Guide from './shared/word-guide.ts'
 import type * as Learner from './learner/panel.ts'
 import {aobane, type AobaneController} from './aobane/adapter.ts'
 import type {PlayerPage} from './player/model.ts'
@@ -18,6 +18,7 @@ import type * as Shelf from './shelf/shelf.ts'
 import type * as Reader from './reader/mount.ts'
 import type {ReaderApi} from './reader/reader.ts'
 
+declare const LearningGuide: typeof Guide
 declare const LearningShelf: typeof Shelf
 declare const LearningLearner: typeof Learner
 declare const LearningIdentity: typeof import('./identity/browser.ts')
@@ -29,10 +30,10 @@ declare const LearningStudy: typeof Study
 
 type Shell = Awaited<ReturnType<typeof Dashboard.start>>
 type Screen = 'dashboard' | 'player' | 'study' | 'practice' | 'reader'
-type Bundle = Screen | 'shelf' | 'learner' | 'identity'
+type Bundle = Screen | 'guide' | 'shelf' | 'learner' | 'identity'
 const tag = document.currentScript as HTMLScriptElement
 export const revision = tag.dataset['revision']
-export const enabled = useDashboard(location.search, location.protocol)
+export const enabled = true
 const scripts = new Map<Bundle, Promise<void>>()
 const loaded = new Set<Bundle>()
 let live: Shell | undefined
@@ -45,6 +46,7 @@ function available(name: Bundle) {
     case 'reader': return typeof LearningReader !== 'undefined' && typeof LearningReader.mount === 'function'
     case 'player': return typeof LearningPlayer !== 'undefined' && typeof LearningPlayer.mount === 'function'
     case 'practice': return typeof LearningPractice !== 'undefined' && typeof LearningPractice.mount === 'function'
+    case 'guide': return typeof LearningGuide !== 'undefined' && typeof LearningGuide.mount === 'function'
     case 'shelf': return typeof LearningShelf !== 'undefined' && typeof LearningShelf.mount === 'function'
     case 'learner': return typeof LearningLearner !== 'undefined' && typeof LearningLearner.mount === 'function'
     case 'identity': return typeof LearningIdentity !== 'undefined' && typeof LearningIdentity.prepare === 'function'
@@ -83,15 +85,14 @@ function load(name: Bundle) {
 // boot.js waits for this before evaluating the course entry point. A failed
 // root never starts the course, binds classic listeners or writes progress.
 export async function prepare() {
-  if (!enabled) return
   await load('dashboard')
   return async () => { live = await LearningDashboard.start() }
 }
 
 export function connect(controller: AobaneController, currentPage: () => Page) {
+  if (!live) throw Error('Missing Angular root')
   const root = live
-  if (enabled && !root) throw Error('Missing Angular root')
-  root?.connect(controller, aobane(controller))
+  root.connect(controller, aobane(controller))
   let timer: number | undefined
   let player: ReturnType<typeof Player.mount> | undefined
   let generation = 0
@@ -100,24 +101,21 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
   let child: DashboardView | undefined
   let practice: ReturnType<typeof Practice.mount> | undefined
   let clearMessage: (() => void) | undefined
-  let tools: ReturnType<typeof Dashboard.application> | undefined
 
-  function showNavigation(state: Navigation, classic: () => void) {
-    if (root) root.navigate(state)
-    else classic()
+  function showNavigation(state: Navigation) {
+    root.navigate(state)
   }
-  function showStatus(state: Status, classic: () => void) {
-    if (root) root.report(state)
-    else classic()
+  function showStatus(state: Status) {
+    root.report(state)
   }
   function openDialog(dialog: HTMLDialogElement, model: DialogModel) {
-    return root && LearningDashboard.mountDialog(root.app, dialog, model)
+    return LearningDashboard.mountDialog(root.app, dialog, model)
   }
-  function openWordCard(host: HTMLElement, practice: boolean) {
-    return root && LearningDashboard.mountWordCard(root.app, host, practice)
+  function openWordGuide(host: HTMLElement, adapter: Guide.GuideAdapter) {
+    return LearningGuide.mount(root.app, host, player?.guide ?? practice?.guide, adapter)
   }
   function openShelfDialog(model: import('./shelf-dialog.ts').ShelfDialogModel) {
-    return root && LearningDashboard.mountShelfDialog(root.app, model)
+    return LearningDashboard.mountShelfDialog(root.app, model)
   }
 
   async function openLearner(panel: Learner.Panel, context: Learner.Context) {
@@ -137,14 +135,11 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     dialog.addEventListener('close', close)
     window.addEventListener('pagehide', close)
     try {
-      if (!root) await load('dashboard')
-      const app = root?.app ?? await (tools ??= LearningDashboard.application(() => aobane(controller)))
-      if (!dialog.isConnected || !dialog.open) return
       await load('learner')
       if (!dialog.isConnected || !dialog.open) return
       const authenticate = panel === 'profile' && tag.dataset['identity'] && location.protocol === 'https:'
         ? async () => { await load('identity'); return LearningIdentity.prepare() } : undefined
-      destroy = LearningLearner.mount(app, dialog, panel, context, authenticate)
+      destroy = LearningLearner.mount(root.app, dialog, panel, context, authenticate)
     } catch {
       if (!dialog.isConnected || !dialog.open) return
       const button = document.createElement('button')
@@ -156,9 +151,7 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     }
   }
 
-
   function message(container: HTMLElement, text: string, controls?: {id: string; retry(): void; back(): void}) {
-    if (!root) return false
     clearMessage?.()
     const host = document.createElement('studio-message')
     container.replaceChildren(host)
@@ -194,11 +187,15 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     window.removeEventListener('storage', refresh)
   }
 
+  // Download the shared word controls only for an exercise or listening page.
+  // Warm navigation must remain synchronous for the browser's user gesture.
+  function dependencies(bundle: Screen): Bundle[] {
+    return bundle === 'player' || bundle === 'practice' ? [bundle, 'guide'] : [bundle]
+  }
+
   // Retry only the requested feature. Preserve the already resolved lesson,
   // turn and reference, with no second navigation or progress decision.
   function attach(bundle: Screen, container: HTMLElement, ready: (shell: Shell, target: HTMLElement) => void) {
-    if (!root) return false
-    const shell = root
     screen = bundle
     const request = ++generation
     const target = feature = document.createElement(bundle === 'dashboard' ? 'studio-learn' : 'studio-' + bundle)
@@ -223,17 +220,18 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
       clearMessage = undefined
       target.replaceChildren()
       try {
-        ready(shell, target)
+        ready(root, target)
       } catch (error) {
         console.error(error)
         fail()
       }
     }
     // Preserve the original tap for audio when a bundle is already warm.
-    if (loaded.has(bundle)) start()
+    const required = dependencies(bundle)
+    if (required.every(name => loaded.has(name))) start()
     else {
       showLoading(target, 'Loading…')
-      void load(bundle).then(start, fail)
+      void Promise.all(required.map(load)).then(start, fail)
     }
     return true
   }
@@ -265,15 +263,13 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
   // An overlay never navigates. A detached dialog cannot claim a late bundle.
   function openShelf(container: HTMLElement, ready: (view: ReturnType<typeof Shelf.mount>) => void,
                      onFailure: () => void) {
-    if (!root) return false
-    const shell = root
     const target = document.createElement('studio-shelf')
     target.textContent = 'Loading…'
     container.replaceChildren(target)
     function mount() {
       if (!target.isConnected) return
       try {
-        ready(LearningShelf.mount(shell.app, target))
+        ready(LearningShelf.mount(root.app, target))
       } catch (error) {
         console.error(error)
         onFailure()
@@ -283,28 +279,27 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     else void load('shelf').then(mount, () => { if (target.isConnected) onFailure() })
     return true
   }
-  function showPractice(container: HTMLElement, page: Practice.PracticePage, ready: () => void) {
+  function showPractice(container: HTMLElement, page: Practice.PracticePage, ready: (ui: Practice.Activation) => void) {
     return attach('practice', container, (shell, target) => {
       practice = LearningPractice.mount(shell.app, target, page)
-      ready()
+      ready(practice.activation())
     })
   }
   function warmPlayer() {
-    if (root) void load('player').catch(() => {})
+    void Promise.all(dependencies('player').map(load)).catch(() => {})
   }
   function showPlayer(container: HTMLElement, page: PlayerPage, start: (update: Player.Update) => void) {
     return attach('player', container, (shell, target) => {
       const current = player = LearningPlayer.mount(shell.app, target, page)
-      start((state, boundary) => {
-        if (player === current) current.update(state, boundary)
+      start((state, boundary, playhead) => {
+        if (player === current) current.update(state, boundary, playhead)
       })
     })
   }
   return {
     enabled, show, showPlayer, warmPlayer, showPractice, showReader, showNavigation, showStatus,
-    showLoading, showFailure, openDialog, openWordCard, openShelfDialog, openShelf, openLearner, hide, refresh,
+    showLoading, showFailure, openDialog, openWordGuide, openShelfDialog, openShelf, openLearner, hide, refresh,
     get renderRecording() { return practice?.renderRecording },
-    get highlightClip() { return player?.highlight ?? practice?.highlight },
     get reading() { return screen === 'reader' },
     get visible() { return screen === 'dashboard' || screen === 'study' }
   }

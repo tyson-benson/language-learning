@@ -113,7 +113,7 @@ npm run build
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist/site
 ```
 
-Open [the studio](http://127.0.0.1:8080/) to start on the Angular dashboard. Existing links with `?view=dashboard` still work. The Angular view covers the main navigation, Curriculum, Review, Progress, the player, all 24 playable practice sessions, the reference shelf and the story reader. Open **Audio** to hear the cast and adjust playback speed. **Reset Japanese progress** under Progress opens a confirmation dialog. Choose **Cancel** to keep your practice data. Try [Meet Ren](http://127.0.0.1:8080/?lesson=meet-ren), choose chapter 2, turn on English and select **Sound it out**. Select an expression in the transcript, then its timestamp. Choose **Use classic view** on Learn or open [classic Learn](http://127.0.0.1:8080/?view=classic) to use the original interface. Both views share one playback engine and save on the same origin. Opening the bundled `dist/site/index.html` directly from disk also starts Angular. A failed feature download offers **Try again** or **All lessons**. If startup fails, **Reload** keeps the original link. Serving the raw `web/` directory gives the classic authoring preview without the compiled services or dashboard.
+Open [the studio](http://127.0.0.1:8080/) to start on the Angular dashboard. Older `?view=classic` and `?view=dashboard` bookmarks open Angular and retain the requested course, lesson and reference. The Angular view covers the main navigation, Curriculum, Review, Progress, the player, all 24 playable practice sessions, the reference shelf and the story reader. Open **Audio** to hear the cast and adjust playback speed. **Reset Japanese progress** under Progress opens a confirmation dialog. Choose **Cancel** to keep your practice data. Try [Meet Ren](http://127.0.0.1:8080/?lesson=meet-ren), choose chapter 2, turn on English and select **Sound it out**. Select an expression in the transcript, then its timestamp. Opening the bundled `dist/site/index.html` directly from disk also starts Angular. A failed feature download offers **Try again** or **All lessons**. If startup fails, **Reload** keeps the original link. Rebuild after edits and preview `dist/site/`. The raw `web/` directory requires the compiled application.
 
 For practice, open [No spoilers, please](http://127.0.0.1:8080/?lesson=FB02). Try a reading question, reveal a listening transcript, then switch replies during the speaking exercise. [Swap roles](http://127.0.0.1:8080/?lesson=B01-07) takes you to the station. [The badge mix-up](http://127.0.0.1:8080/?lesson=B01-09) opens its longer practice sequence directly. Practice loads when you first open an exercise. Curriculum, Review and Progress share another on-demand download.
 
@@ -123,7 +123,7 @@ The pilot plays saved MP3s without an API key or a live generation request. A Ja
 
 The microphone is optional and requires a compatible browser running on localhost or HTTPS. A learner can speak aloud and compare against the example without turning it on. Record up to 45 seconds, listen to your take and try again. If a retake fails, the previous clip is still available. Recordings stay in the tab and are discarded when you leave the step. Speaking results are self-assessments.
 
-Progress and review dates are local to the browser and origin. The first visit to the new Japanese course imports the older Aobane progress on that origin. Opening a different host or port creates separate storage. Work in one tab. Use **Download progress** on the dashboard to keep a private JSON snapshot. In either built view, choose **Progress → Restore progress** to compare a file or recover a damaged save. You can [undo the last restore](docs/guest-store.md). Keep the download outside the browser before clearing site data.
+Progress and review dates are local to the browser and origin. The first visit to the new Japanese course imports the older Aobane progress on that origin. Opening a different host or port creates separate storage. Work in one tab. Use **Download progress** on the dashboard to keep a private JSON snapshot. Choose **Progress → Restore progress** to compare a file or recover a damaged save. You can [undo the last restore](docs/guest-store.md). Keep the download outside the browser before clearing site data.
 
 ### Learner profiles and API
 
@@ -137,7 +137,7 @@ The [hosting guide](infra/README.md) covers the Free plan, publishing from main 
 
 ### Test and extend
 
-Run the checks after installing dependencies. The browser checks exercise the most recent build in `dist/site/`, including [visual comparisons with the classic course](docs/frontend-architecture.md#visual-regression-checks).
+Run the checks after installing dependencies. Browser tests use the most recent build in `dist/site/`. CI also runs [visual comparisons with a pinned release and a separate rollback rehearsal](docs/frontend-architecture.md#visual-regression-checks).
 
 ```sh
 node tools/course-map.cjs check

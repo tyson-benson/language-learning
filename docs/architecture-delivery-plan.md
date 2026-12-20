@@ -8,7 +8,15 @@
 
 Use [The badge mix-up][badge], session `B01-E01-S009`, as the end-to-end test case. Use [The name on the sign, B01-E02](https://github.com/tyson-benson/language-learning/issues/8) to prove another episode can ship without a player edit. Story development, lesson QA and pilot recordings can continue throughout. Physical microphone testing is deferred and does not gate this sequence.
 
-## What the current release proves
+## Cutover status
+
+[PR #1312](https://github.com/tyson-benson/language-learning/pull/1312) is the rollback point. The next release moves word-guide interactions, player controls and exercise actions to Angular. Hosted and portable builds now have one entry point. Historical view links keep their lesson, reference and track. The raw course directory no longer starts a second application.
+
+The [release checks](frontend-architecture.md#rollout-and-recovery) exercise the old and new builds on one isolated origin before deployment. The independent visual reference stays pinned separately. The only planned Learn difference is removal of **Use classic view**.
+
+**Next after a verified Azure cutover** is step 5 below. Replace the remaining headless tests that call the old renderers, delete dormant markup, event paths and styles from the course scripts, and check both the source and packaged site. Retain the storage format, permanent IDs, route aliases, reference builds and original course media. Recheck the compiled playback benchmark before starting signed-in progress.
+
+## Evidence at the original review
 
 All 21 child issues were open at review. Several already have working implementations. Use the remaining acceptance checks to decide what to close.
 

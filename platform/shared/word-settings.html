@@ -1,12 +1,18 @@
+@let controls = guide();
 <div class="wg-tools">
-  <button type="button" data-wg="follow" aria-pressed="true" title="Highlight the spoken word">Follow audio</button>
-  <button type="button" data-wg="english" aria-pressed="false" [hidden]="!showEnglish()">English</button>
-  <button type="button" data-wg="options" aria-expanded="false" aria-controls="wg-options"><svg studioIcon="book"></svg> Word guide <svg studioIcon="chev"></svg></button>
+  <button type="button" data-wg="follow" [attr.aria-pressed]="controls?.preferences()?.follow ?? true"
+          (click)="controls?.toggle('follow')" title="Highlight the spoken word">Follow audio</button>
+  <button type="button" data-wg="english" [hidden]="!showEnglish()" [disabled]="controls?.bilingual() ?? false"
+          [attr.aria-pressed]="controls?.bilingual() || controls?.preferences()?.english || false"
+          [title]="controls?.bilingual() ? 'This chapter always pairs Japanese and English' : 'Show English translations'"
+          (click)="controls?.toggle('english')">English</button>
+  <button type="button" data-wg="options" [attr.aria-expanded]="controls?.expanded() ?? false" (click)="controls?.options()" aria-controls="wg-options"><svg studioIcon="book"></svg> Word guide <svg studioIcon="chev"></svg></button>
 </div>
-<div id="wg-options" hidden>
+<div id="wg-options" [hidden]="!controls?.expanded()">
   <div class="wg-setting">
     <strong>Word colours</strong>
-    <select id="wg-colours" aria-label="Word colours">
+    <select #colours id="wg-colours" aria-label="Word colours" [value]="controls?.preferences()?.colours ?? 'inspect'"
+            (change)="controls?.colours(colours.value)">
       <option value="inspect">On hover or tap</option>
       <option value="always">Always</option>
       <option value="off">Off</option>
@@ -25,7 +31,8 @@
         <div class="wg-sample wg-pair">
           <div class="wg-setting">
             <strong>{{sample.title}}</strong>
-            <button type="button" [attr.data-sample]="sample.id"><svg studioIcon="audio"></svg> Listen</button>
+            <button type="button" [attr.data-sample]="sample.id" (click)="controls?.listen(sample.id)"
+                    [attr.aria-busy]="controls?.listening() === sample.id ? 'true' : null"><svg studioIcon="audio"></svg> Listen</button>
           </div>
           <div class="wg-ja" lang="ja" [clip]="sample.id" [studioWords]="sample.japanese"></div>
           <div class="wg-en" [clip]="sample.id" [studioWords]="sample.english"></div>
