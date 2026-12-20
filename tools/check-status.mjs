@@ -22,9 +22,9 @@ export async function checkFrame(page, angular) {
   assert.equal(await page.locator('#course-name').textContent(),'青羽 · Japanese')
 }
 
-// Test the current release in both contexts. Older prototype fixtures
+// Compare built releases in separate contexts. Older prototype fixtures
 // don't provide the same guest-store and notification APIs.
-export async function checkStatus(browser, engine, base, serveMedia) {
+export async function checkStatus(browser, engine, base, serveMedia, classicBase = base) {
   const errors = [], diffs = []
   const pages = await Promise.all(['classic','dashboard'].map(async view=>{
     const context = await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'})
@@ -33,7 +33,7 @@ export async function checkStatus(browser, engine, base, serveMedia) {
     page.on('pageerror',error=>errors.push(error.message))
     if (serveMedia) await page.route(serveMedia.url,serveMedia.handle)
     await page.clock.install()
-    await page.goto(base+'?view='+view+'#core/beginner')
+    await page.goto((view==='classic'?classicBase:base)+'?view='+view+'#core/beginner')
     await page.locator('.plan-module summary').first().waitFor()
     await checkFrame(page,view==='dashboard')
     await page.addStyleTag({content:'* {animation:none!important;transition:none!important;scroll-behavior:auto!important}'})
@@ -99,7 +99,7 @@ export async function checkStatus(browser, engine, base, serveMedia) {
       const second = await page.context().newPage()
       const key = 'language-learning.ja-aobane.v1'
       try {
-        await second.goto(base+'?view=classic')
+        await second.goto(new URL('/?view=classic',page.url()).href)
         await second.locator('.dashboard-open').waitFor()
         await second.locator('#sound').click()
         await second.getByLabel('Slow down all examples').check()
@@ -119,6 +119,7 @@ export async function checkStatus(browser, engine, base, serveMedia) {
     console.log(engine,count-diffs.length+'/'+count,'identical header, footer and notice captures',JSON.stringify(diffs))
     assert.deepEqual(errors,[])
     assert.deepEqual(diffs,[])
+    return count
   } finally {
     await both(page=>page.context().close())
   }

@@ -10,12 +10,16 @@ const name = process.argv[2] ?? 'chromium'
 const engine = {chromium,webkit}[name]
 const repeats = Number(process.env.SAMPLES ?? 20)
 assert.ok([chromium,webkit].includes(engine) && Number.isSafeInteger(repeats) && repeats > 0)
-const root = resolve('web')
+const root = resolve('dist/site')
+const html = await readFile(resolve(root,'index.html'),'utf8')
+assert.match(html,/id="learning-shell"/,'Run npm run build first')
+assert.doesNotMatch(html,/name="learning-media" content="blob"/,'Use npm run build for the bundled timing check')
 const types = {'.css':'text/css','.html':'text/html; charset=utf-8','.mp3':'audio/mpeg',
   '.js':'text/javascript','.woff':'font/woff','.svg':'image/svg+xml','.webp':'image/webp'}
 const delay = 100
 let requests = []
 const server = createServer(async (req,res)=>{
+  const transfers = requests
   const path = new URL(req.url,'http://localhost').pathname
   const file = resolve(root,path==='/' ? 'index.html' : '.'+path)
   if (!file.startsWith(root+sep)) return res.writeHead(403).end()
@@ -31,7 +35,7 @@ const server = createServer(async (req,res)=>{
     const headers = {'Content-Type':types[extname(file)] || 'application/octet-stream',
       'Cache-Control':'no-store','Content-Length':bytes.length,'Accept-Ranges':'bytes'}
     if (range) headers['Content-Range']='bytes '+start+'-'+end+'/'+data.length
-    if (file.endsWith('.mp3')) requests.push(bytes.length)
+    if (file.endsWith('.mp3')) transfers.push(bytes.length)
     res.writeHead(range?206:200,headers).end(bytes)
   }
   if (file.endsWith('.mp3') || path.includes('/packages/')) setTimeout(reply,delay)
@@ -39,10 +43,10 @@ const server = createServer(async (req,res)=>{
 })
 
 const mobile = name==='webkit'
-const selectors = {
-  podcast:'[data-warm-lesson="badge-mix-up"]',
-  exercise:'[data-ar="hear"]',
-  slow:'[data-take="practice"]'
+const routes = {
+  podcast:'',
+  exercise:'?lesson=B01-01',
+  slow:'?lesson=badge-mix-up'
 }
 async function sample(browser,task,warm) {
   const page = await browser.newPage(mobile ?
@@ -52,41 +56,54 @@ async function sample(browser,task,warm) {
     await page.addInitScript(warm=>{
       if (!warm) Object.defineProperty(navigator,'connection',{value:{saveData:true}})
       const play = HTMLMediaElement.prototype.play
-      document.addEventListener('click',()=>window.started=performance.now(),true)
+      let started
+      document.addEventListener('click',()=>{
+        started = performance.now()
+        window.sample = null
+      },true)
       HTMLMediaElement.prototype.play=function(){
+        const click = started
         this.addEventListener('playing',()=>{
-          window.sample = {ms:Math.round(performance.now()-window.started),cached:this.src.startsWith('blob:')}
+          if (click !== undefined && click === started && !window.sample)
+            window.sample = {ms:Math.round(performance.now()-click),cached:this.src.startsWith('blob:')}
         },{once:true})
         return play.call(this)
       }
     },warm)
-    await page.goto('http://127.0.0.1:'+server.address().port+'/?view=classic')
-    await page.waitForSelector('.station-feature')
     requests = []
-    const button = page.locator(selectors[task]).first()
-    if (task==='podcast') await button.focus()
-    if (task==='exercise') await page.evaluate(()=>openArrival(0))
-    if (task==='slow') {
-      await page.evaluate(()=>openLesson(false,'badge-mix-up'))
-      await page.waitForSelector('#pod-title')
+    await page.goto('http://127.0.0.1:'+server.address().port+'/'+routes[task])
+    const activate = control=>mobile ? control.tap() : control.click()
+    const player = page.locator('studio-player')
+    let button
+    if (task==='podcast') {
+      button = page.locator('studio-learn .recording').filter({hasText:'The badge mix-up'})
+      await button.focus()
+    } else if (task==='exercise') {
+      button = page.locator('studio-arrival [data-session="B01-01"] [data-ar="hear"][data-line="0"]')
+    } else {
+      await player.locator('#pod-title').waitFor()
       await page.waitForTimeout(delay*2)
-      await page.locator('[data-chapter="1"]').click()
+      await activate(player.locator('[data-chapter="1"]'))
       await page.waitForFunction(()=>window.sample)
-      await page.evaluate(()=>window.sample=null)
+      button = player.locator('[data-take="practice"]')
     }
+    await button.waitFor()
     // Fixed think time applies to both policies. Measure only after the click.
     await page.waitForTimeout(delay*4)
-    if (mobile) await button.tap()
-    else await button.click()
+    await activate(button)
     await page.waitForFunction(()=>window.sample)
     const {ms,cached} = await page.evaluate(()=>window.sample)
     assert.equal(cached,warm,task+' did not use the expected source')
     await page.waitForTimeout(delay*2)
     const result = {ms, requests:requests.length, bytes:requests.reduce((a,b)=>a+b,0)}
+    if (task!=='exercise') assert.equal(await player.locator('h1').innerText(),'The badge mix-up')
     if (task==='slow') {
-      await page.locator('details.pod-transcript summary').click()
-      await page.locator('[data-cue="3"]').click()
-      await page.waitForFunction(()=>Number(document.querySelector('#pod-seek').value)>4)
+      assert.equal(await button.getAttribute('aria-pressed'),'true')
+      await activate(player.locator('details.pod-transcript summary'))
+      const cue = player.locator('[data-cue="3"]')
+      await activate(cue)
+      await player.locator('[data-cue="3"][aria-current="true"]').waitFor()
+      await page.waitForFunction(()=>Number(document.querySelector('#pod-seek').value)>9)
     }
     return result
   } finally { await page.close() }
@@ -97,8 +114,8 @@ await once(server,'listening')
 let browser
 try {
   browser = await engine.launch({executablePath:process.env[name.toUpperCase()+'_PATH']})
-  console.log(name,browser.version(),mobile?'mobile viewport':'desktop',repeats,'samples per case')
-  for (const task of Object.keys(selectors)) {
+  console.log('Angular bundled',name,browser.version(),mobile?'mobile viewport':'desktop',repeats,'samples per case')
+  for (const task of Object.keys(routes)) {
     const results = {cold:[],warm:[]}
     for (let i=0;i<repeats;i++) {
       for (const policy of ['cold','warm']) results[policy].push(await sample(browser,task,policy==='warm'))

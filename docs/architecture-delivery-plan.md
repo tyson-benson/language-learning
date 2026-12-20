@@ -1,0 +1,127 @@
+# Aobane architecture delivery plan
+
+20 December 2026 · [Architecture epic #1281][epic] · Reviewed against [main at e436e78][base]
+
+## Decision
+
+**Make Angular the only learner interface before building signed-in progress into the UI.** First separate the course, playback, review and save operations that the current Angular screens still call through the original JavaScript application. Keep the current guest storage format during the interface cutover. Change the authoritative store in a separate release so each change can be reversed independently.
+
+Use [The badge mix-up][badge], session `B01-E01-S009`, as the end-to-end test case. Use [The name on the sign, B01-E02](https://github.com/tyson-benson/language-learning/issues/8) to prove another episode can ship without a player edit. Story development, lesson QA and pilot recordings can continue throughout. Physical microphone testing is deferred and does not gate this sequence.
+
+## What the current release proves
+
+All 21 child issues were open at review. Several already have working implementations. Use the remaining acceptance checks to decide what to close.
+
+| Area | Evidence on main | Remaining gap |
+| --- | --- | --- |
+| Angular and playback | [PR #1309][angular] made Angular the hosted default. [The release run][run] passed 179 tests, 130 Chromium image comparisons and touch journeys in Chromium and WebKit. | Classic still starts direct file opens and handles failed loads. The [timing harness][timing] still opens classic and calls global functions. |
+| Course delivery | The production CLI and application share a course reader. The compiler supports inserting another sequence in the first episode. | [The compiler][compiler] restricts station and sequence sessions to B01-E01. [Curriculum and practice navigation][pages] still assume a fixed arrival episode and single scene lookup. |
+| Guest progress | [The event contract][events] covers nine kinds of activity. Guest backup, conflict preview, restore and undo work. | [The guest writer][guest] derives only checkpoints, practice positions and completions. It writes localStorage before queuing the IndexedDB mirror. A crash can preserve the visible result without the event needed for sync. |
+| Media | The release produced a 4.36 MB, 90-file site in the split test. The Azure publication used the bundled 34.92 MB, 299-file site, including 26.54 MB of MP3s. | The split figure excludes external media. Live Blob delivery, old-client compatibility, rollback and spend still need evidence. |
+| Accounts | The [Functions API and staging template][api] and [Entra profile flow][identity] exist. | The deployed learner experience is guest-only. The staging store is disposable. A profile login does not carry course history between devices. |
+
+## Work sequence
+
+The numbers below give priority when one engineer is available. With parallel capacity, start the Blob rehearsal immediately and API staging as soon as the event contract is confirmed. The first two pull requests are detailed [below](#next-implementation).
+
+| Order | Work | Evidence to move on |
+| --- | --- | --- |
+| 1 | Confirm the event contract [#1283][i1283], finish the service boundaries [#1284][i1284] and capture the Angular decision [#1288][i1288]. | One B01 session runs through typed services from deep link to resume. A headless test and the browser agree on IDs, review due dates, practice turn and audio position. Preserve the production timing calculation. |
+| 2 | Finish Angular-only delivery using the removal plan below. Rerun [#1282][i1282] on the compiled application. | No classic UI in hosted or portable builds. Old links and saves work. Prove rollback with the same storage version. Compare cold and warm playback median, p95, bytes and requests for the podcast, exercise and slow take. |
+| 3 | Generalise publishing [#1287][i1287] and finish the guest journal [#1286][i1286]. Both can start after step 1. Land the storage change after step 2. | Insert an E02 session without player changes. Replay a real attempt, grade and bookmark after an interruption. Retain the 24 existing playable sessions and the B01-E03-S001 bus scene mapping. |
+| 4 | Complete isolated API staging [#1289][i1289], then exercise identity [#1290][i1290] and build durable SQL storage [#1291][i1291] in parallel. | Two learners sharing a browser stay isolated. One learner can keep two Japanese courses and another language separate. Restart the worker, repeat an event submission and rebuild the same state from SQL. Guest study survives an API outage. |
+| 5 | Implement cross-device sync [#1292][i1292] after #1286, #1290 and #1291. Extend recovery [#1293][i1293] to the account. | Preview a guest import. Complete an offline review, interrupt upload, reconnect twice and resume on another browser. Verify identical due dates, attempts and active time. Test competing bookmarks, expired sessions, export, undo and deletion from a stale device. |
+| 6 | Rehearse recovery and release [#1294][i1294] once #1285, #1287, #1292 and #1293 are demonstrated. | Restore a database backup in isolation, rebuild progress and honour later deletions. Move from an old B01 save through sign-in, offline study, device loss and E02 resume. Record restore time, possible data loss, operating cost and a go, limited-batch or hold decision. |
+| 7 | Build the [dictionary #1295][i1295] → [skill-specific review #1296][i1296] → [retention and active time #1297][i1297] → [daily plan #1298][i1298]. | Save a sense in one track, encounter it in another, and explain why a skill is due in a five-minute session. Preserve original review history when changing schedulers. |
+| 8 | Add [authored revision stories #1302][i1302] after the daily plan. Separately use [speech pilot #3][pilot] and #1294 to inform [private speech feedback #1300][i1300], then [branching conversation #1301][i1301]. | Revision stories can ship independently of speech assessment. Retain guided practice, explicit upload consent and an ungraded path. |
+
+**Start two independent rehearsals early.** For [#1285][i1285], test public course media on Blob with the existing site origin, immutable URLs, seeking, CORS, cache behaviour, cost alerts and a rehearsed return to bundled media. Keep learner data private. For #1289, measure staging latency and spend, verify outages and rehearse API rollback. Schedule each live cutover separately from frontend removal.
+
+**Travel downloads [#1299][i1299] can start once #1282, #1285, #1287 and #1292 are proven.** Run this alongside personalisation. Verify an episode opens from a cold offline start with its recordings, timed words, art and references. Removing it must preserve progress. A portable file build and a hosted offline download are separate capabilities.
+
+**Content expansion follows the epic.** Continue writing and QA now. Consider small recording batches after #1282–#1287 are verified. Prefer broad production after the #1294 rehearsal. The Angular decision alone does not demonstrate readiness for bulk recording.
+
+## Final removal of the classic frontend
+
+Track removal separately from the [pilot decision #1288][i1288]. The first two changes overlap with [#1284][i1284]. The last three should finish before adding signed-in progress to any screen. Do not wait for SQL, sync or the broader #1294 rehearsal to remove duplicate UI.
+
+### 1. Preserve independent regression evidence
+
+- Pin the last approved dual-view revision and its browser, fonts, fixtures and screenshot settings. Capture the existing 130 comparisons as independent references, plus the approved Angular Learn dashboard at 320, 390, 768 and 1280 pixels. Store the reference outside the site artifact. Fail comparisons if the reference is missing or both sides point at the candidate.
+- Add explicit browser runs for bundled HTTP, direct `file:` startup and staged split media. The [current workflow][workflow] runs browser tests immediately after a split build, so the conditional file journey in [check-shell][checks] is skipped there. Keep file testing automated. Use Azure for manual previews.
+- Move the playback benchmark to the compiled site and use learner controls instead of global course functions. Preserve focus, keyboard, touch, transcript seek, dictionary, simulated recording, audio interruption and saved-progress checks.
+
+### 2. Extract the behaviour that must survive deletion
+
+- Trace the [catalogue][catalogue] and [boot sequence][boot] through `app.js`, `studio-pages.js` and [the Aobane adapter][adapter]. Give typed services ownership of route resolution, package loading, playback and recording teardown, practice scoring, review scheduling and progress writes. Keep Japanese-specific mappings in the adapter.
+- Start with B01-E01-S009. Exercise a deep link, slow take, transcript seek, a practice turn, a review grade, exit and reload. Assert one player, one set of listeners and one recorded decision per action. Opening a reference must interrupt and resume the existing player.
+- Keep data-only course scripts, JSON, permanent IDs, aliases, the shared timing reader, MP3s, word alignments, CSS and reusable media code. A plain JavaScript data file or audio engine does not constitute a second frontend.
+
+### 3. Give Angular sole control of the interface
+
+- Move startup and navigation into a single Angular root. Replace the [frame swap][frame], duplicate header listeners, course picker, footer and notification handover. Retain accessible landmarks and one live region per message.
+- Move loading, retry and return controls from `packages.js`, the outer shelf dialog and focus handling from `shelf.js`, and residual word-guide, player, practice and reader DOM interactions into Angular. Keep feature downloads lazy.
+- Replace the [bridge's automatic classic fallback][bridge] with a recovery screen after the existing 15-second timeout or a download error. If a feature fails, offer retry and return to Learn. If the root cannot start, show a minimal static reload message. If the storage bridge is missing or incompatible, block writes. A late script must never replace a newer page or restart audio.
+
+### 4. Rehearse the cutover
+
+- Build an Angular-only candidate for both hosted and extracted use. Replace the raw `web/` authoring preview with a compiled preview. Preserve direct disk use without requiring a server. Keep old `?view=classic` and `?view=dashboard` links working as aliases to Angular, including course, lesson, reference and track hash. Check `?view=classic&lesson=meet-ren&reference=desu`, `?lesson=B01-09` and `#core/advanced` explicitly.
+- Save progress on the last compatible dual-view build, open the candidate on the same origin, advance a turn and grade a card. Redeploy the previous compatible artifact, verify both changes, then return to Angular and verify again. Include conflict, damaged-save, undo, failed script and cached-tab cases.
+- Keep the previous tested deployment and its media available outside the active site. Roll back the release if progress, navigation, audio or startup regresses. Do not clear browser data. After a storage format change, use only a rollback build that understands that format.
+
+### 5. Delete and verify
+
+- Delete duplicate page templates, inline handlers, classic-only styles, view selectors and toggles, the two-way frame swap, classic fallback callbacks, unused entry scripts and obsolete comparison branches. Remove dependencies from the catalogue and build. Keep legacy **data** readers and alias tests.
+- Inspect source and the packaged site. [The site builder][builder] copies files recursively, so unreachable scripts may still ship. Fail CI if removed UI assets, classic routes or view controls return, or if the Angular build can compare itself to itself.
+- Verify the live Azure homepage, old bookmarked URLs, B01 listening and practice, saved review dates, backup and restore. Record browser results, before/after site size, rollback revision and the removal decision in the epic. Retire the temporary release fallback only after those checks pass.
+
+## Next implementation
+
+**First PR — Protect the B01 journey before removing the second renderer.** Freeze the reference images, add the compiled bundled and direct-file test jobs, and run the benchmark against the Angular controls. Keep production behaviour and storage unchanged.
+
+**Second PR — Move B01 control flow behind typed services.** Route the same session through a test adapter and the real player. Verify the saved cue, practice turn and review result are unchanged. This is the first production change and enables the E02 and guest-journal work.
+
+For #1286, capture real actions at their source. Store the event, current progress and pending upload in one IndexedDB transaction. Preserve old summaries without inventing history, retain local-only recovery when IndexedDB is denied and test a crash at commit time. For #1287, verify multiple sessions per episode, a specialist track and a second language with temporary fixtures. Check register totals and unchanged durations for existing material.
+
+[epic]: https://github.com/tyson-benson/language-learning/issues/1281
+[base]: https://github.com/tyson-benson/language-learning/tree/e436e78a9f66fcc9e05d23aae20c4c5309f6e825
+[angular]: https://github.com/tyson-benson/language-learning/pull/1309
+[badge]: https://github.com/tyson-benson/language-learning/blob/e436e78a9f66fcc9e05d23aae20c4c5309f6e825/courses/ja/aobane/modules/B01/episodes/E01/sessions/S009/session.json
+[run]: https://github.com/tyson-benson/language-learning/actions/runs/50591050923
+[pilot]: https://github.com/tyson-benson/language-learning/issues/3
+[i1282]: https://github.com/tyson-benson/language-learning/issues/1282
+[i1283]: https://github.com/tyson-benson/language-learning/issues/1283
+[i1284]: https://github.com/tyson-benson/language-learning/issues/1284
+[i1285]: https://github.com/tyson-benson/language-learning/issues/1285
+[i1286]: https://github.com/tyson-benson/language-learning/issues/1286
+[i1287]: https://github.com/tyson-benson/language-learning/issues/1287
+[i1288]: https://github.com/tyson-benson/language-learning/issues/1288
+[i1289]: https://github.com/tyson-benson/language-learning/issues/1289
+[i1290]: https://github.com/tyson-benson/language-learning/issues/1290
+[i1291]: https://github.com/tyson-benson/language-learning/issues/1291
+[i1292]: https://github.com/tyson-benson/language-learning/issues/1292
+[i1293]: https://github.com/tyson-benson/language-learning/issues/1293
+[i1294]: https://github.com/tyson-benson/language-learning/issues/1294
+[i1295]: https://github.com/tyson-benson/language-learning/issues/1295
+[i1296]: https://github.com/tyson-benson/language-learning/issues/1296
+[i1297]: https://github.com/tyson-benson/language-learning/issues/1297
+[i1298]: https://github.com/tyson-benson/language-learning/issues/1298
+[i1299]: https://github.com/tyson-benson/language-learning/issues/1299
+[i1300]: https://github.com/tyson-benson/language-learning/issues/1300
+[i1301]: https://github.com/tyson-benson/language-learning/issues/1301
+[i1302]: https://github.com/tyson-benson/language-learning/issues/1302
+[timing]: https://github.com/tyson-benson/language-learning/blob/e436e78a9f66fcc9e05d23aae20c4c5309f6e825/tools/check-playback.mjs
+[compiler]: https://github.com/tyson-benson/language-learning/blob/e436e78a9f66fcc9e05d23aae20c4c5309f6e825/tools/sessions.cjs
+[pages]: https://github.com/tyson-benson/language-learning/blob/e436e78a9f66fcc9e05d23aae20c4c5309f6e825/web/courses/ja/aobane/studio-pages.js
+[events]: https://github.com/tyson-benson/language-learning/blob/e436e78a9f66fcc9e05d23aae20c4c5309f6e825/platform/learning-events.ts
+[guest]: https://github.com/tyson-benson/language-learning/blob/e436e78a9f66fcc9e05d23aae20c4c5309f6e825/platform/guest-store.ts
+[api]: https://github.com/tyson-benson/language-learning/blob/e436e78a9f66fcc9e05d23aae20c4c5309f6e825/infra/api/README.md
+[identity]: https://github.com/tyson-benson/language-learning/blob/e436e78a9f66fcc9e05d23aae20c4c5309f6e825/docs/identity.md
+[workflow]: https://github.com/tyson-benson/language-learning/blob/e436e78a9f66fcc9e05d23aae20c4c5309f6e825/.github/workflows/azure-static-web-apps.yml
+[checks]: https://github.com/tyson-benson/language-learning/blob/e436e78a9f66fcc9e05d23aae20c4c5309f6e825/tools/check-shell.mjs
+[catalogue]: https://github.com/tyson-benson/language-learning/blob/e436e78a9f66fcc9e05d23aae20c4c5309f6e825/web/catalog.js
+[boot]: https://github.com/tyson-benson/language-learning/blob/e436e78a9f66fcc9e05d23aae20c4c5309f6e825/web/shared/boot.js
+[adapter]: https://github.com/tyson-benson/language-learning/blob/e436e78a9f66fcc9e05d23aae20c4c5309f6e825/platform/aobane/adapter.ts
+[frame]: https://github.com/tyson-benson/language-learning/blob/e436e78a9f66fcc9e05d23aae20c4c5309f6e825/platform/frame.ts
+[bridge]: https://github.com/tyson-benson/language-learning/blob/e436e78a9f66fcc9e05d23aae20c4c5309f6e825/platform/bridge.ts
+[builder]: https://github.com/tyson-benson/language-learning/blob/e436e78a9f66fcc9e05d23aae20c4c5309f6e825/infra/build-site.cjs

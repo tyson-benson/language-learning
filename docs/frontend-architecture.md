@@ -83,6 +83,12 @@ The build limits the bridge to 16,000 compressed bytes, the dashboard to 115,000
 
 ## Visual regression checks
 
+CI renders the [approved dual-view release](https://github.com/tyson-benson/language-learning/commit/e436e78a9f66fcc9e05d23aae20c4c5309f6e825) from a second checkout. A separate loopback origin serves that release's bundled assets. The candidate uses its own code, styles and staged media. The two sites share only the runner's browser and fonts. All 130 paired captures compare the candidate's Angular screens with the pinned classic screens. Four more compare the default Learn screen with the pinned Angular dashboard at 320, 390, 768 and 1280 pixels. A missing reference, wrong commit, dirty tracked sources, shared site directory, incomplete set or different pixels fails this run.
+
+To reproduce the release comparison, build the candidate and put a clean checkout of the workflow's `VISUAL_REFERENCE` commit with expanded LFS files in `dist/reference`. Run `npm ci --ignore-scripts` and `npm run build` inside that checkout. From the repository root, run `npm run test:browser -- chromium --reference "$VISUAL_REFERENCE"` with that full commit ID. Set `KEEP_VISUAL=1` to retain PNG pairs under `dist/visual/chromium/`. The reference stays outside `dist/site/`. Change the pinned commit only after reviewing intentional visual differences. The local command without a reference compares the current two renderers.
+
+CI also builds with bundled media and runs `npm run test:browser -- chromium --bundled-only` before the split-media build. This covers HTTP and a direct disk open separately. See [Angular playback measurements](playback.md) for the warmed and cold controls.
+
 The original reference is the [pre-Angular course](https://github.com/tyson-benson/language-learning/tree/2fbe2b2bef6f4f36b3b1d9646d43ca851d10ff65/web). Before shared CSS corrections, all 18 screenshot pairs matched that version in Chromium and all 18 matched in WebKit. The comparison caught incorrect speaker artwork and an extra stroke on the play icon. The approved Learn dashboard keeps its distinct layout and shares the original track controls with Curriculum and Progress.
 
 The two views now share intentional fixes. Track colours and heights stay consistent. Review filters form balanced rows. The Progress summary has space above the log and the Foundations chevron fits its button. In expanded modules the skills align, links have their own lines and saved examples are legible. The Love track centres the character in the mobile crop.

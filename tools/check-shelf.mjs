@@ -4,7 +4,7 @@ import {mkdir, writeFile} from 'node:fs/promises'
 // Exercise the same shelf over the same lesson with two independent learners.
 // Record only the dialog so changes behind its translucent backdrop cannot
 // mask regressions in its scrollable body, fixed heading or return control.
-export async function checkShelf(browser,engine,base,serveMedia) {
+export async function checkShelf(browser,engine,base,serveMedia, classicBase = base) {
   const reference = process.env.PROTOTYPE_ORIGIN
   if (reference && !['127.0.0.1','localhost'].includes(new URL(reference).hostname))
     throw Error('Serve the prototype on loopback')
@@ -87,7 +87,7 @@ export async function checkShelf(browser,engine,base,serveMedia) {
   try {
     const widths = [390,320,768,1280]
     await both(async (page,view)=>{
-      const origin = view==='classic' && reference ? reference : base
+      const origin = view==='classic' ? reference || classicBase : base
       await page.goto(origin+'?view='+view+'&lesson=FB02')
       await page.locator('.lessonbar').waitFor()
       await page.addStyleTag({content:'* {animation:none!important;transition:none!important;scroll-behavior:auto!important}'})
@@ -273,6 +273,7 @@ export async function checkShelf(browser,engine,base,serveMedia) {
     console.log(engine,count-diffs.length+'/'+count,'identical shelf captures',JSON.stringify(diffs))
     assert.deepEqual(errors,[])
     if (!reference) assert.deepEqual(diffs,[],'Inspect the pairs in '+output)
+    return count
   } finally {
     await both(page=>page.close())
   }

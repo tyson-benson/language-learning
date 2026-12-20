@@ -1,5 +1,8 @@
 // End-to-end checks use only the assembled files. Intercept split Blob URLs
 // from the staged release so PRs never need Azure credentials or live media.
+import {checkLearn} from './check-learn.mjs'
+import {checkBundled} from './check-bundled.mjs'
+import {execFileSync} from 'node:child_process'
 import {checkMobile,checkNativeRecording} from './check-mobile.mjs'
 import {checkDialogs} from './check-dialogs.mjs'
 import {checkLayout} from './check-layout.mjs'
@@ -12,11 +15,10 @@ import {checkRecording} from './check-recording.mjs'
 import {checkPlayer} from './check-player.mjs'
 import {checkScreens} from './check-screens.mjs'
 import {chromium, webkit} from 'playwright'
-import {readFile} from 'node:fs/promises'
+import {readFile, realpath} from 'node:fs/promises'
 import {existsSync} from 'node:fs'
 import {createServer} from 'node:http'
 import {extname, resolve, sep} from 'node:path'
-import {pathToFileURL} from 'node:url'
 import {once} from 'node:events'
 import assert from 'node:assert/strict'
 
@@ -30,16 +32,18 @@ const media = new Map(release?.files.map(file=>[release.base + '/' + file.blob, 
 const types = {'.html':'text/html; charset=UTF-8','.css':'text/css','.js':'text/javascript',
   '.webp':'image/webp','.svg':'image/svg+xml','.woff':'font/woff','.mp3':'audio/mpeg'}
 let waitForShell, delayedBundle
-const server = createServer(async(req,res)=>{
-  const path = new URL(req.url,'http://localhost').pathname
-  if (waitForShell && path.startsWith('/'+delayedBundle+'-')) await waitForShell
-  const file = resolve(site,path==='/'?'index.html':'.'+path)
-  if (!file.startsWith(site+sep)) return res.writeHead(403).end()
-  const bytes = await readFile(file).catch(()=>null)
-  if (!bytes) return res.writeHead(404).end()
-  const {status,headers,body} = response(bytes,req.headers.range,types[extname(file)])
-  res.writeHead(status,headers).end(body)
-})
+function serve(root) {
+  return createServer(async(req,res)=>{
+    const path = new URL(req.url,'http://localhost').pathname
+    if (root===site && waitForShell && path.startsWith('/'+delayedBundle+'-')) await waitForShell
+    const file = resolve(root,path==='/'?'index.html':'.'+path)
+    if (!file.startsWith(root+sep)) return res.writeHead(403).end()
+    const bytes = await readFile(file).catch(()=>null)
+    if (!bytes) return res.writeHead(404).end()
+    const {status,headers,body} = response(bytes,req.headers.range,types[extname(file)])
+    res.writeHead(status,headers).end(body)
+  })
+}
 function response(bytes,range,type) {
   const parts = range?.match(/^bytes=(\d+)-(\d*)$/)
   const start = Number(parts?.[1] || 0)
@@ -48,14 +52,46 @@ function response(bytes,range,type) {
   if (parts) headers['Content-Range']='bytes '+start+'-'+end+'/'+bytes.length
   return {status:parts?206:200,headers,body:bytes.subarray(start,end+1)}
 }
+const server = serve(site)
+let referenceServer
+async function listen(server) {
+  server.listen(0,'127.0.0.1')
+  await once(server,'listening')
+  return 'http://127.0.0.1:'+server.address().port
+}
+
+// Use a separate, immutable checkout. Historical prototype mode intentionally
+// allows differences, so never combine it with a required release comparison.
+async function startReference() {
+  const revision = process.argv[process.argv.indexOf('--reference')+1]
+  assert.match(revision ?? '',/^[a-f0-9]{40}$/,'Specify the pinned reference commit')
+  assert.ok(!process.env.PROTOTYPE_ORIGIN,'Historical mode cannot verify a release')
+  const cwd = resolve('dist/reference')
+  const git = (...args)=>execFileSync('git',args,{cwd,encoding:'utf8'}).trim()
+  assert.equal(await realpath(git('rev-parse','--show-toplevel')),await realpath(cwd))
+  assert.equal(git('rev-parse','HEAD'),revision,'Unexpected visual reference')
+  git('diff','--exit-code','HEAD','--','platform','web','infra','tools')
+  const root = await realpath(resolve(cwd,'dist/site'))
+  assert.notEqual(root,await realpath(site),'The reference must be built separately')
+  assert.ok(existsSync(resolve(root,'index.html')),'Build the reference checkout first')
+  referenceServer = serve(root)
+  console.log('Comparing against approved release',revision)
+  return await listen(referenceServer)+'/'
+}
 const browser = await browserType.launch({executablePath:process.env[engine.toUpperCase()+'_PATH']})
 const errors = []
 const key = 'language-learning.ja-aobane.v1'
 async function run() {
-  server.listen(0,'127.0.0.1')
-  await once(server,'listening')
-  const origin='http://127.0.0.1:'+server.address().port
-  const base=origin+'/'
+  const origin = await listen(server)
+  const base = origin+'/'
+  const pinned = process.argv.includes('--reference')
+  const bundledOnly = process.argv.includes('--bundled-only')
+  const mobileOnly = process.argv.includes('--mobile-only')
+  assert.ok([pinned,bundledOnly,mobileOnly].filter(Boolean).length<=1,'Choose one browser suite')
+  if (bundledOnly) assert.ok(!release,'Build the bundled site for --bundled-only')
+  if (!release && !mobileOnly) await checkBundled(browser,engine,base,site)
+  if (bundledOnly) return
+  const classicBase = pinned ? await startReference() : base
   async function serveMedia(route) {
     const request=route.request()
     const file=media.get(request.url())
@@ -67,7 +103,7 @@ async function run() {
   const staged = release && {url:release.base+'/**',handle:serveMedia}
   await checkMobile(browser,engine,base,staged)
   await checkNativeRecording(browser,engine,base,staged)
-  if (process.argv.includes('--mobile-only')) {
+  if (mobileOnly) {
     await checkRecording(browser,engine,base,staged)
     return
   }
@@ -342,19 +378,6 @@ async function run() {
   assert.match(await page.locator('#save').innerText(),/^Session only/)
   assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),'{broken')
   assert.equal(await page.getByRole('button',{name:'Download progress'}).count(),0)
-  if (!release) {
-    const offline = pathToFileURL(resolve(site,'index.html')).href
-    await page.goto(offline)
-    await visible('.dashboard-open')
-    await page.goto(offline+'?view=dashboard')
-    await visible('#session-title')
-    await click('.recording')
-    await visible('studio-player .pod')
-    await click('[data-control="practice"]')
-    await visible('studio-practice .lesson')
-    await click('[data-page="progress"]')
-    await visible('studio-progress .metric')
-  }
   const learner=await browser.newPage({viewport,hasTouch:engine==='webkit'})
   learner.setDefaultTimeout(9000)
   learner.on('pageerror',err=>{errors.push(err.message);console.error(err)})
@@ -364,26 +387,31 @@ async function run() {
   await page.close()
   assert.deepEqual(errors,[])
   console.log(engine,release?'split':'bundled + file','dashboard, playback, review, guest backup and fallback passed')
-  await checkStatus(browser,engine,base,staged)
+  if (pinned) await checkLearn(browser,engine,base,classicBase,staged)
+  const compare = check=>check(browser,engine,base,staged,classicBase)
+  let pairs = await compare(checkStatus)
   await checkRecovery(browser,base,staged)
   // Collect both views' regression results, even when the first comparison fails.
   const failures = []
   for (const check of [checkPlayer, checkPractice]) {
-    try { await check(browser,engine,base,staged) }
+    try { pairs += await compare(check) }
     catch (error) { console.error(error); failures.push(error) }
   }
   if (failures.length) throw new AggregateError(failures,'Player or practice regression')
-  await checkLayout(browser,engine,base,staged)
-  await checkDialogs(browser,engine,base,staged)
+  pairs += await compare(checkLayout)
+  pairs += await compare(checkDialogs)
   await checkRecording(browser,engine,base,staged)
-  await checkShelf(browser,engine,base,staged)
-  await checkReader(browser,engine,base,staged)
+  pairs += await compare(checkShelf)
+  pairs += await compare(checkReader)
+  if (pinned) assert.equal(pairs,130,'Incomplete visual baseline')
 }
 
 try {
   await run()
 } finally {
   await browser.close()
+  referenceServer?.closeAllConnections()
+  referenceServer?.close()
   server.closeAllConnections()
   server.close()
 }

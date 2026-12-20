@@ -24,6 +24,8 @@ jobs:
   studio:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      VISUAL_REFERENCE: e436e78a9f66fcc9e05d23aae20c4c5309f6e825 # Last approved dual-view release
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -41,6 +43,24 @@ jobs:
           node tools/course-map.cjs check
           node tools/sessions.cjs check
           node --test
+      - name: Check bundled HTTP, extracted files and Angular playback
+        run: |
+          npx playwright install --with-deps chromium webkit
+          npm run build
+          npm run test:browser -- chromium --bundled-only
+          SAMPLES=2 node tools/check-playback.mjs chromium
+      - name: Check out the independent visual reference
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ env.VISUAL_REFERENCE }}
+          path: dist/reference
+          lfs: true
+          persist-credentials: false
+      - name: Build the pinned reference outside the publication package
+        working-directory: dist/reference
+        run: |
+          npm ci --ignore-scripts
+          npm run build
       - name: Exercise split delivery without Azure credentials
         run: |
           node infra/build-site.cjs --media-base https://samplemedia.blob.core.windows.net/media
@@ -48,8 +68,7 @@ jobs:
           node infra/size.mjs dist/site
       - name: Exercise the dashboard and player with local media
         run: |
-          npx playwright install --with-deps chromium webkit
-          npm run test:browser
+          npm run test:browser -- chromium --reference "$VISUAL_REFERENCE"
           npm run test:browser -- webkit --mobile-only
       - name: Check the configured publication package
         run: |
