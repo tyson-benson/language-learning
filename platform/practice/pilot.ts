@@ -58,6 +58,7 @@ export class PilotComponent {
   private readonly lesson = viewChild.required<ElementRef<HTMLElement>>('lesson')
   private readonly answers = viewChild<ElementRef<HTMLElement>>('answers')
   private readonly answerStatus = viewChild<ElementRef<HTMLElement>>('answerStatus')
+  private readonly replyTitle = viewChild<ElementRef<HTMLElement>>('replyTitle')
   private readonly replyPanel = viewChild<ElementRef<HTMLElement>>('replyPanel')
   private readonly comparison = viewChild<ElementRef<HTMLElement>>('comparison')
 
@@ -88,6 +89,7 @@ export class PilotComponent {
     this.reply.set(this.api().turn(swap))
     // Register the new word nodes before the first playback callback.
     this.changes.detectChanges()
+    if (!swap) this.replyTitle()?.nativeElement.focus({preventScroll:true})
     this.api().play('reply')
     this.replyPanel()?.nativeElement.scrollIntoView({block:'nearest'})
   }

@@ -195,7 +195,7 @@
           </div>
           <div id="clip" studioClip></div>
           <p class="small">Recording is optional. Your clip stays in this tab until you leave the step.</p>
-          <div #model id="ar-model" [hidden]="!modelShown()">
+          <div #model id="ar-model" tabindex="-1" role="group" aria-label="Example answer" [hidden]="!modelShown()">
             @for (line of task.models; track line.index) { <div (listen)="data.act($event,feedback)" [stationExample]="line"></div> }
             <div style="display:contents" practiceGuide></div>
             @if (task.coach) { <div class="note">{{task.coach}}</div> }

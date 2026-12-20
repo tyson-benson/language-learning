@@ -129,6 +129,7 @@ export async function checkPractice(browser,engine,base,serveMedia, classicBase 
     await compare('mic-denied',[320,390])
     await button('See one possible answer')
     await button('Hear the reply')
+    await pages[1].page.locator('#reply h3:focus').waitFor()
     await button('Try a different reply')
     await button('Compare and self-assess')
     await both(async page=>{
@@ -182,6 +183,7 @@ export async function checkPractice(browser,engine,base,serveMedia, classicBase 
     await click('[data-ar="swap"]')
     await both(page=>page.locator('#ar-swap button:focus').waitFor())
     await click('[data-ar="model"]')
+    await pages[1].page.locator('#ar-model:focus').waitFor()
     await compare('swap')
     await denyRecording()
     await click('[data-ar="supported"]')

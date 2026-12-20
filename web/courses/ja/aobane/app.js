@@ -232,7 +232,9 @@ function sampleVoice(clip){
 }
 function setExampleSpeed(slow){db.slow=slow;save()}
 function settings(){
- interruptRecording()
+ // Invalidate the next scheduled line as well as stopping the current clip.
+ if(storyPlaying)stopLines()
+ else stopAudio()
  lessonDeck?.pause()
  const clips=Object.keys(recordings)
  const samples=Object.entries(cast).map(([key,actor])=>({

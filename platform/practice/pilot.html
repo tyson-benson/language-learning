@@ -98,7 +98,7 @@
         <div #replyPanel id="reply">
           @if (reply(); as line) {
             <div class="divider"></div>
-            <h3>Your second turn</h3>
+            <h3 #replyTitle tabindex="-1">Your second turn</h3>
             <p class="label">{{line.speaker}}</p>
             <div class="sample">
               <div style="display:contents" [practicePair]="line.clip" [optional]="true"></div>

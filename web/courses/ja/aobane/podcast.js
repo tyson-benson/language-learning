@@ -143,7 +143,7 @@ function lessonSlideshow(stage, tracks, base, resolve = path=>path) {
   return lessonSlides(tracks,base,resolve,(...images)=>stage.replaceChildren(...images))
 }
 
-// Classic and Angular views share the same playlist, timing and actions.
+// The player and headless fixtures share the playlist, timing and actions.
 // Preserve the requested lesson and reference if the player needs a retry.
 function openLesson(autoplay = false, id='meet-ren', onReady) {
   const lesson = audioLessons.get(id)
@@ -378,7 +378,7 @@ function openLesson(autoplay = false, id='meet-ren', onReady) {
   }
 }
 
-// The raw course and explicit classic links still use this renderer.
+// Retained for headless fixtures until duplicate renderers are removed.
 function classicPlayer(lesson,practiceLabel,options,multipleTakes) {
   const {short,chapters:originals} = lesson
   const takes = options.map(([key,label]) => `<button type="button" data-take="${key}">${label}</button>`).join('')

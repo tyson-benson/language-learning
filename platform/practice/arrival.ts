@@ -167,7 +167,9 @@ export class ArrivalComponent {
     showModel: () => {
       this.modelShown.set(true)
       this.changes.detectChanges()
-      this.model()?.nativeElement.scrollIntoView({block:'nearest'})
+      const model = this.model()?.nativeElement
+      model?.focus({preventScroll:true})
+      model?.scrollIntoView({block:'nearest'})
     }
   }
 }

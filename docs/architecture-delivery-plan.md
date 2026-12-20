@@ -85,9 +85,9 @@ Track removal separately from the [pilot decision #1288][i1288]. The first two c
 
 ## Next implementation
 
-**First PR — Protect the B01 journey before removing the second renderer.** Freeze the reference images, add the compiled bundled and direct-file test jobs, and run the benchmark against the Angular controls. Keep production behaviour and storage unchanged.
-
-**Second PR — Move B01 control flow behind typed services.** Route the same session through a test adapter and the real player. Verify the saved cue, practice turn and review result are unchanged. This is the first production change and enables the E02 and guest-journal work.
+1. Replace test dependencies on the fallback markup in `app.js`, `podcast.js`, `word-guide.js`, `arrivals.js`, `badge-desk.js`, `love.js` and `shelf.js`. Keep service tests for scoring, bookmarks and grade dates. Use the compiled browser suite for rendered output and focus.
+2. Delete the duplicate renderers, classic handlers and their remaining styles. Check the built site for retired entry points and inline event handlers. Keep the independent rollback and design checkouts out of the deployed package.
+3. Repeat the B01 journey and the Azure smoke checks. Measure the release with the compiled playback harness before changing the storage layer.
 
 For #1286, capture real actions at their source. Store the event, current progress and pending upload in one IndexedDB transaction. Preserve old summaries without inventing history, retain local-only recovery when IndexedDB is denied and test a crash at commit time. For #1287, verify multiple sessions per episode, a specialist track and a second language with temporary fixtures. Check register totals and unchanged durations for existing material.
 
