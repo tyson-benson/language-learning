@@ -232,3 +232,186 @@ test('a damaged last-session reference cannot replace a valid backup', async () 
   assert.equal(storage.getItem(key),good)
   await guest.close()
 })
+
+test('replacing a save is explicit, preserves grades and bookmarks and allows undo after reload', async () => {
+  const {open,inspect,storage,key} = fixture()
+  const store = await open()
+  const before = fresh()
+  store.save(before)
+  before.sessions[0].done = true
+  store.save(before)
+  const options = await store.recovery()
+  const first = await inspect()
+  assert.equal(first.events.length,1)
+  const next = {...fresh(), history:12, cards:{'0-0':{at:123456789,stage:4}},
+    meetRen:{chapterId:'C02',cueId:'Q003',cueOffset:.12,position:3.2}}
+  const file = JSON.stringify({version:1,language:'ja',courseId:course.id,exportedAt:12,state:next})
+  assert.throws(() => options.file(file.replace('ja-aobane','ja-other')))
+  const view = options.file(file)
+  assert.deepEqual(view.state,next)
+  assert.equal(storage.getItem(key),first.raw)
+  assert.deepEqual(await inspect(),first)
+  await view.apply()
+  assert.equal(store.save(before),false)
+  const reread = await open()
+  assert.equal(reread.health,'mirrored')
+  assert.deepEqual(parseGuestBackup(await reread.backup(),course),next)
+  assert.deepEqual((await inspect()).events,[])
+  const undo = (await reread.recovery()).undo
+  assert.deepEqual(undo.state,before)
+  await undo.apply()
+  const original = await open()
+  assert.deepEqual(parseGuestBackup(await original.backup(),course),before)
+  original.reset(fresh())
+  assert.equal((await original.recovery()).undo,undefined)
+  assert.equal(storage.getItem(key+'.before-restore'),null)
+  await original.close()
+})
+
+test('a broken or missing primary needs an explicit choice to recover the mirror',async () => {
+  for (const bad of ['{broken',null]) {
+    const {open,storage,key,inspect} = fixture()
+    const store = await open()
+    store.save({...fresh(),history:33})
+    await store.close()
+    if (bad) storage.setItem(key,bad)
+    else storage.removeItem(key)
+    const broken = await open()
+    const view = (await broken.recovery()).mirror
+    assert.equal(view.state.history,33)
+    assert.equal(storage.getItem(key),bad)
+    await view.apply()
+    const next = await open()
+    assert.equal(next.load(fresh).history,33)
+    assert.equal((await inspect()).raw,storage.getItem(key))
+    await next.close()
+  }
+})
+
+test('a concurrent edit or insufficient space invalidates replacement without losing the original',async () => {
+  for (const failure of ['stale','quota','undo']) {
+    const {open,storage,key,inspect} = fixture()
+    const store = await open()
+    store.save({...fresh(),history:1})
+    const options = await store.recovery()
+    const view = options.file(JSON.stringify({version:1,language:'ja',courseId:course.id,exportedAt:1,state:fresh()}))
+    if (failure === 'stale') {
+      const other = await open()
+      other.save({...fresh(),history:3})
+      await other.close()
+    } else {
+      const write = storage.setItem
+      storage.setItem = (k,value) => {
+        if (k === (failure === 'quota' ? key : key+'.before-restore')) throw Error('Quota')
+        write(k,value)
+      }
+    }
+    const original = await inspect()
+    await assert.rejects(view.apply())
+    assert.equal(storage.getItem(key),original.raw)
+    assert.deepEqual(await inspect(),original)
+    assert.equal(storage.getItem(key+'.before-restore'),null)
+    await store.close()
+  }
+})
+
+test('two conflicting valid copies require a choice and preserve the other for undo',async () => {
+  const {open,storage,key} = fixture()
+  const store = await open()
+  store.save({...fresh(),history:15})
+  await store.close()
+  storage.setItem(key,JSON.stringify({...JSON.parse(storage.getItem(key)),history:8}))
+  const conflict = await open()
+  const options = await conflict.recovery()
+  assert.equal(options.file,undefined)
+  assert.equal(options.local.state.history,8)
+  assert.equal(options.mirror.state.history,15)
+  await options.local.apply()
+  const restored = await open()
+  assert.equal(restored.load(fresh).history,8)
+  assert.equal((await restored.recovery()).undo.state.history,15)
+  await restored.close()
+})
+
+test('a damaged IndexedDB copy can be repaired from an intact local save',async () => {
+  const {open,key,inspect,storage} = fixture()
+  const first = await open()
+  first.save({...fresh(),history:8})
+  await first.close()
+  await new Promise((resolve,reject)=>{
+    const request = indexedDB.open(key+'.guest')
+    request.onsuccess = () => {
+      const db = request.result
+      const tx = db.transaction('progress','readwrite')
+      tx.objectStore('progress').put('{broken','current')
+      tx.oncomplete = () => {db.close(); resolve()}
+      tx.onabort = reject
+    }
+    request.onerror = reject
+  })
+  const broken = await open()
+  assert.equal(broken.health,'invalid')
+  const result = await broken.recovery()
+  assert.equal(result.mirror,undefined)
+  assert.equal(result.local.state.history,8)
+  assert.equal(result.local.hasUndo,false)
+  await result.local.apply()
+  assert.equal((await inspect()).raw,storage.getItem(key))
+  const fixed = await open()
+  assert.equal(fixed.health,'mirrored')
+  assert.equal(fixed.load(fresh).history,8)
+  await fixed.close()
+})
+
+test('a reset on another installation never hides a valid backup with a lower revision',async () => {
+  const {open,key,storage} = fixture()
+  const first = await open()
+  first.save({...fresh(),history:31})
+  await first.close()
+  const stamp = {id:'another-device',revision:20,resetAt:20,sequence:0}
+  storage.setItem(key,JSON.stringify({...fresh(),guestMirror:stamp}))
+  const store = await open()
+  const options = await store.recovery()
+  assert.equal(options.mirror.state.history,31)
+  assert.equal(options.local.state.history,0)
+  await store.close()
+})
+
+test('course validation preserves the usable copy for undo even when the local record decodes',async () => {
+  const {open,key,storage,inspect} = fixture()
+  const first = await open()
+  first.save({...fresh(),history:22})
+  await first.close()
+  const before = await inspect()
+  const bad = JSON.stringify({...JSON.parse(before.raw),sessions:[{read:'invalid'}]})
+  storage.setItem(key,bad)
+  const store = await open()
+  const options = await store.recovery(async data => !data.sessions[0].read)
+  assert.equal(options.current,undefined)
+  assert.equal(options.local,undefined)
+  assert.equal(options.mirror.state.history,22)
+  const file = options.file(JSON.stringify({version:1,language:'ja',courseId:course.id,exportedAt:1,state:fresh()}))
+  assert.equal(file.hasUndo,true)
+  assert.equal(storage.getItem(key),bad)
+  assert.deepEqual(await inspect(),before)
+  await file.apply()
+  const restored = await open()
+  assert.equal((await restored.recovery()).undo.state.history,22)
+  await restored.close()
+})
+
+test('a concurrent edit during course validation cancels the preview',async () => {
+  const {open,key,storage} = fixture()
+  const first = await open()
+  first.save(fresh())
+  await first.close()
+  storage.setItem(key,'{broken')
+  const store = await open()
+  const newer = JSON.stringify({...fresh(),history:4})
+  await assert.rejects(store.recovery(async () => {
+    storage.setItem(key,newer)
+    return true
+  }), /changed during verification/)
+  assert.equal(storage.getItem(key),newer)
+  await store.close()
+})

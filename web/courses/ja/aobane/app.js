@@ -14,8 +14,14 @@ for (const scene of scenes) {
  scene.trackId=tracks[entry.track].id
  scene.levelIndex=entry.band
 }
+let guestSettings = globalThis.LearningShell?.guestLanguage?.(course.language)
+function applyReadingAid() {
+ document.documentElement.classList.toggle('plain-reading',guestSettings?.readingAid==='none')
+}
+if(guestSettings)applyReadingAid()
 const fresh = () => ({current:0, tracks:tracks.map(t=>scenes.findIndex(s=>s.trackId===t.id)), readChapters:{}, arrivals:{},
-  sessions:scenes.map(()=>({})), cards:{}, slow:false, history:0})
+  sessions:scenes.map(()=>({})), cards:{}, slow:guestSettings?.speechSpeed==='slow',
+  ...(guestSettings ? {hideRoman:guestSettings.readingAid!=='romaji'} : {}), history:0})
 const progressIds=ProgressIds.create({aliases:courseMap.aliases,scenes,arrivals,chapters,tracks,legacySlots})
 let db=progressIds.restore(progressStore.load(fresh)),persistent=true
 if (!Array.isArray(db.sessions) || !Number.isInteger(db.current) || !scenes[db.current]) db=fresh()
@@ -175,6 +181,7 @@ const studioView = globalThis.LearningShell?.connect({
  chooseTrack:index=>chooseTrack(index,false), go, read:()=>openChapter(nextChapter()),
  status:()=>progressStore.health==='conflict'?'conflict':persistent?'device':'temporary',
  backup:progressStore.backup?.bind(progressStore),
+ manage:progressStore.recovery && manageLearner,
  changeCourse(id){
    if(!catalog.some(entry=>entry.id===id))return
    const next=new URL(location.href)
@@ -184,6 +191,24 @@ const studioView = globalThis.LearningShell?.connect({
  },
  useClassic(){studioView.toggle(false);go('learn')}
 }, currentStudioPage)
+function manageLearner(panel) {
+ studioView.openLearner(panel,{
+   profile:{courseId:course.id,catalog,slow:db.slow,
+     readingAid:db.hideRoman ? (guestSettings?.readingAid==='none'?'none':'kana') : 'romaji',
+     onSaved(settings){
+       guestSettings=settings
+       applyReadingAid()
+       const slow=settings.speechSpeed==='slow', hideRoman=settings.readingAid!=='romaji'
+       if(db.slow!==slow || !!db.hideRoman!==hideRoman) {
+         db.slow=slow
+         db.hideRoman=hideRoman
+         save()
+       }
+     }
+   },
+   store:progressStore, content:CourseReader, progressIds, fresh, loadSession:id=>SessionPackages.load(id)
+ })
+}
 function cleanup({retainClips=false}={}){
  activePractice=undefined
  Shelf.dismiss(false)
@@ -596,7 +621,10 @@ function progress(){
  <div class="box">${list.map(({title,ref,level,session:d,open})=>`<div class="line between"><div><div class="label">${ref} · ${levels[level]}</div><h3>${title}</h3><p class="gap"><b>Reading</b> · ${d.read||'No attempt'} &nbsp; <b>Listening</b> · ${d.listen||'No attempt'}<br><b>Speaking</b> · ${({independent:'Self-rated independent',supported:'With help',later:'Deferred'})[d.spoke]||'No attempt'}</p></div><button class="btn outline" onclick="${open}">${d.inProgress||d.step?'Resume':d.done?'Replay':'Start'}</button></div>`).join('')}</div>
  ${Ways.progress(selected)}
  ${Foundations.progress()}
- <div class="tools"><button class="btn" onclick="go('review',level,selected)">Review this track</button><button class="link" onclick="confirmReset()">Reset Japanese progress</button></div>`
+ <div class="tools"><button class="btn" onclick="go('review',level,selected)">Review this track</button>
+ ${progressStore.recovery?`<button class="link" aria-haspopup="dialog" onclick="manageLearner('profile')">Learner profile</button>
+ <button class="link" aria-haspopup="dialog" onclick="manageLearner('recovery')">Restore progress</button>`:''}
+ <button class="link" onclick="confirmReset()">Reset Japanese progress</button></div>`
 }
 
 function confirmReset(){$('modal').innerHTML=`<h2>Clear this device?</h2><p>Remove reading progress, pilot lesson history and scheduled reviews for all four tracks stored in this browser.</p><div class="actions"><button class="link" onclick="$('modal').close()">Cancel</button><button class="btn hot" onclick="db=fresh();selected=0;roleMode='';try{history.replaceState(null,'','#core')}catch{};save(true);$('modal').close();go('progress')">Clear practice data</button></div>`;$('modal').showModal()}

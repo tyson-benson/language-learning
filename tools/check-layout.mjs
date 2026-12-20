@@ -34,10 +34,20 @@ export async function checkLayout(browser, engine, base, serveMedia) {
     await page.setViewportSize({width,height:844})
     await page.mouse.move(0,0)
     const issues = await page.evaluate(async () => {
-      window.scrollTo(0,0)
       await document.fonts.ready
+      await new Promise(resolve=>requestAnimationFrame(resolve))
+      // A native dialog scrolls independently of the page. Reset both after
+      // the narrow form reflows, not just once before the viewport changes.
+      const dialog = document.querySelector('dialog.learner-dialog[open]')
+      if (dialog) dialog.scrollTop = 0
+      window.scrollTo(0,0)
       await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
       const result = []
+      if (dialog) {
+        if (dialog.scrollTop || scrollY) result.push('dialog scroll changed')
+        if (dialog.scrollWidth > dialog.clientWidth + 1) result.push('dialog overflow')
+        if (document.activeElement !== dialog.querySelector('button')) result.push('dialog lost focus')
+      }
       if (document.documentElement.scrollWidth > innerWidth) result.push('horizontal scroll')
       for (const el of document.querySelectorAll('main button,nav button,main .row,main .between,main .metric')) {
         if (el.clientWidth && el.scrollWidth > el.clientWidth+1) result.push(el.textContent.trim().slice(0,36)+' overflows '+(el.scrollWidth-el.clientWidth)+'px')
@@ -56,7 +66,9 @@ export async function checkLayout(browser, engine, base, serveMedia) {
       return result
     })
     if (issues.length && !(reference && variant==='classic')) errors.push({variant,screen,width,issues:issues.slice(0,4)})
-    const png = await page.screenshot({fullPage:true,animations:'disabled'})
+    // Keep the native modal and its backdrop at the actual viewport height.
+    const modal = screen === 'profile' || screen === 'restore'
+    const png = await page.screenshot({fullPage:!modal,animations:'disabled'})
     return {png, height:png.readUInt32BE(20), variant}
   }
   async function compare(screen, widths) {
@@ -68,7 +80,37 @@ export async function checkLayout(browser, engine, base, serveMedia) {
         await mkdir(output,{recursive:true})
         for (const {png,variant} of [a,b]) await writeFile(output+'/'+name+'-'+variant+'.png',png)
       }
-      if (!match) diffs.push([name,a.height,b.height])
+      if (!match) {
+        diffs.push([name,a.height,b.height])
+        if (a.height === b.height && !reference) {
+          // CI has no screenshot viewer. Identify the differing region and
+          // element without logging screenshots, form values or guest data.
+          const bounds = await pages[0].evaluate(async images => {
+            const [a,b] = await Promise.all(images.map(async data => {
+              const image = new Image()
+              image.src = 'data:image/png;base64,' + data
+              await image.decode()
+              const canvas = document.createElement('canvas')
+              canvas.width = image.width
+              canvas.height = image.height
+              const ctx = canvas.getContext('2d')
+              ctx.drawImage(image,0,0)
+              return ctx.getImageData(0,0,image.width,image.height)
+            }))
+            let left = a.width, top = a.height, right = 0, bottom = 0, pixels = 0
+            const first = new Uint32Array(a.data.buffer), second = new Uint32Array(b.data.buffer)
+            for (let i=0;i<first.length;i++) if (first[i]!==second[i]) {
+              const x = i%a.width, y = Math.floor(i/a.width)
+              left = Math.min(left,x); top = Math.min(top,y)
+              right = Math.max(right,x); bottom = Math.max(bottom,y)
+              pixels++
+            }
+            const el = document.elementFromPoint((left+right)/2,(top+bottom)/2)
+            return {left,top,right,bottom,pixels,element:el?.tagName,classes:el?.className}
+          },[a,b].map(item=>item.png.toString('base64')))
+          console.log(name,JSON.stringify(bounds))
+        }
+      }
       count++
     }
   }
@@ -82,6 +124,30 @@ export async function checkLayout(browser, engine, base, serveMedia) {
     const widths = [320,390,768,1280]
     await navigate(3,'progress','.metric')
     await compare('progress',widths)
+    // These dialogs postdate the historical prototype. Compare their built
+    // entry points with the same guest and the same Progress page underneath.
+    if (!reference) {
+      for (const [name,ready,screen] of [
+        ['Learner profile','Save profile','profile'],
+        ['Restore progress','Choose backup file','restore']
+      ]) {
+        // Open at the target size so native form controls have the same
+        // initial layout. checkRecovery separately resizes the open dialog.
+        for (const width of widths) {
+          await Promise.all(pages.map(async p=>{
+            await p.setViewportSize({width,height:844})
+            await p.getByRole('button',{name,exact:true}).click()
+            const dialog = p.getByRole('dialog',{name,exact:true})
+            await dialog.getByRole('button',{name:ready,exact:true}).waitFor()
+          }))
+          await compare(screen,[width])
+          await Promise.all(pages.map(async p=>{
+            await p.keyboard.press('Escape')
+            await p.locator('.learner-dialog').waitFor({state:'detached'})
+          }))
+        }
+      }
+    }
     await navigate(2,'review','.flash')
     await compare('question',[390,1280])
     await Promise.all(pages.map(async p=>{

@@ -132,3 +132,5 @@ main.wrap{padding-top:22px}
  .mapintro .label{font-size:11px;letter-spacing:.06em}
  .intro .label{font-size:11px;letter-spacing:.05em}
 }
+
+dialog.learner-dialog{width:min(560px,94%);max-height:90dvh;overscroll-behavior:contain;padding:clamp(16px,4vw,28px)}

@@ -92,6 +92,10 @@
   @if (studio.progress.backup && data.status === 'device') {
     <button class="link" (click)="state.download()">Download progress</button>
   }
+  @if (studio.progress.manage; as manage) {
+    <button class="link" aria-haspopup="dialog" (click)="manage('recovery')">Restore progress</button>
+    <button class="link" aria-haspopup="dialog" (click)="manage('profile')">Learner profile</button>
+  }
   <button class="link" (click)="studio.useClassic()">Use classic view</button>
   <span role="status">{{state.message()}}</span>
 </div>

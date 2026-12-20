@@ -123,7 +123,13 @@ The pilot plays saved MP3s without an API key or a live generation request. A Ja
 
 The microphone is optional and requires a compatible browser running on localhost or HTTPS. A learner can speak aloud and compare against the example without turning it on. The recording stays in the tab until the learner leaves the exercise. Speaking results are self-assessments.
 
-Progress and review dates are local to the browser and origin. The first visit to the new Japanese course imports the older Aobane progress on that origin. Opening a different host or port creates separate storage. Work in one tab. Use **Download progress** on the dashboard to keep a private JSON snapshot. See [guest storage and recovery limits](docs/guest-store.md) before clearing browser data.
+Progress and review dates are local to the browser and origin. The first visit to the new Japanese course imports the older Aobane progress on that origin. Opening a different host or port creates separate storage. Work in one tab. Use **Download progress** on the dashboard to keep a private JSON snapshot. In either built view, choose **Progress → Restore progress** to compare a file or recover a damaged save. You can [undo the last restore](docs/guest-store.md). Keep the download outside the browser before clearing site data.
+
+### Learner profiles and API
+
+Open **Progress → Learner profile** to set a display name, time zone and study goals, choose language preferences and enrol in a course. [Guest settings](docs/learner-profile.md) are shared across courses in this browser. Lessons remain available without signing in. Backups cover one course and leave these settings alone.
+
+The [.NET 10 Functions API](docs/learner-api.md) and [Entra sign-in](docs/identity.md) are opt-in for [isolated staging](infra/api/README.md). The test store is temporary. The ordinary build does not send progress or profiles to a server. Run `dotnet test api/Learner.Api.Tests -c Release` to check the backend independently of the course build.
 
 ### Host on Azure
 

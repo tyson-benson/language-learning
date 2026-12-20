@@ -43,7 +43,8 @@ function currentStudioPage() {
         const scene = scenes.findIndex(s => s.ref === ref)
         if (scene >= 0) start(scene)
       },
-      review:() => go('review',level,selected), openTopic:Shelf.open, confirmReset
+      review:() => go('review',level,selected), openTopic:Shelf.open, confirmReset,
+      manage:progressStore.recovery && manageLearner
     }}
   }
   if (page === 'review') {

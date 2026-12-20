@@ -14,6 +14,7 @@
     "@angular/common": "22.3.4",
     "@angular/core": "22.3.4",
     "@angular/platform-browser": "22.3.4",
+    "@azure/msal-browser": "5.30.0",
     "rxjs": "7.8.2",
     "tslib": "2.9.1"
   },

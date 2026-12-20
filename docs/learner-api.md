@@ -1,0 +1,82 @@
+# Learner profile API v1
+
+This [isolated .NET 10 Function](../api/Learner.Api) runs separately from the static studio. Lessons, guest saves, practice recordings and the [learning journal](learning-events.md) stay on the device. Only an explicit profile save sends profile fields to the API.
+
+**Use disposable test accounts.** A worker keeps an in-memory map of verified issuer and subject pairs to random learner IDs, profiles and revision tags. Restarting the process, scaling to zero or deploying a build clears that map. Different workers have different maps. A stale save must fail after a restart. A new GET will report a new learner ID and an empty profile. Never automatically upload a cached profile after this happens. Persistent identities and progress belong to #1291, cross-device sync to #1292.
+
+## Check the API locally
+
+Use the .NET 10 SDK and Azure Functions Core Tools v4. Run these commands at the repository root.
+
+```sh
+dotnet test api/Learner.Api.Tests -c Release
+cd api/Learner.Api
+cp -n local.settings.example.json local.settings.json
+func start --port 7071
+```
+
+The [tests](../api/Learner.Api.Tests/ProfileTests.cs) use temporary signing keys, the production JWT bearer handler and an in-process HTTP context. They exercise authentication, access controls, switching accounts, concurrent writers, malformed requests, three independent course positions and process loss. No Azure account or private key is required. The [sample settings](../api/Learner.Api/local.settings.example.json) leave profiles disabled. HTTP triggers can run without local storage. If your host requires storage, start Azurite and set `AzureWebJobsStorage` to `UseDevelopmentStorage=true` in the ignored local file.
+
+From another terminal, check the public route and the closed profile route.
+
+```sh
+curl -i http://localhost:7071/api/v1/health
+curl -i http://localhost:7071/api/v1/profile
+```
+
+Expect 200 with `{"status":"ok","version":1,"profiles":"disabled"}` and 503 respectively. Health reports the worker's configuration. It does not contact the identity service or verify data durability.
+
+## Enable authenticated staging
+
+Follow the [browser sign-in setup](identity.md) for two Microsoft Entra External ID app registrations and [staging instructions](../infra/api/README.md) for a separate API origin. For local browser testing add only your exact local site origin to the Core Tools `Host.CORS` setting. Keep production credentials, token contents and live learner data out of this rehearsal.
+
+| Function setting | Value |
+| --- | --- |
+| `LearnerIssuer` | Exact `issuer` returned by the external tenant's [OpenID metadata](https://learn.microsoft.com/entra/identity-platform/active-directory-token-and-claims), including the path and any trailing slash. The worker uses this HTTPS authority for signing key discovery. |
+| `LearnerAudience` | Application ID (GUID) of the Web API registration issuing v2 access tokens |
+| `LearnerClientId` | Application ID (GUID) of the authorised browser app, distinct from the API |
+| `LearnerEnableTestStore` | `true` only for the disposable staging store |
+
+Read the metadata from `https://<tenant-name>.ciamlogin.com/<tenant-id>/v2.0/.well-known/openid-configuration`. Its issuer can use the tenant GUID in the host name. Confirm discovery works at the issuer URL with `/.well-known/openid-configuration` appended. Configure the API to expose a delegated `profile.readwrite` permission to the staging browser app. The Function trigger itself requires no host key. The worker [validates access tokens](https://learn.microsoft.com/entra/identity-platform/claims-validation) on every profile call, including the signature, exact issuer, lifetime, audience, tenant, authorised client, subject and delegated scope. It ignores proxy identity headers and accepts no learner ID in the request body. A valid registration and enabled test store change health to `"profiles":"test"`. Unauthenticated requests now return 401.
+
+## Read and replace a profile
+
+1. Send `GET /api/v1/profile` with `Authorization: Bearer <access-token>`. Success is 200 with `{"learnerId":"<opaque GUID>","profile":null}` for a new learner, or a populated profile. Keep the quoted `ETag` response header in memory for that session. Even empty profiles have distinct tags.
+2. Send `PUT /api/v1/profile` with the same authentication, `Content-Type: application/json` and `If-Match` equal to the exact tag. Send the profile object below as UTF-8. Success is 200 with the same envelope and a fresh tag. Keep all existing languages and enrolments when updating preferences.
+3. Try resending the old tag. Expect 412. Reload the profile before editing again. A second learner must see a separate empty profile and cannot use the first learner's tag. On expiry, sign out or account switch, discard all in-memory profile state and acquire a new session before reading.
+
+```json
+{
+  "version": 1,
+  "displayName": "Ren",
+  "timeZone": "Australia/Sydney",
+  "dailyMinutes": 25,
+  "languages": [
+    {"language": "ja", "level": "beginner", "readingAid": "kana", "speechSpeed": "slow", "dailyMinutes": 15},
+    {"language": "zh", "level": "intermediate", "readingAid": "none", "speechSpeed": "natural", "dailyMinutes": 10}
+  ],
+  "enrolments": [
+    {"language": "ja", "course": "ja-aobane", "resume": "B01-E01-S009"},
+    {"language": "ja", "course": "ja-other", "resume": null},
+    {"language": "zh", "course": "zh-market", "resume": null}
+  ]
+}
+```
+
+The two extra courses illustrate independent positions. Only registered catalogue entries can open a course. The API stores opaque course and session references, including those from a different catalogue version. It grants no entitlement to new content. A resume reference identifies a session. Cue offsets, reviews, recordings and device download settings remain outside this profile.
+
+- Require every shown property with matching case. Reject duplicate and unknown properties. Limit the request to 64 KiB.
+- Allow 0–60 UTF-16 units in a display name, excluding controls. Use an IANA time zone or UTC. All daily goals are integers from 1 to 1,440.
+- Allow 32 distinct language tags at most, each up to 35 characters with a two- or three-letter lowercase prefix and optional hyphen-separated alphanumeric subtags. Levels are `beginner`, `intermediate` and `advanced`. Reading aids are `none`, `kana` and `romaji`. Speech speeds are `natural` and `slow`.
+- Allow up to 128 distinct course IDs matching `[a-z0-9-]{1,64}`. Each must reference a listed language. Resume is null or an identifier matching `[A-Za-z0-9._:-]{1,128}`.
+
+## Diagnose a failed request
+
+Responses from these handlers set `Cache-Control: no-store` and `X-Request-Id`. Errors use `{"error":{"code":"profile_changed","requestId":"<request ID>"}}`. Profile diagnostics include only the request ID, status and elapsed time. Keep headers, response bodies, subject identifiers and bearer tokens out of logs.
+
+| HTTP | Code | Action |
+| --- | --- | --- |
+| 400, 413, 415 | `invalid_profile`, `too_large`, `json_required` | Correct the document, size or media type. |
+| 401, 403 | `unauthorized`, `forbidden` | Renew the session or check the app registration, client and delegated permission. |
+| 412, 428 | `profile_changed`, `precondition_required` | Reload, check the current learner and review the latest version before saving. |
+| 503 | `unavailable` | Check configuration and identity discovery. Guest study remains available. |

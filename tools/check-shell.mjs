@@ -1,6 +1,7 @@
 // End-to-end checks use only the assembled files. Intercept split Blob URLs
 // from the staged release so PRs never need Azure credentials or live media.
 import {checkLayout} from './check-layout.mjs'
+import {checkRecovery} from './check-recovery.mjs'
 import {checkShelf} from './check-shelf.mjs'
 import {checkReader} from './check-reader.mjs'
 import {checkPractice} from './check-practice.mjs'
@@ -282,6 +283,7 @@ try {
   assert.deepEqual(errors,[])
   console.log(engine,release?'split':'bundled + file','dashboard, playback, review, guest backup and fallback passed')
   const staged = release && {url:release.base+'/**',handle:serveMedia}
+  await checkRecovery(browser,base,staged)
   await checkPlayer(browser,engine,base,staged)
   await checkLayout(browser,engine,base,staged)
   await checkPractice(browser,engine,base,staged)

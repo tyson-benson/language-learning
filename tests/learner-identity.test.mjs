@@ -1,0 +1,175 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {mkdtemp, readdir, readFile, rm} from 'node:fs/promises'
+import {join} from 'node:path'
+import {tmpdir} from 'node:os'
+import {runInNewContext} from 'node:vm'
+import {CacheLookupPolicy} from '@azure/msal-browser'
+import {buildIdentity} from '../tools/build-identity.mjs'
+import {signIn} from '../platform/identity/session.ts'
+import {accountProfiles, SessionError} from '../platform/profile/store.ts'
+
+const environment = {
+  LEARNER_WEB_ORIGIN:'https://staging.example.com',
+  LEARNER_API_ORIGIN:'https://profile.example.com',
+  LEARNER_TENANT:'example',
+  LEARNER_CLIENT_ID:'11111111-1111-1111-1111-111111111111',
+  LEARNER_API_ID:'22222222-2222-2222-2222-222222222222'
+}
+const scope = 'api://' + environment.LEARNER_API_ID + '/profile.readwrite'
+const account = {homeAccountId:'first', localAccountId:'one', tenantId:'tenant'}
+const create = overrides => signIn({
+  async loginPopup() { return {account} },
+  async acquireTokenSilent() { return {account,accessToken:'first-session'} },
+  async logoutPopup() {},
+  async clearCache() {},
+  ...overrides
+}, environment.LEARNER_API_ORIGIN, scope)
+
+test('ordinary builds omit sign-in and incomplete or unsafe public settings stop staging builds', async t => {
+  const out = await mkdtemp(join(tmpdir(), 'learner-identity-'))
+  t.after(() => rm(out, {recursive:true,force:true}))
+  assert.deepEqual(await buildIdentity({}, out), {})
+  for (const override of [
+    {LEARNER_CLIENT_ID:undefined}, {LEARNER_CLIENT_ID:environment.LEARNER_API_ID},
+    {LEARNER_API_ORIGIN:'http://example.com'}, {LEARNER_API_ORIGIN:'https://example.com/?secret=1'},
+    {LEARNER_WEB_ORIGIN:'https://user@example.com'}, {LEARNER_TENANT:'example.com/'}
+  ]) await assert.rejects(buildIdentity({...environment,...override}, out), /Invalid staging/)
+  assert.deepEqual(await readdir(out), [])
+  const {identity} = await buildIdentity({...environment,OTHER:'never-in-bundle'}, out)
+  const script = await readFile(join(out,identity), 'utf8')
+  assert.match(identity, /^identity-[a-f0-9]{16}\.js$/)
+  assert.ok(!script.includes('never-in-bundle'))
+  const bridge = await readFile(join(out,'profile-redirect.html'), 'utf8')
+  assert.match(bridge, /src="profile-redirect-[a-f0-9]{16}\.js"/)
+  assert.equal(bridge.match(/<script/g).length, 1)
+  const context = {location:{origin:'https://elsewhere.example.com'}}
+  runInNewContext(script, context)
+  await assert.rejects(context.LearningIdentity.prepare(), /Sign-in unavailable/)
+})
+
+test('login requests the API scope and refresh is bound to the selected account', async () => {
+  let prompt, refresh, signedOut
+  const signin = create({
+    async loginPopup(request) { prompt = request; return {account} },
+    async acquireTokenSilent(request) { refresh = request; return {account,accessToken:'access'} },
+    async logoutPopup({account}) { signedOut = account }
+  })
+  const identity = await signin.login()
+  assert.deepEqual(prompt, {scopes:[scope],prompt:'login'})
+  assert.equal(identity.apiOrigin,environment.LEARNER_API_ORIGIN)
+  assert.equal(await identity.token(),'access')
+  assert.deepEqual(refresh, {account,scopes:[scope],cacheLookupPolicy:CacheLookupPolicy.AccessTokenAndRefreshToken})
+  await assert.rejects(signin.login())
+  await signin.logout()
+  assert.equal(signedOut,account)
+  assert.equal(identity.session.aborted,true)
+  assert.equal(await identity.token(),null)
+})
+
+test('expiry and mismatched accounts require a fresh interactive sign-in', async () => {
+  for (const attempt of [
+    async () => { throw Error('expired') },
+    async () => ({account:{...account,localAccountId:'another'},accessToken:'other'})
+  ]) {
+    const signin = create({acquireTokenSilent:attempt})
+    const first = await signin.login()
+    assert.equal(await first.token(), null)
+    assert.equal(first.session.aborted,true)
+    const next = await signin.login()
+    assert.equal(next.session.aborted,false)
+    signin.dispose()
+    assert.equal(next.session.aborted,true)
+  }
+})
+
+test('profile API rejection ends only the rejected sign-in and permits a fresh login', async () => {
+  for (const failure of [401,403,'changed learner']) {
+    let cleared = 0
+    const signin = create({async clearCache() { cleared++ }})
+    const first = await signin.login()
+    const store = accountProfiles(first, async (_, {method}) => {
+      if (method === 'GET') return Response.json({learnerId:'first',profile:null},{headers:{ETag:'"1"'}})
+      if (typeof failure === 'number') return new Response(null,{status:failure})
+      return Response.json({learnerId:'another',profile:null},{headers:{ETag:'"2"'}})
+    })
+    const profile = await store.load()
+    await assert.rejects(store.save(profile), SessionError)
+    assert.equal(first.session.aborted,true)
+    assert.equal(await first.token(),null)
+    assert.equal(cleared,1)
+    const next = await signin.login()
+    await assert.rejects(store.load(), SessionError)
+    assert.equal(next.session.aborted,false)
+    assert.equal(cleared,1)
+    signin.dispose()
+  }
+})
+
+test('an immediate sign-in retry waits for the rejected session’s cache to clear', async () => {
+  const clearing = Promise.withResolvers()
+  let popups = 0, retry
+  const signin = create({
+    async loginPopup() { popups++; return {account} },
+    clearCache:() => clearing.promise
+  })
+  const first = await signin.login()
+  first.session.addEventListener('abort',() => { retry = signin.login() })
+  const ending = first.expire()
+  assert.equal(first.session.aborted,true)
+  assert.equal(popups,1)
+  clearing.resolve()
+  await ending
+  const next = await retry
+  assert.equal(popups,2)
+  await first.expire()
+  assert.equal(next.session.aborted,false)
+  signin.dispose()
+})
+
+test('a late profile denial cannot expire a subsequent sign-in', async () => {
+  const pending = Promise.withResolvers(), started = Promise.withResolvers()
+  const signin = create()
+  const first = await signin.login()
+  const loading = accountProfiles(first, async () => {
+    started.resolve()
+    return pending.promise
+  }).load()
+  await started.promise
+  await signin.logout()
+  const next = await signin.login()
+  pending.resolve(new Response(null,{status:401}))
+  await assert.rejects(loading, SessionError)
+  assert.equal(next.session.aborted,false)
+  assert.equal(await next.token(),'first-session')
+  signin.dispose()
+})
+
+test('logout invalidates a pending token before the popup succeeds or fails', async () => {
+  const delayed = Promise.withResolvers()
+  const signin = create({
+    acquireTokenSilent:() => delayed.promise,
+    async logoutPopup() { throw Error('popup blocked') }
+  })
+  const identity = await signin.login()
+  const token = identity.token()
+  const logout = signin.logout()
+  assert.equal(identity.session.aborted,true)
+  await assert.rejects(logout)
+  const next = await signin.login()
+  delayed.resolve({account,accessToken:'stale'})
+  assert.equal(await token,null)
+  assert.equal(next.session.aborted,false)
+  signin.dispose()
+})
+
+test('a late login cannot reopen a closed profile', async () => {
+  const delayed = Promise.withResolvers()
+  const signin = create({loginPopup:() => delayed.promise})
+  const pending = signin.login()
+  await assert.rejects(signin.login())
+  signin.dispose()
+  delayed.resolve({account})
+  await assert.rejects(pending)
+  await assert.rejects(signin.login())
+})

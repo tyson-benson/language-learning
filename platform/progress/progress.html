@@ -73,5 +73,9 @@
 </div>
 <div class="tools">
   <button class="btn" (click)="data.review()">Review this track</button>
+  @if (data.manage; as manage) {
+    <button class="link" aria-haspopup="dialog" (click)="manage('profile')">Learner profile</button>
+    <button class="link" aria-haspopup="dialog" (click)="manage('recovery')">Restore progress</button>
+  }
   <button class="link" aria-haspopup="dialog" (click)="data.confirmReset()">Reset {{data.languageName}} progress</button>
 </div>

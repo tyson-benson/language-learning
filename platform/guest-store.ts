@@ -3,12 +3,29 @@ import type { Delivery, LearningEvent } from './learning-events.ts'
 type Course = { id: string; language: string; revision?: string; legacyKey?: string }
 type Health = 'opening' | 'mirrored' | 'local-only' | 'conflict' | 'invalid' | 'unavailable' | 'closed'
 type Store = { key: string; load(fresh: () => object): object; save(state: object): boolean }
+type CheckSnapshot = (snapshot: object, source: 'local' | 'mirror') => Promise<boolean>
 export interface WrappedStore extends Store {
   readonly health: Health
   reset(state: object): boolean
   backup(): Promise<string>
+  recovery(checkSnapshot?: CheckSnapshot): Promise<Recovery>
   close(): Promise<void>
   flush(): Promise<void>
+}
+
+export type Candidate = {
+  state: object
+  exportedAt?: number
+  hasUndo: boolean
+  apply(): Promise<void>
+}
+export type Recovery = {
+  current?: object
+  damaged?: boolean
+  mirror?: Candidate
+  local?: Candidate
+  undo?: Candidate
+  file?(text: string): Candidate
 }
 
 type Stamp = { id: string; revision: number; sequence: number; resetAt?: number }
@@ -67,13 +84,29 @@ function decode(raw: string): Snapshot {
   return s as Snapshot
 }
 
-export function parseGuestBackup(text: string, course: Course): object {
+function readBackup(text: string, course: Course) {
   const data = JSON.parse(text)
   if (!object(data) || data.version !== 1 || data.courseId !== course.id ||
     data.language !== course.language || !counter(data.exportedAt)) throw Error('Invalid backup or course')
   const state = decode(JSON.stringify(data.state))
   if (state.guestMirror) throw Error('Unexpected backup metadata')
-  return state
+  return {state, exportedAt:data.exportedAt}
+}
+
+export function parseGuestBackup(text: string, course: Course): object {
+  return readBackup(text, course).state
+}
+
+function withoutStamp(snapshot: Snapshot) {
+  const {guestMirror, ...data} = snapshot
+  return data
+}
+
+function readable(raw?: string | null) {
+  if (raw != null) {
+    try { return decode(raw) } catch { /* A damaged source cannot be offered as a choice. */ }
+  }
+  return undefined
 }
 
 // Replay only real transitions between two ID-indexed snapshots. The original
@@ -148,6 +181,7 @@ function connect(key: string): Promise<{db: IDBDatabase; raw?: string} | undefin
 
 export async function openGuestStore(store: Store, course: Course): Promise<WrappedStore> {
   const { key } = store
+  const undoKey = key + '.before-restore'
   const link = await connect(key)
   let mirrored = link?.raw
   let state: Health = link ? 'opening' : 'local-only'
@@ -156,6 +190,7 @@ export async function openGuestStore(store: Store, course: Course): Promise<Wrap
   let pending = Promise.resolve()
   let clearOutbox = false
   let legacy = false
+  let restoring = false
   const read = () => localStorage.getItem(key) ?? (course.legacyKey ? localStorage.getItem(course.legacyKey) : null)
   try {
     expected = read()
@@ -211,7 +246,7 @@ export async function openGuestStore(store: Store, course: Course): Promise<Wrap
   }
 
   function commit(value: object, reset = false): boolean {
-    if (!current()) return false
+    if (restoring || !current()) return false
     try {
       const snapshot = decode(JSON.stringify(value))
       const stamp: Stamp = previous?.guestMirror ? {...previous.guestMirror}
@@ -227,13 +262,124 @@ export async function openGuestStore(store: Store, course: Course): Promise<Wrap
       previous = snapshot
       legacy = false
       if (reset && course.legacyKey) localStorage.removeItem(course.legacyKey)
+      if (reset) localStorage.removeItem(undoKey)
       mirror(raw, events, reset || clearOutbox)
       clearOutbox = false
       return true
     } catch { state = 'invalid'; return false }
   }
 
+  // A preview is bound to the exact pair of saves the learner inspected.
+  // Never fill in a missing primary or resolve a conflict on boot.
+  async function recovery(checkSnapshot?: CheckSnapshot): Promise<Recovery> {
+    await pending
+    const primary = expected, disk = mirrored, wasLegacy = legacy
+    const unchanged = () => state !== 'closed' && state !== 'unavailable' &&
+      read() === primary && wasLegacy === (localStorage.getItem(key) === null) && mirrored === disk
+    if (!unchanged()) throw Error('Reopen this course before restoring')
+    const local = readable(primary), copy = readable(disk)
+    const undoRaw = localStorage.getItem(undoKey)
+    const conflict = state === 'conflict' || state === 'invalid'
+    const a = local?.guestMirror, b = copy?.guestMirror
+    // Only revisions of the same installation are comparable. Never offer
+    // a superseded generation as a way to reverse a course reset.
+    const sameDevice = a && b && a.id === b.id
+    let active = sameDevice && (b.resetAt ?? 0) > a.revision ? undefined : local
+    let mirrorCopy = sameDevice && (a.resetAt ?? 0) > b.revision ? undefined : copy
+    // A record can pass the shared decoder yet contain invalid course data.
+    // Only confirmed damage removes a choice. An unavailable lesson or a
+    // different course edition must never be mistaken for a damaged record.
+    if (conflict && checkSnapshot) {
+      if (active && !(await checkSnapshot(withoutStamp(active), 'local'))) active = undefined
+      if (mirrorCopy && !(await checkSnapshot(withoutStamp(mirrorCopy), 'mirror'))) mirrorCopy = undefined
+      if (!unchanged()) throw Error('Progress changed during verification')
+    }
+    const result: Recovery = {current:active && withoutStamp(active)}
+    if (conflict && !active && !mirrorCopy) result.damaged = true
+
+    function candidate(value: Snapshot, prior?: Snapshot, exportedAt?: number): Candidate {
+      const data = withoutStamp(value)
+      const frozen = JSON.stringify(data)
+      return {state:data, exportedAt, hasUndo:!!prior, async apply() {
+        if (restoring || !unchanged() || localStorage.getItem(undoKey) !== undoRaw)
+          throw Error('Progress changed during preview')
+        const next = decode(frozen)
+        const revision = Math.max(a?.revision ?? 0, b?.revision ?? 0) + 1
+        if (!counter(revision)) throw Error('Invalid revision')
+        const stamp = next.guestMirror = {
+          id: b?.id ?? a?.id ?? crypto.getRandomValues(new Uint32Array(4)).join('-'),
+          revision, resetAt:revision, sequence:Math.max(a?.sequence ?? 0,b?.sequence ?? 0)
+        }
+        const raw = JSON.stringify(next)
+        const saved = JSON.stringify({id:stamp.id, resetAt:revision, state:prior && withoutStamp(prior)})
+        // Stage the rollback record *before* replacing the synchronous save.
+        // Its generation prevents reuse after reset, even after an interrupted write.
+        let staged = false
+        function replace() {
+          if (!unchanged() || localStorage.getItem(undoKey) !== undoRaw) throw Error('Newer save')
+          localStorage.setItem(undoKey, saved)
+          staged = true
+          if (localStorage.getItem(undoKey) !== saved || !unchanged() ||
+            !store.save(next) || localStorage.getItem(key) !== raw) throw Error('Storage unavailable')
+        }
+        function rollback() {
+          if (localStorage.getItem(key) === raw) {
+            if (wasLegacy || primary === null) localStorage.removeItem(key)
+            else localStorage.setItem(key,primary)
+          }
+          if (localStorage.getItem(undoKey) === saved) {
+            if (undoRaw === null) localStorage.removeItem(undoKey)
+            else localStorage.setItem(undoKey,undoRaw)
+          }
+        }
+        restoring = true
+        try {
+          if (link) {
+            await new Promise<void>((resolve,reject) => {
+              const tx = link.db.transaction(['progress','outbox'],'readwrite')
+              const progress = tx.objectStore('progress')
+              const check = progress.get('current')
+              tx.onabort = () => reject(Error('Could not replace progress'))
+              tx.oncomplete = () => resolve()
+              check.onsuccess = () => {
+                if (check.result !== disk) return tx.abort()
+                try {
+                  replace()
+                  tx.objectStore('outbox').clear()
+                  progress.put(raw,'current')
+                } catch { tx.abort() }
+              }
+            })
+          } else replace()
+          // Old pagehide handlers must not save the obsolete in-memory lesson.
+          state = 'closed'
+          link?.db.close()
+        } catch (error) {
+          if (staged) rollback()
+          throw error
+        } finally { restoring = false }
+      }}
+    }
+    if (conflict) {
+      if (mirrorCopy) result.mirror = candidate(mirrorCopy, active)
+      if (active) result.local = candidate(active, mirrorCopy)
+    }
+    if (!result.local || !result.mirror) result.file = text => {
+      const file = readBackup(text, course)
+      return candidate(file.state, active ?? mirrorCopy, file.exportedAt)
+    }
+    if (undoRaw && local?.guestMirror && !conflict) {
+      try {
+        const undo = JSON.parse(undoRaw)
+        if (undo.id === local.guestMirror.id && undo.resetAt === local.guestMirror.resetAt && undo.state)
+          result.undo = candidate(decode(JSON.stringify(undo.state)), local)
+      } catch { /* A broken undo record must not prevent restoring a file. */ }
+    }
+    return result
+  }
+
   return {
+    recovery,
     key, get health() { current(); return state },
     load(fresh) {
       if (!previous || !current()) return fresh()
@@ -246,9 +392,8 @@ export async function openGuestStore(store: Store, course: Course): Promise<Wrap
     async backup() {
       await pending
       if (!current() || !previous) throw Error('No verified local progress to export')
-      const {guestMirror, ...snapshot} = previous
       return JSON.stringify({ version: 1, language: course.language, courseId: course.id,
-        exportedAt: Date.now(), state: snapshot })
+        exportedAt: Date.now(), state: withoutStamp(previous) })
     }
   }
 }
