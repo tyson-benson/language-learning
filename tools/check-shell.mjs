@@ -388,11 +388,11 @@ async function run() {
   await page.close()
   assert.deepEqual(errors,[])
   console.log(engine,release?'split':'bundled + file','dashboard, playback, review, guest backup and fallback passed')
+  await checkBadgeJourney(browser,engine,base,staged)
   if (pinned) await checkLearn(browser,engine,base,classicBase,staged)
   const compare = check=>check(browser,engine,base,staged,classicBase)
   let pairs = await compare(checkStatus)
   await checkRecovery(browser,base,staged)
-  await checkBadgeJourney(browser,engine,base,staged)
   // Collect both views' regression results, even when the first comparison fails.
   const failures = []
   for (const check of [checkPlayer, checkPractice]) {

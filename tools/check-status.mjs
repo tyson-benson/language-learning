@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {mkdir, writeFile} from 'node:fs/promises'
+import {difference, settledCapture} from './visual-comparison.mjs'
 
 // A delayed start, view switch or failed feature must never leave two sets
 // of header controls or two live regions for the same message.
@@ -37,7 +38,6 @@ export async function checkStatus(browser, engine, base, serveMedia, classicBase
     await page.locator('.plan-module summary').first().waitFor()
     await checkFrame(page,view==='dashboard')
     await page.addStyleTag({content:'* {animation:none!important;transition:none!important;scroll-behavior:auto!important}'})
-    await page.locator('#mark').evaluate(image=>image.decode())
     return page
   }))
   const both = action=>Promise.all(pages.map(action))
@@ -50,6 +50,9 @@ export async function checkStatus(browser, engine, base, serveMedia, classicBase
         await page.evaluate(async()=>{
           document.activeElement.blur()
           window.scrollTo({top:0,behavior:'instant'})
+          await document.querySelector('#mark').decode()
+          // Resolve layout at the new breakpoint before waiting on the fonts it needs.
+          document.querySelector('header').getBoundingClientRect()
           await document.fonts.ready
           await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
         })
@@ -59,10 +62,13 @@ export async function checkStatus(browser, engine, base, serveMedia, classicBase
         const [classic,angular] = await both(async page=>{
           const element = page.locator(selector)
           assert.ok(await element.evaluate(el=>el.scrollWidth<=el.clientWidth+1 && el.getBoundingClientRect().width<=innerWidth),name+' overflow')
-          return element.screenshot({animations:'disabled'})
+          return settledCapture(page,name,()=>element.screenshot({animations:'disabled'}))
         })
         const match = classic.equals(angular)
-        if (!match) diffs.push(name)
+        if (!match) {
+          diffs.push(name)
+          console.log(name,JSON.stringify(await difference(pages[0],classic,angular,selector)))
+        }
         if (!match || process.env.KEEP_VISUAL) {
           const output = 'dist/visual/'+engine
           await mkdir(output,{recursive:true})
