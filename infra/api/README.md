@@ -39,7 +39,7 @@ The loopback and offline journeys each recovered one grade with zero guest API r
 
 ## Provision an isolated stage
 
-Use Bash, Azure CLI with Bicep and Node 24 at the repository root. Select the intended subscription. The template creates its own Free Static Web App in East Asia to reserve an exact browser origin. It leaves this site empty until the [separate identity build](../../docs/identity.md). The first deployment needs no identity registrations.
+Use Bash, Azure CLI with Bicep and Node 24 at the repository root. Select the intended subscription. The template creates its own Free Static Web App in East Asia to reserve an exact browser origin. The [separate staging workflow](../../.github/workflows/learner-site.yml) can publish a guest build before identity is available. The first deployment needs no identity registrations.
 
 The provisioning principal needs resource deployment, budget write and storage role assignment permissions in the dedicated group. Creating the group itself requires subscription-level group creation permission. The runtime receives [Storage Blob Data Owner](https://learn.microsoft.com/azure/azure-functions/manage-connections) on its own private host and package account only. Grant no access to public course media or the live site.
 
@@ -78,6 +78,42 @@ For an operator without local Azure CLI access, the [portal template](portal.bic
 Opt in to `enableMainPublisher` only for this repository. The operator needs permission to create the managed identity, its federation, the scoped custom role and its assignment. The role grants only site read and [SCM publication](https://learn.microsoft.com/azure/app-service/resources-kudu) on this one staging app. The trust is bound to `tyson-benson/language-learning` on `refs/heads/main` and excludes pull requests. Treat changes to workflows on main as privileged. Published code runs with the app’s host storage identity. Never use this staging app or storage account for live learner information. To revoke access, remove the assignment and the federated credential. Incremental deployment with the flag off cannot revoke them.
 
 Store `publisherClientId`, tenant ID and subscription ID in the repository’s Actions secrets as `LEARNER_STAGE_CLIENT_ID`, `LEARNER_STAGE_TENANT_ID` and `LEARNER_STAGE_SUBSCRIPTION_ID`. No client secret or publish profile is needed. The publisher cannot inspect budget contacts or app settings. Before each manual release, verify the unfiltered group budget and alert, the exact CORS origin and `LearnerEnableTestStore=false` in Azure. In **Check learner API**, run the workflow on main with both deployment origins and the publish option selected. The job uses the checked package from that run. A push or pull request never triggers staging publication.
+
+## Publish the separate staging website
+
+The [website publisher](site-publisher.bicep) is a second, independent opt-in.
+Deploy its [compiled template](site-publisher.json) incrementally in
+`rg-learner-api-stage` with `enableMainSitePublisher=true` after provisioning the
+worker publisher. It assigns the existing main-branch identity a custom role
+on the one staging Static Web App. The role reads site metadata and retrieves
+the [site deployment token](https://learn.microsoft.com/cli/azure/staticwebapp/secrets).
+It grants no permission to edit the worker configuration, production site,
+course storage or budget. The deployed site is public. Use only test data.
+
+On **main**, run **Publish the staging studio** manually. The guest option
+also serves as rollback. It needs no API or registration. For **identity**,
+configure the [external directory and API](../../docs/identity.md) first and set
+these repository variables to the public identifiers of the test registrations.
+
+| Variable | Value |
+| --- | --- |
+| `LEARNER_EXTERNAL_SUBDOMAIN` | First label of the external tenant's ciamlogin.com hostname |
+| `LEARNER_EXTERNAL_SPA_ID` | Browser application client ID |
+| `LEARNER_EXTERNAL_API_ID` | API application client ID |
+
+Keep the subscription directory and publisher IDs in the existing Actions
+secrets. These are separate from the browser settings. The identity workflow
+requires the test API to reject anonymous access with HTTP 401 before publishing.
+Both modes bundle their own course files. A separate job signs in, checks the
+exact Free site, masks its token and passes it directly to the deployment
+action. It checks deployed bytes and verifies the sign-in callback is present
+only for the identity build. A failed verification may follow a successful
+upload. Check which build is live before retrying.
+
+To withdraw website publication rights, remove the **Publish learner staging
+site** assignment from the staging site and reset its deployment token. Setting
+the opt-in flag to false leaves the existing assignment in place. Removing
+the shared federated credential would also disable worker deployments.
 
 ## Release and roll back
 

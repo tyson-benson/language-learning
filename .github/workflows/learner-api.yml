@@ -49,7 +49,8 @@ jobs:
           az bicep build --file infra/api/portal.bicep --stdout > "$RUNNER_TEMP/portal.json"
           node infra/api/check-template.mjs "$RUNNER_TEMP/staging.json" "$RUNNER_TEMP/portal.json"
           node infra/api/check-portal.mjs "$RUNNER_TEMP/portal.json"
-          node --test infra/api/*.test.mjs
+          az bicep build --file infra/api/site-publisher.bicep --stdout > "$RUNNER_TEMP/site-publisher.json"
+          SITE_PUBLISHER_TEMPLATE="$RUNNER_TEMP/site-publisher.json" node --test infra/api/*.test.mjs
       - name: Exercise the published worker and rehearse disabling profiles
         run: |
           dotnet publish api/Learner.Api -c Release -o "$RUNNER_TEMP/worker"
