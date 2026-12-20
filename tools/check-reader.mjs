@@ -3,7 +3,7 @@ import {mkdir, writeFile} from 'node:fs/promises'
 
 // Compare the same scene in independent guest sessions, then follow the
 // learner's place across a reorder, a reload and the final chapter.
-export async function checkReader(browser,engine,base,serveMedia) {
+export async function checkReader(browser,engine,base,serveMedia, classicBase = base) {
   const reference = process.env.PROTOTYPE_ORIGIN
   if (reference && !['127.0.0.1','localhost'].includes(new URL(reference).hostname))
     throw Error('Serve the prototype on loopback')
@@ -25,7 +25,7 @@ export async function checkReader(browser,engine,base,serveMedia) {
   const read = page=>page.getByRole('button',{name:/^(Read the story|Continue reading)$/}).click()
   async function open(reload=false) {
     await both(async ({page,view,reader})=>{
-      const origin = view==='classic' && reference ? reference : base
+      const origin = view==='classic' ? reference || classicBase : base
       if (reload) await page.reload()
       else await page.goto(origin+'?view='+view+'#love')
       await page.addStyleTag({content:'* {animation:none!important;transition:none!important;scroll-behavior:auto!important}'})
@@ -210,6 +210,7 @@ export async function checkReader(browser,engine,base,serveMedia) {
     console.log(engine,count-diffs.length+'/'+count,'identical reader captures',JSON.stringify(diffs))
     assert.deepEqual(errors,[])
     if (!reference) assert.deepEqual(diffs,[],'Inspect the pairs in '+output)
+    return count
   } finally {
     await both(({page})=>page.close())
   }

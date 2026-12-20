@@ -3,7 +3,7 @@ import {mkdir, writeFile} from 'node:fs/promises'
 
 // Both pages use disposable browser contexts. Keep the same practice log
 // behind each native dialog so the translucent backdrops also match.
-export async function checkDialogs(browser, engine, base, serveMedia) {
+export async function checkDialogs(browser, engine, base, serveMedia, classicBase = base) {
   const reference = process.env.PROTOTYPE_ORIGIN
   if (reference && !['127.0.0.1','localhost'].includes(new URL(reference).hostname))
     throw Error('Serve the prototype on loopback')
@@ -76,7 +76,7 @@ export async function checkDialogs(browser, engine, base, serveMedia) {
   }
   try {
     await both(async (page,view)=>{
-      const origin = view==='classic' && reference ? reference : base
+      const origin = view==='classic' ? reference || classicBase : base
       await page.goto(origin+'?view='+view)
       await progress(page,view)
       await page.locator('#sound').press('Enter')
@@ -134,6 +134,7 @@ export async function checkDialogs(browser, engine, base, serveMedia) {
     console.log(engine,count-diffs.length+'/'+count,'identical dialog captures',JSON.stringify(diffs))
     assert.deepEqual(errors,[])
     if (!reference) assert.deepEqual(diffs,[],'Inspect the pairs in '+output)
+    return count
   } finally {
     await both(page=>page.close())
   }

@@ -53,7 +53,7 @@ async function settledPlayer(page,name,prototype) {
 
 // Use actual MP3s and lesson files. Only take screenshots at rest. The slider
 // drives both players to the same beat without depending on playback speed.
-export async function checkPlayer(browser, engine, base, serveMedia) {
+export async function checkPlayer(browser, engine, base, serveMedia, classicBase = base) {
   const errors = [], diffs = []
   const output = 'dist/visual/' + engine
   const reference = process.env.PROTOTYPE_ORIGIN
@@ -69,7 +69,7 @@ export async function checkPlayer(browser, engine, base, serveMedia) {
   const both = fn=>Promise.all(pages.map(({page,view})=>fn(page,view)))
   async function open(lesson) {
     await both(async (page,view)=>{
-      const origin = view==='classic' && reference ? reference : base
+      const origin = view==='classic' ? reference || classicBase : base
       await page.goto(origin+'?view='+view+'&lesson='+lesson)
       await page.locator(view==='classic'?'.pod':'studio-player .pod').waitFor()
       assert.equal(await page.locator('studio-player').count(),view==='classic'?0:1)
@@ -326,6 +326,7 @@ export async function checkPlayer(browser, engine, base, serveMedia) {
     console.log(engine,count-diffs.length+'/'+count,'identical player captures',JSON.stringify(diffs))
     assert.deepEqual(errors,[])
     if (!reference) assert.deepEqual(diffs,[],'Inspect the pairs in '+output)
+    return count
   } finally {
     await both(page=>page.close())
   }

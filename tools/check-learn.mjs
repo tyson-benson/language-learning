@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict'
+import {mkdir, writeFile} from 'node:fs/promises'
+
+// Learn deliberately has a different design from classic. Compare the
+// approved Angular dashboard with the candidate's normal hosted entry.
+export async function checkLearn(browser,engine,base,reference,staged) {
+  assert.notEqual(new URL(reference).origin,new URL(base).origin,'Learn needs an independent reference site')
+  const errors = []
+  const pages = await Promise.all([reference,base].map(()=>browser.newPage({reducedMotion:'reduce'})))
+  try {
+    await Promise.all(pages.map(async (page,i)=>{
+      page.setDefaultTimeout(9000)
+      page.on('pageerror',err=>errors.push(err.message))
+      if (i && staged) await page.route(staged.url,staged.handle)
+      await page.goto(i ? base : reference+'?view=dashboard')
+      await page.locator('studio-learn #session-title').waitFor()
+      await page.getByRole('button',{name:'Download progress'}).waitFor()
+      await page.addStyleTag({content:'* {animation:none!important;transition:none!important;scroll-behavior:auto!important}'})
+      await page.evaluate(()=>Promise.all([...document.images].map(img=>img.decode())))
+    }))
+    const widths = [320,390,768,1280]
+    const diffs = []
+    for (const width of widths) {
+      const [approved,current] = await Promise.all(pages.map(async page=>{
+        await page.setViewportSize({width,height:844})
+        await page.mouse.move(0,0)
+        const overflow = await page.evaluate(async()=>{
+          await document.fonts.ready
+          window.scrollTo(0,0)
+          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+          return document.documentElement.scrollWidth-innerWidth
+        })
+        assert.ok(overflow<=0,'Learn overflows by '+overflow+'px at '+width)
+        return page.screenshot({fullPage:true,animations:'disabled'})
+      }))
+      const match = approved.equals(current)
+      if (!match) diffs.push(width)
+      if (!match || process.env.KEEP_VISUAL) {
+        const output = 'dist/visual/'+engine
+        await mkdir(output,{recursive:true})
+        await writeFile(output+'/learn-'+width+'-reference.png',approved)
+        await writeFile(output+'/learn-'+width+'-angular.png',current)
+      }
+    }
+    assert.deepEqual(errors,[])
+    assert.deepEqual(diffs,[],'Learn changed at widths '+diffs.join(', '))
+    console.log(engine,'4/4 identical Learn captures')
+  } finally {
+    await Promise.all(pages.map(page=>page.close()))
+  }
+}

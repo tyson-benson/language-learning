@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 
 // Render the same learner in two independent contexts. Compare in the same
 // browser run to avoid committing machine-dependent fonts or screenshot files.
-export async function checkLayout(browser, engine, base, serveMedia) {
+export async function checkLayout(browser, engine, base, serveMedia, classicBase = base) {
   const output = 'dist/visual/' + engine
   const errors = []
   const reference = process.env.PROTOTYPE_ORIGIN
@@ -23,7 +23,7 @@ export async function checkLayout(browser, engine, base, serveMedia) {
         foundationPractice:{desu:{0:{'です':true}}}
       }))
     })
-    await page.goto(view==='classic' && reference ? reference : base+'?view='+view)
+    await page.goto(view==='classic' && reference ? reference : (view==='classic'?classicBase:base)+'?view='+view)
     await page.locator(view==='classic'?'.hero':'#session-title').waitFor()
     await page.addStyleTag({content:'* {animation:none!important;transition:none!important;scroll-behavior:auto!important}'})
     return page
@@ -165,6 +165,7 @@ export async function checkLayout(browser, engine, base, serveMedia) {
     console.log(engine, count-diffs.length+'/'+count, 'identical page captures',JSON.stringify(diffs))
     assert.deepEqual(errors,[])
     if (!reference) assert.deepEqual(diffs,[], 'Inspect the pairs in '+output)
+    return count
   } finally {
     await Promise.all(pages.map(page=>page.close()))
   }
