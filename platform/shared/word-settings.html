@@ -1,0 +1,36 @@
+<div class="wg-tools">
+  <button type="button" data-wg="follow" aria-pressed="true" title="Highlight the spoken word">Follow audio</button>
+  <button type="button" data-wg="english" aria-pressed="false" [hidden]="!showEnglish()">English</button>
+  <button type="button" data-wg="options" aria-expanded="false" aria-controls="wg-options"><svg studioIcon="book"></svg> Word guide <svg studioIcon="chev"></svg></button>
+</div>
+<div id="wg-options" hidden>
+  <div class="wg-setting">
+    <strong>Word colours</strong>
+    <select id="wg-colours" aria-label="Word colours">
+      <option value="inspect">On hover or tap</option>
+      <option value="always">Always</option>
+      <option value="off">Off</option>
+    </select>
+  </div>
+  <p>Tap a word or hover over it to see its meaning. Matching colours show how the Japanese translates. Some words have no direct match.</p>
+  <div class="wg-key">
+    @for (role of studioGuide(); track role[0]) {
+      <span [attr.data-role]="role[0]">{{role[1]}}</span>
+    }
+  </div>
+  @if (samples().length) {
+    <details class="wg-samples">
+      <summary>Try more sentences <svg studioIcon="chev"></svg></summary>
+      @for (sample of samples(); track sample.id) {
+        <div class="wg-sample wg-pair">
+          <div class="wg-setting">
+            <strong>{{sample.title}}</strong>
+            <button type="button" [attr.data-sample]="sample.id"><svg studioIcon="audio"></svg> Listen</button>
+          </div>
+          <div class="wg-ja" lang="ja" [clip]="sample.id" [studioWords]="sample.japanese"></div>
+          <div class="wg-en" [clip]="sample.id" [studioWords]="sample.english"></div>
+        </div>
+      }
+    </details>
+  }
+</div>

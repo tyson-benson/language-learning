@@ -1,5 +1,5 @@
 import {ChangeDetectorRef, Component, inject, input, signal} from '@angular/core'
-import {PracticeIcon, PracticeLinks, PracticeWords, type PracticeReferences} from './shared.ts'
+import {PracticeIcon, PracticeLinks, PracticeGuide, PracticePair, type PracticeReferences} from './shared.ts'
 
 type Quiz = {
   q: string
@@ -50,7 +50,7 @@ export interface PilotApi {
 
 @Component({
   selector:'studio-pilot',
-  imports:[PracticeIcon, PracticeLinks, PracticeWords],
+  imports:[PracticeIcon, PracticeLinks, PracticeGuide, PracticePair],
   host:{style:'display:contents'},
   templateUrl:'./pilot.html'
 })

@@ -1,0 +1,42 @@
+@if (studioTranscript(); as frame) {
+  @for (row of frame.transcript; track row) {
+    @if (row.words; as words) {
+      @let spoken = frame.pair === row.index ? frame.slot : null;
+      <div class="wg-transcript wg-pair" [attr.data-pair]="row.index">
+        <div class="wg-row">
+          <button class="wg-jump" type="button" [attr.data-cue]="row.turn ? null : row.index"
+                  [attr.data-turn]="row.turn ? row.index : null" [attr.aria-label]="row.action"
+                  [attr.aria-current]="frame.active === row.index ? 'true' : null">
+            <svg studioIcon="play"></svg><time>{{row.label}}</time>
+          </button>
+          <div>
+            <b>{{row.title}}</b>
+            @if (row.japanese) {
+              <div lang="ja" class="wg-ja" [studioWords]="words" [spoken]="spoken"></div>
+              <small>{{row.reading}}</small>
+            } @else {
+              <span [studioWords]="words"></span>
+            }
+          </div>
+        </div>
+        @if (row.gloss; as gloss) {
+          @if (row.translation; as translation) {
+            <div class="wg-row">
+              <button class="wg-jump" type="button" [attr.data-cue]="translation.index"
+                      [attr.aria-label]="translation.action" [attr.aria-current]="frame.active === translation.index ? 'true' : null">
+                <svg studioIcon="play"></svg><time>{{translation.label}}</time>
+              </button>
+              <div><b>{{translation.title}}</b><div class="wg-en" [studioWords]="gloss" [spoken]="spoken"></div></div>
+            </div>
+          } @else {
+            <div class="wg-en wg-extra" [studioWords]="gloss" [spoken]="spoken"></div>
+          }
+        }
+      </div>
+    } @else {
+      <button type="button" class="wg-speech" [attr.data-cue]="row.index" [attr.aria-current]="frame.active === row.index ? 'true' : null">
+        <time>{{row.label}}</time><span><b>{{row.title}}</b>{{row.text}}</span>
+      </button>
+    }
+  }
+}

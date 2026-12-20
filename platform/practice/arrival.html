@@ -50,7 +50,7 @@
             <details>
               <summary>Check the greeting <svg practiceIcon="chev"></svg></summary>
               <div [stationExample]="task.lines[0]!"></div>
-              <div style="display:contents" practiceWords="" kind="controls"></div>
+              <div style="display:contents" practiceGuide></div>
             </details>
           } @else {
             <h2>{{task.goal}}</h2>
@@ -59,7 +59,7 @@
               <div class="ar-vowels">
                 @for (line of task.lines; track line.index) {
                   <div class="wg-pair" [attr.data-word-clip]="line.clip">
-                    <span style="display:contents" [practiceWords]="line.clip" kind="japanese"></span>
+                    <span style="display:contents" [clip]="line.clip" [studioWords]="line.clip | practiceJapanese"></span>
                     <button data-ar="hear" [attr.data-line]="line.index" [attr.aria-label]="'Play ' + line.ja">{{line.roman}}<svg practiceIcon="audio"></svg></button>
                   </div>
                 }
@@ -67,7 +67,7 @@
             } @else {
               @for (line of task.lines; track line.index) { <div [stationExample]="line"></div> }
             }
-            <div style="display:contents" practiceWords="" kind="controls"></div>
+            <div style="display:contents" practiceGuide></div>
             @if (task.pattern.length && data.id !== 'B01-02') {
               <div class="ar-beats">
                 @if (data.id === 'B01-05') {
@@ -108,7 +108,7 @@
               </div>
               <div class="sample" id="ar-transcript" [hidden]="!task.revealed">
                 <div [stationLine]="line"></div>
-                <div style="display:contents" practiceWords="" kind="controls"></div>
+                <div style="display:contents" practiceGuide></div>
               </div>
               <p role="status" class="small" id="ar-unlock">{{task.locked ? 'Listen to the clip or read the transcript to unlock the answers.' : ''}}</p>
             }
@@ -195,7 +195,7 @@
           <p class="small">Recording is optional. Your clip stays in this tab until you leave the step.</p>
           <div id="ar-model" hidden>
             @for (line of task.models; track line.index) { <div [stationExample]="line"></div> }
-            <div style="display:contents" practiceWords="" kind="controls"></div>
+            <div style="display:contents" practiceGuide></div>
             @if (task.coach) { <div class="note">{{task.coach}}</div> }
           </div>
           <div class="divider"></div>

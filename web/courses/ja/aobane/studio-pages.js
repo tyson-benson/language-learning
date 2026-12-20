@@ -79,15 +79,6 @@ function practiceReferences(ids,key) {
   }
 }
 
-function practiceWords(host,kind,clip,settings) {
-  switch (kind) {
-    case 'japanese': host.innerHTML=WordGuide.japanese(clip,settings.furigana,true); break
-    case 'english': host.innerHTML=WordGuide.english(clip,settings.context); break
-    case 'pair': host.innerHTML=WordGuide.pair(clip,settings); break
-    case 'controls': host.innerHTML=WordGuide.controls(settings.showEnglish); break
-  }
-}
-
 let activePractice
 function renderPractice(kind,api,ready,draw) {
   const view = activePractice = {draw,pending:true}
@@ -95,7 +86,8 @@ function renderPractice(kind,api,ready,draw) {
     view.pending = false
     view.afterReady?.()
   }
-  return studioView.showPractice(main,{kind,api,words:practiceWords},()=>{
+  const words = {parts:WordGuide.parts,roles:Object.entries(WordGuide.roles)}
+  return studioView.showPractice(main,{kind,api,words},()=>{
     ready()
     mounted()
   },()=>{

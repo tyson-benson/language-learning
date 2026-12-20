@@ -188,7 +188,7 @@ try {
       gate.resolve()
     }
   }
-  const loading=()=>page.locator('learning-dashboard').filter({hasText:'Loading'}).waitFor()
+  const loading=()=>page.locator('studio-player').filter({hasText:'Loading'}).waitFor()
   await delayBundle('club-chat',async()=>{
     await loading()
     await click('[data-page="curriculum"]')
@@ -196,6 +196,13 @@ try {
   await visible('studio-curriculum')
   assert.equal(await menu.count(),1)
   assert.equal(await currentPage(),'curriculum')
+  assert.equal(await page.evaluate(()=>lessonDeck === null),true)
+  await delayBundle('club-chat',async()=>{
+    await loading()
+    await click('[data-page="learn"]')
+  },'player')
+  await visible('#session-title')
+  assert.equal(await page.locator('studio-player').count(),0)
   assert.equal(await page.evaluate(()=>lessonDeck === null),true)
   await delayBundle('B01-09',async()=>{
     await page.locator('studio-practice').filter({hasText:'Loading'}).waitFor()
@@ -241,6 +248,14 @@ try {
   assert.match(await page.locator('#notice').innerText(),/classic view/)
   assert.equal(await page.locator('.plan-module').count(),40)
   await page.unroute('**/dashboard-*.js')
+  await page.route('**/player-*.js',route=>route.abort())
+  await page.goto(base+'?view=dashboard&lesson=meet-ren')
+  await visible('.pod')
+  assert.equal(await page.locator('studio-player').count(),0)
+  assert.match(await page.locator('#notice').innerText(),/classic view/)
+  await click('.pod-transcript summary')
+  await visible('#pod-lines [data-cue]')
+  await page.unroute('**/player-*.js')
   await page.route('**/study-*.js',route=>route.abort())
   await page.goto(base+'?view=dashboard#core/advanced')
   await visible('#plan-filter')
@@ -298,10 +313,15 @@ try {
   console.log(engine,release?'split':'bundled + file','dashboard, playback, review, guest backup and fallback passed')
   const staged = release && {url:release.base+'/**',handle:serveMedia}
   await checkRecovery(browser,base,staged)
-  await checkPlayer(browser,engine,base,staged)
+  // Collect both views' regression results, even when the first comparison fails.
+  const failures = []
+  for (const check of [checkPlayer, checkPractice]) {
+    try { await check(browser,engine,base,staged) }
+    catch (error) { console.error(error); failures.push(error) }
+  }
+  if (failures.length) throw new AggregateError(failures,'Player or practice regression')
   await checkLayout(browser,engine,base,staged)
   await checkDialogs(browser,engine,base,staged)
-  await checkPractice(browser,engine,base,staged)
   await checkRecording(browser,engine,base,staged)
   await checkShelf(browser,engine,base,staged)
   await checkReader(browser,engine,base,staged)

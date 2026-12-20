@@ -1,6 +1,53 @@
 import {mkdir, writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 
+// CI does not retain the PNGs. Identify the affected region and its nearest
+// visible control in the log without allowing any pixel tolerance.
+async function difference(page, classic, angular) {
+  return page.evaluate(async urls=>{
+    const [a,b] = await Promise.all(urls.map(async url=>{
+      const image = new Image()
+      image.src = url
+      await image.decode()
+      const canvas = document.createElement('canvas')
+      const context = canvas.getContext('2d')
+      canvas.width = image.width
+      canvas.height = image.height
+      context.drawImage(image,0,0)
+      return context.getImageData(0,0,image.width,image.height)
+    }))
+    if (a.width!==b.width || a.height!==b.height) return {sizes:[[a.width,a.height],[b.width,b.height]]}
+    const left = new Uint32Array(a.data.buffer), right = new Uint32Array(b.data.buffer)
+    let x1=a.width, y1=a.height, x2=0, y2=0, pixels=0
+    for (let i=0; i<left.length; i++) {
+      if (left[i]===right[i]) continue
+      const x=i%a.width, y=Math.floor(i/a.width)
+      x1=Math.min(x,x1); y1=Math.min(y,y1); x2=Math.max(x,x2); y2=Math.max(y,y2)
+      pixels++
+    }
+    const elements = Array.from(document.querySelectorAll('.pod *')).filter(element=>{
+      const box=element.getBoundingClientRect()
+      return box.width && box.height && box.left<=x1 && box.right>=x1 && box.top<=y1 && box.bottom>=y1
+    }).slice(-4).map(el=>el.id || el.getAttribute('class') || el.tagName)
+    return {pixels,box:[x1,y1,x2,y2],elements}
+  }, [classic,angular].map(png=>'data:image/png;base64,'+png.toString('base64')))
+}
+
+// After a seek or viewport change, wait for the current slide and two
+// identical frames in each independent page. Never choose a frame based
+// on the other renderer's image.
+async function settledPlayer(page,name) {
+  await page.locator('.pod-art img[alt]:not([alt=""])').evaluate(image=>image.decode())
+  let previous
+  for (let attempt=0;attempt<5;attempt++) {
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(resolve)))
+    const png = await page.screenshot({fullPage:true,animations:'disabled'})
+    if (previous?.equals(png)) return png
+    previous = png
+  }
+  throw Error('Player did not settle for '+name)
+}
+
 // Use actual MP3s and lesson files. Only take screenshots at rest. The slider
 // drives both players to the same beat without depending on playback speed.
 export async function checkPlayer(browser, engine, base, serveMedia) {
@@ -23,6 +70,8 @@ export async function checkPlayer(browser, engine, base, serveMedia) {
       await page.goto(origin+'?view='+view+'&lesson='+lesson)
       await page.locator(view==='classic'?'.pod':'studio-player .pod').waitFor()
       assert.equal(await page.locator('studio-player').count(),view==='classic'?0:1)
+      for (const part of ['#pod-lines[studioTranscript]','#pod-guide[studioGuide]','.pod-now[studioCaption]'])
+        assert.equal(await page.locator(part).count(),view==='classic'?0:1,lesson+' '+part)
       await page.addStyleTag({content:'* {animation:none!important;transition:none!important;scroll-behavior:auto!important}'})
       await page.locator('.pod-art img[alt]:not([alt=""])').waitFor()
     })
@@ -46,10 +95,13 @@ export async function checkPlayer(browser, engine, base, serveMedia) {
         })
         if (!(reference && view==='classic')) assert.ok(overflow<=0,name+' overflows by '+overflow+'px')
         if (detail) return detail(page,view)
-        return page.screenshot({fullPage:true,animations:'disabled'})
+        return settledPlayer(page,name+' '+view)
       })
       const match = classic.equals(angular)
-      if (!match) diffs.push(name)
+      if (!match) {
+        diffs.push(name)
+        console.log(name, JSON.stringify(await difference(pages[0].page,classic,angular)))
+      }
       if (!match || process.env.KEEP_VISUAL) {
         await mkdir(output,{recursive:true})
         await writeFile(output+'/'+name+'-classic.png',classic)
@@ -149,8 +201,43 @@ export async function checkPlayer(browser, engine, base, serveMedia) {
       await page.locator('.pod-art img[alt*="hand to her chest"]').waitFor()
     })
     await compare('guide',[390,1280])
-    await both(async (page,view)=>{
+    await both(async page=>{
+      const follow = page.locator('[data-wg="follow"]')
+      await follow.click()
+      await page.locator('[data-take="clear"]').click()
+      assert.equal(await follow.getAttribute('aria-pressed'),'false')
+      assert.equal(await page.locator('#wg-colours').inputValue(),'always')
+      assert.ok(await page.locator('#wg-options').isVisible())
+      assert.equal(await page.locator('[data-wg="english"]').getAttribute('aria-pressed'),'true')
+      await follow.click()
+      await page.locator('[data-take="practice"]').click()
       await page.locator('[data-wg="options"]').click()
+      await chapter(page,2)
+      await page.locator('.pod-transcript summary').click()
+      const transcript = page.locator('#pod-lines')
+      assert.deepEqual(await transcript.locator('[data-cue]').evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.cue))),
+        Array.from({length:13},(_,i)=>i),'Each recording needs exactly one transcript jump')
+      assert.equal(await transcript.locator('.wg-en').count(),6)
+      assert.ok(await page.locator('[data-wg="english"]').isDisabled())
+      // English “I'm Ren” reverses the order of the two Japanese words.
+      // Keep keyboard focus on です as the spoken highlight moves to レン.
+      await seek(page,'16.65')
+      const pair = transcript.locator('[data-pair="5"]')
+      const ending = pair.locator('.wg-ja .wg-token').filter({hasText:'です'})
+      assert.deepEqual(await pair.locator('.wg-spoken').allTextContents(),['です',"'m"])
+      await ending.focus()
+      await seek(page,'17')
+      assert.ok(await ending.evaluate(el=>el===document.activeElement),'A word change must preserve the focused transcript token')
+      assert.deepEqual(await pair.locator('.wg-spoken').allTextContents(),['レン','Ren'])
+      assert.deepEqual(await page.locator('.pod-now .wg-spoken').allTextContents(),['レン','Ren'])
+      assert.equal(await transcript.locator('[aria-current="true"]').getAttribute('data-cue'),'6')
+      await page.keyboard.press('Escape')
+      await page.locator('#wg-card').waitFor({state:'hidden'})
+      await page.locator('.pod-art img[alt*="jacket badge"]').waitFor()
+    })
+    await compare('translation',[390,1280])
+    await both(async (page,view)=>{
+      await page.locator('.pod-transcript summary').click()
       await chapter(page,4)
       await page.locator('[data-take="guided"][aria-pressed="true"]').waitFor()
       // The teacher plays the original line and then the articulated take.
@@ -193,9 +280,13 @@ export async function checkPlayer(browser, engine, base, serveMedia) {
       await page.locator('.pod-transcript summary').click()
       const line = page.locator('.wg-row .wg-ja').filter({hasText:'レンさんはどなたですか。'})
       assert.ok(await line.evaluate(el=>{
+        // Template anchors may follow the last text node in Angular.
+        const punctuation = Array.from(el.childNodes).findLast(n=>n.nodeType===Node.TEXT_NODE && n.textContent.endsWith('。'))
+        if (!punctuation) return false
         const dot = document.createRange()
-        dot.selectNodeContents(el.lastChild)
-        return dot.getBoundingClientRect().top < el.lastElementChild.getBoundingClientRect().bottom
+        dot.selectNodeContents(punctuation)
+        const lastWord = Array.from(el.querySelectorAll('.wg-token')).at(-1)
+        return dot.getBoundingClientRect().top < lastWord.getBoundingClientRect().bottom
       }), 'The full stop should stay with the final word')
       await page.setViewportSize({width:680,height:320})
       await page.locator('#pod-words .wg-token').first().evaluate(word=>{

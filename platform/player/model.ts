@@ -1,8 +1,8 @@
-// The course owns one media clock. Angular receives control changes only,
-// independent of word boundaries, beat highlights and slider position.
+import type {ScriptSource} from './script.ts'
 export type Delivery = 'natural' | 'clear' | 'practice'
 export type PlayerAction = 'back' | 'prev' | 'next' | 'toggle' | 'loop' | 'repeat' | 'line' | 'restart' | 'practice'
 export interface PlayerApi {
+  readonly script: ScriptSource
   readonly title: string
   readonly subtitle: string
   readonly badge: string

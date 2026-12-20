@@ -10,13 +10,8 @@
   </div>
   <div class="pod-layout">
     <div class="pod-main">
-      <!-- The slideshow and word guide keep stable nodes across transport updates. -->
       <div class="pod-art"></div>
-      <div class="pod-now wg-pair">
-        <span id="pod-who"></span><p id="pod-words"></p>
-        <span id="pod-beats" lang="ja" aria-hidden="true" hidden></span>
-        <span id="pod-reading"></span><span id="pod-gloss" class="wg-en"></span>
-      </div>
+      <div class="pod-now wg-pair" [studioCaption]="frame()"></div>
       <div class="pod-console">
         <div class="pod-title">
           <div>
@@ -63,7 +58,7 @@
           </div>
         </div>
         <p id="pod-error" role="status" [hidden]="!current.error">{{current.error}}</p>
-        <div id="pod-guide"></div>
+        <div id="pod-guide" [studioGuide]="data.script.roles" [samples]="data.script.samples"></div>
       </div>
       <div id="pod-topics">
         <button #ways type="button" class="ways-open" aria-haspopup="dialog" (click)="data.openShelf(chapter.ways,ways)">
@@ -106,7 +101,7 @@
   <details class="pod-transcript" [open]="data.short">
     <summary>{{data.short ? 'Dialogue' : 'Chapter'}} transcript <svg studioIcon="chev"></svg></summary>
     <p id="wg-help" [hidden]="!current.hasWords">Choose {{data.short ? 'a number' : 'a time'}} to play a line. Hover over a word or tap it for its meaning.</p>
-    <div id="pod-lines"></div>
+    <div id="pod-lines" [studioTranscript]="frame()"></div>
   </details>
   <aside id="wg-card" aria-label="Word guide" hidden></aside>
 </section>

@@ -4,7 +4,8 @@ export {openGuestStore} from './guest-store.ts'
 export {guestLanguage} from './profile/model.ts'
 import type * as Learner from './learner/panel.ts'
 import {aobane, type AobaneController} from './aobane/adapter.ts'
-import type {PlayerPage, PlayerState} from './player/model.ts'
+import type {PlayerPage} from './player/model.ts'
+import type * as Player from './player/player.ts'
 import type {Page} from './pages.ts'
 import type {DashboardView} from './studio.ts'
 import type * as Dashboard from './shell.ts'
@@ -21,9 +22,10 @@ declare const LearningIdentity: typeof import('./identity/browser.ts')
 declare const LearningReader: typeof Reader
 declare const LearningDashboard: typeof Dashboard
 declare const LearningPractice: typeof Practice
+declare const LearningPlayer: typeof Player
 declare const LearningStudy: typeof Study
 type Shell = Awaited<ReturnType<typeof Dashboard.mount>>
-type Screen = 'dashboard' | 'study' | 'practice' | 'reader'
+type Screen = 'dashboard' | 'player' | 'study' | 'practice' | 'reader'
 type Bundle = Screen | 'shelf' | 'learner' | 'identity'
 const tag = document.currentScript as HTMLScriptElement
 export const revision = tag.dataset['revision']
@@ -54,11 +56,11 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
   let pending: Promise<Shell> | undefined
   let live: Shell | undefined
   let timer: number | undefined
-  let player: PlayerPage | undefined
+  let player: ReturnType<typeof Player.mount> | undefined
   let generation = 0
   let feature: HTMLElement | undefined
   let child: DashboardView | undefined
-  let destroyPractice: (() => void) | undefined
+  let practice: ReturnType<typeof Practice.mount> | undefined
   let menu: ReturnType<typeof Dashboard.mountNavigation> | undefined
   let navigation: {host: HTMLElement; state: Navigation; classic(): void} | undefined
 
@@ -143,27 +145,25 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
 
   function read(): Page {
     if (!host.isConnected) return {name:'idle'}
-    return player ?? currentPage()
+    return currentPage()
   }
 
   const refresh = () => {
     if (child) child.refresh()
-    else if (host.isConnected && !player) live?.refresh()
+    else if (host.isConnected) live?.refresh()
   }
   const hide = () => {
     generation++
     host.remove()
-    destroyPractice?.()
-    destroyPractice = undefined
+    practice?.destroy()
+    practice = undefined
     child?.destroy()
     child = undefined
     feature?.remove()
     feature = undefined
     // Release the old lesson's listeners and word guide nodes before re-entry.
-    if (player) {
-      player = undefined
-      live?.refresh(true)
-    }
+    player?.destroy()
+    player = undefined
     window.clearInterval(timer)
     window.removeEventListener('online', refresh)
     window.removeEventListener('offline', refresh)
@@ -211,7 +211,7 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
       .then(start, fail)
   }
 
-  function show(container: HTMLElement, name: Exclude<Page['name'], 'idle' | 'player'>, onFailure: () => void) {
+  function show(container: HTMLElement, name: Exclude<Page['name'], 'idle'>, onFailure: () => void) {
     if (!enabled) return false
     if (host.isConnected || feature?.localName === 'studio-study') { refresh(); return true }
     const bundle = name === 'learn' ? 'dashboard' : 'study'
@@ -267,28 +267,31 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
   function showPractice(container: HTMLElement, page: Practice.PracticePage, ready: () => void, onFailure: () => void) {
     if (!enabled) return false
     attach('practice', container, onFailure, (shell, target) => {
-      destroyPractice = LearningPractice.mount(shell.app, target, page)
+      practice = LearningPractice.mount(shell.app, target, page)
       ready()
     })
     return true
   }
+  // Warm the player alongside a lesson. A failed warmup is retryable and
+  // never navigates. Only an explicit request may fall back to classic.
+  function warmPlayer() {
+    if (enabled && live) void load('player').catch(() => {})
+  }
   function showPlayer(container: HTMLElement, page: PlayerPage, onFailure: () => void,
-                      start: (update: (state: PlayerState) => void) => void) {
+                      start: (update: Player.Update) => void) {
     if (!enabled) return false
-    player = page
-    attach('dashboard', container, onFailure, shell => {
-      shell.refresh(true)
-      start(state => {
-        if (player?.api !== page.api) return
-        player = {...page, state}
-        shell.refresh(true)
+    attach('player', container, onFailure, (shell, target) => {
+      const current = player = LearningPlayer.mount(shell.app, target, page)
+      start((state, boundary) => {
+        if (player === current) current.update(state, boundary)
       })
     })
     return true
   }
   return {
-    show, showPlayer, showPractice, showReader, showNavigation, openDialog, openWordCard,
+    show, showPlayer, warmPlayer, showPractice, showReader, showNavigation, openDialog, openWordCard,
     openShelf, openLearner, hide, toggle, refresh,
+    get highlightClip() { return player?.highlight ?? practice?.highlight },
     get reading() { return feature?.localName === 'studio-reader' },
     get enabled() { return enabled },
     get visible() { return host.isConnected || feature?.localName === 'studio-study' }

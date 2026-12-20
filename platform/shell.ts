@@ -1,7 +1,6 @@
 import {Component, InjectionToken, inject, signal, type ApplicationRef} from '@angular/core'
 import {createApplication} from '@angular/platform-browser'
 import {DashboardComponent, LearnerDashboard, STUDIO} from './dashboard/dashboard.ts'
-import {PlayerComponent} from './player/player.ts'
 import type {Page} from './pages.ts'
 import type {Mount} from './studio.ts'
 
@@ -12,14 +11,10 @@ const CURRENT_PAGE = new InjectionToken<() => Page>('Current learning page')
 
 @Component({
   selector: 'learning-dashboard',
-  imports: [DashboardComponent, PlayerComponent],
+  imports: [DashboardComponent],
   host: {style:'display:contents'},
   template: `
-    @let current = page();
-    @switch (current.name) {
-      @case ('player') { <studio-player [api]="current.api" [state]="current.state" /> }
-      @case ('learn') { <studio-learn /> }
-    }
+    @if (page().name === 'learn') { <studio-learn /> }
   `
 })
 class LearnerShell {

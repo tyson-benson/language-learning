@@ -30,6 +30,11 @@ export async function checkPractice(browser,engine,base,serveMedia) {
     await page.locator((view==='classic'?'':host+' ')+selector).waitFor()
     assert.equal(await page.locator('studio-practice').count(),view==='classic'?0:1)
   }
+  async function guide(page,view) {
+    const angular = view==='dashboard'
+    assert.equal(await page.locator('[studioGuide] #wg-options').count(),angular?1:0)
+    assert.equal(await page.locator('[studioWords] .wg-token').count()>0,angular)
+  }
   async function open(id,kind) {
     family = kind
     await both(async (page,view)=>{
@@ -75,8 +80,17 @@ export async function checkPractice(browser,engine,base,serveMedia) {
     await open('FB02','pilot')
     await button('Rōmaji')
     await compare('expression',widths)
+    await both(guide)
     await both(async (page,view)=>{
       assert.match(await page.locator('.sample').innerText(),/Nan-wa made/)
+      assert.deepEqual(await page.locator('.sample .wg-token ruby rt').allTextContents(),['なんわ','み'])
+      await page.locator('.sample').getByRole('button',{name:'Listen',exact:true}).click()
+      await page.waitForFunction(()=>{
+        const pair = document.querySelector('.sample .wg-pair')
+        const ja = pair.querySelector('.wg-spoken[lang="ja"]')
+        return ja && pair.querySelector('.wg-spoken[lang="en"][data-slot="'+ja.dataset.slot+'"]')
+      })
+      await page.waitForFunction(()=>!lessonPlayer.active && !document.querySelector('.sample .wg-spoken'))
       await page.locator('.sample .wg-token[lang="ja"]').first().hover()
       await page.locator('#wg-card').waitFor()
       assert.equal(await page.locator('#wg-card studio-word-card').count(),view==='classic'?0:1)
@@ -130,6 +144,7 @@ export async function checkPractice(browser,engine,base,serveMedia) {
     // Actual playback unlocks the station question without using the transcript.
     await open('B01-07','arrival')
     await compare('discover')
+    await both(guide)
     await click('[data-ar="next"]')
     await click('[data-option="0"]')
     await click('[data-ar="next"]')
@@ -191,6 +206,7 @@ export async function checkPractice(browser,engine,base,serveMedia) {
       if (turn===0) {
         await both(async page=>assert.equal(await page.locator('[data-bd="independent"]').count(),0))
         await compare('models')
+        await both(guide)
       }
       await badge('supported')
     }

@@ -1,5 +1,6 @@
-import {Component, Directive, ElementRef, inject, input, InjectionToken, type OnChanges} from '@angular/core'
+import {Component, inject, input, InjectionToken, Pipe} from '@angular/core'
 import {paths} from '../shared/icon.ts'
+import {WordLine, WordSettings, type WordParts} from '../shared/words.ts'
 
 const marks = {
   ...paths,
@@ -57,21 +58,56 @@ export class PracticeLinks {
   readonly api = input.required<PracticeReferences>()
 }
 
-type Kind = 'japanese' | 'english' | 'pair' | 'controls'
-type Settings = {furigana?: boolean; optional?: boolean; showEnglish?: boolean; context?: string}
-export type RenderWords = (host: HTMLElement, kind: Kind, clip: string, settings: Settings) => void
-export const RENDER_WORDS = new InjectionToken<RenderWords>('Course word renderer')
+export type PracticeWords = {
+  parts: WordParts
+  roles: readonly (readonly [string, string])[]
+}
+export const PRACTICE_WORDS = new InjectionToken<PracticeWords>('Practice words')
 
-// Let the same dictionary, aligned text and audio highlighter own the contents
-// of these nodes in both views. Inputs are clip IDs, never arbitrary markup.
-@Directive({selector:'[practiceWords]'})
-export class PracticeWords implements OnChanges {
-  private readonly host = inject(ElementRef<HTMLElement>)
-  private readonly render = inject(RENDER_WORDS)
-  readonly kind = input.required<Kind>()
-  readonly practiceWords = input.required<string>()
-  readonly settings = input<Settings>({})
-  ngOnChanges() {
-    this.render(this.host.nativeElement, this.kind(), this.practiceWords(), this.settings())
+// Pure pipes keep the same word nodes during retries and playback, and
+// project a fresh line when the learner switches replies or contexts.
+@Pipe({name:'practiceJapanese'})
+export class PracticeJapanese {
+  private readonly parts = inject(PRACTICE_WORDS).parts
+  transform(clip: string, furigana = false) {
+    return this.parts.japanese(clip, furigana, true)
   }
+}
+
+@Pipe({name:'practiceEnglish'})
+export class PracticeEnglish {
+  private readonly parts = inject(PRACTICE_WORDS).parts
+  transform(clip: string, context?: string) {
+    return this.parts.english(clip, context)
+  }
+}
+
+@Component({
+  selector:'[practicePair]',
+  imports:[WordLine, PracticeJapanese, PracticeEnglish],
+  template:`
+    <div class="wg-pair" [attr.data-word-clip]="practicePair()">
+      <p class="jp" lang="ja" [class.large]="furigana()" [clip]="practicePair()" [studioWords]="practicePair() | practiceJapanese:furigana()"></p>
+      <p class="wg-en" [class.wg-extra]="optional()" [clip]="practicePair()" [studioWords]="practicePair() | practiceEnglish:context()"></p>
+    </div>
+  `
+})
+export class PracticePair {
+  readonly practicePair = input.required<string>()
+  readonly furigana = input(false)
+  readonly optional = input(false)
+  readonly context = input<string>()
+}
+
+@Component({
+  selector:'[practiceGuide]',
+  imports:[WordSettings],
+  template:`
+    <div style="display:contents" [studioGuide]="roles" [showEnglish]="showEnglish()"></div>
+    <aside id="wg-card" aria-label="Word guide" hidden></aside>
+  `
+})
+export class PracticeGuide {
+  readonly roles = inject(PRACTICE_WORDS).roles
+  readonly showEnglish = input(false)
 }
