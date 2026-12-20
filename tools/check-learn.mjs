@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {mkdir, writeFile} from 'node:fs/promises'
+import {settledCapture} from './visual-comparison.mjs'
 
 // Learn deliberately has a different design from classic. Compare the
 // approved Angular dashboard with the candidate's normal hosted entry.
@@ -31,7 +32,7 @@ export async function checkLearn(browser,engine,base,reference,staged) {
           return document.documentElement.scrollWidth-innerWidth
         })
         assert.ok(overflow<=0,'Learn overflows by '+overflow+'px at '+width)
-        return page.screenshot({fullPage:true,animations:'disabled'})
+        return settledCapture(page,'Learn '+width,()=>page.screenshot({fullPage:true,animations:'disabled'}))
       }))
       const match = approved.equals(current)
       if (!match) diffs.push(width)

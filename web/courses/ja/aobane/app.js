@@ -28,13 +28,12 @@ if (!Array.isArray(db.sessions) || !Number.isInteger(db.current) || !scenes[db.c
 const sceneTrack = i => tracks.findIndex(t => t.id === scenes[i].trackId)
 const sceneLevel = i => scenes[i].levelIndex
 
+const sessionProgress = createSessionProgress({
+  read:()=>db, save, now:()=>Date.now(), nextReview:Learning.nextReview,
+  cardText:slot=>cardContent(slot).text, markAudio:ProgressIds.markAudio
+})
 function addArrivalCards(i) {
-  const s = arrivals[i]
-  s.cards.forEach((card, j) => {
-    const line = s.lines[card.line]
-    if (!Object.keys(db.cards).some(k => cardContent(k).text === line.ja))
-      db.cards['intro-' + i + '-' + j] = {stage:0,at:0}
-  })
+  sessionProgress.addReviews(i,arrivals[i])
 }
 function stationFeature(heroAudio) {
   const audio = stationAudio.find(a=>a.id!==heroAudio.id)
@@ -712,9 +711,10 @@ function review(){
 function grade(g) {
  if (!revealed || !activeCard) return
  stopAudio()
- const c=db.cards[activeCard]
- Object.assign(c,Learning.nextReview(c.stage,g))
- db.history++;revealed=false;activeCard=null;save();nav();review()
+ const slot=activeCard
+ revealed=false;activeCard=null
+ sessionProgress.grade(slot,g)
+ nav();review()
 }
 function progress(){
  if(showStudio(progress))return

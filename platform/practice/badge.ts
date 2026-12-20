@@ -1,5 +1,6 @@
-import {Component, input, signal} from '@angular/core'
+import {Component, input, output, signal} from '@angular/core'
 import {PracticeIcon, PracticeLinks, PracticeGuide, PracticePair, type PracticeReferences} from './shared.ts'
+import type {SequenceAction} from '../aobane/sequence.ts'
 import {RecordButton, RecordingClip} from './recording.ts'
 
 type Example = {clip: string; speaker: string}
@@ -59,7 +60,7 @@ export interface BadgeApi {
   review(): void
   continue(): void
   onAudioComplete(notify: (message: string) => void): void
-  act(event: MouseEvent): void
+  act(action: SequenceAction | {kind: 'record' | 'audio'}): void
 }
 
 @Component({
@@ -69,11 +70,12 @@ export interface BadgeApi {
     @let item = badgeExample();
     <div class="ar-speaker">{{item.speaker}}</div>
     <div [practicePair]="item.clip" [furigana]="true" style="display:contents"></div>
-    <button type="button" class="link" data-bd="example" [attr.data-clip]="item.clip"><svg practiceIcon="audio"></svg> Listen</button>
+    <button type="button" class="link" data-bd="example" (click)="listen.emit(item.clip)" [attr.data-clip]="item.clip"><svg practiceIcon="audio"></svg> Listen</button>
   `
 })
 class BadgeExample {
   readonly badgeExample = input.required<Example>()
+  readonly listen = output<string>()
 }
 
 @Component({
