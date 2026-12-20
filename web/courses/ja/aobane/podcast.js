@@ -52,7 +52,7 @@ function dialogueSettings(saved) {
 }
 
 // Select once per change. Transcript, slides, looping and audio use this same timeline.
-function lessonMixes({scene, examples}, lesson=audioLessons.get('meet-ren')) {
+function lessonMixes({scene, examples}, lesson=audioLessons.get(CourseReader.renLesson.id)) {
   return lesson.chapters.map(t => {
     const mode = CourseReader.delivery(t, {scene, examples})
     const mix = t.versions?.[mode]
@@ -83,7 +83,7 @@ function lessonDuration(lesson) {
 function lessonLength(tracks) {
   return lessonClock(tracks.reduce((n, track) => n + track.duration, 0))
 }
-function lessonLabel(id='meet-ren') {
+function lessonLabel(id=CourseReader.renLesson.id) {
   const b = savedLesson(id)
   const action = b?.finished ? 'Replay' : b?.index || b?.position > 1 ? 'Resume' : 'Play'
   return action + (audioLessons.get(id).short ? ' dialogue' : ' lesson')
@@ -140,7 +140,7 @@ function lessonSlides(tracks, base, resolve, paint) {
 }
 
 // Preserve the requested lesson and reference if the player needs a retry.
-function openLesson(autoplay = false, id='meet-ren', onReady) {
+function openLesson(autoplay = false, id=CourseReader.renLesson.id, onReady) {
   const lesson = audioLessons.get(id)
   if (!lesson) return go('learn')
   if (lesson.sessionId && !SessionPackages.has(lesson.sessionId))
@@ -171,7 +171,7 @@ function openLesson(autoplay = false, id='meet-ren', onReady) {
   lesson.migrate?.(bookmark,mixes)
   ProgressIds.resumeAudio(bookmark,mixes)
 
-  let state, deck
+  let state, deck, cueJump = false
   const art = course.root + (lesson.artPath ?? lesson.path)
   let lengths = mixes.map(t => clock(t.duration))
   function controls(s) {
@@ -238,7 +238,7 @@ function openLesson(autoplay = false, id='meet-ren', onReady) {
         word:s.word, mark:s.mark, finished:s.finished
       } : undefined, s)
       guide.update(s,changed)
-      checkpoint(s)
+      checkpoint(s,cueJump)
       lastState = s
     }
     deck = lessonDeck = Learning.playlist(mixes, base, redraw, bookmark, undefined, prepared, originals)
@@ -253,9 +253,14 @@ function openLesson(autoplay = false, id='meet-ren', onReady) {
   function seek(seconds) {
     deck.seek(seconds,state.playing)
   }
+  function playAt(seconds) {
+    // Playlist seeks synchronously report the requested position before playback.
+    cueJump = true
+    try { deck.seek(seconds) } finally { cueJump = false }
+  }
   function playLine(index) {
     if (short) jump(index)
-    else deck.seek(state.track.cues[index].at)
+    else playAt(state.track.cues[index].at)
   }
   function jump(index) {
     deck.load(index)
@@ -284,12 +289,12 @@ function openLesson(autoplay = false, id='meet-ren', onReady) {
       case 'restart': deck.changeRepeat('off'); jump(0); break
       case 'toggle': state.playing ? deck.pause() : short && state.finished ? deck.load(0) : deck.play(); break
       case 'loop': deck.changeRepeat(state.repeat === 'chapter' ? 'off' : 'chapter'); break
-      case 'repeat': deck.seek(t.cues[Math.max(0,state.line)].at); break
+      case 'repeat': playAt(t.cues[Math.max(0,state.line)].at); break
       case 'line': {
         if (state.repeat === 'line') deck.changeRepeat('off')
         else {
           const at = t.cues[Math.max(0,state.line)].at
-          deck.seek(at)
+          playAt(at)
           deck.changeRepeat('line')
         }
         break

@@ -78,7 +78,7 @@
           }
         </div>
       }
-      @if (options.current && dashboard.studio.sync.status() === 'device') {
+      @if (options.current && (dashboard.studio.sync.status() === 'device' || dashboard.studio.sync.status() === 'local')) {
         <div class="download">
           <button class="link" (click)="dashboard.download()">Download current progress</button>
           <div role="status">{{dashboard.message()}}</div>

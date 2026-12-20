@@ -128,3 +128,40 @@ test('v1 sequence resumes a second turn with help flags through step insertion a
   assert.deepEqual(again.attempt.rounds[0].misses,[1])
   assert.equal(again.attempt.retiredRounds,undefined)
 })
+
+test('the active playlist owns each bookmark across a rename, including the original Ren slot',()=>{
+  const first = ProgressIds.create(catalog)
+  const moved = ProgressIds.create({...catalog,
+    // The historical aliases deliberately come last.
+    aliases:{'lesson:hello-ren':'B01-E01-S001','lesson:badge-desk':'B01-E01-S009',...aliases},
+    audioLessons:new Map([['hello-ren',{}],['badge-desk',{}]])
+  })
+  const old = oldSave()
+  const original = first.restore(old)
+  for (const input of [old,original]) {
+    const upgraded = moved.restore(reload(input))
+    assert.ok(moved.canSave(upgraded))
+    assert.equal(upgraded.meetRen,undefined)
+    assert.deepEqual(upgraded.audioLessons,{'hello-ren':old.meetRen,'badge-desk':old.audioLessons['badge-mix-up']})
+    assert.deepEqual(upgraded.progressIds.audio,{'hello-ren':'B01-E01-S001','badge-desk':'B01-E01-S009'})
+    const saved = reload(moved.snapshot(upgraded))
+    assert.deepEqual(moved.restore(saved),upgraded)
+    assert.deepEqual(first.restore(saved),original)
+  }
+  const canonical = {...old, audioLessons:{'B01-E01-S009':old.audioLessons['badge-mix-up']}}
+  assert.deepEqual(moved.restore(canonical),moved.restore(old))
+})
+
+test('overlapping legacy and current audio saves cannot silently replace either bookmark',()=>{
+  const progress = ProgressIds.create(catalog)
+  for (const slug of ['meet-ren','B01-E01-S001','B01-E01-S009']) {
+    const db = oldSave()
+    db.audioLessons[slug]={index:2,position:21}
+    const before = reload(db)
+    assert.equal(progress.canSave(progress.restore(db)),false,slug)
+    assert.deepEqual(db,before)
+  }
+  const swapped=progress.restore(oldSave())
+  swapped.progressIds.audio={'meet-ren':'B01-E01-S009','badge-mix-up':'B01-E01-S001'}
+  assert.equal(progress.canSave(progress.restore(swapped)),false)
+})

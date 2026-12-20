@@ -1,11 +1,12 @@
-import type { Delivery, LearningEvent } from './learning-events.ts'
+import {baseline, capture, validateEvent, type Action, type Course, type Snapshot, type Stamp} from './guest-events.ts'
+import {replayLearning, type LearningEvent, type LegacySummary} from './learning-events.ts'
 
-type Course = { id: string; language: string; revision?: string; legacyKey?: string }
 type Health = 'opening' | 'mirrored' | 'local-only' | 'conflict' | 'invalid' | 'unavailable' | 'closed'
 type Store = { key: string; load(fresh: () => object): object; save(state: object): boolean }
 type CheckSnapshot = (snapshot: object, source: 'local' | 'mirror') => Promise<boolean>
 export interface WrappedStore extends Store {
   readonly health: Health
+  save(state: object, actions?: readonly Action[]): boolean
   reset(state: object): boolean
   backup(): Promise<string>
   recovery(checkSnapshot?: CheckSnapshot): Promise<Recovery>
@@ -26,23 +27,6 @@ export type Recovery = {
   local?: Candidate
   undo?: Candidate
   file?(text: string): Candidate
-}
-
-type Stamp = { id: string; revision: number; sequence: number; resetAt?: number }
-type Practice = { done?: boolean; inProgress?: boolean; step?: number;
-  attempt?: { stepId?: string; rounds?: { turn?: number }[] } }
-type Bookmark = { chapterId?: string; cueId?: string; cueOffset?: number; position: number; delivery?: Delivery }
-type Snapshot = {
-  guestMirror?: Stamp
-  sessions: Practice[]
-  arrivals?: Record<string, Practice>
-  audioLessons?: Record<string, Bookmark>
-  meetRen?: Bookmark
-  progressIds?: {
-    scenes: Record<string, string>
-    arrivals: Record<string, string>
-    audio: Record<string, string>
-  }
 }
 
 const object = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x)
@@ -109,88 +93,98 @@ function readable(raw?: string | null) {
   return undefined
 }
 
-// Replay only real transitions between two ID-indexed snapshots. The original
-// slot-based save is a baseline, never a source of synthetic attempts.
-function transitions(before: Snapshot | undefined, after: Snapshot, stamp: Stamp, course: Course) {
-  const events: LearningEvent[] = []
-  if (!before?.progressIds || !after.progressIds) return events
-  const occurredAt = Date.now()
-  const envelope = (sessionId: string) => ({
-    version: 1 as const, courseId: course.id, language: course.language, learnerId: 'guest:' + stamp.id + ':' + (stamp.resetAt ?? 0),
-    revision: course.revision ?? 'unknown', sessionId, occurredAt, deviceId: stamp.id,
-    sequence: ++stamp.sequence, eventId: stamp.id + ':' + stamp.sequence
-  })
-  function progress(s: Snapshot) {
-    const items = new Map<string, Practice>()
-    for (const [slot, key] of Object.entries(s.progressIds!.scenes)) items.set(key, s.sessions[+slot] ?? {})
-    for (const [slot, key] of Object.entries(s.progressIds!.arrivals)) items.set(key, s.arrivals?.[slot] ?? {})
-    return items
-  }
-  const turn = (p?: Practice) => p?.attempt?.rounds?.[p.step ?? 0]?.turn
-  const prior = progress(before)
-  for (const [key, p] of progress(after)) {
-    const old = prior.get(key)
-    if (p.done && !old?.done) events.push({...envelope(key), type: 'complete'})
-    const activityId = p.attempt?.stepId
-    if (p.inProgress && id(activityId) &&
-      (!old?.inProgress || old.attempt?.stepId !== activityId || turn(old) !== turn(p))) {
-      const n = turn(p)
-      events.push({...envelope(key), type: 'practice', activityId,
-        ...(counter(n) ? {turnId: 'T' + String(n + 1).padStart(3,'0')} : {})})
-    }
-  }
-  const audio = (s: Snapshot, slug: string) => slug === 'meet-ren' ? s.meetRen : s.audioLessons?.[slug]
-  for (const [slug, key] of Object.entries(after.progressIds.audio)) {
-    const b = audio(after, slug)
-    if (!b?.delivery || !id(b.chapterId) || JSON.stringify(b) === JSON.stringify(audio(before, slug))) continue
-    const offset = b.cueId ? b.cueOffset : b.position
-    if (offset === undefined || !counter(Math.round(offset * 1000))) continue
-    events.push({...envelope(key), type: 'checkpoint', chapterId: b.chapterId,
-      ...(b.cueId ? {cueId: b.cueId} : {}), delivery: b.delivery, offsetMs: Math.round(offset * 1000)})
-  }
-  return events
-}
+// Version 1 already has a projection and an outbox. Leave both in place. The
+// v2 journal begins at the first validated, ID-indexed snapshot after upgrade.
+const stores = ['progress','events','outbox']
+type Connection = {db:IDBDatabase; raw?:string; hasBaseline:boolean}
 
-// One database per guest course lets reset clear that outbox in the same transaction.
-function connect(key: string): Promise<{db: IDBDatabase; raw?: string} | undefined> {
+function connect(key: string): Promise<Connection | undefined> {
   return new Promise(resolve => {
     let db: IDBDatabase | undefined
     let ended = false
     const fail = () => { ended = true; db?.close(); clearTimeout(timer); resolve(undefined) }
     const timer = setTimeout(fail, 900)
     try {
-      const opening = indexedDB.open(key + '.guest', 1)
+      const opening = indexedDB.open(key + '.guest', 2)
       opening.onblocked = opening.onerror = fail
-      opening.onupgradeneeded = () => {
-        opening.result.createObjectStore('progress')
-        opening.result.createObjectStore('outbox')
+      opening.onupgradeneeded = event => {
+        if (ended) return opening.transaction?.abort()
+        if (event.oldVersion < 1) {
+          opening.result.createObjectStore('progress')
+          opening.result.createObjectStore('outbox')
+        }
+        opening.result.createObjectStore('events')
       }
       opening.onsuccess = () => {
         const connection = db = opening.result
         if (ended) return connection.close()
         connection.onversionchange = () => connection.close()
         try {
-          const get = connection.transaction('progress').objectStore('progress').get('current')
-          get.onerror = fail
-          get.onsuccess = () => { clearTimeout(timer); resolve({db: connection, raw: get.result}) }
+          const tx = connection.transaction('progress')
+          const get = tx.objectStore('progress').get('current')
+          const summary = tx.objectStore('progress').count('baseline')
+          tx.onabort = fail
+          tx.oncomplete = () => {
+            if (ended) return
+            clearTimeout(timer)
+            resolve({db:connection,raw:get.result,hasBaseline:summary.result===1})
+          }
         } catch { fail() }
       }
     } catch { fail() }
   })
 }
 
+// A synchronous, rollback-readable save also carries events not yet confirmed
+// by IndexedDB. A tab can close between the two writes. Never derive a missed
+// grade from a card's resulting stage. Retry the original observation by ID.
+type Pending = {events: LearningEvent[]; baseline?: LegacySummary}
+type JournalStamp = Stamp & {pending?: Pending}
+
+function readPending(stamp: JournalStamp | undefined, course: Course): Pending {
+  const pending = stamp?.pending
+  if (!pending || !stamp) return {events:[]}
+  const learnerId = 'guest:'+stamp.id+':'+(stamp.resetAt ?? 0)
+  if (!Array.isArray(pending.events)) throw Error('Invalid pending records')
+  let last = 0
+  for (const event of pending.events) {
+    validateEvent(event)
+    if (event.courseId!==course.id || event.language!==course.language || event.learnerId!==learnerId ||
+        event.deviceId!==stamp.id || event.sequence<=last || event.sequence>stamp.sequence ||
+        event.eventId!==stamp.id+':'+event.sequence) throw Error('Invalid pending event scope')
+    last = event.sequence
+  }
+  if (pending.baseline) replayLearning([], {courseId:course.id, language:course.language,learnerId}, 0, pending.baseline)
+  return pending
+}
+
+// Keep the latest unsent position per session, including when IndexedDB is
+// unavailable for a whole lesson. Other interactions retain their own IDs.
+function appendPending(prior: Pending, events: LearningEvent[], confirmed: number): Pending {
+  const latest = new Map<string, number>()
+  const batch = [...prior.events.filter(e=>e.sequence>confirmed), ...events]
+  for (const e of batch) if (e.type==='checkpoint') latest.set(e.sessionId,e.sequence)
+  return {events:batch.filter(e=>e.type!=='checkpoint' || latest.get(e.sessionId)===e.sequence)}
+}
+
 export async function openGuestStore(store: Store, course: Course): Promise<WrappedStore> {
   const { key } = store
+  if ('learnerId' in course || key!=='language-learning.'+course.id+'.v1')
+    throw Error('Use a dedicated guest course store')
   const undoKey = key + '.before-restore'
+  const migrationKey = key + '.before-journal'
   const link = await connect(key)
   let mirrored = link?.raw
+  let hasBaseline = link?.hasBaseline ?? false
+  let confirmed = 0
   let state: Health = link ? 'opening' : 'local-only'
   let previous: Snapshot | undefined
   let expected: string | null
   let pending = Promise.resolve()
-  let clearOutbox = false
   let legacy = false
   let restoring = false
+  let batch: Pending = {events:[]}
+  let committedReset = 0
   const read = () => localStorage.getItem(key) ?? (course.legacyKey ? localStorage.getItem(course.legacyKey) : null)
   try {
     expected = read()
@@ -200,14 +194,19 @@ export async function openGuestStore(store: Store, course: Course): Promise<Wrap
         // Removing the active key must never silently bring back an older backup.
         state = 'conflict'
       } else {
-        if (expected !== null) previous = decode(expected)
-        if (mirrored !== undefined) {
-          const disk = decode(mirrored).guestMirror, local = previous?.guestMirror
-          if (expected === mirrored && local) state = 'mirrored'
-          else if (!disk || !local || local.id !== disk.id || local.revision <= disk.revision ||
-            local.sequence < disk.sequence || (local.resetAt ?? 0) < (disk.resetAt ?? 0)) state = 'conflict'
-          else clearOutbox = (local.resetAt ?? 0) > disk.revision
+        const disk = mirrored===undefined ? undefined : decode(mirrored)
+        const verified = disk && mirrored===expected
+        previous = verified ? disk : expected===null ? undefined : decode(expected)
+        const local = previous?.guestMirror
+        if (disk) {
+          const stamp = disk.guestMirror
+          if (verified && local) state = 'mirrored'
+          else if (!stamp || !local || local.id !== stamp.id || local.revision <= stamp.revision ||
+            local.sequence < stamp.sequence || (local.resetAt ?? 0) < (stamp.resetAt ?? 0)) state = 'conflict'
+          committedReset = stamp?.resetAt ?? 0
+          confirmed = stamp?.sequence ?? 0
         }
+        if (!verified) batch = readPending(local,course)
       }
     } catch { state = 'invalid' }
   } catch { state = 'unavailable'; expected = null }
@@ -221,50 +220,96 @@ export async function openGuestStore(store: Store, course: Course): Promise<Wrap
     return false
   }
 
-  function mirror(raw: string, events: LearningEvent[], reset: boolean) {
-    if (!link) return
-    state = 'opening'
-    pending = new Promise<void>(resolve => {
-      const tx = link.db.transaction(['progress','outbox'], 'readwrite')
-      tx.onabort = () => { if (state === 'opening') state = 'local-only'; resolve() }
-      tx.oncomplete = () => { mirrored = raw; if (state === 'opening' && raw === expected) state = 'mirrored'; resolve() }
+  function write(db: IDBDatabase, raw: string, stamp: Stamp, work: Pending): Promise<void> {
+    return new Promise((resolve,reject) => {
+      const tx = db.transaction(stores,'readwrite')
       const progress = tx.objectStore('progress')
+      const reset = (stamp.resetAt ?? 0) > committedReset
       const check = progress.get('current')
+      tx.onabort = () => reject(Error('Journal write failed'))
+      tx.oncomplete = () => {
+        mirrored = raw
+        confirmed = stamp.sequence
+        committedReset = stamp.resetAt ?? 0
+        if (work.baseline) hasBaseline = true
+        if (raw===expected && current()) {
+          state = 'mirrored'
+          batch = {events:[]}
+          // Only release the original after the first journal commit succeeds.
+          try {
+            if (localStorage.getItem(migrationKey)!==null) localStorage.removeItem(migrationKey)
+          } catch { /* Retain the backup. */ }
+        }
+        resolve()
+      }
       check.onsuccess = () => {
         if (check.result !== mirrored) state = 'conflict'
-        if (!current()) { tx.abort(); return }
-        const outbox = tx.objectStore('outbox')
-        if (reset) outbox.clear()
-        for (const event of events) {
-          // Keep only the latest unsent playback position per session.
-          if (event.type === 'checkpoint') outbox.put(event, 'audio:' + event.sessionId)
-          else outbox.add(event, event.eventId)
-        }
-        progress.put(raw, 'current')
+        if (!current()) return tx.abort()
+        try {
+          const journal = tx.objectStore('events')
+          const outbox = tx.objectStore('outbox')
+          if (reset) {
+            outbox.clear()
+            journal.clear()
+            progress.delete('baseline')
+          }
+          if (work.baseline && (reset || !hasBaseline)) progress.put(work.baseline,'baseline')
+          for (const event of work.events) {
+            if (event.sequence<=confirmed) continue
+            journal.add(event,event.eventId)
+            if (event.type==='checkpoint') outbox.put(event,'audio:'+event.sessionId)
+            else outbox.add(event,event.eventId)
+          }
+          progress.put(raw,'current')
+        } catch { tx.abort() }
       }
-    }).catch(() => { if (state === 'opening') state = 'local-only' })
+    })
   }
 
-  function commit(value: object, reset = false): boolean {
+  function commit(value: object, reset = false, actions: readonly Action[] = []): boolean {
     if (restoring || !current()) return false
     try {
       const snapshot = decode(JSON.stringify(value))
-      const stamp: Stamp = previous?.guestMirror ? {...previous.guestMirror}
-        : { id: crypto.getRandomValues(new Uint32Array(4)).join('-'), sequence: 0, revision: 0 }
-      snapshot.guestMirror = stamp
-      if (!reset && expected === JSON.stringify(snapshot) && (!link || mirrored === expected)) return true
+      const prior = previous?.guestMirror
+      const stamp: JournalStamp = prior
+        ? {id:prior.id,sequence:prior.sequence,revision:prior.revision,resetAt:prior.resetAt}
+        : {id:crypto.getRandomValues(new Uint32Array(4)).join('-'), sequence:0, revision:0}
+      if (!reset && !actions.length && prior && previous &&
+          (!link || (hasBaseline && mirrored===expected)) &&
+          JSON.stringify(withoutStamp(previous))===JSON.stringify(withoutStamp(snapshot))) return true
       stamp.revision++
       if (reset) stamp.resetAt = stamp.revision
-      const events = transitions(reset ? undefined : previous, snapshot, stamp, course)
+      const events = capture(reset ? undefined : previous,snapshot,stamp,course,actions)
+      const work = appendPending(reset ? {events:[]} : batch,events,confirmed)
+      if (!hasBaseline || (stamp.resetAt ?? 0)>committedReset) {
+        const initial = !reset && previous?.progressIds ? previous : snapshot
+        work.baseline = !reset && batch.baseline ? batch.baseline : baseline(initial,stamp,course)
+      }
+      if (work.events.length || work.baseline) stamp.pending = work
+      snapshot.guestMirror = stamp
       const raw = JSON.stringify(snapshot)
-      if (!store.save(snapshot) || localStorage.getItem(key) !== raw) { state = 'unavailable'; return false }
-      expected = raw
-      previous = snapshot
-      legacy = false
-      if (reset && course.legacyKey) localStorage.removeItem(course.legacyKey)
-      if (reset) localStorage.removeItem(undoKey)
-      mirror(raw, events, reset || clearOutbox)
-      clearOutbox = false
+      try {
+        if (!legacy && expected!==null && !prior && !reset && localStorage.getItem(migrationKey)===null)
+          localStorage.setItem(migrationKey, expected)
+        if (!store.save(snapshot) || localStorage.getItem(key)!==raw) throw Error('Could not save')
+        expected = raw
+        previous = snapshot
+        batch = work
+        legacy = false
+        if (reset) {
+          if (course.legacyKey) localStorage.removeItem(course.legacyKey)
+          localStorage.removeItem(undoKey)
+          localStorage.removeItem(migrationKey)
+        }
+      } catch { state='unavailable'; return false }
+      if (link) {
+        state = 'opening'
+        // Serialize the compare-and-write transactions. If a previous one
+        // aborts, the next snapshot still includes its unconfirmed events.
+        pending = pending.then(()=>write(link.db,raw,stamp,work)).catch(()=>{
+          if (state==='opening' && expected===raw) state='local-only'
+        })
+      }
       return true
     } catch { state = 'invalid'; return false }
   }
@@ -336,7 +381,7 @@ export async function openGuestStore(store: Store, course: Course): Promise<Wrap
         try {
           if (link) {
             await new Promise<void>((resolve,reject) => {
-              const tx = link.db.transaction(['progress','outbox'],'readwrite')
+              const tx = link.db.transaction(stores,'readwrite')
               const progress = tx.objectStore('progress')
               const check = progress.get('current')
               tx.onabort = () => reject(Error('Could not replace progress'))
@@ -346,6 +391,10 @@ export async function openGuestStore(store: Store, course: Course): Promise<Wrap
                 try {
                   replace()
                   tx.objectStore('outbox').clear()
+                  tx.objectStore('events').clear()
+                  // The next course boot resolves legacy slots and aliases
+                  // before capturing the baseline of the replacement.
+                  progress.delete('baseline')
                   progress.put(raw,'current')
                 } catch { tx.abort() }
               }
@@ -383,9 +432,9 @@ export async function openGuestStore(store: Store, course: Course): Promise<Wrap
     key, get health() { current(); return state },
     load(fresh) {
       if (!previous || !current()) return fresh()
-      return store.load(fresh)
+      return Object.assign(fresh(),structuredClone(withoutStamp(previous)))
     },
-    save: value => commit(value),
+    save: (value,actions) => commit(value,false,actions),
     reset: value => commit(value, true),
     flush: () => pending,
     async close() { await pending; state = 'closed'; link?.db.close() },

@@ -49,7 +49,7 @@ export interface SessionProgressPorts {
     meetRen?: AudioBookmark
     audioLessons?: Record<string, AudioBookmark>
   }
-  save(): void
+  save(action?: {type: 'review'; slot: string; grade: 0 | 1 | 2}): void
   cardText(slot: string): string
   nextReview(stage: number, grade: 0 | 1 | 2, now: number): Schedule
   now(): number

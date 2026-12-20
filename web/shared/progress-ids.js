@@ -5,11 +5,20 @@ const ProgressIds = (() => {
   const serial = (prefix,i) => prefix+String(i+1).padStart(3,'0')
   const sessionKey = (aliases,key) => aliases['session:'+key] ?? key
 
-  function create({aliases,scenes,arrivals,chapters,tracks,legacySlots}) {
+  function create({aliases,scenes,arrivals,chapters,tracks,legacySlots,audioLessons}) {
     const session = key => sessionKey(aliases,key)
     const sceneIds = scenes.map(s=>s.sessionId ?? session(s.ref))
     const arrivalIds = arrivals.map(a=>a.sessionId ?? session(a.id))
     const arrivalsById = new Map(arrivals.map((a,i)=>[a.id,arrivalIds[i]]))
+    // Legacy links can have several slugs for one session. The playlist,
+    // independent of alias order, determines the active storage key.
+    const byLesson = new Map()
+    for (const [alias,owner] of Object.entries(aliases)) {
+      if (!alias.startsWith('lesson:')) continue
+      const slug=alias.slice(7)
+      if (!audioLessons || audioLessons.has(slug)) byLesson.set(owner,slug)
+    }
+    const ownerOf = (slug,ids) => ids?.audio?.[slug] ?? aliases['lesson:'+slug] ?? slug
     const readerIds = chapters.map(c=>c.id)
     const trackIds = tracks.map(t=>t.id)
     const legacy = {...legacySlots,scenes:legacySlots.scenes.map(session),
@@ -27,6 +36,7 @@ const ProgressIds = (() => {
     const count = values=>Object.keys(values||{}).length
     const pilotsIn = db=>db.sessions.filter(s=>count(s)>0).length + count(db.retiredPilots)
     const cardsIn = db=>count(db.cards) + count(db.retiredCards)
+    const bookmarksIn = db=>count(db.audioLessons) + Number(db.meetRen!=null)
 
     function snapshot(db) {
       // Only index touched sessions and cards. Do not walk the whole course
@@ -38,8 +48,8 @@ const ProgressIds = (() => {
       })
       if (db.lastChapter!=null) index.reader=readerIds[db.lastChapter]
       for (const key of Object.keys(db.arrivals)) index.arrivals[key]=arrivalsById.get(key) ?? session(key)
-      if (db.meetRen) index.audio['meet-ren']=aliases['lesson:meet-ren']
-      for (const key of Object.keys(db.audioLessons||{})) index.audio[key]=aliases['lesson:'+key] ?? key
+      if (db.meetRen) index.audio['meet-ren']=ownerOf('meet-ren',db.progressIds)
+      for (const key of Object.keys(db.audioLessons||{})) index.audio[key]=ownerOf(key,db.progressIds)
       for (const key of Object.keys(db.cards)) {
         const m=indexedCard.exec(key)
         if (!m) continue // Foundations, references and Ways already use stable IDs.
@@ -75,12 +85,23 @@ const ProgressIds = (() => {
         else delete result.lastChapter
       }
       const bySession = new Map(arrivals.map((a,i)=>[arrivalIds[i],a.id]))
-      const byLesson = new Map(Object.entries(aliases).filter(([k])=>k.startsWith('lesson:'))
-        .map(([k,v])=>[v,k.slice(7)]))
       result.arrivals=Object.fromEntries(Object.entries(db.arrivals||{}).map(([id,value])=>
         [bySession.get(saved===legacy ? session(id) : saved.arrivals?.[id] ?? session(id)) ?? id,value]))
-      if (db.audioLessons) result.audioLessons=Object.fromEntries(Object.entries(db.audioLessons).map(([id,value])=>
-        [byLesson.get(saved.audio?.[id] ?? aliases['lesson:'+id]) ?? id,value]))
+      // The original player kept Ren's bookmark outside the playlist map.
+      // Move it through the same identity lookup in either upgrade direction.
+      const audio=Object.entries(db.audioLessons||{})
+      if (db.meetRen!=null) audio.push(['meet-ren',db.meetRen])
+      delete result.meetRen
+      const bookmarks=[]
+      let wrongOwner=false
+      for (const [slug,mark] of audio) {
+        const owner=ownerOf(slug,saved)
+        if (aliases['lesson:'+slug] && aliases['lesson:'+slug]!==owner) wrongOwner=true
+        const target=byLesson.get(owner) ?? slug
+        if (target==='meet-ren') result.meetRen=mark
+        else bookmarks.push([target,mark])
+      }
+      if (db.audioLessons || bookmarks.length) result.audioLessons=Object.fromEntries(bookmarks)
 
       const cards=[], retired=[]
       function restoreCard(key,grade,identity) {
@@ -104,7 +125,7 @@ const ProgressIds = (() => {
       const restored=snapshot(result)
       if (pilotsIn(db)!==pilotsIn(restored) || cardsIn(db)!==cardsIn(restored) ||
           count(db.arrivals)!==count(restored.arrivals) ||
-          count(db.audioLessons)!==count(restored.audioLessons)) unsafe.add(restored)
+          wrongOwner || bookmarksIn(db)!==bookmarksIn(restored)) unsafe.add(restored)
       return restored
     }
     return {restore,snapshot,canSave:db=>!unsafe.has(db)}

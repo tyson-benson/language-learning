@@ -18,10 +18,10 @@ function sequenceFor(session) {
     index = arrivals.findIndex(s=>s.id===id)
     activity = createPracticeSequence(steps,db.arrivals[id],{
       resume:ProgressIds.resumeSteps,
-      checkpoint(entry,steps) {
+      checkpoint(entry,steps,event) {
         ProgressIds.markSteps(entry,steps)
         db.arrivals[id] = entry
-        save()
+        save(event && {sessionId:session.sessionId,...event})
       },
       addReviews() { addArrivalCards(index); nav() },
       play:(clip,ended)=>playRecorded(clip,false,ended),

@@ -94,7 +94,9 @@ This is the original five-step acceptance plan for the cutover and deletion. The
 
 The [publishing rehearsal](course-structure.md#validate-a-publication) covers [#1287][i1287] with temporary core and specialist sessions, separate practice bookmarks, register totals and an isolated second-language reader. It leaves the public course and guest storage format unchanged. The rehearsal does not publish new learner content.
 
-Next, implement the guest journal in [#1286][i1286] as a separate release. Capture real actions at their source. Store the event, current progress and pending upload in one IndexedDB transaction. Preserve old summaries without inventing history, retain local recovery when IndexedDB is denied and test a crash at commit time. Use the original and temporary sessions to check stable event identities through reordering and retries.
+The [guest journal](guest-store.md) implements [#1286][i1286] in a separate release. The rehearsal covers an interrupted commit, an offline reload with available course files, a renamed lesson, a real review and the older player’s local-only rollback. The existing course remains usable without any account service.
+
+Next, verify the isolated API staging environment for [#1289][i1289]. Prove the guest data stays on the device before exercising account isolation [#1290][i1290] and SQL durability [#1291][i1291]. Leave cross-device upload disabled until [#1292][i1292].
 
 Review the [compiled playback measurements](playback.md#compiled-angular-results) against [#1282][i1282]. Confirm the service boundaries for [#1284][i1284] and document the remaining trade-offs for [#1288][i1288].
 

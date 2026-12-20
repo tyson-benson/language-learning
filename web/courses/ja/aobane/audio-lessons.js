@@ -9,7 +9,7 @@ function buildAudioLessons(pilotKey,byKey) {
   for (const info of stationAudio) {
     const lesson = {...info, get chapters() { return SessionPackages.get(info.sessionId).chapters }}
     register(lesson)
-    if (lesson.id!=='meet-ren') continue
+    if (lesson.sessionId!==courseMap.aliases['lesson:meet-ren']) continue
     lesson.samples=GuideData.samples
     // Keep bookmarks from before there were multiple deliveries and a shorter outro.
     lesson.migrate = function(bookmark,mixes) {

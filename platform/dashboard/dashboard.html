@@ -84,12 +84,14 @@
   <span role="status">
     @if (!state.online()) {Offline · }
     @switch (data.status) {
+      @case ('local') {Saved in this browser only. Download a backup to keep a separate copy.}
+      @case ('saving') {Saving on this device…}
       @case ('conflict') {Conflicting saves · local copies preserved. New work is session only.}
       @case ('temporary') {Session only · progress could not be saved}
       @default {Progress saved on this device only}
     }
   </span>
-  @if (studio.progress.backup && data.status === 'device') {
+  @if (studio.progress.backup && (data.status === 'device' || data.status === 'local')) {
     <button class="link" (click)="state.download()">Download progress</button>
   }
   @if (studio.progress.manage; as manage) {

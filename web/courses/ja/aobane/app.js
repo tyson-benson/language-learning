@@ -14,7 +14,7 @@ if(guestSettings)applyReadingAid()
 const fresh = () => ({current:0, tracks:tracks.map(t=>scenes.findIndex(s=>s.trackId===t.id)), readChapters:{}, arrivals:{},
   sessions:scenes.map(()=>({})), cards:{}, slow:guestSettings?.speechSpeed==='slow',
   ...(guestSettings ? {hideRoman:guestSettings.readingAid!=='romaji'} : {}), history:0})
-const progressIds=ProgressIds.create({aliases:courseMap.aliases,scenes,arrivals,chapters,tracks,legacySlots})
+const progressIds=ProgressIds.create({aliases:courseMap.aliases,scenes,arrivals,chapters,tracks,legacySlots,audioLessons})
 let db=progressIds.restore(progressStore.load(fresh)),persistent=true
 if (!Array.isArray(db.sessions) || !Number.isInteger(db.current) || !scenes[db.current]) db=fresh()
 const sceneTrack = i => tracks.findIndex(t => t.id === scenes[i].trackId)
@@ -69,6 +69,8 @@ function rememberSession(id){
 }
 const saveLabels={
  device:'Progress saved on this device',
+ saving:'Saving on this device…',
+ local:'Saved in this browser · activity journal pending',
  conflict:'Conflicting saves · local copies preserved · session only',
  protected:'Session only · original progress preserved',
  temporary:'Session only · storage unavailable'
@@ -82,6 +84,8 @@ function saveState(){
  if(health==='conflict')return 'conflict'
  if(health==='invalid'||!progressIds.canSave(db))return 'protected'
  if(health==='unavailable'||!persistent)return 'temporary'
+ if(health==='opening')return 'saving'
+ if(health==='local-only')return 'local'
  return 'device'
 }
 // Checking a mirror or another tab must never write a new snapshot.
@@ -94,10 +98,10 @@ function refreshStatus(afterSave=false){
  }
  if(changed||afterSave)studioView.refresh()
 }
-function save(reset=false){
+function save(action,reset=false){
  persistent=progressIds.canSave(db) && (reset===true && progressStore.reset
    ? progressStore.reset(progressIds.snapshot(db))
-   : progressStore.save(progressIds.snapshot(db)))
+   : progressStore.save(progressIds.snapshot(db),action ? [action] : []))
  refreshStatus(true)
  progressStore.flush?.().then(()=>refreshStatus())
 }
@@ -303,13 +307,13 @@ function addLessonCards(){
   if(!prev)db.cards[idx+'-'+j]={stage:0,at:0}
  })
 }
-function move(n){
+function move(n,action){
  cleanup()
  step=n
  const d=db.sessions[idx]
  d.step=n
  if(n===0){d.attempt={}}if(n===4){d.done=true;d.visits=(d.visits||0)+1;d.step=0;addLessonCards()}
- save();nav();lesson()
+ save(action);nav();lesson()
 }
 
 function pilotSummary(d){
@@ -342,10 +346,30 @@ function lesson(){
  },undefined,lesson)
 }
 function listen(slow){const n=nonce;speakSlot('listen',slow,()=>{if(n===nonce){db.sessions[idx].attempt.heard=true;save()}})}
-function markTranscript(){db.sessions[idx].attempt.text=true;save()}
+// The original short exercises have one fixed activity per skill. Longer
+// sequences carry authored activity IDs, independent of their display order.
+function practiceAttempt(session,skillId,result,turnId){
+ return {type:'attempt',sessionId:session.sessionId,activityId:skillId,skillId,
+   ...(turnId ? {turnId} : {}),outcome:result==='later'?'ungraded':result}
+}
+function practiceHelp(session,activityId,source,turnId){
+ return {type:'help',sessionId:session.sessionId,activityId,source,...(turnId ? {turnId} : {})}
+}
+function markTranscript(){
+ const a=db.sessions[idx].attempt
+ if(a.text)return
+ a.text=true
+ save(practiceHelp(scenes[idx],'listen','transcript'))
+}
 function gradeChoice(i){
  const d=db.sessions[idx],a=d.attempt,tag=step===1?'read':'listen',q=scenes[idx][tag],yes=q.correct===i
- if(a[tag]===undefined){a[tag]=yes;d[tag]=step===2&&a.text?'Transcript used':step===2&&!a.heard?'No audio evidence':yes?'First try':'Retried';save()}
+ const assisted=a[tag]===false || (step===2 && a.text)
+ if(a[tag]===undefined){
+  a[tag]=yes
+  d[tag]=step===2&&a.text?'Transcript used':step===2&&!a.heard?'No audio evidence':yes?'First try':'Retried'
+ }
+ const outcome=!yes?'miss':assisted?'supported':step===2&&!a.heard?'ungraded':'independent'
+ save(practiceAttempt(scenes[idx],tag,outcome))
  const hints={
   B01:['Look for the two characters 青羽.','Listen for はい or いいえ.'],
   I05:['Match the time as well as the city.','Listen for the number before に.'],
@@ -354,7 +378,12 @@ function gradeChoice(i){
  const scene=scenes[idx]
  return {correct:yes,message:yes?q.explain:q.hint||hints[scene.audioRef ?? scene.ref]?.[step-1]||'Try another answer.'}
 }
-function markModel(){db.sessions[idx].attempt.model=true;save()}
+function markModel(){
+ const a=db.sessions[idx].attempt
+ if(a.model)return
+ a.model=true
+ save(practiceHelp(scenes[idx],'speak','example'))
+}
 function turnData(){const s=scenes[idx];return variant&&s.alt?{...s,...s.alt}:s}
 function pilotTurn(swap){
  if(swap)variant=1-variant
@@ -362,7 +391,13 @@ function pilotTurn(swap){
  return {speaker:actor('reply'),clip:slotId(idx,'reply'),follow:s.follow,alternate:!!s.alt,
    example:slotId(idx,'last'),criteria:s.criteria}
 }
-function rateSpeech(v){const d=db.sessions[idx];d.spoke=v;d.model=!!d.attempt.model;move(4)}
+function rateSpeech(v){
+ if(step!==3)return
+ const d=db.sessions[idx]
+ d.spoke=v
+ d.model=!!d.attempt.model
+ move(4,practiceAttempt(scenes[idx],'speak',v))
+}
 function recordClip(){return microphone.toggle()}
 function renderRecording(state){
  studioView.renderRecording?.(state)
@@ -434,7 +469,7 @@ function resetPractice(){
  selected=0
  roleMode=''
  try{history.replaceState(null,'','#core')}catch{}
- save(true)
+ save(undefined,true)
  closeCourseDialog()
  go('progress')
 }

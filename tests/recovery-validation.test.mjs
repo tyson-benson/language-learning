@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import vm from 'node:vm'
 import {readCourse} from '../tools/course-reader.cjs'
+import {resolveCourseLink} from '../platform/aobane/routes.ts'
 import ProgressIds from '../web/shared/progress-ids.js'
 import {parseGuestBackup} from '../platform/guest-store.ts'
 import {inspectProgress, InvalidProgress} from '../platform/aobane/recovery.ts'
@@ -133,4 +134,53 @@ test('course damage is distinct from unavailable packages and unknown content',a
   await assert.rejects(inspect({...fresh(),meetRen:{index:0,position:1}},async()=>{throw offline}),
     error => error === offline)
   assert.deepEqual((await inspect({...fresh(),arrivals:{unknown:{done:true}}})).unknown,['unknown'])
+})
+
+test('renamed playlists preserve old links and portable progress through an upgrade and rollback',async()=>{
+  const renamed = readCourse(course.id,file=>{
+    const source = readFileSync(new URL('../web/'+file,import.meta.url),'utf8')
+    if (!file.endsWith('/reader.js')) return source
+    return `
+      for (const [old,slug] of [['meet-ren','ren-at-the-station'],['badge-mix-up','badge-desk']]) {
+        const lesson = stationAudio.find(a=>a.id===old)
+        lesson.id = slug
+        courseMap.aliases = {['lesson:'+slug]:lesson.sessionId,...courseMap.aliases}
+      }
+    `+source
+  },{lazy:true})
+  const moved = ProgressIds.create({...renamed, aliases:renamed.courseMap.aliases, legacySlots})
+  assert.equal(renamed.renLesson.id,'ren-at-the-station')
+  assert.equal(typeof renamed.audioLessons.get(renamed.renLesson.id).migrate,'function')
+  for (const [old,slug] of [['meet-ren','ren-at-the-station'],['badge-mix-up','badge-desk']]) {
+    const owner = content.courseMap.aliases['lesson:'+old]
+    for (const key of [old,slug,owner]) {
+      assert.deepEqual(resolveCourseLink('?lesson='+key,renamed),
+        {kind:'audio',id:slug,packageId:owner,reference:undefined})
+    }
+    assert.throws(()=>renamed.audioLessons.get(slug).chapters,/Lesson package unavailable/)
+  }
+
+  const old = fresh()
+  old.sessions[0]={done:true,visits:2}
+  old.arrivals['B01-09']={step:7,inProgress:true,attempt:{stepId:'A008',rounds:[
+    null,null,null,null,null,null,null,{activityId:'A008',misses:[],turn:1,second:{heard:true,hint:true}}
+  ]}}
+  old.meetRen={index:1,position:2.54,chapterId:'C02',cueId:'Q001',cueOffset:.25,delivery:'natural'}
+  old.audioLessons={'badge-mix-up':{index:1,position:6.01,chapterId:'C02',cueId:'Q003',cueOffset:.25,delivery:'natural'}}
+  old.history=26
+  old.cards={'intro-8-1':grade,'0-0':grade}
+  const original = progressIds.restore(old)
+  const expected = {completed:1,cards:2,reviews:26,bookmarks:2,unknown:[]}
+  for (const state of [old,original]) {
+    const portable = parseGuestBackup(JSON.stringify({version:1,courseId:course.id,language:course.language,exportedAt:99,state}),course)
+    assert.deepEqual(await inspectProgress(portable,{content:renamed,progressIds:moved,fresh,loadSession:renamed.loadPackage}),expected)
+    const updated = moved.restore(portable)
+    assert.deepEqual(updated.audioLessons['ren-at-the-station'],old.meetRen)
+    assert.deepEqual(updated.audioLessons['badge-desk'],old.audioLessons['badge-mix-up'])
+    const reloaded = moved.restore(JSON.parse(JSON.stringify(moved.snapshot(updated))))
+    assert.deepEqual(await inspect(reloaded),expected)
+    assert.deepEqual(progressIds.restore(reloaded),original)
+  }
+  const collision = {...old,audioLessons:{...old.audioLessons,'ren-at-the-station':old.meetRen}}
+  await assert.rejects(inspectProgress(collision,{content:renamed,progressIds:moved,fresh,loadSession:renamed.loadPackage}),InvalidProgress)
 })
