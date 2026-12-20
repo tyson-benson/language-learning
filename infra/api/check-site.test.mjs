@@ -1,0 +1,123 @@
+import assert from 'node:assert/strict'
+import {createHash} from 'node:crypto'
+import test from 'node:test'
+import {checkSite} from './check-site.mjs'
+
+const stage = 'https://victorious-pond-040e23300.6.azurestaticapps.net'
+const api = 'https://learn-stage-3mlwzpgyj3hei.azurewebsites.net'
+const callback = 'profile-redirect.html'
+function fixture(mode='guest',alter=()=>{},host=stage,backend=api) {
+  const files = {}, requests = [], delays = []
+  const standard = {'cache-control':'no-cache','x-content-type-options':'nosniff'}
+  function script(name,source=name) {
+    const hash = createHash('sha256').update(source).digest('hex').slice(0,16)
+    const file = name+'-'+hash+'.js'
+    files[file] = Buffer.from(source)
+    return file
+  }
+  const tag = '<script id="learning-shell" src="'+script('studio')+'" data-dashboard="'+script('dashboard')+
+    '" data-learner="'+script('learner')+'"'
+  let auth = ''
+  if (mode==='identity') {
+    auth = ' data-identity="'+script('identity','{webOrigin:"'+host+'",apiOrigin:"'+backend+'"}')+'"'
+    files[callback] = Buffer.from('<meta name="referrer" content="no-referrer"><script src="'+
+      script('profile-redirect')+'"></script>')
+  }
+  files['index.html'] = Buffer.from(tag+auth+' defer></script>')
+  files['staticwebapp.config.json'] = Buffer.from(JSON.stringify({globalHeaders:standard}))
+  const options = {
+    list:()=>Object.keys(files), read:file=>files[file], pause:async ms=>{delays.push(ms)},
+    async request(url,init) {
+      requests.push({url,...init})
+      const file = new URL(url).pathname.slice(1) || 'index.html'
+      const type = file.endsWith('.html')?'text/html; charset=utf-8':'application/javascript'
+      const response = {status:files[file]?200:404,body:files[file],headers:{...standard,'content-type':type}}
+      alter(file,response,delays.length+1)
+      return new Response(response.body,response)
+    }
+  }
+  return {files,requests,delays,options}
+}
+
+test('local checks verify both build modes without making a request',async()=>{
+  for (const mode of ['guest','identity']) {
+    const {options,requests} = fixture(mode)
+    assert.deepEqual(await checkSite([mode,'--local'],options),{ok:true,mode,local:true})
+    assert.equal(requests.length,0)
+  }
+})
+
+test('checks exact bytes on the fixed stage and requires a missing callback after guest rollback',async()=>{
+  for (const mode of ['guest','identity']) {
+    const {options,requests,files} = fixture(mode)
+    const checks = mode==='identity'?7:5
+    assert.deepEqual(await checkSite([mode],options),{ok:true,mode,stage,attempts:1,checks})
+    assert.equal(requests.length,checks)
+    assert.deepEqual(requests.map(r=>r.url).sort(),
+      [stage+'/',stage+'/'+callback,...Object.keys(files).filter(f=>f.endsWith('.js')).map(f=>stage+'/'+f)].sort())
+    for (const call of requests) {
+      assert.equal(call.redirect,'error')
+      assert.equal(call.credentials,'omit')
+      assert.equal(call.cache,'no-store')
+      assert.equal(call.method,'GET')
+      assert.ok(call.signal instanceof AbortSignal)
+    }
+  }
+})
+
+test('rejects wrong modes, foreign targets and stale or tampered local bundles before network access',async()=>{
+  for (const args of [[],['guest','--live'],['identity',stage],['production'],['guest','--local','extra']]) {
+    const {requests,options} = fixture()
+    assert.equal((await checkSite(args,options)).failure.code,'arguments')
+    assert.equal(requests.length,0)
+  }
+  for (const [mode,build,alter] of [
+    ['guest',fixture('identity')],['identity',fixture('guest')],
+    ['identity',fixture('identity',undefined,stage+'.invalid')],
+    ['identity',fixture('identity',undefined,stage,api+'.invalid')],
+    ['guest',fixture(),files=>{files[callback]=Buffer.from('old callback')}],
+    ['identity',fixture('identity'),files=>{files[callback]=Buffer.from('<script src="https://other.invalid"></script>')}],
+    ['guest',fixture(),files=>{files[Object.keys(files).find(f=>f.startsWith('learner-'))]=Buffer.from('wrong hash')}],
+    ['identity',fixture('identity'),files=>{files['staticwebapp.config.json']=Buffer.from('{}')}]
+  ]) {
+    alter?.(build.files)
+    assert.equal((await checkSite([mode],build.options)).failure.code,'local-build')
+    assert.equal(build.requests.length,0)
+  }
+})
+
+test('retries a mixed release and requires all files to agree on one attempt',async()=>{
+  const {options,requests,delays} = fixture('identity',(file,res,n)=>{
+    if (n===1 && file==='index.html') res.body='old'
+    if (n===2 && file.startsWith('identity-')) res.status=404
+    if (n===3 && file.startsWith('learner-')) res.body='stale'
+    if (n===4 && file.startsWith('profile-redirect-')) res.status=503
+  })
+  const result = await checkSite(['identity'],options)
+  assert.equal(result.ok,true)
+  assert.equal(result.attempts,5)
+  assert.deepEqual(delays,[6000,6000,6000,6000])
+  assert.equal(requests.length,7*5)
+})
+
+test('stale callbacks, wrong MIME, redirects and unsafe popup headers fail with bounded, redacted diagnostics',async()=>{
+  for (const [mode,code,change] of [
+    ['guest','status',res=>{res.status=200;res.body='sensitive'}],
+    ['identity','content',res=>{res.body='sensitive'}],
+    ['identity','redirect',res=>{res.status=302;res.headers.location='https://sensitive.invalid'}],
+    ['identity','content-type',res=>{res.headers['content-type']='application/octet-stream'}],
+    ['identity','callback-headers',res=>{res.headers['cross-origin-opener-policy']='same-origin'}],
+    ['identity','callback-headers',res=>{res.headers['cache-control']='public, max-age=3600'}],
+    ['identity','callback-headers',res=>{delete res.headers['x-content-type-options']}],
+    ['identity','transport',()=>{throw Error('sensitive')}]
+  ]) {
+    const {options,delays} = fixture(mode,(file,res)=>{if (file===callback) change(res)})
+    const result = await checkSite([mode],options)
+    assert.equal(result.ok,false)
+    assert.equal(result.attempts,10)
+    assert.equal(delays.length,9)
+    assert.equal(result.failure.code,code)
+    assert.equal(result.failure.file,callback)
+    assert.doesNotMatch(JSON.stringify(result),/sensitive/)
+  }
+})

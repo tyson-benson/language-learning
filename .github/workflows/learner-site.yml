@@ -1,0 +1,115 @@
+name: Publish the staging studio
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/learner-site.yml', 'infra/api/*site*', 'platform/identity/**', 'tools/build-identity.mjs']
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Choose guest to remove the staging sign-in build
+        type: choice
+        options: [guest, identity]
+        default: guest
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: learner-site-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  package:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check the guest fallback and profile isolation
+        run: |
+          npm ci --ignore-scripts
+          node --test tests/learner-*.test.mjs tests/guest-preview.test.mjs infra/api/*site*.test.mjs
+          npm run build
+          node infra/api/check-site.mjs guest --local
+          npx playwright install --with-deps chromium
+          node tools/check-profile-preview.mjs
+      - name: Check the optional identity build
+        if: github.event_name == 'pull_request' || inputs.mode == 'identity'
+        env:
+          LEARNER_WEB_ORIGIN: https://victorious-pond-040e23300.6.azurestaticapps.net
+          LEARNER_API_ORIGIN: https://learn-stage-3mlwzpgyj3hei.azurewebsites.net
+          LEARNER_TENANT: ${{ vars.LEARNER_EXTERNAL_SUBDOMAIN }}
+          LEARNER_CLIENT_ID: ${{ vars.LEARNER_EXTERNAL_SPA_ID }}
+          LEARNER_API_ID: ${{ vars.LEARNER_EXTERNAL_API_ID }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            export LEARNER_TENANT=example
+            export LEARNER_CLIENT_ID=11111111-1111-4111-8111-111111111111
+            export LEARNER_API_ID=22222222-2222-4222-8222-222222222222
+          else
+            node infra/api/smoke.mjs "$LEARNER_API_ORIGIN" "$LEARNER_WEB_ORIGIN" test
+          fi
+          npm run build
+          node infra/api/check-site.mjs identity --local
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: staging-site-${{ github.sha }}
+          path: dist/site/
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    needs: package
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && (inputs.mode == 'guest' || inputs.mode == 'identity')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: staging-site-${{ github.sha }}
+          path: dist/site
+      - name: Verify the downloaded build before signing in
+        env:
+          MODE: ${{ inputs.mode }}
+        run: node infra/api/check-site.mjs "$MODE" --local
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ secrets.LEARNER_STAGE_CLIENT_ID }}
+          tenant-id: ${{ secrets.LEARNER_STAGE_TENANT_ID }}
+          subscription-id: ${{ secrets.LEARNER_STAGE_SUBSCRIPTION_ID }}
+      - name: Verify the exact Free staging site and mask its deployment token
+        id: stage
+        env:
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.LEARNER_STAGE_SUBSCRIPTION_ID }}
+        run: node infra/api/site-token.mjs
+      - uses: Azure/static-web-apps-deploy@1a947af9992250f3bc2e68ad0754c0b0c11566c9 # v1
+        with:
+          azure_static_web_apps_api_token: ${{ steps.stage.outputs.token }}
+          action: upload
+          app_location: dist/site
+          output_location: ''
+          skip_app_build: true
+          production_branch: main
+      - name: Verify the published staging site
+        env:
+          MODE: ${{ inputs.mode }}
+        run: node infra/api/check-site.mjs "$MODE"

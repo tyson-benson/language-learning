@@ -26,7 +26,11 @@ guest work or make a shared browser's guest data private.
 
 ## Build and rehearse
 
-Use the staging guide's `site` and `api` outputs. Both are bare HTTPS origins,
+For the existing Azure stage use the [manual staging workflow](../infra/api/README.md#publish-the-separate-staging-website).
+The guest option removes the sign-in build. Use the identity option only with
+the staging tenant and its matching API configuration.
+
+For a separate build use the staging guide's `site` and `api` outputs. Both are bare HTTPS origins,
 without trailing slashes, credentials, query strings or paths. Set `TENANT_SUBDOMAIN`
 to the first label of the external tenant's `<tenant>.ciamlogin.com` hostname.
 In a clean checkout with expanded Git LFS assets, run the following.
