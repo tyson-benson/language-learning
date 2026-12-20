@@ -3,7 +3,7 @@
 // The studio and headless tests use the same service without DOM, storage,
 // player or course globals.
 /** @import {PlaybackFrame, PlaybackSettings, ReviewSource, SessionProgressPorts} from '../../../../platform/aobane/session-progress.ts' */
-/** @import {SequenceAction, SequencePorts, SequenceProgress, SequenceRound, SequenceStep} from '../../../../platform/aobane/sequence.ts' */
+/** @import {SequenceAction, SequenceEvidence, SequencePorts, SequenceProgress, SequenceRound, SequenceStep} from '../../../../platform/aobane/sequence.ts' */
 
 /**
  * @param {readonly SequenceStep[]} steps
@@ -35,15 +35,19 @@ function createPracticeSequence(steps, saved, ports) {
     }
   }
 
-  function checkpoint() {
+  /** @param {SequenceEvidence} [action] */
+  function checkpoint(action) {
     if (progress.inProgress) round()
-    ports.checkpoint(progress,steps)
+    ports.checkpoint(progress,steps,action)
   }
   function cancelPlayback() { playback++ }
-  /** @param {Parameters<SequencePorts['changed']>[0]} [focus] */
-  function change(focus) {
+  /**
+   * @param {Parameters<SequencePorts['changed']>[0]} [focus]
+   * @param {SequenceEvidence} [action]
+   */
+  function change(focus,action) {
     cancelPlayback()
-    checkpoint()
+    checkpoint(action)
     ports.changed(focus)
   }
 
@@ -79,7 +83,8 @@ function createPracticeSequence(steps, saved, ports) {
     const results = attempts(stage).map(r=>r?.rating)
     return results.includes('later') ? 'later' : results.includes('supported') ? 'supported' : 'independent'
   }
-  function next() {
+  /** @param {SequenceEvidence} [action] */
+  function next(action) {
     if (progress.step+1<steps.length) progress.step++
     else {
       progress.spoke = selfRating(2)
@@ -90,7 +95,7 @@ function createPracticeSequence(steps, saved, ports) {
       progress.visits = (progress.visits || 0)+1
       ports.addReviews()
     }
-    change()
+    change(undefined,action)
   }
 
   /** @param {SequenceAction} action */
@@ -98,6 +103,16 @@ function createPracticeSequence(steps, saved, ports) {
     const state = current()
     if (!state) return
     const {task:q,round:r,turn,stage,ready,supported} = state
+    // Capture the selected activity and turn before the answer advances the route.
+    const origin = {activityId:q.id, ...(q.prompts ? {turnId:r.turn ? 'T002' : 'T001'} : {})}
+    /**
+     * @param {Extract<SequenceEvidence,{type:'attempt'}>['outcome']} outcome
+     * @returns {SequenceEvidence}
+     */
+    const attempt = outcome => ({
+      type:'attempt', ...origin, outcome,
+      skillId:q.options ? q.clips ? 'listen' : 'read' : q.clips ? 'speak' : 'recall'
+    })
     switch (action.kind) {
       case 'prev':
         if (r.turn) { r.turn = 0; r.checked = false }
@@ -112,30 +127,30 @@ function createPracticeSequence(steps, saved, ports) {
         }
         return
       case 'text':
-        if (!q.clips || r.checked || r.correct) return
+        if (!q.clips || r.checked || r.correct || turn.text) return
         turn.text = true
-        return change('play')
+        return change('play',{type:'help',...origin,source:'transcript'})
       case 'choose': {
         const n = action.choice
         if (!q.options?.[n] || r.correct || r.misses.includes(n) || (q.clips && !ready)) return
         if (n!==q.answer) {
           r.misses.push(n)
-          return change('retry')
+          return change('retry',attempt('miss'))
         }
         r.correct = true
         const answers = attempts(stage)
         progress[q.clips?'listen':'read'] = answers.some(a=>a?.text) ? 'Transcript used' :
           answers.some(a=>a?.misses.length) ? 'Retried' : 'First try'
-        return change('next')
+        return change('next',attempt(supported || r.misses.length ? 'supported' : 'independent'))
       }
       case 'next':
         if (r.correct) next()
         return
       case 'hint':
-        if (!q.models || r.checked) return
+        if (!q.models || r.checked || turn.hint) return
         turn.hint = true
         r.help = true
-        return change('model')
+        return change('model',{type:'help',...origin,source:'hint'})
       case 'reply': {
         if (!q.prompts || r.turn || !ready) return
         r.turn = 1
@@ -158,7 +173,7 @@ function createPracticeSequence(steps, saved, ports) {
       case 'later':
         if (!r.checked) return
         r.rating = action.kind==='independent' && supported ? 'supported' : action.kind
-        return next()
+        return next(attempt(r.rating === 'later' ? 'ungraded' : r.rating))
     }
   }
   checkpoint()
@@ -195,7 +210,7 @@ function createSessionProgress(ports) {
     if (!card) throw Error('Missing review card')
     Object.assign(card,ports.nextReview(card.stage,rating,ports.now()))
     snapshot.history++
-    ports.save()
+    ports.save({type:'review',slot,grade:rating})
   }
 
   /**
@@ -208,9 +223,12 @@ function createSessionProgress(ports) {
     let savedAt = 0
     // Each loaded chapter and take has a distinct timeline. Save pauses,
     // switches and exits immediately, and coalesce ordinary playback ticks.
-    /** @param {PlaybackFrame} frame */
-    return function checkpoint({track,index,position,playing,finished}) {
-      if (track===previous && playing && !finished && Math.abs(position-savedAt)<3) return
+    /**
+     * @param {PlaybackFrame} frame
+     * @param {boolean} [jumped] Explicit cue selections can be less than three seconds apart.
+     */
+    return function checkpoint({track,index,position,playing,finished},jumped=false) {
+      if (!jumped && track===previous && playing && !finished && Math.abs(position-savedAt)<3) return
       previous = track
       savedAt = position
       /** @type {Delivery} */

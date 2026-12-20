@@ -5,7 +5,7 @@ const Foundations = (() => {
   const skills = ['Reading', 'Listening', 'Speaking']
   const {sheets,kanaIds} = CourseReader
   const arrivalTopics = arrivals.map(s=>s.topics)
-  const podcast = stationAudio.find(a=>a.id==='meet-ren').topics
+  const podcast = CourseReader.renLesson.topics
   const related = {
     politeness:['speech-endings','familiarity','respectful','humble','workplace','softening','character-voice'],
     'speech-endings':['politeness','tense','negatives'], familiarity:['politeness','names','aizuchi'],
@@ -68,7 +68,8 @@ const Foundations = (() => {
     const topic = scores[id] ??= {}
     const attempts = topic[skill] ??= {}
     attempts[row[0]] = ok
-    save()
+    save({type:'drill',slot:cardKey(id,row),skillId:['read','listen','speak'][skill],
+      outcome:ok ? 'independent' : 'miss'})
   }
   function results(id, skill) {
     const attempts = Object.values(db.foundationPractice?.[id]?.[skill] || {})

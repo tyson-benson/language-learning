@@ -86,6 +86,157 @@ function openCourse(storage = new Map(), hash = '', search = '', requests, read 
   }
 }
 
+// Capture the same ID-indexed snapshot and action batch the guest store receives.
+function observations(app) {
+  const {capture} = require('../platform/guest-events.ts')
+  const store = app.run('progressStore'), course = app.run('course')
+  const persist = store.save
+  let before = structuredClone(app.run('progressIds.snapshot(db)'))
+  const stamp = {id:'test',revision:0,sequence:0}
+  const events = []
+  store.save = (state,actions)=>{
+    const snapshot = structuredClone(state)
+    events.push(...capture(before,snapshot,stamp,course,actions))
+    before = snapshot
+    return persist(state)
+  }
+  return events
+}
+
+test('practice saves only observed answers and help, including a shuffled vowel and a deferred reply',()=>{
+  const app=openCourse()
+  const {api,ui,run,station}=app
+  const events=observations(app)
+  api.openArrival(1)
+  station('next')
+  const question=run('arrivals[1].read')
+  const wrong=(question.answer+1)%question.options.length
+  station('choose',wrong)
+  station('choose',wrong)
+  station('choose',question.answer)
+  station('next')
+  const line=app.db.arrivals['B01-02'].attempt.order[0]
+  station('text')
+  station('text')
+  station('choose',line)
+  const turn='T'+String(line+1).padStart(3,'0')
+  assert.deepEqual(events.map(e=>[e.activityId,e.source??e.outcome,e.turnId]),[
+    ['read','miss',undefined],['read','supported',undefined],['listen','transcript',turn],['listen','supported',turn]
+  ])
+  assert.ok(events.every(e=>e.sessionId==='B01-E01-S002'))
+
+  api.start(0)
+  ui.practice.api.move(2)
+  app.answer(run('scenes[0].listen'))
+  ui.practice.api.move(3)
+  ui.practice.api.markModel()
+  ui.practice.api.rate('later')
+  assert.deepEqual(events.filter(e=>e.sessionId==='B01-E03-S001').map(e=>[e.type,e.outcome??e.source]),[
+    ['attempt','ungraded'],['help','example'],['attempt','ungraded'],['complete',undefined]
+  ])
+})
+
+test('resuming a second turn preserves help without repeating it or grading the next activity',()=>{
+  const storage=new Map()
+  const first=openDesk(storage)
+  for (let i=0;i<7;i++) first.solve(i)
+  const prior=observations(first)
+  first.press('text')
+  first.press('reply')
+  assert.deepEqual(prior.map(e=>[e.type,e.activityId,e.turnId,e.source]),[
+    ['help','A008','T001','transcript'],['practice','A008','T002',undefined]
+  ])
+  const again=openDesk(storage)
+  const events=observations(again)
+  again.press('text')
+  again.press('hint')
+  again.press('hint')
+  again.press('check')
+  again.press('independent')
+  assert.deepEqual(events.map(e=>[e.type,e.activityId,e.turnId,e.source??e.outcome]),[
+    ['help','A008','T002','transcript'],['help','A008','T002','hint'],
+    ['attempt','A008','T002','supported'],['practice','A009','T001',undefined]
+  ])
+  assert.equal(events[2].skillId,'speak')
+})
+
+test('real review actions retain the scheduler result on session and named cards',()=>{
+  const app=openCourse()
+  const {api,db,ui}=app
+  api.start(0)
+  api.move(4)
+  db.cards['fd:hiragana:あ']={stage:0,at:0}
+  const events=observations(app)
+  api.go('review')
+  for (const [slot,grade] of [['0-0',2],['0-1',1],['0-2',0],['fd:hiragana:あ',2]]) {
+    assert.equal(ui.page.api.card.id,slot)
+    ui.page.api.reveal()
+    ui.page.api.grade(grade)
+    ui.page.api.grade(grade)
+    const last=events.at(-1)
+    assert.equal(last.type,'review')
+    assert.equal(last.grade,grade)
+    assert.deepEqual([last.stage,last.dueAt],[db.cards[slot].stage,db.cards[slot].at])
+  }
+  assert.equal(events.length,4)
+  assert.deepEqual(events.slice(0,3).map(e=>e.cardId),['R001','R002','R003'])
+  assert.equal(events[0].sessionId,'B01-E03-S001')
+  assert.equal(events[3].sessionId,'reference')
+  assert.match(events[3].cardId,/^fd:hiragana:[a-z0-9]+$/)
+})
+
+test('Foundation and Ways drills record each decision without adding review grades',()=>{
+  const app=openCourse()
+  const events=observations(app)
+  const sheet=app.run('Foundations')
+  const row=sheet.sheets.get('hiragana').rows.find(row=>row[0]==='あ')
+  sheet.rate('hiragana',row,0,true)
+  sheet.rate('hiragana',row,1,false)
+  const ways=app.run('Ways')
+  ways.rate('FB02-2',1,'say',true)
+  ways.rate('FB02-2',0,'notice',false)
+  assert.ok(events.every(e=>e.type==='attempt' && e.sessionId==='reference'))
+  assert.deepEqual(events.map(e=>[e.skillId,e.outcome]),[
+    ['read','independent'],['listen','miss'],['speak','independent'],['notice','miss']
+  ])
+  assert.match(events[0].activityId,/^fd:hiragana:[a-z0-9]+$/)
+  assert.equal(events[0].activityId,events[1].activityId)
+  assert.equal(events[2].activityId,'way:FB02-2:1')
+  assert.equal(events[3].activityId,'way:FB02-2:0')
+  assert.equal(app.db.history,0)
+  assert.equal(app.api.cardsFor().length,0)
+})
+
+test('short deliberate transcript jumps are saved immediately and playback ticks are coalesced',()=>{
+  const app=openCourse()
+  app.api.openLesson(false,'badge-mix-up')
+  const player=app.ui.player.api
+  player.jump(1)
+  const events=observations(app)
+  player.playLine(0)
+  player.playLine(1)
+  const audio=app.player
+  audio.currentTime+=.2
+  audio.ontimeupdate()
+  assert.deepEqual(events.map(e=>e.cueId),['Q001','Q002'])
+  player.control('toggle')
+  assert.equal(events.at(-1).offsetMs,200)
+})
+
+test('device status waits for pending writes and reports a conflict after flush',async()=>{
+  const app=openCourse()
+  const store=app.run('progressStore')
+  store.health='opening'
+  store.flush=async()=>{store.health='conflict'}
+  app.api.save()
+  assert.match(app.ui.status.saved,/Saving on this device/)
+  await Promise.resolve()
+  assert.match(app.ui.status.saved,/Conflicting saves/)
+  store.health='local-only'
+  app.api.refreshStatus()
+  assert.match(app.ui.status.saved,/journal pending/)
+})
+
 test('practice follows the episode order and resumes a specialist station without a playlist', t=>{
   const {buildFixture,sessions,extras}=require('./session-fixture.cjs')
   const {read}=buildFixture(t,{station:true,extraBus:true})

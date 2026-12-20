@@ -165,7 +165,9 @@ const CourseReader = (() => {
     add(key,'B01','At the station',recordings[clip].text,gloss,pair,clip)
   // A sound drill has no politeness level. Use Ren’s introduction for transfer.
   const arrivalsKeys = arrivals.map(s=>s.way)
-  const podcastKeys = stationAudio.find(a=>a.id==='meet-ren').ways
+  const renLesson = stationAudio.find(a=>a.sessionId===courseMap.aliases['lesson:meet-ren'])
+  if (!renLesson) throw Error('Missing introductory lesson')
+  const podcastKeys = renLesson.ways
 
   function checkLinks(id,topics,way) {
     if (!topics?.length || topics.some(topic=>!sheets.has(topic)))
@@ -193,8 +195,10 @@ const CourseReader = (() => {
     lesson.topics.forEach((topics,i)=>checkLinks(owner.id,topics,lesson.ways[i]))
     withAudio.add(owner.id)
   }
-  for (const alias of Object.keys(courseMap.aliases))
-    if (alias.startsWith('lesson:') && !audioLessons.has(alias.slice(7)))
+  // Historical slugs remain usable after a rename if their session still
+  // has a published recording. They must never create a second playlist.
+  for (const [alias,owner] of Object.entries(courseMap.aliases))
+    if (alias.startsWith('lesson:') && !withAudio.has(owner))
       throw Error('Unresolved lesson alias '+alias)
   for (const id of Object.keys(sessionRevisions)) {
     const owner = sessions.get(id)
@@ -214,7 +218,7 @@ const CourseReader = (() => {
   return {
     tracks, levels, courseMap, scenes, arrivals, chapters, lessonAudio, recordings, cast,
     foundationTopics, sheets, kanaIds, entries, pilotKey, arrivalsKeys, podcastKeys,
-    sessions, audioLessons, delivery, sequence, GuideData
+    sessions, audioLessons, renLesson, delivery, sequence, GuideData
   }
 })()
 

@@ -75,7 +75,7 @@ test('the manifest has exactly one playable entry per session and retains public
     'lodge-introductions':'SB01-E01-S001','window-seat':'LB01-E01-S001'
   })) {
     assert.equal(courseMap.aliases['lesson:'+slug],id)
-    assert.equal(course.audioLessons.get(slug).practice,sessions.get(id).key)
+    assert.ok([...course.audioLessons.values()].some(a=>a.practice===sessions.get(id).key),slug)
   }
 })
 
@@ -91,7 +91,7 @@ test('the reader rejects missing, duplicate, orphaned and incorrectly routed ses
   reject("arrivals[0].moduleId='FB01'",/Wrong episode or module/)
   reject("courseMap.aliases['session:B01-01']='B01-E01-S002'",/Wrong session alias/)
   reject("courseMap.aliases['lesson:club-chat']='B01-E01-S001'",/Wrong session for audio lesson/)
-  reject("courseMap.aliases['lesson:missing']='B01-E01-S001'",/Unresolved lesson alias/)
+  reject("courseMap.aliases['lesson:missing']='B01-E01-S002'",/Unresolved lesson alias/)
   reject("sessionRevisions['B01-E03-S001']='test'",/Orphaned lesson package/)
   reject("delete sessionRevisions['B01-E01-S009']",/Missing lesson package/)
   reject("arrivals[0].lines[0].clip='absent'",/Invalid word guide/)

@@ -36,7 +36,8 @@ const Ways = (() => {
     const results = scores[key] ??= {}
     const attempts = results[skill] ??= {}
     attempts[index] = ok
-    save()
+    save({type:'drill',slot:'way:'+key+':'+index,skillId:skill==='say' ? 'speak' : skill,
+      outcome:ok ? 'independent' : 'miss'})
   }
   return {entries,labels,related,card,reviewKey,roman,pilotKey,arrivalsKeys,podcastKeys,rate}
 })()

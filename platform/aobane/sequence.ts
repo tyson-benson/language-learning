@@ -1,3 +1,7 @@
+import type {Evidence} from '../learning-events.ts'
+
+export type SequenceEvidence = Extract<Evidence, {type:'help' | 'attempt'}>
+
 // A sequence is identified by its authored session ID. Indexing the stored
 // attempt by legacy slot and mapping it to that ID belongs to the adapter.
 type Rating = 'independent' | 'supported' | 'later'
@@ -56,7 +60,7 @@ export interface SequenceProgress {
 // Effects are synchronous so advancing to a reply retains the user's tap.
 export interface SequencePorts {
   resume(progress: SequenceProgress, steps: readonly SequenceStep[]): void
-  checkpoint(progress: SequenceProgress, steps: readonly SequenceStep[]): void
+  checkpoint(progress: SequenceProgress, steps: readonly SequenceStep[], action?: SequenceEvidence): void
   addReviews(): void
   play(clip: string, ended?: () => void): void
   heard(exchange: boolean): void

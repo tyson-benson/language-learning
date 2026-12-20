@@ -99,7 +99,7 @@ const arrivalUI = (() => {
         ? 'Before you catch the bus to Aobane, meet the people at the station. Learn to greet them, read their badges and give your name.'
         : episode.task,
       leave:()=>go('learn'), start:i=>openActivity(items[i])
-    }, save, ()=>menu(session))
+    }, ()=>save(), ()=>menu(session))
   }
   function open(i) {
     if (!arrivals[i]) return menu()
@@ -132,7 +132,7 @@ const arrivalUI = (() => {
       next:nextActivity(s).label
     }
   }
-  function render(choice) {
+  function render(choice,event) {
     // A retry replaces the question but can reuse its preloaded recording.
     cleanup({retainClips:choice!==undefined})
     active = true
@@ -147,11 +147,13 @@ const arrivalUI = (() => {
     }
     const ids = courseMap.episodes.get(s.episodeId).sessions
     const audio = stationLesson(index)
+    const task = activity(pos)
+    save(event)
     renderPractice('arrival', {
       kind:'session', id:s.id, title:s.title, position:s.moduleId+' · '+number(ids.indexOf(s.sessionId))+' / '+number(ids.length - 1),
-      audioLabel:audio ? lessonLabel(audio.id) : undefined, stages, step:pos, activity:activity(pos),
+      audioLabel:audio ? lessonLabel(audio.id) : undefined, stages, step:pos, activity:task,
       links:practiceReferences(topics, waysKey), menu:()=>menu(s), listen:()=>openLesson(true,audio.id), review:()=>go('review'), act, choice
-    }, ()=>{warm(); save()}, ()=>render(choice))
+    }, warm, ()=>render(choice))
   }
 
   function currentQuestion() {
@@ -187,15 +189,19 @@ const arrivalUI = (() => {
     const a = d.attempt
     return d.step === 2 && a.order && a.round + 1 < a.order.length
   }
-  function unlock(feedback) {
+  // A shuffled vowel keeps its own turn ID across attempts.
+  function listeningTurn() {
+    return d.step===2 && d.attempt.order ? 'T'+String(currentQuestion().line+1).padStart(3,'0') : undefined
+  }
+  function unlock(feedback,event) {
     const r = currentQuestion().state
     if (r.done) return
     feedback.unlock(!!r.text)
-    save()
+    save(event)
   }
   function chooseOption(i) {
     const q = currentQuestion(), r = q.state
-    if (r.done || (d.step === 2 && !r.heard && !r.text)) return
+    if (r.done || r.misses?.includes(i) || !q.options[i] || (d.step === 2 && !r.heard && !r.text)) return
     if (i !== q.answer) (r.misses ??= []).push(i)
     else {
       r.done = true
@@ -204,7 +210,8 @@ const arrivalUI = (() => {
         : attempts.some(x => x.misses?.length) ? 'Retried' : 'First try'
       if (!hasRound()) d[d.step === 1 ? 'read' : 'listen'] = label
     }
-    render(i)
+    const outcome = !r.done ? 'miss' : r.text || r.misses?.length ? 'supported' : 'independent'
+    render(i,practiceAttempt(s,d.step===1?'read':'listen',outcome,listeningTurn()))
   }
 
   function hear(i, feedback, action) {
@@ -245,8 +252,9 @@ const arrivalUI = (() => {
       case 'noise': return hear(command.line, feedback, action)
       case 'tap': return tap(command.index, feedback)
       case 'text':
+        if (d.step!==2 || currentQuestion().state.text) return
         currentQuestion().state.text = true
-        return unlock(feedback)
+        return unlock(feedback,practiceHelp(s,'listen','transcript',listeningTurn()))
       case 'choose': return chooseOption(command.index)
       case 'print': {
         const i = command.index
@@ -260,8 +268,10 @@ const arrivalUI = (() => {
       case 'swap': return feedback.swapRoles()
       case 'record': return recordClip()
       case 'model':
-        d.attempt.model = true
-        save()
+        if (!d.attempt.model) {
+          d.attempt.model = true
+          save(practiceHelp(s,'speak','example'))
+        }
         return feedback.showModel()
       case 'independent':
       case 'supported':
@@ -273,9 +283,8 @@ const arrivalUI = (() => {
         d.step = 0
         d.visits = (d.visits || 0) + 1
         addArrivalCards(index)
-        save()
         nav()
-        break
+        return render(undefined,practiceAttempt(s,'speak',action))
       default: return
     }
     render()

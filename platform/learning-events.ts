@@ -19,7 +19,7 @@ export type Delivery = 'natural' | 'clear' | 'practice' | 'guided'
 type Exercise = { activityId: string; turnId?: string }
 type Cue = { chapterId: string; cueId?: string; delivery: Delivery }
 type Schedule = { cardId: string; stage: number; dueAt: number }
-type Evidence =
+export type Evidence =
   | ({ type: 'checkpoint'; offsetMs: number } & Cue)
   | ({ type: 'practice' } & Exercise)
   | { type: 'complete' }
@@ -84,6 +84,10 @@ function check(event: LearningEvent) {
   }
 }
 
+export function validateEvent(event: LearningEvent): void {
+  if (!check(event)) throw new Error('Invalid learning event data')
+}
+
 const compare = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0
 const cardKey = (card: Card) => JSON.stringify([card.sessionId, card.cardId])
 
@@ -95,7 +99,7 @@ export function replayLearning(events: readonly LearningEvent[], scope: Learning
   const unique = new Map<string, LearningEvent>()
   for (const event of events) {
     if (!sameScope(event, scope)) continue
-    if (!check(event)) throw new Error('Invalid learning event data')
+    validateEvent(event)
     const prior = unique.get(event.eventId)
     if (prior) {
       const keys = [...Object.keys(prior), ...Object.keys(event)]

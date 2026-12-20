@@ -27,12 +27,12 @@ export async function checkCutover(browser, engine, previousDir, candidateDir) {
   try {
     const files = bundledFiles(()=>root,errors)
     await context.route(files.url,files.handle)
-    const snapshot = async tab=>{
+    const snapshot = async (tab,expected='mirrored')=>{
       const {state,health} = await tab.evaluate(async key=>{
         await progressStore.flush()
         return {health:progressStore.health,state:JSON.parse(localStorage.getItem(key))}
       },key)
-      assert.equal(health,'mirrored')
+      assert.equal(health,expected)
       return state
     }
     const action = (tab,name)=>tab.locator('.badge-desk [data-bd="'+name+'"]').click()
@@ -115,7 +115,9 @@ export async function checkCutover(browser, engine, previousDir, candidateDir) {
       await navigate(page,'?view='+view+'&lesson=B01-09')
       await turn(page,2)
       assert.equal(await page.locator('studio-badge').count(),root===candidate ? 1 : 0)
-      verify(await snapshot(page))
+      // The rollback build requests v1 explicitly. The upgraded database must
+      // stay intact while that old player resumes from its local safety copy.
+      verify(await snapshot(page,release===previous ? 'local-only' : 'mirrored'))
       await review()
       await page.getByText('All caught up',{exact:true}).waitFor()
     }

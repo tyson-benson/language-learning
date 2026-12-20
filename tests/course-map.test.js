@@ -49,7 +49,7 @@ test('legacy lessons and sessions map to the same measured records without chang
   assert.equal(aliases['lesson:meet-ren'],'B01-E01-S001')
   for (const [name,id] of Object.entries(aliases)) {
     const [type,alias] = name.split(':')
-    const key = type==='lesson' ? audioLessons.get(alias).practice : alias
+    const key = type==='lesson' ? [...audioLessons.values()].find(a=>aliases['lesson:'+a.id]===id).practice : alias
     const original = plan.sessions.get(key)
     assert.equal(sessions.get(id),original.episode)
     assert.equal(plan.sessionsById.get(id),original)
