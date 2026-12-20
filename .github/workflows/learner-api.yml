@@ -3,35 +3,87 @@ name: Check learner API
 on:
   pull_request:
     branches: [main]
-    paths: ['api/**', 'infra/api/**', '.github/workflows/learner-api.yml']
+    paths: ['api/**', 'database/**', 'infra/api/**', '.github/workflows/learner-api.yml']
   push:
     branches: [main]
-    paths: ['api/**', 'infra/api/**', '.github/workflows/learner-api.yml']
+    paths: ['api/**', 'database/**', 'infra/api/**', '.github/workflows/learner-api.yml']
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: learner-api-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   api:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           dotnet-version: 10.0.x
       - name: Exercise authentication and isolated learner profiles
         run: dotnet test api/Learner.Api.Tests -c Release
-      - name: Check the isolated worker package
+      - name: Check staging resources and probes without Azure credentials
+        run: |
+          az bicep build --file infra/api/staging.bicep --stdout > "$RUNNER_TEMP/staging.json"
+          node infra/api/check-template.mjs "$RUNNER_TEMP/staging.json"
+          node --test infra/api/*.test.mjs
+      - name: Exercise the published worker and rehearse disabling profiles
         run: |
           dotnet publish api/Learner.Api -c Release -o "$RUNNER_TEMP/worker"
-          test -s "$RUNNER_TEMP/worker/functions.metadata"
-          test -s "$RUNNER_TEMP/worker/host.json"
-          test ! -e "$RUNNER_TEMP/worker/local.settings.json"
-      - name: Compile staging resources without deploying
+          npm install --prefix "$RUNNER_TEMP/core-tools" --no-audit --no-fund azure-functions-core-tools@4.17.0
+          export PATH="$RUNNER_TEMP/core-tools/node_modules/.bin:$PATH"
+          node infra/api/check-worker.mjs "$RUNNER_TEMP/worker"
+      - name: Package the checked worker for staging or rollback
         run: |
-          az bicep build --file infra/api/staging.bicep --stdout > /dev/null
-          node --check infra/api/smoke.mjs
+          (cd "$RUNNER_TEMP/worker" && zip -qr "$RUNNER_TEMP/learner-api.zip" .)
+          (cd "$RUNNER_TEMP" && sha256sum learner-api.zip > learner-api.zip.sha256)
+          node --input-type=module -e "import {packagePath} from './infra/api/release.mjs'; packagePath(process.env.RUNNER_TEMP)"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: github.ref == 'refs/heads/main'
+        with:
+          name: learner-api-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/learner-api.zip
+            ${{ runner.temp }}/learner-api.zip.sha256
+          retention-days: 14
+          if-no-files-found: error
+
+  outage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check guest storage, account isolation and studio regressions
+        run: |
+          npm ci --ignore-scripts
+          node --test tests/*.test.js tests/*.test.mjs
+      - name: Build a self-contained course for offline practice
+        run: |
+          npm run build
+          npx playwright install --with-deps chromium
+      - name: Exercise guest playback and review with the API blocked in Chromium
+        env:
+          SITE: ${{ vars.SWA_ORIGIN || 'https://purple-stone-0a8e48d00.3.azurestaticapps.net' }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            node infra/api/check-outage.mjs "$SITE"
+          else
+            node infra/api/check-outage.mjs
+          fi

@@ -8,59 +8,85 @@ Both hosts support [.NET 10 isolated](https://learn.microsoft.com/azure/static-w
 
 | Option | Trade-off |
 | --- | --- |
-| Free Static Web Apps with managed Functions | Lowest fixed cost, same-origin `/api`, and built-in sign-in options. Code release and rollback follow the site. |
+| Free Static Web Apps with managed Functions | No plan upgrade, same-origin `/api`, and built-in sign-in options. Allow for a cold first request. Code release and rollback follow the site. |
 | Static Web Apps with a linked Function App | Same-origin routing to an independently managed backend. [Linking requires Standard](https://learn.microsoft.com/azure/static-web-apps/apis-overview). |
 | Free site calling a separate [Flex Consumption app](https://learn.microsoft.com/azure/azure-functions/flex-consumption-plan) directly | Selected for staging. Independent API release and rollback, managed storage identity, no fixed plan upgrade. Requires exact CORS configuration and a delegated access token. |
 
 Use `{apiOrigin}/api/v1` on the Function App. The site sends an Entra External ID bearer token for private requests. CORS allows only the staging site's default HTTPS origin. The [worker verifies the token](../../docs/learner-api.md) on each profile request. Public lessons, guest saves and media have no dependency on this host.
 
-The plan uses 512 MB, one on-demand instance at most and zero always-ready instances. Expect cold starts. At 10,000 isolated executions billed for one second each, monthly use would be 5,000 GB-s and 10,000 executions. That fits within the [PAYG on-demand grants](https://azure.microsoft.com/pricing/details/functions/) of 100,000 GB-s and 250,000 executions **if available across the subscription**. Longer executions and other apps consume those grants. Add [storage](https://azure.microsoft.com/pricing/details/storage/blobs/), network and applicable [identity costs](https://azure.microsoft.com/pricing/details/microsoft-entra-external-id/). Confirm the region and billing currency in the [calculator](https://azure.microsoft.com/pricing/calculator/) before provisioning.
+The plan uses 512 MB, a [limit of one on-demand instance](https://learn.microsoft.com/azure/azure-functions/event-driven-scaling#limit-scale-out) for the HTTP group and zero always-ready instances. Expect cold starts. At 10,000 isolated executions billed for one second each, monthly use would be 5,000 GB-s and 10,000 executions. That fits within the [PAYG on-demand grants](https://azure.microsoft.com/pricing/details/functions/) of 100,000 GB-s and 250,000 executions **if available across the subscription**. Longer executions and other apps consume those grants. Add [storage](https://azure.microsoft.com/pricing/details/storage/blobs/), network and applicable [identity costs](https://azure.microsoft.com/pricing/details/microsoft-entra-external-id/). Confirm the region and billing currency in the [calculator](https://azure.microsoft.com/pricing/calculator/) before provisioning.
 
-Pass a billing contact to enable the group [budget alert](https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets). The default alerts at 80% of five billing-currency units per month. Notifications may lag by more than a day and spending continues. Review actual Cost Analysis totals and [Functions metrics](https://learn.microsoft.com/azure/azure-functions/monitor-functions-reference) after the rehearsal. Record execution count and divide `OnDemandFunctionExecutionUnits` by 1,024,000 for GB-s. No application telemetry workspace is provisioned.
+A group [budget](https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets) and contact are required. Azure creates the budget before the hosts and storage. At the default five billing-currency units per month, the actual-cost notification triggers at four. Notifications can lag by more than a day. Spending continues after an alert. No telemetry workspace is provisioned.
 
-## Prepare a staging release
+## What runs without Azure access
 
-Use a dedicated API resource group and a separate staging Static Web App in the same subscription. [The site template](../azuredeploy.json) can create the latter. Register a staging-only SPA and API in External ID as described in the [API contract](../../docs/learner-api.md). Configure the SPA's registered redirect on the staging site. Keep credentials out of parameters, ZIPs and web assets.
+The [API workflow](../../.github/workflows/learner-api.yml) runs on API, database and staging tooling changes independently of course-only releases. It has read-only repository access. SQL schema and replay checks belong to #1291.
 
-Use Azure CLI with Bicep, .NET 10, Node 24 and zip. Run the following in Bash from the repository root. The provisioning principal needs deployment and resource writes in the staging group, storage role assignment permission there, budget write if selected, and read access to the staging site. The runtime receives [Storage Blob Data Owner](https://learn.microsoft.com/azure/azure-functions/manage-connections) on its own private host and package account only. No media or site permissions are granted.
+- Run the .NET profile tests, check the compiled Bicep template and run `node --test infra/api/*.test.mjs`.
+- Start the published worker under Functions Core Tools in three fresh directories. Check health, unique request IDs, browser headers and anonymous GET and PUT in disabled, test and disabled modes. No signed-in test uses a live identity.
+- Play B01-09, seek, resume a practice turn, grade a review, export progress and reopen a new tab. Block the API in the browser and verify one saved grade and one pending journal entry. Pull requests run over loopback HTTP and offline. Main uses the current Azure site and a separate offline build. This never stops a service.
+- Package the checked worker, including its hidden Functions files, and verify the checksum. Main retains the release for 14 days. Preserve a successful release privately before replacing it.
+
+[First rehearsal](https://github.com/tyson-benson/language-learning/actions/runs/50628930445) on the Linux runner, with 20 warm health checks per worker and zero unexpected responses:
+
+| Profile setting | Start through first health | Warm median | Warm p95 | Anonymous GET and PUT |
+| --- | ---: | ---: | ---: | ---: |
+| Disabled | 2,713 ms | 2.28 ms | 10.25 ms | 503 |
+| Disposable test store | 2,113 ms | 2.10 ms | 10.01 ms | 401 |
+| Disabled again | 2,108 ms | 2.09 ms | 10.23 ms | 503 |
+
+The loopback and offline journeys each recovered one grade with zero guest API requests. These worker timings measure local processes. Hosted Functions latency, live CORS, signed-in isolation and actual Azure charges still require a staging deployment.
+
+## Provision an isolated stage
+
+Use Bash, Azure CLI with Bicep and Node 24 at the repository root. Select the intended subscription. The template creates its own Free Static Web App in East Asia to reserve an exact browser origin. It leaves this site empty until the [separate identity build](../../docs/identity.md). The first deployment needs no identity registrations.
+
+The provisioning principal needs resource deployment, budget write and storage role assignment permissions in the dedicated group. Creating the group itself requires subscription-level group creation permission. The runtime receives [Storage Blob Data Owner](https://learn.microsoft.com/azure/azure-functions/manage-connections) on its own private host and package account only. Grant no access to public course media or the live site.
 
 ```bash
 set -euo pipefail
 az account show --query '{subscription:id, name:name}'
+export AZURE_SUBSCRIPTION_ID="${AZURE_SUBSCRIPTION_ID:?Set the approved subscription ID}"
+test "$(az account show --query id -o tsv)" = "$AZURE_SUBSCRIPTION_ID"
 region=australiaeast
 group=rg-learner-api-stage
-az functionapp list-flexconsumption-runtimes --location "$region" -o table
-az group create -n "$group" -l "$region" -o none
-
-# Set these values from the staging site and the two app registrations.
-params=(
-  stagingSiteGroup="${STAGE_SITE_GROUP:?}" stagingSiteName="${STAGE_SITE_NAME:?}"
-  learnerIssuer="${LEARNER_ISSUER:?}" learnerAudience="${API_CLIENT_ID:?}"
-  learnerClientId="${SPA_CLIENT_ID:?}" alertEmail="${BUDGET_EMAIL:-}"
-  budgetStart="${BUDGET_START:-$(date -u +%Y-%m-01)}" monthlyBudget=5
-  enableTestStore=false
-)
-az deployment group what-if -g "$group" -f infra/api/staging.bicep -p "${params[@]}"
+az functionapp list-flexconsumption-runtimes --location "$region" --runtime dotnet-isolated -o table
 ```
 
-Verify the region offers `dotnet-isolated 10.0`, the target site is staging, and no production resource changes appear. Keep the original budget start date on subsequent deployments. Omitting the email on a later incremental deployment leaves any existing budget in place.
+Confirm version 10.0 is offered. Set `BUDGET_EMAIL` privately. Set `BUDGET_START` to the first day of the initial budget month in YYYY-MM-01 format and retain it on redeployment. After approval for the PAYG resources, create the staging group and inspect the planned changes.
 
 ```bash
-az deployment group create -g "$group" -n api-stage -f infra/api/staging.bicep -p "${params[@]}" -o none
-read_stage_output() { az deployment group show -g "$group" -n api-stage --query "properties.outputs.$1.value" -o tsv; }
-app=$(read_stage_output appName)
-api=$(read_stage_output apiOrigin)
-site=$(read_stage_output siteOrigin)
-release=$(mktemp -d)
-dotnet publish api/Learner.Api -c Release -o "$release/publish"
-(cd "$release/publish" && test -f host.json && test ! -f local.settings.json && zip -qr "$release/api.zip" .)
-az functionapp deployment source config-zip -g "$group" -n "$app" --src "$release/api.zip" -o none
-node infra/api/smoke.mjs "$api" "$site" disabled
+az group create -n "$group" -l "$region" -o none
+params=(alertEmail="${BUDGET_EMAIL:?}" budgetStart="${BUDGET_START:?}" monthlyBudget=5 enableTestStore=false)
+stage=(-g "$group" -n api-stage -f infra/api/staging.bicep)
+az deployment group what-if "${stage[@]}" -p "${params[@]}"
 ```
 
-## Rehearse and roll back
+Check the group, region, alert, Free site, FC1 plan, private storage and role scope before applying. Keep the preview private because it may show the contact address.
 
-1. Allow time for the identity assignment to propagate before [publishing the ZIP](https://learn.microsoft.com/azure/azure-functions/flex-consumption-how-to). Keep the last known-good ZIP and deployment settings privately. Limit the release principal to deployment on this Function App.
-2. To exercise profiles, change `enableTestStore` to `true`, rerun the deployment and run `node infra/api/smoke.mjs "$api" "$site" test`. Compare first and warm request times. Reject any unexpected CORS grant, public profile response or mismatch in the selected mode.
-3. For an authenticated GET, pipe a short-lived staging access token from a trusted token provider into `node infra/api/smoke.mjs "$api" "$site" test --signed-in` on standard input after checking the exact API hostname. Never pass the token on the command line. Then follow the contract for a conditional profile write, a stale retry and a second learner. Check that the browser can read the ETag. Record status, timing and request ID only. Keep credentials, learner IDs, bodies and recordings out of logs.
-4. Block just the API origin in the test browser and confirm an already loaded exercise and hosted lesson still work. Disable the profile integration, redeploy with `enableTestStore=false` and repeat the disabled smoke check. To roll back the binary, republish the previous ZIP with the same CLI command. Leave the studio, its browser data and the media account untouched.
+```bash
+az deployment group create "${stage[@]}" -p "${params[@]}" -o none
+read_stage_output() { az deployment group show -g "$group" -n api-stage --query "properties.outputs.$1.value" -o tsv; }
+api=$(read_stage_output apiOrigin)
+site=$(read_stage_output siteOrigin)
+```
+
+## Release and roll back
+
+Allow the storage role to propagate. The release principal needs read access to this deployment, both host resources and the group budget, plus [package deployment](https://learn.microsoft.com/azure/azure-functions/flex-consumption-how-to) on this Function App only. Select a successful main run at the intended commit and use its artifact unchanged. The checksum detects accidental changes. Verify provenance through the workflow run.
+
+```bash
+release=$(mktemp -d)
+gh run download "${RUN_ID:?}" -n "learner-api-${COMMIT_SHA:?}" -D "$release"
+node infra/api/release.mjs "$release"
+node infra/api/release.mjs "$release" --publish
+```
+
+The first call checks the package, subscription, deployment, both hostnames and current budget alert. The second publishes and checks the disabled API. A failed smoke check can occur **after** publication. Inspect deployment status before retrying. To roll back, restore the disabled parameters, repeat the release with the previous verified artifact and require a passing disabled smoke test. On the first release, keep profiles disabled and stop the staging app if necessary. Leave the public studio, media and browser storage unchanged.
+
+## Measure and verify
+
+- Run `node infra/api/smoke.mjs "$api" "$site" disabled`. Record the first response separately from ten warm samples. The first request may already be warm. Inspect the GET and PUT preflights, untrusted origin rejection and anonymous profile status.
+- When the [External ID registrations](../../docs/learner-api.md) are ready, preview and apply the template again using the same budget values, `learnerIssuer`, `learnerAudience`, `learnerClientId` and `enableTestStore=true`. Run the same smoke command with `test`. For one signed-in GET, verify the exact API hostname and pipe a short-lived staging token from a trusted provider to the command with `test --signed-in` via stdin. Keep tokens off the command line. Exercise two disposable accounts, conditional writes and a stale retry using the API contract. Restore the original disabled deployment and repeat the disabled smoke check.
+- With an expanded LFS checkout, run `npm ci --ignore-scripts`, `npm run build`, `npx playwright install chromium`, then `node infra/api/check-outage.mjs "$PUBLIC_STUDIO_ORIGIN" "$api"`. Use the public Azure studio origin for the hosted guest journey. The offline leg serves only files from the bundled build.
+- Run `node infra/api/usage.mjs` with read access to the deployment, [Functions metrics](https://learn.microsoft.com/azure/azure-functions/monitor-functions-reference) and [group costs](https://learn.microsoft.com/rest/api/cost-management/query/usage). It reports UTC month-to-date executions, GB-s and provisional pre-tax cost in billing currency. Missing, delayed or incomplete data produces a nonzero exit and a null cost. Recheck later and reconcile with Cost Analysis. Retain only the aggregate measurements, status and request IDs.
