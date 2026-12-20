@@ -1,0 +1,28 @@
+name: Check learner database
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ['database/**', '.github/workflows/learner-database.yml']
+  push:
+    branches: [main]
+    paths: ['database/**', '.github/workflows/learner-database.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: learner-database-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  profiles:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Exercise migration, profile isolation and rollback on SQL Server LocalDB
+        shell: powershell
+        run: .\database\check-profiles.ps1
