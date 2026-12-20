@@ -4,7 +4,8 @@ import {DashboardComponent, LearnerDashboard, STUDIO} from './dashboard/dashboar
 import type {Page} from './pages.ts'
 import type {Mount} from './studio.ts'
 
-export {mountDialog, mountNavigation} from './controls.ts'
+export {mountDialog} from './controls.ts'
+export {mountFrame} from './frame.ts'
 export {mountWordCard} from './shared/word-card.ts'
 
 const CURRENT_PAGE = new InjectionToken<() => Page>('Current learning page')

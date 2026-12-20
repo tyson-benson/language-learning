@@ -1,4 +1,5 @@
 import { canonicalSessionId } from '../learning-events.ts'
+import type { FrameActions } from '../frame.ts'
 import type { Course, Session, Studio, Track } from '../studio.ts'
 
 type Practice = { step?: number; inProgress?: boolean; done?: boolean }
@@ -22,8 +23,7 @@ export type AobaneReader = {
   scenes: readonly { sessionId?: string; ref: string; title: string; about: string }[]
   audioLessons: ReadonlyMap<string, AudioLesson>
 }
-export interface AobaneController {
-  course: Course & {root: string}
+export interface AobaneController extends FrameActions {
   catalog: readonly Course[]
   content: AobaneReader
   times: Readonly<Record<string, string>>
@@ -44,7 +44,6 @@ export interface AobaneController {
   openArrival(index: number): void
   start(index: number): void
   chooseTrack(index: number): void
-  go(page: 'curriculum' | 'progress' | 'review'): void
   read(): void
   status: Studio['sync']['status']
   backup?: () => Promise<string>

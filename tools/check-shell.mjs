@@ -4,6 +4,7 @@ import {checkDialogs} from './check-dialogs.mjs'
 import {checkLayout} from './check-layout.mjs'
 import {checkRecovery} from './check-recovery.mjs'
 import {checkShelf} from './check-shelf.mjs'
+import {checkFrame,checkStatus} from './check-status.mjs'
 import {checkReader} from './check-reader.mjs'
 import {checkPractice} from './check-practice.mjs'
 import {checkRecording} from './check-recording.mjs'
@@ -93,11 +94,14 @@ try {
   const menu = page.locator('#nav studio-navigation')
   const currentPage = () => page.locator('#nav [aria-current="page"]').getAttribute('data-page')
   assert.equal(await menu.count(),0)
+  await checkFrame(page,false)
   assert.equal(bundles,0,'classic load must not download Angular')
   assert.equal(await health(),'mirrored')
   await click('.dashboard-open')
   await visible('#session-title')
   assert.equal(await title(),'The badge mix-up')
+  await checkFrame(page,true)
+  assert.equal(await page.locator('#save').innerText(),'Progress saved on this device')
   assert.equal(await currentPage(),'learn')
   assert.equal(await menu.locator('.badge').innerText(),'1')
   assert.match(await page.locator('.summary').innerText(),/1 due for review/)
@@ -111,7 +115,7 @@ try {
   assert.equal(await currentPage(),'review')
   await click('.rating button:last-child')
   assert.equal(await menu.locator('.badge').count(),0)
-  await learn()
+  await page.locator('#brand').press('Enter')
   await visible('#session-title')
   await page.getByText('0 due for review',{exact:true}).waitFor()
   await click('.tracks button:nth-child(3)')
@@ -153,6 +157,7 @@ try {
   await page.getByRole('button',{name:'Use classic view'}).click()
   await visible('.dashboard-open')
   assert.equal(await menu.count(),0)
+  await checkFrame(page,false)
   assert.equal(await currentPage(),'learn')
   assert.equal(bundles,1)
   assert.ok(recordings>0)
@@ -191,9 +196,13 @@ try {
   const loading=()=>page.locator('studio-player').filter({hasText:'Loading'}).waitFor()
   await delayBundle('club-chat',async()=>{
     await loading()
+    await checkFrame(page,false)
+    await page.evaluate(()=>signal('Pending lesson notice'))
     await click('[data-page="curriculum"]')
   })
   await visible('studio-curriculum')
+  await checkFrame(page,true)
+  await page.locator('#notice').filter({hasText:'Pending lesson notice'}).waitFor()
   assert.equal(await menu.count(),1)
   assert.equal(await currentPage(),'curriculum')
   assert.equal(await page.evaluate(()=>lessonDeck === null),true)
@@ -221,6 +230,8 @@ try {
   assert.equal(await page.evaluate(()=>lessonDeck.playing),false)
   await page.keyboard.press('Escape')
   await visible('studio-player [data-control="toggle"][aria-label="Play"]')
+  await visible('header[studioHeader] [aria-label="Kana charts"]:focus')
+  await checkFrame(page,true)
   await click('[data-control="practice"]')
   await visible('studio-badge .badge-desk')
   assert.equal(await page.evaluate(()=>lessonDeck === null),true)
@@ -242,6 +253,7 @@ try {
   assert.match(await page.locator('#notice').innerText(),/classic view/)
   await page.goto(base+'?view=dashboard')
   await visible('.dashboard-open')
+  await checkFrame(page,false)
   assert.match(await page.locator('#notice').innerText(),/classic view/)
   await page.goto(base+'?view=dashboard#core/advanced')
   await visible('#plan-filter')
@@ -261,6 +273,7 @@ try {
   await visible('#plan-filter')
   assert.match(await page.locator('#notice').innerText(),/classic view/)
   assert.equal(await page.locator('studio-study').count(),0)
+  await checkFrame(page,false)
   assert.equal(await menu.count(),0)
   assert.equal(await currentPage(),'curriculum')
   await page.unroute('**/study-*.js')
@@ -290,6 +303,7 @@ try {
   await page.goto(base+'?view=dashboard')
   await visible('#session-title')
   assert.equal(await health(),'invalid')
+  assert.match(await page.locator('#save').innerText(),/^Session only/)
   assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),'{broken')
   assert.equal(await page.getByRole('button',{name:'Download progress'}).count(),0)
   if (!release) {
@@ -312,6 +326,7 @@ try {
   assert.deepEqual(errors,[])
   console.log(engine,release?'split':'bundled + file','dashboard, playback, review, guest backup and fallback passed')
   const staged = release && {url:release.base+'/**',handle:serveMedia}
+  await checkStatus(browser,engine,base,staged)
   await checkRecovery(browser,base,staged)
   // Collect both views' regression results, even when the first comparison fails.
   const failures = []
