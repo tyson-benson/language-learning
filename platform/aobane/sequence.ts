@@ -59,6 +59,6 @@ export interface SequencePorts {
   checkpoint(progress: SequenceProgress, steps: readonly SequenceStep[]): void
   addReviews(): void
   play(clip: string, ended?: () => void): void
-  heard(exchange: boolean, answered: boolean): void
+  heard(exchange: boolean): void
   changed(focus?: 'play' | 'retry' | 'next' | 'model'): void
 }

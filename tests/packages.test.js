@@ -21,14 +21,12 @@ function setup() {
       showLoading(host,label){
         assert.equal(host,main)
         screens.push(label)
-        return true
       },
       showFailure(host,message,retry,back,button){
         assert.equal(host,main)
         assert.match(message,/lesson could not load/)
         assert.equal(button,'retry-session')
         screens.push({retry,back})
-        return true
       }
     }
   }

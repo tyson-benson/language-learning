@@ -85,7 +85,7 @@ function setStationNoise(on) {
   } catch { signal('The station sound is unavailable. The voice will play on its own.') }
 }
 
-// Both views share one microphone. A take owns its permission request, stream
+// A recording owns its permission request, stream
 // and callbacks. Only the current take can replace the last playable result.
 const microphone = (() => {
   const unavailable = 'Microphone unavailable. Say your answer aloud, then compare it with the model.'

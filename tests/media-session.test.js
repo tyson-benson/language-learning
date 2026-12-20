@@ -169,7 +169,7 @@ test('prefetch uses the bookmarked chapter and take, and an abandoned package ca
     SessionPackages:{load:id=>id===first.sessionId ? new Promise(resolve=>{release=resolve}) : Promise.resolve()},
     CourseReader:{delivery:(_,settings)=>settings.scene},
     audioLessons:new Map([[first.id,first],[second.id,second]]),
-    db:{audioLessons:{two:bookmark}},lessonPlayer:{clear(){}}
+    db:{audioLessons:{two:bookmark}},lessonPlayer:{clear(){}},studioView:{warmPlayer(){}}
   })
   vm.runInContext(readFileSync(join(__dirname,'../web/courses/ja/aobane/podcast.js'),'utf8'),context)
   const late=context.warmLesson(first.id)

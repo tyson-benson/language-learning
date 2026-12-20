@@ -1,7 +1,4 @@
 /* Aobane radio */
-.hero .pod-stops { display:inline-flex; align-items:center; gap:5px; font-size:15px; min-height:44px; margin-top:6px; color:white }
-.hero .pod-stops:hover { color:#b4f6e2 }
-.entry-actions .all-stops { display:inline-flex; align-items:center; gap:6px }
 .pod-return { margin:6px 0 0 }
 .pod { margin:auto }
 .pod [hidden] { display:none !important }

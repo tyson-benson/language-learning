@@ -28,8 +28,9 @@ function setup() {
       this.lastElementChild = frames.at(-1)
     }
   }
-  const slideshow = vm.runInNewContext(script + ';lessonSlideshow', {Image})
-  return {show:slideshow(stage, tracks, 'art/'), requests, stage}
+  const slideshow = vm.runInNewContext(script + ';lessonSlides', {Image})
+  const show = slideshow(tracks, 'art/', path=>path, (...images)=>stage.replaceChildren(...images))
+  return {show, requests, stage}
 }
 
 test('stills follow the media position across paused seeks, speed changes and repeats', () => {

@@ -1,5 +1,5 @@
-// Only generated catalogue entries may select a script. A classic script also
-// loads from an extracted course via file:// without a development server.
+// Only generated catalogue entries may select a script. Script tags work
+// for the hosted course and for local playback via file://.
 SessionPackages.load = (() => {
   const pending=new Map()
   function load(id) {
@@ -34,9 +34,7 @@ function loadSession(id,open,resume=open) {
   cleanup()
   const request=nonce
   resumePackage=()=>loadSession(id,resume)
-  const loading='Loading lesson…'
-  if (!studioView?.showLoading(main,loading))
-    main.innerHTML='<section class="narrow"><p role="status">'+loading+'</p></section>'
+  studioView.showLoading(main,'Loading lesson…')
   return SessionPackages.load(id).then(()=>{
     if (nonce!==request) return
     resumePackage=undefined
@@ -46,10 +44,6 @@ function loadSession(id,open,resume=open) {
     const message='The lesson could not load. Check your connection or reload the course.'
     const retry=()=>{if (nonce===request) return loadSession(id,open,resume)}
     const back=()=>{if (nonce===request) go('learn')}
-    if (studioView?.showFailure(main,message,retry,back,'retry-session')) return
-    main.innerHTML='<section class="narrow"><p role="alert">'+message+'</p>'+
-      '<button class="btn" id="retry-session">Try again</button> <button class="link" id="back-session">All lessons</button></section>'
-    $('retry-session').onclick=retry
-    $('back-session').onclick=back
+    studioView.showFailure(main,message,retry,back,'retry-session')
   })
 }

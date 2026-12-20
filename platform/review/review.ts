@@ -13,6 +13,10 @@ export class ReviewComponent {
   private readonly injector = inject(Injector)
   private readonly nextAction = viewChild<ElementRef<HTMLButtonElement>>('nextAction')
 
+  // Saving the first card replaces the Explore button while the shelf is
+  // still open. Resolve the current action when the learner returns.
+  readonly returnTarget = () => this.nextAction()?.nativeElement
+
   advance(event: MouseEvent, rating?: Rating) {
     // Reveal and grade remove the activated button. Keep keyboard users at
     // the next action, and leave the scroll position alone on a touch reveal.

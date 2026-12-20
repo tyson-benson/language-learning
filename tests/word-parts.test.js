@@ -33,11 +33,12 @@ test('English parts preserve translation order, unlinked context and scene-speci
   assert.notEqual(plain(parts.english('B01-last')),'Thank you very much.')
 })
 
-test('host parts keep raw text and repeated mentions, and the HTML renderer escapes only once',()=>{
+test('host parts keep raw text and repeated mentions for Angular interpolation',()=>{
   const cue = {text:'A & B < です > です',mentions:['desu','desu']}
   const words = parts.host(cue)
   assert.equal(plain(words),cue.text)
   assert.equal(words[1].model,'desu')
   assert.equal(words[3].model,'desu')
-  assert.match(WordGuide.host(cue),/^A &amp; B &lt; <button/)
+  assert.equal(words[0],'A & B < ')
+  assert.equal(words[2],' > ')
 })

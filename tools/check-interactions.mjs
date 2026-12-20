@@ -69,6 +69,20 @@ export async function checkInteractions(browser,engine,base,staged) {
     await page.reload()
     await paused.waitFor()
     await page.waitForFunction(()=>document.querySelector('#wg-colours')?.value==='always')
+    // With an empty deck, saving the first word replaces Explore Foundations
+    // behind the open dialog. Return to the new action on the same card.
+    await page.locator('#nav [data-page="review"]').click()
+    const review = page.locator('studio-review')
+    await review.getByRole('button',{name:/^Foundations · 0$/}).click()
+    const explore = review.getByRole('button',{name:'Explore Foundations'})
+    await explore.press('Enter')
+    const shelf = page.locator('dialog.fd-shelf[open]')
+    await shelf.getByRole('searchbox').fill('黄色')
+    await shelf.locator('[data-fd="open"][data-id="colours"]').click()
+    await shelf.locator('.fd-match [data-fd="save"]').press('Enter')
+    await page.locator('studio-review #review-prompt').waitFor()
+    await page.keyboard.press('Escape')
+    await review.locator('button[aria-describedby="review-prompt"]:focus').waitFor()
     assert.deepEqual(errors,[])
     console.log(engine,'word guide keyboard controls, audio resume and repeated player/practice transitions passed')
   } finally {await page.close()}

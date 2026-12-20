@@ -1,4 +1,4 @@
-// Validate before the classic controller can use imported strings, indices or
+// Validate before the course controller can use imported strings, indices or
 // nested practice state. An unknown (but well-formed) reference blocks restore.
 type Arrival = {
   id: string; sessionId: string; kind: string; lines: readonly unknown[]

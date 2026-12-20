@@ -65,6 +65,12 @@ The other practice controllers still own their attempts and scoring. [Arrivals](
 
 The shelf mounts as a separate child view over the active screen. Each visit has its own host, so a late download cannot reopen a closed dialog or replace a newer one. In-place updates preserve the search caret and scroll position. Navigation creates fresh practice and transcript controls. The [Angular shelf dialog](../platform/shelf-dialog.ts) owns Escape, focus return and scroll restoration. A failed download offers retry inside the same dialog. The learner can still return to an unfinished question or a paused recording.
 
+## Keeping one frontend
+
+The [build guard](../infra/check-frontend.cjs) checks the Angular source, the course tree and the packaged site. It rejects retired controls, route selectors, inline handlers, direct HTML writes from course scripts and JavaScript, CSS or HTML outside the registered assets. The compiled site must have one Angular entry. Register new course files in the catalogue and generate new session revisions through the course tools.
+
+The [lesson tests](../tests/lessons.test.js) use [a small shell adapter](../tests/studio-harness.cjs) to capture inputs, dispatch actions and inspect state. They reuse the production route resolver, dashboard adapter, transcript model and course reader. Playwright checks the actual controls, rendered text, focus and visual layout against separate builds. Historical implementations live only in independent checkouts outside the release package.
+
 ## Evidence and trade-offs
 
 Run the browser checks in the [README](../README.md#test-and-extend) after a bundled build and again with [staged split media](../infra/README.md#build-and-inspect). The split test intercepts Blob URLs and serves local files, so it cannot certify a live Azure account. Run the renderer comparison after either build.
@@ -134,4 +140,6 @@ CI builds the [last dual-view deployment](https://github.com/tyson-benson/langua
 
 To repeat it, build the bundled candidate, check out `ROLLBACK_REFERENCE` with LFS under `dist/rollback`, then install and build there as for the visual reference. Run `npm run test:browser -- chromium --cutover "$ROLLBACK_REFERENCE"` from the repository root with the full commit ID. This leaves the deployed site unchanged.
 
-If startup fails, **Reload** preserves the requested URL. For a release regression, redeploy the full compatible build with its media on the same origin and verify resume and review. Keep browser storage intact. Continue the [removal plan](architecture-delivery-plan.md#final-removal-of-the-classic-frontend) with the remaining duplicate templates and headless fixtures. Physical microphone testing remains deferred.
+After Azure publication, compare the live entry document, catalogue, boot script, course controller and audio sample with the release. [The live browser checks](../tools/check-published.mjs) open Learn and an old lesson link with a reference, complete B01 practice, inspect the bookmark and review schedule in a downloaded backup, and exercise restore, undo and conflict recovery. Playwright uses fresh guest profiles for these checks.
+
+If startup fails, **Reload** preserves the requested URL. For a cleanup regression, redeploy [the preceding Angular release](https://github.com/tyson-benson/language-learning/commit/a8744fdf059e0fa68592869d47b8fa61cafbf540) with its media on the same origin and verify resume and review. Keep browser storage intact. The older dual-view release remains available for the isolated compatibility test. Physical microphone testing remains deferred.

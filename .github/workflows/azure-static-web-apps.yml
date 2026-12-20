@@ -23,7 +23,7 @@ env:
 jobs:
   studio:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       VISUAL_REFERENCE: e436e78a9f66fcc9e05d23aae20c4c5309f6e825 # Visual design reference
       ROLLBACK_REFERENCE: c781b57d0737fcd96794c8b1c63428310f7b67d1 # Final deployed dual-view build
@@ -95,6 +95,17 @@ jobs:
           fi
           node infra/size.mjs dist/site
 
+      - name: Measure cold and warm Angular playback
+        if: github.event_name == 'pull_request' && contains(github.event.pull_request.body, '[measure-playback]')
+        run: |
+          if [[ -n "$MEDIA_BASE_URL" ]]; then npm run build; fi
+          echo '### Compiled playback timings' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          for engine in chromium webkit; do
+            node tools/check-playback.mjs "$engine" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
   publish:
     needs: studio
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
@@ -158,7 +169,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$SITE" =~ ^https://[a-z0-9.-]+\.azurestaticapps\.net/?$ ]]
-          files=(dist/site/index.html dist/site/catalog.js)
+          files=(dist/site/index.html dist/site/catalog.js dist/site/shared/boot.js dist/site/courses/ja/aobane/app.js)
           if [[ -n "$MEDIA_BASE_URL" ]]; then
             files+=(dist/site/media-*.js)
           else
@@ -185,3 +196,10 @@ jobs:
           NODE
           fi
           echo "Published and verified [the learning studio]($SITE)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify live learner journeys in isolated guest profiles
+        env:
+          SITE: ${{ steps.deploy.outputs.static_web_app_url }}
+        run: |
+          npx playwright install --with-deps chromium
+          node tools/check-published.mjs

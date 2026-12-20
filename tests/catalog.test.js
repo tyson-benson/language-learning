@@ -73,7 +73,7 @@ test('arrival checks, models, cards and actor bindings are valid',()=>{
       assert.equal(recordings[l.clip].speaker,l.speaker)
     }
     if (s.kind==='sequence') {
-      const steps = vm.runInContext('sequenceFor',context)(s).steps
+      const steps = vm.runInContext('CourseReader.sequence',context)(s).steps
       if (s.id==='B01-09') assert.equal(steps.length,15)
       for (const q of steps) {
         if (q.options) assert.ok(q.options[q.answer] && q.feedback)

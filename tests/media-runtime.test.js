@@ -77,28 +77,28 @@ test('slideshow preloads the next image across lesson folders and keeps root art
   const images = []
   const {load,run} = browser({Image:class {constructor(){images.push(this)}}})
   load(root+'podcast.js')
-  const deck = run('lessonSlideshow')
+  const deck = run('lessonSlides')
   const resolve = run('Learning.mediaURL')
   const track = {slides:[{at:0,file:'clue.webp'},{at:1,file:'../meet-ren/ren.webp'}]}
-  deck({},[track],badge,resolve)({index:0,position:0})
-  deck({},[{slides:[{at:0,file:'cafe.webp'}]}],root,resolve)({index:0,position:0})
+  deck([track],badge,resolve,()=>{})({index:0,position:0})
+  deck([{slides:[{at:0,file:'cafe.webp'}]}],root,resolve,()=>{})({index:0,position:0})
   assert.deepEqual(images.map(image=>image.src),[cdn+'clue.6.webp',cdn+'ren.5.webp',root+'cafe.webp'])
 })
 
 test('the dictionary fetches the immutable pronunciation source without a stale query',async()=>{
   const sample = {audio:{file:'lessons/meet-ren/08-replay-practice.mp3?v=local',offset:1,cuts:[[12,160]]}}
   let requested
-  const control = {setAttribute(){},addEventListener(){},removeAttribute(){},closest(){return this},querySelectorAll(){return []}}
   const {load,run} = browser({
     GuideData:{lines:new Map([['example',sample]])}, db:{}, location:{protocol:'https:'},
-    $:()=>control, addEventListener(){}, AudioContext:class {resume(){} close(){}},
+    studioView:{openWordGuide:(_,adapter)=>adapter}, AudioContext:class {resume(){} close(){}},
     async fetch(url){requested=url;return {ok:false}}
   })
   load(root+'word-guide.js')
-  const guide = run('WordGuide').mount({...control,querySelector:()=>control},{pause(){}})
-  guide.click({...control,dataset:{sample:'example'}})
-  await Promise.resolve()
-  guide.close()
+  const {sound} = run('WordGuide').mount({}, {})
+  let failed
+  await sound.play('example',-1,error=>{failed=error},()=>{})
+  sound.close()
+  assert.equal(failed,true)
   assert.equal(requested,cdn+'word.4.mp3')
 })
 
