@@ -7,6 +7,7 @@ async function bootCourse() {
   const find = id => document.getElementById(id)
   // A partial update must never start an older writer against a mirrored save.
   if (find('learning-shell') && !globalThis.LearningShell) throw Error('Missing progress service')
+  const shell = globalThis.LearningShell
   const picker = find('languages')
   if (catalog.length > 1) {
     picker.hidden = false
@@ -14,7 +15,7 @@ async function bootCourse() {
     for (const item of catalog) {
       const link = document.createElement('a')
       link.textContent = item.languageName + ' · ' + item.title
-      link.href = '?course=' + encodeURIComponent(item.id)
+      link.href = shell ? shell.courseLink(catalog,item.id,location.search) : '?course=' + encodeURIComponent(item.id)
       if (item === course) link.setAttribute('aria-current','page')
       picker.append(link, ' ')
     }
@@ -39,11 +40,10 @@ async function bootCourse() {
     script.async = false
     script.onload = resolve
     script.onerror = reject
-    script.src = course.root + file + '?v=19'
+    script.src = course.root + file + '?v=20'
     document.head.append(script)
   })
   const scripts = course.scripts
-  const shell = globalThis.LearningShell
   const prepare = shell && course.guestStore === 'aobane-v1'
     ? shell.openGuestStore(progressStore, {...course, revision:shell.revision})
     : progressStore

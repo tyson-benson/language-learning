@@ -1,7 +1,8 @@
 import {Component, input, signal, type OnChanges, type OnDestroy} from '@angular/core'
 import type {Identity} from '../identity/session.ts'
 import type {Course} from '../studio.ts'
-import {courseLink, enrol, languageSettings, type Language, type Profile} from './model.ts'
+import {courseLink} from '../navigation.ts'
+import {enrol, languageSettings, type Language, type Profile} from './model.ts'
 import {accountProfiles, guestProfiles, ProfileError, SessionError, type ProfileStore} from './store.ts'
 
 export type ProfileContext = {

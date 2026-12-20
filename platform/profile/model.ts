@@ -38,14 +38,6 @@ export function enrol(profile: Profile, course: Course) {
   profile.enrolments.push({language:course.language, course:course.id, resume:null})
 }
 
-// Build navigation from the trusted catalogue only. Drop stale lesson and reference links.
-export function courseLink(catalog: readonly Course[], id: string, search: string) {
-  if (!catalog.some(course => course.id === id)) throw Error('Unknown course')
-  const params = new URLSearchParams({course:id})
-  if (new URLSearchParams(search).get('view') === 'dashboard') params.set('view','dashboard')
-  return '?' + params
-}
-
 function fields(value: unknown, names: string): value is Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false
   const keys = names.split(' ')

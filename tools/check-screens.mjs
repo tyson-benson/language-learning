@@ -17,7 +17,8 @@ export async function checkScreens(page, base) {
     assert.equal(await opener.evaluate(el => el === document.activeElement), true)
   }
 
-  await page.goto(base + '?view=dashboard')
+  await page.goto(base)
+  assert.equal(new URL(page.url()).searchParams.has('view'),false)
   await page.locator('#session-title').waitFor()
   await navigate('review')
   await review.getByText('Build your first deck').waitFor()
@@ -76,7 +77,7 @@ export async function checkScreens(page, base) {
 
   // A direct curriculum link can load the Angular shell before Learn.
   // Saving inside a dialog must leave the current filter and module intact.
-  await page.goto(base+'?view=dashboard#core/advanced')
+  await page.goto(base+'#core/advanced')
   await plan.locator('.tabs .on').filter({hasText:'Advanced'}).waitFor()
   await plan.locator('#plan-filter').selectOption('arc-3')
   await plan.getByText(/Showing .* of 40 modules/).waitFor()

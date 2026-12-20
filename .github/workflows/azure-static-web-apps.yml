@@ -48,8 +48,9 @@ jobs:
           node infra/size.mjs dist/site
       - name: Exercise the dashboard and player with local media
         run: |
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium webkit
           npm run test:browser
+          npm run test:browser -- webkit --mobile-only
       - name: Check the configured publication package
         run: |
           if [[ -n "$MEDIA_BASE_URL" ]]; then
