@@ -110,7 +110,7 @@
             <div #comparison id="compare">
               @if (comparing()) {
                 <div class="sample">
-                  <div style="display:contents" [practicePair]="line.example" [context]="data.ref"></div>
+                  <div style="display:contents" [practicePair]="line.example" [context]="data.context"></div>
                   <button class="link gap" (click)="data.play('last')"><svg practiceIcon="audio"></svg> Hear example</button>
                 </div>
                 <h3>How did you do?</h3>

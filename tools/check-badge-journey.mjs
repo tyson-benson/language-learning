@@ -1,14 +1,18 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 
+const badgeLesson = {
+  id:'B01-E01-S009',key:'B01-09',slug:'badge-mix-up',title:'The badge mix-up',track:'core'
+}
+
 // Start with no guest data. Drive the Angular controls and verify the portable
 // backup after a reload, without depending on controller globals or storage keys.
-export async function checkBadgeJourney(browser,engine,base,staged) {
+export async function checkBadgeJourney(browser,engine,base,staged,lesson=badgeLesson) {
   const page = await browser.newPage({reducedMotion:'reduce',acceptDownloads:true})
   const errors = []
   page.on('pageerror',error=>errors.push(error.message))
   page.setDefaultTimeout(9000)
-  const session = 'B01-E01-S009'
+  const {id:session,key=session,slug,title,track} = lesson
   const player = page.locator('studio-player')
   const badge = page.locator('studio-badge')
   const action = name=>badge.locator('[data-bd="'+name+'"]').click()
@@ -18,7 +22,7 @@ export async function checkBadgeJourney(browser,engine,base,staged) {
   try {
     if (staged) await page.route(staged.url,staged.handle)
     await page.goto(base+'?lesson='+session)
-    assert.equal(await player.locator('h1').innerText(),'The badge mix-up')
+    assert.equal(await player.locator('h1').innerText(),title)
     await player.locator('[data-chapter="1"]').click()
     await pause()
     await player.locator('[data-take="practice"]').click()
@@ -32,6 +36,8 @@ export async function checkBadgeJourney(browser,engine,base,staged) {
     const paused = await position()
     await player.locator('[data-control="practice"]').click()
 
+    assert.equal(await badge.locator('h1').innerText(),title)
+    assert.equal(new URL(page.url()).hash,'#'+track)
     for (const [step,answer] of [1,2,0,2,0,1,2].entries()) {
       if (step>=3) await action('text')
       await badge.locator('[data-choice="'+answer+'"]').click()
@@ -45,7 +51,8 @@ export async function checkBadgeJourney(browser,engine,base,staged) {
     await turn.waitFor()
     await page.reload()
     const learn = page.locator('studio-learn')
-    assert.equal(await learn.locator('#session-title').innerText(),'The badge mix-up')
+    assert.equal(await learn.locator('#session-title').innerText(),title)
+    assert.equal(new URL(page.url()).hash,'#'+track)
     await learn.locator('.feature').getByRole('button',{name:'Resume practice'}).click()
     await turn.waitFor()
     assert.equal(await badge.locator('.lesson h2').innerText(),'At the counter')
@@ -69,7 +76,10 @@ export async function checkBadgeJourney(browser,engine,base,staged) {
     await badge.locator('.ar-summary').waitFor()
     assert.deepEqual(await badge.locator('.ar-summary dd').allTextContents(),
       ['First try','Transcript used','With help','On my own'])
-    await badge.getByRole('button',{name:'Review expressions'}).click()
+    if (lesson.checkNext) {
+      await lesson.checkNext(page)
+      await page.locator('[data-page="review"]').click()
+    } else await badge.getByRole('button',{name:'Review expressions'}).click()
     await review.getByText('2 due',{exact:true}).waitFor()
     await review.getByRole('button',{name:'Reveal answer'}).click()
     assert.equal(await review.locator('#review-answer').innerText(),'こんにちは。はるです。')
@@ -84,19 +94,19 @@ export async function checkBadgeJourney(browser,engine,base,staged) {
     await learn.getByRole('button',{name:'Download progress'}).click()
     const {state} = JSON.parse(await readFile(await (await download).path(),'utf8'))
     assert.equal(state.history,1)
-    assert.equal(state.progressIds.arrivals['B01-09'],session)
-    assert.equal(state.arrivals['B01-09'].visits,1)
+    assert.equal(state.progressIds.arrivals[key],session)
+    assert.equal(state.arrivals[key].visits,1)
     const cards = Object.entries(state.progressIds.cards)
       .filter(([, [owner]])=>owner===session).map(([slot,[,id]])=>[id,state.cards[slot]])
     assert.deepEqual(Object.fromEntries(cards),{
       R001:{stage:1,at:gradedAt+86400000},R002:{stage:0,at:0}
     })
-    const mark = state.audioLessons['badge-mix-up']
-    assert.equal(state.progressIds.audio['badge-mix-up'],session)
+    const mark = state.audioLessons[slug]
+    assert.equal(state.progressIds.audio[slug],session)
     assert.deepEqual([mark.chapterId,mark.cueId,mark.delivery],['C02','Q003','practice'])
     assert.ok(mark.cueOffset>0 && Math.abs(mark.position-paused)<.01)
 
-    await page.goto(base+'?lesson=badge-mix-up')
+    await page.goto(base+'?lesson='+slug)
     await player.locator('[data-control="toggle"][aria-label="Play"]').waitFor()
     await player.locator('[data-take="practice"][aria-pressed="true"]').waitFor()
     await player.locator('[data-chapter="1"][aria-current="step"]').waitFor()

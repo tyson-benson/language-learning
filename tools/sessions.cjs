@@ -3,6 +3,7 @@
 const fs = require('node:fs')
 const {join, posix} = require('node:path')
 const {createHash} = require('node:crypto')
+const {runInNewContext} = require('node:vm')
 const {readSources,pack} = require('./course-map.cjs')
 const source = join(__dirname,'../courses/ja/aobane')
 const web = join(__dirname,'../web/courses/ja/aobane')
@@ -11,7 +12,7 @@ const hash = data => createHash('sha256').update(data).digest('hex').slice(0,12)
 const json = JSON.stringify
 function check(ok, msg) { if (!ok) throw Error(msg) }
 function ids(rows, pattern, label) {
-  check(Array.isArray(rows) && rows.length && rows.every(id=>pattern.test(id)) &&
+  check(Array.isArray(rows) && rows.length && rows.every(id=>typeof id==='string' && pattern.test(id)) &&
     new Set(rows).size===rows.length,'Invalid or duplicate '+label)
 }
 function inventory(folder,names) {
@@ -22,9 +23,56 @@ function timeline(times,duration,n) {
   return times.length===n && n && Number.isFinite(duration) && times.every((at,i)=>
     Number.isFinite(at) && at>=0 && at<duration && (!i || at>times[i-1]))
 }
+// Only the unconverted pilots have no session directory. Their frozen
+// references still identify one mapped session each, even when a module is
+// promoted around them. The bus scene already has its own JSON source.
+function legacySessions(aliases) {
+  const slots=runInNewContext(fs.readFileSync(join(web,'legacy-slots.js'),'utf8')+'\nlegacySlots')
+  const keys=new Map(), pilots=new Set(), scenes=new Set(slots.scenes)
+  for (const ref of [...slots.arrivals,...slots.scenes]) {
+    const id=aliases['session:'+ref]
+    check(id,'Missing legacy alias '+ref)
+    keys.set(id,ref)
+    if (scenes.has(ref)) {
+      check(id.startsWith(ref+'-'),'Misplaced pilot alias '+ref)
+      if (ref!=='B01') pilots.add(id)
+    }
+  }
+  return {keys,pilots,scenes}
+}
+const text = value=>typeof value==='string' && value.trim().length>0
+const strings = values=>Array.isArray(values) && values.length>0 && values.every(text)
+const choice = (options,answer)=>strings(options) && Number.isInteger(answer) && !!options[answer]
+function checkScene(id,practice,cards) {
+  const {read,listen,speak,phrase,title2,about,notice,answer,reply,follow,last,lastEn,criteria}=practice
+  check(strings([title2,about,phrase,notice,speak,answer,reply,follow,last,lastEn]) && strings(criteria) &&
+    [read,listen].every(q=>q && strings([q.q,q.context,q.explain]) && choice(q.opts,q.correct)),
+    'Incomplete scene '+id)
+  check(cards.every(c=>strings(c.fields) && c.fields.length>=2),'Missing scene review text '+id)
+}
+function checkStation(id,practice) {
+  const {read,listen,speak,lines,coach,pattern}=practice
+  check(text(coach) && strings(pattern) &&
+    [read,listen].every(q=>q && strings([q.prompt,q.why]) && choice(q.options,q.answer)) &&
+    Number.isInteger(listen.line) && lines[listen.line] && speak &&
+    Number.isInteger(speak.model) && lines[speak.model] && strings([speak.prompt,speak.check]),
+    'Incomplete practice '+id)
+}
+function validStep(q) {
+  if (!text(q.title) || !text(q.feedback) || (q.clips && !strings(q.clips))) return false
+  if (q.options) return text(q.prompt) && choice(q.options,q.answer) &&
+    q.options.every((_,i)=>i===q.answer || text(q.hints?.[i]))
+  if (!strings(q.models)) return false
+  if (!q.clips) return text(q.prompt) && !q.prompts
+  return strings(q.prompts) && q.prompts.length===2 && q.clips.length===2 && q.models.length===2
+}
 function compile(root=source) {
   const sources=readSources(root)
-  pack(sources)
+  const {arcs,aliases}=pack(sources)
+  const routes=new Map()
+  for (const path of sources.paths) for (const arc of path.arcs)
+    for (const id of arcs[arc].modules) routes.set(id,path)
+  const legacy=legacySessions(aliases)
   const read = (...parts)=>JSON.parse(fs.readFileSync(join(...parts),'utf8'))
   const art=read(root,'shared/art.json')
   const pronunciation=read(root,'shared/pronunciation.json')
@@ -32,41 +80,61 @@ function compile(root=source) {
   let pronunciationReplay
   for (const module of sources.modules) {
     const mod=join(root,'modules',module.id)
-    if (!fs.existsSync(mod)) continue
+    const {track,level}=routes.get(module.id)
+    const band=level[0].toUpperCase()+level.slice(1)
     for (const episode of module.episodes) {
       const folder=join(mod,'episodes',episode.id.split('-').at(-1),'sessions')
       const local=id=>id.split('-').at(-1)
-      inventory(folder,episode.sessions.map(local))
-      for (const id of episode.sessions) {
+      const owned=episode.sessions.filter(id=>!legacy.pilots.has(id) || fs.existsSync(join(folder,local(id))))
+      inventory(folder,owned.map(local))
+      for (const id of owned) {
         const dir=join(folder,local(id))
-        const {id:sessionId,legacyKey:key=id,kind,title,goal,topics,way,audio}=read(dir,'session.json')
-        check(id===sessionId && (key===id || sources.aliases['session:'+key]===id),'Invalid session or alias '+id)
+        const {id:sessionId,legacyKey:key=id,kind,title,goal,topics,way,audio,audioRef,
+          moduleId=module.id,episodeId=episode.id}=read(dir,'session.json')
+        check(moduleId===module.id && episodeId===episode.id,'Invalid session parent '+id)
+        check(id===sessionId && text(key) && (key===id || aliases['session:'+key]===id) &&
+          (!legacy.keys.has(id) || legacy.keys.get(id)===key),'Invalid session or alias '+id)
+        check(!legacy.keys.has(id) || legacy.scenes.has(key)===(kind==='scene'),'Invalid legacy type '+id)
+        check(text(title),'Missing title '+key)
+        inventory(dir,['session.json','practice.json','review.json',...(audio?['chapters']:[])])
         const {steps,stamp,finishTitle,finishTopics,ending,...practice}=read(dir,'practice.json')
+        check(!['id','ref','sessionId','moduleId','episodeId','kind','title','goal','cards','cardIds','topics','way','audioRef']
+          .some(field=>Object.hasOwn(practice,field)),'Reserved practice field '+id)
         const cards=read(dir,'review.json')
         ids(cards.map(c=>c.id),/^R\d{3,}$/,id+' cards')
+        const route=legacy.keys.has(id) ? {} : {moduleId,episodeId}
         if (kind==='scene') {
-          check(!audio && !steps && key===module.id && practice.ep===episode.sourceSlot,'Invalid scene '+id)
-          scenes.push({ref:key,sessionId,title,...practice,cards:cards.map(c=>c.fields),cardIds:cards.map(c=>c.id)})
+          check(!audio && !steps && practice.ep===episode.sourceSlot &&
+            (audioRef===undefined || text(audioRef)) && (topics===undefined || strings(topics)) &&
+            (way===undefined || text(way)),'Invalid scene '+id)
+          checkScene(id,practice,cards)
+          scenes.push({ref:key,sessionId,title,...route,audioRef,topics,way,...practice,
+            cards:cards.map(c=>c.fields),cardIds:cards.map(c=>c.id)})
           continue
         }
-        check(episode.id==='B01-E01' && ['station','sequence'].includes(kind),'Unsupported session type or route '+id)
-        check(cards.every(c=>practice.lines[c.line]),'Missing review line '+id)
+        check(['station','sequence'].includes(kind) && audioRef===undefined,'Unsupported session type '+id)
+        check(Array.isArray(practice.lines) && practice.lines.every(l=>strings([l.speaker,l.ja,l.reading,l.en,l.roman,l.clip])),
+          'Missing practice lines '+id)
+        check(cards.every(c=>text(c.prompt) && Number.isInteger(c.line) && practice.lines[c.line]),'Missing review line '+id)
         const data={}
-        check(title && goal && topics?.length && way,'Missing station metadata '+id)
+        check(text(goal) && strings(topics) && text(way),'Missing station metadata '+id)
         if (kind==='sequence') {
-          check(audio && steps?.length && ending && finishTitle && finishTopics?.length,'Missing exercise '+id)
+          check(audio && steps?.length && strings([stamp,ending,finishTitle]) && strings(finishTopics),'Missing exercise '+id)
           ids(steps.map(q=>q.id),/^A\d{3,}$/,id+' activity IDs')
           for (const q of steps) {
-            check(q.title && q.feedback && (q.options ? q.options[q.answer] :
-              q.models?.length && (!q.clips || q.prompts?.length===2 && q.clips.length===2)),'Incomplete step '+id+'/'+q.id)
+            check(validStep(q) && (!q.alternate || validStep({...q,...q.alternate})),'Incomplete step '+id+'/'+q.id)
           }
           data.sequence={steps,stamp,finishTitle,finishTopics,ending}
-        } else check(!steps && practice.read && practice.listen && practice.speak,'Incomplete practice '+id)
-        arrivals.push({id:key,sessionId,kind,title,goal,topics,way,...practice,cards})
+        } else {
+          check(!steps,'Unexpected sequence '+id)
+          checkStation(id,practice)
+        }
+        arrivals.push({id:key,sessionId,kind,title,goal,topics,way,...route,...practice,cards})
         if (audio) {
           const {chapterIds,replay,cover,...meta}=audio
           check(Object.hasOwn(art,cover) && fs.existsSync(join(web,art[cover])),'Unknown cover '+id)
-          check(sources.aliases['lesson:'+audio.id]===id && /^[a-z0-9-]+$/.test(audio.id) &&
+          check((audio.track===undefined || audio.track===track) && aliases['lesson:'+audio.id]===id &&
+            text(audio.title) && /^[a-z0-9-]+$/.test(audio.id) &&
             /^lessons\/[a-z0-9-]+\/$/.test(audio.path),'Invalid lesson '+id)
           ids(chapterIds,/^C\d{2,}$/,id+' chapters')
           check(chapterIds.includes(replay),'Missing replay '+id)
@@ -76,7 +144,7 @@ function compile(root=source) {
             const {topics:links,way,leadIn:lead,...chapter}=read(dir,'chapters',ch+'.json')
             const {cues,slides,duration,versions}=chapter
             const label=id+'/'+ch
-            check(chapter.id===ch && links.length && way,'Incomplete chapter '+label)
+            check(chapter.id===ch && strings(links) && text(way) && slides?.length,'Incomplete chapter '+label)
             ids(cues.map(c=>c.id),/^Q\d{3,}$/,label+' cues')
             const clock=cues.map(c=>c.at)
             check(timeline(clock,duration,cues.length),'Invalid cues '+label)
@@ -101,8 +169,9 @@ function compile(root=source) {
               pronunciationReplay={path:audio.path,practice:versions.practice,models:cues.map(c=>c.model)}
             return chapter
           })
-          stationAudio.push({...meta,cover:art[cover],sessionId,practice:key,
-            badge:'Beginner · '+module.id+' · Session '+arrivals.length,replay:chapterIds.indexOf(replay),topics,ways,leadIn,summary})
+          stationAudio.push({...meta,track,cover:art[cover],sessionId,practice:key,
+            badge:band+' · '+module.id+' · Session '+(episode.sessions.indexOf(id)+1),
+            replay:chapterIds.indexOf(replay),topics,ways,leadIn,summary})
         }
         if (Object.keys(data).length) {
           const body=json(data)

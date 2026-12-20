@@ -32,10 +32,20 @@ All source paths below start in [courses/ja/aobane](../courses/ja/aobane/).
 ## Add material
 
 1. For a new arc, allocate an unused ID, list it in one path and put the ordered module IDs in its arc file. The baseline is 47 arcs across 12 paths. Keep the original 3,900-hour allocation visible. Give extra material an explicit budget and update the scope tests and planning reports together.
-2. The [outline registry](../courses/ja/aobane/registry/outlines.json) holds 211 modules awaiting conversion. When a module enters production, move its record into `modules/<ID>/module.json`, replace embedded episodes with their ordered IDs and put each episode in `episodes/E##/episode.json`. Remove the old registry entry in that change. Move any existing playable pilot with it. Keep the brief, examples and Ways records in their original slots until the corresponding editor and player support their replacement.
-3. For another station sequence, allocate the next unused session ID, for example `B01-E01-S010`. Add it to the episode where learners should see it and create `sessions/S010/`. Follow S009 for a two-turn sequence. Omit `legacyKey` for a new session, add the new audio slug as a `lesson:` alias, and supply real chapter, activity and review records. No startup script registration is needed. The [insertion test](../tests/sessions.test.js) uses temporary data and adds no learner content.
-4. Keep approved MP3 and WebP sources in Git LFS under [the course assets](../web/courses/ja/aobane/). Add a shared art key for each image. Reference recorded lines by clip ID. Update [word data, timing checks and production evidence](courses.md#produce-a-chaptered-listening-lesson) with the recordings. Chapter offsets and durations are seconds. Word and beat offsets are milliseconds. Each mix carries its own clock and the first 12 hexadecimal characters of its MP3 SHA-256.
-5. Run the following commands from the repository root using Node 24. Commit the source, generated scripts and changed reports together. Review the time delta, saved progress and actual playback before sign-off. Do not duplicate a measured session in the ledger.
+2. To promote a module from the [outline registry](../courses/ja/aobane/registry/outlines.json), move its record to `modules/<ID>/module.json`. Replace the embedded episodes with their ordered IDs and write each record to `episodes/E##/episode.json`. Remove the registry entry. Keep every existing session ID in its episode. An original pilot can still come from its course script after promotion. Supply each playable session once. Keep the brief, examples and Ways comparisons in their original source slots.
+3. Allocate a permanent ID such as `B01-E02-S001` and add it to the episode’s `sessions` array in teaching order. Create `modules/B01/episodes/E02/sessions/S001/` with `session.json`, `practice.json` and `review.json`. Set `id` to the full ID, omit `legacyKey` and choose a kind from the table below. Keep activity and review IDs stable through edits. The compiler derives the track and level from the path and checks any supplied parent IDs.
+4. For a chaptered lesson, choose a unique lowercase audio slug and add `lesson:<slug>` pointing to the full session ID in the alias table. Supply the ordered chapters, timings, art keys, Foundation topics and Ways links. The canonical link opens the recording when present. Practice keeps a separate bookmark. Use `/?lesson=B01` or `/?lesson=B01-E03-S001` for the original bus exercise even after publishing sibling scenes.
+5. Keep approved MP3 and WebP sources in Git LFS under [the course assets](../web/courses/ja/aobane/). Add a shared art key for each image. Reference recorded lines by clip ID. Update [word data, timing checks and production evidence](courses.md#produce-a-chaptered-listening-lesson) with the recordings. Chapter offsets and durations are seconds. Word and beat offsets are milliseconds. Each mix carries its own clock and the first 12 hexadecimal characters of its MP3 SHA-256.
+
+| Kind | Example under B01 | Required content |
+| --- | --- | --- |
+| `station` | `E01/sessions/S004` | Provide the goal, coach, lines, beat pattern, reading and listening questions, speaking model, links and review prompts. The playlist is optional. |
+| `sequence` | `E01/sessions/S009` | Provide the chaptered lesson and the ordered steps, answer hints, models, completion text and linked reviews. Reuse the existing practice types. |
+| `scene` | `E03/sessions/S001` | Set `practice.ep` to the episode’s `sourceSlot`. Bind its phrase, listening, replies, model and cards in the shared recording data using its session ID. Set `audioRef` only to reuse a matching binding. Provide `way` and `topics` when the defaults for the episode or module do not fit. |
+
+## Validate a publication
+
+Run these commands from the repository root using Node 24 with Git LFS available. Commit the source, generated scripts and changed reports together. Review the time delta and playback before sign-off. The planner measures each session once and rolls up the unrounded times to episodes, modules and tracks. Leave measured sessions out of the supplemental ledger.
 
 ```sh
 git lfs pull
@@ -49,16 +59,24 @@ node production/ja-aobane/plan.cjs check
 node --test
 node infra/build-site.cjs
 node infra/size.mjs dist/site
+npx playwright install chromium
+node tools/check-session-publishing.mjs
 ```
+
+The [temporary course](../tests/session-fixture.cjs) adds a sequence and a scene in B01-E02 and a sequence alongside the FB01 pilot. Unit tests also add a second bus scene and a specialist station without audio. They compare the original [24 sessions and their exact times](../tests/public-sessions.cjs), confirm the register totals, reject missing or duplicate material and open a small French reader in isolation. The French example exercises catalogue separation only.
+
+The [Chromium rehearsal](../tools/check-session-publishing.mjs) builds a separate site in a temporary folder. It checks Learn, Curriculum, direct links, package requests, linked words, practice, review grades and resume. It uses existing recordings for test purposes. The release job deploys only the main build. For a real publication, also check the newly recorded dialogue, captions, word timing, teaching order and saved progress on the intended track.
 
 ## What ships
 
-The two compilers generate `course-map.js`, `session-index.js` and `packages/<session ID>.js` in the browser course. The offline copy uses classic scripts. The home screen reads duration summaries. Opening either long lesson loads its package once, with chapter timings and the longer practice sequence where present. Review data stays available independently. Keep generated scripts in Git while direct launch from `web/` is supported.
+The two compilers generate `course-map.js`, `session-index.js` and `packages/<session ID>.js` in the browser course. The offline copy uses classic scripts. The home screen reads duration summaries. Opening a long lesson loads its versioned package once per page, including the chapter timings and any practice sequence. Both the player and the production tools read the same session inventory. Additional sessions need no catalogue script entry. Review data stays available independently. Keep generated scripts in Git while direct launch from `web/` is supported.
 
 [Azure publishing](../infra/README.md) deploys only `dist/site/`. With [Blob delivery configured](../infra/media-storage.md), the build stages MP3s and nested course WebPs in `dist/media/`. The publisher uploads missing revisions, verifies their bytes and browser access, then deploys the matching site. Old revisions stay available. Without the container URL the complete site remains bundled. Keep the site origin unchanged to retain browser progress.
 
 ## Conversion boundary
 
-B01 has nine station sessions in E01 and one bus practice in E03. The original ten sessions still contribute 56 min 4 s. Production status is unchanged. Short station exercises and review data remain in the startup index. The other 14 playable pilots, curriculum prose, word guide, cast, Ways and Foundations still use existing course scripts. The current station controller handles B01-E01, and the scene adapter handles a single legacy pilot per module. Extend these adapters and the timing model when introducing a new activity type or route.
+B01 has nine station sessions in E01 and one bus practice in E03. The original ten sessions still contribute 56 min 4 s. Production status is unchanged. Short station exercises and review data remain in the startup index. The other 14 playable pilots, curriculum prose, word guide, cast, Ways and Foundations still use existing course scripts. The shared controllers support multiple sessions per episode on the existing paths. A new exercise type still needs a renderer, progress rules and a timing model.
 
-Before bulk production, test the next route on a specialist track and a second language, split large dictionaries and media indexes by course or session, and make verification incremental for unchanged media. Track both site bytes and file count. The original design also proposes per-module offline packages, dedicated alignment files and IndexedDB for larger saves. These remain follow-up work.
+Before bulk production, split large dictionaries and media indexes by course or session and make verification incremental for unchanged media. Track both site bytes and file count. Per-module offline downloads and larger offline saves remain separate work.
+
+For a failed release, redeploy the last verified site and matching media revisions at the same origin. The baseline before this change is [db868c2](https://github.com/tyson-benson/language-learning/commit/db868c242314adbec87112f0d9023596834e1edf). Keep guest data, aliases and media available. A previous release cannot open a newly introduced session, so save a backup before testing a downgrade with new progress.

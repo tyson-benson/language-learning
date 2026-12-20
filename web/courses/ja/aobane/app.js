@@ -2,7 +2,7 @@ if (document.getElementById('reload-course')?.id === 'reload-course') throw Erro
 const $=x=>document.getElementById(x), main=$('app')
 // Use the same generated course map as production and the dashboard.
 for (const scene of scenes) {
- const entry=courseMap.byId.get(scene.ref)
+ const entry=courseMap.byId.get(scene.moduleId)
  scene.trackId=tracks[entry.track].id
  scene.levelIndex=entry.band
 }
@@ -28,15 +28,19 @@ function addArrivalCards(i) {
   sessionProgress.addReviews(i,arrivals[i])
 }
 function practiceLog() {
-  const entries = selected === 0 ? arrivals.map(s=>({title:s.title,ref:s.id,level:0,session:db.arrivals[s.id]||{}})) : []
+  const entries = []
+  for (const s of arrivals) {
+    const {track,band} = courseMap.byId.get(s.moduleId)
+    if (track===selected) entries.push({title:s.title,ref:s.id,level:band,session:db.arrivals[s.id]||{}})
+  }
   for (const i of scenes.map((_,i)=>i).filter(i=>sceneTrack(i)===selected).sort((a,b)=>sceneLevel(a)-sceneLevel(b)||scenes[a].ep-scenes[b].ep)) {
     entries.push({title:scenes[i].title2,ref:scenes[i].ref,level:sceneLevel(i),session:db.sessions[i]})
   }
   return entries
 }
 
-db.tracks??=[db.current,3,6]
-tracks.forEach((_,t)=>db.tracks[t]??=t*3)
+db.tracks??=[]
+tracks.forEach((track,t)=>db.tracks[t]??=scenes.findIndex(s=>s.trackId===track.id))
 db.readChapters??={}
 while(db.sessions.length<scenes.length)db.sessions.push({})
 let selected=sceneTrack(db.current),variant=0,filter=-1
@@ -290,7 +294,7 @@ function map() {
 }
 
 function start(i){
- cleanup();page='learn';idx=i;selected=sceneTrack(i);db.tracks[selected]=db.current=i;const d=db.sessions[i];step=d.step||0;variant=(d.visits||0)%2;rememberSession(scenes[i].sessionId??courseMap.aliases['session:'+scenes[i].ref]);lessonLink(scenes[i].ref);nav();move(step)
+ cleanup();page='learn';idx=i;selected=sceneTrack(i);db.tracks[selected]=db.current=i;const d=db.sessions[i];step=d.step||0;variant=(d.visits||0)%2;rememberSession(scenes[i].sessionId);lessonLink(scenes[i].ref);nav();move(step)
 }
 function addLessonCards(){
  const s=scenes[idx]
@@ -322,7 +326,7 @@ function pilotActivity(s,d,phrase,reply) {
     reply:step===2?reply:undefined}
  }
  if(step===3)return {kind:'speaking',prompt:s.speak,model:slotId(idx,'answer')}
- return {kind:'complete',summary:pilotSummary(d),checkpoint:curriculum.find(a=>a.id===s.ref).checkpoint}
+ return {kind:'complete',summary:pilotSummary(d),checkpoint:courseMap.byId.get(s.moduleId).module.checkpoint}
 }
 function lesson(){
  const s=scenes[idx],d=db.sessions[idx]
@@ -331,7 +335,7 @@ function lesson(){
  if(step===2)lessonPlayer.warm([slotId(idx,'listen')])
  if(step===3)lessonPlayer.warm(['reply','answer','last'].map(slot=>slotId(idx,slot)))
  renderPractice('pilot',{
-  level:levels[sceneLevel(idx)],ref:s.ref,episode:s.ep,title:s.title,subtitle:s.title2,step,
+  level:levels[sceneLevel(idx)],ref:s.moduleId,context:s.audioRef ?? s.ref,episode:s.ep,title:s.title,subtitle:s.title2,step,
   links:practiceReferences(pilotTopics[s.ref]),activity:pilotActivity(s,d,phrase,reply),
   leave:()=>go('learn'),review:()=>go('review'),move,play:speakSlot,listen,markTranscript,
   choose:gradeChoice,record:recordClip,markModel,turn:pilotTurn,rate:rateSpeech
@@ -342,7 +346,13 @@ function markTranscript(){db.sessions[idx].attempt.text=true;save()}
 function gradeChoice(i){
  const d=db.sessions[idx],a=d.attempt,tag=step===1?'read':'listen',q=scenes[idx][tag],yes=q.correct===i
  if(a[tag]===undefined){a[tag]=yes;d[tag]=step===2&&a.text?'Transcript used':step===2&&!a.heard?'No audio evidence':yes?'First try':'Retried';save()}
- return {correct:yes,message:yes?q.explain:q.hint||[['Look for the two characters 青羽.','Listen for はい or いいえ.'],['Match the time as well as the city.','Listen for the number before に.'],['Allow time to clean up and walk.','Listen for the qualification at the very end.']][idx][step-1]}
+ const hints={
+  B01:['Look for the two characters 青羽.','Listen for はい or いいえ.'],
+  I05:['Match the time as well as the city.','Listen for the number before に.'],
+  A07:['Allow time to clean up and walk.','Listen for the qualification at the very end.']
+ }
+ const scene=scenes[idx]
+ return {correct:yes,message:yes?q.explain:q.hint||hints[scene.audioRef ?? scene.ref]?.[step-1]||'Try another answer.'}
 }
 function markModel(){db.sessions[idx].attempt.model=true;save()}
 function turnData(){const s=scenes[idx];return variant&&s.alt?{...s,...s.alt}:s}
@@ -364,7 +374,8 @@ function cardContent(id){
  const bits=id.split('-')
  if(bits[0]==='intro'){
    const item=arrivals[Number(bits[1])], card=item.cards[Number(bits[2])], line=item.lines[card.line]
-   return {track:0,ref:item.id,title:item.title,level:levels[0],prompt:card.prompt,text:line.ja,clip:line.clip}
+   const {track,band}=courseMap.byId.get(item.moduleId)
+   return {track,ref:item.id,title:item.title,level:levels[band],prompt:card.prompt,text:line.ja,clip:line.clip}
  }
  if(bits[0]==='line')return getStoryCard(Number(bits[1]),Number(bits[2]))
  if(bits[0]==='ex'){

@@ -27,6 +27,7 @@ type Activity =
 export interface PilotApi {
   level: string
   ref: string
+  context: string
   episode: number
   title: string
   subtitle: string

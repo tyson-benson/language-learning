@@ -53,11 +53,16 @@ module.exports = function pilots({arrivals,scenes,lessonAudio,audioLessons,deliv
     if (lessons.has(lesson.practice)) throw Error('Choose one default playlist for '+lesson.practice)
     lessons.set(lesson.practice,lesson)
   }
-  function session(id,episode,title) {
+  function session(id,{sessionId,episodeId,title}) {
+    const canonicalId = sessionId ?? courseMap.aliases['session:'+id]
+    const episode = courseMap.sessions.get(canonicalId)
+    if (!episode || episodeId && episode!==episodeId) throw Error('Unknown or misplaced session '+id)
     const activities = []
     const lesson = lessons.get(id)
     let notes = 'Practice only. No audio lesson or Clear replay credited.'
     if (lesson) {
+      if (lesson.sessionId && lesson.sessionId!==canonicalId) throw Error('Wrong playlist owner '+id)
+      lessons.delete(id)
       const chapters = lesson.chapters.map(t=>performance(t,'natural'))
       for (const [i,track] of chapters.entries()) {
         activities.push({id:'chapter-'+(i+1),kind:'audio',source:lesson.path+track.file,
@@ -74,7 +79,7 @@ module.exports = function pilots({arrivals,scenes,lessonAudio,audioLessons,deliv
         notes = 'One playlist pass. No separate Clear recording available. Reused clips count again only for distinct exercises on a new screen.'
       }
     }
-    sessions.push({id,episode,title,activities,notes})
+    sessions.push({id,canonicalId,episode,title,activities,notes})
     function read(id,...fields) { activities.push(reading(id,fields)) }
     function act(id,kind,count=1) { activities.push({id,kind,count}) }
     function play(id,clip) {
@@ -86,14 +91,15 @@ module.exports = function pilots({arrivals,scenes,lessonAudio,audioLessons,deliv
     return {read,act,play}
   }
 
-  // The station sessions are parts of ONE episode. The few instructions
-  // embedded directly in arrivals.js mirror its learn(), quiz() and rolePlay().
+  // The original station activities include some bespoke on-screen instructions.
+  // Match them by their permanent keys, independent of position and episode.
   for (const s of arrivals) {
-    const {read,act,play} = session(s.id,courseMap.sessions.get(s.sessionId),s.title)
+    const {read,act,play} = session(s.id,s)
     if (s.kind==='sequence') {
       measureSequence(sequence(s),{read,act,play})
       continue
     }
+    if (s.kind!=='station') throw Error('Unsupported practice kind '+s.id)
     const hear = (id,i)=>play(id,s.lines[i].clip)
     const vowels = s.id==='B01-02'
     if (s.id==='B01-08') {
@@ -184,16 +190,18 @@ module.exports = function pilots({arrivals,scenes,lessonAudio,audioLessons,deliv
         act('recall-vowel','recall')
         hear('check-vowel',4)
         break
-      default: throw Error('Map the speaking task for '+s.id)
+      default:
+        // One reply to the authored prompt. The model button is optional.
+        act('spoken-reply','speak')
     }
     read('check',s.speak.check)
     act('self-assess','reflect')
   }
 
   for (const s of scenes) {
-    const episode = courseMap.sessions.get(s.sessionId ?? courseMap.aliases['session:'+s.ref])
-    const {read,act,play} = session(s.ref,episode,s.title)
+    const {read,act,play} = session(s.ref,s)
     const clips = lessonAudio[s.ref]
+    if (!clips) throw Error('Missing scene audio '+s.ref)
     read('intro',s.about,s.notice)
     play('example',clips.phrase)
     for (const step of ['read','listen']) {
@@ -216,5 +224,6 @@ module.exports = function pilots({arrivals,scenes,lessonAudio,audioLessons,deliv
     read('comparison',s.last,s.lastEn,...s.criteria)
     act('self-assess','reflect')
   }
+  if (lessons.size) throw Error('Unmatched audio lessons for '+[...lessons.keys()].join(', '))
   return sessions
 }

@@ -48,6 +48,9 @@ interface StationFeedback {
 export type ArrivalApi =
   | {
       kind: 'menu'
+      heading: string
+      title: string
+      intro: string
       done: number
       next: number
       action: string

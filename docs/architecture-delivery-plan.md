@@ -92,9 +92,11 @@ This is the original five-step acceptance plan for the cutover and deletion. The
 
 ## Next implementation
 
-Review the [compiled playback measurements](playback.md#compiled-angular-results) against [#1282][i1282]. Confirm the service boundaries for [#1284][i1284] and document the remaining trade-offs for [#1288][i1288]. After the Azure checks, pursue the next publishing fixture and guest journal independently. Keep the storage rollout separate so its recovery path can be tested in isolation.
+The [publishing rehearsal](course-structure.md#validate-a-publication) covers [#1287][i1287] with temporary core and specialist sessions, separate practice bookmarks, register totals and an isolated second-language reader. It leaves the public course and guest storage format unchanged. The rehearsal does not publish new learner content.
 
-For #1286, capture real actions at their source. Store the event, current progress and pending upload in one IndexedDB transaction. Preserve old summaries without inventing history, retain local-only recovery when IndexedDB is denied and test a crash at commit time. For #1287, verify multiple sessions per episode, a specialist track and a second language with temporary fixtures. Check register totals and unchanged durations for existing material.
+Next, implement the guest journal in [#1286][i1286] as a separate release. Capture real actions at their source. Store the event, current progress and pending upload in one IndexedDB transaction. Preserve old summaries without inventing history, retain local recovery when IndexedDB is denied and test a crash at commit time. Use the original and temporary sessions to check stable event identities through reordering and retries.
+
+Review the [compiled playback measurements](playback.md#compiled-angular-results) against [#1282][i1282]. Confirm the service boundaries for [#1284][i1284] and document the remaining trade-offs for [#1288][i1288].
 
 [epic]: https://github.com/tyson-benson/language-learning/issues/1281
 [base]: https://github.com/tyson-benson/language-learning/tree/e436e78a9f66fcc9e05d23aae20c4c5309f6e825

@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict'
 import {readFile, realpath} from 'node:fs/promises'
-import {extname, resolve, sep} from 'node:path'
+import {resolve} from 'node:path'
+import {bundledFiles, origin} from './serve-bundled.mjs'
 
-const types = {'.html':'text/html; charset=UTF-8','.css':'text/css','.js':'text/javascript',
-  '.webp':'image/webp','.svg':'image/svg+xml','.woff':'font/woff','.mp3':'audio/mpeg'}
-const origin = 'http://127.0.0.1'
 const session = 'B01-E01-S009'
 const key = 'language-learning.ja-aobane.v1'
 const reviewId = 'ex-B01-0'
@@ -27,28 +25,8 @@ export async function checkCutover(browser, engine, previousDir, candidateDir) {
   context.on('weberror',error=>errors.push(error.error().message))
   context.setDefaultTimeout(9000)
   try {
-    // Fulfil requests with the original bytes, including the ranges requested
-    // by the media element. No secrets, real profile or external site is used.
-    await context.route(/^https?:\/\//,async route=>{
-      const request = route.request()
-      const url = new URL(request.url())
-      const file = resolve(root,url.pathname==='/' ? 'index.html' : '.'+url.pathname)
-      if (url.origin!==origin || !file.startsWith(root+sep)) {
-        errors.push('Unexpected request to '+url.origin)
-        return route.abort()
-      }
-      const bytes = await readFile(file).catch(()=>null)
-      if (!bytes) return route.fulfill({status:404})
-      const contentType = types[extname(file)]
-      const range = request.headers().range?.match(/^bytes=(\d+)-(\d*)$/)
-      const headers = {'cache-control':'no-store','accept-ranges':'bytes'}
-      if (!range) return route.fulfill({headers,contentType,body:bytes})
-      const first = Number(range[1])
-      const last = Math.min(bytes.length-1,Number(range[2] || bytes.length-1))
-      if (first>last) return route.fulfill({status:416})
-      headers['content-range'] = 'bytes '+first+'-'+last+'/'+bytes.length
-      return route.fulfill({status:206,headers,contentType,body:bytes.subarray(first,last+1)})
-    })
+    const files = bundledFiles(()=>root,errors)
+    await context.route(files.url,files.handle)
     const snapshot = async tab=>{
       const {state,health} = await tab.evaluate(async key=>{
         await progressStore.flush()

@@ -2,9 +2,7 @@ import type {AobaneReader} from './adapter.ts'
 
 // Resolve links from the catalogue alone. Reading a chapter would require
 // downloading the very lesson package that this route is meant to select.
-type RouteContent = Pick<AobaneReader, 'courseMap' | 'scenes'> & {
-  arrivals: readonly {sessionId: string; kind: string}[]
-  audioLessons: ReadonlyMap<string, {id: string; sessionId?: string}>
+type RouteContent = Pick<AobaneReader, 'courseMap' | 'sessions' | 'arrivals' | 'audioLessons'> & {
   sheets: ReadonlyMap<string, unknown>
   entries: ReadonlyMap<string, unknown>
 }
@@ -32,18 +30,20 @@ export function resolveCourseLink(search: string, content: RouteContent): Course
     const {aliases} = content.courseMap
     // A recording slug and its permanent session ID open the player.
     // Legacy practice links such as B01-09 go straight to the activity.
-    const audio = content.audioLessons.get(key) ??
-      [...content.audioLessons.values()].find(item => aliases['lesson:' + item.id] === key)
-    if (audio) return {kind:'audio', id:audio.id, packageId:audio.sessionId, reference}
-    const session = aliases['lesson:' + key] ?? aliases['session:' + key] ?? key
-    const index = content.arrivals.findIndex(item => item.sessionId === session)
-    const arrival = content.arrivals[index]
-    if (arrival) {
-      return {kind:'arrival', index, packageId:arrival.kind === 'sequence' ? arrival.sessionId : undefined, reference}
+    const recording = aliases['lesson:' + key]
+    const item = content.sessions.get(recording ?? aliases['session:' + key] ?? key)
+    if (item) {
+      if (recording || key === item.id) {
+        const audio = content.audioLessons.get(key) ??
+          [...content.audioLessons.values()].find(lesson => lesson.practice === item.key)
+        if (audio) return {kind:'audio', id:audio.id, packageId:item.packageId, reference}
+      }
+      if (item.kind === 'arrival') {
+        const packageId = content.arrivals[item.index]!.kind === 'sequence' ? item.packageId : undefined
+        return {kind:'arrival', index:item.index, packageId, reference}
+      }
+      return {kind:'pilot', index:item.index, reference}
     }
-    const pilot = content.scenes.findIndex(item => item.ref === key ||
-      (item.sessionId ?? aliases['session:' + item.ref]) === session)
-    if (pilot >= 0) return {kind:'pilot', index:pilot, reference}
   }
   return {kind:'home', reference}
 }
