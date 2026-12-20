@@ -201,7 +201,10 @@ export async function checkReader(browser,engine,base,serveMedia, classicBase = 
 
     // Saving the original Ways model should update the reader's matching
     // control and share its review identity in both renderers.
-    await page.goto(base+'?view=dashboard#love')
+    // The retry stayed on the original URL. Navigating to its existing
+    // fragment would keep the same open reader and role.
+    assert.equal(new URL(page.url()).hash,'#love')
+    await page.reload()
     await button(page,'Continue reading').click()
     await dashboard.reader.waitFor()
     await both(async ({page,reader,view})=>{
