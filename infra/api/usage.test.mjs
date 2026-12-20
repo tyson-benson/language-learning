@@ -60,6 +60,8 @@ test('refuses incomplete, mixed or malformed billing records without printing ra
   ]) {
     const {report} = record(target,metrics,data)
     assert.equal(report.failure,'cost')
+    assert.equal(report.ok,false)
+    assert.deepEqual(report.flex,{executions:7,gbSeconds:2.5})
     assert.equal(report.cost.preTax,null)
     assert.doesNotMatch(JSON.stringify(report),/sensitive|12345678/)
   }
@@ -75,12 +77,26 @@ test('rejects other deployments before querying metrics or cost',()=>{
   }
 })
 
-test('does not report failed or missing metric points as zero usage',()=>{
-  for (const data of [null,{value:[]},{value:[metrics.value[0],metric('OnDemandFunctionExecutionCount',null)]},
+test('retains group charges when the worker has no usable metrics',()=>{
+  for (const data of [new Error('sensitive'),null,{value:[]},
+      {value:[metrics.value[0],metric('OnDemandFunctionExecutionCount',null)]},
       {value:[metrics.value[0],{...metrics.value[1],errorCode:'Failed'}]}]) {
-    const {calls,report} = record(target,data)
-    assert.equal(calls.length,2)
+    const {calls,report} = record(target,data,bill(['AUD',20261220,0.25]))
+    assert.equal(calls.length,3)
+    assert.equal(report.ok,false)
     assert.equal(report.failure,'metrics')
     assert.equal(report.flex,null)
+    assert.deepEqual(report.cost,{status:'provisional',preTax:0.25,currency:'AUD'})
+    assert.doesNotMatch(JSON.stringify(report),/sensitive|12345678/)
   }
+})
+
+test('reports both failures and suppresses any sensitive diagnostics',()=>{
+  const {calls,report} = record(target,new Error('sensitive'),new Error('sensitive'))
+  assert.equal(calls.length,3)
+  assert.equal(report.ok,false)
+  assert.equal(report.failure,'metrics-and-cost')
+  assert.equal(report.flex,null)
+  assert.deepEqual(report.cost,{status:'unknown',preTax:null})
+  assert.doesNotMatch(JSON.stringify(report),/sensitive|12345678/)
 })

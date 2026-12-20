@@ -8,6 +8,17 @@ on:
     branches: [main]
     paths: ['api/**', 'database/**', 'infra/api/**', '.github/workflows/learner-api.yml']
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish this main build after verifying the staging budget and disabled profiles
+        type: boolean
+        default: false
+      api_origin:
+        description: Staging apiOrigin from the approved Azure deployment
+        type: string
+      site_origin:
+        description: Staging siteOrigin from the same deployment
+        type: string
 
 permissions:
   contents: read
@@ -35,7 +46,9 @@ jobs:
       - name: Check staging resources and probes without Azure credentials
         run: |
           az bicep build --file infra/api/staging.bicep --stdout > "$RUNNER_TEMP/staging.json"
-          node infra/api/check-template.mjs "$RUNNER_TEMP/staging.json"
+          az bicep build --file infra/api/portal.bicep --stdout > "$RUNNER_TEMP/portal.json"
+          node infra/api/check-template.mjs "$RUNNER_TEMP/staging.json" "$RUNNER_TEMP/portal.json"
+          node infra/api/check-portal.mjs "$RUNNER_TEMP/portal.json"
           node --test infra/api/*.test.mjs
       - name: Exercise the published worker and rehearse disabling profiles
         run: |
@@ -47,7 +60,7 @@ jobs:
         run: |
           (cd "$RUNNER_TEMP/worker" && zip -qr "$RUNNER_TEMP/learner-api.zip" .)
           (cd "$RUNNER_TEMP" && sha256sum learner-api.zip > learner-api.zip.sha256)
-          node --input-type=module -e "import {packagePath} from './infra/api/release.mjs'; packagePath(process.env.RUNNER_TEMP)"
+          node --input-type=module -e "import {packagePath} from './infra/api/package.mjs'; packagePath(process.env.RUNNER_TEMP)"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: github.ref == 'refs/heads/main'
         with:
@@ -87,3 +100,35 @@ jobs:
           else
             node infra/api/check-outage.mjs
           fi
+
+  stage:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+    needs: [api, outage]
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: learner-api-${{ github.sha }}
+          path: ${{ runner.temp }}/release
+      - name: Sign in as the staging worker publisher
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ secrets.LEARNER_STAGE_CLIENT_ID }}
+          tenant-id: ${{ secrets.LEARNER_STAGE_TENANT_ID }}
+          subscription-id: ${{ secrets.LEARNER_STAGE_SUBSCRIPTION_ID }}
+      - name: Publish the verified worker once and check disabled profiles
+        env:
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.LEARNER_STAGE_SUBSCRIPTION_ID }}
+          API: ${{ inputs.api_origin }}
+          SITE: ${{ inputs.site_origin }}
+        run: node infra/api/publish-worker.mjs "$RUNNER_TEMP/release" "$API" "$SITE"
