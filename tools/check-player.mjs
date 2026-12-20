@@ -33,6 +33,21 @@ async function difference(page, classic, angular) {
   }, [classic,angular].map(png=>'data:image/png;base64,'+png.toString('base64')))
 }
 
+// After a seek or viewport change, wait for the current slide and two
+// identical frames in each independent page. Never choose a frame based
+// on the other renderer's image.
+async function settledPlayer(page,name) {
+  await page.locator('.pod-art img[alt]:not([alt=""])').evaluate(image=>image.decode())
+  let previous
+  for (let attempt=0;attempt<5;attempt++) {
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(resolve)))
+    const png = await page.screenshot({fullPage:true,animations:'disabled'})
+    if (previous?.equals(png)) return png
+    previous = png
+  }
+  throw Error('Player did not settle for '+name)
+}
+
 // Use actual MP3s and lesson files. Only take screenshots at rest. The slider
 // drives both players to the same beat without depending on playback speed.
 export async function checkPlayer(browser, engine, base, serveMedia) {
@@ -80,16 +95,12 @@ export async function checkPlayer(browser, engine, base, serveMedia) {
         })
         if (!(reference && view==='classic')) assert.ok(overflow<=0,name+' overflows by '+overflow+'px')
         if (detail) return detail(page,view)
-        return page.screenshot({fullPage:true,animations:'disabled'})
+        return settledPlayer(page,name+' '+view)
       })
       const match = classic.equals(angular)
       if (!match) {
         diffs.push(name)
         console.log(name, JSON.stringify(await difference(pages[0].page,classic,angular)))
-        if (!detail) {
-          const again = await both(page=>page.screenshot({fullPage:true,animations:'disabled'}))
-          console.log('Second frame',name,again[0].equals(again[1]), 'Stable frames',classic.equals(again[0]),angular.equals(again[1]))
-        }
       }
       if (!match || process.env.KEEP_VISUAL) {
         await mkdir(output,{recursive:true})
