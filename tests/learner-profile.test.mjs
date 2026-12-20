@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {courseLink} from '../platform/navigation.ts'
-import {checkedProfile, enrol, guestLanguage, guestProfileKey, languageSettings, newProfile}
+import {checkedProfile, enrol, guestLanguage, guestProfileKey, languageSettings, newProfile, resumeLink}
   from '../platform/profile/model.ts'
 import {accountProfiles, guestProfiles, ProfileError, SessionError} from '../platform/profile/store.ts'
 
@@ -47,6 +47,27 @@ test('one guest profile keeps per-language preferences and independent course po
   assert.equal(guestLanguage('fr'), undefined)
   storage.disk.set(guestProfileKey, '{')
   assert.equal(guestLanguage('ja'), undefined)
+})
+
+test('resume links require a position from this course and language and never include identity', () => {
+  const sessions = ['B01-E01-S009','harbour:03','market-02']
+  const courses = catalog.map((course, i) => ({
+    ...course, resumeSessions:[{id:sessions[i],title:'A lesson'}]
+  }))
+  const profile = newProfile()
+  for (const course of courses) enrol(profile, course)
+  profile.enrolments.forEach((entry, i) => {
+    entry.resume = sessions[i]
+    const course = courses[i]
+    assert.equal(resumeLink(course, entry), '?course=' + course.id + '&lesson=' + encodeURIComponent(sessions[i]))
+    assert.equal(resumeLink(course, {...entry, language:'fr'}), undefined)
+    assert.equal(resumeLink(course, {...entry, course:'another'}), undefined)
+    assert.equal(resumeLink(course, {...entry, resume:sessions[(i+1)%3]}), undefined)
+    assert.equal(resumeLink(course, {...entry, resume:null}), undefined)
+    assert.equal(resumeLink(catalog[i], entry), undefined)
+    assert.equal(resumeLink({...course,resumeSessions:[]}, entry), undefined)
+  })
+  assert.deepEqual(checkedProfile(profile).enrolments.map(item => item.resume), sessions)
 })
 
 test('switching uses only catalogue IDs and discards previous deep links', () => {

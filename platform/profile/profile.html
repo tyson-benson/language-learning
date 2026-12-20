@@ -74,14 +74,38 @@
           <span><strong>{{course.title}}</strong>
             <small>{{course.languageName}}{{course.id === current.id ? ' · Current course' : ''}}</small>
           </span>
-          @if (saved(course.id)) {
-            @if (course.id !== current.id && !dirty() && !busy()) {
-              <a class="link" [href]="link(course.id)">Open {{course.title}}{{context().identity ? ' as guest' : ''}}</a>
+          @if (enrolment(profile, course.id); as entry) {
+            @if (entry.language.toLowerCase() !== course.language.toLowerCase()) {
+              <small>Enrolment unavailable in this language</small>
             } @else {
-              <span class="tag">Enrolled</span>
+              @let resume = resumeLink(course, entry);
+              @if (!saved(course.id)) {
+                <small>Save to enrol</small>
+              } @else if (course.id !== current.id && !dirty() && !busy() && !resume) {
+                <a class="link" [href]="link(course.id)">Open {{course.title}}{{context().identity ? ' as guest' : ''}}</a>
+              } @else {
+                <span class="tag">Enrolled</span>
+              }
+              @if (course.resumeSessions?.length || entry.resume) {
+                <label>Saved lesson for {{course.title}}
+                  <select #lesson (change)="entry.resume = lesson.value || null; changed()">
+                    <option value="" [selected]="!entry.resume">No saved lesson</option>
+                    @if (entry.resume && !resume) {
+                      <option [value]="entry.resume" selected>Unavailable in this edition</option>
+                    }
+                    @for (item of course.resumeSessions; track item.id) {
+                      <option [value]="item.id" [selected]="item.id === entry.resume">{{item.title}} · {{item.id}}</option>
+                    }
+                  </select>
+                </label>
+                @if (resume && !dirty() && !busy()) {
+                  @if (context().identity) {
+                    <small>Opening this lesson closes your profile. Study activity goes into this browser’s shared guest history.</small>
+                  }
+                  <a class="link" [href]="resume">{{context().identity ? 'Open as guest' : 'Resume lesson'}}</a>
+                }
+              }
             }
-          } @else if (added(profile, course.id)) {
-            <small>Save to enrol</small>
           } @else {
             <button type="button" class="btn outline" (click)="add(profile, course)">Enrol</button>
           }
