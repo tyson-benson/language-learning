@@ -124,13 +124,27 @@ try {
   const alias = '"lesson:'+original+'":"'+sessionId+'"'
   await substitute('course-map.js',alias,alias.replace(original,renamed)+','+alias)
   await substitute('session-index.js','"id":"'+original+'"','"id":"'+renamed+'"')
-  await context.setOffline(true)
   const offline = await context.newPage()
+  // Emulate both the network outage and the connection state observed by
+  // navigator.onLine on this target, including after a document reload.
+  await context.setOffline(true)
+  const cdp = await context.newCDPSession(offline)
+  await cdp.send('Network.overrideNetworkState',{
+    offline:true, latency:0, downloadThroughput:-1, uploadThroughput:-1
+  })
+  const checkOffline = async () => {
+    await offline.locator('studio-learn #session-title').waitFor()
+    assert.equal(await offline.evaluate(()=>navigator.onLine),false)
+    const journal = await readJournal(offline)
+    assert.equal(journal.state.progressIds.audio[renamed],sessionId)
+    const status = offline.locator('studio-learn .preferences [role="status"]').first()
+    assert.match(await status.innerText(),/Offline/)
+    return journal
+  }
   await offline.goto(origin+'/')
-  await offline.locator('studio-learn #session-title').waitFor()
+  await checkOffline()
   await offline.reload()
-  await offline.locator('studio-learn .preferences [role="status"]').filter({hasText:'Offline'}).waitFor()
-  const reopened = await readJournal(offline)
+  const reopened = await checkOffline()
   assert.deepEqual(reopened.events,graded.events,'Reloading or renaming invented an activity')
   assert.deepEqual(reopened.state.cards,graded.state.cards)
   assert.equal(reopened.state.progressIds.audio[renamed],sessionId)
