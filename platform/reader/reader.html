@@ -73,8 +73,8 @@
         <button #sheet type="button" aria-haspopup="dialog" (click)="data.links.open(topic.id, sheet)">{{topic.title}}<svg studioIcon="chev"></svg></button>
       }
     </div>
-    @if (data.lesson) {
-      <button class="link stack" (click)="data.practise()">Try the lesson · {{data.lesson}}</button>
+    @for (lesson of data.lessons; track lesson.index) {
+      <button class="link stack" (click)="data.practise(lesson.index)">Try the lesson · {{lesson.title}}</button>
     }
     <div class="actions">
       @if (data.previous !== undefined) {

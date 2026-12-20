@@ -34,7 +34,7 @@ export interface ReaderApi {
   lines: readonly Line[]
   note: string
   links: PracticeReferences
-  lesson?: string
+  lessons: {index:number, title:string}[]
   previous?: number
   nextLabel: string
   leave(): void
@@ -47,7 +47,7 @@ export interface ReaderApi {
   listen(index: number): void
   translate(index: number): void
   save(index: number): void
-  practise(): void
+  practise(index: number): void
   next(): void
 }
 

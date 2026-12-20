@@ -29,7 +29,6 @@ test('every module, pilot, arrival session and audio chapter links to existing s
     }
   }
   assert.equal(curriculum.length, 212)
-  assert.equal(scenes.length, 15)
   assert.deepEqual(Object.keys(foundationTopics).sort(), Array.from(curriculum, m=>m.id).sort())
   assert.deepEqual(Object.keys(pilotTopics).sort(), Array.from(scenes, s=>s.ref).sort())
   for (const [key, ids] of Object.entries(foundationTopics)) check(key, ids)

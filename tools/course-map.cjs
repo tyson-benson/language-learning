@@ -84,9 +84,14 @@ function validate({paths,arcs,modules,aliases}) {
     check(m.episodes.some(ep=>ep.id===m.checkpoint),'Missing checkpoint for '+m.id)
   }
   check(!moduleIds.size,'Missing modules '+[...moduleIds].join(', '))
-  const oldSessions = new Set()
+  // The lesson query parameter accepts both alias types and canonical IDs.
+  const oldSessions = new Set(), links = new Map()
   for (const [key,id] of Object.entries(aliases)) {
     check(/^(lesson|session):[\w-]+$/.test(key) && sessionIds.has(id),'Unknown session alias '+key+' → '+id)
+    const name = key.split(':')[1]
+    check((!sessionIds.has(name) || name===id) && (!links.has(name) || links.get(name)===id),
+      'Ambiguous session alias '+key)
+    links.set(name,id)
     if (key.startsWith('session:')) unique(oldSessions,id,'legacy session target')
   }
 }
@@ -176,4 +181,4 @@ if (require.main===module) {
   if (!['check','write'].includes(command)) throw Error('Use node tools/course-map.cjs check or write')
   sync(command==='write')
 }
-module.exports = {readSources,pack,assemble,sync,modulePace}
+module.exports = {readSources,pack,assemble,render,sync,modulePace}

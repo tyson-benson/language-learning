@@ -46,19 +46,27 @@ function buildFrom(reader,input=ledger,existing=pilots(reader)) {
       }
     }
   }
-  for (const s of [...existing,...input.sessions]) {
+  const missing = new Set(courseMap.sessions.keys())
+  function include(s,playable) {
     // Retain legacy lookup for existing reports and callers. Count a session
     // just once, even if a ledger entry uses a different spelling of its ID.
     const canonicalId = courseMap.aliases['session:'+s.id] ?? s.id
     const parent = courseMap.sessions.get(canonicalId)
     const ep = episodes.get(s.episode)
+    if (s.canonicalId && s.canonicalId!==canonicalId) throw Error('Wrong session key '+s.id)
     if (parent && parent!==s.episode) throw Error('Wrong session parent '+s.id)
     if (!ep || !s.title || !s.id || sessionsById.has(canonicalId)) throw Error('Unknown episode or duplicate session '+s.id)
+    if (!parent && (playable || /-E\d+-S\d+$/.test(canonicalId))) throw Error('Unlisted session '+s.id)
+    missing.delete(canonicalId)
     const result = estimate({...s,canonicalId},ep.level)
     sessions.set(s.id,result)
     sessionsById.set(canonicalId,result)
     ep.sessions.push(result)
   }
+  for (const s of existing) include(s,true)
+  // Supplementary ledger work must never conceal a missing lesson in the player.
+  if (missing.size) throw Error('Missing playable sessions '+[...missing].join(', '))
+  for (const s of input.sessions) include(s,false)
   for (const key of Object.keys(input.episodes)) if (!episodes.has(key)) throw Error('Unknown episode '+key)
   for (const key of Object.keys(input.modules)) if (!modules.has(key)) throw Error('Unknown module '+key)
   for (const ep of episodes.values()) {
@@ -209,4 +217,4 @@ if (require.main===module) {
     default: throw Error('Use summary, show KEY, wave MODULE, audit [SESSION], write or check')
   }
 }
-module.exports = {build,buildFrom,brief,wave,csv,overview,sync}
+module.exports = {build,buildFrom,brief,wave,csv,overview,outputs,sync}

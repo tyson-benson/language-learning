@@ -49,9 +49,22 @@ test('approved Japanese cast and recorded lines are consistent',()=>{
   }
   assert.equal(new Set(Object.values(recordings).map(x=>x.speaker)).size,19)
 })
+test('the manifest and player expose the same sessions and retain every public key',()=>{
+  const {sessions,courseMap}=vm.runInContext('CourseReader',context)
+  assert.deepEqual([...sessions.keys()].sort(),[...courseMap.sessions.keys()].sort())
+  assert.equal(sessions.size,arrivals.length+scenes.length)
+  for(const [id,[key]] of Object.entries(require('./public-sessions.cjs'))) {
+    assert.equal(sessions.get(id)?.key,key,id)
+  }
+  for (const {id,key,episodeId,kind,index} of sessions.values()) {
+    const row=kind==='arrival'?arrivals[index]:scenes[index]
+    assert.equal(row.sessionId,id)
+    assert.equal(row.id ?? row.ref,key)
+    assert.equal(courseMap.sessions.get(id),episodeId)
+  }
+})
 test('each practice prompt and alternate has a matching recording',()=>{
   const normalize=s=>s.normalize('NFKC').replaceAll('青羽','あおばね').replace(/[、。！？!?…「」\s]/g,'')
-  assert.equal(scenes.length,15)
   for(const s of scenes){
     const slots=lessonAudio[s.ref]
     const phrases={phrase:s.phrase,listen:s.listen.jp,answer:s.answer,reply:s.reply,last:s.last}
@@ -62,11 +75,10 @@ test('each practice prompt and alternate has a matching recording',()=>{
       assert.equal(normalize(recordings[slots[slot]].text),normalize(str),s.ref+':'+slot)
     }
     for(const quiz of [s.read,s.listen]) assert.ok(quiz.opts[quiz.correct] && quiz.explain)
-    assert.ok(curriculum.find(m=>m.id===s.ref).episodes[s.ep-1])
+    assert.ok(curriculum.find(m=>m.id===s.moduleId).episodes[s.ep-1])
   }
 })
 test('arrival checks, models, cards and actor bindings are valid',()=>{
-  assert.equal(arrivals.length,9)
   for(const s of arrivals){
     for(const l of s.lines){
       assert.equal(recordings[l.clip].text,l.ja)

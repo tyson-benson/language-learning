@@ -1,9 +1,11 @@
+import type {SessionEntry} from '../aobane/adapter.ts'
 import type {TrackPicker} from '../shared/track-switcher.ts'
 
 type Times = Readonly<Record<string, {complete: boolean; time: string}>>
 type Episode = {
   id: string
   sourceSlot: number
+  sessions: readonly string[]
   title: string
   task: string
   example: string
@@ -45,9 +47,8 @@ export interface CurriculumApi {
   readonly paths: readonly Path[]
   readonly times: {levels: Times; modules: Times; episodes: Times}
   readonly sample: number
-  readonly scenes: readonly {ref: string; ep: number}[]
+  readonly sessions: ReadonlyMap<string, SessionEntry>
   readonly arrivalEpisode: string
-  readonly arrivals: readonly {id: string}[]
   readonly audio: readonly {id: string; practice: string; title: string}[]
   readonly topics: Readonly<Record<string, readonly string[]>>
   readonly sheets: ReadonlyMap<string, {title: string}>
@@ -59,6 +60,7 @@ export interface CurriculumApi {
   openChapter(index: number): void
   start(index: number): void
   arrivalMenu(): void
+  practice(id: string): void
   listen(id: string): void
   playExample(ref: string, slot: number): void
   addExample(ref: string, slot: number): void
@@ -107,15 +109,22 @@ export function filterArcs(plan: ReturnType<typeof curriculum>, choice: string) 
 export function moduleDetails(api: CurriculumApi, module: Module) {
   const topics = (api.topics[module.id] ?? []).map(id => ({id, title: api.sheets.get(id)!.title}))
   const episodes = module.episodes.map((e, i) => {
-    const station = api.arrivalEpisode === e.id
-    const scene = api.scenes.findIndex(s => s.ref === module.id && s.ep === e.sourceSlot)
-    const audio = api.audio.filter(a => (station && api.arrivals.some(s => a.practice === s.id)) ||
-      (scene >= 0 && a.practice === module.id))
+    const entries = Array.from(e.sessions, id => {
+      const item = api.sessions.get(id)
+      if (!item || item.episodeId !== e.id) throw Error('Invalid session ' + id + ' in ' + e.id)
+      return item
+    })
+    // Keep the introductory station menu while that episode is all arrivals.
+    // Mixed episodes need individual links in the author's chosen order.
+    const stationCount = e.id === api.arrivalEpisode && entries.every(item => item.kind === 'arrival')
+      ? entries.length : 0
+    const activities = stationCount ? [] : entries
+    const audio = entries.flatMap(item => api.audio.filter(lesson => lesson.practice === item.key))
     const key = module.id + '-' + e.sourceSlot
     const style = api.ways.get(key)!.options[0]!.style
     const slot = e.sourceSlot - 1
     return {
-      ...e, station, scene, audio, slot, style, label: api.labels[style], ways: 'ways:' + key,
+      ...e, stationCount, activities, audio, slot, style, label: api.labels[style], ways: 'ways:' + key,
       card: 'ex-' + module.id + '-' + slot,
       heading: (e.id === module.checkpointId ? 'Independent task' : 'Episode ' + (i + 1)) +
         ' · ' + timeGuide(e, api.times.episodes)

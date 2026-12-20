@@ -1,5 +1,26 @@
-// B01 · A voice at the station. Audio, recording and reviews use the course services.
-function arrivalMenu() { arrivalUI.menu() }
+// Follow the authored order within a module, regardless of runtime array slots.
+function arrivalMenu(session) { arrivalUI.menu(session) }
+function enterPractice(session) {
+  cleanup()
+  page = 'learn'
+  selected = courseMap.byId.get(session.moduleId).track
+  db.current = db.tracks[selected]
+  lessonLink()
+  db.arrivals ??= {}
+  nav()
+}
+function openActivity(item) {
+  if (item.kind === 'arrival') startStation(item.index)
+  else start(item.index)
+}
+function nextActivity(session, compact = false) {
+  const {module} = courseMap.byId.get(session.moduleId)
+  const ids = module.episodes.flatMap(episode => episode.sessions)
+  const next = CourseReader.sessions.get(ids[ids.indexOf(session.sessionId) + 1])
+  if (!next) return {label:'All lessons', open:()=>go('learn')}
+  const label = next.key === 'B01' ? 'Try the bus scene' : compact ? 'Next session' : 'Next · ' + next.title
+  return {label, open:()=>openActivity(next)}
+}
 let activeSequence
 function openArrival(i) {
   const s=arrivals[i]
@@ -32,13 +53,20 @@ const arrivalUI = (() => {
   // State is stored by lesson ID. Transient playback and microphone state stay in this tab.
   let index, s, d, active = false, epoch = 0
   const is = n => s.id === 'B01-' + number(n - 1)
-  function stats() {
-    const records = arrivals.map(x => db.arrivals?.[x.id])
+  function activities(session) {
+    const episode = courseMap.episodes.get(session?.episodeId ?? 'B01-E01')
+    return episode.sessions.map(id => CourseReader.sessions.get(id))
+  }
+  function progress(item) {
+    return item.kind === 'arrival' ? db.arrivals?.[item.key] : db.sessions[item.index]
+  }
+  function stats(items = activities()) {
+    const records = items.map(progress)
     const pending = records.findIndex(r => r?.inProgress)
     const fresh = records.findIndex(r => !r?.done)
     return {
       done: records.filter(r => r?.done).length,
-      total: arrivals.length,
+      total: records.length,
       next: Math.max(pending >= 0 ? pending : fresh, 0),
       inProgress: pending >= 0
     }
@@ -48,33 +76,34 @@ const arrivalUI = (() => {
     if (active && is(6)) setStationNoise(false)
     active = false
   }
-  function enter() {
-    cleanup()
-    page = 'learn'
-    selected = 0
-    db.current = db.tracks[0]
-    lessonLink()
-    db.arrivals ??= {}
-    nav()
-  }
-  function menu() {
-    enter()
-    const p = stats()
+  function menu(session) {
+    const items = activities(session)
+    const {episodeId, moduleId} = items[0]
+    const episode = courseMap.episodes.get(episodeId)
+    const {module, band} = courseMap.byId.get(moduleId)
+    enterPractice(items[0])
+    const p = stats(items)
     const action = p.inProgress ? 'Resume' : p.done === p.total ? 'Replay' : 'Start'
-    const sessions = arrivals.map((item, i) => {
-      const r = db.arrivals[item.id]
+    const sessions = items.map((item, i) => {
+      const r = progress(item)
+      const goal = item.kind === 'arrival' ? arrivals[item.index].goal : scenes[item.index].about
       return {
-        id:item.id, number:number(i), title:item.title, goal:item.goal, time:studyTimes.sessions[item.id],
+        id:item.key, number:number(i), title:item.title, goal, time:studyTimes.sessions[item.key],
         done:!!r?.done, badge:r?.inProgress ? 'Resume' : r?.done ? 'Replay' : 'Start'
       }
     })
     renderPractice('arrival', {
-      kind:'menu', done:p.done, next:p.next, action, sessions, leave:()=>go('learn'), start:startStation
-    }, save, menu)
+      kind:'menu', done:p.done, next:p.next, action, sessions,
+      heading:levels[band]+' · '+moduleId+' · Episode '+(module.episodes.indexOf(episode)+1),
+      title:episode.title, intro:episodeId === 'B01-E01'
+        ? 'Before you catch the bus to Aobane, meet the people at the station. Learn to greet them, read their badges and give your name.'
+        : episode.task,
+      leave:()=>go('learn'), start:i=>openActivity(items[i])
+    }, save, ()=>menu(session))
   }
   function open(i) {
     if (!arrivals[i]) return menu()
-    enter()
+    enterPractice(arrivals[i])
     index = i
     s = arrivals[i]
     rememberSession(s.sessionId)
@@ -100,7 +129,7 @@ const arrivalUI = (() => {
     return {
       kind:'complete', deferred:d.spoke === 'later',
       scores:[['Reading', d.read], ['Listening', d.listen], ['Speaking', speaking[d.spoke]]],
-      next:index === arrivals.length - 1 ? 'Try the bus scene' : 'Next · ' + arrivals[index + 1].title
+      next:nextActivity(s).label
     }
   }
   function render(choice) {
@@ -116,10 +145,12 @@ const arrivalUI = (() => {
       if (pos === 2) lessonPlayer.warm([s.lines[currentQuestion().line].clip])
       if (pos === 3) lessonPlayer.warm([s.lines[s.speak.model].clip, ...s.lines.map(line => line.clip)])
     }
+    const ids = courseMap.episodes.get(s.episodeId).sessions
+    const audio = stationLesson(index)
     renderPractice('arrival', {
-      kind:'session', id:s.id, title:s.title, position:number(index) + ' / ' + number(arrivals.length - 1),
-      audioLabel:is(1) ? lessonLabel() : undefined, stages, step:pos, activity:activity(pos),
-      links:practiceReferences(topics, waysKey), menu, listen:()=>openLesson(true), review:()=>go('review'), act, choice
+      kind:'session', id:s.id, title:s.title, position:s.moduleId+' · '+number(ids.indexOf(s.sessionId))+' / '+number(ids.length - 1),
+      audioLabel:audio ? lessonLabel(audio.id) : undefined, stages, step:pos, activity:activity(pos),
+      links:practiceReferences(topics, waysKey), menu:()=>menu(s), listen:()=>openLesson(true,audio.id), review:()=>go('review'), act, choice
     }, ()=>{warm(); save()}, ()=>render(choice))
   }
 
@@ -208,7 +239,7 @@ const arrivalUI = (() => {
         else d.step++
         break
       case 'continue':
-        return index + 1 < arrivals.length ? startStation(index + 1) : start(0)
+        return nextActivity(s).open()
       case 'hear':
       case 'slow':
       case 'noise': return hear(command.line, feedback, action)

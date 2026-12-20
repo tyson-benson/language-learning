@@ -94,14 +94,15 @@ function renderReader(){
 function readerSnapshot(){
  const n=db.lastChapter,order=courseMap.readingOrder,position=order.indexOf(n)
  const scene=chapters[n],{module:m,band}=courseMap.byId.get(scene.id)
- const lesson=scenes.findIndex(s=>s.ref===scene.id)
+ const lessons=m.episodes.flatMap(episode=>episode.sessions).map(id=>CourseReader.sessions.get(id))
+   .filter(item=>item.kind==='pilot').map(({index})=>({index,title:scenes[index].title2}))
  return {
   slot:n,groups:readerGroups(),completed:Object.keys(db.readChapters).length+' of '+chapters.length+' read',
   heading:levels[band]+' · Scene '+(position+1)+(db.readChapters[scene.id]?' · Read':''),
   title:m.title,setting:scene.setting,roles:['','Aki','Ren'],role:roleMode,playing:storyPlaying,
   recorded:scene.lines.every((_,i)=>storyClip(n,i)),english:englishAll,kana:band===0?showKana:undefined,
   lines:readerLines(n),note:scene.note,links:practiceReferences(foundationTopics[scene.id],roleMode?undefined:'story-'+scene.id),
-  lesson:scenes[lesson]?.title2,previous:order[position-1],
+  lessons,previous:order[position-1],
   nextLabel:position===order.length-1?'Finish scene':db.readChapters[scene.id]?'Next scene':'Mark read & continue',
   leave:()=>go('learn'),open:slot=>openChapter(Number(slot)),
   chooseRole(role){roleMode=role;openChapter(n)},
@@ -110,6 +111,6 @@ function readerSnapshot(){
   setKana(value){showKana=value;studioView.refresh()},
   reveal:i=>toggleSet(openedLines,i),translate:i=>toggleSet(englishLines,i),
   listen(i){stopLines();playCard(getStoryCard(n,i))},
-  save:saveLine,practise:()=>start(lesson),next:()=>markRead(n)
+  save:saveLine,practise:start,next:()=>markRead(n)
  }
 }

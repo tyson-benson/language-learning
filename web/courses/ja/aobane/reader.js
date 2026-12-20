@@ -9,6 +9,33 @@ const SessionPackages = (() => {
   }
   function register(id,version,payload) {
     if (version!==revision(id)) throw Error('Lesson version mismatch')
+    // A package is optional until requested. Check its links before making it
+    // available to either player, including the alternate practice branches.
+    const {sequence,chapters} = payload
+    const owner = CourseReader.sessions.get(id)
+    const lesson = stationAudio.find(row=>row.sessionId===id)
+    if ((arrivals[owner.index].kind==='sequence')!==!!sequence?.steps?.length ||
+        chapters?.length!==lesson?.summary.length)
+      throw Error('Incomplete lesson package '+id)
+    if (sequence) {
+      if (sequence.finishTopics.some(topic=>!CourseReader.sheets.has(topic)))
+        throw Error('Unknown practice topic for '+id)
+      for (const step of sequence.steps) {
+        for (const branch of [step,step.alternate].filter(Boolean)) {
+          if (branch.way && !CourseReader.entries.has(branch.way))
+            throw Error('Unknown practice Way for '+id)
+          if (branch.model) GuideData.checkLine(id,branch.model)
+          for (const clip of [...branch.clips||[],...branch.models||[]]) GuideData.checkLine(id,clip)
+        }
+      }
+    }
+    for (const chapter of chapters||[]) {
+      for (const cue of chapter.cues) {
+        if (cue.model) GuideData.checkLine(id,cue.model,cue.text)
+        if (cue.translation) GuideData.checkLine(id,cue.translation)
+        for (const mention of cue.mentions||[]) GuideData.checkLine(id,mention)
+      }
+    }
     loaded.set(id,payload)
   }
   function get(id) {
@@ -29,6 +56,65 @@ const CourseReader = (() => {
     sheets.set(id, {id, title: index ? 'Katakana' : 'Hiragana', rows, group: 0})
   }
 
+  // Keep existing positional saves stable when publishing earlier episodes.
+  const slots = new Map(legacySlots.scenes.map((key,i)=>[key,i]))
+  scenes.sort((a,b)=>(slots.get(a.ref) ?? slots.size)-(slots.get(b.ref) ?? slots.size))
+
+  // A playable session has one permanent ID and one player key. Static
+  // pilots still use the original key, so resolve those via the alias table.
+  const sessions = new Map()
+  const byKey = new Map()
+  function indexSession(row,kind,index,key) {
+    const alias = courseMap.aliases['session:'+key]
+    const id = row.sessionId ?? alias
+    const episodeId = courseMap.sessions.get(id)
+    if (!episodeId) throw Error('Orphaned playable session '+(id ?? key))
+    if (key!==id && alias!==id) throw Error('Wrong session alias '+key+' for '+id)
+    const moduleId = episodeId.split('-')[0]
+    const episode = courseMap.episodes.get(episodeId)
+    if (!episode?.sessions.includes(id) || !courseMap.byId.has(moduleId) ||
+        (row.moduleId!=null && row.moduleId!==moduleId) ||
+        (row.episodeId!=null && row.episodeId!==episodeId) ||
+        (kind==='pilot' && (row.ep!==episode.sourceSlot || (row.moduleId ?? key)!==moduleId)))
+      throw Error('Wrong episode or module for '+id)
+    if (sessions.has(id) || byKey.has(key)) throw Error('Duplicate playable session '+id)
+    Object.assign(row,{sessionId:id,moduleId,episodeId})
+    const info = {id,episodeId,moduleId,kind,index,key,title:row.title}
+    if (Object.hasOwn(sessionRevisions,id)) info.packageId = id
+    sessions.set(id,info)
+    byKey.set(key,info)
+  }
+  arrivals.forEach((row,index)=>indexSession(row,'arrival',index,row.id))
+  scenes.forEach((row,index)=>indexSession(row,'pilot',index,row.ref))
+  for (const id of courseMap.sessions.keys())
+    if (!sessions.has(id)) throw Error('Missing playable session '+id)
+  for (const [alias,id] of Object.entries(courseMap.aliases))
+    if (alias.startsWith('session:') && byKey.get(alias.slice(8))?.id!==id)
+      throw Error('Unresolved session alias '+alias)
+
+  const spoken = text=>text.normalize('NFKC').replaceAll('青羽','あおばね').replace(/[、。！？!?…「」\s]/g,'')
+  const examples = new Map()
+  for (const scene of scenes) {
+    const ref = scene.audioRef ?? scene.ref
+    const audio = lessonAudio[ref]
+    if (!audio) throw Error('Missing scene recordings '+ref)
+    const {phrase,listen,answer,reply,last,alt,cards,sessionId} = scene
+    const parts = {phrase,listen:listen.jp,answer,reply,last}
+    cards.forEach((card,i)=>parts['card'+i]=card[1])
+    if (alt) Object.assign(parts,{'alt.reply':alt.reply,'alt.last':alt.last})
+    for (const [slot,text] of Object.entries(parts)) {
+      const clip = audio[slot]
+      if (!recordings[clip] || spoken(recordings[clip].text)!==spoken(text))
+        throw Error('Wrong recording for '+sessionId+' '+slot)
+      if (!slot.startsWith('card')) GuideData.checkLine(sessionId,clip)
+    }
+    lessonAudio[scene.ref] = audio
+    pilotTopics[scene.ref] = scene.topics ?? pilotTopics[ref] ?? foundationTopics[scene.moduleId]
+    const key = scene.moduleId+'-'+scene.ep
+    if (!examples.has(key) && scene.phrase===courseMap.episodes.get(scene.episodeId).example)
+      examples.set(key,audio.phrase)
+  }
+
   const pairs = {...coreWays,...advancedWays,...fandomWays,...snowWays,...loveWays,...moreWays}
   const entries = new Map()
   function add(key, ref, title, text, gloss, pair, clip) {
@@ -42,8 +128,8 @@ const CourseReader = (() => {
   }
   for (const m of curriculum) {
     m.episodes.forEach((e,i) => {
-      const pilot = scenes.find(s => s.ref===m.id && s.ep===i+1 && s.phrase===e.example)
-      add(m.id+'-'+(i+1),m.id,e.title,e.example,e.gloss,pairs[m.id][i],pilot && lessonAudio[m.id].phrase)
+      const key = m.id+'-'+(i+1)
+      add(key,m.id,e.title,e.example,e.gloss,pairs[m.id][i],examples.get(key))
     })
   }
   // Ren’s name is written in hiragana for the first curriculum example.
@@ -52,11 +138,11 @@ const CourseReader = (() => {
   const fan = entries.get('FB02-2')
   fan.options.push({style:'r',audience:'Invited guest at a screening',text:'何話までご覧になりましたか。',reading:'なんわ まで ごらん に なりました か。'})
   fan.note += ' ご覧になる honours the guest who watched. For your own viewing, use 見ました.'
-  const bus = scenes.find(s=>s.ref==='B01')
+  const bus = scenes[byKey.get('B01').index]
   add('bus','B01',bus.title,bus.phrase,bus.meaning,
     ['pc','Driver at the station','Friend beside you','ねえ、これ青羽行き？','すみません gets the driver’s attention. A friend can follow your glance and これ.',
      'ねえ、これ あおばねゆき？','すみません。あおばねゆき です か。'],lessonAudio.B01.phrase)
-  function pilotKey(s) { return s.ref==='B01' ? 'bus' : s.ref+'-'+s.ep }
+  function pilotKey(s) { return s.way ?? (s.ref==='B01' ? 'bus' : s.moduleId+'-'+s.ep) }
 
   for (const chapter of chapters) {
     const [index,pair] = storyWays[chapter.id]
@@ -81,6 +167,44 @@ const CourseReader = (() => {
   const arrivalsKeys = arrivals.map(s=>s.way)
   const podcastKeys = stationAudio.find(a=>a.id==='meet-ren').ways
 
+  function checkLinks(id,topics,way) {
+    if (!topics?.length || topics.some(topic=>!sheets.has(topic)))
+      throw Error('Unknown foundation topic for '+id)
+    if (!entries.has(way)) throw Error('Unknown Way for '+id)
+  }
+  for (const scene of scenes) checkLinks(scene.sessionId,pilotTopics[scene.ref],pilotKey(scene))
+  for (const row of arrivals) {
+    checkLinks(row.sessionId,row.topics,row.way)
+    for (const line of row.lines) {
+      GuideData.checkLine(row.sessionId,line.clip,line.ja)
+      if (recordings[line.clip]?.speaker!==line.speaker)
+        throw Error('Wrong speaker for '+row.sessionId+' '+line.clip)
+    }
+  }
+  const audioLessons = buildAudioLessons(pilotKey,byKey)
+  const withAudio = new Set()
+  for (const lesson of audioLessons.values()) {
+    const owner = byKey.get(lesson.practice)
+    if (!owner || courseMap.aliases['lesson:'+lesson.id]!==owner.id ||
+        (!lesson.short && lesson.sessionId!==owner.id) ||
+        tracks[courseMap.byId.get(owner.moduleId).track].id!==lesson.track)
+      throw Error('Wrong session for audio lesson '+lesson.id)
+    if (withAudio.has(owner.id)) throw Error('Duplicate lesson for '+owner.id)
+    lesson.topics.forEach((topics,i)=>checkLinks(owner.id,topics,lesson.ways[i]))
+    withAudio.add(owner.id)
+  }
+  for (const alias of Object.keys(courseMap.aliases))
+    if (alias.startsWith('lesson:') && !audioLessons.has(alias.slice(7)))
+      throw Error('Unresolved lesson alias '+alias)
+  for (const id of Object.keys(sessionRevisions)) {
+    const owner = sessions.get(id)
+    if (owner?.kind!=='arrival' || (!withAudio.has(id) && arrivals[owner.index].kind!=='sequence'))
+      throw Error('Orphaned lesson package '+id)
+  }
+  for (const row of arrivals)
+    if ((row.kind==='sequence' || withAudio.has(row.sessionId)) && !sessions.get(row.sessionId).packageId)
+      throw Error('Missing lesson package '+row.sessionId)
+
   function delivery(track,{scene,examples}) {
     return track.versions?.guided ? examples : track.versions ? scene : 'natural'
   }
@@ -90,7 +214,7 @@ const CourseReader = (() => {
   return {
     tracks, levels, courseMap, scenes, arrivals, chapters, lessonAudio, recordings, cast,
     foundationTopics, sheets, kanaIds, entries, pilotKey, arrivalsKeys, podcastKeys,
-    audioLessons:buildAudioLessons(pilotKey), delivery, sequence, GuideData
+    sessions, audioLessons, delivery, sequence, GuideData
   }
 })()
 

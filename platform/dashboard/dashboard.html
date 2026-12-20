@@ -42,7 +42,7 @@
       @for (session of data.audio; track session.id) {
         @if (session.audio; as audio) {
           <article>
-            <button class="recording" (click)="studio.media.play(session.id)" (pointerenter)="studio.media.prepare(session.id)" (focus)="studio.media.prepare(session.id)">
+            <button class="recording" [attr.data-session]="session.id" (click)="studio.media.play(session.id)" (pointerenter)="studio.media.prepare(session.id)" (focus)="studio.media.prepare(session.id)">
               <span class="cover"><img [src]="audio.image" alt=""><span class="play"><svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M5 2 16 9 5 16Z"/></svg></span></span>
               <span><small>{{audio.position || (audio.finished ? 'Listened' : session.level)}}</small><b>{{audio.title}}</b>
               <span class="duration">{{playLabel(session)}} · {{audio.duration}}</span></span>
@@ -60,7 +60,7 @@
     <button class="link" (click)="studio.navigate('curriculum')">View curriculum</button>
   </div>
   @for (session of data.sessions.slice(0,showAll() ? undefined : 4); track session.id; let i = $index) {
-    <button class="session" (click)="studio.practice(session.id)">
+    <button class="session" [attr.data-session]="session.id" (click)="studio.practice(session.id)">
       <span class="step" [class.completed]="session.done" aria-hidden="true">{{session.done ? '✓' : i + 1}}</span>
       <span><b>{{session.title}}</b><small>{{session.level}} · {{session.time}}</small></span>
       <span class="start">{{session.started ? 'Resume' : session.done ? 'Replay' : 'Start'}}</span>

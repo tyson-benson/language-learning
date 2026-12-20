@@ -56,7 +56,31 @@ test('Episode order never determines card, performance, pilot, or comparison ide
   assert.equal(last.card,'ex-B01-0')
   assert.equal(last.ways,'ways:B01-1')
   assert.equal(last.label,'Everyday polite')
-  assert.equal(last.station,true)
-  assert.deepEqual(last.audio.map(a=>a.id),['meet-ren','badge-mix-up'])
-  assert.equal(result.episodes.find(e=>e.id==='B01-E03').scene,0)
+  const arrivals = content.arrivals.filter(item=>item.episodeId===last.id)
+  assert.equal(last.stationCount,arrivals.length===last.sessions.length ? arrivals.length : 0)
+  assert.deepEqual(last.audio.map(a=>a.id).filter(id=>['meet-ren','badge-mix-up'].includes(id)),['meet-ren','badge-mix-up'])
+  const bus = result.episodes.find(e=>e.id==='B01-E03')
+  assert.ok(bus.activities.some(a=>a.id==='B01-E03-S001' && a.key==='B01'))
+})
+
+test('Sibling practices and recordings follow the manifest independently of slot and catalogue order', () => {
+  const module = api.paths[0].items[0].module
+  const episode = module.episodes.find(e=>e.id==='B01-E03')
+  const bus = api.sessions.get('B01-E03-S001')
+  const pilot = {...bus, id:'B01-E03-S004', key:'B01-E03-S004', title:'Another scene', index:7}
+  const station = {...bus, id:'B01-E03-S002', key:'B01-E03-S002', title:'Station', kind:'arrival', index:12}
+  const sequence = {...station, id:'B01-E03-S003', key:'B01-E03-S003', title:'Sequence', index:11}
+  const sessions = new Map([bus,station,sequence,pilot].map(item=>[item.id,item]))
+  const audio = [station,sequence].map(item=>({id:item.title,practice:item.key,title:item.title}))
+  const ids = [pilot.id,sequence.id,bus.id,station.id]
+  const source = {...module, episodes:[{...episode,sessions:ids}]}
+  const [result] = moduleDetails({...api,sessions,audio},source).episodes
+  assert.deepEqual(result.activities.map(item=>item.id),ids)
+  assert.deepEqual(result.audio.map(a=>a.practice),[sequence.key,station.key])
+  assert.equal(result.stationCount,0)
+  const [mixed] = moduleDetails({...api,sessions,audio,arrivalEpisode:episode.id},source).episodes
+  assert.equal(mixed.stationCount,0)
+  assert.deepEqual(mixed.activities.map(item=>item.id),ids)
+  sessions.set(pilot.id,{...pilot,episodeId:'B01-E02'})
+  assert.throws(()=>moduleDetails({...api,sessions,audio},source),/Invalid session B01-E03-S004/)
 })

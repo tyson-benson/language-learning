@@ -1,4 +1,3 @@
-import { canonicalSessionId } from '../learning-events.ts'
 import type { FrameActions } from '../frame.ts'
 import type { Course, Session, Studio, Track } from '../studio.ts'
 
@@ -7,6 +6,14 @@ type Bookmark = { index?: number; position?: number; finished?: boolean }
 type AudioLesson = {
   id: string; title: string; practice: string; cover?: string; short?: boolean
   chapters: readonly { duration: number }[]
+}
+
+// A permanent manifest ID identifies each activity. The original key and
+// array slot remain internal to playback, progress and review adapters.
+export type SessionEntry = {
+  readonly id: string; readonly episodeId: string; readonly moduleId: string
+  readonly key: string; readonly title: string; readonly index: number
+  readonly kind: 'arrival' | 'pilot'; readonly packageId?: string
 }
 
 // Structural contract for the data-only CourseReader also used by the timing CLI.
@@ -19,8 +26,9 @@ export type AobaneReader = {
       episodes: readonly { id: string; title: string; sessions: readonly string[] }[]
     }}[]}[])[]
   }
-  arrivals: readonly { sessionId: string; id: string; goal: string; title: string }[]
-  scenes: readonly { sessionId?: string; ref: string; title: string; about: string }[]
+  sessions: ReadonlyMap<string, SessionEntry>
+  arrivals: readonly { sessionId: string; id: string; goal: string; title: string; kind: 'station' | 'sequence' }[]
+  scenes: readonly { sessionId: string; ref: string; title: string; about: string }[]
   audioLessons: ReadonlyMap<string, AudioLesson>
 }
 export interface AobaneController extends FrameActions {
@@ -61,22 +69,6 @@ export function aobane(controller: AobaneController): Studio {
     id: t.id, title: t.title, icon: t.icon, art: course.root + (art[t.id] ?? art['core']), reader: t.id === 'love'
   }))
   const recordings = new Map([...content.audioLessons.values()].map(a => [a.practice, a]))
-  const activities = new Map<string, {
-    key: string; title: string; goal: string; run(): void; state(): Practice | undefined
-  }>()
-  for (const [index, s] of content.arrivals.entries()) {
-    activities.set(s.sessionId, {
-      key: s.id, title: s.title, goal: s.goal,
-      run: () => controller.openArrival(index), state: () => controller.progress().arrivals[s.id]
-    })
-  }
-  for (const [index, s] of content.scenes.entries()) {
-    const id = s.sessionId ?? canonicalSessionId('session:' + s.ref, content.courseMap.aliases)
-    activities.set(id, {
-      key: s.ref, title: s.title, goal: s.about,
-      run: () => controller.start(index), state: () => controller.progress().sessions[index]
-    })
-  }
   // Build this index once in authored story order. A dashboard refresh reads
   // only playable sessions from the selected track and no chapter payloads.
   const paths = content.courseMap.paths.map(bands => bands.flatMap((band, i) =>
@@ -89,16 +81,18 @@ export function aobane(controller: AobaneController): Studio {
     const track = tracks[index]
     if (!track) throw Error('Unknown track')
     return (paths[index] ?? []).map(row => {
-      const item = activities.get(row.id)
+      const item = content.sessions.get(row.id)
       if (!item) throw Error('Missing activity ' + row.id)
-      const state = item.state()
+      const arrival = item.kind === 'arrival'
+      const state = arrival ? controller.progress().arrivals[item.key] : controller.progress().sessions[item.index]
+      const goal = arrival ? content.arrivals[item.index]!.goal : content.scenes[item.index]!.about
       const lesson = recordings.get(item.key)
       const mark = lesson && controller.bookmark(lesson.id)
       const position = mark && !mark.finished && (mark.index || (mark.position ?? 0) > 1)
         ? (lesson?.short ? 'Line ' : 'Chapter ') + ((mark.index ?? 0) + 1) + ' · ' + controller.clock(mark.position ?? 0)
         : ''
       return {
-        ...row, trackId, title: item.title, goal: item.goal, time: controller.times[item.key] ?? '',
+        ...row, trackId, title: item.title, goal, time: controller.times[item.key] ?? '',
         started: !!(state?.inProgress ?? state?.step), done: !!state?.done,
         audio: lesson && {
           title: lesson.title, position, finished: !!mark?.finished,
@@ -109,7 +103,7 @@ export function aobane(controller: AobaneController): Studio {
     })
   }
   function audioId(id: string) {
-    const item = activities.get(id)
+    const item = content.sessions.get(id)
     const audio = item && recordings.get(item.key)
     if (!audio) throw Error('Unknown audio lesson')
     return audio.id
@@ -134,7 +128,11 @@ export function aobane(controller: AobaneController): Studio {
       open: () => controller.go('review')
     },
     sync: { status: controller.status },
-    practice: id => activities.get(id)?.run(),
+    practice(id) {
+      const item = content.sessions.get(id)
+      if (item?.kind === 'arrival') controller.openArrival(item.index)
+      else if (item) controller.start(item.index)
+    },
     selectTrack(id) {
       const index = tracks.findIndex(t => t.id === id)
       if (index >= 0) controller.chooseTrack(index)

@@ -1,28 +1,48 @@
 const {test} = require('node:test')
 const assert = require('node:assert/strict')
-const {build,brief,wave,sync} = require('../production/ja-aobane/plan.cjs')
+const {build,buildFrom,brief,wave,sync} = require('../production/ja-aobane/plan.cjs')
+const pilots = require('../production/ja-aobane/pilots.cjs')
 const {estimate,minute,hour,model,label,reconcile} = require('../production/ja-aobane/timing.cjs')
-const {arrivals,scenes,lessonMixes} = require('./audio-data')
+const {readCourse} = require('../tools/course-reader.cjs')
+const {lessonMixes} = require('./audio-data')
+const baseline = require('./public-sessions.cjs')
+const {buildFixture,sessions,extras} = require('./session-fixture.cjs')
 const preview = require('../production/ja-aobane/github.cjs')
-// Keep the pilot fixture independent from later session additions and sign-offs.
-const plan = build({sessions:[],episodes:{},modules:{}})
+// Measure every playable session independently from later ledger sign-offs.
+const reader = readCourse('ja-aobane')
+const emptyLedger = {sessions:[],episodes:{},modules:{}}
+const plan = buildFrom(reader,emptyLedger)
+
+function checkInventory(plan,courseMap) {
+  assert.equal(plan.sessions.size,courseMap.sessions.size)
+  assert.equal(plan.sessionsById.size,courseMap.sessions.size)
+  for (const [id,episode] of courseMap.episodes) {
+    const row = plan.episodes.get(id)
+    assert.deepEqual(row.sessions.map(s=>s.canonicalId),Array.from(episode.sessions),id)
+    assert.equal(row.ms>0,episode.sessions.length>0,id)
+    for (const session of row.sessions) {
+      assert.equal(session.episode,id)
+      assert.equal(plan.sessionsById.get(session.canonicalId),session)
+      assert.equal(plan.sessions.get(session.id),session)
+    }
+  }
+  for (const [id,[key,ms]] of Object.entries(baseline)) {
+    assert.equal(plan.sessionsById.get(id).id,key)
+    assert.equal(plan.sessions.get(key).ms,ms,id)
+  }
+}
 
 test('the register covers every planned episode once, in story order, without crediting unproduced time',()=>{
-  assert.equal(plan.modules.size,212)
-  assert.equal(plan.episodes.size,1060)
+  assert.equal(plan.modules.size,reader.courseMap.byId.size)
+  assert.equal(plan.episodes.size,reader.courseMap.episodes.size)
   assert.equal(plan.bands.reduce((n,b)=>n+b.arcs,0),47)
   assert.equal(plan.targetMs,3900*hour)
-  assert.equal(plan.paths.length,4)
+  assert.equal(plan.paths.length,reader.tracks.length)
   assert.equal(plan.paths[0].ms,plan.bands.slice(0,3).reduce((n,b)=>n+b.ms,0))
   assert.equal(plan.paths[0].complete,false)
   assert.equal(plan.releasedMs,0)
-  assert.equal([...plan.episodes.values()].filter(e=>e.ms).length,16)
-  assert.equal(plan.sessions.size,24)
-  assert.equal(plan.episodes.get('B01-E01').sessions.length,arrivals.length)
-  assert.equal(plan.episodes.get('B01-E03').sessions[0].id,'B01')
-  assert.equal(plan.episodes.get('B01-E02').ms,0)
+  checkInventory(plan,reader.courseMap)
   assert.ok(plan.bands.every(b=>b.decision==='Finish planned work'))
-  for (const s of scenes) assert.equal(plan.sessions.get(s.ref).episode,s.ref+'-E0'+s.ep)
   for (const b of plan.bands) {
     const sum = b.modules.flatMap(m=>m.episodes).reduce((n,e)=>n+e.targetMs,0)
     assert.equal(sum,b.targetMs)
@@ -37,11 +57,67 @@ test('the checked-in register and learner time estimates match the current ledge
   sync(live)
 })
 
-test('every module can preview its own six complete issue drafts without GitHub access',()=>{
+test('new scenes, sequences and station practice count once in their own episodes and reports',t=>{
+  const {reader,plan:expanded,outputs} = buildFixture(t,{extraBus:true,station:true})
+  checkInventory(expanded,reader.courseMap)
+  const added = [...expanded.sessionsById.values()].filter(s=>!plan.sessionsById.has(s.canonicalId))
+  const bus = plan.sessions.get('B01')
+  const sequence = plan.sessions.get('B01-09')
+  const station = expanded.sessions.get(extras.station.id)
+  assert.equal(expanded.sessions.get(sessions.second.id).ms,sequence.ms)
+  assert.equal(expanded.sessions.get(sessions.club.id).ms,sequence.ms)
+  assert.equal(expanded.sessions.get(sessions.scene.id).ms,bus.ms)
+  assert.equal(expanded.sessions.get(extras.bus.id).ms,bus.ms)
+  assert.equal(station.components.speak,model.seconds.speak*1000)
+  assert.equal(station.components.reflect,model.seconds.reflect*1000)
+  assert.equal(station.components.audio,undefined)
+  assert.deepEqual(station.activities.filter(a=>a.kind==='clip').map(a=>a.source),
+    plan.sessions.get('B01-03').activities.filter(a=>a.kind==='clip').map(a=>a.source))
+  const core = sequence.ms+2*bus.ms, fandom = sequence.ms+station.ms
+  const delta = (row,base,ms)=>assert.ok(Math.abs(row.ms-base.ms-ms)<.001,row.key)
+  delta(expanded.episodes.get('B01-E02'),plan.episodes.get('B01-E02'),sequence.ms+bus.ms)
+  delta(expanded.episodes.get('B01-E03'),plan.episodes.get('B01-E03'),bus.ms)
+  delta(expanded.episodes.get('FB01-E01'),plan.episodes.get('FB01-E01'),sequence.ms)
+  for (const [id,ms] of [['B01',core],['FB01',fandom]]) {
+    const module = expanded.modules.get(id)
+    delta(module,plan.modules.get(id),ms)
+    const track = p=>p.paths.find(t=>t.key===module.track)
+    delta(track(expanded),track(plan),ms)
+  }
+  delta(expanded,plan,core+fandom)
+  assert.equal(expanded.targetMs,plan.targetMs)
+  const register = outputs['register.md']
+  assert.ok(register.includes(expanded.sessions.size+' playable sessions across '+
+    new Set(reader.courseMap.sessions.values()).size+' episodes'))
+  for (const s of added) {
+    const row = '| '+s.episode+' | '+s.title+' | '
+    const matching = expanded.episodes.get(s.episode).sessions.filter(item=>item.title===s.title)
+    assert.equal(register.split(row).length-1,matching.length,row)
+    const csv = outputs['backlog.csv'].split('\n').find(line=>line.startsWith('"'+s.episode+'",'))
+    assert.equal(Number(csv.split('","')[14]),expanded.episodes.get(s.episode).sessions.length)
+  }
+})
+
+test('the ledger cannot hide missing practice, unlisted sessions or stale playlist ownership',()=>{
+  const [first,...rest] = pilots(reader)
+  const stale = {...first,id:'B01-E01-S999',canonicalId:'B01-E01-S999'}
+  assert.throws(()=>buildFrom(reader,{...emptyLedger,sessions:[first]},rest),/Missing playable sessions/)
+  assert.throws(()=>buildFrom(reader,emptyLedger,[stale,...rest]),/Unlisted session/)
+  assert.throws(()=>buildFrom(reader,{...emptyLedger,sessions:[stale]}),/Unlisted session/)
+  assert.throws(()=>buildFrom(reader,emptyLedger,[{...first,id:'wrong'},...rest]),/Wrong session key/)
+  const audioLessons = new Map(reader.audioLessons)
+  const lesson = audioLessons.get('meet-ren')
+  audioLessons.set(lesson.id,{...lesson,practice:'removed'})
+  assert.throws(()=>pilots({...reader,audioLessons}),/Unmatched audio lessons/)
+  audioLessons.set(lesson.id,{...lesson,sessionId:stale.id})
+  assert.throws(()=>pilots({...reader,audioLessons}),/Wrong playlist owner/)
+})
+
+test('every module can preview complete issue drafts for itself and its episodes without GitHub access',()=>{
   const seen = new Set()
   for (const m of plan.modules.values()) {
     const rows = wave(plan,m.key)
-    assert.equal(preview(rows,[]).length,6)
+    assert.equal(preview(rows,[]).length,m.episodes.length+1)
     for (const row of rows) {
       assert.ok(!seen.has(row.key))
       seen.add(row.key)
@@ -51,7 +127,7 @@ test('every module can preview its own six complete issue drafts without GitHub 
       assert.ok(row.title.length<256 && row.body.length<65536)
     }
   }
-  assert.equal(seen.size,1272)
+  assert.equal(seen.size,plan.modules.size+plan.episodes.size)
   assert.throws(()=>brief(plan,'B01-01'),/Unknown/)
   assert.throws(()=>wave(plan,'B01-E01'),/module/)
 })
@@ -112,8 +188,10 @@ test('a sign-off needs supporting evidence and uses unrounded time, even for a u
   assert.equal(base.releasedMs,base.episodes.get('B01-E01').ms)
   assert.equal(base.modules.get('B01').complete,false)
   assert.throws(()=>build({...input,modules:{B01:evidence}}),/Unreleased/)
-  assert.throws(()=>build({...input,episodes:{'B01-E02':evidence}}),/No material/)
-  assert.throws(()=>build({...input,episodes:{'B01-E03':evidence}}),/Clear replay/)
+  const empty = [...plan.episodes.values()].find(e=>!e.ms)
+  const noClear = [...plan.episodes.values()].find(e=>e.ms && e.sessions.every(s=>!s.components.clear))
+  assert.throws(()=>build({...input,episodes:{[empty.key]:evidence}}),/No material/)
+  assert.throws(()=>build({...input,episodes:{[noClear.key]:evidence}}),/Clear replay/)
   assert.throws(()=>build({...input,episodes:{'B01-E01':{}}}),/evidence/)
   const extra = {episode:'B01-E01',title:'Extension',id:'new-session',
     activities:[{id:'one',kind:'timed',ms:4*hour,source:'verified independent activities'}]}

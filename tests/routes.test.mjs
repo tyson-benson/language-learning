@@ -28,15 +28,20 @@ test('every recording slug and its permanent ID select the same player before pr
 })
 
 test('activity aliases keep the learner in practice, including the original bus scene', () => {
+  const players = new Set(Array.from(content.audioLessons.values(),a=>a.practice))
   for (const [index,arrival] of content.arrivals.entries()) {
+    if (arrival.id === arrival.sessionId && players.has(arrival.id)) continue
     const result = link(arrival.id)
     assert.equal(result.kind,'arrival')
     assert.equal(result.index,index)
-    assert.equal(result.packageId,arrival.id === 'B01-09' ? 'B01-E01-S009' : undefined)
+    assert.equal(result.packageId,arrival.kind === 'sequence' ? arrival.sessionId : undefined)
   }
   for (const [index,scene] of content.scenes.entries()) {
+    if (scene.ref === scene.sessionId && players.has(scene.ref)) continue
     assert.deepEqual(link(scene.ref),{kind:'pilot',index,reference:undefined})
   }
+  assert.equal(link('B01-01').packageId,undefined)
+  assert.equal(link('B01-09').packageId,'B01-E01-S009')
   assert.deepEqual(link('B01-E03-S001'),link('B01'))
   assert.deepEqual(link('B01-E01-S002'),link('B01-02'))
   assert.deepEqual(link('FB02-E02-S001'),link('FB02'))
@@ -52,5 +57,30 @@ test('only authored references and lesson packages can be requested', () => {
     const result = link(id)
     assert.equal(result.kind,'home')
     assert.equal(result.packageId,undefined)
+  }
+})
+
+test('canonical IDs without compatibility keys open sibling activities and the right audio package', () => {
+  const sessions = new Map()
+  const aliases = {}
+  const audioLessons = new Map()
+  const arrivals = []
+  const open = id => resolveCourseLink('?lesson='+id,{...content,courseMap:{aliases},sessions,audioLessons,arrivals})
+  for (const [index,id] of ['B01-E02-S002','B01-E02-S001'].entries()) {
+    sessions.set(id,{id,key:id,index,kind:'pilot'})
+    assert.deepEqual(open(id),{kind:'pilot',index,reference:undefined})
+  }
+  const station = 'B01-E02-S003'
+  arrivals.push({kind:'station'})
+  sessions.set(station,{id:station,key:station,index:0,kind:'arrival'})
+  assert.deepEqual(open(station),{kind:'arrival',index:0,packageId:undefined,reference:undefined})
+  for (const [slug,id] of [['first','B01-E02-S004'],['second','B01-E02-S005']]) {
+    const index = arrivals.push({kind:'sequence'}) - 1
+    sessions.set(id,{id,key:id,index,kind:'arrival',packageId:id})
+    aliases['lesson:'+slug]=id
+    audioLessons.set(slug,{id:slug,practice:id})
+    const expected = {kind:'audio',id:slug,packageId:id,reference:undefined}
+    assert.deepEqual(open(id),expected)
+    assert.deepEqual(open(slug),expected)
   }
 })

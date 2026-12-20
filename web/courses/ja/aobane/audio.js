@@ -42,10 +42,7 @@ function storyClip(n, i) {
   })
 }
 function exampleClip(ref, index) {
-  if (ref === 'B01' && index === 0) return arrivals[0].lines[0].clip
-  const lesson = scenes.find(s => s.ref === ref && s.ep === index + 1)
-  if (lesson && lesson.phrase === curriculum.find(m=>m.id===ref).episodes[index].example)
-    return lessonAudio[ref].phrase
+  return CourseReader.entries.get(ref+'-'+(index+1))?.options[0].clip
 }
 function playExample(ref, index) {
   const clip = exampleClip(ref, index)

@@ -1,6 +1,11 @@
 // Angular screens receive structured course data and actions.
 function currentStudioPage() {
   const track = tracks[selected]
+  function practice(ref) {
+    const session = CourseReader.sessions.get(courseMap.aliases['session:'+ref] ?? ref)
+    if (session?.kind === 'arrival') return openArrival(session.index)
+    if (session) return start(session.index)
+  }
   const picker = {
     options: tracks,
     selected: track.id,
@@ -12,7 +17,7 @@ function currentStudioPage() {
   if (page === 'curriculum') {
     return {name:page, api:{
       tracks:picker, track, level, levels, trackTime:trackTime(track),
-      paths:courseMap.paths[selected], times:studyTimes, scenes, arrivals,
+      paths:courseMap.paths[selected], times:studyTimes, sessions:CourseReader.sessions,
       sample:scenes.findIndex(s => s.trackId === track.id && s.levelIndex === level),
       arrivalEpisode:'B01-E01', audio:[...audioLessons.values()],
       topics:foundationTopics, sheets:Foundations.sheets, ways:Ways.entries, labels:Ways.labels,
@@ -22,7 +27,7 @@ function currentStudioPage() {
         level = index
         map()
       },
-      stopAudio, openChapter, start, arrivalMenu, listen:id => openLesson(true,id),
+      stopAudio, openChapter, start, arrivalMenu, practice, listen:id => openLesson(true,id),
       playExample, addExample, openShelf:Shelf.open
     }}
   }
@@ -36,12 +41,7 @@ function currentStudioPage() {
       skills:Foundations.skills,
       topics:[...Foundations.sheets.values()].filter(s => db.foundationPractice?.[s.id])
         .map(s => ({id:s.id,title:s.title,scores:Foundations.skills.map((_,i) => Foundations.results(s.id,i))})),
-      practice(ref) {
-        const arrival = arrivals.findIndex(a => a.id === ref)
-        if (arrival >= 0) return openArrival(arrival)
-        const scene = scenes.findIndex(s => s.ref === ref)
-        if (scene >= 0) start(scene)
-      },
+      practice,
       review:() => go('review',level,selected), openTopic:Shelf.open, confirmReset,
       manage:progressStore.recovery && manageLearner
     }}

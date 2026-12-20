@@ -91,10 +91,12 @@
                   <strong [id]="'episode-' + e.id"><small>{{e.heading}}</small>{{e.title}}</strong>
                   <div>
                     <p>{{e.task}}</p>
-                    @if (e.station) {
-                      <button class="link" (click)="data.arrivalMenu()">Open {{data.arrivals.length}} beginner sessions</button>
-                    } @else if (e.scene >= 0) {
-                      <button class="link" (click)="data.start(e.scene)">Open voiced pilot</button>
+                    @if (e.stationCount) {
+                      <button class="link" (click)="data.arrivalMenu()">Open {{e.stationCount}} beginner sessions</button>
+                    }
+                    @for (item of e.activities; track item.id) {
+                      @if (!$first) {&ngsp;}
+                      <button class="link" [attr.data-session]="item.id" (click)="data.practice(item.id)">{{item.kind === 'pilot' && e.sessions.length === 1 ? 'Open voiced pilot' : 'Open ' + item.title}}</button>
                     }
                     @for (audio of e.audio; track audio.id) {
                       {{' '}}<button class="link" [attr.data-warm-lesson]="audio.id" (click)="data.listen(audio.id)"><svg studioIcon="audio"></svg> {{audio.title}}</button>

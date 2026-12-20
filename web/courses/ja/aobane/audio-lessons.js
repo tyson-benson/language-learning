@@ -1,6 +1,6 @@
 // IDs here are public links and bookmark keys. All playlists use the same
 // timed bilingual player. Short scenes reuse intact recordings, one per turn.
-function buildAudioLessons(pilotKey) {
+function buildAudioLessons(pilotKey,byKey) {
   const lessons = new Map()
   function register(lesson) {
     if (lessons.has(lesson.id)) throw Error('Duplicate audio lesson '+lesson.id)
@@ -25,7 +25,9 @@ function buildAudioLessons(pilotKey) {
     }
   }
   function dialogue(id,ref,track,art,alt,title,invitation,parts) {
-    const scene = scenes.find(s=>s.ref===ref)
+    const owner = byKey.get(ref)
+    if (owner?.kind!=='pilot') throw Error('Missing dialogue scene '+ref)
+    const scene = scenes[owner.index]
     const chapters = parts.map(([slot,summary,duration,audioRevision],i)=>{
       const model = lessonAudio[ref][slot]
       const {text,ja} = GuideData.lines.get(model)

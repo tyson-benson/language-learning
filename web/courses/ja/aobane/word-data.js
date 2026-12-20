@@ -148,8 +148,16 @@ const GuideData = (() => {
   // The same thank-you is translated more fully in Aki's scene.
   lines.get('B01-last').glosses = {LB01:[['Thank you very much',0],'.']}
   const replies = {...coreReplies,...fandomReplies,...snowReplies,...loveReplies, FB02:examples.viewer}
+  // A rehearsal can share an earlier recording. Build its word guide once,
+  // using the original scene's furigana even if the rehearsal comes first.
+  const guided = new Set()
+  const originals = new Set(scenes.map(scene=>scene.ref))
   for (const s of scenes) {
-    const {phrase,listen} = lessonAudio[s.ref]
+    const ref = s.audioRef ?? s.ref
+    if (guided.has(ref) || (ref!==s.ref && originals.has(ref))) continue
+    if (!Object.hasOwn(lessonAudio,ref)) throw Error('Missing scene recordings '+ref)
+    guided.add(ref)
+    const {phrase,listen} = lessonAudio[ref]
     // Retain the authored furigana on just the kanji, including in inflected words.
     const ruby = new Map()
     let pos = 0
@@ -158,8 +166,8 @@ const GuideData = (() => {
       ruby.set(start,{base,reading})
       pos = start+base.length
     }
-    recording(phrase,{...pilotWords[s.ref],cuts:pilotTimes[s.ref],ruby},s.phrase)
-    recording(listen,replies[s.ref],s.listen.jp)
+    recording(phrase,{...pilotWords[ref],cuts:pilotTimes[ref],ruby},s.phrase)
+    recording(listen,replies[ref],s.listen.jp)
   }
   // Keep Ono's sentence timings. Use his clearer が for isolated playback.
   for (const [id,slot] of [[lessonAudio.SB02.phrase,2],[lessonAudio.SI03.phrase,2],
@@ -177,5 +185,9 @@ const GuideData = (() => {
   mention('desu','renName',1)
   mention('donata','intro-17',3)
   mention('kochira','intro-8',0)
-  return {lines,samples,register,recording}
+  function checkLine(id,clip,text) {
+    const line = lines.get(clip)
+    if (!line || (text!=null && line.text!==text)) throw Error('Invalid word guide '+clip+' for '+id)
+  }
+  return {lines,samples,register,recording,checkLine}
 })()

@@ -13,13 +13,8 @@ function sequenceFor(session) {
     reportAudio = undefined
   }
   function open() {
-    cleanup()
-    page = 'learn'
-    selected = 0
-    db.current = db.tracks[0]
+    enterPractice(session)
     rememberSession(session.sessionId)
-    lessonLink()
-    nav()
     index = arrivals.findIndex(s=>s.id===id)
     activity = createPracticeSequence(steps,db.arrivals[id],{
       resume:ProgressIds.resumeSteps,
@@ -46,7 +41,7 @@ function sequenceFor(session) {
       kind:'summary',title:finishTitle,ending,
       scores:[['Reading',d.read],['Listening',d.listen],['Speaking',ratings[d.spoke]],['Recall',ratings[d.recall]]],
       deferred:d.spoke==='later'||d.recall==='later',
-      next:index+1<arrivals.length ? 'Next session' : 'Try the bus scene'
+      next:nextActivity(session,true).label
     }
     const {task:q,round:r,turn:p,stage,ready,newStage,supported} = state
     const info = {
@@ -103,8 +98,8 @@ function sequenceFor(session) {
     renderPractice('badge',{
       id,title:arrivals[index].title,stage,labels,screen,previous,showTools,act,focus,
       onAudioComplete:notify=>{ reportAudio=notify },
-      links:practiceReferences(topics,way),menu:arrivalMenu,review:()=>go('review'),
-      continue:()=>index+1<arrivals.length ? startStation(index+1) : start(0)
+      links:practiceReferences(topics,way),menu:()=>arrivalMenu(session),review:()=>go('review'),
+      continue:nextActivity(session,true).open
     },warm,()=>render(focus))
 
     function warm() {

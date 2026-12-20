@@ -10,7 +10,7 @@ const plain = words => words.map(word=>typeof word==='string' ? word : word.text
 
 // Execute the deployed scripts in catalogue order. Stub browser I/O only.
 // Audio completion is explicit so a test can navigate away mid-utterance.
-function openCourse(storage = new Map(), hash = '', search = '', requests) {
+function openCourse(storage = new Map(), hash = '', search = '', requests, read = file=>readFileSync(join(__dirname, '..', 'web', file), 'utf8')) {
   const {ui, LearningShell} = studioHarness()
   const elements = new Map()
   function element(id) {
@@ -41,7 +41,7 @@ function openCourse(storage = new Map(), hash = '', search = '', requests) {
   context.window = context
   const run = source => vm.runInContext(source, context)
   function load(file) {
-    const source = readFileSync(join(__dirname, '..', 'web', file), 'utf8')
+    const source = read(file)
     vm.runInContext(source, context, { filename: file })
   }
   load('catalog.js')
@@ -52,7 +52,7 @@ function openCourse(storage = new Map(), hash = '', search = '', requests) {
   const course = run('course')
   assert.equal(course.id, 'ja-aobane')
   for (const filename of course.scripts) {
-    if (!requests && filename==='app.js') require('./load-packages.cjs')(context,course)
+    if (!requests && filename==='app.js') require('./load-packages.cjs')(context,course,read)
     load(course.root + filename)
   }
 
@@ -85,6 +85,58 @@ function openCourse(storage = new Map(), hash = '', search = '', requests) {
     arrivalStats:run('arrivalUI.stats'), api:context, db:run('db')
   }
 }
+
+test('practice follows the episode order and resumes a specialist station without a playlist', t=>{
+  const {buildFixture,sessions,extras}=require('./session-fixture.cjs')
+  const {read}=buildFixture(t,{station:true,extraBus:true})
+  const storage=new Map()
+  const open=()=>openCourse(storage,'','',undefined,read)
+  const {run,ui,api}=open()
+  const index=id=>run('CourseReader.sessions').get(id).index
+  api.openArrival(index(sessions.second.id))
+  ui.practice.api.menu()
+  assert.equal(ui.practice.api.heading,'Beginner · B01 · Episode 2')
+  assert.deepEqual(Array.from(ui.practice.api.sessions,s=>s.id).slice(-2),[sessions.second.id,sessions.scene.id])
+  ui.practice.api.start(ui.practice.api.sessions.length-1)
+  assert.equal(ui.practice.api.title,sessions.scene.title)
+  ui.practice.api.move(1)
+  assert.ok(ui.practice.api.choose(1-run('scenes[idx].read.correct')).message)
+  ui.practice.api.move(4)
+  assert.equal(ui.practice.api.activity.checkpoint,run("courseMap.byId.get('B01').module.checkpoint"))
+  assert.ok(!run('db.sessions[0].done'))
+
+  const id=extras.station.id
+  api.openArrival(index(sessions.club.id))
+  assert.equal(run('selected'),1)
+  const episode=run("courseMap.episodes.get('FB01-E02')")
+  if (episode.sessions[0]===id) ui.practice.api.continue()
+  else api.openArrival(index(id))
+  assert.equal(ui.practice.api.id,id)
+  const total=String(episode.sessions.length).padStart(2,'0')
+  assert.equal(ui.practice.api.position,'FB01 · '+total+' / '+total)
+  assert.equal(ui.practice.api.audioLabel,undefined)
+  ui.practice.api.menu()
+  assert.equal(ui.practice.api.heading,'Beginner · FB01 · Episode 2')
+  assert.equal(ui.practice.api.sessions.length,episode.sessions.length)
+  ui.practice.api.start(episode.sessions.length-1)
+  const item=run('arrivals')[index(id)]
+  ui.practice.api.act({kind:'next'})
+  const resumed=open()
+  resumed.api.openArrival(index(id))
+  assert.equal(resumed.ui.practice.api.step,1)
+  resumed.station('choose',item.read.answer)
+  resumed.station('next')
+  resumed.station('text')
+  resumed.station('choose',item.listen.answer)
+  resumed.station('next')
+  resumed.station('later')
+  const later=run("courseMap.byId.get('FB01').module.episodes.slice(2).flatMap(ep=>ep.sessions)")
+  assert.equal(resumed.ui.practice.api.activity.next,later.length ? 'Next · '+run('CourseReader.sessions').get(later[0]).title : 'All lessons')
+  assert.ok(resumed.api.practiceLog().find(row=>row.ref===id).session.done)
+  const cards=resumed.api.cardsFor(1).map(resumed.api.cardContent)
+  assert.ok(cards.some(card=>card.ref===id&&card.level==='Beginner'))
+  assert.ok(!resumed.api.cardsFor(0).map(resumed.api.cardContent).some(card=>card.ref===id))
+})
 
 test('study time distinguishes playable lessons, planned work and a released overrun',()=>{
   const {api,ui,run} = openCourse(new Map(),'#core')
@@ -182,10 +234,9 @@ test('interrupted station audio cannot unlock a new attempt, transcript support 
   assert.equal(session.listen, 'Transcript used')
 })
 
-test('15 pilots play the assigned lines on first visits and all alternate replies on replay', () => {
+test('all pilots play the assigned lines on first visits and all alternate replies on replay', () => {
   const { api, run, answer, finishAudio, player, db, ui } = openCourse()
   const scenes = run('scenes')
-  assert.equal(scenes.length, 15)
   for (const [i, scene] of scenes.entries()) {
     const slots = run('lessonAudio')[scene.ref]
     for (const branch of scene.alt ? ['', 'alt.'] : ['']) {
@@ -226,7 +277,7 @@ test('15 pilots play the assigned lines on first visits and all alternate replie
   for (let track = 0; track < 4; track++) {
     api.chooseTrack(track)
     api.go('progress')
-    assert.equal(api.practiceLog().filter(row => row.session.done).length, track ? 4 : 3)
+    assert.equal(api.practiceLog().filter(row => row.session.done).length, scenes.filter(s=>s.trackId===run('tracks')[track].id).length)
     assert.ok(api.due(track).length > 0)
   }
   for (const id of api.due()) {
@@ -392,7 +443,7 @@ test('shared review keeps homographs, skips duplicates and persists separate ski
 })
 
 test('curriculum links, filters and sample lessons follow the chosen track and level', () => {
-  const {api,ui}=openCourse(new Map(),'#core/advanced')
+  const {api,ui,run}=openCourse(new Map(),'#core/advanced')
   const plan = ()=>curriculum(ui.page.api)
   const sections = choice=>filterArcs(plan(),choice)
   const items = choice=>sections(choice).arcs.flatMap(arc=>arc.entries)
@@ -403,20 +454,22 @@ test('curriculum links, filters and sample lessons follow the chosen track and l
   assert.match(plan().duration,/1,000 hours · 40 modules · 200 episodes/)
   assert.equal(items('').length,40)
   assert.equal(tasks().filter(e=>e.heading.includes('5 h')).length,40)
-  assert.equal(ui.page.api.sample,2)
+  assert.equal(run('scenes')[ui.page.api.sample].ref,'A07')
   assert.equal(sections('arc-5').count,5)
   assert.match(items('arc-5').map(i=>i.module.title).join(' '),/The spare key.*Who closes the café.*Bread before sunrise/)
-  assert.ok(episodes('arc-5').some(e=>e.scene===2))
+  assert.ok(episodes('arc-5').some(e=>e.activities.some(a=>a.id==='A07-E04-S001')))
   assert.equal(sections('Health, ageing and wellbeing').count,3)
   assert.equal(items('').filter(i=>i.module.checkpoint).length,40)
   ui.page.api.selectLevel(1)
   assert.match(plan().duration,/500 hours · 20 modules · 100 episodes/)
-  assert.ok(episodes('').some(e=>e.scene===1))
+  assert.ok(episodes('').some(e=>e.activities.some(a=>a.id==='I05-E02-S001')))
   ui.page.api.selectLevel(0)
   assert.match(plan().duration,/200 hours · 10 modules · 50 episodes/)
   assert.equal(tasks().filter(e=>e.heading.includes('4 h')).length,10)
-  assert.ok(episodes('').some(e=>e.station))
-  assert.equal(ui.page.api.arrivals.length,9)
+  const station=episodes('').find(e=>e.id==='B01-E01')
+  const arrivals=run('arrivals').filter(a=>a.episodeId===station.id)
+  assert.ok(arrivals.length >= 9)
+  assert.equal(station.stationCount,arrivals.length===station.sessions.length ? arrivals.length : 0)
   for (let track=1;track<=3;track++) {
     api.chooseTrack(track)
     for(let band=0;band<3;band++){
@@ -429,7 +482,9 @@ test('curriculum links, filters and sample lessons follow the chosen track and l
       assert.ok(plan().themes.length)
       if(band) assert.equal(plan().path.moduleHours,hours*5)
       assert.ok(sections('arc-0').count<count)
-      assert.equal(ui.page.api.sample,track*3+band)
+      const sample=run('scenes')[ui.page.api.sample]
+      assert.equal(sample.trackId,ui.page.api.track.id)
+      assert.equal(sample.levelIndex,band)
     }
   }
 })
@@ -850,7 +905,9 @@ test('the radio handover resumes a half-finished exchange and records assistance
   assert.equal(entry.step,0)
   assert.equal(entry.visits,1)
   assert.equal(screen().kind,'summary')
-  assert.equal(screen().next,'Try the bus scene')
+  const following = app.run("courseMap.byId.get('B01').module.episodes.flatMap(ep=>ep.sessions)")
+  const nextId = following[following.indexOf('B01-E01-S009')+1]
+  assert.equal(screen().next,nextId==='B01-E03-S001' ? 'Try the bus scene' : 'Next session')
   const reloaded = openCourse(storage)
   const cards = reloaded.api.cardsFor(0).map(reloaded.api.cardContent)
   assert.ok(cards.length>0)
@@ -925,7 +982,7 @@ test('episode order affects numbering but keeps each lesson, estimate, review an
   assert.equal(task.id,'B01-E05')
   assert.ok(ui.page.api.saved(task.card))
   assert.equal(transport.heading,'Episode 2 · 4 h planned · About '+times['B01-E03'].time+' available')
-  assert.equal(transport.scene,0)
+  assert.ok(transport.activities.some(a=>a.id==='B01-E03-S001' && a.key==='B01'))
   assert.equal(transport.slot,2)
   assert.equal(transport.ways,'ways:B01-3')
   assert.equal(transport.card,'ex-B01-2')
@@ -962,7 +1019,8 @@ test('the v1 browser store migrates in place without losing grades, lesson histo
   assert.equal(data.progressIds.arrivals['B01-09'],'B01-E01-S009')
   assert.deepEqual(data.progressIds.cards['intro-8-1'],['B01-E01-S009','R002'])
   assert.equal(data.progressIds.reader,'LA07')
-  for (const field of Object.keys(old)) assert.deepEqual(data[field],old[field])
+  const expected={...old,sessions:Array.from({length:app.run('scenes.length')},(_,i)=>old.sessions[i] ?? {})}
+  for (const field of Object.keys(old)) assert.deepEqual(data[field],expected[field])
   app.api.openLesson(false,'meet-ren')
   assert.equal(saved().meetRen.chapterId,'C02')
   app.api.openLesson(false,'badge-mix-up')
