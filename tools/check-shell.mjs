@@ -1,5 +1,6 @@
 // End-to-end checks use only the assembled files. Intercept split Blob URLs
 // from the staged release so PRs never need Azure credentials or live media.
+import {checkDialogs} from './check-dialogs.mjs'
 import {checkLayout} from './check-layout.mjs'
 import {checkRecovery} from './check-recovery.mjs'
 import {checkShelf} from './check-shelf.mjs'
@@ -89,11 +90,16 @@ try {
 
   await page.goto(base)
   await visible('.dashboard-open')
+  const menu = page.locator('#nav studio-navigation')
+  const currentPage = () => page.locator('#nav [aria-current="page"]').getAttribute('data-page')
+  assert.equal(await menu.count(),0)
   assert.equal(bundles,0,'classic load must not download Angular')
   assert.equal(await health(),'mirrored')
   await click('.dashboard-open')
   await visible('#session-title')
   assert.equal(await title(),'The badge mix-up')
+  assert.equal(await currentPage(),'learn')
+  assert.equal(await menu.locator('.badge').innerText(),'1')
   assert.match(await page.locator('.summary').innerText(),/1 due for review/)
   for (const width of [320,390,768,1220,viewport.width]) {
     await page.setViewportSize({width,height:844})
@@ -102,7 +108,9 @@ try {
   assert.equal(practice+study+references,0,'Learn should not load feature bundles')
   await click('.summary button:nth-child(2)')
   await page.getByRole('button',{name:'Reveal answer'}).click()
+  assert.equal(await currentPage(),'review')
   await click('.rating button:last-child')
+  assert.equal(await menu.locator('.badge').count(),0)
   await learn()
   await visible('#session-title')
   await page.getByText('0 due for review',{exact:true}).waitFor()
@@ -144,6 +152,8 @@ try {
   assert.equal(backup.state.guestMirror,undefined)
   await page.getByRole('button',{name:'Use classic view'}).click()
   await visible('.dashboard-open')
+  assert.equal(await menu.count(),0)
+  assert.equal(await currentPage(),'learn')
   assert.equal(bundles,1)
   assert.ok(recordings>0)
   await page.goto(base+'?lesson=B01-E01-S009')
@@ -184,6 +194,8 @@ try {
     await click('[data-page="curriculum"]')
   })
   await visible('studio-curriculum')
+  assert.equal(await menu.count(),1)
+  assert.equal(await currentPage(),'curriculum')
   assert.equal(await page.evaluate(()=>lessonDeck === null),true)
   await delayBundle('B01-09',async()=>{
     await page.locator('studio-practice').filter({hasText:'Loading'}).waitFor()
@@ -234,6 +246,8 @@ try {
   await visible('#plan-filter')
   assert.match(await page.locator('#notice').innerText(),/classic view/)
   assert.equal(await page.locator('studio-study').count(),0)
+  assert.equal(await menu.count(),0)
+  assert.equal(await currentPage(),'curriculum')
   await page.unroute('**/study-*.js')
   await page.route('**/practice-*.js',route=>route.abort())
   await page.goto(base+'?view=dashboard&lesson=B01-09&reference=desu')
@@ -286,6 +300,7 @@ try {
   await checkRecovery(browser,base,staged)
   await checkPlayer(browser,engine,base,staged)
   await checkLayout(browser,engine,base,staged)
+  await checkDialogs(browser,engine,base,staged)
   await checkPractice(browser,engine,base,staged)
   await checkRecording(browser,engine,base,staged)
   await checkShelf(browser,engine,base,staged)

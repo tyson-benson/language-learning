@@ -1,0 +1,29 @@
+@let data = model();
+@if (data.kind === 'audio') {
+  <div class="between">
+    <h2>{{data.language}} audio</h2>
+    <button class="iconbtn" aria-label="Close" (click)="data.close()"><svg studioIcon="close"></svg></button>
+  </div>
+  <p>All pilot lessons use the recorded cast. Outside the pilots, the curriculum and story reader use a {{data.language}} device voice for lines still awaiting recording.</p>
+  <p><label><input #speed type="checkbox" [checked]="data.slow" (change)="data.setSlow(speed.checked)"> Slow down all examples</label></p>
+  <div class="actions">
+    <button class="btn" (click)="data.play(data.example.clip)"><svg studioIcon="audio"></svg> Hear {{data.example.name}}</button>
+  </div>
+  <p role="status" [hidden]="!warning()">{{warning()}}</p>
+  <p class="small">Your microphone is optional. Recordings stay in this tab and are discarded when you leave the exercise.</p>
+  <details>
+    <summary>Meet the {{data.samples.length}} voices</summary>
+    <div class="cast-list">
+      @for (sample of data.samples; track sample.clip) {
+        <button class="link" (click)="data.play(sample.clip)"><svg studioIcon="audio"></svg> {{sample.name}}</button>
+      }
+    </div>
+  </details>
+} @else {
+  <h2>Clear this device?</h2>
+  <p>Remove reading progress, pilot lesson history and scheduled reviews for all four tracks stored in this browser.</p>
+  <div class="actions">
+    <button class="link" (click)="data.close()">Cancel</button>
+    <button class="btn hot" (click)="data.confirm()">Clear practice data</button>
+  </div>
+}

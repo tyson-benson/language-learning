@@ -75,10 +75,11 @@ export async function checkPractice(browser,engine,base,serveMedia) {
     await open('FB02','pilot')
     await button('Rōmaji')
     await compare('expression',widths)
-    await both(async page=>{
+    await both(async (page,view)=>{
       assert.match(await page.locator('.sample').innerText(),/Nan-wa made/)
       await page.locator('.sample .wg-token[lang="ja"]').first().hover()
       await page.locator('#wg-card').waitFor()
+      assert.equal(await page.locator('#wg-card studio-word-card').count(),view==='classic'?0:1)
       assert.match(await page.locator('#wg-description').innerText(),/how many episodes/)
       assert.equal(await page.locator('.sample .wg-match[lang="en"]').innerText(),'Which episode')
       await page.keyboard.press('Escape')

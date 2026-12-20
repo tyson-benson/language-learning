@@ -4,7 +4,6 @@ import {paths} from '../shared/icon.ts'
 const marks = {
   ...paths,
   check:'m4 12 5 5L20 6',
-  close:'M5 5l14 14M19 5 5 19',
   train:'M5 11h14M5 6h14M9 18l-4 4m10-4 4 4M8 21h8M12 6v5M9 14h.4m5.2 0h.4',
   mic:'M5 10v2a7 7 0 0 0 14 0v-2M12 19v3'
 }

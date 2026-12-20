@@ -135,7 +135,7 @@ function signal(msg){$('notice').textContent=msg;$('notice').hidden=false;clearT
 function pronounce(t){return t.replaceAll('snow.deal','スノーディール').replaceAll('何話','なんわ').replaceAll('１話','いちわ').replaceAll('２話','にわ').replaceAll('３話','さんわ').replaceAll('青羽行き','あおばねゆき').replaceAll('青羽','あおばね').replaceAll('桜台行き','さくらだいゆき').replaceAll('金沢行き','かなざわゆき').replaceAll('上演日','じょうえんび')}
 const voice=()=>window.speechSynthesis?.getVoices().find(v=>v.lang.startsWith('ja'))
 let voiceMessage='This browser has no Japanese voice. Use the transcript or enable Japanese speech on your device.'
-function unavailable(){if(Shelf.message("This device has no Japanese voice for this item. You can still use the printed reading."))return;if($('playlines'))stopLines();if($('transcript'))transcript();if($('modal').open){$('modal').querySelector('p').textContent=voiceMessage}else signal(voiceMessage)}
+function unavailable(){if(Shelf.message("This device has no Japanese voice for this item. You can still use the printed reading."))return;if($('playlines'))stopLines();if($('transcript'))transcript();audioWarning(voiceMessage)}
 function say(t,slow=false,done=null){
  stopAudio()
  const ss=window.speechSynthesis
@@ -147,20 +147,59 @@ function say(t,slow=false,done=null){
  u.onend=()=>{if(done)done()}
  try{ss.speak(u)}catch{unavailable()}
 }
+// Keep the native dialog and its focus/keyboard behaviour in both views.
+// A close event is queued, so an immediate reopen can precede the old event.
+const courseDialog = $('modal')
+let dialogView
+function releaseDialog(){
+ dialogView?.destroy()
+ dialogView=undefined
+ courseDialog.replaceChildren()
+}
+function showCourseDialog(model,classic){
+ releaseDialog()
+ courseDialog.setAttribute('aria-label',model.kind==='audio'?'Audio settings':'Clear this device?')
+ dialogView=studioView?.openDialog(courseDialog,model)
+ if(!dialogView)courseDialog.innerHTML=classic()
+ courseDialog.showModal()
+}
+function closeCourseDialog(){courseDialog.close()}
+courseDialog.addEventListener('close',()=>{
+ if(courseDialog.open)return
+ stopAudio()
+ releaseDialog()
+})
+function audioWarning(message){
+ const status=courseDialog.open && courseDialog.querySelector('[role="status"]')
+ if(!status)return signal(message)
+ if(dialogView)dialogView.warn(message)
+ else{status.textContent=message;status.hidden=!message}
+}
+function sampleVoice(clip){
+ audioWarning('')
+ playRecorded(clip)
+}
+function setExampleSpeed(slow){db.slow=slow;save()}
 function settings(){
  lessonDeck?.pause()
- $('modal').innerHTML=`<div class="between"><h2>Japanese audio</h2><button class="iconbtn" aria-label="Close" onclick="stopAudio();$('modal').close()">${icon('close')}</button></div>
+ const clips=Object.keys(recordings)
+ const samples=Object.entries(cast).map(([key,actor])=>({
+   name:actor.name,clip:clips.find(id=>recordings[id].speaker===key)
+ }))
+ const example={name:'Ren',clip:'intro-0'}
+ showCourseDialog({
+   kind:'audio',language:course.languageName,slow:db.slow,samples,example,
+   play:sampleVoice,setSlow:setExampleSpeed,close:closeCourseDialog
+ },()=>`<div class="between"><h2>Japanese audio</h2><button class="iconbtn" aria-label="Close" onclick="closeCourseDialog()">${icon('close')}</button></div>
  <p>All pilot lessons use the recorded cast. Outside the pilots, the curriculum and story reader use a Japanese device voice for lines still awaiting recording.</p>
- <p><label><input type="checkbox" ${db.slow?'checked':''} onchange="db.slow=this.checked;save()"> Slow down all examples</label></p>
- <div class="actions"><button class="btn" onclick="playRecorded('intro-0')">${icon('audio')} Hear Ren</button></div>
+ <p><label><input type="checkbox" ${db.slow?'checked':''} onchange="setExampleSpeed(this.checked)"> Slow down all examples</label></p>
+ <div class="actions"><button class="btn" onclick="sampleVoice('${example.clip}')">${icon('audio')} Hear ${example.name}</button></div>
+ <p role="status" hidden></p>
  <p class="small">Your microphone is optional. Recordings stay in this tab and are discarded when you leave the exercise.</p>
- <details><summary>Meet the 19 voices</summary><div class="cast-list">${Object.entries(cast).map(([key,actor])=>{
-    const sample=Object.keys(recordings).find(id=>recordings[id].speaker===key)
-    return `<button class="link" onclick="playRecorded('${sample}')">${icon('audio')} ${actor.name}</button>`
- }).join('')}</div></details>`
- $('modal').showModal()
+ <details><summary>Meet the ${samples.length} voices</summary><div class="cast-list">${samples.map(({name,clip})=>
+   `<button class="link" onclick="sampleVoice('${clip}')">${icon('audio')} ${name}</button>`
+ ).join('')}</div></details>`)
 }
-$('modal').addEventListener('close',stopAudio)
 
 $('sound').innerHTML=icon('audio')+'<span>Audio</span>'
 Shelf.mount()
@@ -232,7 +271,11 @@ function nav(){
    try { history.replaceState(null,'','#'+tracks[selected].id) } catch {}
  }
  const n=due().length
- $('nav').innerHTML=['learn','curriculum','review','progress'].map((x,i)=>`<button ${page===x?'aria-current="page"':''} data-page="${x}">${['Learn','Curriculum','Review','Progress'][i]}${i===2&&n?'<span class="badge">'+n+'</span>':''}</button>`).join('')
+ function classic(){
+  $('nav').innerHTML=['learn','curriculum','review','progress'].map((x,i)=>`<button ${page===x?'aria-current="page"':''} data-page="${x}">${['Learn','Curriculum','Review','Progress'][i]}${i===2&&n?'<span class="badge">'+n+'</span>':''}</button>`).join('')
+ }
+ if(studioView)studioView.showNavigation($('nav'),{page,due:n},classic)
+ else classic()
 }
 function topPage(){window.scrollTo(0,0);main.focus({preventScroll:true})}
 function lessonLink(id) {
@@ -624,12 +667,26 @@ function progress(){
  <div class="tools"><button class="btn" onclick="go('review',level,selected)">Review this track</button>
  ${progressStore.recovery?`<button class="link" aria-haspopup="dialog" onclick="manageLearner('profile')">Learner profile</button>
  <button class="link" aria-haspopup="dialog" onclick="manageLearner('recovery')">Restore progress</button>`:''}
- <button class="link" onclick="confirmReset()">Reset Japanese progress</button></div>`
+ <button class="link" aria-haspopup="dialog" onclick="confirmReset()">Reset Japanese progress</button></div>`
 }
 
-function confirmReset(){$('modal').innerHTML=`<h2>Clear this device?</h2><p>Remove reading progress, pilot lesson history and scheduled reviews for all four tracks stored in this browser.</p><div class="actions"><button class="link" onclick="$('modal').close()">Cancel</button><button class="btn hot" onclick="db=fresh();selected=0;roleMode='';try{history.replaceState(null,'','#core')}catch{};save(true);$('modal').close();go('progress')">Clear practice data</button></div>`;$('modal').showModal()}
+function confirmReset(){
+ showCourseDialog({kind:'reset',confirm:resetPractice,close:closeCourseDialog},()=>
+   `<h2>Clear this device?</h2><p>Remove reading progress, pilot lesson history and scheduled reviews for all four tracks stored in this browser.</p>
+   <div class="actions"><button class="link" onclick="closeCourseDialog()">Cancel</button><button class="btn hot" onclick="resetPractice()">Clear practice data</button></div>`)
+}
+function resetPractice(){
+ db=fresh()
+ selected=0
+ roleMode=''
+ try{history.replaceState(null,'','#core')}catch{}
+ save(true)
+ closeCourseDialog()
+ go('progress')
+}
 let restoreStudio=false, restoreLesson, restorePractice, restoreReader
 window.addEventListener('pagehide',()=>{
+ if(courseDialog.open){closeCourseDialog();releaseDialog()}
  restoreReader=studioView?.reading
  restorePractice=activePractice?.draw
  restoreLesson=currentAudioLesson?.id

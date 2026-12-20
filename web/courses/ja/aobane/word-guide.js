@@ -216,6 +216,7 @@ const WordGuide = (() => {
       english:db.wordGuide?.english === true
     }
     const card = $('wg-card')
+    let wordCard
     const panel = $('wg-options')
     const sound = pronunciation()
     let active, pinned = false, dismissTimer, previous, listening, keyboardReturn, bilingual = false
@@ -285,6 +286,25 @@ const WordGuide = (() => {
       card.style.top = Math.max(10,Math.min(Math.max(top,y),innerHeight-height-10))+'px'
       card.style.left = Math.max(10,Math.min(box.left+(box.width-width)/2,innerWidth-width-10))+'px'
     }
+    function renderCard(w) {
+      if (typeof studioView !== 'undefined' && studioView?.enabled) {
+        try {
+          wordCard ??= studioView.openWordCard(card,!!transport.practice)
+          if (wordCard) {
+            wordCard.show(w,roles[w.role])
+            // The Angular view is reused, including these transient controls.
+            setting('resume').hidden = true
+            $('wg-status').textContent = ''
+            return
+          }
+        } catch (error) {
+          wordCard?.destroy()
+          wordCard = undefined
+          console.error(error)
+        }
+      }
+      classicCard(w)
+    }
     function show(el,pin = false) {
       clearTimeout(dismissTimer)
       if (pinned && !pin) return
@@ -295,18 +315,7 @@ const WordGuide = (() => {
         const w = lines.get(model).ja[slot]
         const scope = el.closest('.wg-pair')
         scope.querySelectorAll('[data-slot="'+slot+'"]').forEach(other=>other.classList.add('wg-match'))
-        const reading = w.kana === w.text ? '' : `<span lang="ja">${w.kana}</span> · `
-        card.innerHTML = `<div class="wg-setting">
-            <span class="wg-class" data-role="${w.role}">${roles[w.role]}</span>
-            <button type="button" data-wg="close" aria-label="Close word guide">${icon('close')}</button>
-          </div>
-          <div class="wg-head"><strong lang="ja">${w.text}</strong>
-            <span>${reading}${w.roman}</span></div>
-          <div id="wg-description"><b>${w.meaning}</b><p>${w.usage}</p><p>${w.note}</p></div>
-          <div class="wg-setting wg-actions">
-            <button type="button" data-wg="listen">${icon('audio')} Hear word</button>
-            <button type="button" data-wg="resume" hidden>${icon('play')} ${transport.practice?'Resume line':'Resume lesson'}</button>
-          </div><span role="status" id="wg-status"></span>`
+        renderCard(w)
         card.hidden = false
         card.scrollTop = 0
         el.setAttribute('aria-describedby','wg-description')
@@ -317,6 +326,20 @@ const WordGuide = (() => {
         setting('resume').hidden = !transport.active
       }
       place()
+    }
+    function classicCard(w) {
+      const reading = w.kana === w.text ? '' : `<span lang="ja">${w.kana}</span> · `
+      card.innerHTML = `<div class="wg-setting">
+          <span class="wg-class" data-role="${w.role}">${roles[w.role]}</span>
+          <button type="button" data-wg="close" aria-label="Close word guide">${icon('close')}</button>
+        </div>
+        <div class="wg-head"><strong lang="ja">${w.text}</strong>
+          <span>${reading}${w.roman}</span></div>
+        <div id="wg-description"><b>${w.meaning}</b><p>${w.usage}</p><p>${w.note}</p></div>
+        <div class="wg-setting wg-actions">
+          <button type="button" data-wg="listen">${icon('audio')} Hear word</button>
+          <button type="button" data-wg="resume" hidden>${icon('play')} ${transport.practice?'Resume line':'Resume lesson'}</button>
+        </div><span role="status" id="wg-status"></span>`
     }
     function later() {
       clearTimeout(dismissTimer)
@@ -422,6 +445,8 @@ const WordGuide = (() => {
     }
     function close() {
       clear()
+      wordCard?.destroy()
+      wordCard = undefined
       sound.close()
       for (const [event,fn] of Object.entries(handlers)) window.removeEventListener?.(event,fn)
     }
