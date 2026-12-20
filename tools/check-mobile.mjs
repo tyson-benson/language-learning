@@ -117,7 +117,25 @@ export async function checkNativeRecording(browser,engine,base,serveMedia) {
     await pilot.locator('#answers button:nth-child(3)').tap()
     await button('Practise speaking').tap()
     assert.ok(await page.evaluate(()=>navigator.mediaDevices===testTone.devices),'synthetic input installed')
-    assert.ok(await page.evaluate(()=>typeof MediaRecorder==='function'),engine+' requires native MediaRecorder')
+    const native = await page.evaluate(()=>typeof MediaRecorder==='function')
+    if (!native) {
+      // Playwright's Linux WebKit build lacks MediaRecorder. The learner
+      // should still be able to finish both turns without requesting input.
+      assert.equal(engine,'webkit','Chromium must exercise the native recorder')
+      await button('Record myself').tap()
+      await pilot.locator('#clip [role=status]').filter({hasText:'Microphone unavailable'}).waitFor()
+      assert.equal(await page.evaluate(()=>testTone.context),undefined)
+      assert.equal(await pilot.locator('#clip audio').count(),0)
+      await button('See one possible answer').tap()
+      await button('Listen to the model').waitFor()
+      await button('Hear the reply').tap()
+      await button('Compare and self-assess').tap()
+      await button('With help').tap()
+      await button('Review expressions').waitFor()
+      assert.deepEqual(errors,[])
+      console.log(engine,'no native MediaRecorder, speaking fallback and completion passed')
+      return
+    }
     await button('Record myself').tap()
     const stop = button('Stop recording')
     await stop.waitFor()

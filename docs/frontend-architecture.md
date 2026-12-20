@@ -113,7 +113,7 @@ The [recovery check](../tools/check-recovery.mjs) crosses from classic to the da
 
 The [interactive journey](../tools/check-screens.mjs) saves and grades an expression, checks progress, opens the reference shelf and practice, follows a direct Advanced link, saves through Ways inside a filtered module and changes tracks to read a scene. Use touchscreen hardware for final checks of native controls, keyboard focus, font rendering and audio interruption.
 
-The [mobile checks](../tools/check-mobile.mjs) use a touch viewport for playback, Kana interruption, transcript seeking, landscape layout and bookmark restoration. A generated tone exercises the browser’s native recorder, replay and cleanup without accessing a microphone. Run just these checks with `npm run test:browser -- webkit --mobile-only` or substitute `chromium`.
+The [mobile checks](../tools/check-mobile.mjs) use a touch viewport for playback, Kana interruption, transcript seeking, landscape layout and bookmark restoration. Chromium must record and replay a generated tone using its native recorder, then release the track and recording URL. WebKit runs this check when supported. The Linux WebKit build lacks `MediaRecorder`, so it checks the unavailable message and completion of both speaking turns without a recording. Both browsers also exercise permission changes and interruptions with a simulated recorder. These checks never access a microphone. Run just these checks with `npm run test:browser -- webkit --mobile-only` or substitute `chromium`.
 
 ## Rollout and recovery
 

@@ -67,7 +67,10 @@ async function run() {
   const staged = release && {url:release.base+'/**',handle:serveMedia}
   await checkMobile(browser,engine,base,staged)
   await checkNativeRecording(browser,engine,base,staged)
-  if (process.argv.includes('--mobile-only')) return
+  if (process.argv.includes('--mobile-only')) {
+    await checkRecording(browser,engine,base,staged)
+    return
+  }
 
   const viewport=engine==='webkit'?{width:390,height:844}:{width:1220,height:900}
   const page=await browser.newPage({viewport,hasTouch:engine==='webkit',acceptDownloads:true})
