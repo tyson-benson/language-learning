@@ -5,7 +5,8 @@
 .heading h2{font-size:24px;line-height:1.2;margin:3px 0 0}
 .link{min-height:44px}
 .hint,.download{font-size:14px;color:var(--muted)}
-.download{margin-top:20px;padding-top:8px;border-top:1px solid var(--line)}
+.download,[data-guest-preview]{margin-top:20px;padding-top:8px;border-top:1px solid var(--line)}
+[data-guest-preview] p{margin-top:4px}
 [role=alert]{color:#97351e}
 table{width:100%;font-size:15px;margin-top:14px;border-collapse:collapse}
 td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}

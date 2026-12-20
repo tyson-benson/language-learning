@@ -15,7 +15,35 @@
     }
     <p class="hint">Save edits before switching. Closing this window ends access to the test profile here.</p>
   }
-  <learner-profile [context]="profile()" />
+  <learner-profile #editor [context]="profile()" />
+  @if (identity(); as account) {
+    @if (editor.verifiedSession() === account.session) {
+      <section data-guest-preview>
+        <button type="button" class="link" [attr.aria-expanded]="!!guest()" aria-controls="guest-preview"
+          (click)="toggleGuest(account)">{{guest() ? 'Hide guest progress' : 'Preview guest progress'}}</button>
+        <div id="guest-preview" aria-live="polite">
+          @if (guest(); as view) {
+            @switch (view.status) {
+              @case ('loading') { <p role="status">Checking the guest save…</p> }
+              @case ('empty') { <p role="status">No guest progress is saved for this course in this browser.</p> }
+              @case ('conflict') { <p role="alert">Guest progress needs checking. Close this window and use Restore progress to review the browser copies.</p> }
+              @case ('unavailable') { <p role="alert">Couldn’t verify this guest save. Check that the course and browser storage are available, then try again.</p> }
+              @case ('ready') {
+                <p class="hint"><strong>{{dashboard.studio.reader.course.title}}</strong> · These totals include anyone who studied as a guest in this browser. Saving your profile leaves this progress on this device.</p>
+                <table aria-label="Guest progress on this device">
+                  <tbody>
+                    @for (item of metrics; track item[0]) {
+                      <tr><th scope="row">{{item[1]}}</th><td>{{view.counts[item[0]]}}</td></tr>
+                    }
+                  </tbody>
+                </table>
+              }
+            }
+          }
+        </div>
+      </section>
+    }
+  }
 } @else {
   @if (busy()) { <p role="status">{{applying ? 'Restoring progress…' : 'Checking progress…'}}</p> }
   @if (sources(); as options) {

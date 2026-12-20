@@ -22,6 +22,8 @@ export type ProfileContext = {
 export class LearnerProfile implements OnChanges, OnDestroy {
   readonly context = input.required<ProfileContext>()
   readonly draft = signal<Profile | undefined>(undefined)
+  // A successful popup alone does not confirm that the API accepted this account.
+  readonly verifiedSession = signal<AbortSignal | undefined>(undefined)
   readonly busy = signal(false)
   readonly error = signal('')
   readonly message = signal('')
@@ -36,6 +38,7 @@ export class LearnerProfile implements OnChanges, OnDestroy {
   private session?: AbortSignal
 
   private readonly expire = () => {
+    this.verifiedSession.set(undefined)
     this.store = undefined
     this.draft.set(undefined)
     this.busy.set(false)
@@ -43,6 +46,7 @@ export class LearnerProfile implements OnChanges, OnDestroy {
     this.error.set(new SessionError().message)
   }
   private detach() {
+    this.verifiedSession.set(undefined)
     this.store = undefined
     this.session?.removeEventListener('abort', this.expire)
   }
@@ -75,6 +79,7 @@ export class LearnerProfile implements OnChanges, OnDestroy {
       if (!identity && slow !== undefined) this.settings.speechSpeed = slow ? 'slow' : 'natural'
       if (!identity && readingAid) this.settings.readingAid = readingAid
       this.draft.set(profile)
+      this.verifiedSession.set(identity?.session)
     } catch (error) {
       if (store !== this.store) return
       if (error instanceof SessionError) return this.expire()
