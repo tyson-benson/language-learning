@@ -9,6 +9,7 @@ import {gzipSync} from 'node:zlib'
 import {build} from 'esbuild'
 import {transformAsync} from '@babel/core'
 import linker from '@angular/compiler-cli/linker/babel'
+import {buildIdentity} from './build-identity.mjs'
 
 const output = 'dist/site'
 const index = join(output, 'index.html')
@@ -55,7 +56,8 @@ const split = await build({
   ...options, format:'esm', splitting:true, outdir:'dist/chunks',
   entryPoints:{
     dashboard:'dist/shell/shell.js', study:'dist/shell/study.js', practice:'dist/shell/practice/practice.js',
-    shelf:'dist/shell/shelf/shelf.js', reader:'dist/shell/reader/mount.js'
+    shelf:'dist/shell/shelf/shelf.js', reader:'dist/shell/reader/mount.js',
+    learner:'dist/shell/learner/panel.js'
   }
 })
 const modules = new Map(split.outputFiles.map(file=>[basename(file.path), file.text]))
@@ -85,6 +87,7 @@ const study = await save('study', await classic('Study',modules.get('study.js'))
 const practice = await save('practice', await classic('Practice',modules.get('practice.js')),16000)
 const shelf = await save('shelf', await classic('Shelf',modules.get('shelf.js')),14000)
 const reader = await save('reader', await classic('Reader',modules.get('reader.js')),6000)
+const learner = await save('learner', await classic('Learner',modules.get('learner.js')),18000)
 const service = await build({...options, entryPoints:['dist/shell/bridge.js'],format:'iife',globalName:'LearningShell'})
 const bridge = await save('studio',service.outputFiles[0].contents,16000)
 const revision = sha(Buffer.concat(await Promise.all([
@@ -92,6 +95,6 @@ const revision = sha(Buffer.concat(await Promise.all([
   'web/courses/ja/aobane/course-map.js',
   'courses/ja/aobane/shared/word-recordings.json'
 ].map(path => readFile(path)))))
-const attributes = Object.entries({dashboard, study, practice, shelf, reader, revision})
+const attributes = Object.entries({dashboard, study, practice, shelf, reader, learner, revision, ...await buildIdentity()})
   .map(([name,value])=>`data-${name}="${value}"`).join(' ')
 await writeFile(index, html.replace(marker, `<script id="learning-shell" src="${bridge}" ${attributes} defer></script>`))

@@ -1,0 +1,86 @@
+import {CacheLookupPolicy, type AccountInfo, type IPublicClientApplication} from '@azure/msal-browser'
+
+export type Identity = {
+  apiOrigin: string
+  session: AbortSignal
+  token(): Promise<string | null>
+}
+export type SignIn = {
+  login(): Promise<Identity>
+  logout(): Promise<void>
+  dispose(): void
+}
+
+type Client = Pick<IPublicClientApplication, 'loginPopup' | 'acquireTokenSilent' | 'logoutPopup' | 'clearCache'>
+
+// One dialog owns one memory-only client. Pin every silent request to the
+// account selected in its popup. Never choose the first account in a cache.
+export function signIn(client: Client, apiOrigin: string, scope: string): SignIn {
+  const scopes = [scope]
+  let active: {account: AccountInfo; controller: AbortController} | undefined
+  let disposed = false
+  let busy = false
+
+  function end() {
+    const current = active
+    active = undefined
+    current?.controller.abort()
+    return current
+  }
+  const forget = () => client.clearCache().catch(() => {})
+
+  return {
+    async login() {
+      if (busy || disposed || active) throw Error('Sign-in unavailable')
+      busy = true
+      try {
+        const {account} = await client.loginPopup({scopes, prompt:'login'})
+        if (disposed || !account?.homeAccountId) throw Error('Sign-in ended')
+        const controller = new AbortController()
+        active = {account, controller}
+        const session = controller.signal
+        return {
+          apiOrigin, session,
+          async token() {
+            if (session.aborted) return null
+            try {
+              const result = await client.acquireTokenSilent({
+                account, scopes, cacheLookupPolicy:CacheLookupPolicy.AccessTokenAndRefreshToken
+              })
+              if (session.aborted) return null
+              if (result.account.homeAccountId === account.homeAccountId &&
+                result.account.localAccountId === account.localAccountId && result.account.tenantId === account.tenantId &&
+                result.accessToken) return result.accessToken
+            } catch { /* Require another explicit sign-in. */ }
+            if (!session.aborted) {
+              end()
+              await forget()
+            }
+            return null
+          }
+        }
+      } catch {
+        await forget()
+        throw Error('Sign-in did not complete')
+      } finally { busy = false }
+    },
+
+    async logout() {
+      const current = end()
+      if (!current) return
+      busy = true
+      try {
+        await client.logoutPopup({account:current.account})
+      } finally {
+        await forget()
+        busy = false
+      }
+    },
+
+    dispose() {
+      disposed = true
+      end()
+      void forget()
+    }
+  }
+}

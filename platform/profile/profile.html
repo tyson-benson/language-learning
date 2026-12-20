@@ -1,0 +1,99 @@
+@if (draft(); as profile) {
+  <p class="scope">
+    @if (context().identity) {
+      <b>Test account</b> · Settings can disappear when the server restarts. Guest lessons and reviews stay in this browser.
+    } @else {
+      <b>This browser only</b> · Anyone using this browser profile can see your settings and lessons.
+    }
+  </p>
+  <form #editor (submit)="$event.preventDefault(); save(profile)" autocomplete="off">
+    <fieldset [disabled]="busy()">
+      <legend>Across all courses</legend>
+      <div class="fields">
+        <label>Display name
+          <input #name maxlength="60" placeholder="Optional" [value]="profile.displayName"
+            (input)="profile.displayName = name.value; changed()">
+        </label>
+        <label>Daily goal (minutes)
+          <input #goal type="number" inputmode="numeric" required min="1" max="1440" [value]="profile.dailyMinutes"
+            (input)="profile.dailyMinutes = goal.valueAsNumber; changed()">
+        </label>
+        <label class="full">Time zone
+          <select #zone (change)="profile.timeZone = zone.value; changed()">
+            @for (item of zones; track item) {
+              <option [value]="item" [selected]="item === profile.timeZone">{{item.replaceAll('_',' ')}}</option>
+            }
+          </select>
+        </label>
+      </div>
+    </fieldset>
+    <fieldset [disabled]="busy()">
+      <legend>Language preferences</legend>
+      <div class="fields">
+        @if (languages.length > 1) {
+          <label class="full">Language
+            <select #language (change)="editor.reportValidity() ? selectLanguage(profile, language.value) : language.value = settings.language">
+              @for (item of languages; track item.language) {
+                <option [value]="item.language" [selected]="item.language === settings.language">{{item.languageName}}</option>
+              }
+            </select>
+          </label>
+        }
+        <label>Level
+          <select #level [value]="settings.level" (change)="settings.level = $any(level.value); changed()">
+            <option value="beginner">Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </label>
+        <label>{{courses[0]?.languageName}} goal (minutes)
+          <input #minutes type="number" inputmode="numeric" required min="1" max="1440" [value]="settings.dailyMinutes"
+            (input)="settings.dailyMinutes = minutes.valueAsNumber; changed()">
+        </label>
+        @if (settings.language === 'ja') {
+          <label>Reading aid
+            <select #reading [value]="settings.readingAid" (change)="settings.readingAid = $any(reading.value); changed()">
+              <option value="none">None</option>
+              <option value="kana">Kana</option>
+              <option value="romaji">Rōmaji</option>
+            </select>
+          </label>
+        }
+        <label>Speech speed
+          <select #speed [value]="settings.speechSpeed" (change)="settings.speechSpeed = $any(speed.value); changed()">
+            <option value="natural">Natural</option>
+            <option value="slow">Slow</option>
+          </select>
+        </label>
+      </div>
+    </fieldset>
+    <fieldset [disabled]="busy()">
+      <legend>Courses</legend>
+      @for (course of courses; track course.id) {
+        <div class="course">
+          <span><strong>{{course.title}}</strong>
+            <small>{{course.languageName}}{{course.id === current.id ? ' · Current course' : ''}}</small>
+          </span>
+          @if (saved(course.id)) {
+            @if (course.id !== current.id && !dirty() && !busy()) {
+              <a class="link" [href]="link(course.id)">Open {{course.title}}{{context().identity ? ' as guest' : ''}}</a>
+            } @else {
+              <span class="tag">Enrolled</span>
+            }
+          } @else if (added(profile, course.id)) {
+            <small>Save to enrol</small>
+          } @else {
+            <button type="button" class="btn outline" (click)="add(profile, course)">Enrol</button>
+          }
+        </div>
+      }
+    </fieldset>
+    <div class="save">
+      <button class="btn" type="submit" [disabled]="busy()">{{busy() ? 'Saving…' : 'Save profile'}}</button>
+      <span role="status">{{message() || (dirty() && !error() ? 'Unsaved changes' : '')}}</span>
+    </div>
+  </form>
+} @else if (busy()) {
+  <p role="status">Loading profile…</p>
+}
+@if (error()) { <p role="alert">{{error()}}</p> }

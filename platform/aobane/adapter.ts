@@ -48,6 +48,7 @@ export interface AobaneController {
   read(): void
   status: Studio['sync']['status']
   backup?: () => Promise<string>
+  manage?: Studio['progress']['manage']
   changeCourse(id: string): void
   useClassic(): void
 }
@@ -121,7 +122,7 @@ export function aobane(controller: AobaneController): Studio {
       currentTrack: () => tracks[controller.selected()]!.id,
       lastSession: track => controller.progress().lastSession?.[track],
       hasReadingProgress: track => track === 'love' && controller.progress().lastChapter != null,
-      backup: controller.backup
+      backup: controller.backup, manage: controller.manage
     },
     media: {
       prepare: id => controller.warmLesson(audioId(id)),

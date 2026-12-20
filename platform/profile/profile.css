@@ -1,0 +1,17 @@
+:host{display:block;overflow-wrap:anywhere}
+.scope{font-size:15px;background:var(--paper);padding:12px 14px;margin:0;border-radius:12px}
+.scope b,.save span{color:var(--teal)}
+fieldset{border:0;padding:0;margin:22px 0 0;min-width:0}
+legend{padding:0;margin:0 0 12px;font-weight:700;font-size:18px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:12px 16px}
+.full{grid-column:1/-1}
+label{display:flex;flex-direction:column;justify-content:space-between;gap:5px;font-size:14px;font-weight:700;min-width:0}
+input,select{width:100%;min-width:0;min-height:46px;background:white;font-size:16px;font-weight:400;border:1px solid #abc2bf;border-radius:10px;padding:8px 10px}
+select:focus-visible,a:focus-visible{outline:3px solid #e77537;outline-offset:3px}
+.course,.save{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center}
+.course{justify-content:space-between;min-height:48px}
+.course+.course{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+small{display:block}
+a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.save{border-top:1px solid var(--line);padding-top:16px;margin-top:18px;font-size:14px}
+[role=alert]{color:#882b1d}

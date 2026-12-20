@@ -29,6 +29,7 @@ export interface ProgressService {
   lastSession(track: string): string | undefined
   hasReadingProgress?(track: string): boolean
   backup?(): Promise<string>
+  manage?(panel: 'profile' | 'recovery'): void
 }
 export interface ReviewScheduler {
   summary(now: number): { due: number; total: number }

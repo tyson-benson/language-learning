@@ -1,0 +1,82 @@
+<div class="heading">
+  <div>
+    <div class="label">{{panel === 'profile' ? 'Learning studio' : dashboard.studio.reader.course.title}}</div>
+    <h2>{{panel === 'profile' ? 'Learner profile' : 'Restore progress'}}</h2>
+  </div>
+  <button class="link" [disabled]="applying" (click)="dialog.close()">Close</button>
+</div>
+@if (error()) { <p role="alert">{{error()}}</p> }
+@if (panel === 'profile') {
+  @if (provider(); as client) {
+    @if (identity()) {
+      <button class="link" [disabled]="busy()" (click)="signOut(client)">Sign out</button>
+    } @else {
+      <button class="link" [disabled]="busy()" (click)="signIn(client)">Sign in to a test profile</button>
+    }
+    <p class="hint">Save edits before switching. Closing this window ends access to the test profile here.</p>
+  }
+  <learner-profile [context]="profile()" />
+} @else {
+  @if (busy()) { <p role="status">{{applying ? 'Restoring progress…' : 'Checking progress…'}}</p> }
+  @if (sources(); as options) {
+    @if (preview(); as view) {
+      <p><b>{{view.label}}</b>
+        @if (view.candidate.exportedAt; as date) { · {{formatted(date)}} }
+      </p>
+      <table>
+        <thead><tr><th scope="col">Progress</th><th scope="col">Now</th><th scope="col">After</th></tr></thead>
+        <tbody>
+          @for (item of metrics; track item[0]) {
+            <tr><th scope="row">{{item[1]}}</th><td>{{current()?.[item[0]] ?? '–'}}</td><td>{{view.summary[item[0]]}}</td></tr>
+          }
+        </tbody>
+      </table>
+      @if (view.summary.unknown.length) {
+        <p role="alert">This edition can’t restore {{view.summary.unknown.length}} unrecognised items. Try the matching course edition.</p>
+        <p>{{view.summary.unknown.slice(0,5).join(', ')}}</p>
+      } @else if (view.same) {
+        <p role="status">This backup already matches your progress. Nothing has changed.</p>
+      } @else {
+        <p>This replaces all four tracks on this device, including practice turns, audio positions and review dates. Your learner profile stays the same.</p>
+        @if (current() || options.local) {
+          <p class="hint">One previous save is kept for undo until the next restore or reset.</p>
+        } @else {
+          <p role="alert">Your current progress can’t be verified. You may be unable to undo this restore.</p>
+        }
+      }
+      <div class="choices">
+        @if (!view.summary.unknown.length && !view.same) {
+          <button class="btn" [disabled]="busy()" (click)="apply(view)">Replace progress</button>
+        }
+        <button class="link" [disabled]="busy()" (click)="preview.set(undefined); error.set('')">Back</button>
+      </div>
+    } @else {
+      <p>Compare a backup with your progress before replacing anything. Files stay on this device.</p>
+      @if (options.mirror; as mirror) {
+        <p role="alert">The browser’s two copies disagree. Review the available saves before continuing.</p>
+        <div class="choices">
+          <button class="btn outline" [disabled]="busy()" (click)="choose('Browser backup',mirror)">Preview browser backup</button>
+          @if (options.local; as local) {
+            <button class="link" [disabled]="busy()" (click)="choose('Local save',local)">Keep local save</button>
+          }
+        </div>
+      }
+      @if (options.file) {
+        <div class="choices">
+          <input #upload type="file" hidden accept=".json,application/json"
+            (change)="upload.files?.[0] && choose('Backup file',upload.files![0]!); upload.value=''">
+          <button class="btn" [disabled]="busy()" (click)="upload.click()">Choose backup file</button>
+          @if (options.undo; as undo) {
+            <button class="link" [disabled]="busy()" (click)="choose('Previous save',undo)">Undo last restore</button>
+          }
+        </div>
+      }
+      @if (options.current && dashboard.studio.sync.status() === 'device') {
+        <div class="download">
+          <button class="link" (click)="dashboard.download()">Download current progress</button>
+          <div role="status">{{dashboard.message()}}</div>
+        </div>
+      }
+    }
+  }
+}

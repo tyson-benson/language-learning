@@ -232,3 +232,103 @@ test('a damaged last-session reference cannot replace a valid backup', async () 
   assert.equal(storage.getItem(key),good)
   await guest.close()
 })
+
+test('replacing a save is explicit, preserves grades and bookmarks and allows undo after reload', async () => {
+  const {open,inspect,storage,key} = fixture()
+  const store = await open()
+  const before = fresh()
+  store.save(before)
+  before.sessions[0].done = true
+  store.save(before)
+  const options = await store.recovery()
+  const first = await inspect()
+  assert.equal(first.events.length,1)
+  const next = {...fresh(), history:12, cards:{'0-0':{at:123456789,stage:4}},
+    meetRen:{chapterId:'C02',cueId:'Q003',cueOffset:.12,position:3.2}}
+  const file = JSON.stringify({version:1,language:'ja',courseId:course.id,exportedAt:12,state:next})
+  assert.throws(() => options.file(file.replace('ja-aobane','ja-other')))
+  const view = options.file(file)
+  assert.deepEqual(view.state,next)
+  assert.equal(storage.getItem(key),first.raw)
+  assert.deepEqual(await inspect(),first)
+  await view.apply()
+  assert.equal(store.save(before),false)
+  const reread = await open()
+  assert.equal(reread.health,'mirrored')
+  assert.deepEqual(parseGuestBackup(await reread.backup(),course),next)
+  assert.deepEqual((await inspect()).events,[])
+  const undo = (await reread.recovery()).undo
+  assert.deepEqual(undo.state,before)
+  await undo.apply()
+  const original = await open()
+  assert.deepEqual(parseGuestBackup(await original.backup(),course),before)
+  original.reset(fresh())
+  assert.equal((await original.recovery()).undo,undefined)
+  assert.equal(storage.getItem(key+'.before-restore'),null)
+  await original.close()
+})
+
+test('a broken or missing primary needs an explicit choice to recover the mirror',async () => {
+  for (const bad of ['{broken',null]) {
+    const {open,storage,key,inspect} = fixture()
+    const store = await open()
+    store.save({...fresh(),history:33})
+    await store.close()
+    if (bad) storage.setItem(key,bad)
+    else storage.removeItem(key)
+    const broken = await open()
+    const view = (await broken.recovery()).mirror
+    assert.equal(view.state.history,33)
+    assert.equal(storage.getItem(key),bad)
+    await view.apply()
+    const next = await open()
+    assert.equal(next.load(fresh).history,33)
+    assert.equal((await inspect()).raw,storage.getItem(key))
+    await next.close()
+  }
+})
+
+test('a concurrent edit or insufficient space invalidates replacement without losing the original',async () => {
+  for (const failure of ['stale','quota','undo']) {
+    const {open,storage,key,inspect} = fixture()
+    const store = await open()
+    store.save({...fresh(),history:1})
+    const options = await store.recovery()
+    const view = options.file(JSON.stringify({version:1,language:'ja',courseId:course.id,exportedAt:1,state:fresh()}))
+    if (failure === 'stale') {
+      const other = await open()
+      other.save({...fresh(),history:3})
+      await other.close()
+    } else {
+      const write = storage.setItem
+      storage.setItem = (k,value) => {
+        if (k === (failure === 'quota' ? key : key+'.before-restore')) throw Error('Quota')
+        write(k,value)
+      }
+    }
+    const original = await inspect()
+    await assert.rejects(view.apply())
+    assert.equal(storage.getItem(key),original.raw)
+    assert.deepEqual(await inspect(),original)
+    assert.equal(storage.getItem(key+'.before-restore'),null)
+    await store.close()
+  }
+})
+
+test('two conflicting valid copies require a choice and preserve the other for undo',async () => {
+  const {open,storage,key} = fixture()
+  const store = await open()
+  store.save({...fresh(),history:15})
+  await store.close()
+  storage.setItem(key,JSON.stringify({...JSON.parse(storage.getItem(key)),history:8}))
+  const conflict = await open()
+  const options = await conflict.recovery()
+  assert.equal(options.file,undefined)
+  assert.equal(options.local.state.history,8)
+  assert.equal(options.mirror.state.history,15)
+  await options.local.apply()
+  const restored = await open()
+  assert.equal(restored.load(fresh).history,8)
+  assert.equal((await restored.recovery()).undo.state.history,15)
+  await restored.close()
+})

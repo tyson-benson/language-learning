@@ -28,6 +28,7 @@ export interface ProgressApi {
   review(): void
   openTopic(id: string, trigger: HTMLElement): void
   confirmReset(): void
+  manage?(panel: 'profile' | 'recovery'): void
 }
 
 const speaking = {

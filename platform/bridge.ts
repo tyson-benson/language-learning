@@ -1,6 +1,8 @@
 // The only script required by the classic course. Defer Angular and the
 // feature bundles until requested, even in an extracted offline ZIP.
 export {openGuestStore} from './guest-store.ts'
+export {guestLanguage} from './profile/model.ts'
+import type * as Learner from './learner/panel.ts'
 import {aobane, type AobaneController} from './aobane/adapter.ts'
 import type {PlayerPage, PlayerState} from './player/model.ts'
 import type {Page} from './pages.ts'
@@ -13,13 +15,15 @@ import type * as Reader from './reader/mount.ts'
 import type {ReaderApi} from './reader/reader.ts'
 
 declare const LearningShelf: typeof Shelf
+declare const LearningLearner: typeof Learner
+declare const LearningIdentity: typeof import('./identity/browser.ts')
 declare const LearningReader: typeof Reader
 declare const LearningDashboard: typeof Dashboard
 declare const LearningPractice: typeof Practice
 declare const LearningStudy: typeof Study
 type Shell = Awaited<ReturnType<typeof Dashboard.mount>>
 type Screen = 'dashboard' | 'study' | 'practice' | 'reader'
-type Bundle = Screen | 'shelf'
+type Bundle = Screen | 'shelf' | 'learner' | 'identity'
 const tag = document.currentScript as HTMLScriptElement
 export const revision = tag.dataset['revision']
 const scripts = new Map<Bundle, Promise<void>>()
@@ -54,6 +58,48 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
   let feature: HTMLElement | undefined
   let child: DashboardView | undefined
   let destroyPractice: (() => void) | undefined
+
+  function application() {
+    return live ?? (pending ??= load('dashboard')
+      .then(() => LearningDashboard.mount(host, aobane(controller), read))
+      .then(view => live = view)
+      .finally(() => { pending = undefined }))
+  }
+
+  async function openLearner(panel: Learner.Panel, context: Learner.Context) {
+    const dialog = document.createElement('dialog')
+    dialog.className = 'learner-dialog'
+    dialog.setAttribute('aria-label', panel === 'profile' ? 'Learner profile' : 'Restore progress')
+    dialog.textContent = 'Loading…'
+    document.body.append(dialog)
+    dialog.showModal()
+    let destroy: (() => void) | undefined
+    const close = () => {
+      window.removeEventListener('pagehide', close)
+      dialog.removeEventListener('close', close)
+      destroy?.()
+      dialog.remove()
+    }
+    dialog.addEventListener('close', close)
+    window.addEventListener('pagehide', close)
+    try {
+      const shell = await application()
+      if (!dialog.isConnected || !dialog.open) return
+      await load('learner')
+      if (!dialog.isConnected || !dialog.open) return
+      const authenticate = panel === 'profile' && tag.dataset['identity'] && location.protocol === 'https:'
+        ? async () => { await load('identity'); return LearningIdentity.prepare() } : undefined
+      destroy = LearningLearner.mount(shell.app, dialog, panel, context, authenticate)
+    } catch {
+      if (!dialog.isConnected || !dialog.open) return
+      const button = document.createElement('button')
+      button.className = 'link'
+      button.textContent = 'Close'
+      button.onclick = () => dialog.close()
+      dialog.replaceChildren('Could not load these tools. Reconnect and try again. ', button)
+      button.focus()
+    }
+  }
 
   function read(): Page {
     if (!host.isConnected) return {name:'idle'}
@@ -119,11 +165,7 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     // Synchronous when warm to retain user activation for play and recording.
     if (live && loaded.has(bundle)) return start()
     target.textContent = 'Loading…'
-    const application = live ?? (pending ??= load('dashboard')
-      .then(() => LearningDashboard.mount(host, aobane(controller), read))
-      .then(view => live = view)
-      .finally(() => { pending = undefined }))
-    Promise.resolve(application)
+    Promise.resolve(application())
       .then(() => request === generation && bundle !== 'dashboard' ? load(bundle) : undefined)
       .then(start, fail)
   }
@@ -204,7 +246,7 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     return true
   }
   return {
-    show, showPlayer, showPractice, showReader, openShelf, hide, toggle, refresh,
+    show, showPlayer, showPractice, showReader, openShelf, openLearner, hide, toggle, refresh,
     get reading() { return feature?.localName === 'studio-reader' },
     get enabled() { return enabled },
     get visible() { return host.isConnected || feature?.localName === 'studio-study' }

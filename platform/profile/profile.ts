@@ -1,0 +1,127 @@
+import {Component, input, signal, type OnChanges, type OnDestroy} from '@angular/core'
+import type {Identity} from '../identity/session.ts'
+import type {Course} from '../studio.ts'
+import {courseLink, enrol, languageSettings, type Language, type Profile} from './model.ts'
+import {accountProfiles, guestProfiles, ProfileError, SessionError, type ProfileStore} from './store.ts'
+
+export type ProfileContext = {
+  catalog: readonly Course[]
+  courseId: string
+  identity?: Identity
+  slow?: boolean
+  onSaved?: (settings: Language) => void
+}
+
+@Component({
+  selector:'learner-profile',
+  templateUrl:'./profile.html',
+  styleUrl:'./profile.css'
+})
+export class LearnerProfile implements OnChanges, OnDestroy {
+  readonly context = input.required<ProfileContext>()
+  readonly draft = signal<Profile | undefined>(undefined)
+  readonly busy = signal(false)
+  readonly error = signal('')
+  readonly message = signal('')
+  readonly dirty = signal(false)
+  languages: Course[] = []
+  courses: readonly Course[] = []
+  zones: string[] = []
+  settings!: Language
+  current!: Course
+  private enrolled = new Set<string>()
+  private store?: ProfileStore
+  private session?: AbortSignal
+
+  private readonly expire = () => {
+    this.store = undefined
+    this.draft.set(undefined)
+    this.busy.set(false)
+    this.message.set('')
+    this.error.set(new SessionError().message)
+  }
+  private detach() {
+    this.store = undefined
+    this.session?.removeEventListener('abort', this.expire)
+  }
+  ngOnDestroy() { this.detach() }
+  ngOnChanges() {
+    this.detach()
+    this.draft.set(undefined)
+    this.error.set('')
+    this.message.set('')
+    this.dirty.set(false)
+    void this.open()
+  }
+
+  private async open() {
+    const {catalog, courseId, identity, slow} = this.context()
+    this.busy.set(true)
+    let store: ProfileStore | undefined
+    try {
+      this.session = identity?.session
+      if (this.session?.aborted) return this.expire()
+      this.session?.addEventListener('abort', this.expire, {once:true})
+      store = this.store = identity ? accountProfiles(identity) : guestProfiles()
+      const profile = await store.load()
+      if (store !== this.store) return
+      this.current = catalog.find(item => item.id === courseId)!
+      this.languages = catalog.filter((item, i) => catalog.findIndex(c => c.language === item.language) === i)
+      this.zones = [...new Set([profile.timeZone, 'UTC', ...(Intl.supportedValuesOf?.('timeZone') ?? [])])]
+      this.enrolled = new Set(profile.enrolments.map(item => item.course))
+      this.selectLanguage(profile, this.current.language)
+      if (!identity && slow !== undefined) this.settings.speechSpeed = slow ? 'slow' : 'natural'
+      this.draft.set(profile)
+    } catch (error) {
+      if (store !== this.store) return
+      if (error instanceof SessionError) return this.expire()
+      this.error.set(identity ? 'Could not load your account. Reopen your profile to try again.'
+        : 'Could not read this profile. Check browser storage. Your existing data is unchanged.')
+    } finally {
+      if (store === this.store) this.busy.set(false)
+    }
+  }
+
+  selectLanguage(profile: Profile, language: string) {
+    this.courses = this.context().catalog.filter(item => item.language === language)
+    this.settings = languageSettings(profile, language)
+  }
+  saved(id: string) { return this.enrolled.has(id) }
+  added(profile: Profile, id: string) { return profile.enrolments.some(item => item.course === id) }
+  add(profile: Profile, course: Course) {
+    enrol(profile, course)
+    this.changed()
+  }
+  link(id: string) { return courseLink(this.context().catalog, id, location.search) }
+  changed() {
+    this.dirty.set(true)
+    this.message.set('')
+    this.error.set('')
+  }
+
+  async save(profile: Profile) {
+    const store = this.store
+    if (!store || this.busy()) return
+    this.busy.set(true)
+    this.error.set('')
+    this.message.set('')
+    try {
+      profile.displayName = profile.displayName.trim()
+      await store.save(profile)
+      if (store !== this.store) return
+      this.enrolled = new Set(profile.enrolments.map(item => item.course))
+      this.dirty.set(false)
+      const {identity, onSaved} = this.context()
+      this.message.set(identity ? 'Profile saved to your test account.' : 'Profile saved in this browser.')
+      if (!identity) onSaved?.({...languageSettings(profile, this.current.language)})
+    } catch (error) {
+      if (store !== this.store) return
+      if (error instanceof SessionError) return this.expire()
+      this.error.set(error instanceof ProfileError ? error.message : this.context().identity
+        ? 'Could not confirm the save. Check your connection and reopen your profile.'
+        : 'Could not save the profile. Check browser storage and available space.')
+    } finally {
+      if (store === this.store) this.busy.set(false)
+    }
+  }
+}

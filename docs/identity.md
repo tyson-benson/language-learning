@@ -1,0 +1,57 @@
+# Sign in to a staging profile
+
+The normal build is guest-only. It emits no identity bundle or redirect page.
+The optional staging build gives a test learner access to the [profile API](learner-api.md).
+The API's test store can lose every profile on a restart. Course saves, review
+cards, backups and recordings stay on the device. Signing in does not transfer
+guest work or make a shared browser's guest data private.
+
+## Configure a separate staging tenant
+
+1. In Microsoft Entra External ID, [register two applications](https://learn.microsoft.com/entra/identity-platform/quickstart-register-app).
+   Use separate IDs for the single-page app and API. For the API, request v2 access tokens
+   and [expose the delegated scope](https://learn.microsoft.com/entra/identity-platform/scenario-protected-web-api-expose-scopes)
+   `api://<api-application-id>/profile.readwrite`. Add that delegated permission to
+   the SPA and have the tenant administrator grant consent. No client secret or
+   application permission belongs in this browser flow.
+2. Register the exact HTTPS staging URL ending in `/profile-redirect.html` as a
+   **Single-page application** redirect. The [MSAL redirect bridge](https://learn.microsoft.com/entra/msal/javascript/browser/redirect-bridge)
+   must load at that path for both sign-in and sign-out. Keep the callback free
+   of routing, analytics, redirects and Cross-Origin-Opener-Policy headers.
+3. Associate the SPA with an [External ID sign-up and sign-in flow](https://learn.microsoft.com/entra/external-id/customers/how-to-user-flow-sign-up-sign-in-customers).
+   For email and password, enable and rehearse [self-service password recovery](https://learn.microsoft.com/entra/external-id/customers/how-to-enable-password-reset-customers).
+   The provider collects passwords and recovery codes.
+4. Follow the [API staging guide](../infra/api/README.md) to configure the matching
+   issuer, API audience, SPA client ID, CORS origin and disposable test store.
+
+## Build and rehearse
+
+Use the staging guide's `site` and `api` outputs. Both are bare HTTPS origins,
+without trailing slashes, credentials, query strings or paths. Set `TENANT_SUBDOMAIN`
+to the first label of the external tenant's `<tenant>.ciamlogin.com` hostname.
+In a clean checkout with expanded Git LFS assets, run the following.
+
+```bash
+npm ci --ignore-scripts
+LEARNER_WEB_ORIGIN="${site:?}" LEARNER_API_ORIGIN="${api:?}" \
+LEARNER_TENANT="${TENANT_SUBDOMAIN:?}" LEARNER_CLIENT_ID="${SPA_CLIENT_ID:?}" \
+LEARNER_API_ID="${API_CLIENT_ID:?}" npm run build
+```
+
+Publish only to the designated staging site. An incomplete configuration fails
+the build. The client refuses other origins and embedded frames. Rebuilding
+without all five variables removes the feature.
+
+- Open the learner profile and sign in using the popup. Save a distinctive
+  preference, sign out and repeat with another test account. Confirm neither
+  the other account nor the guest profile receives that preference.
+- Test a cancelled popup and an expired session. MSAL keeps tokens in memory
+  and renews only for the selected account. Failed renewal requires a fresh
+  login. Closing the dialog drops the local session. Use **Sign out** before
+  closing to also request sign-out at the provider. An upstream provider may
+  retain its own session.
+- Disable the API and confirm guest study still works. Check errors and request
+  IDs without copying token values or learner data into reports.
+- Run `node --test tests/learner-identity.test.mjs` for local build and session
+  checks. These use a simulated identity provider. A real hosted popup, account
+  recovery and API interaction require the staging setup above.
