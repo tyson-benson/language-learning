@@ -195,16 +195,20 @@ try {
   // presented as committed, followed as a link or retried against another account.
   version++
   await lesson('Harbour').selectOption('')
+  await dialog.getByText('Unsaved changes',{exact:true}).waitFor()
   assert.equal(await dialog.locator('.course a[href]').count(),0)
   await click('Save profile')
   await dialog.getByText(/The profile changed/).waitFor()
   assert.equal(writes.length,2)
   assert.equal(writes[1].tag,'"first-2"')
-  assert.equal(writes[1].body.enrolments.find(row=>row.course==='ja-harbour').resume,null)
+  assert.deepEqual(Object.fromEntries(writes[1].body.enrolments.map(row=>[row.course,row.resume])),
+    {...positions,'ja-harbour':null})
   assert.equal(await dialog.locator('.course a[href]').count(),0)
   await click('Sign out')
   await login('Fern')
   assert.equal(await lesson('Aobane').count(),0)
+  assert.equal(await lesson('Harbour').inputValue(),aobane)
+  assert.equal(await lesson('Harbour').locator('option:checked').innerText(),'Unavailable in this edition')
   assert.equal(await course('Harbour').locator('a[href*="lesson="]').count(),0)
   await fit()
   await show()
