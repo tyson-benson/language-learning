@@ -4,7 +4,7 @@ const lessonPlayer = Learning.player(id =>
   () => {
     setStationNoise(false)
     if ($('playlines')) stopLines()
-    signal('Recording unavailable. Try again or use the transcript.')
+    audioWarning('Recording unavailable. Try again or use the transcript.')
   }
 )
 function stopAudio() {

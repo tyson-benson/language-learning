@@ -5,6 +5,8 @@ import {PlayerComponent} from './player/player.ts'
 import type {Page} from './pages.ts'
 import type {Mount} from './studio.ts'
 
+export {mountDialog, mountNavigation} from './controls.ts'
+
 const CURRENT_PAGE = new InjectionToken<() => Page>('Current learning page')
 
 @Component({

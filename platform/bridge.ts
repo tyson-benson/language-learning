@@ -8,6 +8,7 @@ import type {PlayerPage, PlayerState} from './player/model.ts'
 import type {Page} from './pages.ts'
 import type {DashboardView} from './studio.ts'
 import type * as Dashboard from './shell.ts'
+import type {DialogModel, Navigation} from './controls.ts'
 import type * as Practice from './practice/practice.ts'
 import type * as Study from './study.ts'
 import type * as Shelf from './shelf/shelf.ts'
@@ -58,11 +59,46 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
   let feature: HTMLElement | undefined
   let child: DashboardView | undefined
   let destroyPractice: (() => void) | undefined
+  let menu: ReturnType<typeof Dashboard.mountNavigation> | undefined
+  let navigation: {host: HTMLElement; state: Navigation; classic(): void} | undefined
+
+  // Navigation outlives individual pages. On a cold deep link the plain
+  // buttons remain usable until the application can render the latest state.
+  function updateNavigation() {
+    if (!navigation) return
+    if (enabled && live) {
+      try {
+        menu ??= LearningDashboard.mountNavigation(live.app, navigation.host)
+        menu.update(navigation.state)
+        return
+      } catch (error) { console.error(error) }
+    }
+    menu?.destroy()
+    menu = undefined
+    navigation.classic()
+  }
+  function showNavigation(host: HTMLElement, state: Navigation, classic: () => void) {
+    navigation = {host, state, classic}
+    updateNavigation()
+  }
+  function openDialog(dialog: HTMLDialogElement, model: DialogModel) {
+    if (!enabled || !live) return
+    try {
+      return LearningDashboard.mountDialog(live.app, dialog, model)
+    } catch (error) {
+      console.error(error)
+      return undefined
+    }
+  }
 
   function application() {
     return live ?? (pending ??= load('dashboard')
       .then(() => LearningDashboard.mount(host, aobane(controller), read))
-      .then(view => live = view)
+      .then(view => {
+        live = view
+        if (enabled) updateNavigation()
+        return view
+      })
       .finally(() => { pending = undefined }))
   }
 
@@ -132,6 +168,7 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
   }
   function toggle(value: boolean) {
     enabled = value
+    if (!enabled && menu) updateNavigation()
     try {
       const url = new URL(location.href)
       url.searchParams.set('view', value ? 'dashboard' : 'classic')
@@ -246,7 +283,7 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     return true
   }
   return {
-    show, showPlayer, showPractice, showReader, openShelf, openLearner, hide, toggle, refresh,
+    show, showPlayer, showPractice, showReader, showNavigation, openDialog, openShelf, openLearner, hide, toggle, refresh,
     get reading() { return feature?.localName === 'studio-reader' },
     get enabled() { return enabled },
     get visible() { return host.isConnected || feature?.localName === 'studio-study' }

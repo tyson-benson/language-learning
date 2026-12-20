@@ -1,6 +1,6 @@
 # Migrating the learner studio to Angular
 
-Learn, Curriculum, Review, Progress, the audio player, interactive practice, the reference shelf and the story reader now share one opt-in Angular application. Keep the classic route available while testing real devices and guest recovery. Keep course data, review logic and the time-sensitive audio engine independent of the renderer. This lets [content production](https://github.com/users/tyson-benson/projects/4) continue while the [platform roadmap](https://github.com/tyson-benson/language-learning/issues/1281) progresses.
+The main navigation, Learn, Curriculum, Review, Progress, the player, interactive practice, the reference shelf, the story reader and the audio and reset dialogs share one opt-in Angular application. Keep the classic route available while testing real devices and guest recovery. Keep course data, review logic and the time-sensitive audio engine independent of the renderer. This lets [content production](https://github.com/users/tyson-benson/projects/4) continue while the [platform roadmap](https://github.com/tyson-benson/language-learning/issues/1281) progresses.
 
 ## Try the change
 
@@ -30,6 +30,7 @@ Follow [Run locally](../README.md#run-locally). Use the same hostname, port and 
 | [Studio interfaces and dashboard model](../platform/studio.ts) | Select a resume destination by permanent session ID, count completed sessions and ask for due cards at the supplied time. |
 | [Japanese adapter](../platform/aobane/adapter.ts) | Convert aliases, legacy indices, bookmarks and chapter clocks to the shared model. Keep course-specific artwork and actions here. A new language supplies its own adapter. |
 | [Bridge](../platform/bridge.ts) and [shell](../platform/shell.ts) | Load one Angular application on request. Switch screens with a discriminated union. Ignore delayed loads after navigation and detach the player before opening practice. |
+| [Navigation and dialogs](../platform/controls.ts) and [dialog templates](../platform/dialog.html) | Keep one navigation view across page changes. Retain the last page and review count while Angular loads. The course handles routing, playback, saved speed and reset. The native dialog handles focus and Escape. |
 | [Study screens](../platform/study.ts) and [feature lifecycle](../platform/shared/feature.ts) | Create a child view in the same application for Curriculum, Review or Progress. Keep the current component through a filter or card change. Destroy it on navigation. |
 | [Practice](../platform/practice/practice.ts) and [shared exercise controls](../platform/practice/shared.ts) | Render [eight station sessions](../platform/practice/arrival.html), [the badge desk](../platform/practice/badge.html) and [15 pilots](../platform/practice/pilot.html) from typed inputs. The word guide owns only the contents of its clip and control elements. |
 | [Reference shelf](../platform/shelf/shelf.ts) and [shelf controller](../web/courses/ja/aobane/shelf.js) | Render the searchable library, 74 topic guides, two kana charts, cheat sheets, skill drills and 1,120 Ways comparisons. The native dialog, return control, audio pause and resume, scoring and review IDs stay shared. |
@@ -93,6 +94,8 @@ The [previous prototype](https://github.com/tyson-benson/language-learning/tree/
 [Recording checks](../tools/check-recording.mjs) simulate permission and capture, use the browser’s native playback control with a silent WAV, verify disposal of replaced recordings and test late approvals and denials. They never access a real microphone.
 
 Run `npm run test:browser` and `npm run test:browser -- webkit`. GitHub runs the Chromium journey. The default comparison requires matching PNG bytes within each engine. Differing pairs are written under `dist/visual/<engine>/`. Set `KEEP_VISUAL=1` to keep every pair locally. For a historical comparison, serve a separate checkout of the reference on loopback and set `PROTOTYPE_ORIGIN=http://127.0.0.1:8184/`. This reports differences for inspection, including intentional shared CSS changes. The built page still has to pass layout checks. Use a bundled build for historical checks.
+
+The [dialog checks](../tools/check-dialogs.mjs) compare the audio settings, expanded cast and reset confirmation at 390 and 1280 pixels. Disposable guest saves cover both reset choices and the speed preference across reloads. A failed voice sample displays a status message in the open dialog. The [shell checks](../tools/check-shell.mjs) also cover the active navigation item and due count across a delayed start, review grading and fallback.
 
 The [recovery check](../tools/check-recovery.mjs) crosses from classic to the dashboard, checks for competing profile edits in a second tab, compares both directions of a save conflict, undoes a restore and recovers from two damaged copies. It checks both dialogs from 320 to 1280 pixels.
 
