@@ -83,7 +83,6 @@ const Shelf = (() => {
       if (autoplay && pod === lessonDeck) pod.play()
       else if (reader && $('playlines')) playLines(sceneAt)
     }
-    if (recorder?.state === 'recording') recorder.stop()
     if (pod) pod.pause()
     if (reader) stopLines()
     stopAudio()

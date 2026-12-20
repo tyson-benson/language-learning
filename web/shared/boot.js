@@ -39,7 +39,7 @@ async function bootCourse() {
     script.async = false
     script.onload = resolve
     script.onerror = reject
-    script.src = course.root + file + '?v=17'
+    script.src = course.root + file + '?v=18'
     document.head.append(script)
   })
   const scripts = course.scripts

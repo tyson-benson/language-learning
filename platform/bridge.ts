@@ -291,6 +291,7 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
   return {
     show, showPlayer, warmPlayer, showPractice, showReader, showNavigation, openDialog, openWordCard,
     openShelf, openLearner, hide, toggle, refresh,
+    get renderRecording() { return practice?.renderRecording },
     get highlightClip() { return player?.highlight ?? practice?.highlight },
     get reading() { return feature?.localName === 'studio-reader' },
     get enabled() { return enabled },

@@ -1,4 +1,5 @@
 import {Component, inject, input, type ApplicationRef} from '@angular/core'
+import {RecordingState} from './recording.ts'
 import {ClipHighlights} from '../shared/words.ts'
 import {attachFeature} from '../shared/feature.ts'
 import {ArrivalComponent, type ArrivalApi} from './arrival.ts'
@@ -16,7 +17,7 @@ export type PracticePage = {words: PracticeWords} & (
   selector:'studio-practice',
   imports:[ArrivalComponent, BadgeComponent, PilotComponent],
   host:{style:'display:contents'},
-  providers:[ClipHighlights, {provide:PRACTICE_WORDS, useFactory:(): PracticeWords => inject(Practice).page().words}],
+  providers:[ClipHighlights, RecordingState, {provide:PRACTICE_WORDS, useFactory:(): PracticeWords => inject(Practice).page().words}],
   template:`
     @if (page(); as current) {
       @switch (current.kind) {
@@ -37,7 +38,11 @@ export function mount(app: ApplicationRef, host: HTMLElement, page: PracticePage
   try {
     view.setInput('page', page)
     view.changeDetectorRef.detectChanges()
-    return {highlight:view.injector.get(ClipHighlights).follow, destroy:() => view.destroy()}
+    return {
+      highlight:view.injector.get(ClipHighlights).follow,
+      renderRecording:view.injector.get(RecordingState).update,
+      destroy:() => view.destroy()
+    }
   } catch (error) {
     view.destroy()
     throw error

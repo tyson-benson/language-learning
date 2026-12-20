@@ -242,7 +242,7 @@ const arrivalUI = (() => {
     const options = q.options.map((label, i) => {
       const wrong = !!r.misses?.includes(i), right = !!r.done && i === q.answer
       const ja = /[ぁ-ヿ一-鿿]/.test(label) && !/[a-z]/i.test(label)
-      return {label, ja, wrong, right, disabled:wrong || !!r.done || locked}
+      return {label, ja, wrong, right, disabled:wrong || !!r.done}
     })
     const retry = listening ? 'Listen again and try another answer.' : 'Look closely at the writing and try again.'
     return {
@@ -265,7 +265,7 @@ const arrivalUI = (() => {
       <div class="sample" id="ar-transcript" ${q.revealed ? '' : 'hidden'}>${words(q.audio, true)}${WordGuide.controls()}</div>
       <p role="status" class="small" id="ar-unlock">${q.locked ? 'Listen to the clip or read the transcript to unlock the answers.' : ''}</p>` : ''
     const options = q.options.map(({label, ja, wrong, right, disabled}, i) =>
-      `<button class="choice ${wrong ? 'wrong' : right ? 'right' : ''}" data-ar="choose" data-option="${i}" ${disabled ? 'disabled' : ''}>
+      `<button class="choice ${wrong ? 'wrong' : right ? 'right' : ''}" data-ar="choose" data-option="${i}" ${q.locked || disabled ? 'disabled' : ''}>
         <span class="letter">${right ? icon('check') : wrong ? icon('close') : 'ABCDE'[i]}</span>
         <span ${ja ? 'class="jp" lang="ja"' : ''}>${safe(label)}</span></button>`
     ).join('')
@@ -279,11 +279,10 @@ const arrivalUI = (() => {
     const a = d.attempt
     return d.step === 2 && a.order && a.round + 1 < a.order.length
   }
-  function unlock() {
+  function unlock(feedback) {
     const r = currentQuestion().state
     if (r.done) return
-    $('ar-unlock').textContent = ''
-    $('ar-answers').querySelectorAll('button:not(.wrong)').forEach(b => { b.disabled = false })
+    feedback.unlock(!!r.text)
     save()
   }
   function chooseOption(i) {
@@ -371,43 +370,57 @@ const arrivalUI = (() => {
       </div>`)
   }
 
-  function hear(i, action) {
+  function hear(i, feedback, action) {
     const token = ++epoch
     const target = d.step === 2 ? currentQuestion().state : null
-    if (d.step === 3) {
-      $('clip').querySelector('audio')?.pause()
-      if (recorder?.state === 'recording') recorder.stop()
-    }
     if (is(6)) setStationNoise(action === 'noise')
     playRecorded(s.lines[i].clip, action === 'slow', () => {
       if (token !== epoch || !active) return
       if (is(6)) setStationNoise(false)
       if (target && !target.done) {
         target.heard = true
-        unlock()
+        unlock(feedback)
       }
     })
   }
-  function tap(button) {
-    const row = button.parentElement
-    const chosen = [...row.children].filter(b => b.getAttribute('aria-pressed') === 'true')
-    if (chosen.length === row.children.length) {
-      chosen.forEach(b => b.setAttribute('aria-pressed', 'false'))
-      chosen.length = 0
+  const classicFeedback = {
+    unlock(transcript) {
+      if (transcript) {
+        main.querySelector('[data-ar="text"]').hidden = true
+        $('ar-transcript').hidden = false
+      }
+      $('ar-unlock').textContent = ''
+      $('ar-answers').querySelectorAll('button:not(.wrong)').forEach(b => { b.disabled = false })
+    },
+    beatCount: () => main.querySelectorAll('[data-ar="tap"][aria-pressed="true"]').length,
+    showBeats(count, message) {
+      main.querySelectorAll('[data-ar="tap"]').forEach((button, i) => button.setAttribute('aria-pressed', i < count))
+      $('ar-beat-count').textContent = message
+    },
+    showName(index, name) {
+      main.querySelector(`[data-ar="print"][data-index="${index}"]`).textContent = name
+    },
+    showVowels(vowels) { $('ar-mix').textContent = vowels },
+    showMatch(message) { $('ar-match').textContent = message },
+    swapRoles() {
+      main.querySelector('[data-ar="swap"]').hidden = true
+      $('ar-swap').hidden = false
+    },
+    showModel() {
+      main.querySelector('[data-ar="model"]').hidden = true
+      $('ar-model').hidden = false
     }
-    const i = +button.dataset.tile
-    const output = $('ar-beat-count')
-    if (i !== chosen.length) {
-      output.textContent = 'Next, tap ' + s.pattern[chosen.length] + '.'
-      return
-    }
-    button.setAttribute('aria-pressed', 'true')
-    const end = i === row.children.length - 1
-    output.textContent = end ? 'Now say it again without the tiles.' : (i + 1) + ' of ' + row.children.length
-    if (is(3) && (i === 1 || i === 3)) hear(i === 1 ? 0 : 1)
-    else if (!is(3) && end) hear(s.speak.model)
   }
-  function act(event) {
+  function tap(i, feedback) {
+    const length = s.pattern.length
+    const next = feedback.beatCount() % length
+    if (i !== next) return feedback.showBeats(next, 'Next, tap ' + s.pattern[next] + '.')
+    const end = i === length - 1
+    feedback.showBeats(i + 1, end ? 'Now say it again without the tiles.' : (i + 1) + ' of ' + length)
+    if (is(3) && (i === 1 || i === 3)) hear(i === 1 ? 0 : 1, feedback)
+    else if (!is(3) && end) hear(s.speak.model, feedback)
+  }
+  function act(event, feedback = classicFeedback) {
     const b = event.target.closest('button[data-ar]')
     if (!b || b.disabled || !active) return
     const action = b.dataset.ar
@@ -421,38 +434,30 @@ const arrivalUI = (() => {
         return index + 1 < arrivals.length ? startStation(index + 1) : start(0)
       case 'hear':
       case 'slow':
-      case 'noise': return hear(+b.dataset.line, action)
-      case 'tap': return tap(b)
+      case 'noise': return hear(+b.dataset.line, feedback, action)
+      case 'tap': return tap(+b.dataset.tile, feedback)
       case 'text':
-        b.hidden = true
         currentQuestion().state.text = true
-        $('ar-transcript').hidden = false
-        return unlock()
+        return unlock(feedback)
       case 'choose': return chooseOption(+b.dataset.option)
       case 'print': {
         const i = +b.dataset.index
-        b.textContent = s.pattern[i] + ' · ' + s.pattern[i + 1]
-        return
+        return feedback.showName(i, s.pattern[i] + ' · ' + s.pattern[i + 1])
       }
       case 'shuffle':
-        $('ar-mix').textContent = shuffle(s.lines.map(l => l.ja)).join('　')
-        return
+        return feedback.showVowels(shuffle(s.lines.map(l => l.ja)).join('　'))
       case 'badge':
-        $('ar-match').textContent = +b.dataset.badge === 2 ? 'That’s Emi’s badge. Swap roles now.' : 'Listen for the two beats in the name and try again.'
-        return
+        return feedback.showMatch(+b.dataset.badge === 2
+          ? 'That’s Emi’s badge. Swap roles now.' : 'Listen for the two beats in the name and try again.')
       case 'swap':
-        b.hidden = true
-        $('ar-swap').hidden = false
+        feedback.swapRoles()
         $('ar-swap').querySelector('button').focus()
         return
-      case 'record':
-        $('clip').querySelector('audio')?.pause()
-        return recordClip()
+      case 'record': return recordClip()
       case 'model':
         d.attempt.model = true
         save()
-        b.hidden = true
-        $('ar-model').hidden = false
+        feedback.showModel()
         $('ar-model').scrollIntoView({ block: 'nearest' })
         return
       case 'independent':

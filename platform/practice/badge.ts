@@ -1,5 +1,6 @@
-import {Component, input} from '@angular/core'
+import {Component, input, signal} from '@angular/core'
 import {PracticeIcon, PracticeLinks, PracticeGuide, PracticePair, type PracticeReferences} from './shared.ts'
+import {RecordButton, RecordingClip} from './recording.ts'
 
 type Example = {clip: string; speaker: string}
 type Option = {
@@ -26,9 +27,9 @@ type Speaking = {
   examples: readonly Example[]
   feedback: string
   first: boolean
-  locked: boolean
 }
 type Task = {
+  locked: boolean
   label: string
   title: string
   prompt: string
@@ -57,6 +58,7 @@ export interface BadgeApi {
   menu(): void
   review(): void
   continue(): void
+  onAudioComplete(notify: (message: string) => void): void
   act(event: MouseEvent): void
 }
 
@@ -76,10 +78,15 @@ class BadgeExample {
 
 @Component({
   selector: 'studio-badge',
-  imports: [BadgeExample, PracticeIcon, PracticeLinks, PracticeGuide],
+  imports: [BadgeExample, RecordButton, RecordingClip, PracticeIcon, PracticeLinks, PracticeGuide],
   host: {style:'display:contents'},
   templateUrl: './badge.html'
 })
 export class BadgeComponent {
   readonly api = input.required<BadgeApi>()
+  readonly completion = signal('')
+
+  ngOnInit() {
+    this.api().onAudioComplete(message => this.completion.set(message))
+  }
 }

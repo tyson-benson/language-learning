@@ -130,7 +130,7 @@ function save(reset=false){
  studioView?.refresh()
  $('save').textContent=progressStore.health==='conflict'?'Conflicting saves · local copies preserved · session only':persistent?'Progress saved on this device':safe?'Session only · storage unavailable':'Session only · original progress preserved'
 }
-let page='learn', level=0,step=0,idx=0,show=false,follow=false,answer=false,feedback='',activeCard=null,revealed=false,recorder=null,stream=null,url='',timer=0,nonce=0,signalTimer=0
+let page='learn', level=0,step=0,idx=0,show=false,follow=false,answer=false,feedback='',activeCard=null,revealed=false,nonce=0,signalTimer=0
 function signal(msg){$('notice').textContent=msg;$('notice').hidden=false;clearTimeout(signalTimer);signalTimer=setTimeout(()=>$('notice').hidden=true,5000)}
 function pronounce(t){return t.replaceAll('snow.deal','スノーディール').replaceAll('何話','なんわ').replaceAll('１話','いちわ').replaceAll('２話','にわ').replaceAll('３話','さんわ').replaceAll('青羽行き','あおばねゆき').replaceAll('青羽','あおばね').replaceAll('桜台行き','さくらだいゆき').replaceAll('金沢行き','かなざわゆき').replaceAll('上演日','じょうえんび')}
 const voice=()=>window.speechSynthesis?.getVoices().find(v=>v.lang.startsWith('ja'))
@@ -181,6 +181,7 @@ function sampleVoice(clip){
 }
 function setExampleSpeed(slow){db.slow=slow;save()}
 function settings(){
+ interruptRecording()
  lessonDeck?.pause()
  const clips=Object.keys(recordings)
  const samples=Object.entries(cast).map(([key,actor])=>({
@@ -249,6 +250,7 @@ function manageLearner(panel) {
  })
 }
 function cleanup({retainClips=false}={}){
+ microphone.clear()
  activePractice=undefined
  Shelf.dismiss(false)
  leaveLesson(retainClips)
@@ -258,13 +260,6 @@ function cleanup({retainClips=false}={}){
  stopArrival()
  stopAudio()
  setStationNoise(false)
- clearTimeout(timer)
- if(recorder?.state==='recording')recorder.stop()
- stream?.getTracks().forEach(t=>t.stop())
- if(url)URL.revokeObjectURL(url)
- recorder=null
- stream=null
- url=''
 }
 function nav(){
  if(page!=='curriculum' && location.hash.includes('/')) {
@@ -492,8 +487,8 @@ function lesson(){
  if(studioView?.enabled && renderPractice('pilot',{
   level:levels[sceneLevel(idx)],ref:s.ref,episode:s.ep,title:s.title,subtitle:s.title2,step,
   links:practiceReferences(pilotTopics[s.ref]),activity:pilotActivity(s,d,phrase,reply),
-  leave:()=>go('learn'),review:()=>go('review'),move,play:speakSlot,listen,transcript,
-  choose:gradeChoice,focusAnswer,record:recordClip,showModel,turn:pilotTurn,hearReply,
+  leave:()=>go('learn'),review:()=>go('review'),move,play:speakSlot,listen,markTranscript,
+  choose:gradeChoice,focusAnswer,record:recordClip,markModel,turn:pilotTurn,hearReply,
   compare:scrollComparison,rate:rateSpeech
  },ready,lesson))return
  let html=''
@@ -521,11 +516,11 @@ function lesson(){
  ready()
 }
 function listen(slow){const n=nonce;speakSlot('listen',slow,()=>{if(n===nonce){db.sessions[idx].attempt.heard=true;save()}})}
-function transcript(){$('transcript').hidden=false;db.sessions[idx].attempt.text=true;save()}
+function markTranscript(){db.sessions[idx].attempt.text=true;save()}
+function transcript(){$('transcript').hidden=false;markTranscript()}
 function gradeChoice(i){
  const d=db.sessions[idx],a=d.attempt,tag=step===1?'read':'listen',q=scenes[idx][tag],yes=q.correct===i
  if(a[tag]===undefined){a[tag]=yes;d[tag]=step===2&&a.text?'Transcript used':step===2&&!a.heard?'No audio evidence':yes?'First try':'Retried';save()}
- if(yes&&step===2)$('transcript').hidden=false
  return {correct:yes,message:yes?q.explain:q.hint||[['Look for the two characters 青羽.','Listen for はい or いいえ.'],['Match the time as well as the city.','Listen for the number before に.'],['Allow time to clean up and walk.','Listen for the qualification at the very end.']][idx][step-1]}
 }
 function focusAnswer(){
@@ -536,6 +531,7 @@ function focusAnswer(){
 }
 function choose(i){
  const {correct,message}=gradeChoice(i)
+ if(correct&&step===2)$('transcript').hidden=false
  const btns=[...$('answers').children];btns[i].classList.add(correct?'right':'wrong')
  btns[i].disabled=true
  if(correct)btns.forEach(b=>b.disabled=true)
@@ -544,7 +540,8 @@ function choose(i){
   : `<div class="feedback">Try again. ${message}</div>`
  focusAnswer()
 }
-function showModel(){$('model').hidden=false;db.sessions[idx].attempt.model=true;save()}
+function markModel(){db.sessions[idx].attempt.model=true;save()}
+function showModel(){$('model').hidden=false;markModel()}
 function turnData(){const s=scenes[idx];return variant&&s.alt?{...s,...s.alt}:s}
 function pilotTurn(swap){
  if(swap)variant=1-variant
@@ -553,7 +550,7 @@ function pilotTurn(swap){
    example:slotId(idx,'last'),criteria:s.criteria}
 }
 function nextTurn(){
- const s=turnData();if(recorder?.state==='recording')recorder.stop()
+ const s=turnData()
  $('turn').hidden=true;$('turn').style.display='none'
  $('reply').innerHTML=`<div class="divider"></div><h3>Your second turn</h3><p class="label">${actor('reply')}</p><div class="sample">${WordGuide.pair(slotId(idx,'reply'),{optional:true})}<button class="link gap" onclick="speakSlot('reply')">${icon('audio')} Replay</button></div><p>${s.follow}</p><div class="actions"><button class="btn" onclick="compare()">Compare and self-assess</button></div>${s.alt?'<button class="link gap" onclick="variant=1-variant;nextTurn()">Try a different reply</button>':''}<div id="compare"></div>`
  hearReply()
@@ -570,19 +567,35 @@ function scrollComparison(){
  $('compare').scrollIntoView({block:'nearest'})
 }
 function rateSpeech(v){const d=db.sessions[idx];d.spoke=v;d.model=!!d.attempt.model;move(4)}
-async function recordClip(){
- if(recorder?.state==='recording'){recorder.stop();return}
- stopAudio();setStationNoise(false)
- const b=$('record'),n=nonce;b.disabled=true
- try{
- if(!window.MediaRecorder||!navigator.mediaDevices?.getUserMedia)throw Error()
- const st=await navigator.mediaDevices.getUserMedia({audio:true})
- if(n!==nonce||document.querySelector('.fd-shelf[open]')){b.disabled=false;st.getTracks().forEach(t=>t.stop());return}
- stream=st;const r=recorder=new MediaRecorder(st),parts=[]
- r.ondataavailable=e=>{if(e.data.size)parts.push(e.data)}
- r.onstop=()=>{st.getTracks().forEach(t=>t.stop());if(n!==nonce||!$('clip'))return;clearTimeout(timer);if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob(parts,{type:r.mimeType}));$('clip').innerHTML=`<audio controls src="${url}"></audio>`;b.innerHTML=icon('mic')+' Record again';b.disabled=false}
- r.start();b.textContent='Stop recording';b.disabled=false;timer=setTimeout(()=>{if(r.state==='recording')r.stop()},45000)
- }catch{if(n===nonce){stream?.getTracks().forEach(t=>t.stop());b.disabled=false;$('clip').innerHTML='<p class="gap">Microphone unavailable. Say your answer aloud, then compare it with the model.</p>'}}
+function recordClip(){return microphone.toggle()}
+function renderRecording(state){
+ const render=studioView?.renderRecording
+ if(render)return render(state)
+ const {phase,url,message}=state
+ const button=$('record'),clip=$('clip')
+ button.disabled=phase==='requesting'||phase==='stopping'
+ button.setAttribute('aria-live','polite')
+ if(phase==='idle')button.innerHTML=icon('mic')+(url?' Record again':' Record myself')
+ else button.textContent=phase==='requesting'?'Waiting for microphone…':phase==='stopping'?'Finishing recording…':'Stop recording'
+ let audio=clip.querySelector('audio')
+ if(url){
+  if(!audio){
+   audio=document.createElement('audio')
+   audio.controls=true
+   audio.setAttribute('aria-label','Your recording')
+   clip.append(audio)
+  }
+  if(audio.src!==url)audio.src=url
+  audio.hidden=phase!=='idle'
+ }
+ clip.querySelector('[role=status]')?.remove()
+ if(message){
+  const status=document.createElement('p')
+  status.className='gap'
+  status.setAttribute('role','status')
+  status.textContent=message
+  clip.append(status)
+ }
 }
 function cardContent(id){
  if(id.startsWith('way:'))return Ways.card(id)

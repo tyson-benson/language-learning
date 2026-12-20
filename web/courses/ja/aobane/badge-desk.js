@@ -8,7 +8,8 @@ function sequenceFor(session) {
   const phase = q => q.options ? (q.clips ? 1 : 0) : (q.clips ? 2 : 3)
 
   let d, index, active = false, epoch = 0
-  function stop() { epoch++; active = false }
+  let reportAudio
+  function stop() { epoch++; active = false; reportAudio = undefined }
   function open() {
     cleanup()
     page = 'learn'
@@ -63,7 +64,7 @@ function sequenceFor(session) {
         return {
           text,japanese:/[ぁ-ヿ]/.test(text),
           mark:right ? 'check' : wrong ? 'close' : null,
-          disabled:!!((q.clips && !ready(r)) || r.correct || wrong)
+          disabled:!!(r.correct || wrong)
         }
       })
       const answer = r.correct ? {
@@ -71,7 +72,7 @@ function sequenceFor(session) {
         next:stage!==phase(steps[d.step+1]) ? stage===0 ? 'Check the tapes' : 'Take a role' : 'Continue'
       } : undefined
       return {
-        ...info,kind:'question',stamp,slip:q.slip,badges:!!q.badges,options,answer,
+        ...info,kind:'question',stamp,slip:q.slip,badges:!!q.badges,options,answer,locked:!!q.clips && !ready(r),
         hint:r.misses.length ? q.hints[r.misses.at(-1)] : undefined
       }
     }
@@ -111,7 +112,7 @@ function sequenceFor(session) {
       const mark = iconName ? icon(iconName) : ''
       const option = japanese ? `<span lang="ja">${text}</span>` : text
       const content = q.badges ? option+mark : `<span class="letter">${mark || 'ABC'[i]}</span><span>${option}</span>`
-      return btn('choose',content,(q.badges ? 'bd-tag ' : 'choice ')+state,`data-choice="${i}" ${disabled?'disabled':''}`)
+      return btn('choose',content,(q.badges ? 'bd-tag ' : 'choice ')+state,`data-choice="${i}" ${q.locked || disabled?'disabled':''}`)
     })
     const feedback = q.answer
       ? `<div class="feedback yes">${icon('check')} ${q.answer.feedback}</div>
@@ -168,6 +169,7 @@ function sequenceFor(session) {
     const previous = !done && !!(d.step || r.turn)
     if (studioView?.enabled && renderPractice('badge',{
       id,title:arrivals[index].title,stage,labels,screen,previous,showTools,act,
+      onAudioComplete:notify=>{ reportAudio=notify },
       links:practiceReferences(topics,way),menu:arrivalMenu,review:()=>go('review'),
       continue:()=>index+1<arrivals.length ? startStation(index+1) : start(0)
     },mounted,()=>render(focus))) return
@@ -216,8 +218,12 @@ function sequenceFor(session) {
       if (!active || token!==epoch) return
       if (i+1<list.length) return playLine(i+1)
       p.heard = true
-      $('bd-audio').textContent = q.options ? 'Exchange complete.' : 'Your turn.'
-      if (!r.correct) main.querySelectorAll('.badge-desk [data-bd="choose"]:not(.wrong), .badge-desk [data-bd="reply"], .badge-desk [data-bd="check"]').forEach(b=>{b.disabled=false})
+      const message = q.options ? 'Exchange complete.' : 'Your turn.'
+      if (reportAudio) reportAudio(message)
+      else {
+        $('bd-audio').textContent = message
+        if (!r.correct) main.querySelectorAll('.badge-desk [data-bd="choose"]:not(.wrong), .badge-desk [data-bd="reply"], .badge-desk [data-bd="check"]').forEach(b=>{b.disabled=false})
+      }
       save()
     })
     playLine(0)

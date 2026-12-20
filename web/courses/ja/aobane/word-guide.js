@@ -512,10 +512,7 @@ const WordGuide = (() => {
       practice:true,
       get playing(){return lessonPlayer.playing},
       get active(){return lessonPlayer.active},
-      beforeListen(){
-        if (recorder?.state==='recording') recorder.stop()
-        $('clip')?.querySelector('audio')?.pause()
-      },
+      beforeListen:interruptRecording,
       pause(){lessonPlayer.pause();setStationNoise(false)},
       resume(){lessonPlayer.resume()}
     })

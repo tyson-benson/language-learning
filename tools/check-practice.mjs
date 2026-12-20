@@ -35,6 +35,14 @@ export async function checkPractice(browser,engine,base,serveMedia) {
     assert.equal(await page.locator('[studioGuide] #wg-options').count(),angular?1:0)
     assert.equal(await page.locator('[studioWords] .wg-token').count()>0,angular)
   }
+  async function denyRecording() {
+    await click('#record')
+    await both(async (page,view)=>{
+      await page.locator('#clip').getByText(/Microphone unavailable/).waitFor()
+      assert.ok(await page.locator('#record').isEnabled())
+      assert.equal(await page.locator('#record[studioRecord]').count(),view==='classic'?0:1)
+    })
+  }
   async function open(id,kind) {
     family = kind
     await both(async (page,view)=>{
@@ -117,8 +125,8 @@ export async function checkPractice(browser,engine,base,serveMedia) {
     await click('#answers button:nth-child(3)')
     await compare('transcript')
     await button('Practise speaking')
-    await click('#record')
-    await both(page=>page.locator('#clip').getByText(/Microphone unavailable/).waitFor())
+    await denyRecording()
+    await compare('mic-denied',[320,390])
     await button('See one possible answer')
     await button('Hear the reply')
     await button('Try a different reply')
@@ -138,6 +146,7 @@ export async function checkPractice(browser,engine,base,serveMedia) {
       assert.equal(session.read,'Retried')
       assert.equal(session.listen,'Transcript used')
       assert.equal(session.spoke,'supported')
+      assert.equal(session.model,true)
       assert.equal(Object.keys(db.cards).length,3)
     })
 
@@ -145,6 +154,15 @@ export async function checkPractice(browser,engine,base,serveMedia) {
     await open('B01-07','arrival')
     await compare('discover')
     await both(guide)
+    await click('[data-tile="1"]')
+    await both(page=>page.locator('#ar-beat-count').filter({hasText:'Next, tap お名前.'}).waitFor())
+    await click('[data-tile="0"]')
+    await both(page=>page.locator('[data-tile="0"][aria-pressed="true"]').waitFor())
+    await compare('beats')
+    await click('[data-tile="1"]')
+    await both(page=>page.locator('#ar-beat-count').filter({hasText:'without the tiles'}).waitFor())
+    await click('[data-tile="0"]')
+    await both(page=>page.locator('[data-tile="1"][aria-pressed="false"]').waitFor())
     await click('[data-ar="next"]')
     await click('[data-option="0"]')
     await click('[data-ar="next"]')
@@ -157,10 +175,14 @@ export async function checkPractice(browser,engine,base,serveMedia) {
       await answer.click()
     })
     await click('[data-ar="next"]')
+    await click('[data-badge="0"]')
+    await both(page=>page.locator('#ar-match').filter({hasText:'try again'}).waitFor())
     await click('[data-badge="2"]')
     await click('[data-ar="swap"]')
+    await both(page=>page.locator('#ar-swap button:focus').waitFor())
     await click('[data-ar="model"]')
     await compare('swap')
+    await denyRecording()
     await click('[data-ar="supported"]')
     await both(rendered)
     await both(async page=>{
@@ -186,13 +208,28 @@ export async function checkPractice(browser,engine,base,serveMedia) {
     await click('[data-choice="0"]')
     await compare('badges',widths)
     for (const [i,choice] of [1,2,0,2,0,1,2].entries()) {
-      if (i>=3) await badge('text')
+      if (i===3) {
+        await both(async page=>assert.ok(await page.locator('[data-choice="0"]').isDisabled()))
+        await badge('play')
+        await both(page=>page.locator('#bd-audio').filter({hasText:'Exchange complete.'}).waitFor({timeout:15000}))
+        await click('[data-choice="0"]')
+        await badge('text')
+        await both(async page=>assert.ok(await page.locator('[data-choice="0"].wrong').isDisabled()))
+      } else if (i>3) await badge('text')
       await click('[data-choice="'+choice+'"]')
       await badge('next')
     }
     for (let turn=0;turn<4;turn++) {
-      await badge('text')
+      if (turn===0) await denyRecording()
+      if (turn===1) {
+        await badge('play')
+        await both(page=>page.locator('[data-bd="reply"]:enabled').waitFor())
+      } else await badge('text')
       await badge('reply')
+      if (turn===1) {
+        await both(page=>page.locator('#bd-audio').filter({hasText:'Your turn.'}).waitFor())
+        await both(async page=>assert.ok(await page.locator('[data-bd="check"]').isEnabled()))
+      }
       if (turn===0) {
         await open('B01-09','badge')
         await both(async page=>{
@@ -236,6 +273,29 @@ export async function checkPractice(browser,engine,base,serveMedia) {
     await page.locator('studio-badge .ar-summary').waitFor()
     assert.equal((await arrivals(page,'B01-09')).visits,1)
     assert.equal(Object.keys((await state(page)).cards).length,6)
+
+    await open('B01-05','arrival')
+    await click('[data-ar="print"][data-index="0"]')
+    await both(page=>page.locator('[data-index="0"]').filter({hasText:'れん · レン'}).waitFor())
+    await compare('printed-names')
+
+    // The order is shuffled independently in each view.
+    await open('B01-02','arrival')
+    await click('[data-ar="next"]')
+    await click('[data-option="2"]')
+    await click('[data-ar="next"]')
+    await both(async page=>{
+      const order = (await arrivals(page,'B01-02')).attempt.order
+      for (const line of order) {
+        await page.locator('[data-ar="text"]').click()
+        await page.locator('#ar-transcript').waitFor()
+        await page.locator('[data-option="'+line+'"]').click()
+        await page.locator('[data-ar="next"]').click()
+      }
+      await page.locator('[data-ar="shuffle"]').click()
+      const vowels = await page.locator('#ar-mix').innerText()
+      assert.deepEqual(vowels.trim().split(/\s+/).sort(),['あ','い','う','え','お'])
+    })
 
     // Exercise real shared storage across views, rather than merely comparing
     // two independent learners. Check small-screen focus and Japanese stops.

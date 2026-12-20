@@ -40,12 +40,13 @@
           </dl>
         </div></div>
       }
+      @let locked = screen.locked && !completion();
       @if (screen.audio; as audio) {
         <div class="ar-controls">
           <button type="button" class="btn" data-bd="play"><svg practiceIcon="audio"></svg> {{audio.label}}</button>
           @if (!audio.transcript) { <button type="button" class="link" data-bd="text">Show transcript</button> }
         </div>
-        <div id="bd-audio" class="small" role="status">{{audio.status}}</div>
+        <div id="bd-audio" class="small" role="status">{{completion() || audio.status}}</div>
         @for (line of audio.transcript; track $index) {
           <div class="ar-example" [badgeExample]="line"></div>
         }
@@ -53,7 +54,7 @@
       @if (screen.kind === 'question') {
         <div [class.bd-badges]="screen.badges">
           @for (option of screen.options; track $index) {
-            <button type="button" data-bd="choose" [attr.data-choice]="$index" [disabled]="option.disabled"
+            <button type="button" data-bd="choose" [attr.data-choice]="$index" [disabled]="locked || option.disabled"
                     [class.bd-tag]="screen.badges" [class.choice]="!screen.badges"
                     [class.right]="option.mark === 'check'" [class.wrong]="option.mark === 'close'">
               @if (screen.badges) {
@@ -76,10 +77,10 @@
       } @else {
         @if (!screen.checked) {
           <div class="ar-controls">
-            <button type="button" class="btn outline" data-bd="record" id="record"><svg practiceIcon="mic"></svg> Record myself</button>
+            <button type="button" class="btn outline" data-bd="record" id="record" studioRecord></button>
             @if (!screen.hint) { <button type="button" class="link" data-bd="hint">Help me answer</button> }
           </div>
-          <div id="clip"></div>
+          <div id="clip" studioClip></div>
           <p class="small">Recording is optional. Play it back before opening help or moving on.</p>
         }
         @if (screen.examples.length) {
@@ -100,7 +101,7 @@
           @if (screen.alternate) { <button type="button" class="link stack" data-bd="swap">Try a different cue</button> }
         } @else {
           <div class="actions">
-            <button type="button" class="btn hot" [attr.data-bd]="screen.first ? 'reply' : 'check'" [disabled]="screen.locked">{{screen.first ? 'Hear the next turn' : 'Check my answer'}}</button>
+            <button type="button" class="btn hot" [attr.data-bd]="screen.first ? 'reply' : 'check'" [disabled]="locked">{{screen.first ? 'Hear the next turn' : 'Check my answer'}}</button>
           </div>
         }
       }
