@@ -1,4 +1,5 @@
 import {useDashboard} from './navigation.ts'
+export {resolveCourseLink, resolveTrack} from './aobane/routes.ts'
 export {courseLink} from './navigation.ts'
 export {openGuestStore} from './guest-store.ts'
 export {guestLanguage} from './profile/model.ts'
@@ -25,110 +26,98 @@ declare const LearningDashboard: typeof Dashboard
 declare const LearningPractice: typeof Practice
 declare const LearningPlayer: typeof Player
 declare const LearningStudy: typeof Study
-type Shell = Awaited<ReturnType<typeof Dashboard.mount>>
+
+type Shell = Awaited<ReturnType<typeof Dashboard.start>>
 type Screen = 'dashboard' | 'player' | 'study' | 'practice' | 'reader'
 type Bundle = Screen | 'shelf' | 'learner' | 'identity'
 const tag = document.currentScript as HTMLScriptElement
 export const revision = tag.dataset['revision']
+export const enabled = useDashboard(location.search, location.protocol)
 const scripts = new Map<Bundle, Promise<void>>()
 const loaded = new Set<Bundle>()
+let live: Shell | undefined
 
+// An empty 200 response fires load too. Only cache a runnable entry point.
+function available(name: Bundle) {
+  switch (name) {
+    case 'dashboard': return typeof LearningDashboard !== 'undefined' && typeof LearningDashboard.start === 'function'
+    case 'study': return typeof LearningStudy !== 'undefined' && typeof LearningStudy.mount === 'function'
+    case 'reader': return typeof LearningReader !== 'undefined' && typeof LearningReader.mount === 'function'
+    case 'player': return typeof LearningPlayer !== 'undefined' && typeof LearningPlayer.mount === 'function'
+    case 'practice': return typeof LearningPractice !== 'undefined' && typeof LearningPractice.mount === 'function'
+    case 'shelf': return typeof LearningShelf !== 'undefined' && typeof LearningShelf.mount === 'function'
+    case 'learner': return typeof LearningLearner !== 'undefined' && typeof LearningLearner.mount === 'function'
+    case 'identity': return typeof LearningIdentity !== 'undefined' && typeof LearningIdentity.prepare === 'function'
+  }
+}
+
+// Preloads and visits share one request, including its deadline. Reject the
+// original request permanently on timeout, even if the browser finishes it later.
 function load(name: Bundle) {
-  let pending = scripts.get(name)
-  if (!pending) {
-    const script = document.createElement('script')
-    script.src = tag.dataset[name]!
-    pending = new Promise<void>((resolve, reject) => {
-      script.onload = () => { loaded.add(name); resolve() }
-      script.onerror = () => {
+  const shared = scripts.get(name)
+  if (shared) return shared
+  const script = document.createElement('script')
+  const pending = new Promise<void>((resolve, reject) => {
+    const finish = (ok: boolean) => {
+      window.clearTimeout(timer)
+      script.onload = script.onerror = null
+      script.remove()
+      if (ok) {
+        loaded.add(name)
+        resolve()
+      } else {
         scripts.delete(name)
         reject(Error(name + ' unavailable'))
       }
-      document.head.append(script)
-    })
-    scripts.set(name, pending)
-  }
+    }
+    const timer = window.setTimeout(() => finish(false), 15000)
+    script.onload = () => finish(available(name))
+    script.onerror = () => finish(false)
+    script.src = tag.dataset[name]!
+    document.head.append(script)
+  })
+  scripts.set(name, pending)
   return pending
 }
 
-// Fetch the hosted dashboard alongside course data. Classic and offline
-// visits can still open the course without downloading Angular.
-const initialDashboard = useDashboard(location.search, location.protocol)
-if (initialDashboard) void load('dashboard').catch(() => {})
+// boot.js waits for this before evaluating the course entry point. A failed
+// root never starts the course, binds classic listeners or writes progress.
+export async function prepare() {
+  if (!enabled) return
+  await load('dashboard')
+  return async () => { live = await LearningDashboard.start() }
+}
 
 export function connect(controller: AobaneController, currentPage: () => Page) {
-  let enabled = initialDashboard
-  const host = document.createElement('learning-dashboard')
-  let pending: Promise<Shell> | undefined
-  let live: Shell | undefined
+  const root = live
+  if (enabled && !root) throw Error('Missing Angular root')
+  root?.connect(controller, aobane(controller))
   let timer: number | undefined
-  let loadTimer: number | undefined
   let player: ReturnType<typeof Player.mount> | undefined
   let generation = 0
   let feature: HTMLElement | undefined
+  let screen: Screen | undefined
   let child: DashboardView | undefined
   let practice: ReturnType<typeof Practice.mount> | undefined
-  let frame: ReturnType<typeof Dashboard.mountFrame> | undefined
-  let navigation: {state: Navigation; classic(): void} | undefined
-  let status: {state: Status; classic(): void} | undefined
+  let clearMessage: (() => void) | undefined
+  let tools: ReturnType<typeof Dashboard.application> | undefined
 
-  // The frame persists through route changes. Keep the cold-start buttons
-  // usable, and never detach the opener while a native dialog owns focus.
-  function syncFrame() {
-    const shell = enabled ? live : undefined
-    if (!navigation || !status || Boolean(frame) === Boolean(shell)) return
-    const dialog = document.querySelector('dialog[open]')
-    if (dialog) {
-      dialog.addEventListener('close', syncFrame, {once:true})
-      return
-    }
-    if (shell) {
-      try {
-        frame = LearningDashboard.mountFrame(shell.app, controller, navigation.state, status.state)
-      } catch (error) {
-        // The original controls are still usable if a region failed to mount.
-        console.error(error)
-      }
-    } else {
-      frame?.destroy()
-      frame = undefined
-      navigation.classic()
-      status.classic()
-    }
-  }
   function showNavigation(state: Navigation, classic: () => void) {
-    navigation = {state, classic}
-    if (frame) frame.navigate(state)
+    if (root) root.navigate(state)
     else classic()
   }
   function showStatus(state: Status, classic: () => void) {
-    status = {state, classic}
-    if (frame) frame.report(state)
+    if (root) root.report(state)
     else classic()
   }
   function openDialog(dialog: HTMLDialogElement, model: DialogModel) {
-    if (!enabled || !live) return
-    try {
-      return LearningDashboard.mountDialog(live.app, dialog, model)
-    } catch (error) {
-      console.error(error)
-      return undefined
-    }
+    return root && LearningDashboard.mountDialog(root.app, dialog, model)
   }
   function openWordCard(host: HTMLElement, practice: boolean) {
-    if (!enabled || !live) return
-    return LearningDashboard.mountWordCard(live.app, host, practice)
+    return root && LearningDashboard.mountWordCard(root.app, host, practice)
   }
-
-  function application() {
-    return live ?? (pending ??= load('dashboard')
-      .then(() => LearningDashboard.mount(host, aobane(controller), read))
-      .then(view => {
-        live = view
-        syncFrame()
-        return view
-      })
-      .finally(() => { pending = undefined }))
+  function openShelfDialog(model: import('./shelf-dialog.ts').ShelfDialogModel) {
+    return root && LearningDashboard.mountShelfDialog(root.app, model)
   }
 
   async function openLearner(panel: Learner.Panel, context: Learner.Context) {
@@ -148,13 +137,14 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     dialog.addEventListener('close', close)
     window.addEventListener('pagehide', close)
     try {
-      const shell = await application()
+      if (!root) await load('dashboard')
+      const app = root?.app ?? await (tools ??= LearningDashboard.application(() => aobane(controller)))
       if (!dialog.isConnected || !dialog.open) return
       await load('learner')
       if (!dialog.isConnected || !dialog.open) return
       const authenticate = panel === 'profile' && tag.dataset['identity'] && location.protocol === 'https:'
         ? async () => { await load('identity'); return LearningIdentity.prepare() } : undefined
-      destroy = LearningLearner.mount(shell.app, dialog, panel, context, authenticate)
+      destroy = LearningLearner.mount(app, dialog, panel, context, authenticate)
     } catch {
       if (!dialog.isConnected || !dialog.open) return
       const button = document.createElement('button')
@@ -166,85 +156,97 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     }
   }
 
-  function read(): Page {
-    if (!host.isConnected) return {name:'idle'}
-    return currentPage()
+
+  function message(container: HTMLElement, text: string, controls?: {id: string; retry(): void; back(): void}) {
+    if (!root) return false
+    clearMessage?.()
+    const host = document.createElement('studio-message')
+    container.replaceChildren(host)
+    clearMessage = LearningDashboard.mountMessage(root.app, host, {text, controls})
+    if (controls && !document.querySelector('dialog[open]')) host.querySelector('button')?.focus()
+    return true
+  }
+  function showLoading(container: HTMLElement, text: string) {
+    return message(container, text)
+  }
+  function showFailure(container: HTMLElement, text: string, retry: () => void, back: () => void, id: string) {
+    return message(container, text, {id, retry, back})
   }
 
-  const refresh = () => {
-    if (child) child.refresh()
-    else if (host.isConnected) live?.refresh()
-  }
-  const hide = () => {
+  const refresh = () => child?.refresh()
+  function hide() {
     generation++
-    window.clearTimeout(loadTimer)
-    host.remove()
+    clearMessage?.()
+    clearMessage = undefined
     practice?.destroy()
     practice = undefined
     child?.destroy()
     child = undefined
-    feature?.remove()
-    feature = undefined
-    // Release the old lesson's listeners and word guide nodes before re-entry.
     player?.destroy()
     player = undefined
+    feature?.remove()
+    feature = undefined
+    screen = undefined
     window.clearInterval(timer)
     window.removeEventListener('online', refresh)
     window.removeEventListener('offline', refresh)
     window.removeEventListener('focus', refresh)
     window.removeEventListener('storage', refresh)
   }
-  function toggle(value: boolean) {
-    enabled = value
-    syncFrame()
-    try {
-      const url = new URL(location.href)
-      url.searchParams.set('view', value ? 'dashboard' : 'classic')
-      history.replaceState(null, '', url)
-    } catch { /* file: may reject history updates. Keep in-tab navigation usable. */ }
-  }
 
-  // One shared application. Only the latest navigation may render, start
-  // playback or fall back to classic, even if an earlier download fails.
-  function attach(bundle: Screen, container: HTMLElement, onFailure: () => void,
-                  ready: (shell: Shell, target: HTMLElement) => void) {
+  // Retry only the requested feature. Preserve the already resolved lesson,
+  // turn and reference, with no second navigation or progress decision.
+  function attach(bundle: Screen, container: HTMLElement, ready: (shell: Shell, target: HTMLElement) => void) {
+    if (!root) return false
+    const shell = root
+    screen = bundle
     const request = ++generation
-    const target = bundle === 'dashboard' ? host : document.createElement('studio-' + bundle)
-    if (target !== host) feature = target
+    const target = feature = document.createElement(bundle === 'dashboard' ? 'studio-learn' : 'studio-' + bundle)
     container.replaceChildren(target)
-    const fail = () => {
+    function fail() {
       if (request !== generation) return
       hide()
-      toggle(false)
-      onFailure()
+      // Keep the destination available for a back/forward cache restoration.
+      screen = bundle
+      const failed = generation
+      const retry = () => {
+        if (failed !== generation) return
+        hide()
+        attach(bundle, container, ready)
+      }
+      showFailure(container, 'This screen could not load. Check your connection and try again.',
+        retry, () => controller.go('learn'), 'retry-feature')
     }
     function start() {
       if (request !== generation) return
-      window.clearTimeout(loadTimer)
+      clearMessage?.()
+      clearMessage = undefined
+      target.replaceChildren()
       try {
-        ready(live!, target)
+        ready(shell, target)
       } catch (error) {
         console.error(error)
         fail()
       }
     }
-    // Synchronous when warm to retain user activation for play and recording.
-    if (live && loaded.has(bundle)) return start()
-    target.textContent = 'Loading…'
-    // A stalled script may never emit an error. Invalidate the request on
-    // fallback so a late download cannot replace the active classic page.
-    loadTimer = window.setTimeout(fail, 15000)
-    Promise.resolve(application())
-      .then(() => request === generation && bundle !== 'dashboard' ? load(bundle) : undefined)
-      .then(start, fail)
+    // Preserve the original tap for audio when a bundle is already warm.
+    if (loaded.has(bundle)) start()
+    else {
+      showLoading(target, 'Loading…')
+      void load(bundle).then(start, fail)
+    }
+    return true
   }
 
-  function show(container: HTMLElement, name: Exclude<Page['name'], 'idle'>, onFailure: () => void) {
-    if (!enabled) return false
-    if (host.isConnected || feature?.localName === 'studio-study') { refresh(); return true }
+  function show(container: HTMLElement, name: Exclude<Page['name'], 'idle'>) {
+    if (child && (screen === 'dashboard' || screen === 'study')) {
+      refresh()
+      return true
+    }
     const bundle = name === 'learn' ? 'dashboard' : 'study'
-    attach(bundle, container, onFailure, (shell, target) => {
-      if (bundle === 'study') child = LearningStudy.mount(shell.app, target, currentPage)
+    return attach(bundle, container, (shell, target) => {
+      child = bundle === 'study' ? LearningStudy.mount(shell.app, target, currentPage)
+        : LearningDashboard.mountLearn(shell.app, target)
       refresh()
       window.addEventListener('online', refresh)
       window.addEventListener('offline', refresh)
@@ -252,27 +254,23 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
       window.addEventListener('storage', refresh)
       timer = window.setInterval(refresh, 60000)
     })
-    return true
   }
-  function showReader(container: HTMLElement, read: () => ReaderApi, onFailure: () => void) {
-    if (!enabled) return false
-    attach('reader', container, onFailure, (shell, target) => {
+  function showReader(container: HTMLElement, read: () => ReaderApi) {
+    return attach('reader', container, (shell, target) => {
       child = LearningReader.mount(shell.app, target, read)
       child.refresh()
     })
-    return true
   }
 
-  // An overlay has a separate lifetime. Leave the lesson, keyboard position
-  // and navigation generation alone. A failed overlay never disables a page.
+  // An overlay never navigates. A detached dialog cannot claim a late bundle.
   function openShelf(container: HTMLElement, ready: (view: ReturnType<typeof Shelf.mount>) => void,
                      onFailure: () => void) {
-    const application = live ?? pending
-    if (!enabled || !application) return false
+    if (!root) return false
+    const shell = root
     const target = document.createElement('studio-shelf')
     target.textContent = 'Loading…'
     container.replaceChildren(target)
-    function mount(shell: Shell) {
+    function mount() {
       if (!target.isConnected) return
       try {
         ready(LearningShelf.mount(shell.app, target))
@@ -281,48 +279,33 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
         onFailure()
       }
     }
-    if (live && loaded.has('shelf')) mount(live)
-    else Promise.resolve(application)
-      .then(async shell => {
-        if (!target.isConnected) return
-        await load('shelf')
-        mount(shell)
-      })
-      .catch(() => { if (target.isConnected) onFailure() })
+    if (loaded.has('shelf')) mount()
+    else void load('shelf').then(mount, () => { if (target.isConnected) onFailure() })
     return true
   }
-
-  function showPractice(container: HTMLElement, page: Practice.PracticePage, ready: () => void, onFailure: () => void) {
-    if (!enabled) return false
-    attach('practice', container, onFailure, (shell, target) => {
+  function showPractice(container: HTMLElement, page: Practice.PracticePage, ready: () => void) {
+    return attach('practice', container, (shell, target) => {
       practice = LearningPractice.mount(shell.app, target, page)
       ready()
     })
-    return true
   }
-  // Warm the player alongside a lesson. A failed warmup is retryable and
-  // never navigates. Only an explicit request may fall back to classic.
   function warmPlayer() {
-    if (enabled && live) void load('player').catch(() => {})
+    if (root) void load('player').catch(() => {})
   }
-  function showPlayer(container: HTMLElement, page: PlayerPage, onFailure: () => void,
-                      start: (update: Player.Update) => void) {
-    if (!enabled) return false
-    attach('player', container, onFailure, (shell, target) => {
+  function showPlayer(container: HTMLElement, page: PlayerPage, start: (update: Player.Update) => void) {
+    return attach('player', container, (shell, target) => {
       const current = player = LearningPlayer.mount(shell.app, target, page)
       start((state, boundary) => {
         if (player === current) current.update(state, boundary)
       })
     })
-    return true
   }
   return {
-    show, showPlayer, warmPlayer, showPractice, showReader, showNavigation, showStatus, openDialog, openWordCard,
-    openShelf, openLearner, hide, toggle, refresh,
+    enabled, show, showPlayer, warmPlayer, showPractice, showReader, showNavigation, showStatus,
+    showLoading, showFailure, openDialog, openWordCard, openShelfDialog, openShelf, openLearner, hide, refresh,
     get renderRecording() { return practice?.renderRecording },
     get highlightClip() { return player?.highlight ?? practice?.highlight },
-    get reading() { return feature?.localName === 'studio-reader' },
-    get enabled() { return enabled },
-    get visible() { return host.isConnected || feature?.localName === 'studio-study' }
+    get reading() { return screen === 'reader' },
+    get visible() { return screen === 'dashboard' || screen === 'study' }
   }
 }

@@ -90,10 +90,5 @@ function renderPractice(kind,api,ready,draw) {
   return studioView.showPractice(main,{kind,api,words},()=>{
     ready()
     mounted()
-  },()=>{
-    activePractice = undefined
-    draw()
-    signal('Practice unavailable in the dashboard. Your lesson is open in classic view.')
-    mounted()
   })
 }

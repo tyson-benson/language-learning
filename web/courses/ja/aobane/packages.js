@@ -1,35 +1,55 @@
-// Only generated catalogue entries may select a script. Keep classic scripts so
-// learners can also open a complete ZIP via file:// without a development server.
+// Only generated catalogue entries may select a script. A classic script also
+// loads from an extracted course via file:// without a development server.
 SessionPackages.load = (() => {
   const pending=new Map()
   function load(id) {
     const version=SessionPackages.revision(id)
     if (SessionPackages.has(id)) return Promise.resolve(SessionPackages.get(id))
     if (!pending.has(id)) {
+      const script=document.createElement('script')
+      let timer
       const request=new Promise((resolve,reject)=>{
-        const script=document.createElement('script')
+        // Hints, the player and practice share this request. A stalled hint
+        // must also release the pending entry so the learner can try again.
+        timer=setTimeout(()=>reject(Error('Lesson package timed out')),15000)
         script.onload=()=>SessionPackages.has(id) ? resolve(SessionPackages.get(id)) : reject(Error('Stale lesson package'))
         script.onerror=()=>reject(Error('Could not load lesson package'))
         script.src=course.root+'packages/'+id+'.js?v='+version
         document.head.append(script)
       })
-      pending.set(id,request.finally(()=>pending.delete(id)))
+      pending.set(id,request.finally(()=>{
+        clearTimeout(timer)
+        script.onload=script.onerror=null
+        script.remove?.()
+        pending.delete(id)
+      }))
     }
     return pending.get(id)
   }
   return load
 })()
 
-function loadSession(id,open) {
+let resumePackage
+function loadSession(id,open,resume=open) {
   cleanup()
   const request=nonce
-  main.innerHTML='<section class="narrow"><p role="status">Loading lesson…</p></section>'
+  resumePackage=()=>loadSession(id,resume)
+  const loading='Loading lesson…'
+  if (!studioView?.showLoading(main,loading))
+    main.innerHTML='<section class="narrow"><p role="status">'+loading+'</p></section>'
   return SessionPackages.load(id).then(()=>{
-    if (nonce===request) return open()
+    if (nonce!==request) return
+    resumePackage=undefined
+    return open()
   },()=>{
     if (nonce!==request) return
-    main.innerHTML='<section class="narrow"><p role="alert">The lesson could not load. Check your connection or reload the course.</p>'+
-      '<button class="btn" id="retry-session">Try again</button> <button class="link" onclick="go(\'learn\')">All lessons</button></section>'
-    $('retry-session').onclick=()=>loadSession(id,open)
+    const message='The lesson could not load. Check your connection or reload the course.'
+    const retry=()=>{if (nonce===request) return loadSession(id,open,resume)}
+    const back=()=>{if (nonce===request) go('learn')}
+    if (studioView?.showFailure(main,message,retry,back,'retry-session')) return
+    main.innerHTML='<section class="narrow"><p role="alert">'+message+'</p>'+
+      '<button class="btn" id="retry-session">Try again</button> <button class="link" id="back-session">All lessons</button></section>'
+    $('retry-session').onclick=retry
+    $('back-session').onclick=back
   })
 }

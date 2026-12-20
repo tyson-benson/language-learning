@@ -105,10 +105,7 @@ function openChapter(n){
 // current role and revealed lines, without counting a new chapter visit.
 function renderReader(){
  storyPlaying=false
- if(studioView?.enabled&&studioView.showReader(main,readerSnapshot,()=>{
-  classicReader()
-  signal('Reader unavailable. Your story is open in classic view.')
- }))return
+ if(studioView?.showReader(main,readerSnapshot))return
  classicReader()
 }
 function readerSnapshot(){

@@ -136,12 +136,12 @@ function lessonSlideshow(stage, tracks, base, resolve = path=>path) {
 }
 
 // Classic and Angular views share the same playlist, timing and actions.
-// The player may also be opened directly, before Angular has loaded.
+// Preserve the requested lesson and reference if the player needs a retry.
 function openLesson(autoplay = false, id='meet-ren', onReady) {
   const lesson = audioLessons.get(id)
   if (!lesson) return go('learn')
   if (lesson.sessionId && !SessionPackages.has(lesson.sessionId))
-    return loadSession(lesson.sessionId,()=>openLesson(autoplay,id,onReady))
+    return loadSession(lesson.sessionId,()=>openLesson(autoplay,id,onReady),()=>openLesson(false,id,onReady))
   const prepared = lessonHint?.lesson === lesson ? lessonHint.cache : undefined
   if (prepared) lessonHint = null
   cleanup()
@@ -215,10 +215,7 @@ function openLesson(autoplay = false, id='meet-ren', onReady) {
     jump, control, take, replayAs, seek, openShelf:Shelf.open
   }
   const initial = controls({index,track:mixes[index],playing:false,repeat:'off',error:''})
-  studioView.showPlayer(main, {name:'player',api,state:initial}, () => {
-    classic()
-    signal('Dashboard unavailable. Your lesson is open in classic view.')
-  }, update=>startPlayer(update,true))
+  studioView.showPlayer(main, {name:'player',api,state:initial}, update=>startPlayer(update,true))
 
   function startPlayer(update,angular) {
     root = main.querySelector('.pod')

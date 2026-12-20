@@ -173,29 +173,38 @@ export async function checkReader(browser,engine,base,serveMedia, classicBase = 
       await reader.waitFor({state:'detached'})
       assert.equal((await state(page)).readChapters.LA10,true)
     })
-    // A fresh visit after finishing wraps to the first unread scene. If the
-    // reader bundle fails to load, the classic controls must still work.
+    // A fresh visit after finishing wraps to the first unread scene.
+    // Retry must preserve that selection, the saved deck and the Angular frame.
     const {page} = dashboard
     await page.route('**/reader-*.js',route=>route.abort())
     await page.reload()
     await read(page)
-    const fallback = page.locator('.reader')
-    await fallback.waitFor()
-    assert.equal(await page.locator('studio-reader').count(),0)
-    assert.match(await page.locator('#notice').innerText(),/classic view/)
-    assert.match(await selected(fallback).innerText(),/^LB01/)
-    assert.ok(await button(fallback,'In review deck').isDisabled())
-    await button(fallback,'Be Aki').click()
-    await button(fallback.locator('.aki').first(),'Reveal Japanese').click()
-    await fallback.locator('.aki .jp').waitFor()
+    await page.locator('#app [role=alert]').waitFor()
+    assert.equal(await page.locator('.reader').count(),0)
+    assert.equal(await page.locator('header[studioHeader]').count(),1)
+    assert.equal(new URL(page.url()).searchParams.get('view'),'dashboard')
+    const pending = await state(page)
+    await page.unroute('**/reader-*.js')
+    await page.locator('#retry-feature').click()
+    const {reader} = dashboard
+    await reader.waitFor()
+    assert.equal(await page.locator('.reader').count(),1)
+    assert.match(await selected(reader).innerText(),/^LB01/)
+    assert.equal((await state(page)).lastChapter,pending.lastChapter)
+    assert.ok(await button(reader,'In review deck').isDisabled())
+    await button(reader,'Be Aki').click()
+    await button(reader.locator('.aki').first(),'Reveal Japanese').click()
+    await reader.locator('.aki .jp').waitFor()
     const saved = await state(page)
     assert.deepEqual(Object.keys(saved.cards),['line-0-1'])
     assert.deepEqual(saved.readChapters,{LI01:true,LA10:true})
 
     // Saving the original Ways model should update the reader's matching
     // control and share its review identity in both renderers.
-    await page.unroute('**/reader-*.js')
-    await page.goto(base+'?view=dashboard#love')
+    // The retry stayed on the original URL. Navigating to its existing
+    // fragment would keep the same open reader and role.
+    assert.equal(new URL(page.url()).hash,'#love')
+    await page.reload()
     await button(page,'Continue reading').click()
     await dashboard.reader.waitFor()
     await both(async ({page,reader,view})=>{
