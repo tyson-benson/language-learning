@@ -167,15 +167,31 @@ export async function inspectProgress(state: object, {content, progressIds, fres
   if (raw.progressIds !== undefined) {
     const index = record(raw.progressIds, 'version tracks scenes arrivals audio reader cards')
     check(Array.isArray(index.tracks) && new Set(index.tracks).size === index.tracks.length)
+    // Only pre-index backups may rely on frozen slot order. A partial v2
+    // mapping can silently move a bookmark or attach a grade to another card.
+    const sceneIds = record(index.scenes)
+    check(Object.hasOwn(sceneIds, raw.current))
+    if (Array.isArray(raw.tracks)) {
+      check(raw.tracks.length <= index.tracks.length && raw.tracks.every(i => Object.hasOwn(sceneIds,i)))
+    }
+    raw.sessions.forEach((item, i) => {
+      if (Object.keys(item).length) check(Object.hasOwn(sceneIds,i))
+    })
+    const cardIds = record(index.cards), arrivalIds = record(index.arrivals), audioIds = record(index.audio)
+    for (const key of Object.keys(cards)) if (indexedCard.test(key)) check(Object.hasOwn(cardIds,key))
+    for (const [key] of entries(raw.arrivals)) check(Object.hasOwn(arrivalIds,key))
+    for (const [key] of entries(raw.audioLessons)) check(Object.hasOwn(audioIds,key))
+    if (raw.meetRen !== undefined) check(Object.hasOwn(audioIds,'meet-ren'))
+    if (raw.lastChapter != null) check(index.reader !== undefined)
     for (const k of index.tracks) know(tracks,k)
-    for (const [slot,k] of entries(index.scenes)) {
+    for (const [slot,k] of Object.entries(sceneIds)) {
       check(/^(0|[1-9]\d*)$/.test(slot) && Number(slot) < length)
       know(pilots,k)
     }
-    for (const [k,v] of entries(index.arrivals)) { id(k); know(stationIds,v) }
-    for (const [k,v] of entries(index.audio)) { id(k); know(lessons,v) }
+    for (const [k,v] of Object.entries(arrivalIds)) { id(k); know(stationIds,v) }
+    for (const [k,v] of Object.entries(audioIds)) { id(k); know(lessons,v) }
     if (index.reader !== undefined) know(chapters,index.reader)
-    for (const [k] of entries(index.cards)) check(indexedCard.test(k) && Object.hasOwn(cards, k))
+    for (const k of Object.keys(cardIds)) check(indexedCard.test(k) && Object.hasOwn(cards, k))
   }
   for (const [k,v] of entries(raw.lastSession)) {
     know(tracks,k)

@@ -100,7 +100,7 @@ class LearnerPanel implements OnDestroy {
       if (!candidate) throw Error('No backup')
       const summary = await inspectProgress(candidate.state,this.context)
       const normalize = (state: object) => JSON.stringify(this.context.progressIds.restore({...this.context.fresh(), ...state}))
-      const same = source instanceof File && !!this.current() &&
+      const same = source instanceof File && !!this.current() && !this.sources()?.local &&
         normalize(candidate.state) === normalize(this.sources()!.current!)
       this.preview.set({candidate, label, summary, same})
     } catch {

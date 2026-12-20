@@ -38,10 +38,10 @@
         <p role="status">This backup already matches your progress. Nothing has changed.</p>
       } @else {
         <p>This replaces all four tracks on this device, including practice turns, audio positions and review dates. Your learner profile stays the same.</p>
-        @if (current() || options.local) {
-          <p class="hint">One previous save is kept for undo until the next restore or reset.</p>
+        @if (view.candidate.hasUndo) {
+          <p class="hint">One previous snapshot is kept for undo until the next restore or reset. Restoring clears the old queue of unsent activity.</p>
         } @else {
-          <p role="alert">Your current progress can’t be verified. You may be unable to undo this restore.</p>
+          <p role="alert">There is no other readable copy to keep for undo.</p>
         }
       }
       <div class="choices">
@@ -52,12 +52,14 @@
       </div>
     } @else {
       <p>Compare a backup with your progress before replacing anything. Files stay on this device.</p>
-      @if (options.mirror; as mirror) {
-        <p role="alert">The browser’s two copies disagree. Review the available saves before continuing.</p>
+      @if (options.mirror || options.local) {
+        <p role="alert">The browser’s copies don’t match. Preview a save to repair this course.</p>
         <div class="choices">
-          <button class="btn outline" [disabled]="busy()" (click)="choose('Browser backup',mirror)">Preview browser backup</button>
+          @if (options.mirror; as mirror) {
+            <button class="btn outline" [disabled]="busy()" (click)="choose('Browser backup',mirror)">Preview browser backup</button>
+          }
           @if (options.local; as local) {
-            <button class="link" [disabled]="busy()" (click)="choose('Local save',local)">Keep local save</button>
+            <button class="link" [disabled]="busy()" (click)="choose('Local save',local)">Preview local save</button>
           }
         </div>
       }

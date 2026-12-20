@@ -332,3 +332,47 @@ test('two conflicting valid copies require a choice and preserve the other for u
   assert.equal((await restored.recovery()).undo.state.history,15)
   await restored.close()
 })
+
+test('a damaged IndexedDB copy can be repaired from an intact local save',async () => {
+  const {open,key,inspect,storage} = fixture()
+  const first = await open()
+  first.save({...fresh(),history:8})
+  await first.close()
+  await new Promise((resolve,reject)=>{
+    const request = indexedDB.open(key+'.guest')
+    request.onsuccess = () => {
+      const db = request.result
+      const tx = db.transaction('progress','readwrite')
+      tx.objectStore('progress').put('{broken','current')
+      tx.oncomplete = () => {db.close(); resolve()}
+      tx.onabort = reject
+    }
+    request.onerror = reject
+  })
+  const broken = await open()
+  assert.equal(broken.health,'invalid')
+  const result = await broken.recovery()
+  assert.equal(result.mirror,undefined)
+  assert.equal(result.local.state.history,8)
+  assert.equal(result.local.hasUndo,false)
+  await result.local.apply()
+  assert.equal((await inspect()).raw,storage.getItem(key))
+  const fixed = await open()
+  assert.equal(fixed.health,'mirrored')
+  assert.equal(fixed.load(fresh).history,8)
+  await fixed.close()
+})
+
+test('a reset on another installation never hides a valid backup with a lower revision',async () => {
+  const {open,key,storage} = fixture()
+  const first = await open()
+  first.save({...fresh(),history:31})
+  await first.close()
+  const stamp = {id:'another-device',revision:20,resetAt:20,sequence:0}
+  storage.setItem(key,JSON.stringify({...fresh(),guestMirror:stamp}))
+  const store = await open()
+  const options = await store.recovery()
+  assert.equal(options.mirror.state.history,31)
+  assert.equal(options.local.state.history,0)
+  await store.close()
+})

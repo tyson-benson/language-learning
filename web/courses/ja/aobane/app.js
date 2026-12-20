@@ -14,8 +14,14 @@ for (const scene of scenes) {
  scene.trackId=tracks[entry.track].id
  scene.levelIndex=entry.band
 }
+let guestSettings = globalThis.LearningShell?.guestLanguage?.(course.language)
+function applyReadingAid() {
+ document.documentElement.classList.toggle('plain-reading',guestSettings?.readingAid==='none')
+}
+if(guestSettings)applyReadingAid()
 const fresh = () => ({current:0, tracks:tracks.map(t=>scenes.findIndex(s=>s.trackId===t.id)), readChapters:{}, arrivals:{},
-  sessions:scenes.map(()=>({})), cards:{}, slow:globalThis.LearningShell?.guestLanguage?.(course.language)?.speechSpeed==='slow', history:0})
+  sessions:scenes.map(()=>({})), cards:{}, slow:guestSettings?.speechSpeed==='slow',
+  ...(guestSettings ? {hideRoman:guestSettings.readingAid!=='romaji'} : {}), history:0})
 const progressIds=ProgressIds.create({aliases:courseMap.aliases,scenes,arrivals,chapters,tracks,legacySlots})
 let db=progressIds.restore(progressStore.load(fresh)),persistent=true
 if (!Array.isArray(db.sessions) || !Number.isInteger(db.current) || !scenes[db.current]) db=fresh()
@@ -187,9 +193,19 @@ const studioView = globalThis.LearningShell?.connect({
 }, currentStudioPage)
 function manageLearner(panel) {
  studioView.openLearner(panel,{
-   profile:{courseId:course.id,catalog,slow:db.slow,onSaved(settings){
-     if(db.slow!==(settings.speechSpeed==='slow')){db.slow=settings.speechSpeed==='slow';save()}
-   }},
+   profile:{courseId:course.id,catalog,slow:db.slow,
+     readingAid:db.hideRoman ? (guestSettings?.readingAid==='none'?'none':'kana') : 'romaji',
+     onSaved(settings){
+       guestSettings=settings
+       applyReadingAid()
+       const slow=settings.speechSpeed==='slow', hideRoman=settings.readingAid!=='romaji'
+       if(db.slow!==slow || !!db.hideRoman!==hideRoman) {
+         db.slow=slow
+         db.hideRoman=hideRoman
+         save()
+       }
+     }
+   },
    store:progressStore, content:CourseReader, progressIds, fresh, loadSession:id=>SessionPackages.load(id)
  })
 }

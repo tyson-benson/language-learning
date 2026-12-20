@@ -105,3 +105,24 @@ test('every authored Foundations row and Ways audience remains importable',async
   }
   assert.deepEqual((await inspect(state)).unknown,[])
 })
+
+test('a partial v2 index cannot silently reset a resume point or misassign a grade',async()=>{
+  const old = {...fresh(),current:13,tracks:[0,3,13,9],lastChapter:12,
+    cards:{'0-0':grade,'fd:hiragana:あ':grade},arrivals:{'B01-01':{done:true}},
+    meetRen:{index:1,position:1.2},audioLessons:{'window-seat':{index:1,position:0.5}}}
+  old.sessions[7]={done:true}
+  const state = progressIds.snapshot(old)
+  assert.deepEqual(await inspect(state),await inspect(old))
+  for (const [field,key] of [['scenes',13],['scenes',3],['scenes',7],['cards','0-0'],
+    ['arrivals','B01-01'],['audio','meet-ren'],['audio','window-seat']]) {
+    const damaged = structuredClone(state)
+    delete damaged.progressIds[field][key]
+    await assert.rejects(inspect(damaged),/Invalid Aobane progress/,field+' '+key)
+  }
+  const missingReader = structuredClone(state)
+  delete missingReader.progressIds.reader
+  await assert.rejects(inspect(missingReader),/Invalid Aobane progress/)
+  const missingTrack = structuredClone(state)
+  missingTrack.progressIds.tracks.pop()
+  await assert.rejects(inspect(missingTrack),/Invalid Aobane progress/)
+})

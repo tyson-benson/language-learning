@@ -152,3 +152,5 @@
   .lesson .wg-en { font-size:15px }
   .lesson .wg-tools:has(button[data-wg=english]:not([hidden])) { justify-content:flex-start }
 }
+
+.plain-reading .wg-token rt{display:none}

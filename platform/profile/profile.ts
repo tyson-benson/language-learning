@@ -9,6 +9,7 @@ export type ProfileContext = {
   courseId: string
   identity?: Identity
   slow?: boolean
+  readingAid?: Language['readingAid']
   onSaved?: (settings: Language) => void
 }
 
@@ -55,7 +56,7 @@ export class LearnerProfile implements OnChanges, OnDestroy {
   }
 
   private async open() {
-    const {catalog, courseId, identity, slow} = this.context()
+    const {catalog, courseId, identity, slow, readingAid} = this.context()
     this.busy.set(true)
     let store: ProfileStore | undefined
     try {
@@ -71,6 +72,7 @@ export class LearnerProfile implements OnChanges, OnDestroy {
       this.enrolled = new Set(profile.enrolments.map(item => item.course))
       this.selectLanguage(profile, this.current.language)
       if (!identity && slow !== undefined) this.settings.speechSpeed = slow ? 'slow' : 'natural'
+      if (!identity && readingAid) this.settings.readingAid = readingAid
       this.draft.set(profile)
     } catch (error) {
       if (store !== this.store) return

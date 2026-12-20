@@ -15,6 +15,7 @@ export interface WrappedStore extends Store {
 export type Candidate = {
   state: object
   exportedAt?: number
+  hasUndo: boolean
   apply(): Promise<void>
 }
 export type Recovery = {
@@ -276,19 +277,22 @@ export async function openGuestStore(store: Store, course: Course): Promise<Wrap
     if (!unchanged()) throw Error('Reopen this course before restoring')
     const local = readable(primary), copy = readable(disk)
     const undoRaw = localStorage.getItem(undoKey)
-    const result: Recovery = {current:local && withoutStamp(local)}
-    const conflict = !!copy && disk !== primary && (state === 'conflict' || state === 'invalid')
-    // A newer reset supersedes any mirror from the previous generation.
-    const retired = (local?.guestMirror?.resetAt ?? 0) > (copy?.guestMirror?.revision ?? 0)
+    const conflict = state === 'conflict' || state === 'invalid'
+    const a = local?.guestMirror, b = copy?.guestMirror
+    // Only revisions of the same installation are comparable. Never offer
+    // a superseded generation as a way to reverse a course reset.
+    const sameDevice = a && b && a.id === b.id
+    const active = sameDevice && (b.resetAt ?? 0) > a.revision ? undefined : local
+    const mirrorCopy = sameDevice && (a.resetAt ?? 0) > b.revision ? undefined : copy
+    const result: Recovery = {current:active && withoutStamp(active)}
 
     function candidate(value: Snapshot, prior?: Snapshot, exportedAt?: number): Candidate {
       const data = withoutStamp(value)
       const frozen = JSON.stringify(data)
-      return {state:data, exportedAt, async apply() {
+      return {state:data, exportedAt, hasUndo:!!prior, async apply() {
         if (restoring || !unchanged() || localStorage.getItem(undoKey) !== undoRaw)
           throw Error('Progress changed during preview')
         const next = decode(frozen)
-        const a = local?.guestMirror, b = copy?.guestMirror
         const revision = Math.max(a?.revision ?? 0, b?.revision ?? 0) + 1
         if (!counter(revision)) throw Error('Invalid revision')
         const stamp = next.guestMirror = {
@@ -299,9 +303,11 @@ export async function openGuestStore(store: Store, course: Course): Promise<Wrap
         const saved = JSON.stringify({id:stamp.id, resetAt:revision, state:prior && withoutStamp(prior)})
         // Stage the rollback record *before* replacing the synchronous save.
         // Its generation prevents reuse after reset, even after an interrupted write.
+        let staged = false
         function replace() {
           if (!unchanged() || localStorage.getItem(undoKey) !== undoRaw) throw Error('Newer save')
           localStorage.setItem(undoKey, saved)
+          staged = true
           if (localStorage.getItem(undoKey) !== saved || !unchanged() ||
             !store.save(next) || localStorage.getItem(key) !== raw) throw Error('Storage unavailable')
         }
@@ -338,18 +344,18 @@ export async function openGuestStore(store: Store, course: Course): Promise<Wrap
           state = 'closed'
           link?.db.close()
         } catch (error) {
-          rollback()
+          if (staged) rollback()
           throw error
         } finally { restoring = false }
       }}
     }
-    if (conflict && !retired) {
-      result.mirror = candidate(copy, local)
-      if (local) result.local = candidate(local, copy)
+    if (conflict) {
+      if (mirrorCopy) result.mirror = candidate(mirrorCopy, active)
+      if (active) result.local = candidate(active, mirrorCopy)
     }
-    if (!result.local) result.file = text => {
+    if (!result.local || !result.mirror) result.file = text => {
       const file = readBackup(text, course)
-      return candidate(file.state, local ?? copy, file.exportedAt)
+      return candidate(file.state, active ?? mirrorCopy, file.exportedAt)
     }
     if (undoRaw && local?.guestMirror && !conflict) {
       try {
