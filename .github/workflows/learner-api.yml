@@ -44,12 +44,10 @@ jobs:
           export PATH="$RUNNER_TEMP/core-tools/node_modules/.bin:$PATH"
           node infra/api/check-worker.mjs "$RUNNER_TEMP/worker"
       - name: Package the checked worker for staging or rollback
-        if: github.ref == 'refs/heads/main'
-        working-directory: ${{ runner.temp }}/worker
         run: |
-          zip -qr "$RUNNER_TEMP/learner-api.zip" .
-          cd "$RUNNER_TEMP"
-          sha256sum learner-api.zip > learner-api.zip.sha256
+          (cd "$RUNNER_TEMP/worker" && zip -qr "$RUNNER_TEMP/learner-api.zip" .)
+          (cd "$RUNNER_TEMP" && sha256sum learner-api.zip > learner-api.zip.sha256)
+          node --input-type=module -e "import {packagePath} from './infra/api/release.mjs'; packagePath(process.env.RUNNER_TEMP)"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: github.ref == 'refs/heads/main'
         with:

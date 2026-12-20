@@ -96,7 +96,9 @@ The [publishing rehearsal](course-structure.md#validate-a-publication) covers [#
 
 The [guest journal](guest-store.md) implements [#1286][i1286] in a separate release. The rehearsal covers an interrupted commit, an offline reload with available course files, a renamed lesson, a real review and the older player’s local-only rollback. The existing course remains usable without any account service.
 
-Next, verify the isolated API staging environment for [#1289][i1289]. Prove the guest data stays on the device before exercising account isolation [#1290][i1290] and SQL durability [#1291][i1291]. Leave cross-device upload disabled until [#1292][i1292].
+The [API rehearsal](../infra/api/README.md) for [#1289][i1289] runs the packaged worker through a disabled → test → disabled cycle and checks guest playback and review recovery with the API blocked. Main also exercises the public Azure lesson. The [API workflow](../.github/workflows/learner-api.yml) has no Azure credentials and cannot provision staging.
+
+Next, verify the isolated Azure worker with the spending alert active. Record hosted timings, CORS results, a rollback and actual group cost when available. Exercise account isolation [#1290][i1290] and SQL durability [#1291][i1291] separately. The database path triggers checks, with SQL migrations and replay tests still due under #1291. Leave cross-device upload disabled until [#1292][i1292].
 
 Review the [compiled playback measurements](playback.md#compiled-angular-results) against [#1282][i1282]. Confirm the service boundaries for [#1284][i1284] and document the remaining trade-offs for [#1288][i1288].
 

@@ -104,6 +104,8 @@ test('an unexpected status, CORS grant, challenge or malformed error halts befor
     ['untrusted-origin',r=>{if (r.status===403) r.headers['access-control-allow-origin']='*'}],
     ['cache',r=>{delete r.headers['cache-control']}],
     ['correlation',r=>{r.headers['x-request-id']=token}],
+    ['correlation',r=>{r.headers['x-request-id']='a'.repeat(32)}],
+    ['error-contract',r=>{if (r.status===401) r.body.profile={displayName:'private'}}],
     ['challenge',r=>{delete r.headers['www-authenticate']}],
     ['error-contract',r=>{if (r.status===401) r.body.error.requestId=token}],
     ['profile-status',r=>{if (r.status===401) r.status=200}]

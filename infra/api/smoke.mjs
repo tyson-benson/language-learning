@@ -1,8 +1,8 @@
 // Staging only. Use the two exact Bicep outputs. Never send a profile update.
 import {readFileSync} from 'node:fs'
 
-const functionApp = /^https:\/\/learn-stage-[a-z0-9]{13}(?:-[a-z0-9]+)?(?:\.[a-z0-9-]+)?\.azurewebsites\.net$/
-const staticSite = /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)?\.azurestaticapps\.net$/
+export const functionApp = /^https:\/\/learn-stage-[a-z0-9]{13}(?:-[a-z0-9]+)?(?:\.[a-z0-9-]+)?\.azurewebsites\.net$/
+export const staticSite = /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)?\.azurestaticapps\.net$/
 const contains = (res, name, field) =>
   res.headers.get(name)?.toLowerCase().split(',').some(value=>value.trim()===field)
 
@@ -14,6 +14,7 @@ function stdin() {
 export async function smoke(args, {request=fetch, readToken=stdin, now=()=>performance.now()}={}) {
   const [api,site,mode,option] = args
   const report = {ok:false, checks:[]}
+  const seen = new Set()
   let phase = 'configuration'
   function requireCheck(condition, code) {
     if (!condition) {
@@ -39,7 +40,8 @@ export async function smoke(args, {request=fetch, readToken=stdin, now=()=>perfo
       requireCheck(!res.redirected && (res.status<300 || res.status>=400),'redirect')
       if (!preflight) {
         const id = res.headers.get('x-request-id')
-        requireCheck(/^[a-f0-9]{32}$/.test(id),'correlation')
+        requireCheck(/^[a-f0-9]{32}$/.test(id) && !seen.has(id),'correlation')
+        seen.add(id)
         check.requestId = id
         requireCheck(contains(res,'cache-control','no-store'),'cache')
         requireCheck(contains(res,'access-control-expose-headers','x-request-id'),'expose-request-id')
@@ -97,7 +99,8 @@ export async function smoke(args, {request=fetch, readToken=stdin, now=()=>perfo
       requireCheck(res.status===(enabled ? 401 : 503),'profile-status')
       requireCheck(!enabled || contains(res,'www-authenticate','bearer'),'challenge')
       requireCheck(body?.error?.requestId===id &&
-        body.error.code===(enabled ? 'unauthorized' : 'unavailable'),'error-contract')
+        body.error.code===(enabled ? 'unauthorized' : 'unavailable') && !res.headers.has('etag') &&
+        !('learnerId' in body) && !('profile' in body),'error-contract')
     })
 
     if (option==='--signed-in') {
