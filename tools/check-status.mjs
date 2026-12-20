@@ -28,7 +28,10 @@ export async function checkFrame(page, angular) {
 export async function checkStatus(browser, engine, base, serveMedia, classicBase = base) {
   const errors = [], diffs = []
   const pages = await Promise.all(['classic','dashboard'].map(async view=>{
-    const context = await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'})
+    // Match checkLayout's desktop starting point. Changing the viewport for
+    // every capture forces the sticky header to repaint after the fonts load.
+    // A cold 390px first paint can retain different rounded-edge pixels.
+    const context = await browser.newContext({viewport:{width:1280,height:900},reducedMotion:'reduce'})
     const page = await context.newPage()
     page.setDefaultTimeout(9000)
     page.on('pageerror',error=>errors.push(error.message))
