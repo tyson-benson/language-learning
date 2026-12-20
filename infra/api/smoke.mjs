@@ -1,63 +1,131 @@
-// Staging only. GET and CORS preflight, never a profile update.
-import assert from 'node:assert/strict'
+// Staging only. Use the two exact Bicep outputs. Never send a profile update.
 import {readFileSync} from 'node:fs'
 
-const [api, site, mode, option] = process.argv.slice(2)
-assert(/^https:\/\/learn-stage-[a-z0-9]{13}(?:-[a-z0-9]+)?(?:\.[a-z0-9-]+)?\.azurewebsites\.net$/.test(api),
-  'Use the staging.bicep apiOrigin output')
-assert(/^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)?\.azurestaticapps\.net$/.test(site),
-  'Use the staging.bicep siteOrigin output')
-assert(mode === 'disabled' || mode === 'test', 'Specify disabled or test')
-assert(!option || (mode === 'test' && option === '--signed-in'), 'Only test mode accepts --signed-in')
-
+const functionApp = /^https:\/\/learn-stage-[a-z0-9]{13}(?:-[a-z0-9]+)?(?:\.[a-z0-9-]+)?\.azurewebsites\.net$/
+const staticSite = /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)?\.azurestaticapps\.net$/
 const contains = (res, name, field) =>
-  res.headers.get(name)?.toLowerCase().split(/,\s*/).includes(field)
+  res.headers.get(name)?.toLowerCase().split(',').some(value=>value.trim()===field)
 
-async function check(path, status, headers = {}) {
-  const start = performance.now()
-  const res = await fetch(api + '/api/v1/' + path, {
-    headers: {origin:site, ...headers}, redirect:'error', signal:AbortSignal.timeout(30000)
-  })
-  const id = res.headers.get('x-request-id')
-  assert(/^[a-f0-9]{32}$/.test(id), 'Missing correlation ID')
-  console.log('GET', path, res.status, Math.round(performance.now() - start) + 'ms', id)
-  assert.equal(res.status, status)
-  assert.equal(res.headers.get('access-control-allow-origin'), site)
-  assert(contains(res, 'cache-control', 'no-store'))
-  assert(contains(res, 'access-control-expose-headers', 'x-request-id'))
-  const body = await res.json()
-  if (status !== 200) {
-    assert(body.error?.requestId === id)
-    assert(body.error.code === (status === 401 ? 'unauthorized' : 'unavailable'))
-  }
-  return {res, body}
+function stdin() {
+  if (process.stdin.isTTY) return ''
+  return readFileSync(0,'utf8')
 }
 
-for (let i = 0; i < 2; i++) {
-  const {body} = await check('health', 200)
-  assert(body.version === 1 && body.status === 'ok' && body.profiles === mode, 'Unexpected API mode')
-}
-for (const origin of [site, 'https://untrusted.invalid']) {
-  const headers = ['authorization', 'content-type', 'if-match']
-  const res = await fetch(api + '/api/v1/profile', {
-    method:'OPTIONS', redirect:'error', signal:AbortSignal.timeout(30000),
-    headers:{origin, 'access-control-request-method':'PUT', 'access-control-request-headers':headers.join(', ')}
-  })
-  if (origin === site) {
-    assert(res.ok)
-    assert.equal(res.headers.get('access-control-allow-origin'), site)
-    assert(contains(res, 'access-control-allow-methods', 'put'))
-    for (const field of headers) assert(contains(res, 'access-control-allow-headers', field))
-  } else {
-    assert(!res.headers.has('access-control-allow-origin'), 'Other origin was allowed')
+export async function smoke(args, {request=fetch, readToken=stdin, now=()=>performance.now()}={}) {
+  const [api,site,mode,option] = args
+  const report = {ok:false, checks:[]}
+  let phase = 'configuration'
+  function requireCheck(condition, code) {
+    if (!condition) {
+      report.failure = {phase,code}
+      throw Error(code)
+    }
   }
+
+  // Only report known labels, numeric measurements and validated request IDs.
+  // Transport errors, response headers, JSON and parser messages can contain secrets.
+  async function probe(name, path, headers, verify) {
+    phase = name
+    const check = {name}
+    report.checks.push(check)
+    const started = now()
+    const preflight = !!headers['access-control-request-method']
+    try {
+      const res = await request(api+'/api/v1/'+path, {
+        method:preflight ? 'OPTIONS' : 'GET', headers:{origin:site,...headers},
+        redirect:'error', credentials:'omit', signal:AbortSignal.timeout(30000)
+      })
+      check.status = res.status
+      requireCheck(!res.redirected && (res.status<300 || res.status>=400),'redirect')
+      if (!preflight) {
+        const id = res.headers.get('x-request-id')
+        requireCheck(/^[a-f0-9]{32}$/.test(id),'correlation')
+        check.requestId = id
+        requireCheck(contains(res,'cache-control','no-store'),'cache')
+        requireCheck(contains(res,'access-control-expose-headers','x-request-id'),'expose-request-id')
+      }
+      const origin = res.headers.get('access-control-allow-origin')
+      if (headers.origin) {
+        requireCheck(origin===null && (res.ok || [400,401,403,404,405].includes(res.status)),'untrusted-origin')
+      } else {
+        requireCheck(origin===site && !contains(res,'access-control-allow-credentials','true'),'origin')
+      }
+      if (preflight) {
+        await res.body?.cancel()
+        verify(res)
+      } else {
+        requireCheck(containsJson(res),'content-type')
+        const body = await res.json().catch(()=>requireCheck(false,'invalid-json'))
+        verify(res,body,check.requestId)
+      }
+    } finally {
+      check.durationMs = Math.round(now()-started)
+    }
+    return check.durationMs
+  }
+
+  try {
+    requireCheck(functionApp.test(api) && new URL(api).origin===api,'api-origin')
+    requireCheck(staticSite.test(site) && new URL(site).origin===site,'site-origin')
+    requireCheck(mode==='disabled' || mode==='test','mode')
+    requireCheck(args.length===3 || (args.length===4 && mode==='test' && option==='--signed-in'),'arguments')
+
+    const health = (res,body) => {
+      requireCheck(res.status===200 && body?.version===1 && body.status==='ok' && body.profiles===mode,'health')
+    }
+    const first = await probe('first-health','health',{},health)
+    const warm = []
+    for (let i=0;i<10;i++) warm.push(await probe('warm-health','health',{},health))
+    warm.sort((a,b)=>a-b)
+    report.healthMs = {first,warmSamples:warm.length,warmMedian:(warm[4]+warm[5])/2,
+      warmP95:warm[Math.ceil(.95*warm.length)-1]}
+
+    for (const method of ['GET','PUT']) {
+      const fields = method==='GET' ? ['authorization'] : ['authorization','content-type','if-match']
+      const headers = {'access-control-request-method':method,'access-control-request-headers':fields.join(', ')}
+      await probe('allow-'+method,'profile',headers,res=>{
+        requireCheck(res.ok && contains(res,'access-control-allow-methods',method.toLowerCase()),'method')
+        for (const field of fields) requireCheck(contains(res,'access-control-allow-headers',field),'headers')
+      })
+      if (method==='PUT') {
+        await probe('deny-origin','profile',{...headers,origin:'https://untrusted.invalid'},()=>{})
+      }
+    }
+
+    await probe('anonymous-profile','profile',{},(res,body,id)=>{
+      const enabled = mode==='test'
+      requireCheck(res.status===(enabled ? 401 : 503),'profile-status')
+      requireCheck(!enabled || contains(res,'www-authenticate','bearer'),'challenge')
+      requireCheck(body?.error?.requestId===id &&
+        body.error.code===(enabled ? 'unauthorized' : 'unavailable'),'error-contract')
+    })
+
+    if (option==='--signed-in') {
+      phase = 'stdin'
+      const token = readToken().trim()
+      requireCheck(/^[A-Za-z0-9._~+/-]+=*$/.test(token),'token')
+      await probe('signed-in-profile','profile',{authorization:'Bearer '+token},(res,body)=>{
+        requireCheck(res.status===200,'profile-status')
+        requireCheck(contains(res,'access-control-expose-headers','etag') &&
+          /^"[a-f0-9]{32}"$/.test(res.headers.get('etag')),'etag')
+        requireCheck(typeof body?.learnerId==='string' && body.learnerId.length>0 &&
+          (body.profile===null || body.profile?.version===1),'profile-contract')
+      })
+    }
+    report.ok = true
+  } catch (error) {
+    const code = phase==='stdin' ? 'token' : error?.name==='TimeoutError' ? 'timeout' : 'transport'
+    report.failure ??= {phase,code}
+  }
+  return report
 }
-await check('profile', mode === 'test' ? 401 : 503)
-if (option === '--signed-in') {
-  const token = readFileSync(0, 'utf8').trim()
-  assert(token && !/\s/.test(token), 'Pipe a staging access token on stdin')
-  const {res, body} = await check('profile', 200, {authorization:'Bearer ' + token})
-  assert(contains(res, 'access-control-expose-headers', 'etag'))
-  assert(/^"[a-f0-9]{32}"$/.test(res.headers.get('etag')))
-  assert(typeof body.learnerId === 'string' && (body.profile === null || body.profile?.version === 1))
+
+function containsJson(res) {
+  return res.headers.get('content-type')?.split(';')[0].trim().toLowerCase()==='application/json'
+}
+
+if (import.meta.main) {
+  const report = await smoke(process.argv.slice(2))
+  console.log(JSON.stringify(report))
+  if (!report.ok) process.exitCode = 1
 }

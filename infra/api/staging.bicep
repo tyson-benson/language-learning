@@ -1,15 +1,14 @@
 // Run in a dedicated staging resource group, separate from the site and course media.
-param location string = resourceGroup().location
-param stagingSiteGroup string
-param stagingSiteName string
-param learnerIssuer string
-param learnerAudience string
-param learnerClientId string
+var location = resourceGroup().location
+param learnerIssuer string = ''
+param learnerAudience string = ''
+param learnerClientId string = ''
 param enableTestStore bool = false
 
 @secure()
-@description('Optional billing contact. Azure stores this address on the budget.')
-param alertEmail string = ''
+@minLength(5)
+@description('Required billing contact. Azure stores this address on the budget.')
+param alertEmail string
 
 @minValue(1)
 @description('Monthly alert budget in the subscription billing currency.')
@@ -21,9 +20,17 @@ param budgetStart string = utcNow('yyyy-MM-01')
 var suffix = uniqueString(resourceGroup().id)
 var blobOwner = subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'b7e6dc6d-f1e8-4753-8033-0f276bb0955b')
 
-resource site 'Microsoft.Web/staticSites@2024-11-01' existing = {
-  name: stagingSiteName
-  scope: resourceGroup(stagingSiteGroup)
+// Reserve a distinct origin for later browser sign-in. No production site,
+// repository integration or deployment token is required.
+resource site 'Microsoft.Web/staticSites@2025-03-01' = {
+  name: 'swa-learn-stage-${suffix}'
+  location: 'eastasia'
+  sku: { name: 'Free', tier: 'Free' }
+  properties: {
+    stagingEnvironmentPolicy: 'Disabled'
+    buildProperties: { skipGithubActionWorkflowGeneration: true }
+  }
+  dependsOn: [spendingAlert]
 }
 
 var origin = 'https://${site.properties.defaultHostname}'
@@ -39,6 +46,7 @@ resource storage 'Microsoft.Storage/storageAccounts@2024-01-01' = {
     allowSharedKeyAccess: false
     allowBlobPublicAccess: false
   }
+  dependsOn: [spendingAlert]
 }
 
 resource blobs 'Microsoft.Storage/storageAccounts/blobServices@2024-01-01' = {
@@ -61,6 +69,7 @@ resource plan 'Microsoft.Web/serverfarms@2024-11-01' = {
     name: 'FC1'
   }
   properties: { reserved: true }
+  dependsOn: [spendingAlert]
 }
 
 resource app 'Microsoft.Web/sites@2024-11-01' = {
@@ -115,7 +124,7 @@ resource hostAccess 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   }
 }
 
-resource spendingAlert 'Microsoft.Consumption/budgets@2024-08-01' = if (!empty(alertEmail)) {
+resource spendingAlert 'Microsoft.Consumption/budgets@2024-08-01' = {
   name: 'learner-api-staging'
   properties: {
     category: 'Cost'
