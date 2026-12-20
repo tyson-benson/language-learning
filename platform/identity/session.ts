@@ -4,6 +4,7 @@ export type Identity = {
   apiOrigin: string
   session: AbortSignal
   token(): Promise<string | null>
+  expire(): Promise<void>
 }
 export type SignIn = {
   login(): Promise<Identity>
@@ -18,6 +19,7 @@ type Client = Pick<IPublicClientApplication, 'loginPopup' | 'acquireTokenSilent'
 export function signIn(client: Client, apiOrigin: string, scope: string): SignIn {
   const scopes = [scope]
   let active: {account: AccountInfo; controller: AbortController} | undefined
+  let clearing: Promise<void> | undefined
   let disposed = false
   let busy = false
 
@@ -34,13 +36,23 @@ export function signIn(client: Client, apiOrigin: string, scope: string): SignIn
       if (busy || disposed || active) throw Error('Sign-in unavailable')
       busy = true
       try {
+        // A retry from the abort handler must not race the old cache clear.
+        if (clearing) await clearing
+        if (disposed) throw Error('Sign-in ended')
         const {account} = await client.loginPopup({scopes, prompt:'login'})
         if (disposed || !account?.homeAccountId) throw Error('Sign-in ended')
         const controller = new AbortController()
         active = {account, controller}
         const session = controller.signal
+        async function expire() {
+          if (active?.controller !== controller) return
+          clearing = forget()
+          end()
+          await clearing
+          clearing = undefined
+        }
         return {
-          apiOrigin, session,
+          apiOrigin, session, expire,
           async token() {
             if (session.aborted) return null
             try {
@@ -52,10 +64,7 @@ export function signIn(client: Client, apiOrigin: string, scope: string): SignIn
                 result.account.localAccountId === account.localAccountId && result.account.tenantId === account.tenantId &&
                 result.accessToken) return result.accessToken
             } catch { /* Require another explicit sign-in. */ }
-            if (!session.aborted) {
-              end()
-              await forget()
-            }
+            await expire()
             return null
           }
         }

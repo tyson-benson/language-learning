@@ -7,6 +7,7 @@ import {runInNewContext} from 'node:vm'
 import {CacheLookupPolicy} from '@azure/msal-browser'
 import {buildIdentity} from '../tools/build-identity.mjs'
 import {signIn} from '../platform/identity/session.ts'
+import {accountProfiles, SessionError} from '../platform/profile/store.ts'
 
 const environment = {
   LEARNER_WEB_ORIGIN:'https://staging.example.com',
@@ -80,6 +81,68 @@ test('expiry and mismatched accounts require a fresh interactive sign-in', async
     signin.dispose()
     assert.equal(next.session.aborted,true)
   }
+})
+
+test('profile API rejection ends only the rejected sign-in and permits a fresh login', async () => {
+  for (const failure of [401,403,'changed learner']) {
+    let cleared = 0
+    const signin = create({async clearCache() { cleared++ }})
+    const first = await signin.login()
+    const store = accountProfiles(first, async (_, {method}) => {
+      if (method === 'GET') return Response.json({learnerId:'first',profile:null},{headers:{ETag:'"1"'}})
+      if (typeof failure === 'number') return new Response(null,{status:failure})
+      return Response.json({learnerId:'another',profile:null},{headers:{ETag:'"2"'}})
+    })
+    const profile = await store.load()
+    await assert.rejects(store.save(profile), SessionError)
+    assert.equal(first.session.aborted,true)
+    assert.equal(await first.token(),null)
+    assert.equal(cleared,1)
+    const next = await signin.login()
+    await assert.rejects(store.load(), SessionError)
+    assert.equal(next.session.aborted,false)
+    assert.equal(cleared,1)
+    signin.dispose()
+  }
+})
+
+test('an immediate sign-in retry waits for the rejected session’s cache to clear', async () => {
+  const clearing = Promise.withResolvers()
+  let popups = 0, retry
+  const signin = create({
+    async loginPopup() { popups++; return {account} },
+    clearCache:() => clearing.promise
+  })
+  const first = await signin.login()
+  first.session.addEventListener('abort',() => { retry = signin.login() })
+  const ending = first.expire()
+  assert.equal(first.session.aborted,true)
+  assert.equal(popups,1)
+  clearing.resolve()
+  await ending
+  const next = await retry
+  assert.equal(popups,2)
+  await first.expire()
+  assert.equal(next.session.aborted,false)
+  signin.dispose()
+})
+
+test('a late profile denial cannot expire a subsequent sign-in', async () => {
+  const pending = Promise.withResolvers(), started = Promise.withResolvers()
+  const signin = create()
+  const first = await signin.login()
+  const loading = accountProfiles(first, async () => {
+    started.resolve()
+    return pending.promise
+  }).load()
+  await started.promise
+  await signin.logout()
+  const next = await signin.login()
+  pending.resolve(new Response(null,{status:401}))
+  await assert.rejects(loading, SessionError)
+  assert.equal(next.session.aborted,false)
+  assert.equal(await next.token(),'first-session')
+  signin.dispose()
 })
 
 test('logout invalidates a pending token before the popup succeeds or fails', async () => {

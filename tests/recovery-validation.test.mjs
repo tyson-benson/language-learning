@@ -5,7 +5,7 @@ import vm from 'node:vm'
 import {readCourse} from '../tools/course-reader.cjs'
 import ProgressIds from '../web/shared/progress-ids.js'
 import {parseGuestBackup} from '../platform/guest-store.ts'
-import {inspectProgress} from '../platform/aobane/recovery.ts'
+import {inspectProgress, InvalidProgress} from '../platform/aobane/recovery.ts'
 
 const course = {id:'ja-aobane',language:'ja'}
 const content = readCourse(course.id)
@@ -125,4 +125,12 @@ test('a partial v2 index cannot silently reset a resume point or misassign a gra
   const missingTrack = structuredClone(state)
   missingTrack.progressIds.tracks.pop()
   await assert.rejects(inspect(missingTrack),/Invalid Aobane progress/)
+})
+
+test('course damage is distinct from unavailable packages and unknown content',async () => {
+  await assert.rejects(inspect({...fresh(),sessions:[{read:'invalid'}]}),InvalidProgress)
+  const offline = new Error('Package offline')
+  await assert.rejects(inspect({...fresh(),meetRen:{index:0,position:1}},async()=>{throw offline}),
+    error => error === offline)
+  assert.deepEqual((await inspect({...fresh(),arrivals:{unknown:{done:true}}})).unknown,['unknown'])
 })

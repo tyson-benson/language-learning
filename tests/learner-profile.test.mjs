@@ -96,7 +96,8 @@ test('a failed write is never acknowledged or retried against a different record
 })
 
 function identity(token = 'learner-a', controller = new AbortController()) {
-  return {apiOrigin:'https://api.example', session:controller.signal, token:async () => token}
+  return {apiOrigin:'https://api.example', session:controller.signal, token:async () => token,
+    expire:async () => controller.abort()}
 }
 
 function fixture() {
@@ -147,14 +148,34 @@ test('two signed-in accounts never mix guest data or each other’s settings and
   assert.deepEqual(await guest.load(),local)
 })
 
+test('a temporary network failure leaves the same account draft available for retry', async () => {
+  const {send} = fixture()
+  const signedIn = identity()
+  let offline = false
+  const store = accountProfiles(signedIn, async (...args) => {
+    if (offline) throw new TypeError('offline')
+    return send(...args)
+  })
+  const draft = await store.load()
+  draft.displayName = 'Unsaved'
+  offline = true
+  await assert.rejects(store.save(draft), /offline/)
+  assert.equal(signedIn.session.aborted,false)
+  offline = false
+  await store.save(draft)
+  assert.deepEqual(await store.load(),draft)
+})
+
 test('expiry, account switches and unsafe endpoints fail closed', async () => {
   const {send,requests} = fixture()
   assert.throws(() => accountProfiles({...identity(),apiOrigin:'http://api.example'},send))
   await assert.rejects(accountProfiles(identity(null),send).load(), SessionError)
   assert.equal(requests.length,0)
   for (const status of [401,403]) {
-    const denied = accountProfiles(identity(),async () => new Response(null,{status}))
+    const signedIn = identity()
+    const denied = accountProfiles(signedIn,async () => new Response(null,{status}))
     await assert.rejects(denied.load(),SessionError)
+    assert.equal(signedIn.session.aborted,true)
   }
   const session = new AbortController()
   const from = identity('first',session)
@@ -162,7 +183,7 @@ test('expiry, account switches and unsafe endpoints fail closed', async () => {
   const profile = await store.load()
   from.token = async () => 'second'
   await assert.rejects(store.load(),SessionError)
-  session.abort()
+  assert.equal(session.signal.aborted,true)
   await assert.rejects(store.save(profile),SessionError)
   assert.ok(requests.every(request => !request.body))
   const late = new AbortController()

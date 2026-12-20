@@ -24,10 +24,10 @@
         @if (view.candidate.exportedAt; as date) { · {{formatted(date)}} }
       </p>
       <table>
-        <thead><tr><th scope="col">Progress</th><th scope="col">Now</th><th scope="col">After</th></tr></thead>
+        <thead><tr><th scope="col">Progress</th><th scope="col">{{view.beforeLabel}}</th><th scope="col">{{view.afterLabel}}</th></tr></thead>
         <tbody>
           @for (item of metrics; track item[0]) {
-            <tr><th scope="row">{{item[1]}}</th><td>{{current()?.[item[0]] ?? '–'}}</td><td>{{view.summary[item[0]]}}</td></tr>
+            <tr><th scope="row">{{item[1]}}</th><td>{{view.before?.[item[0]] ?? '–'}}</td><td>{{view.summary[item[0]]}}</td></tr>
           }
         </tbody>
       </table>
@@ -37,11 +37,14 @@
       } @else if (view.same) {
         <p role="status">This backup already matches your progress. Nothing has changed.</p>
       } @else {
+        @if (view.candidate === options.local || view.candidate === options.mirror) {
+          <p><strong>Keep the {{view.label.toLowerCase()}}</strong> and use it for both copies.</p>
+        }
         <p>This replaces all four tracks on this device, including practice turns, audio positions and review dates. Your learner profile stays the same.</p>
-        @if (view.candidate.hasUndo) {
+        @if (view.candidate.hasUndo && view.before && !view.before.unknown.length) {
           <p class="hint">One previous snapshot is kept for undo until the next restore or reset. Restoring clears the old queue of unsent activity.</p>
         } @else {
-          <p role="alert">There is no other readable copy to keep for undo.</p>
+          <p role="alert">No other save could be verified for undo in this edition.</p>
         }
       }
       <div class="choices">
@@ -52,7 +55,9 @@
       </div>
     } @else {
       <p>Compare a backup with your progress before replacing anything. Files stay on this device.</p>
-      @if (options.mirror || options.local) {
+      @if (options.damaged) {
+        <p role="alert">Neither browser copy could be verified. Choose a downloaded backup to recover this course.</p>
+      } @else if (options.mirror || options.local) {
         <p role="alert">The browser’s copies don’t match. Preview a save to repair this course.</p>
         <div class="choices">
           @if (options.mirror; as mirror) {

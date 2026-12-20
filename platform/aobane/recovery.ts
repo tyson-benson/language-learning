@@ -24,9 +24,11 @@ export interface RecoveryContext {
   loadSession(id: string): Promise<unknown>
 }
 
+export class InvalidProgress extends Error {}
+
 type Fields = Record<string, unknown>
 function check(valid: unknown): asserts valid {
-  if (!valid) throw Error('Invalid Aobane progress')
+  if (!valid) throw new InvalidProgress('Invalid Aobane progress')
 }
 function record(value: unknown, fields?: string): Fields {
   check(value && typeof value === 'object' && !Array.isArray(value))
@@ -137,7 +139,7 @@ function deck(key: string, content: RecoveryContext['content'], unknown: Set<str
   } else if (row) {
     const sheet = content.sheets.get(row[1]!)
     if (!sheet || !(sheet.example?.[0] === row[2] || sheet.rows.some(r => r[0] === row[2]))) unknown.add(key)
-  } else throw Error('Invalid review card')
+  } else throw new InvalidProgress('Invalid review card')
 }
 
 export async function inspectProgress(state: object, {content, progressIds, fresh, loadSession}: RecoveryContext) {

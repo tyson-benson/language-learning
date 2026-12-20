@@ -50,13 +50,18 @@ export function accountProfiles(identity: Identity, send = fetch): ProfileStore 
   let learner: string | undefined
   let revision: string | undefined
 
+  async function expired(): Promise<never> {
+    if (!session.aborted) await identity.expire()
+    throw new SessionError()
+  }
+
   async function request(profile?: Profile) {
     if (session.aborted) throw new SessionError()
     const token = await identity.token().catch(() => null)
-    if (session.aborted || !token) throw new SessionError()
+    if (session.aborted || !token) return expired()
     const headers = new Headers({Authorization:'Bearer ' + token})
     if (profile) {
-      if (!revision || !learner) throw new SessionError()
+      if (!revision || !learner) return expired()
       headers.set('Content-Type','application/json')
       headers.set('If-Match',revision)
     }
@@ -65,13 +70,13 @@ export function accountProfiles(identity: Identity, send = fetch): ProfileStore 
       credentials:'omit', cache:'no-store', redirect:'error', referrerPolicy:'no-referrer',
       signal:AbortSignal.any([session,AbortSignal.timeout(10000)])
     })
-    if (session.aborted || response.status === 401 || response.status === 403) throw new SessionError()
+    if (session.aborted || response.status === 401 || response.status === 403) return expired()
     if (response.status === 412) throw new ProfileError('The profile changed. Reopen it to see the latest settings.')
     if (!response.ok) throw Error('Profile request failed')
     const data = await response.json()
     const tag = response.headers.get('ETag')
     if (session.aborted || typeof data?.learnerId !== 'string' || !data.learnerId ||
-      learner && learner !== data.learnerId) throw new SessionError()
+      learner && learner !== data.learnerId) return expired()
     if (!tag || !/^"[^"]+"$/.test(tag)) throw Error('Missing profile revision')
     const settings = !profile && data.profile === null ? newProfile() : checkedProfile(data.profile)
     learner = data.learnerId

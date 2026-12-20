@@ -3,11 +3,12 @@ import type { Delivery, LearningEvent } from './learning-events.ts'
 type Course = { id: string; language: string; revision?: string; legacyKey?: string }
 type Health = 'opening' | 'mirrored' | 'local-only' | 'conflict' | 'invalid' | 'unavailable' | 'closed'
 type Store = { key: string; load(fresh: () => object): object; save(state: object): boolean }
+type CheckSnapshot = (snapshot: object, source: 'local' | 'mirror') => Promise<boolean>
 export interface WrappedStore extends Store {
   readonly health: Health
   reset(state: object): boolean
   backup(): Promise<string>
-  recovery(): Promise<Recovery>
+  recovery(checkSnapshot?: CheckSnapshot): Promise<Recovery>
   close(): Promise<void>
   flush(): Promise<void>
 }
@@ -20,6 +21,7 @@ export type Candidate = {
 }
 export type Recovery = {
   current?: object
+  damaged?: boolean
   mirror?: Candidate
   local?: Candidate
   undo?: Candidate
@@ -269,7 +271,7 @@ export async function openGuestStore(store: Store, course: Course): Promise<Wrap
 
   // A preview is bound to the exact pair of saves the learner inspected.
   // Never fill in a missing primary or resolve a conflict on boot.
-  async function recovery(): Promise<Recovery> {
+  async function recovery(checkSnapshot?: CheckSnapshot): Promise<Recovery> {
     await pending
     const primary = expected, disk = mirrored, wasLegacy = legacy
     const unchanged = () => state !== 'closed' && state !== 'unavailable' &&
@@ -282,9 +284,18 @@ export async function openGuestStore(store: Store, course: Course): Promise<Wrap
     // Only revisions of the same installation are comparable. Never offer
     // a superseded generation as a way to reverse a course reset.
     const sameDevice = a && b && a.id === b.id
-    const active = sameDevice && (b.resetAt ?? 0) > a.revision ? undefined : local
-    const mirrorCopy = sameDevice && (a.resetAt ?? 0) > b.revision ? undefined : copy
+    let active = sameDevice && (b.resetAt ?? 0) > a.revision ? undefined : local
+    let mirrorCopy = sameDevice && (a.resetAt ?? 0) > b.revision ? undefined : copy
+    // A record can pass the shared decoder yet contain invalid course data.
+    // Only confirmed damage removes a choice. An unavailable lesson or a
+    // different course edition must never be mistaken for a damaged record.
+    if (conflict && checkSnapshot) {
+      if (active && !(await checkSnapshot(withoutStamp(active), 'local'))) active = undefined
+      if (mirrorCopy && !(await checkSnapshot(withoutStamp(mirrorCopy), 'mirror'))) mirrorCopy = undefined
+      if (!unchanged()) throw Error('Progress changed during verification')
+    }
     const result: Recovery = {current:active && withoutStamp(active)}
+    if (conflict && !active && !mirrorCopy) result.damaged = true
 
     function candidate(value: Snapshot, prior?: Snapshot, exportedAt?: number): Candidate {
       const data = withoutStamp(value)

@@ -82,6 +82,26 @@ export async function checkLayout(browser, engine, base, serveMedia) {
     const widths = [320,390,768,1280]
     await navigate(3,'progress','.metric')
     await compare('progress',widths)
+    // These dialogs postdate the historical prototype. Compare their built
+    // entry points with the same guest and the same Progress page underneath.
+    if (!reference) {
+      for (const [name,ready,screen] of [
+        ['Learner profile','Save profile','profile'],
+        ['Restore progress','Choose backup file','restore']
+      ]) {
+        await Promise.all(pages.map(async p=>{
+          await p.getByRole('button',{name,exact:true}).click()
+          const dialog = p.getByRole('dialog',{name,exact:true})
+          await dialog.getByRole('button',{name:ready,exact:true}).waitFor()
+          await dialog.evaluate(el=>{ el.scrollTop = 0 })
+        }))
+        await compare(screen,widths)
+        await Promise.all(pages.map(async p=>{
+          await p.keyboard.press('Escape')
+          await p.locator('.learner-dialog').waitFor({state:'detached'})
+        }))
+      }
+    }
     await navigate(2,'review','.flash')
     await compare('question',[390,1280])
     await Promise.all(pages.map(async p=>{

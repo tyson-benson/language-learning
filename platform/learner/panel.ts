@@ -1,7 +1,7 @@
 import {Component, computed, inject, signal, type ApplicationRef, type OnDestroy} from '@angular/core'
 import {attachFeature} from '../shared/feature.ts'
 import {LearnerDashboard} from '../dashboard/dashboard.ts'
-import {inspectProgress, type RecoveryContext} from '../aobane/recovery.ts'
+import {inspectProgress, InvalidProgress, type RecoveryContext} from '../aobane/recovery.ts'
 import type {Candidate, Recovery, WrappedStore} from '../guest-store.ts'
 import {LearnerProfile, type ProfileContext} from '../profile/profile.ts'
 import type {Identity, SignIn} from '../identity/session.ts'
@@ -9,7 +9,10 @@ import type {Identity, SignIn} from '../identity/session.ts'
 export type Panel = 'profile' | 'recovery'
 export type Context = RecoveryContext & {store:WrappedStore; profile:ProfileContext}
 type Summary = Awaited<ReturnType<typeof inspectProgress>>
-type Preview = {candidate: Candidate; label: string; summary: Summary; same: boolean}
+type Preview = {
+  candidate: Candidate; label: string; summary: Summary; same: boolean
+  before?: Summary; beforeLabel: string; afterLabel: string
+}
 type Authenticate = () => Promise<SignIn>
 
 @Component({
@@ -24,7 +27,8 @@ class LearnerPanel implements OnDestroy {
   readonly error = signal('')
   readonly sources = signal<Recovery | undefined>(undefined)
   readonly preview = signal<Preview | undefined>(undefined)
-  readonly current = signal<Summary | undefined>(undefined)
+  private current?: Summary
+  private backup?: Summary
   readonly identity = signal<Identity | undefined>(undefined)
   readonly provider = signal<SignIn | undefined>(undefined)
   readonly profile = computed<ProfileContext>(() => {
@@ -57,11 +61,20 @@ class LearnerPanel implements OnDestroy {
     this.dashboard.message.set('')
     this.busy.set(true)
     try {
-      const options = await this.context.store.recovery()
-      if (options.current) {
-        try { this.current.set(await inspectProgress(options.current,this.context)) }
-        catch { /* Only the source being restored must be readable. */ }
-      }
+      const inspect = (state: object) => inspectProgress(state,this.context)
+      const options = await this.context.store.recovery(async (state,source) => {
+        try {
+          const summary = await inspect(state)
+          if (source === 'local') this.current = summary
+          else this.backup = summary
+          return true
+        } catch (error) {
+          // A missing package can be retried when previewing the save.
+          return !(error instanceof InvalidProgress)
+        }
+      })
+      if (options.current && !options.local)
+        this.current = await inspect(options.current).catch(() => undefined)
       this.sources.set(options)
     } catch {
       this.error.set('Unable to check this save. Close other tabs, allow site storage and reopen this course.')
@@ -96,13 +109,21 @@ class LearnerPanel implements OnDestroy {
     this.busy.set(true)
     try {
       if (source instanceof File && source.size > 5 * 1024 * 1024) throw Error('File too large')
-      const candidate = source instanceof File ? this.sources()?.file?.(await source.text()) : source
+      const options = this.sources()!
+      const candidate = source instanceof File ? options.file?.(await source.text()) : source
       if (!candidate) throw Error('No backup')
-      const summary = await inspectProgress(candidate.state,this.context)
+      const local = candidate === options.local, mirror = candidate === options.mirror
+      const cached = local ? this.current : mirror ? this.backup : undefined
+      const summary = cached ?? await inspectProgress(candidate.state,this.context)
       const normalize = (state: object) => JSON.stringify(this.context.progressIds.restore({...this.context.fresh(), ...state}))
-      const same = source instanceof File && !!this.current() && !this.sources()?.local &&
-        normalize(candidate.state) === normalize(this.sources()!.current!)
-      this.preview.set({candidate, label, summary, same})
+      const same = source instanceof File && !!this.current && !options.local &&
+        normalize(candidate.state) === normalize(options.current!)
+      const compareBackup = local || (!mirror && !options.current && !!options.mirror)
+      this.preview.set({candidate, label, summary, same,
+        before:compareBackup ? this.backup : this.current,
+        beforeLabel:compareBackup ? 'Backup' : mirror ? 'Local' : 'Now',
+        afterLabel:local ? 'Local' : mirror ? 'Backup' : 'After'
+      })
     } catch {
       this.error.set('Cannot verify this backup. Choose an unedited JSON download for this course (up to 5 MB) and check that its lessons are available.')
     } finally {
