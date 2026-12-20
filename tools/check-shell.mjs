@@ -313,10 +313,15 @@ try {
   console.log(engine,release?'split':'bundled + file','dashboard, playback, review, guest backup and fallback passed')
   const staged = release && {url:release.base+'/**',handle:serveMedia}
   await checkRecovery(browser,base,staged)
-  await checkPlayer(browser,engine,base,staged)
+  // Collect both views' regression results, even when the first comparison fails.
+  const failures = []
+  for (const check of [checkPlayer, checkPractice]) {
+    try { await check(browser,engine,base,staged) }
+    catch (error) { console.error(error); failures.push(error) }
+  }
+  if (failures.length) throw new AggregateError(failures,'Player or practice regression')
   await checkLayout(browser,engine,base,staged)
   await checkDialogs(browser,engine,base,staged)
-  await checkPractice(browser,engine,base,staged)
   await checkRecording(browser,engine,base,staged)
   await checkShelf(browser,engine,base,staged)
   await checkReader(browser,engine,base,staged)
