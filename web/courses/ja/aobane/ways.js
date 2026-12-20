@@ -12,11 +12,6 @@ const Ways = (() => {
     return reading.replace(/[ぁ-ゖーァ-ヺ]+/gu,word=>particles[word] || Kana.romaji(word))
       .replaceAll('。','. ').replaceAll('、',', ').replaceAll('？','? ').replaceAll('！','! ').replace(/ +/g,' ').trim()
   }
-  function button(key) {
-    const {style} = entries.get(key).options[0]
-    return `<button type="button" class="ways-open" aria-haspopup="dialog" onclick="Shelf.open('ways:${key}',this)">
-      <span class="ways-badge ways-${style}">${labels[style]}</span><span>${icon('talk')} Ways to say it</span></button>`
-  }
   function related(entry) {
     const topics = entry.options.map(o=>guides[o.style])
     return [...new Set(['politeness',...topics,...(conversationLinks[entry.ref]||[])])]
@@ -43,15 +38,5 @@ const Ways = (() => {
     attempts[index] = ok
     save()
   }
-  function progress(track) {
-    const items = Object.entries(db.speechPractice||{}).filter(([key])=>entries.get(key)?.track===track)
-    if (!items.length) return ''
-    return `<div class="box fd-progress"><h2>Ways to say it</h2>
-      <p>Latest self-checks in this track, counted separately for each audience.</p>
-      ${[['notice','Recognised the context'],['say','Said it independently']].map(([id,title])=>{
-        const answers=items.flatMap(([,item])=>Object.values(item[id]||{}))
-        return `<p><b>${title}</b> · ${answers.length ? answers.filter(Boolean).length+' of '+answers.length : 'Not tried yet'}</p>`
-      }).join('')}</div>`
-  }
-  return {entries,labels,button,related,card,reviewKey,roman,pilotKey,arrivalsKeys,podcastKeys,rate,progress}
+  return {entries,labels,related,card,reviewKey,roman,pilotKey,arrivalsKeys,podcastKeys,rate}
 })()

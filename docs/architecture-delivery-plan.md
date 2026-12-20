@@ -8,13 +8,18 @@
 
 Use [The badge mix-up][badge], session `B01-E01-S009`, as the end-to-end test case. Use [The name on the sign, B01-E02](https://github.com/tyson-benson/language-learning/issues/8) to prove another episode can ship without a player edit. Story development, lesson QA and pilot recordings can continue throughout. Physical microphone testing is deferred and does not gate this sequence.
 
-## Cutover status
+## Frontend removal
 
-[PR #1312](https://github.com/tyson-benson/language-learning/pull/1312) is the rollback point. The next release moves word-guide interactions, player controls and exercise actions to Angular. Hosted and portable builds now have one entry point. Historical view links keep their lesson, reference and track. The raw course directory no longer starts a second application.
+[PR #1313](https://github.com/tyson-benson/language-learning/pull/1313) switched every hosted and portable link to Angular. It passed 192 tests, 130 comparisons with the classic reference and four Learn comparisons. Old bookmarks still select the same course, track, lesson and reference. The only intentional Learn change was removal of the switch.
 
-The [release checks](frontend-architecture.md#rollout-and-recovery) exercise the old and new builds on one isolated origin before deployment. The independent visual reference stays pinned separately. The only planned Learn difference is removal of **Use classic view**.
+The removal release deletes the duplicate renderers, view flags, inline events and unused styles. Course data, recordings, exercise rules, guest storage, permanent IDs and link aliases stay compatible. The [build guard](../infra/check-frontend.cjs) checks the source and the packaged files. [Model tests](../tests/studio-harness.cjs) now drive the course through the same actions as the Angular components.
 
-**Next after a verified Azure cutover** is step 5 below. Replace the remaining headless tests that call the old renderers, delete dormant markup, event paths and styles from the course scripts, and check both the source and packaged site. Retain the storage format, permanent IDs, route aliases, reference builds and original course media. Recheck the compiled playback benchmark before starting signed-in progress.
+| Delivery | Angular cutover | After removal, local build |
+| --- | ---: | ---: |
+| Bundled site | 34.95 MB | 34.85 MB |
+| Split site | 4.40 MB | 4.30 MB |
+
+Use [the last dual-view build](https://github.com/tyson-benson/language-learning/commit/c781b57d0737fcd96794c8b1c63428310f7b67d1) for the isolated rollback test. For a regression introduced by cleanup, [the verified Angular cutover](https://github.com/tyson-benson/language-learning/commit/a8744fdf059e0fa68592869d47b8fa61cafbf540) is the closest recovery point. The [release procedure](frontend-architecture.md#rollout-and-recovery) covers both. Keep the independent design reference pinned separately.
 
 ## Evidence at the original review
 
@@ -51,12 +56,12 @@ The numbers below give priority when one engineer is available. With parallel ca
 
 ## Final removal of the classic frontend
 
-Track removal separately from the [pilot decision #1288][i1288]. The first two changes overlap with [#1284][i1284]. The last three should finish before adding signed-in progress to any screen. Do not wait for SQL, sync or the broader #1294 rehearsal to remove duplicate UI.
+This is the original five-step acceptance plan for the cutover and deletion. The [status above](#frontend-removal) records the implementation. Keep these checks separate from the [pilot decision #1288][i1288].
 
 ### 1. Preserve independent regression evidence
 
 - Pin the last approved dual-view revision and its browser, fonts, fixtures and screenshot settings. Capture the existing 130 comparisons as independent references, plus the approved Angular Learn dashboard at 320, 390, 768 and 1280 pixels. Store the reference outside the site artifact. Fail comparisons if the reference is missing or both sides point at the candidate.
-- Add explicit browser runs for bundled HTTP, direct `file:` startup and staged split media. The [current workflow][workflow] runs browser tests immediately after a split build, so the conditional file journey in [check-shell][checks] is skipped there. Keep file testing automated. Use Azure for manual previews.
+- Add explicit browser runs for bundled HTTP, direct `file:` startup and staged split media. The [workflow][workflow] must execute the [file journey][checks] before rebuilding with split media. Keep file testing automated. Use Azure for manual previews.
 - Move the playback benchmark to the compiled site and use learner controls instead of global course functions. Preserve focus, keyboard, touch, transcript seek, dictionary, simulated recording, audio interruption and saved-progress checks.
 
 ### 2. Extract the behaviour that must survive deletion
@@ -85,9 +90,7 @@ Track removal separately from the [pilot decision #1288][i1288]. The first two c
 
 ## Next implementation
 
-1. Replace test dependencies on the fallback markup in `app.js`, `podcast.js`, `word-guide.js`, `arrivals.js`, `badge-desk.js`, `love.js` and `shelf.js`. Keep service tests for scoring, bookmarks and grade dates. Use the compiled browser suite for rendered output and focus.
-2. Delete the duplicate renderers, classic handlers and their remaining styles. Check the built site for retired entry points and inline event handlers. Keep the independent rollback and design checkouts out of the deployed package.
-3. Repeat the B01 journey and the Azure smoke checks. Measure the release with the compiled playback harness before changing the storage layer.
+Use the compiled playback measurements for [#1282][i1282]. Confirm the service boundaries for [#1284][i1284] and document the remaining trade-offs for [#1288][i1288]. After the Azure checks, pursue the next publishing fixture and guest journal independently. Keep the storage rollout separate so its recovery path can be tested in isolation.
 
 For #1286, capture real actions at their source. Store the event, current progress and pending upload in one IndexedDB transaction. Preserve old summaries without inventing history, retain local-only recovery when IndexedDB is denied and test a crash at commit time. For #1287, verify multiple sessions per episode, a specialist track and a second language with temporary fixtures. Check register totals and unchanged durations for existing material.
 

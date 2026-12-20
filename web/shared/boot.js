@@ -11,13 +11,14 @@ async function bootCourse() {
   // Refuse partial releases before opening the original guest progress.
   if (!tag || !shell?.revision || shell.revision !== tag.dataset.revision ||
       typeof shell.prepare !== 'function' || typeof shell.openGuestStore !== 'function' ||
-      typeof shell.connect !== 'function' || shell.enabled !== true)
+      typeof shell.connect !== 'function' || typeof shell.resolveCourseLink !== 'function' ||
+      typeof shell.resolveTrack !== 'function' || typeof shell.guestLanguage !== 'function')
     throw Error('Incompatible progress service')
   document.title = course.title + ' · ' + course.languageName
   for (const href of course.styles) {
     const sheet = document.createElement('link')
     sheet.rel = 'stylesheet'
-    sheet.href = course.root + href + '?v=16'
+    sheet.href = course.root + href + '?v=17'
     document.head.append(sheet)
   }
   // Fetch course files in parallel, preserving catalogue execution order.
@@ -28,7 +29,7 @@ async function bootCourse() {
     const timer = setTimeout(() => reject(Error('Course download timed out')), 15000)
     script.onload = () => { clearTimeout(timer); resolve() }
     script.onerror = () => { clearTimeout(timer); reject(Error('Course download failed')) }
-    script.src = course.root + file + '?v=23'
+    script.src = course.root + file + '?v=24'
     document.head.append(script)
   })
   const scripts = course.scripts
@@ -57,7 +58,7 @@ bootCourse().catch(() => {
   reload.className = 'btn'
   reload.id = 'reload-course'
   reload.textContent = 'Reload'
-  reload.onclick = () => location.reload()
+  reload.addEventListener('click', () => location.reload())
   main.replaceChildren(message,reload)
   document.body.replaceChildren(main)
 }).finally(() => find('app').removeAttribute('aria-busy'))

@@ -24,6 +24,8 @@ The podcast test focuses **The badge mix-up** on the Learn dashboard. The exerci
 
 The timing starts at the click and ends at the browser’s first `playing` event. These figures exclude the waiting time before the click and any downstream speaker latency. Request counts and bytes are median MP3 responses served during setup and the first 200 ms after playback, including look-ahead. This includes dashboard preparation and, for the slower recording, audio leading up to the switch. Use the full 20 samples per case for timing comparisons. A two-sample smoke run exercises the paths and media sources only.
 
+For a full measurement on a pull request, include `[measure-playback]` in the description when opening it. The release workflow records 20 cold and 20 warm samples per case for Chromium desktop and WebKit with touch emulation in the run summary. Ordinary runs keep the two-sample smoke check.
+
 ## Historical classic results
 
 The table predates the compiled Angular benchmark. Each case used 20 samples. The WebKit run uses a mobile viewport with touch emulation on Linux. Physical iOS playback and production network latency need separate checks.

@@ -4,31 +4,37 @@ const {readFileSync} = require('node:fs')
 const {join} = require('node:path')
 const {playlist}=require('../web/shared/platform')
 const {WordGuide:guide,GuideData,lessonMixes,recordings,audioLessons,lessonAudio,scenes,
-  arrivals,Foundations,Ways,cast} = require('./audio-data')
-const plain = html=>html.replace(/<[^>]+>/g,'')
+  arrivals,Foundations,Ways} = require('./audio-data')
+const {script} = require('../platform/player/script.ts')
+const {japanese,english,host} = guide.parts
+const plain = parts=>parts.map(p=>typeof p==='string' ? p : p.text).join('')
+const tokens = parts=>Array.from(parts).filter(p=>typeof p!=='string')
+const unlinked = parts=>parts.filter(p=>typeof p==='string').join('')
+const project = script({parts:guide.parts, labels:{natural:'Natural',clear:'Clear',practice:'Sound it out'}, clock:String})
+const transcript = (track,index,dialogue)=>project({track,index,dialogue,line:0,word:-1,mark:-1,finished:false}).transcript
 const modes = ['natural','clear','practice']
 const tracks = lessonMixes({scene:'practice',examples:'guided'})
 
 test('every recorded Japanese line and bilingual response keeps its exact text and its own clock', () => {
   for (const scene of modes) for (const examples of [...modes,'guided']) {
     const all = lessonMixes({scene,examples})
-    let japanese = 0, english = 0
+    let jaCount = 0, enCount = 0
     for (const t of all) for (const [i,c] of t.cues.entries()) {
       if (!c.model && !c.translation) {
         assert.equal(c.wordTimes,undefined)
         continue
       }
       if (c.model) {
-        japanese++
-        const html = guide.japanese(c.model)
-        assert.equal(plain(html),c.text)
-        assert.equal(html.match(/data-slot=/g).length,c.wordTimes.length)
+        jaCount++
+        const parts = japanese(c.model)
+        assert.equal(plain(parts),c.text)
+        assert.equal(tokens(parts).length,c.wordTimes.length)
       } else {
-        english++
+        enCount++
         assert.equal(t.cues[i-1].model,c.translation)
-        const html = guide.english(c.translation)
-        assert.equal(plain(html),c.text)
-        assert.deepEqual([...c.slots],Array.from(html.matchAll(/data-slot="(-?\d+)"/g),m=>+m[1]))
+        const parts = english(c.translation)
+        assert.equal(plain(parts),c.text)
+        assert.deepEqual([...c.slots],tokens(parts).map(part=>part.slot))
         assert.equal(c.slots.length,c.wordTimes.length)
       }
       const span = (t.cues[i+1]?.at ?? t.duration) - c.at
@@ -40,8 +46,8 @@ test('every recorded Japanese line and bilingual response keeps its exact text a
       const ticks = [...new Set([...c.wordTimes.flat(), ...(c.marks||[])])].sort((a,b)=>a-b)
       assert.deepEqual([...c.boundaries],ticks)
     }
-    assert.equal(japanese,32)
-    assert.equal(english,6)
+    assert.equal(jaCount,32)
+    assert.equal(enCount,6)
   }
 })
 
@@ -51,35 +57,41 @@ test('names change position in English and implied words have no false Japanese 
   assert.deepEqual(order('renName'),[1,0])
   assert.deepEqual(order('emiName'),[1,0])
   assert.deepEqual(order('question'),[-1,-2,1])
-  const question = guide.english('question')
-  assert.match(question,/data-role="noun"[^>]*>name<\/button>/)
-  assert.doesNotMatch(question,/data-role="(particle|grammar)"/)
-  assert.match(guide.japanese('question'),/data-role="particle"[^>]*>は<\/button>/)
-  assert.match(guide.english('thanks'),/>Thank you<\/button>/)
+  const question = tokens(english('question'))
+  assert.deepEqual(question.filter(p=>p.model).map(p=>[p.role,p.text]),[['noun','name']])
+  assert.ok(tokens(japanese('question')).some(p=>p.role==='particle' && p.text==='は'))
+  assert.ok(tokens(english('thanks')).some(p=>p.model && p.text==='Thank you'))
 })
 
-test('one jump per transcript cue with no nested controls or duplicate English glosses',()=>{
-  for (const t of tracks) {
-    const html = guide.transcript(t,String)
-    assert.deepEqual(Array.from(html.matchAll(/data-cue="(\d+)"/g),m=>+m[1]),Array.from(t.cues.keys()))
-    assert.doesNotMatch(html,/<button\b(?:(?!<\/button>)[\s\S])*<button\b/)
-    if (t===tracks[2]) {
-      assert.equal((html.match(/class="wg-en"/g)||[]).length,6)
-      assert.doesNotMatch(html,/wg-extra/)
+test('one jump per transcript cue with paired glosses and linked Japanese mentions',()=>{
+  for (const [index,track] of tracks.entries()) {
+    const rows = transcript(track,index)
+    const jumps = rows.flatMap(row=>row.translation ? [row.index,row.translation.index] : [row.index])
+    assert.deepEqual(Array.from(jumps),Array.from(track.cues.keys()))
+    if (index===2) {
+      const bilingual = rows.filter(row=>row.gloss)
+      assert.equal(bilingual.length,6)
+      assert.ok(bilingual.every(row=>row.translation))
+    }
+    if (index===5 || index===6) {
+      const term = index===5 ? 'san' : 'desu'
+      assert.ok(rows.some(row=>row.words?.some(part=>part.model===term)),term)
+    }
+    for (const row of rows) {
+      const mentions = track.cues[row.index].mentions
+      if (mentions) assert.deepEqual(tokens(row.words).map(p=>p.model),[...mentions])
     }
   }
-  assert.match(guide.transcript(tracks[5],String),/data-model="san"/)
-  assert.match(guide.transcript(tracks[6],String),/data-model="desu"/)
 })
 
 test('examples cover the other word classes and agree with the original cast recordings',()=>{
-  const html = guide.panels()
-  const samples = Array.from(html.matchAll(/class="wg-ja" lang="ja">(.+?)<\/div>/gs),m=>plain(m[1]))
-  assert.deepEqual(samples,[recordings.viewer.text, recordings['FB01-last'].text])
-  const buttons = html + guide.transcript(tracks[2],String)
-  const roles = Array.from(buttons.matchAll(/data-role="(\w+)" aria-label/g),m=>m[1])
+  const ids = Array.from(audioLessons.get('meet-ren').samples)
+  assert.deepEqual(ids.map(id=>plain(japanese(id))),[recordings.viewer.text,recordings['FB01-last'].text])
+  const samples = ids.flatMap(id=>[...tokens(japanese(id)),...tokens(english(id))])
+  const dialogue = transcript(tracks[2],2).flatMap(row=>[...tokens(row.words ?? []),...tokens(row.gloss ?? [])])
+  const roles = [...samples,...dialogue].filter(p=>p.model).map(p=>p.role)
   assert.deepEqual([...new Set(roles)].sort(),['adjective','adverb','grammar','name','noun','particle','phrase','pronoun','verb'])
-  assert.match(html,/data-role="adjective"[^>]*>like<\/button>/)
+  assert.ok(samples.some(p=>p.role==='adjective' && p.text==='like'))
 })
 
 test('seeking, silent gaps, a line loop and switching takes all update the active word',()=>{
@@ -147,10 +159,10 @@ test('all guided recordings have intact text, a dictionary for each word and pla
   }
   for(const [id,line] of lines) {
     const {audio,ja} = line
-    const html = guide.japanese(id)
-    assert.equal(plain(html),line.text,id)
-    assert.doesNotMatch(html.replace(/<button\b[^>]*>.*?<\/button>/gu,''),/[\p{L}\p{N}○]/u,id)
-    assert.equal(ja.length,html.match(/data-slot=/g).length,id)
+    const parts = japanese(id)
+    assert.equal(plain(parts),line.text,id)
+    assert.doesNotMatch(unlinked(parts),/[\p{L}\p{N}○]/u,id)
+    assert.equal(ja.length,tokens(parts).length,id)
     checkTimes(audio.cuts,ja.length,duration(audio.file)-audio.offset*1000,id)
     for(const [i,w] of ja.entries()) {
       assert.ok(Object.hasOwn(guide.roles,w.role),id+' '+w.text)
@@ -181,22 +193,25 @@ test('all guided recordings have intact text, a dictionary for each word and pla
 
 test('all station and pilot recordings use the guide, including listening and alternate responses',()=>{
   for(const {clip,ja,en} of arrivals.flatMap(s=>s.lines)) {
-    assert.equal(plain(guide.japanese(clip)),ja,clip)
-    assert.equal(plain(guide.english(clip)),en,clip)
+    assert.equal(plain(japanese(clip)),ja,clip)
+    assert.equal(plain(english(clip)),en,clip)
   }
   for(const s of scenes) {
     const audio = lessonAudio[s.ref]
-    assert.equal(plain(guide.english(audio.phrase)),s.meaning,s.ref)
-    assert.equal(guide.japanese(audio.phrase,true).replace(/<\/?button\b[^>]*>/g,''),s.ruby,s.ref)
+    assert.equal(plain(english(audio.phrase)),s.meaning,s.ref)
+    assert.equal(s.ruby.replace(/<ruby>(.*?)<rt>.*?<\/rt><\/ruby>/gu,'$1'),s.phrase,s.ref)
+    const readings = tokens(japanese(audio.phrase,true)).flatMap(token=>token.ruby ?? [])
+      .filter(group=>group.reading).map(group=>[group.base,group.reading])
+    assert.deepEqual(readings,Array.from(s.ruby.matchAll(/<ruby>(.*?)<rt>(.*?)<\/rt><\/ruby>/gu),m=>[m[1],m[2]]),s.ref)
     const expected = {phrase:s.phrase,listen:s.listen.jp,answer:s.answer,reply:s.reply,last:s.last}
     if (s.alt) Object.assign(expected,{'alt.reply':s.alt.reply,'alt.last':s.alt.last})
     for(const [key,text] of Object.entries(expected)) {
       const id = audio[key]
       assert.ok(lines.get(id)?.cuts,s.ref+' '+key+' '+id)
-      assert.equal(plain(guide.japanese(id)),text,id)
-      assert.equal(plain(guide.japanese(id,true).replace(/<rt>.*?<\/rt>/g,'')),text,id)
+      assert.equal(plain(japanese(id)),text,id)
+      assert.equal(plain(japanese(id,true)),text,id)
       if (key.endsWith('last'))
-        assert.equal(plain(guide.english(id,s.ref)),(key==='last'?s:s.alt).lastEn,id)
+        assert.equal(plain(english(id,s.ref)),(key==='last'?s:s.alt).lastEn,id)
     }
   }
 })
@@ -210,7 +225,8 @@ test('every audio lesson and delivery has timed Japanese, linked glosses and a v
     const checked = new Set()
     for (const scene of modes) for (const examples of [...modes,'guided']) {
       let guided = 0
-      for (const [index,t] of lessonMixes({scene,examples},lesson).entries()) {
+      const mix = lessonMixes({scene,examples},lesson)
+      for (const [index,t] of mix.entries()) {
         const file = lesson.path+t.file
         if (!checked.has(file)) {
           assert.equal(hashOf(file),t.audioRevision,file)
@@ -220,22 +236,25 @@ test('every audio lesson and delivery has timed Japanese, linked glosses and a v
           assert.equal(t.cues.length,1)
           assert.equal(t.cues[0].model+'.mp3',t.file)
           assert.ok(Math.abs(fingerprints[file].ms/1000-t.duration)<.05,file)
-          assert.match(guide.transcript(t,String,index),new RegExp('data-turn="'+index+'"'))
+          const row = transcript(t,index,mix)[index]
+          assert.equal(row.turn,true)
+          assert.equal(row.index,index)
+          assert.equal(row.text,t.cues[0].text)
         }
         assert.ok(lesson.topics[index]?.length && lesson.topics[index].every(id=>Foundations.sheets.has(id)),file)
         assert.ok(Ways.entries.has(lesson.ways[index]),file)
         for (const [i,c] of t.cues.entries()) {
           if (!c.pair) {
-            const host = guide.host(c)
-            assert.equal(plain(host),c.text,file)
-            assert.doesNotMatch(host.replace(/<button\b[^>]*>.*?<\/button>/gu,''),
+            const parts = host(c)
+            assert.equal(plain(parts),c.text,file)
+            assert.doesNotMatch(unlinked(parts),
               /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u,file+' '+c.text)
             continue
           }
           const line = lines.get(c.pair)
           if (c.translation) {
             assert.equal(t.cues[i-1].model,c.translation)
-            assert.equal(plain(guide.english(c.translation,t.cues[i-1].context)),c.text)
+            assert.equal(plain(english(c.translation,t.cues[i-1].context)),c.text)
           } else {
             guided++
             assert.equal(c.text,line.text)

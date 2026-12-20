@@ -33,7 +33,6 @@ type Screen = 'dashboard' | 'player' | 'study' | 'practice' | 'reader'
 type Bundle = Screen | 'guide' | 'shelf' | 'learner' | 'identity'
 const tag = document.currentScript as HTMLScriptElement
 export const revision = tag.dataset['revision']
-export const enabled = true
 const scripts = new Map<Bundle, Promise<void>>()
 const loaded = new Set<Bundle>()
 let live: Shell | undefined
@@ -83,7 +82,7 @@ function load(name: Bundle) {
 }
 
 // boot.js waits for this before evaluating the course entry point. A failed
-// root never starts the course, binds classic listeners or writes progress.
+// root never starts the course or writes progress.
 export async function prepare() {
   await load('dashboard')
   return async () => { live = await LearningDashboard.start() }
@@ -145,7 +144,7 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
       const button = document.createElement('button')
       button.className = 'link'
       button.textContent = 'Close'
-      button.onclick = () => dialog.close()
+      button.addEventListener('click', () => dialog.close())
       dialog.replaceChildren('Could not load these tools. Reconnect and try again. ', button)
       button.focus()
     }
@@ -157,13 +156,12 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     container.replaceChildren(host)
     clearMessage = LearningDashboard.mountMessage(root.app, host, {text, controls})
     if (controls && !document.querySelector('dialog[open]')) host.querySelector('button')?.focus()
-    return true
   }
   function showLoading(container: HTMLElement, text: string) {
-    return message(container, text)
+    message(container, text)
   }
   function showFailure(container: HTMLElement, text: string, retry: () => void, back: () => void, id: string) {
-    return message(container, text, {id, retry, back})
+    message(container, text, {id, retry, back})
   }
 
   const refresh = () => child?.refresh()
@@ -233,16 +231,15 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
       showLoading(target, 'Loading…')
       void Promise.all(required.map(load)).then(start, fail)
     }
-    return true
   }
 
   function show(container: HTMLElement, name: Exclude<Page['name'], 'idle'>) {
     if (child && (screen === 'dashboard' || screen === 'study')) {
       refresh()
-      return true
+      return
     }
     const bundle = name === 'learn' ? 'dashboard' : 'study'
-    return attach(bundle, container, (shell, target) => {
+    attach(bundle, container, (shell, target) => {
       child = bundle === 'study' ? LearningStudy.mount(shell.app, target, currentPage)
         : LearningDashboard.mountLearn(shell.app, target)
       refresh()
@@ -254,7 +251,7 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     })
   }
   function showReader(container: HTMLElement, read: () => ReaderApi) {
-    return attach('reader', container, (shell, target) => {
+    attach('reader', container, (shell, target) => {
       child = LearningReader.mount(shell.app, target, read)
       child.refresh()
     })
@@ -277,10 +274,9 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     }
     if (loaded.has('shelf')) mount()
     else void load('shelf').then(mount, () => { if (target.isConnected) onFailure() })
-    return true
   }
   function showPractice(container: HTMLElement, page: Practice.PracticePage, ready: (ui: Practice.Activation) => void) {
-    return attach('practice', container, (shell, target) => {
+    attach('practice', container, (shell, target) => {
       practice = LearningPractice.mount(shell.app, target, page)
       ready(practice.activation())
     })
@@ -289,7 +285,7 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     void Promise.all(dependencies('player').map(load)).catch(() => {})
   }
   function showPlayer(container: HTMLElement, page: PlayerPage, start: (update: Player.Update) => void) {
-    return attach('player', container, (shell, target) => {
+    attach('player', container, (shell, target) => {
       const current = player = LearningPlayer.mount(shell.app, target, page)
       start((state, boundary, playhead) => {
         if (player === current) current.update(state, boundary, playhead)
@@ -297,7 +293,7 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     })
   }
   return {
-    enabled, show, showPlayer, warmPlayer, showPractice, showReader, showNavigation, showStatus,
+    show, showPlayer, warmPlayer, showPractice, showReader, showNavigation, showStatus,
     showLoading, showFailure, openDialog, openWordGuide, openShelfDialog, openShelf, openLearner, hide, refresh,
     get renderRecording() { return practice?.renderRecording },
     get reading() { return screen === 'reader' },

@@ -7,8 +7,7 @@ const {timeline} = require('../platform/player/playhead.ts')
 
 const podcast = readFileSync(require.resolve('../web/courses/ja/aobane/podcast.js'),'utf8')
 
-// Exercise the live course adapter without classic player elements or event
-// listeners. The view receives a clock tick even when the caption is unchanged.
+// The player must receive a clock tick even when the caption is unchanged.
 function player(id) {
   const actions = [], updates = []
   let api, report, tracks
@@ -27,7 +26,7 @@ function player(id) {
     SessionPackages:{has:()=>true}, ProgressIds:{resumeAudio(){}},
     Shelf:{isOpen:false}, sessionProgress:{playback:()=>()=>{}},
     Learning:{playlist(lesson,base,redraw){ tracks=lesson; report=redraw; return deck }},
-    studioView:{enabled:true,showPlayer(host,page,start){
+    studioView:{showPlayer(host,page,start){
       api=page.api
       start((...args)=>updates.push(args))
     }}

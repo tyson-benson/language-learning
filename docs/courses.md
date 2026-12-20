@@ -5,7 +5,7 @@ Choose a language tag for the teaching language and a permanent ID for the parti
 | Component | Responsibility |
 | --- | --- |
 | `web/catalog.js` | Trusted catalogue entries and the load order for each course |
-| `web/index.html` and `web/shared/boot.js` | Select a registered course, load its styles and scripts, and display the language switcher when there are multiple entries |
+| `web/index.html` and `web/shared/boot.js` | Select a registered course, load its assets and initialise the Angular shell |
 | `web/shared/platform.js` | Cancel stale audio callbacks, play recordings and playlists, save progress per course, schedule reviews |
 | `platform/studio.ts` | Typed course, progress, review, media and storage interfaces for the [learner dashboard](frontend-architecture.md) |
 | `platform/aobane/adapter.ts` | Translate Japanese session IDs, bookmarks and player commands for the dashboard |
@@ -15,7 +15,7 @@ Choose a language tag for the teaching language and a permanent ID for the parti
 ## Register another language
 
 1. Add a directory beneath `web/courses/<language>/<course>/`. For example, `zh/market/` and `fr/riverside/` can coexist with `ja/aobane/`. Use a more specific locale such as `zh-Hans-CN` for speech. The course decides how to render pinyin, furigana or other reading aids.
-2. Include a local `mark.svg`, course CSS, lesson data, recordings and a controller. The controller renders into `#app`, populates `#nav`, exposes `go('learn')` and `settings()`, and opens the first lesson list. The shell supplies `course`, `progressStore` and `Learning`. It loads only one course per page. Use independent scripts or copy the relevant model from Aobane. Japanese-specific navigation and activities live in its directory.
+2. Include a local `mark.svg`, course CSS, lesson data, recordings and a controller. The final script supplies `startLearningCourse()`. Wire the course adapter into the Angular shell and route resolver. The current bridge uses the Aobane adapter, so another language needs its own mapping before registration. Let Angular render the navigation and screens.
 3. Add an entry to the catalogue. This example describes a future course and should only be enabled once its assets are ready.
 
 ```js
@@ -39,7 +39,7 @@ Choose a language tag for the teaching language and a permanent ID for the parti
 
 Start with the [file map, naming and build guide](course-structure.md).
 
-The catalogue lists Aobane’s `content` scripts first. Keep those independent of the browser and generated study times. Both the web app and the [headless loader](../tools/course-reader.cjs) use the same [course reader](../web/courses/ja/aobane/reader.js) and package revisions. The browser adds view scripts and loads packages on demand. The production CLI reads all packages from disk. The measured word recordings live in `courses/ja/aobane/shared/word-recordings.json`.
+The catalogue lists Aobane’s `content` scripts first. Keep those independent of the browser and generated study times. Both the web app and the [headless loader](../tools/course-reader.cjs) use the same [course reader](../web/courses/ja/aobane/reader.js) and package revisions. The browser adds course adapters and loads packages on demand. The production CLI reads all packages from disk. The measured word recordings live in `courses/ja/aobane/shared/word-recordings.json`.
 
 - The [E01 session sources](../courses/ja/aobane/modules/B01/episodes/E01/sessions/) and `arrivals.js` handle the station route and its first eight sessions. A learner can replay a line slowly, use a transcript, take a speaking turn and schedule review. The vowel exercise uses five separated sounds from one take by Ren. Session six adds optional local background noise.
 - The [S009 chapters and exercises](../courses/ja/aobane/modules/B01/episodes/E01/sessions/S009/) and `badge-desk.js` add session B01-09. Match a recording by its clip key and a station lesson by its `practice` key. Preserve activity IDs and turn order when editing a handover. The `measureSequence` function in [pilots.cjs](../production/ja-aobane/pilots.cjs) uses the same exercise sequence as the learner. Rebuild the [production register](../production/ja-aobane/README.md) after any required text, audio or route change.
@@ -147,7 +147,7 @@ Foundations is shared across the four Japanese tracks. A topic is a short option
 
 1. Choose the concept that explains the current line. In Meet Ren chapter 5 the two topics are the polite ending です and the two beats of レン. A later lesson can use the same topic without creating a second copy.
 2. Use stable topic IDs from the foundation data files. Give every module a short list in `foundationTopics`, and each voiced scene a more specific entry in `pilotTopics`. The reader uses the module's list. Each station session and podcast chapter has its own `topics` list in its JSON file.
-3. Render `Foundations.links(ids)` beside the teaching point. Keep the underlying lesson mounted. The shelf holds the original opener, scroll position and playback state even if the learner follows several related topics. Closing the shelf restores that state. The podcast continues from its paused media time. The story reader repeats the interrupted line. One-off samples and microphone recording stop when the shelf opens.
+3. Pass `practiceReferences(ids, key)` to the Angular practice links beside the teaching point. Keep the underlying lesson mounted. The shelf holds the original opener, scroll position and playback state even if the learner follows several related topics. Closing the shelf restores that state. The podcast continues from its paused media time. The story reader repeats the interrupted line. One-off samples and microphone recording stop when the shelf opens.
 
 Use `foundation-conversation.js` to add response words and sound-symbolic language. Pair an expression with its context and supply a concrete English cue for recall. Use `conversationCues` for brief listen-and-reveal examples. In `conversation-links.js` link guides to relevant story moments, including a negotiation where a short acknowledgement might be mistaken for consent. The two types of listening checks are independent. Revealing a guide explanation leaves all scores untouched.
 

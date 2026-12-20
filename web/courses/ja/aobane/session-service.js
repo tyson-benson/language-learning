@@ -1,7 +1,7 @@
 // @ts-check
 /** @import {Delivery} from '../../../../platform/learning-events.ts' */
-// A single implementation for the compiled studio, raw course and headless
-// tests. The service has no DOM, storage, player or course globals.
+// The studio and headless tests use the same service without DOM, storage,
+// player or course globals.
 /** @import {PlaybackFrame, PlaybackSettings, ReviewSource, SessionProgressPorts} from '../../../../platform/aobane/session-progress.ts' */
 /** @import {SequenceAction, SequencePorts, SequenceProgress, SequenceRound, SequenceStep} from '../../../../platform/aobane/sequence.ts' */
 
@@ -63,7 +63,7 @@ function createPracticeSequence(steps, saved, ports) {
         cancelPlayback()
         if (clips?.[i+1]) return line(i+1)
         turn.heard = true
-        ports.heard(!!task.options,!!round.correct)
+        ports.heard(!!task.options)
         checkpoint()
       })
     }

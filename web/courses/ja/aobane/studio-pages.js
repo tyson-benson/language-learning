@@ -1,5 +1,4 @@
-// Adapt the active course to the Angular screens. The same player, review
-// scheduler, shelf and guest record serve both views. No HTML is passed across.
+// Angular screens receive structured course data and actions.
 function currentStudioPage() {
   const track = tracks[selected]
   const picker = {
@@ -87,7 +86,7 @@ function renderPractice(kind,api,ready,draw) {
     view.afterReady?.()
   }
   const words = {parts:WordGuide.parts,roles:Object.entries(WordGuide.roles)}
-  return studioView.showPractice(main,{kind,api,words},ui=>{
+  studioView.showPractice(main,{kind,api,words},ui=>{
     if (ui.guideRoot) lessonGuide = WordGuide.practice(ui.guideRoot)
     ready?.()
     ui.focus()

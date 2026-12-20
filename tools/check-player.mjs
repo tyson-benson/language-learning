@@ -183,6 +183,7 @@ export async function checkPlayer(browser, engine, base, serveMedia, classicBase
       assert.deepEqual(await transcript.locator('[data-cue]').evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.cue))),
         Array.from({length:13},(_,i)=>i),'Each recording needs exactly one transcript jump')
       assert.equal(await transcript.locator('.wg-en').count(),6)
+      assert.equal(await transcript.locator('button button, .wg-extra').count(),0)
       assert.ok(await page.locator('[data-wg="english"]').isDisabled())
       // English “I'm Ren” reverses the order of the two Japanese words.
       // Keep keyboard focus on です as the spoken highlight moves to レン.

@@ -28,10 +28,6 @@ const Foundations = (() => {
     clips.set(recordings[id].text.replace(/。$/, ''), id)
   }
   for (const [i, kana] of Array.from('あいうえおアイウエオ').entries()) clips.set(kana, 'intro-vowel-' + i%5)
-  function links(ids, label=true) {
-    return `<div class="fd-links">${label ? `<button class="fd-label" type="button" aria-haspopup="dialog" onclick="Shelf.open('topics',this)">${icon('book')} Foundations</button>` : ''}` +
-      ids.map(id => `<button type="button" aria-haspopup="dialog" onclick="Shelf.open('${id}',this)">${sheets.get(id).title}${icon('chev')}</button>`).join('') + '</div>'
-  }
   function roman([,reading,,override]) {
     return override || Kana.romaji(reading)
   }
@@ -78,17 +74,5 @@ const Foundations = (() => {
     const attempts = Object.values(db.foundationPractice?.[id]?.[skill] || {})
     return {count: attempts.length, recalled: attempts.filter(Boolean).length}
   }
-  function progress() {
-    const practised = Array.from(sheets.values()).filter(s => db.foundationPractice?.[s.id])
-    return `<div class="box fd-progress">
-      <div class="between"><h2>Foundations</h2><button class="link" onclick="Shelf.open('topics',this)">All topics ${icon('chev')}</button></div>
-      <p>${practised.length ? 'Your latest self-checks across all stories. Each score shows items recalled out of those tried.' : 'Practise a topic in any story to track your reading, listening and speaking here.'}</p>
-      ${practised.length ? `<table><thead><tr><th>Topic</th>${skills.map(s=>'<th>'+s+'</th>').join('')}</tr></thead>
-      <tbody>${practised.map(s => `<tr><th><button class="link" onclick="Shelf.open('${s.id}',this)">${s.title}</button></th>${skills.map((_,i) => {
-        const {count,recalled} = results(s.id, i)
-        return '<td>' + (count ? recalled + '/' + count : '–') + '</td>'
-      }).join('')}</tr>`).join('')}</tbody></table>` : ''}
-    </div>`
-  }
-  return {groups, sheets, kanaIds, skills, arrivals:arrivalTopics, podcast, related, links, roman, voiceFor, card, alreadySaved, addCard, rate, results, progress}
+  return {groups, sheets, kanaIds, skills, arrivals:arrivalTopics, podcast, related, roman, voiceFor, card, alreadySaved, addCard, rate, results}
 })()
