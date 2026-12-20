@@ -4,7 +4,8 @@ import {mkdtempSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import test from 'node:test'
-import {packagePath,release} from './release.mjs'
+import {packagePath} from './package.mjs'
+import {release} from './release.mjs'
 
 const subscription = '12345678-aaaa-bbbb-cccc-123456789abc'
 const app = 'learn-stage-0123456789abc'
@@ -28,7 +29,7 @@ function stub() {
       if (response instanceof Error) throw response
       return response
     },
-    check(args){checks.push(args);return {ok:true}}
+    publish(args){checks.push(args);return {ok:true,published:true}}
   }
   return {calls,checks,responses,options}
 }
@@ -62,7 +63,7 @@ test('refuse drifted deployments, incorrect hosts and expired or missing alerts 
     [0,{...target,id:target.id.replace(subscription,subscription.replace('123','456'))}],
     [0,{...target,state:'Failed'}],[0,{...target,test:true}],
     [1,'private.azurewebsites.net'],[2,'live.3.azurestaticapps.net'],
-    [3,{...budget,amount:50}],[3,{...budget,timePeriod:{...budget.timePeriod,endDate:'2026-12-10'}}],
+    [3,{...budget,filter:{tags:{}}}],[3,{...budget,amount:50}],[3,{...budget,timePeriod:{...budget.timePeriod,endDate:'2026-12-10'}}],
     [3,{...budget,notifications:{actual80:{...alert,enabled:false}}}],[3,new Error('private')]
   ]) {
     const {options,responses,calls,checks} = stub()
@@ -78,12 +79,15 @@ test('refuse drifted deployments, incorrect hosts and expired or missing alerts 
 test('publish and rollback use the checked archive unchanged and require a disabled smoke result',async()=>{
   for (const ok of [true,false]) {
     const {options,calls,checks} = stub()
-    options.check = args=>{checks.push(args);return {ok}}
+    options.publish = (args,config)=>{
+      checks.push(args)
+      assert.equal(config.subscription,subscription)
+      return {ok,published:true}
+    }
     const result = await release(publish,options)
     assert.equal(result.ok,ok)
     assert.equal(result.published,true)
-    assert.deepEqual(calls.at(-1),['functionapp','deployment','source','config-zip','--subscription',subscription,
-      '--resource-group','rg-learner-api-stage','--name',app,'--src','/release/learner-api.zip','--build-remote','false'])
-    assert.deepEqual(checks,[[api,site,'disabled']])
+    assert.equal(calls.length,4)
+    assert.deepEqual(checks,[['/release',api,site]])
   }
 })

@@ -1,0 +1,407 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "_generator": {
+      "name": "bicep",
+      "version": "0.42.1.51946",
+      "templateHash": "2071862910580489811"
+    }
+  },
+  "parameters": {
+    "alertEmail": {
+      "type": "securestring",
+      "minLength": 5
+    },
+    "budgetStart": {
+      "type": "string",
+      "defaultValue": "[utcNow('yyyy-MM-01')]",
+      "metadata": {
+        "description": "First day of the initial UTC budget month. Reuse it when redeploying."
+      }
+    },
+    "enableMainPublisher": {
+      "type": "bool",
+      "defaultValue": false,
+      "metadata": {
+        "description": "Opt in only for the tyson-benson/language-learning repository. Grant main permission to publish this staging worker. Disabling the option later does not revoke an existing assignment."
+      }
+    }
+  },
+  "variables": {
+    "suffix": "[uniqueString(resourceGroup().id)]",
+    "publish": "[and(parameters('enableMainPublisher'), equals(resourceGroup().name, 'rg-learner-api-stage'))]"
+  },
+  "resources": [
+    {
+      "condition": "[variables('publish')]",
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+      "apiVersion": "2023-01-31",
+      "name": "[format('publish-learn-stage-{0}', variables('suffix'))]",
+      "location": "[resourceGroup().location]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Resources/deployments', 'api-stage')]"
+      ]
+    },
+    {
+      "condition": "[variables('publish')]",
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials",
+      "apiVersion": "2023-01-31",
+      "name": "[format('{0}/{1}', format('publish-learn-stage-{0}', variables('suffix')), 'learner-api-main')]",
+      "properties": {
+        "issuer": "https://token.actions.githubusercontent.com",
+        "subject": "repo:tyson-benson/language-learning:ref:refs/heads/main",
+        "audiences": [
+          "api://AzureADTokenExchange"
+        ]
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('publish-learn-stage-{0}', variables('suffix')))]"
+      ]
+    },
+    {
+      "condition": "[variables('publish')]",
+      "type": "Microsoft.Authorization/roleDefinitions",
+      "apiVersion": "2022-04-01",
+      "name": "[guid(resourceGroup().id, 'publish-staging-worker')]",
+      "properties": {
+        "roleName": "[format('Publish learner staging worker {0}', variables('suffix'))]",
+        "description": "Read the target site and publish its deployment package.",
+        "type": "CustomRole",
+        "permissions": [
+          {
+            "actions": [
+              "Microsoft.Web/sites/read",
+              "Microsoft.Web/sites/publish/Action"
+            ],
+            "notActions": [],
+            "dataActions": [],
+            "notDataActions": []
+          }
+        ],
+        "assignableScopes": [
+          "[resourceGroup().id]"
+        ]
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Resources/deployments', 'api-stage')]"
+      ]
+    },
+    {
+      "condition": "[variables('publish')]",
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "scope": "[resourceId('Microsoft.Web/sites', format('learn-stage-{0}', variables('suffix')))]",
+      "name": "[guid(resourceId('Microsoft.Web/sites', format('learn-stage-{0}', variables('suffix'))), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('publish-learn-stage-{0}', variables('suffix'))), resourceId('Microsoft.Authorization/roleDefinitions', guid(resourceGroup().id, 'publish-staging-worker')))]",
+      "properties": {
+        "principalId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('publish-learn-stage-{0}', variables('suffix'))), '2023-01-31').principalId]",
+        "principalType": "ServicePrincipal",
+        "roleDefinitionId": "[resourceId('Microsoft.Authorization/roleDefinitions', guid(resourceGroup().id, 'publish-staging-worker'))]"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('publish-learn-stage-{0}', variables('suffix')))]",
+        "[resourceId('Microsoft.Authorization/roleDefinitions', guid(resourceGroup().id, 'publish-staging-worker'))]",
+        "[resourceId('Microsoft.Resources/deployments', 'api-stage')]"
+      ]
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "api-stage",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "alertEmail": {
+            "value": "[parameters('alertEmail')]"
+          },
+          "monthlyBudget": {
+            "value": 5
+          },
+          "budgetStart": {
+            "value": "[parameters('budgetStart')]"
+          },
+          "enableTestStore": {
+            "value": false
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "metadata": {
+            "_generator": {
+              "name": "bicep",
+              "version": "0.42.1.51946",
+              "templateHash": "12692987528162928484"
+            }
+          },
+          "parameters": {
+            "learnerIssuer": {
+              "type": "string",
+              "defaultValue": ""
+            },
+            "learnerAudience": {
+              "type": "string",
+              "defaultValue": ""
+            },
+            "learnerClientId": {
+              "type": "string",
+              "defaultValue": ""
+            },
+            "enableTestStore": {
+              "type": "bool",
+              "defaultValue": false
+            },
+            "alertEmail": {
+              "type": "securestring",
+              "minLength": 5,
+              "metadata": {
+                "description": "Required billing contact. Azure stores this address on the budget."
+              }
+            },
+            "monthlyBudget": {
+              "type": "int",
+              "defaultValue": 5,
+              "minValue": 1,
+              "maxValue": 5,
+              "metadata": {
+                "description": "Monthly alert budget in the subscription billing currency."
+              }
+            },
+            "budgetStart": {
+              "type": "string",
+              "defaultValue": "[utcNow('yyyy-MM-01')]",
+              "metadata": {
+                "description": "First day of the initial budget month. Keep the same date on subsequent deployments."
+              }
+            }
+          },
+          "variables": {
+            "location": "[resourceGroup().location]",
+            "suffix": "[uniqueString(resourceGroup().id)]",
+            "blobOwner": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'b7e6dc6d-f1e8-4753-8033-0f276bb0955b')]"
+          },
+          "resources": [
+            {
+              "type": "Microsoft.Web/staticSites",
+              "apiVersion": "2025-03-01",
+              "name": "[format('swa-learn-stage-{0}', variables('suffix'))]",
+              "location": "eastasia",
+              "sku": {
+                "name": "Free",
+                "tier": "Free"
+              },
+              "properties": {
+                "stagingEnvironmentPolicy": "Disabled",
+                "buildProperties": {
+                  "skipGithubActionWorkflowGeneration": true
+                }
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Consumption/budgets', 'learner-api-staging')]"
+              ]
+            },
+            {
+              "type": "Microsoft.Storage/storageAccounts",
+              "apiVersion": "2024-01-01",
+              "name": "[format('llapistage{0}', variables('suffix'))]",
+              "location": "[variables('location')]",
+              "sku": {
+                "name": "Standard_LRS"
+              },
+              "kind": "StorageV2",
+              "properties": {
+                "minimumTlsVersion": "TLS1_2",
+                "supportsHttpsTrafficOnly": true,
+                "allowSharedKeyAccess": false,
+                "allowBlobPublicAccess": false
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Consumption/budgets', 'learner-api-staging')]"
+              ]
+            },
+            {
+              "type": "Microsoft.Storage/storageAccounts/blobServices",
+              "apiVersion": "2024-01-01",
+              "name": "[format('{0}/{1}', format('llapistage{0}', variables('suffix')), 'default')]",
+              "dependsOn": [
+                "[resourceId('Microsoft.Storage/storageAccounts', format('llapistage{0}', variables('suffix')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Storage/storageAccounts/blobServices/containers",
+              "apiVersion": "2024-01-01",
+              "name": "[format('{0}/{1}/{2}', format('llapistage{0}', variables('suffix')), 'default', 'packages')]",
+              "properties": {
+                "publicAccess": "None"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Storage/storageAccounts/blobServices', format('llapistage{0}', variables('suffix')), 'default')]"
+              ]
+            },
+            {
+              "type": "Microsoft.Web/serverfarms",
+              "apiVersion": "2024-11-01",
+              "name": "[format('plan-learn-stage-{0}', variables('suffix'))]",
+              "location": "[variables('location')]",
+              "kind": "functionapp",
+              "sku": {
+                "tier": "FlexConsumption",
+                "name": "FC1"
+              },
+              "properties": {
+                "reserved": true
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Consumption/budgets', 'learner-api-staging')]"
+              ]
+            },
+            {
+              "type": "Microsoft.Web/sites",
+              "apiVersion": "2024-11-01",
+              "name": "[format('learn-stage-{0}', variables('suffix'))]",
+              "location": "[variables('location')]",
+              "kind": "functionapp,linux",
+              "identity": {
+                "type": "SystemAssigned"
+              },
+              "properties": {
+                "serverFarmId": "[resourceId('Microsoft.Web/serverfarms', format('plan-learn-stage-{0}', variables('suffix')))]",
+                "httpsOnly": true,
+                "functionAppConfig": {
+                  "runtime": {
+                    "name": "dotnet-isolated",
+                    "version": "10.0"
+                  },
+                  "deployment": {
+                    "storage": {
+                      "type": "blobContainer",
+                      "value": "[format('{0}{1}', reference(resourceId('Microsoft.Storage/storageAccounts', format('llapistage{0}', variables('suffix'))), '2024-01-01').primaryEndpoints.blob, 'packages')]",
+                      "authentication": {
+                        "type": "SystemAssignedIdentity"
+                      }
+                    }
+                  },
+                  "scaleAndConcurrency": {
+                    "maximumInstanceCount": 1,
+                    "instanceMemoryMB": 512
+                  }
+                },
+                "siteConfig": {
+                  "minTlsVersion": "1.2",
+                  "cors": {
+                    "allowedOrigins": [
+                      "[format('https://{0}', reference(resourceId('Microsoft.Web/staticSites', format('swa-learn-stage-{0}', variables('suffix'))), '2025-03-01').defaultHostname)]"
+                    ],
+                    "supportCredentials": false
+                  },
+                  "appSettings": [
+                    {
+                      "name": "AzureWebJobsStorage__accountName",
+                      "value": "[format('llapistage{0}', variables('suffix'))]"
+                    },
+                    {
+                      "name": "LearnerIssuer",
+                      "value": "[parameters('learnerIssuer')]"
+                    },
+                    {
+                      "name": "LearnerAudience",
+                      "value": "[parameters('learnerAudience')]"
+                    },
+                    {
+                      "name": "LearnerClientId",
+                      "value": "[parameters('learnerClientId')]"
+                    },
+                    {
+                      "name": "LearnerEnableTestStore",
+                      "value": "[string(parameters('enableTestStore'))]"
+                    }
+                  ]
+                }
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Storage/storageAccounts/blobServices/containers', format('llapistage{0}', variables('suffix')), 'default', 'packages')]",
+                "[resourceId('Microsoft.Web/serverfarms', format('plan-learn-stage-{0}', variables('suffix')))]",
+                "[resourceId('Microsoft.Web/staticSites', format('swa-learn-stage-{0}', variables('suffix')))]",
+                "[resourceId('Microsoft.Storage/storageAccounts', format('llapistage{0}', variables('suffix')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.Storage/storageAccounts', format('llapistage{0}', variables('suffix')))]",
+              "name": "[guid(resourceId('Microsoft.Storage/storageAccounts', format('llapistage{0}', variables('suffix'))), resourceId('Microsoft.Web/sites', format('learn-stage-{0}', variables('suffix'))), variables('blobOwner'))]",
+              "properties": {
+                "principalId": "[reference(resourceId('Microsoft.Web/sites', format('learn-stage-{0}', variables('suffix'))), '2024-11-01', 'full').identity.principalId]",
+                "principalType": "ServicePrincipal",
+                "roleDefinitionId": "[variables('blobOwner')]"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Web/sites', format('learn-stage-{0}', variables('suffix')))]",
+                "[resourceId('Microsoft.Storage/storageAccounts', format('llapistage{0}', variables('suffix')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Consumption/budgets",
+              "apiVersion": "2024-08-01",
+              "name": "learner-api-staging",
+              "properties": {
+                "category": "Cost",
+                "amount": "[parameters('monthlyBudget')]",
+                "timeGrain": "Monthly",
+                "timePeriod": {
+                  "startDate": "[format('{0}T00:00:00Z', parameters('budgetStart'))]"
+                },
+                "notifications": {
+                  "actual80": {
+                    "enabled": true,
+                    "operator": "GreaterThanOrEqualTo",
+                    "thresholdType": "Actual",
+                    "threshold": 80,
+                    "contactEmails": [
+                      "[parameters('alertEmail')]"
+                    ]
+                  }
+                }
+              }
+            }
+          ],
+          "outputs": {
+            "appName": {
+              "type": "string",
+              "value": "[format('learn-stage-{0}', variables('suffix'))]"
+            },
+            "apiOrigin": {
+              "type": "string",
+              "value": "[format('https://{0}', reference(resourceId('Microsoft.Web/sites', format('learn-stage-{0}', variables('suffix'))), '2024-11-01').defaultHostName)]"
+            },
+            "siteOrigin": {
+              "type": "string",
+              "value": "[format('https://{0}', reference(resourceId('Microsoft.Web/staticSites', format('swa-learn-stage-{0}', variables('suffix'))), '2025-03-01').defaultHostname)]"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "outputs": {
+    "appName": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'api-stage'), '2025-04-01').outputs.appName.value]"
+    },
+    "apiOrigin": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'api-stage'), '2025-04-01').outputs.apiOrigin.value]"
+    },
+    "siteOrigin": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'api-stage'), '2025-04-01').outputs.siteOrigin.value]"
+    },
+    "publisherClientId": {
+      "type": "string",
+      "value": "[if(variables('publish'), reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('publish-learn-stage-{0}', variables('suffix'))), '2023-01-31').clientId, '')]"
+    }
+  }
+}

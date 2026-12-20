@@ -47,27 +47,35 @@ export function usage(az=cli,now=new Date()) {
   const to = now.toISOString()
   const from = to.slice(0,7)+'-01T00:00:00.000Z'
   const report = {ok:false,from,to,flex:null,cost:{status:'unknown',preTax:null}}
-  let phase = 'deployment'
+  let target
   try {
-    const {app,scope} = stagingTarget(az)
-    phase = 'metrics'
+    target = stagingTarget(az)
+  } catch {
+    return {...report,failure:'deployment'}
+  }
+  const {app,scope} = target
+  try {
     const params = new URLSearchParams({'api-version':'2023-10-01',aggregation:'Total',
       metricnames:count+','+units,interval:'FULL',timespan:from+'/'+to})
     const metrics = az('rest','--method','get','--url',
       scope+'Microsoft.Web/sites/'+app+'/providers/Microsoft.Insights/metrics?'+params)
     report.flex = {executions:total(metrics,count),gbSeconds:total(metrics,units)/1024000}
+  } catch {
+    report.failure = 'metrics'
+  }
 
-    phase = 'cost'
+  // Storage can accrue charges even when the worker has no metric points.
+  try {
     // Cost Management uses POST for its read-only query endpoint.
     const result = az('rest','--method','post','--url',scope+'Microsoft.CostManagement/query?api-version=2025-03-01',
       '--body',JSON.stringify({type:'ActualCost',timeframe:'MonthToDate',dataset:{
         granularity:'Daily',aggregation:{totalCost:{name:'PreTaxCost',function:'Sum'}}
       }}))
     report.cost = cost(result,Number(to.slice(0,10).replaceAll('-','')))
-    report.ok = report.cost.status==='provisional'
   } catch {
-    report.failure = phase
+    report.failure = report.failure ? 'metrics-and-cost' : 'cost'
   }
+  report.ok = report.flex!==null && report.cost.status==='provisional'
   return report
 }
 

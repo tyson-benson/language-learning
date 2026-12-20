@@ -17,6 +17,8 @@ const app = one('Microsoft.Web/sites')
 assert.equal(parameters.alertEmail.type.toLowerCase(),'securestring')
 assert.equal(parameters.alertEmail.defaultValue,undefined)
 assert.equal(parameters.monthlyBudget.defaultValue,5)
+assert.equal(parameters.monthlyBudget.maxValue,5)
+assert.equal(budget.properties.filter,undefined)
 assert.equal(budget.condition,undefined)
 assert.equal(budget.properties.amount,"[parameters('monthlyBudget')]")
 assert.equal(budget.properties.timeGrain,'Monthly')
@@ -55,3 +57,33 @@ assert.match(variables.blobOwner,/b7e6dc6d-f1e8-4753-8033-0f276bb0955b/)
 assert.deepEqual(Object.keys(outputs).sort(),['apiOrigin','appName','siteOrigin'])
 assert.doesNotMatch(JSON.stringify(outputs),/listKeys|listSecrets|alertEmail/i)
 console.log('Verified staging budget, hosting, browser origin, profile defaults and storage identity.')
+
+if (process.argv[3]) {
+  const portal = JSON.parse(await readFile(process.argv[3],'utf8'))
+  const rows = Object.values(portal.resources)
+  const module = rows.find(row=>row.type==='Microsoft.Resources/deployments')
+  assert.equal(module.name,'api-stage')
+  assert.equal(module.properties.mode,'Incremental')
+  assert.equal(module.properties.parameters.enableTestStore.value,false)
+  assert.equal(module.properties.parameters.monthlyBudget.value,5)
+  assert.deepEqual(module.properties.template.resources,resources)
+  assert.equal(portal.parameters.enableMainPublisher.defaultValue,false)
+  assert.match(portal.variables.publish,/enableMainPublisher.*resourceGroup\(\).name, 'rg-learner-api-stage'/)
+  assert.equal(rows.length,5)
+  for (const row of rows.filter(row=>row!==module)) assert.equal(row.condition,"[variables('publish')]")
+  const role = rows.find(row=>row.type==='Microsoft.Authorization/roleDefinitions')
+  assert.deepEqual(role.properties.permissions,[{
+    actions:['Microsoft.Web/sites/read','Microsoft.Web/sites/publish/Action'],
+    dataActions:[],notActions:[],notDataActions:[]
+  }])
+  assert.deepEqual(role.properties.assignableScopes,['[resourceGroup().id]'])
+  const grant = rows.find(row=>row.type==='Microsoft.Authorization/roleAssignments')
+  assert.match(grant.scope,/Microsoft.Web\/sites.*learn-stage-/)
+  const trust = rows.find(row=>row.type.endsWith('/federatedIdentityCredentials'))
+  assert.deepEqual(trust.properties,{
+    issuer:'https://token.actions.githubusercontent.com',
+    subject:'repo:tyson-benson/language-learning:ref:refs/heads/main',
+    audiences:['api://AzureADTokenExchange']
+  })
+  console.log('Verified portal template, exact main branch trust and app-only publish role.')
+}

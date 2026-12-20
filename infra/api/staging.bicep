@@ -11,6 +11,7 @@ param enableTestStore bool = false
 param alertEmail string
 
 @minValue(1)
+@maxValue(5)
 @description('Monthly alert budget in the subscription billing currency.')
 param monthlyBudget int = 5
 

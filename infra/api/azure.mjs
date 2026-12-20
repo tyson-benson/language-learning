@@ -4,9 +4,8 @@ export const group = 'rg-learner-api-stage'
 const deployment = /^\/subscriptions\/([a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12})\/resourceGroups\/rg-learner-api-stage\/providers\/Microsoft\.Resources\/deployments\/api-stage$/i
 
 export function cli(...args) {
-  const publish = args[0]==='functionapp'
-  const out = execFileSync('az',[...args,'--only-show-errors','--output',publish?'none':'json'],{
-    encoding:'utf8', stdio:['ignore','pipe','pipe'], timeout:publish ? 300000 : 30000
+  const out = execFileSync('az',[...args,'--only-show-errors','--output','json'],{
+    encoding:'utf8', stdio:['ignore','pipe','pipe'], timeout:30000
   })
   return out.trim() ? JSON.parse(out) : null
 }
