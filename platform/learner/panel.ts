@@ -1,6 +1,7 @@
 import {Component, computed, inject, signal, type ApplicationRef, type OnDestroy} from '@angular/core'
 import {attachFeature} from '../shared/feature.ts'
 import {LearnerDashboard} from '../dashboard/dashboard.ts'
+import type {AobaneReader} from '../aobane/adapter.ts'
 import {inspectProgress, InvalidProgress, type RecoveryContext} from '../aobane/recovery.ts'
 import type {Candidate, Recovery, WrappedStore} from '../guest-store.ts'
 import {LearnerProfile, type ProfileContext} from '../profile/profile.ts'
@@ -8,7 +9,11 @@ import type {Identity, SignIn} from '../identity/session.ts'
 import {previewGuest, type GuestPreview} from './guest-preview.ts'
 
 export type Panel = 'profile' | 'recovery'
-export type Context = RecoveryContext & {store:WrappedStore; profile:ProfileContext}
+export type Context = RecoveryContext & {
+  store: WrappedStore
+  profile: ProfileContext
+  content: Pick<AobaneReader, 'sessions'>
+}
 type Summary = Awaited<ReturnType<typeof inspectProgress>>
 type Preview = {
   candidate: Candidate; label: string; summary: Summary; same: boolean
@@ -35,8 +40,12 @@ class LearnerPanel implements OnDestroy {
   readonly guest = signal<GuestPreview | {status:'loading'} | undefined>(undefined)
   readonly profile = computed<ProfileContext>(() => {
     const identity = this.identity()
-    const {catalog,courseId} = this.context.profile
-    return identity ? {catalog,courseId,identity} : this.context.profile
+    const {courseId} = this.context.profile
+    // Pass the authored ID and title only, never guest playback or practice state.
+    const catalog = this.context.profile.catalog.map(course => course.id === courseId
+      ? {...course, resumeSessions:[...this.context.content.sessions.values()].map(({id,title}) => ({id,title}))}
+      : course)
+    return identity ? {catalog,courseId,identity} : {...this.context.profile,catalog}
   })
   readonly metrics = [
     ['completed','Sessions complete'], ['cards','Saved cards'],

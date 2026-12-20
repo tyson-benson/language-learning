@@ -10,6 +10,7 @@ input,select{width:100%;min-width:0;min-height:46px;background:white;font-size:1
 select:focus-visible,a:focus-visible{outline:3px solid #e77537;outline-offset:3px}
 .course,.save{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center}
 .course{justify-content:space-between;min-height:48px}
+.course label{flex:1 0 100%}
 .course+.course{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
 small{display:block}
 a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}

@@ -56,6 +56,20 @@ without all five variables removes the feature.
   checks. These use a simulated identity provider. A real hosted popup, account
   recovery and API interaction require the staging setup above.
 
+## Save a lesson for each course
+
+In **Learner profile**, enrol in a course, choose a saved lesson and select **Save profile**.
+The choice is a manual bookmark. Changing your language, studying as a guest
+or editing other settings leaves it alone. Choose **No saved lesson** and save
+to clear it. Lessons missing from this edition stay saved until you replace
+or clear them. Only a lesson listed for that course and language can open.
+
+**Resume lesson** opens a guest bookmark. **Open as guest** from a test account
+closes the profile and opens the selected lesson in the shared guest player.
+Only the course and lesson appear in the link. The browser may remember the
+lesson in its history and guest save. Playback time, practice and reviews
+stay on the device. A failed save leaves the draft open without a resume link.
+
 ## Preview guest progress
 
 After the API accepts a signed-in test account, choose **Preview guest progress** in the profile. The current course summary counts completed sessions, saved cards, reviews and audio bookmarks for everyone who studied as a guest in this browser. It never copies guest work into an account. If local copies disagree, review them separately in Restore progress. Hiding the preview, closing the dialog, switching accounts or ending the session discards it.

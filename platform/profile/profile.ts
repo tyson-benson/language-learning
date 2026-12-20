@@ -2,11 +2,11 @@ import {Component, input, signal, type OnChanges, type OnDestroy} from '@angular
 import type {Identity} from '../identity/session.ts'
 import type {Course} from '../studio.ts'
 import {courseLink} from '../navigation.ts'
-import {enrol, languageSettings, type Language, type Profile} from './model.ts'
+import {enrol, languageSettings, resumeLink, type Language, type Profile, type ProfileCourse} from './model.ts'
 import {accountProfiles, guestProfiles, ProfileError, SessionError, type ProfileStore} from './store.ts'
 
 export type ProfileContext = {
-  catalog: readonly Course[]
+  catalog: readonly ProfileCourse[]
   courseId: string
   identity?: Identity
   slow?: boolean
@@ -29,7 +29,7 @@ export class LearnerProfile implements OnChanges, OnDestroy {
   readonly message = signal('')
   readonly dirty = signal(false)
   languages: Course[] = []
-  courses: readonly Course[] = []
+  courses: readonly ProfileCourse[] = []
   zones: string[] = []
   settings!: Language
   current!: Course
@@ -95,7 +95,8 @@ export class LearnerProfile implements OnChanges, OnDestroy {
     this.settings = languageSettings(profile, language)
   }
   saved(id: string) { return this.enrolled.has(id) }
-  added(profile: Profile, id: string) { return profile.enrolments.some(item => item.course === id) }
+  readonly resumeLink = resumeLink
+  enrolment(profile: Profile, id: string) { return profile.enrolments.find(item => item.course === id) }
   add(profile: Profile, course: Course) {
     enrol(profile, course)
     this.changed()

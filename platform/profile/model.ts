@@ -1,5 +1,9 @@
 import type {Course} from '../studio.ts'
 
+export type ProfileCourse = Course & {
+  resumeSessions?: readonly Readonly<{id: string; title: string}>[]
+}
+
 export type Language = {
   language: string
   level: 'beginner' | 'intermediate' | 'advanced'
@@ -36,6 +40,14 @@ export function enrol(profile: Profile, course: Course) {
   if (profile.enrolments.some(item => item.course === course.id)) return
   languageSettings(profile, course.language)
   profile.enrolments.push({language:course.language, course:course.id, resume:null})
+}
+
+// Course membership comes from the catalogue. Never turn a stale, aliased
+// or foreign position from a stored profile into a navigation target.
+export function resumeLink(course: ProfileCourse, entry: Profile['enrolments'][number]) {
+  if (entry.course !== course.id || entry.language.toLowerCase() !== course.language.toLowerCase()) return
+  const session = course.resumeSessions?.find(item => item.id === entry.resume)
+  return session ? '?' + new URLSearchParams({course:course.id, lesson:session.id}) : undefined
 }
 
 function fields(value: unknown, names: string): value is Record<string, unknown> {
