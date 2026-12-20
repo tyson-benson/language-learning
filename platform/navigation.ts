@@ -8,7 +8,7 @@ function requestedView(search: string) {
 export function useDashboard(search: string, protocol: string) {
   const view = requestedView(search)
   if (view) return view === 'dashboard'
-  return protocol === 'https:' || protocol === 'http:'
+  return protocol === 'https:' || protocol === 'http:' || protocol === 'file:'
 }
 
 // Only carry an explicit view choice across courses. Drop lesson and reference IDs.

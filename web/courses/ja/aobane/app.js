@@ -1,3 +1,4 @@
+if (document.getElementById('reload-course')?.id === 'reload-course') throw Error('Course startup expired')
 const $=x=>document.getElementById(x), main=$('app')
 const icons={play:'<path fill="currentColor" stroke="none" d="M6 3.8Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z"/>',audio:'<path d="M11 4 5 9H2v6h3l6 5zM15 8q4 4 0 8M18 4q7 8 0 16"/>',close:'<path d="M5 5l14 14M19 5 5 19"/>',chev:'<path d="m6 9 6 6 6-6"/>',bus:'<rect x="4" y="3" width="16" height="16" rx="4"/><path d="M4 12h16M4 7h16M7 19v3m10-3v3M8 15.5h.5m7 0h.5"/>',train:'<rect x="5" y="2" width="14" height="16" rx="4"/><path d="M5 11h14M5 6h14M9 18l-4 4m10-4 4 4M8 21h8M12 6v5M9 14h.4m5.2 0h.4"/>',talk:'<path d="M5 15H3V4h14v3M8 8h13v10h-3l-4 4v-4H8zM11 12h7m-7 3h4"/>',check:'<path d="m4 12 5 5L20 6"/>',mic:'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/>',time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',book:'<path d="M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 1v14"/>'}
 function icon(i){return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[i]}</svg>`}
@@ -93,6 +94,11 @@ db.readChapters??={}
 while(db.sessions.length<scenes.length)db.sessions.push({})
 let selected=sceneTrack(db.current),variant=0,filter=-1
 function fromLink(){
+ if(globalThis.LearningShell){
+   const {track,level}=LearningShell.resolveTrack(location.hash,CourseReader)
+   if(track>=0){selected=track;db.current=db.tracks[track]}
+   return level
+ }
  const [name,band]=location.hash.slice(1).split('/')
  const match=tracks.findIndex(t=>t.id===name)
  if(match<0)return -1
@@ -101,11 +107,11 @@ function fromLink(){
  return levels.findIndex(l=>l.toLowerCase()===band)
 }
 const linkedLevel=fromLink()
-window.addEventListener('hashchange',()=>{
+function trackChanged(){
  const band=fromLink()
  save()
  go(band>=0?'curriculum':'learn',band)
-})
+}
 
 function chooseTrack(t,redraw=true){
  selected=t;db.current=db.tracks[t];save()
@@ -247,20 +253,32 @@ function settings(){
  ).join('')}</div></details>`)
 }
 
-$('sound').innerHTML=icon('audio')+'<span>Audio</span>'
-Shelf.mount()
-$('brand').addEventListener('click',()=>go('learn'))
-$('sound').addEventListener('click',settings)
-$('nav').addEventListener('click',event=>{
- const target=event.target.closest('[data-page]')
- if(target)go(target.dataset.page)
-})
+if(!globalThis.LearningShell?.enabled){
+ window.addEventListener('hashchange',trackChanged)
+ $('sound').innerHTML=icon('audio')+'<span>Audio</span>'
+ Shelf.mount()
+ $('brand').addEventListener('click',()=>go('learn'))
+ $('sound').addEventListener('click',settings)
+ $('nav').addEventListener('click',event=>{
+  const target=event.target.closest('[data-page]')
+  if(target)go(target.dataset.page)
+ })
+}
 
+// Switching renderers is an explicit, temporary escape hatch. Keep unsaved
+// sessions in this document instead of reloading over a protected snapshot.
+async function switchView(view){
+ await progressStore.flush?.()
+ if(saveState()!=='device')return signal('Progress is only in this tab. Keep this view open to continue studying.')
+ const url=new URL(location.href)
+ url.searchParams.set('view',view)
+ location.replace(url)
+}
 // Keep a single set of player controllers and one progress record across views.
 // The raw course and the ZIP still open without a server or module loader.
 const courseName='青羽 · '+course.languageName
 const studioView = globalThis.LearningShell?.connect({
- courseName,settings,reference:(topic,trigger)=>Shelf.open(topic,trigger),
+ courseName,settings,trackChanged,reference:(topic,trigger)=>Shelf.open(topic,trigger),
  course, catalog, content:CourseReader, times:studyTimes.sessions,
  selected:()=>selected, progress:()=>db, bookmark:savedLesson,
  duration:lesson=>lesson.short?lessonLength(lesson.chapters):lessonDuration(lesson),
@@ -276,7 +294,7 @@ const studioView = globalThis.LearningShell?.connect({
    next.hash=''
    location.assign(next)
  },
- useClassic(){studioView.toggle(false);go('learn')}
+ useClassic(){switchView('classic')}
 }, currentStudioPage)
 function manageLearner(panel) {
  studioView.openLearner(panel,{
@@ -343,14 +361,11 @@ for (const type of ['focusin','pointerover']) {
    if(id)warmLesson(id)
  })
 }
-function showStudio(classic){
- return studioView?.show(main,page,()=>{
-   classic()
-   signal('Dashboard unavailable. Your lessons are open in classic view.')
- })
+function showStudio(){
+ return studioView?.show(main,page)
 }
 function home(){
- if(showStudio(home))return
+ if(showStudio())return
  const t=tracks[selected]
  const order=scenes.map((_,i)=>i).filter(i=>sceneTrack(i)===selected && (selected===0 || scenes[i].ep!==1))
  main.innerHTML=switcher()+pilotStart()+`
@@ -362,7 +377,7 @@ function home(){
  if(studioView){
    const button=document.createElement('button')
    button.textContent='Open learner dashboard'
-   button.addEventListener('click',()=>{studioView.toggle(true);go('learn')})
+   button.addEventListener('click',()=>switchView('dashboard'))
    button.className='link dashboard-open'
    main.querySelector('.section .between').append(button)
  }
@@ -472,7 +487,7 @@ function map() {
    url.hash=t.id+'/'+levels[level].toLowerCase()
    history.replaceState(null,'',url)
  } catch {}
- if(showStudio(map))return
+ if(showStudio())return
  const paths=courseMap.paths[selected], path=paths[level]
  const count=paths.reduce((sum,p)=>sum+p.episodes,0)
  const modules=paths.reduce((sum,p)=>sum+p.items.length,0)
@@ -692,7 +707,7 @@ function reviewSnapshot(){
  return {filter,filters,total,foundations:filter===4,card,next,revealed}
 }
 function review(){
- if(showStudio(review))return
+ if(showStudio())return
  const {filters,total,card:c,next}=reviewSnapshot()
  let html=intro('Spaced repetition','Review expressions','Say the Japanese aloud before revealing the model. Each rating sets the next review time.')
  html+=`<div class="tabs filters">${filters.map(({label,id,due})=>`<button class="${filter===id?'on':''}" onclick="filter=${id};activeCard=null;revealed=false;review()" aria-pressed="${filter===id}">${label} · ${due}</button>`).join('')}</div>`
@@ -717,7 +732,7 @@ function grade(g) {
  nav();review()
 }
 function progress(){
- if(showStudio(progress))return
+ if(showStudio())return
  const list=practiceLog()
  const n=list.filter(x=>x.session.done).length
  main.innerHTML=switcher()+intro('Practice log',tracks[selected].long,'Speaking is self-assessed. Your deck has '+db.history+' review attempt'+(db.history===1?'':'s')+' across all tracks.')+
@@ -764,10 +779,12 @@ window.addEventListener('pageshow',e=>{
  if(main.querySelector('.arrival[data-session] .wg-scope, .arrival.wg-scope'))openArrival(arrivals.findIndex(s=>s.id===main.querySelector('.arrival').dataset.session))
  else if(main.querySelector('.lesson.wg-scope'))lesson()
 })
-$('course-name').textContent=courseName
-$('course-name').lang=course.language
-save()
-function openCourseLink() {
+if(!studioView?.enabled){
+ $('course-name').textContent=courseName
+ $('course-name').lang=course.language
+}
+// The raw authoring preview can still run without the compiled bridge.
+function previewLink(){
  const params = new URLSearchParams(location.search)
  const key = params.get('lesson')
  const reference = params.get('reference')
@@ -776,16 +793,27 @@ function openCourseLink() {
  const audio = audioLessons.get(key) || [...audioLessons.values()].find(a=>courseMap.aliases['lesson:'+a.id]===key)
  const pilot = scenes.findIndex(s=>s.ref===key || courseMap.aliases['session:'+s.ref]===session)
  const packageId = audio?.sessionId || (arrivals[arrival]?.kind==='sequence' && session)
- if (packageId && !SessionPackages.has(packageId)) return loadSession(packageId,openCourseLink)
- if (audio) return openLesson(false,audio.id,openReference)
- if (arrival>=0) openArrival(arrival)
- else if (pilot>=0) start(pilot)
- else if (linkedLevel>=0) go('curriculum',linkedLevel)
+ const kind=audio?'audio':arrival>=0?'arrival':pilot>=0?'pilot':'home'
+ const valid=reference==='topics'||Foundations.sheets.has(reference)||(reference?.startsWith('ways:')&&Ways.entries.has(reference.slice(5)))
+ return {kind,id:audio?.id,index:arrival>=0?arrival:pilot,packageId,reference:valid?reference:undefined}
+}
+function openCourseLink(route=globalThis.LearningShell?.resolveCourseLink(location.search,CourseReader) ?? previewLink()) {
+ const {packageId,reference}=route
+ if(packageId && !SessionPackages.has(packageId))return loadSession(packageId,()=>openCourseLink(route))
+ if(route.kind==='audio')return openLesson(false,route.id,openReference)
+ if(route.kind==='arrival')openArrival(route.index)
+ else if(route.kind==='pilot')start(route.index)
+ else if(linkedLevel>=0)go('curriculum',linkedLevel)
  else go('learn')
  if(activePractice?.pending)activePractice.afterReady=openReference
  else openReference()
  function openReference() {
-  if (reference==='topics' || Foundations.sheets.has(reference) || (reference?.startsWith('ways:') && Ways.entries.has(reference.slice(5)))) Shelf.open(reference,main)
+  if(reference)Shelf.open(reference,main)
  }
 }
-openCourseLink()
+const startLearningCourse=()=>{
+ save()
+ openCourseLink()
+}
+// Standalone catalogue consumers load the scripts without the site bootstrap.
+if(typeof bootCourse==='undefined')startLearningCourse()

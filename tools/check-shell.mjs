@@ -228,7 +228,7 @@ async function run() {
   assert.match(await page.locator('.feature').innerText(),/Resume practice/)
   assert.equal(await health(),'mirrored')
   // Hold just one script, leaving navigation and overlays usable.
-  async function delayBundle(lesson,whileLoading,bundle='dashboard') {
+  async function delayBundle(lesson,whileLoading,bundle='player') {
     delayedBundle = bundle
     const gate = Promise.withResolvers()
     waitForShell = gate.promise
@@ -243,7 +243,7 @@ async function run() {
   const loading=()=>page.locator('studio-player').filter({hasText:'Loading'}).waitFor()
   await delayBundle('club-chat',async()=>{
     await loading()
-    await checkFrame(page,false)
+    await checkFrame(page,true)
     await page.evaluate(()=>signal('Pending lesson notice'))
     await click('[data-page="curriculum"]')
   })
@@ -256,7 +256,7 @@ async function run() {
   await delayBundle('club-chat',async()=>{
     await loading()
     await click('[data-page="learn"]')
-  },'player')
+  })
   await visible('#session-title')
   assert.equal(await page.locator('studio-player').count(),0)
   assert.equal(await page.evaluate(()=>lessonDeck === null),true)
@@ -287,83 +287,146 @@ async function run() {
   await click('[data-control="practice"]')
   await visible('studio-badge .badge-desk')
   const topic = base+'?lesson=meet-ren&reference=desu'
+  const raw = tab=>tab.evaluate(key=>localStorage.getItem(key),key)
+  async function closeReference() {
+    const sheet = page.locator('dialog.fd-shelf[open] studio-shelf')
+    await sheet.getByRole('heading',{name:'Names and です',exact:true}).waitFor()
+    await page.keyboard.press('Escape')
+    await page.locator('dialog.fd-shelf[open]').waitFor({state:'detached'})
+  }
   await page.goto(topic)
-  await visible('dialog.fd-shelf[open]')
-  await page.keyboard.press('Escape')
+  await closeReference()
   await visible('studio-player .pod')
+  await learn()
+  await visible('#session-title')
+  assert.equal(await health(),'mirrored')
+
+  // A failed root has no course controls or writer. The original URL and
+  // guest snapshot must survive until the learner explicitly reloads.
+  async function rootFailure(tab,url,previous) {
+    await tab.locator('#app [role=alert]').filter({hasText:'A course file could not load'}).waitFor()
+    await tab.locator('#reload-course').waitFor()
+    assert.equal(tab.url(),url)
+    assert.equal(await tab.locator('studio-navigation,studio-learn,.dashboard-open,.pod,.plan-module').count(),0)
+    assert.equal(await raw(tab),previous)
+  }
+  const previous=await raw(page)
   await page.route('**/dashboard-*.js',route=>route.abort())
-  await page.goto(topic)
-  await visible('dialog.fd-shelf[open]')
-  await page.keyboard.press('Escape')
-  await visible('.pod')
-  assert.equal(await page.locator('studio-player').count(),0)
-  assert.match(await page.locator('#notice').innerText(),/classic view/)
-  await page.goto(base)
-  await visible('.dashboard-open')
-  assert.equal(new URL(page.url()).searchParams.get('view'),'classic')
-  await checkFrame(page,false)
-  assert.match(await page.locator('#notice').innerText(),/classic view/)
-  await page.goto(base+'?view=dashboard#core/advanced')
-  await visible('#plan-filter')
-  assert.match(await page.locator('#notice').innerText(),/classic view/)
-  assert.equal(await page.locator('.plan-module').count(),40)
+  for (const url of [base,base+'?view=dashboard#core/advanced',topic]) {
+    await page.goto(url)
+    await rootFailure(page,url,previous)
+  }
   await page.unroute('**/dashboard-*.js')
-  // Simulate a connection that stalls without failing. The original page
-  // must remain usable when the late script eventually arrives.
+  await click('#reload-course')
+  await closeReference()
+  await visible('studio-player .pod')
+  await checkFrame(page,true)
+
+  // Hold the actual response until the deadline. Once the request expires,
+  // a late script must neither take over the page nor begin playback.
   const stalled = await browser.newPage()
-  const gate = Promise.withResolvers()
+  stalled.setDefaultTimeout(9000)
+  stalled.on('pageerror',err=>errors.push(err.message))
+  if (release) await stalled.route(release.base+'/**',serveMedia)
+  async function expire(bundle,url,loading,afterTimeout) {
+    const gate = Promise.withResolvers()
+    delayedBundle = bundle
+    waitForShell = gate.promise
+    let request
+    try {
+      [request] = await Promise.all([
+        stalled.waitForRequest('**/'+bundle+'-*.js'),
+        stalled.goto(url,{waitUntil:'domcontentloaded'})
+      ])
+      await stalled.locator(loading).waitFor()
+      await stalled.clock.fastForward(16000)
+      await afterTimeout()
+    } finally {
+      waitForShell = undefined
+      gate.resolve()
+    }
+    // Lazy features can arrive after the document's load event.
+    const response = await request.response()
+    if (response) await response.finished()
+    await stalled.waitForLoadState('load')
+  }
   try {
     await stalled.clock.install()
-    await stalled.route('**/dashboard-*.js',async route=>{
-      await gate.promise
-      await route.continue()
-    })
-    await stalled.goto(base,{waitUntil:'domcontentloaded'})
-    await stalled.locator('learning-dashboard').filter({hasText:'Loading'}).waitFor()
-    await stalled.clock.fastForward(16000)
-    await stalled.locator('.dashboard-open').waitFor()
-    assert.equal(new URL(stalled.url()).searchParams.get('view'),'classic')
-    gate.resolve()
-    await stalled.waitForLoadState('load')
-    await stalled.waitForFunction(()=>typeof LearningDashboard !== 'undefined')
-    assert.equal(await stalled.locator('studio-navigation,studio-learn').count(),0)
-    await stalled.locator('.dashboard-open').click()
+    await expire('dashboard',base,'#app[aria-busy=true]',()=>rootFailure(stalled,base,null))
+    await rootFailure(stalled,base,null)
+    await stalled.locator('#reload-course').click()
     await stalled.locator('studio-learn #session-title').waitFor()
+
+    await expire('player',topic,'studio-player [role=status]',async()=>{
+      await stalled.locator('#retry-feature').waitFor()
+      await checkFrame(stalled,true)
+      await stalled.getByRole('button',{name:'All lessons',exact:true}).click()
+      await stalled.locator('studio-learn #session-title').waitFor()
+    })
+    assert.equal(await stalled.locator('studio-player,dialog[open],#retry-feature').count(),0)
+    assert.equal(await stalled.evaluate(()=>lessonDeck===null),true)
+    await checkFrame(stalled,true)
   } finally {
-    gate.resolve()
     await stalled.close()
   }
+
+  async function failedFeature() {
+    await visible('#app [role=alert]')
+    await visible('#retry-feature')
+    assert.equal(await page.locator('dialog[open],.dashboard-open,.pod,.badge-desk,.plan-module').count(),0)
+    assert.notEqual(new URL(page.url()).searchParams.get('view'),'classic')
+    await checkFrame(page,true)
+  }
   await page.route('**/player-*.js',route=>route.abort())
-  await page.goto(base+'?view=dashboard&lesson=meet-ren')
-  await visible('.pod')
-  assert.equal(await page.locator('studio-player').count(),0)
-  assert.match(await page.locator('#notice').innerText(),/classic view/)
+  await page.goto(topic)
+  await failedFeature()
+  assert.equal(await page.evaluate(()=>lessonDeck===null),true)
+  await page.unroute('**/player-*.js')
+  await click('#retry-feature')
+  await closeReference()
+  await visible('studio-player .pod')
+  assert.equal(await page.locator('.pod').count(),1)
   await click('.pod-transcript summary')
   await visible('#pod-lines [data-cue]')
-  await page.unroute('**/player-*.js')
+
   await page.route('**/study-*.js',route=>route.abort())
   await page.goto(base+'?view=dashboard#core/advanced')
-  await visible('#plan-filter')
-  assert.match(await page.locator('#notice').innerText(),/classic view/)
-  assert.equal(await page.locator('studio-study').count(),0)
-  await checkFrame(page,false)
-  assert.equal(await menu.count(),0)
+  await failedFeature()
   assert.equal(await currentPage(),'curriculum')
   await page.unroute('**/study-*.js')
+  await click('#retry-feature')
+  await visible('studio-curriculum #plan-filter')
+  assert.equal(await page.locator('.plan-module').count(),40)
+  assert.equal(new URL(page.url()).hash,'#core/advanced')
+
   await page.route('**/practice-*.js',route=>route.abort())
   await page.goto(base+'?view=dashboard&lesson=B01-09&reference=desu')
-  await visible('dialog.fd-shelf[open]')
-  await page.keyboard.press('Escape')
-  await visible('.badge-desk')
-  assert.equal(await page.locator('studio-practice').count(),0)
-  assert.match(await page.locator('#notice').innerText(),/classic view/)
+  await failedFeature()
+  const attempt = JSON.parse(await raw(page)).arrivals['B01-09']
   await page.unroute('**/practice-*.js')
-  const previous=await page.evaluate(key=>localStorage.getItem(key),key)
-  await page.route('**/studio-*.js',route=>route.abort())
+  await click('#retry-feature')
+  await closeReference()
+  await visible('studio-badge .badge-desk')
+  assert.deepEqual(JSON.parse(await raw(page)).arrivals['B01-09'],attempt)
+
+  // Neither a missing bridge nor an incompatible one can open a legacy writer.
+  const beforeBridgeFailure=await raw(page)
+  const bridge=/\/studio-[a-f0-9]+\.js$/
+  await page.route(bridge,route=>route.abort())
   await page.goto(base)
-  await page.getByText(/A course file could not load/).waitFor()
-  assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),previous)
-  await page.unroute('**/studio-*.js')
+  await rootFailure(page,base,beforeBridgeFailure)
+  await page.unroute(bridge)
+  await page.route(bridge,route=>route.fulfill({
+    contentType:'text/javascript',body:'globalThis.LearningShell = {revision:"old"}'
+  }))
+  await page.goto(base)
+  await rootFailure(page,base,beforeBridgeFailure)
+  await page.unroute(bridge)
+  const entry = '**/aobane/app.js*'
+  await page.route(entry,route=>route.fulfill({contentType:'text/javascript',body:''}))
+  await page.goto(base)
+  await rootFailure(page,base,beforeBridgeFailure)
+  await page.unroute(entry)
   await page.addInitScript(()=>{
     if(location.search.includes('noMirror')) Object.defineProperty(window,'indexedDB',{value:undefined})
   })
@@ -387,7 +450,7 @@ async function run() {
   await learner.close()
   await page.close()
   assert.deepEqual(errors,[])
-  console.log(engine,release?'split':'bundled + file','dashboard, playback, review, guest backup and fallback passed')
+  console.log(engine,release?'split':'bundled + file','dashboard, playback, review, guest backup and Angular recovery passed')
   await checkBadgeJourney(browser,engine,base,staged)
   if (pinned) await checkLearn(browser,engine,base,classicBase,staged)
   const compare = check=>check(browser,engine,base,staged,classicBase)

@@ -25,11 +25,6 @@ export async function checkBundled(browser,engine,base,site) {
       page.on('pageerror',error=>errors.push(error.message))
       page.setDefaultTimeout(9000)
       await page.goto(entry)
-      if (direct) {
-        // The extracted build still starts in classic until its retirement.
-        await page.getByRole('button',{name:'Open learner dashboard'}).waitFor()
-        await page.goto(file+'?view=dashboard')
-      }
       const learn = page.locator('studio-learn')
       await learn.locator('#session-title').waitFor()
       await learn.locator('.recording').filter({hasText:'Meet Ren'}).click()

@@ -1,5 +1,4 @@
-import {Component, input, type ApplicationRef, type Type} from '@angular/core'
-import {attachFeature} from './shared/feature.ts'
+import {Component, input, signal} from '@angular/core'
 import {StudioIcon} from './shared/icon.ts'
 import type {Course} from './studio.ts'
 
@@ -14,6 +13,7 @@ export interface FrameActions {
   go(page: Navigation['page']): void
   reference(topic: 'kana' | 'topics', trigger: HTMLButtonElement): void
   settings(): void
+  trackChanged(): void
 }
 
 @Component({
@@ -81,61 +81,26 @@ class Notice {
   readonly message = input.required<string>()
 }
 
-// Keep the native landmarks as direct children of body. Build all three off
-// screen before replacing the working classic controls, including their listeners.
-export function mountFrame(app: ApplicationRef, actions: FrameActions, navigation: Navigation, status: Status) {
-  const regions: {original: HTMLElement; host: HTMLElement; destroy(): void}[] = []
-  function region<T>(selector: string, component: Type<T>) {
-    const original = document.querySelector<HTMLElement>(selector)!
-    const host = document.createElement(original.localName)
-    const view = attachFeature(app, host, component)
-    regions.push({original, host, destroy: () => view.destroy()})
-    return view
-  }
-  function swap(useAngular: boolean) {
-    const focused = document.activeElement
-    for (const {original, host} of regions) {
-      const [from, to] = useAngular ? [original, host] : [host, original]
-      if (!from.isConnected) continue
-      const button = focused instanceof HTMLButtonElement && from.contains(focused) ? focused : undefined
-      from.replaceWith(to)
-      if (button) {
-        // A keyboard user may already have opened and closed a shortcut
-        // while the shell was downloading. Restore its equivalent by identity.
-        const match = Array.from(to.querySelectorAll('button')).find(candidate =>
-          button.id ? candidate.id === button.id :
-          button.dataset['page'] ? candidate.dataset['page'] === button.dataset['page'] :
-          candidate.ariaLabel === button.ariaLabel)
-        match?.focus({preventScroll:true})
-      }
+// One root for the whole visit. The course attaches after its guest store is
+// ready. Keep the landmarks and dialog stable while lazy views come and go.
+@Component({
+  selector:'body',
+  imports:[Header, Footer, Notice],
+  host:{'(window:hashchange)':'actions()?.trackChanged()'},
+  template:`
+    @if (actions(); as api) {
+      <header studioHeader [actions]="api" [navigation]="navigation()"></header>
     }
-  }
-  function destroy() {
-    swap(false)
-    for (const region of regions) region.destroy()
-  }
-  try {
-    const header = region('body > header', Header)
-    const footer = region('body > footer', Footer)
-    const notice = region('#notice', Notice)
-    header.setInput('actions', actions)
-    footer.setInput('actions', actions)
-    function navigate(state: Navigation) {
-      header.setInput('navigation', state)
-      header.changeDetectorRef.detectChanges()
+    <main class="wrap" id="app" tabindex="-1" aria-busy="true"></main>
+    @if (actions(); as api) {
+      <footer studioFooter [actions]="api" [saved]="status().saved"></footer>
+      <div studioNotice [message]="status().notice"></div>
     }
-    function report(state: Status) {
-      footer.setInput('saved', state.saved)
-      notice.setInput('message', state.notice)
-      footer.changeDetectorRef.detectChanges()
-      notice.changeDetectorRef.detectChanges()
-    }
-    navigate(navigation)
-    report(status)
-    swap(true)
-    return {navigate, report, destroy}
-  } catch (error) {
-    destroy()
-    throw error
-  }
+    <dialog id="modal" aria-label="Audio settings"></dialog>
+  `
+})
+export class StudioRoot {
+  readonly actions = signal<FrameActions | undefined>(undefined)
+  readonly navigation = signal<Navigation>({page:'learn',due:0})
+  readonly status = signal<Status>({saved:'',notice:''})
 }

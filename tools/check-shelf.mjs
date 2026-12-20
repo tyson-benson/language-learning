@@ -42,6 +42,8 @@ export async function checkShelf(browser,engine,base,serveMedia, classicBase = b
   async function compare(step,screen,widths=[390,1280],atBottom=false) {
     await both(async (page,view)=>{
       await dialog(page).waitFor()
+      assert.equal(await page.locator('dialog.fd-shelf').count(),1)
+      assert.equal(await page.locator('dialog[studioShelfDialog]').count(),view==='classic'?0:1)
       assert.equal(await dialog(page).locator('studio-shelf').count(),view==='classic'?0:1)
       assert.equal(await dialog(page).locator('studio-shelf studio-'+screen).count(),view==='classic'?0:1)
       await page.mouse.move(0,0)
@@ -234,8 +236,8 @@ export async function checkShelf(browser,engine,base,serveMedia, classicBase = b
       assert.equal(db.speechPractice['FB02-2'].say[1],false)
     })
 
-    // A failed shelf download falls back inside the modal. Leave the Angular
-    // lesson mounted, and let the learner dismiss a retry even while offline.
+    // Retry inside the same Angular dialog. The lesson, its answer and the
+    // original opener survive a failure, a successful retry and a late script.
     const page = pages[1].page
     const kana = page.getByRole('button',{name:'Kana charts'})
     const bundle = '**/shelf-*.js'
@@ -243,16 +245,27 @@ export async function checkShelf(browser,engine,base,serveMedia, classicBase = b
     let attempts = 0
     await page.route(bundle,async route=>{
       if (++attempts===1) return route.abort()
-      await gate.promise
+      if (attempts===3) await gate.promise
       return route.continue()
     })
     try {
+      await page.locator('#answers button').nth(1).click()
       await kana.click()
-      await dialog(page).locator('.fd-kana.basic').waitFor()
-      assert.equal(await page.locator('studio-shelf').count(),0)
+      await dialog(page).getByRole('alert').filter({hasText:'reference could not load'}).waitFor()
+      assert.equal(await page.locator('studio-shelf,.fd-kana').count(),0)
+      assert.equal(await page.locator('dialog[studioShelfDialog][open]').count(),1)
+      const retry = dialog(page).getByRole('button',{name:'Try again'})
+      assert.ok(await retry.evaluate(el=>el===document.activeElement))
+      await retry.press('Enter')
+      await dialog(page).locator('studio-shelf .fd-kana.basic').waitFor()
       await dialog(page).getByRole('button',{name:'Voiced'}).click()
       await dialog(page).locator('.fd-kana.voiced').waitFor()
       await page.locator('#fd-return').click()
+      await page.locator('studio-pilot #answers').waitFor()
+      assert.ok(await page.locator('#answers .wrong').isDisabled())
+      assert.ok(await kana.evaluate(el=>el===document.activeElement))
+      assert.equal(await page.locator('dialog.fd-shelf').count(),0)
+      await page.reload()
       await page.locator('studio-pilot #answers').waitFor()
       await Promise.all([page.waitForRequest(bundle),kana.click()])
       await dialog(page).locator('studio-shelf').waitFor({state:'attached'})
@@ -268,7 +281,8 @@ export async function checkShelf(browser,engine,base,serveMedia, classicBase = b
     await dialog(page).locator('studio-shelf .fd-kana.basic').waitFor()
     await page.keyboard.press('Escape')
     await page.locator('studio-pilot #answers').waitFor()
-    assert.equal(attempts,2,'reuse the completed download')
+    assert.equal(attempts,3,'reuse the completed download')
+    assert.equal(await page.locator('dialog.fd-shelf,html.fd-open').count(),0)
 
     console.log(engine,count-diffs.length+'/'+count,'identical shelf captures',JSON.stringify(diffs))
     assert.deepEqual(errors,[])

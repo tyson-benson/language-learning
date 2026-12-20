@@ -29,7 +29,7 @@ const Shelf = (() => {
   let lastKana = 'hiragana'
   let comparison, currentPractice, playback = 0
   let progressChanged, reviewChanged
-  let view, loading = false, revision = 0
+  let view, revision = 0
   const btn = (action, content, extra='') => `<button type="button" data-fd="${action}" ${extra}>${content}</button>`
   function mount() {
     $('sound').insertAdjacentHTML('beforebegin', `<div class="fd-access">
@@ -37,6 +37,8 @@ const Shelf = (() => {
       <button type="button" aria-haspopup="dialog" aria-label="Foundations" onclick="Shelf.open('topics',this)">${icon('book')}<span>Foundations</span></button>
     </div>`)
     $('sound').setAttribute('aria-label','Audio')
+  }
+  function classicDialog() {
     dialog = document.createElement('dialog')
     dialog.className = 'fd-shelf'
     dialog.setAttribute('aria-labelledby','fd-title')
@@ -57,18 +59,15 @@ const Shelf = (() => {
     dialog.addEventListener('input', e => {
       if (e.target.id !== 'fd-search') return
       query = e.target.value
-      if (view) return update()
       $('fd-quick').hidden = !!query.trim()
       $('fd-list').innerHTML = results()
     })
   }
 
   function open(id, opener) {
-    if (dialog.open) return navigate(id)
-    origin = opener
+    if (dialog?.open) return navigate(id)
     comparison = null
     currentPractice = null
-    scroll = window.scrollY
     query = ''
     selectedGroup = -1
     lastShelfTop = 0
@@ -89,50 +88,54 @@ const Shelf = (() => {
     setStationNoise(false)
     const context = currentAudioLesson?.title || main.querySelector('.arrival h1, .lessonbar h2, .reader h1')?.textContent
     const label = context || ({learn:'lessons',curriculum:'curriculum',review:'review',progress:'progress'})[page]
-    $('fd-return').innerHTML = (autoplay || reader ? icon('play') + ' Resume ' : '<span aria-hidden="true">←</span> Back to ') +
-      escape(label) + (pod ? `<small>${escape($('pod-index').textContent.split(' of ')[0])} · ${$('pod-elapsed').textContent}</small>` : '')
-    document.documentElement.classList.add('fd-open')
-    dialog.showModal()
-    // The native dialog and return controls are immediately available. Only
-    // the body is lazy, and closing removes the old target before it can mount.
-    loading = !!studioView?.enabled
-    navigate(id === 'kana' ? lastKana : id)
-    if (!loading) return
-    function fallback() {
-      view?.destroy()
-      view = undefined
-      loading = false
-      paint()
+    const playing = !!(autoplay || reader)
+    const bookmark = pod ? $('pod-index').textContent.split(' of ')[0] + ' · ' + $('pod-elapsed').textContent : ''
+    if (studioView?.enabled) {
+      view = studioView.openShelfDialog({
+        opener,label,playing,bookmark,close:dismiss,navigate,action:act,
+        search(value) { query = value; update() },
+        load:studioView.openShelf,refresh:paint
+      })
+      dialog = view.dialog
+    } else {
+      classicDialog()
+      origin = opener
+      scroll = window.scrollY
+      $('fd-return').innerHTML = (playing ? icon('play') + ' Resume ' : '<span aria-hidden="true">←</span> Back to ') +
+        escape(label) + (bookmark ? `<small>${escape(bookmark)}</small>` : '')
+      document.documentElement.classList.add('fd-open')
+      dialog.showModal()
     }
-    if (!studioView.openShelf($('fd-body'), mounted=>{
-      loading = false
-      view = mounted
-      paint()
-    },fallback)) fallback()
+    navigate(id === 'kana' ? lastKana : id)
+    view?.start()
   }
   function dismiss(restore=true) {
     if (!dialog?.open) return
     playback++
     stopAudio()
-    dialog.close()
-    if (loading || view) {
-      view?.destroy()
+    if (view) {
+      view.destroy(restore)
       view = undefined
-      loading = false
-      $('fd-body').replaceChildren()
+    } else {
+      dialog.close()
+      dialog.remove?.()
+      document.documentElement.classList.remove('fd-open')
+      if (restore) {
+        origin?.focus({preventScroll:true})
+        window.scrollTo(0,scroll)
+      }
     }
-    document.documentElement.classList.remove('fd-open')
+    dialog = undefined
     if (restore) {
-      origin?.focus({preventScroll:true})
       if (page==='progress' && progressChanged) progress()
       if (page==='review' && reviewChanged) review()
-      window.scrollTo(0,scroll)
       resume()
     }
     origin = resume = null
   }
   function message(text) {
     if (!dialog?.open) return false
+    if (view) { view.message(text); return true }
     $('fd-message').textContent = text
     $('fd-message').hidden = !text
     return true
@@ -156,13 +159,16 @@ const Shelf = (() => {
     message('')
     const comparing = topic.startsWith('ways:')
     const active = comparing ? 'ways' : chart() ? topic : 'topics'
-    $('fd-tabs').hidden = comparing
-    $('fd-title').innerHTML = comparing ? icon('talk')+' Ways to say it' : icon('book')+' Foundations'
-    dialog.querySelector('.fd-x').setAttribute('aria-label',comparing ? 'Close Ways to say it' : 'Close Foundations')
-    $('fd-tabs').innerHTML = [['hiragana','Hiragana'],['katakana','Katakana'],['topics','All topics']].map(([id,label]) =>
-      btn(id,label,`aria-pressed="${id===active}"`)).join('')
+    if (view) view.select(active)
+    else {
+      $('fd-tabs').hidden = comparing
+      $('fd-title').innerHTML = comparing ? icon('talk')+' Ways to say it' : icon('book')+' Foundations'
+      dialog.querySelector('.fd-x').setAttribute('aria-label',comparing ? 'Close Ways to say it' : 'Close Foundations')
+      $('fd-tabs').innerHTML = [['hiragana','Hiragana'],['katakana','Katakana'],['topics','All topics']].map(([id,label]) =>
+        btn(id,label,`aria-pressed="${id===active}"`)).join('')
+    }
     revision++
-    if (!loading) paint(focus)
+    if (!view || view.ready) paint(focus)
   }
   function update() {
     const comparing = topic.startsWith('ways:')
@@ -172,14 +178,15 @@ const Shelf = (() => {
     view.update({revision,back:!!comparison && !comparing,content})
   }
   function paint(focus) {
-    const body = $('fd-body')
-    if (view) update()
-    else {
-      const comparing = topic.startsWith('ways:')
-      const back = comparison && !comparing ? btn('back-ways','Return to Ways to say it','class="link ways-back"') : ''
-      body.innerHTML = back + (comparing ? waysPanel() : topic === 'topics' ? library() : drill ? exercise() :
-        chart() && mode==='read' ? kanaChart() : lesson())
+    if (view) {
+      update()
+      return view.focus(focus,topic === 'topics' ? lastShelfTop : 0,!!drill?.show)
     }
+    const body = $('fd-body')
+    const comparing = topic.startsWith('ways:')
+    const back = comparison && !comparing ? btn('back-ways','Return to Ways to say it','class="link ways-back"') : ''
+    body.innerHTML = back + (comparing ? waysPanel() : topic === 'topics' ? library() : drill ? exercise() :
+      chart() && mode==='read' ? kanaChart() : lesson())
     body.scrollTop = topic === 'topics' ? lastShelfTop : 0
     const target = focus && dialog.querySelector(focus)
     const focusTarget = target || body

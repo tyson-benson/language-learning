@@ -196,10 +196,10 @@ test('expiry, account switches and unsafe endpoints fail closed', async () => {
   await assert.rejects(delayed.load(), SessionError)
 })
 
-test('hosted links open Angular by default and extracted files keep the classic start', () => {
+test('hosted and extracted links open Angular unless classic was explicitly selected', () => {
   for (const protocol of ['http:', 'https:', 'file:']) {
     for (const search of ['', '?lesson=meet-ren', '?view=unknown']) {
-      assert.equal(useDashboard(search,protocol),protocol !== 'file:')
+      assert.equal(useDashboard(search,protocol),true)
     }
     assert.equal(useDashboard('?view=classic&reference=desu',protocol),false)
     assert.equal(useDashboard('?view=dashboard&lesson=FB02',protocol),true)
