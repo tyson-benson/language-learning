@@ -141,7 +141,7 @@ function openLesson(autoplay = false, id='meet-ren', onReady) {
   const lesson = audioLessons.get(id)
   if (!lesson) return go('learn')
   if (lesson.sessionId && !SessionPackages.has(lesson.sessionId))
-    return loadSession(lesson.sessionId,()=>openLesson(autoplay,id,onReady))
+    return loadSession(lesson.sessionId,()=>openLesson(autoplay,id,onReady),()=>openLesson(false,id,onReady))
   const prepared = lessonHint?.lesson === lesson ? lessonHint.cache : undefined
   if (prepared) lessonHint = null
   cleanup()

@@ -59,7 +59,7 @@ async function bootCourse() {
     : progressStore
   const [ready, start] = await Promise.all([prepare, shell?.prepare(), ...scripts.slice(0,-1).map(load)])
   progressStore = ready
-  if (start) await start()
+  if (shell?.enabled) await start()
   else startClassic(shell)
   await load(scripts.at(-1))
   // A script's load event alone cannot establish that its entry point ran.

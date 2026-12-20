@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {mkdir, writeFile} from 'node:fs/promises'
+import {difference} from './visual-comparison.mjs'
 
 // Exercise the same shelf over the same lesson with two independent learners.
 // Record only the dialog so changes behind its translucent backdrop cannot
@@ -77,7 +78,10 @@ export async function checkShelf(browser,engine,base,serveMedia, classicBase = b
         return dialog(page).screenshot({animations:'disabled'})
       })
       const match = classic.equals(angular)
-      if (!match) diffs.push(name)
+      if (!match) {
+        diffs.push(name)
+        if (diffs.length <= 3) console.log(name,JSON.stringify(await difference(pages[0].page,classic,angular,'dialog.fd-shelf')))
+      }
       if (!match || process.env.KEEP_VISUAL) {
         await mkdir(output,{recursive:true})
         await writeFile(output+'/'+name+'-classic.png',classic)

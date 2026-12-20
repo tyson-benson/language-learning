@@ -217,10 +217,11 @@ async function run() {
   // Teardown on pagehide must save the bookmark and reconnect the same
   // lesson paused when the browser restores the back/forward cache.
   const position=await page.locator('#pod-seek').inputValue()
-  await page.evaluate(()=>{
+  const restorePage = ()=>page.evaluate(()=>{
     window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}))
     window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))
   })
+  await restorePage()
   await visible('studio-player [data-control="toggle"][aria-label="Play"]')
   assert.equal(await page.locator('#pod-seek').inputValue(),position)
   await learn()
@@ -389,8 +390,11 @@ async function run() {
   await click('.pod-transcript summary')
   await visible('#pod-lines [data-cue]')
 
-  await page.route('**/study-*.js',route=>route.abort())
+  // HTTP 200 with an empty script must release the request for a real retry.
+  await page.route('**/study-*.js',route=>route.fulfill({contentType:'text/javascript',body:''}))
   await page.goto(base+'?view=dashboard#core/advanced')
+  await failedFeature()
+  await restorePage()
   await failedFeature()
   assert.equal(await currentPage(),'curriculum')
   await page.unroute('**/study-*.js')
@@ -398,6 +402,15 @@ async function run() {
   await visible('studio-curriculum #plan-filter')
   assert.equal(await page.locator('.plan-module').count(),40)
   assert.equal(new URL(page.url()).hash,'#core/advanced')
+
+  const lessonFile='**/packages/B01-E01-S009.js*'
+  await page.route(lessonFile,route=>route.abort())
+  await page.goto(base+'?lesson=B01-E01-S009')
+  await visible('studio-message #retry-session')
+  await page.unroute(lessonFile)
+  await restorePage()
+  await visible('studio-player [data-control="toggle"][aria-label="Play"]')
+  assert.equal(await page.evaluate(()=>lessonDeck.playing),false)
 
   await page.route('**/practice-*.js',route=>route.abort())
   await page.goto(base+'?view=dashboard&lesson=B01-09&reference=desu')

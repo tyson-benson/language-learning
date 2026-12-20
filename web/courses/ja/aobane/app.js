@@ -317,6 +317,7 @@ function manageLearner(panel) {
 function cleanup({retainClips=false}={}){
  microphone.clear()
  activePractice=undefined
+ resumePackage=undefined
  Shelf.dismiss(false)
  leaveLesson(retainClips)
  studioView?.hide()
@@ -760,9 +761,10 @@ function resetPractice(){
  closeCourseDialog()
  go('progress')
 }
-let restoreStudio=false, restoreLesson, restorePractice, restoreReader
+let restoreStudio=false, restoreLesson, restorePractice, restoreReader, restorePackage
 window.addEventListener('pagehide',()=>{
  if(courseDialog.open){closeCourseDialog();releaseDialog()}
+ restorePackage=resumePackage
  restoreReader=studioView?.reading
  restorePractice=activePractice?.draw
  restoreLesson=currentAudioLesson?.id
@@ -772,6 +774,7 @@ window.addEventListener('pagehide',()=>{
 window.addEventListener('pageshow',e=>{
  if(!e.persisted)return
  refreshStatus()
+ if(restorePackage)return restorePackage()
  if(restoreReader)return renderReader()
  if(restorePractice)return restorePractice()
  if(restoreLesson)return openLesson(false,restoreLesson)

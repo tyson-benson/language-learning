@@ -37,6 +37,20 @@ const scripts = new Map<Bundle, Promise<void>>()
 const loaded = new Set<Bundle>()
 let live: Shell | undefined
 
+// An empty 200 response fires load too. Only cache a runnable entry point.
+function available(name: Bundle) {
+  switch (name) {
+    case 'dashboard': return typeof LearningDashboard !== 'undefined' && typeof LearningDashboard.start === 'function'
+    case 'study': return typeof LearningStudy !== 'undefined' && typeof LearningStudy.mount === 'function'
+    case 'reader': return typeof LearningReader !== 'undefined' && typeof LearningReader.mount === 'function'
+    case 'player': return typeof LearningPlayer !== 'undefined' && typeof LearningPlayer.mount === 'function'
+    case 'practice': return typeof LearningPractice !== 'undefined' && typeof LearningPractice.mount === 'function'
+    case 'shelf': return typeof LearningShelf !== 'undefined' && typeof LearningShelf.mount === 'function'
+    case 'learner': return typeof LearningLearner !== 'undefined' && typeof LearningLearner.mount === 'function'
+    case 'identity': return typeof LearningIdentity !== 'undefined' && typeof LearningIdentity.prepare === 'function'
+  }
+}
+
 // Preloads and visits share one request, including its deadline. Reject the
 // original request permanently on timeout, even if the browser finishes it later.
 function load(name: Bundle) {
@@ -57,7 +71,7 @@ function load(name: Bundle) {
       }
     }
     const timer = window.setTimeout(() => finish(false), 15000)
-    script.onload = () => finish(true)
+    script.onload = () => finish(available(name))
     script.onerror = () => finish(false)
     script.src = tag.dataset[name]!
     document.head.append(script)
@@ -82,10 +96,11 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
   let player: ReturnType<typeof Player.mount> | undefined
   let generation = 0
   let feature: HTMLElement | undefined
+  let screen: Screen | undefined
   let child: DashboardView | undefined
   let practice: ReturnType<typeof Practice.mount> | undefined
   let clearMessage: (() => void) | undefined
-  let tools: ReturnType<typeof Dashboard.toolsApplication> | undefined
+  let tools: ReturnType<typeof Dashboard.application> | undefined
 
   function showNavigation(state: Navigation, classic: () => void) {
     if (root) root.navigate(state)
@@ -123,7 +138,7 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     window.addEventListener('pagehide', close)
     try {
       if (!root) await load('dashboard')
-      const app = root?.app ?? await (tools ??= LearningDashboard.toolsApplication())
+      const app = root?.app ?? await (tools ??= LearningDashboard.application(() => aobane(controller)))
       if (!dialog.isConnected || !dialog.open) return
       await load('learner')
       if (!dialog.isConnected || !dialog.open) return
@@ -171,6 +186,7 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     player = undefined
     feature?.remove()
     feature = undefined
+    screen = undefined
     window.clearInterval(timer)
     window.removeEventListener('online', refresh)
     window.removeEventListener('offline', refresh)
@@ -183,12 +199,15 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
   function attach(bundle: Screen, container: HTMLElement, ready: (shell: Shell, target: HTMLElement) => void) {
     if (!root) return false
     const shell = root
+    screen = bundle
     const request = ++generation
     const target = feature = document.createElement(bundle === 'dashboard' ? 'studio-learn' : 'studio-' + bundle)
     container.replaceChildren(target)
     function fail() {
       if (request !== generation) return
       hide()
+      // Keep the destination available for a back/forward cache restoration.
+      screen = bundle
       const failed = generation
       const retry = () => {
         if (failed !== generation) return
@@ -220,7 +239,7 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
   }
 
   function show(container: HTMLElement, name: Exclude<Page['name'], 'idle'>) {
-    if (child && (feature?.localName === 'studio-learn' || feature?.localName === 'studio-study')) {
+    if (child && (screen === 'dashboard' || screen === 'study')) {
       refresh()
       return true
     }
@@ -286,7 +305,7 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     showLoading, showFailure, openDialog, openWordCard, openShelfDialog, openShelf, openLearner, hide, refresh,
     get renderRecording() { return practice?.renderRecording },
     get highlightClip() { return player?.highlight ?? practice?.highlight },
-    get reading() { return feature?.localName === 'studio-reader' },
-    get visible() { return feature?.localName === 'studio-learn' || feature?.localName === 'studio-study' }
+    get reading() { return screen === 'reader' },
+    get visible() { return screen === 'dashboard' || screen === 'study' }
   }
 }

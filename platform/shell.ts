@@ -9,11 +9,15 @@ export {mountDialog} from './controls.ts'
 export {mountShelfDialog} from './shelf-dialog.ts'
 export {mountWordCard} from './shared/word-card.ts'
 
+// The classic profile dialog needs the same course and backup services,
+// but it must leave its existing page and listeners in place.
+export function application(read: () => Studio) {
+  return createApplication({providers: [{provide: STUDIO, useFactory: read}, LearnerDashboard]})
+}
+
 export async function start() {
   let studio: Studio
-  const app = await createApplication({
-    providers: [{provide: STUDIO, useFactory: () => studio}, LearnerDashboard]
-  })
+  const app = await application(() => studio)
   try {
     const root = app.bootstrap(StudioRoot, document.body)
     const render = () => root.changeDetectorRef.detectChanges()
@@ -76,14 +80,10 @@ export function mountMessage(app: ApplicationRef, host: HTMLElement, message: Me
   return () => view.destroy()
 }
 
-// The isolated rendering benchmark and the optional classic profile editor
-// have no course root. Neither can replace the page's active application.
+// The isolated rendering benchmark supplies its own dashboard host.
 export async function mount(host: HTMLElement, studio: Studio) {
-  const app = await createApplication({
-    providers: [{provide: STUDIO, useValue: studio}, LearnerDashboard]
-  })
+  const app = await application(() => studio)
   const view = mountLearn(app, host)
   view.refresh()
   return {app, refresh:view.refresh, destroy:() => app.destroy()}
 }
-export const toolsApplication = () => createApplication()

@@ -29,18 +29,22 @@ SessionPackages.load = (() => {
   return load
 })()
 
-function loadSession(id,open) {
+let resumePackage
+function loadSession(id,open,resume=open) {
   cleanup()
   const request=nonce
+  resumePackage=()=>loadSession(id,resume)
   const loading='Loading lesson…'
   if (!studioView?.showLoading(main,loading))
     main.innerHTML='<section class="narrow"><p role="status">'+loading+'</p></section>'
   return SessionPackages.load(id).then(()=>{
-    if (nonce===request) return open()
+    if (nonce!==request) return
+    resumePackage=undefined
+    return open()
   },()=>{
     if (nonce!==request) return
     const message='The lesson could not load. Check your connection or reload the course.'
-    const retry=()=>{if (nonce===request) return loadSession(id,open)}
+    const retry=()=>{if (nonce===request) return loadSession(id,open,resume)}
     const back=()=>{if (nonce===request) go('learn')}
     if (studioView?.showFailure(main,message,retry,back,'retry-session')) return
     main.innerHTML='<section class="narrow"><p role="alert">'+message+'</p>'+
