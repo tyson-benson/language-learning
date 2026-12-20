@@ -49,7 +49,6 @@ export interface AobaneController extends FrameActions {
   backup?: () => Promise<string>
   manage?: Studio['progress']['manage']
   changeCourse(id: string): void
-  useClassic(): void
 }
 
 const art: Record<string,string> = {
@@ -142,7 +141,6 @@ export function aobane(controller: AobaneController): Studio {
     },
     read: controller.read,
     navigate: controller.go,
-    changeCourse: controller.changeCourse,
-    useClassic: controller.useClassic
+    changeCourse: controller.changeCourse
   }
 }

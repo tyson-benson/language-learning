@@ -109,7 +109,7 @@ export async function checkStatus(browser, engine, base, serveMedia, classicBase
       const key = 'language-learning.ja-aobane.v1'
       try {
         await second.goto(new URL('/?view=classic',page.url()).href)
-        await second.locator('.dashboard-open').waitFor()
+        await second.locator(page === pages[0] ? '.dashboard-open' : 'studio-learn #session-title').waitFor()
         await second.locator('#sound').click()
         await second.getByLabel('Slow down all examples').check()
         await second.evaluate(()=>progressStore.flush())

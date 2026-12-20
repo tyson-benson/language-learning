@@ -22,12 +22,23 @@ function saveLine(i){
 let storyCursor=0,storyPlaying=false
 function showStoryPlayback(playing){
  storyPlaying=playing
- if(!$('playlines'))return
- if(studioView?.enabled)studioView.refresh()
- else $('playlines').innerHTML=playing?'Stop playback':icon('audio')+' Play scene'
+ if(studioView){
+  if(studioView.reading)studioView.refresh()
+ }else if($('playlines'))$('playlines').innerHTML=playing?'Stop playback':icon('audio')+' Play scene'
 }
 function stopLines(){
  storyPlayback++;stopAudio();showStoryPlayback(false)
+}
+// A reference can pause a scene, but only that same scene may resume it.
+// Changing roles, leaving the page or starting another line invalidates it.
+function interruptStory(){
+ if(!storyPlaying)return
+ const cursor=storyCursor
+ stopLines()
+ const token=storyPlayback
+ return ()=>{
+  if(token===storyPlayback && (!studioView || studioView.reading))playLines(cursor)
+ }
 }
 function playLines(from=0){
  if(storyPlaying){stopLines();return}
@@ -101,7 +112,7 @@ function openChapter(n){
  renderReader()
  topPage()
 }
-// Restoring the page or falling back after a blocked script must keep the
+// Restoring the page or retrying a blocked script must keep the
 // current role and revealed lines, without counting a new chapter visit.
 function renderReader(){
  storyPlaying=false

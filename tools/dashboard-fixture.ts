@@ -22,5 +22,5 @@ export const studio: Studio = {
   practice:id=>actions.push(id),
   changeCourse:id=>actions.push(id),
   media:{prepare(){}, play(){}},
-  selectTrack(){}, read(){}, navigate(){}, useClassic(){}
+  selectTrack(){}, read(){}, navigate(){}
 }

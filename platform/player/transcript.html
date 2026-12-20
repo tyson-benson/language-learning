@@ -3,7 +3,7 @@
     @if (row.words; as words) {
       @let spoken = frame.pair === row.index ? frame.slot : null;
       <div class="wg-transcript wg-pair" [attr.data-pair]="row.index">
-        <div class="wg-row">
+        <div class="wg-row" (click)="activate($event,row.index)">
           <button class="wg-jump" type="button" [attr.data-cue]="row.turn ? null : row.index"
                   [attr.data-turn]="row.turn ? row.index : null" [attr.aria-label]="row.action"
                   [attr.aria-current]="frame.active === row.index ? 'true' : null">
@@ -21,7 +21,7 @@
         </div>
         @if (row.gloss; as gloss) {
           @if (row.translation; as translation) {
-            <div class="wg-row">
+            <div class="wg-row" (click)="activate($event,translation.index)">
               <button class="wg-jump" type="button" [attr.data-cue]="translation.index"
                       [attr.aria-label]="translation.action" [attr.aria-current]="frame.active === translation.index ? 'true' : null">
                 <svg studioIcon="play"></svg><time>{{translation.label}}</time>
@@ -34,7 +34,7 @@
         }
       </div>
     } @else {
-      <button type="button" class="wg-speech" [attr.data-cue]="row.index" [attr.aria-current]="frame.active === row.index ? 'true' : null">
+      <button type="button" class="wg-speech" (click)="playLine()(row.index)" [attr.data-cue]="row.index" [attr.aria-current]="frame.active === row.index ? 'true' : null">
         <time>{{row.label}}</time><span><b>{{row.title}}</b>{{row.text}}</span>
       </button>
     }

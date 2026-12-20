@@ -129,6 +129,7 @@ export async function checkPractice(browser,engine,base,serveMedia, classicBase 
     await compare('mic-denied',[320,390])
     await button('See one possible answer')
     await button('Hear the reply')
+    await pages[1].page.locator('#reply h3:focus').waitFor()
     await button('Try a different reply')
     await button('Compare and self-assess')
     await both(async page=>{
@@ -165,6 +166,7 @@ export async function checkPractice(browser,engine,base,serveMedia, classicBase 
     await both(page=>page.locator('[data-tile="1"][aria-pressed="false"]').waitFor())
     await click('[data-ar="next"]')
     await click('[data-option="0"]')
+    await both(page=>page.locator('#ar-feedback button:focus').waitFor())
     await click('[data-ar="next"]')
     await both(async page=>{
       const answer = page.locator('[data-option="2"]')
@@ -181,6 +183,7 @@ export async function checkPractice(browser,engine,base,serveMedia, classicBase 
     await click('[data-ar="swap"]')
     await both(page=>page.locator('#ar-swap button:focus').waitFor())
     await click('[data-ar="model"]')
+    await pages[1].page.locator('#ar-model:focus').waitFor()
     await compare('swap')
     await denyRecording()
     await click('[data-ar="supported"]')
@@ -206,6 +209,7 @@ export async function checkPractice(browser,engine,base,serveMedia, classicBase 
     // Complete the packaged badge sequence, resuming halfway through a dialogue.
     const badge = action=>click('[data-bd="'+action+'"]')
     await click('[data-choice="0"]')
+    await both(page=>page.locator('[data-choice="1"]:focus').waitFor())
     await compare('badges',widths)
     for (const [i,choice] of [1,2,0,2,0,1,2].entries()) {
       if (i===3) {
@@ -237,6 +241,7 @@ export async function checkPractice(browser,engine,base,serveMedia, classicBase 
           assert.match(await page.locator('.lesson .label').first().innerText(),/Turn 2\/2/i)
         })
         await badge('hint')
+        await both(page=>page.locator('[data-bd="example"]:focus').waitFor())
       }
       await badge('text')
       await badge('check')
@@ -297,8 +302,8 @@ export async function checkPractice(browser,engine,base,serveMedia, classicBase 
       assert.deepEqual(vowels.trim().split(/\s+/).sort(),['あ','い','う','え','お'])
     })
 
-    // Exercise real shared storage across views, rather than merely comparing
-    // two independent learners. Check small-screen focus and Japanese stops.
+    // The retired classic URL must resume the same learner in Angular.
+    // Check small-screen focus and Japanese stops before and after the reload.
     await page.setViewportSize({width:390,height:844})
     await page.goto(base+'?view=dashboard&lesson=FB01&reference=desu')
     await page.locator('dialog.fd-shelf[open]').waitFor()
@@ -322,6 +327,7 @@ export async function checkPractice(browser,engine,base,serveMedia, classicBase 
     await pilot.locator('#feedback button').press('Enter')
     await pilot.locator('.audio button').first().waitFor()
     await page.goto(base+'?view=classic&lesson=FB01')
+    await page.locator('studio-practice studio-pilot .lessonbar').waitFor()
     await page.getByRole('button',{name:'Show transcript'}).click()
     await page.locator('#answers button').last().click()
     await page.getByRole('button',{name:'Practise speaking'}).click()

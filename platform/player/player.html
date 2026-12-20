@@ -76,19 +76,19 @@
       <div class="between"><h2>{{data.short ? 'Dialogue' : 'Chapters'}}</h2><span id="pod-length">{{current.duration}}</span></div>
       <ol>
         @for (item of data.chapters; track $index; let i = $index) {
-          <li><button [attr.data-chapter]="i" [attr.aria-current]="i === current.index ? 'step' : null" (click)="data.jump(i)">
+          <li><button [attr.data-chapter]="i" [attr.aria-current]="i === current.index ? 'step' : null" (click)="data.jump(i); reveal()">
             <span class="pod-number">{{item.number}}</span><span><b>{{item.title}}</b><small>{{item.summary}}</small></span><time [id]="'pod-length-' + i">{{current.lengths[i]}}</time>
           </button></li>
         }
       </ol>
       @if (data.short) {
-        <button type="button" data-control="restart" class="btn outline" (click)="data.control('restart')"><svg studioIcon="play"></svg> Replay dialogue</button>
+        <button type="button" data-control="restart" class="btn outline" (click)="data.control('restart'); reveal()"><svg studioIcon="play"></svg> Replay dialogue</button>
       }
       <div class="pod-replay" [hidden]="!data.replay">
         <strong>Replay dialogue</strong>
         <div>
           @for (option of data.options; track option[0]) {
-            <button type="button" [attr.data-replay]="option[0]" [attr.aria-label]="'Replay dialogue · ' + option[1]" (click)="data.replayAs(option[0])"><svg studioIcon="play"></svg>{{option[1]}}</button>
+            <button type="button" [attr.data-replay]="option[0]" [attr.aria-label]="'Replay dialogue · ' + option[1]" (click)="data.replayAs(option[0]); reveal()"><svg studioIcon="play"></svg>{{option[1]}}</button>
           }
         </div>
       </div>
@@ -101,7 +101,7 @@
   <details class="pod-transcript" [open]="data.short">
     <summary>{{data.short ? 'Dialogue' : 'Chapter'}} transcript <svg studioIcon="chev"></svg></summary>
     <p id="wg-help" [hidden]="!current.hasWords">Choose {{data.short ? 'a number' : 'a time'}} to play a line. Hover over a word or tap it for its meaning.</p>
-    <div id="pod-lines" [studioTranscript]="frame()"></div>
+    <div id="pod-lines" [studioTranscript]="frame()" [playLine]="playLine"></div>
   </details>
   <aside id="wg-card" aria-label="Word guide" hidden></aside>
 </section>

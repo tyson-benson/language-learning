@@ -1,5 +1,7 @@
 // End-to-end checks use only the assembled files. Intercept split Blob URLs
 // from the staged release so PRs never need Azure credentials or live media.
+import {checkCutover} from './check-cutover.mjs'
+import {checkInteractions} from './check-interactions.mjs'
 import {checkLearn} from './check-learn.mjs'
 import {checkBadgeJourney} from './check-badge-journey.mjs'
 import {checkBundled} from './check-bundled.mjs'
@@ -63,20 +65,23 @@ async function listen(server) {
 
 // Use a separate, immutable checkout. Historical prototype mode intentionally
 // allows differences, so never combine it with a required release comparison.
-async function startReference() {
-  const revision = process.argv[process.argv.indexOf('--reference')+1]
+async function verifiedBuild(flag,dir) {
+  const revision = process.argv[process.argv.indexOf(flag)+1]
   assert.match(revision ?? '',/^[a-f0-9]{40}$/,'Specify the pinned reference commit')
   assert.ok(!process.env.PROTOTYPE_ORIGIN,'Historical mode cannot verify a release')
-  const cwd = resolve('dist/reference')
+  const cwd = resolve('dist',dir)
   const git = (...args)=>execFileSync('git',args,{cwd,encoding:'utf8'}).trim()
   assert.equal(await realpath(git('rev-parse','--show-toplevel')),await realpath(cwd))
-  assert.equal(git('rev-parse','HEAD'),revision,'Unexpected visual reference')
+  assert.equal(git('rev-parse','HEAD'),revision,'Unexpected release revision')
   git('diff','--exit-code','HEAD','--','platform','web','infra','tools')
   const root = await realpath(resolve(cwd,'dist/site'))
   assert.notEqual(root,await realpath(site),'The reference must be built separately')
   assert.ok(existsSync(resolve(root,'index.html')),'Build the reference checkout first')
-  referenceServer = serve(root)
-  console.log('Comparing against approved release',revision)
+  console.log('Verified independent',dir,'build',revision)
+  return root
+}
+async function startReference() {
+  referenceServer = serve(await verifiedBuild('--reference','reference'))
   return await listen(referenceServer)+'/'
 }
 const browser = await browserType.launch({executablePath:process.env[engine.toUpperCase()+'_PATH']})
@@ -88,11 +93,20 @@ async function run() {
   const pinned = process.argv.includes('--reference')
   const bundledOnly = process.argv.includes('--bundled-only')
   const mobileOnly = process.argv.includes('--mobile-only')
-  assert.ok([pinned,bundledOnly,mobileOnly].filter(Boolean).length<=1,'Choose one browser suite')
+  const cutover = process.argv.includes('--cutover')
+  assert.ok([pinned,bundledOnly,mobileOnly,cutover].filter(Boolean).length<=1,'Choose one browser suite')
+  if (cutover) {
+    assert.ok(!release,'Use the bundled build for rollback')
+    return checkCutover(browser,engine,await verifiedBuild('--cutover','rollback'),site)
+  }
   if (bundledOnly) assert.ok(!release,'Build the bundled site for --bundled-only')
   if (!release && !mobileOnly) await checkBundled(browser,engine,base,site)
   if (bundledOnly) return
-  const classicBase = pinned ? await startReference() : base
+  const classicBase = pinned ? await startReference() : process.env.PROTOTYPE_ORIGIN
+  if (classicBase) {
+    assert.ok(['localhost','127.0.0.1'].includes(new URL(classicBase).hostname),'Use an independent local reference')
+    assert.notEqual(new URL(classicBase).origin,origin,'The candidate cannot be its own reference')
+  }
   async function serveMedia(route) {
     const request=route.request()
     const file=media.get(request.url())
@@ -113,9 +127,10 @@ async function run() {
   const page=await browser.newPage({viewport,hasTouch:engine==='webkit',acceptDownloads:true})
   page.on('pageerror',err=>{ errors.push(err.message); console.error(err) })
   page.setDefaultTimeout(9000)
-  let bundles=0, recordings=0, practice=0, study=0, references=0
+  let bundles=0, guides=0, recordings=0, practice=0, study=0, references=0
   page.on('request', req=>{
     if (/\/dashboard-[\da-f]+\.js$/.test(req.url())) bundles++
+    if (/\/guide-[\da-f]+\.js$/.test(req.url())) guides++
     if (/\/practice-[\da-f]+\.js$/.test(req.url())) practice++
     if (/\/study-[\da-f]+\.js$/.test(req.url())) study++
     if (/\/(?:shelf|reader)-[\da-f]+\.js$/.test(req.url())) references++
@@ -136,15 +151,14 @@ async function run() {
   })
 
   await page.goto(base+'?view=classic')
-  await visible('.dashboard-open')
+  await visible('studio-learn #session-title')
   const menu = page.locator('#nav studio-navigation')
   const currentPage = () => page.locator('#nav [aria-current="page"]').getAttribute('data-page')
-  assert.equal(await menu.count(),0)
-  await checkFrame(page,false)
-  assert.equal(bundles,0,'classic load must not download Angular')
+  assert.equal(await menu.count(),1)
+  assert.equal(bundles,1,'The old classic link boots one Angular application')
   assert.equal(await health(),'mirrored')
-  await click('.dashboard-open')
-  await visible('#session-title')
+  assert.equal(await page.locator('#classic-frame, .dashboard-open').count(),0)
+  assert.equal(await page.getByRole('button',{name:'Use classic view'}).count(),0)
   assert.equal(await title(),'The badge mix-up')
   await checkFrame(page,true)
   assert.equal(await page.locator('#save').innerText(),'Progress saved on this device')
@@ -200,20 +214,15 @@ async function run() {
   const backup=JSON.parse(await readFile(await (await download).path(),'utf8'))
   assert.equal(backup.state.history,8)
   assert.equal(backup.state.guestMirror,undefined)
-  await page.getByRole('button',{name:'Use classic view'}).click()
-  await visible('.dashboard-open')
-  assert.equal(new URL(page.url()).searchParams.get('view'),'classic')
-  assert.equal(await menu.count(),0)
-  await checkFrame(page,false)
-  assert.equal(await currentPage(),'learn')
   assert.equal(bundles,1)
+  assert.equal(guides,1,'Player and practice reuse the same word guide bundle')
   assert.ok(recordings>0)
   await page.goto(base+'?view=classic&lesson=B01-E01-S009')
-  await visible('.pod')
-  assert.equal(bundles,1,'classic audio links must not download Angular')
+  await visible('studio-player .pod')
+  assert.equal(bundles,2,'Old audio links open the Angular player')
   await page.goto(base+'?lesson=B01-E01-S009')
   await visible('studio-player .pod')
-  assert.equal(bundles,2,'ordinary audio links load the dashboard once')
+  assert.equal(bundles,3,'Ordinary audio links load the dashboard once')
   // Teardown on pagehide must save the bookmark and reconnect the same
   // lesson paused when the browser restores the back/forward cache.
   const position=await page.locator('#pod-seek').inputValue()
@@ -403,6 +412,15 @@ async function run() {
   assert.equal(await page.locator('.plan-module').count(),40)
   assert.equal(new URL(page.url()).hash,'#core/advanced')
 
+  // Both the player and practice need a guide. Its own failed request can
+  // be retried without double-mounting a player or losing the reference.
+  await page.route('**/guide-*.js',route=>route.abort())
+  await page.goto(topic)
+  await failedFeature()
+  await page.unroute('**/guide-*.js')
+  await click('#retry-feature')
+  await closeReference()
+  assert.equal(await page.locator('studio-player .pod').count(),1)
   const lessonFile='**/packages/B01-E01-S009.js*'
   await page.route(lessonFile,route=>route.abort())
   await page.goto(base+'?lesson=B01-E01-S009')
@@ -465,10 +483,16 @@ async function run() {
   assert.deepEqual(errors,[])
   console.log(engine,release?'split':'bundled + file','dashboard, playback, review, guest backup and Angular recovery passed')
   await checkBadgeJourney(browser,engine,base,staged)
+  await checkInteractions(browser,engine,base,staged)
+  await checkRecovery(browser,base,staged)
+  await checkRecording(browser,engine,base,staged)
+  if (!classicBase) {
+    console.log('Functional checks only. Supply --reference and its pinned commit for visual comparisons.')
+    return
+  }
   if (pinned) await checkLearn(browser,engine,base,classicBase,staged)
   const compare = check=>check(browser,engine,base,staged,classicBase)
-  let pairs = await compare(checkStatus)
-  await checkRecovery(browser,base,staged)
+  let pairs = pinned ? await compare(checkStatus) : 0
   // Collect both views' regression results, even when the first comparison fails.
   const failures = []
   for (const check of [checkPlayer, checkPractice]) {
@@ -478,7 +502,6 @@ async function run() {
   if (failures.length) throw new AggregateError(failures,'Player or practice regression')
   pairs += await compare(checkLayout)
   pairs += await compare(checkDialogs)
-  await checkRecording(browser,engine,base,staged)
   pairs += await compare(checkShelf)
   pairs += await compare(checkReader)
   if (pinned) assert.equal(pairs,130,'Incomplete visual baseline')

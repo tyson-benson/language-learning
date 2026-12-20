@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 
-// Fresh origin storage. Exercise the compiled editor from the classic course,
+// Fresh origin storage. Exercise the compiled editor via a legacy link,
 // restore on the dashboard, then damage the primary and recover from IndexedDB.
 export async function checkRecovery(browser, base, staged) {
   const context = await browser.newContext({viewport:{width:320,height:540}})

@@ -34,4 +34,12 @@ export class Caption {
 })
 export class Transcript {
   readonly studioTranscript = input<ScriptFrame>()
+  readonly playLine = input.required<(index: number) => void>()
+
+  activate(event: MouseEvent, index: number) {
+    // The dictionary owns word buttons. The timestamp, speaker and row body
+    // all point to the same cue, including translated speech.
+    if (event.target instanceof Element && event.target.closest('.wg-token')) return
+    this.playLine()(index)
+  }
 }

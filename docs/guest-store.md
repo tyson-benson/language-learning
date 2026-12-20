@@ -1,6 +1,6 @@
 # Guest progress and local backups
 
-The compiled Aobane course opens [the guest store](../platform/guest-store.ts) once for both dashboard and classic views. Both call the same synchronous save function. Browser progress remains local to this origin and browser profile. Clearing all site data removes both copies. A downloaded backup is the only copy outside that profile. Recovery is always a learner decision. The optional [staging profile](identity.md) is separate from guest lesson data.
+The compiled Aobane course opens [the guest store](../platform/guest-store.ts) once per visit. Older view links open the same Angular application and use the same synchronous save function. Browser progress remains local to this origin and browser profile. Clearing all site data removes both copies. A downloaded backup is the only copy outside that profile. Recovery is always a learner decision. The optional [staging profile](identity.md) is separate from guest lesson data.
 
 ## Read and write path
 

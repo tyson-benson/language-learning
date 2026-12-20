@@ -1,5 +1,6 @@
 import {Component, Injectable, computed, inject, input, signal} from '@angular/core'
 import {StudioIcon} from './icon.ts'
+import type {WordCard} from './word-card.ts'
 
 type Token = {
   model: string
@@ -25,6 +26,9 @@ export interface WordParts {
   selector: 'button[studioToken]',
   host: {
     type:'button', class:'wg-token',
+    '(click)':'guide()?.pin($event)',
+    '(pointerenter)':'guide()?.hover($event)',
+    '(pointerleave)':'guide()?.later()',
     '[attr.lang]':'word().lang', '[attr.aria-label]':'word().label',
     '[attr.data-model]':'word().model', '[attr.data-slot]':'word().slot', '[attr.data-role]':'word().role'
   },
@@ -38,6 +42,7 @@ export interface WordParts {
   `
 })
 class WordButton {
+  readonly guide = inject(ClipHighlights).guide
   readonly word = input.required<Token>({alias:'studioToken'})
 }
 
@@ -45,6 +50,10 @@ class WordButton {
 // from a previous exercise can only update that exercise's signal.
 @Injectable()
 export class ClipHighlights {
+  readonly guide = signal<WordCard | undefined>(undefined)
+  close?: () => void
+  ngOnDestroy() { this.close?.() }
+
   readonly current = signal<{clip: string; slot: number} | null>(null)
   readonly follow = (clip: string, slot: number) => {
     this.current.set(slot < 0 ? null : {clip, slot})
@@ -105,6 +114,7 @@ export type GuideSample = {
   templateUrl:'./word-settings.html'
 })
 export class WordSettings {
+  readonly guide = inject(ClipHighlights).guide
   readonly studioGuide = input.required<readonly (readonly [string, string])[]>()
   readonly showEnglish = input(true)
   readonly samples = input<readonly GuideSample[]>([])

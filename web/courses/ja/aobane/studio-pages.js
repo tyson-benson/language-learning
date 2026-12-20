@@ -87,8 +87,10 @@ function renderPractice(kind,api,ready,draw) {
     view.afterReady?.()
   }
   const words = {parts:WordGuide.parts,roles:Object.entries(WordGuide.roles)}
-  return studioView.showPractice(main,{kind,api,words},()=>{
-    ready()
+  return studioView.showPractice(main,{kind,api,words},ui=>{
+    if (ui.guideRoot) lessonGuide = WordGuide.practice(ui.guideRoot)
+    ready?.()
+    ui.focus()
     mounted()
   })
 }

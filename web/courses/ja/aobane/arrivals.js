@@ -73,7 +73,7 @@ const arrivalUI = (() => {
     function ready() { save(); topPage() }
     if (studioView?.enabled && renderPractice('arrival', {
       kind:'menu', done:p.done, next:p.next, action, sessions, leave:()=>go('learn'), start:startStation
-    }, ready, menu)) return
+    }, save, menu)) return
     main.innerHTML = `<section class="narrow arrival">
       <div class="ar-top"><button class="link" onclick="go('learn')">All lessons</button>
         <span>${p.done} of ${p.total} complete</span></div>
@@ -130,29 +130,24 @@ const arrivalUI = (() => {
       next:index === arrivals.length - 1 ? 'Try the bus scene' : 'Next · ' + arrivals[index + 1].title
     }
   }
-  function render(feedback = false) {
+  function render(choice) {
     // A retry replaces the question but can reuse its preloaded recording.
-    cleanup({retainClips:feedback})
+    cleanup({retainClips:choice!==undefined})
     active = true
     const done = !d.inProgress
     const pos = done ? stages.length : d.step
     const waysKey = pos === 0 || done ? Ways.arrivalsKeys[index] : undefined
     const topics = Foundations.arrivals[index]
-    function ready() {
-      const root = main.querySelector('.arrival')
+    function warm() {
       if (pos === 0) lessonPlayer.warm(s.lines.map(line => line.clip))
       if (pos === 2) lessonPlayer.warm([s.lines[currentQuestion().line].clip])
       if (pos === 3) lessonPlayer.warm([s.lines[s.speak.model].clip, ...s.lines.map(line => line.clip)])
-      if (pos===0 || pos===2 || pos===3) lessonGuide = WordGuide.practice(root.querySelector('.ar-guide') || root)
-      save()
-      if (feedback) focusFeedback()
-      else topPage()
     }
     if (studioView?.enabled && renderPractice('arrival', {
       kind:'session', id:s.id, title:s.title, position:number(index) + ' / ' + number(arrivals.length - 1),
       audioLabel:is(1) ? lessonLabel() : undefined, stages, step:pos, activity:activity(pos),
-      links:practiceReferences(topics, waysKey), menu, listen:()=>openLesson(true), review:()=>go('review'), act
-    }, ready, ()=>render(feedback))) return
+      links:practiceReferences(topics, waysKey), menu, listen:()=>openLesson(true), review:()=>go('review'), act, choice
+    }, ()=>{warm(); save()}, ()=>render(choice))) return
     const body = done ? finish() : pos === 0 ? learn() : pos === 3 ? speak() : quiz()
     main.innerHTML = `<section class="narrow arrival" data-session="${s.id}">
       <div class="ar-top"><button class="link" onclick="arrivalMenu()">${icon('train')} All sessions</button><span>B01 · ${number(index)} / ${number(arrivals.length - 1)}</span></div>
@@ -166,8 +161,17 @@ const arrivalUI = (() => {
       </div>
       ${!done && pos > 0 ? '<button class="link stack" data-ar="prev">Previous step</button>' : ''}
     </section>`
-    main.querySelector('.arrival').addEventListener('click', act)
-    ready()
+    const root = main.querySelector('.arrival')
+    root.addEventListener('click', event => {
+      const button = event.target.closest('button[data-ar]')
+      if (!button || button.disabled) return
+      const {ar,line,tile,option,index,badge} = button.dataset
+      act({kind:ar,line:Number(line),index:Number(tile ?? option ?? index ?? badge)}, classicFeedback)
+    })
+    warm()
+    if (pos===0 || pos===2 || pos===3) lessonGuide = WordGuide.practice(root.querySelector('.ar-guide') || root)
+    save()
+    topPage()
   }
 
   function words(line, roman = false) {
@@ -296,7 +300,7 @@ const arrivalUI = (() => {
         : attempts.some(x => x.misses?.length) ? 'Retried' : 'First try'
       if (!hasRound()) d[d.step === 1 ? 'read' : 'listen'] = label
     }
-    if (studioView?.enabled) return render(true)
+    if (studioView?.enabled) return render(i)
     save()
     if (d.step===2) lessonGuide.close()
     $('ar-panel').innerHTML = quiz() + Foundations.links(Foundations.arrivals[index])
@@ -405,10 +409,12 @@ const arrivalUI = (() => {
     swapRoles() {
       main.querySelector('[data-ar="swap"]').hidden = true
       $('ar-swap').hidden = false
+      $('ar-swap').querySelector('button').focus()
     },
     showModel() {
       main.querySelector('[data-ar="model"]').hidden = true
       $('ar-model').hidden = false
+      $('ar-model').scrollIntoView({ block: 'nearest' })
     }
   }
   function tap(i, feedback) {
@@ -420,10 +426,9 @@ const arrivalUI = (() => {
     if (is(3) && (i === 1 || i === 3)) hear(i === 1 ? 0 : 1, feedback)
     else if (!is(3) && end) hear(s.speak.model, feedback)
   }
-  function act(event, feedback = classicFeedback) {
-    const b = event.target.closest('button[data-ar]')
-    if (!b || b.disabled || !active) return
-    const action = b.dataset.ar
+  function act(command, feedback) {
+    if (!active) return
+    const action = command.kind
     switch (action) {
       case 'prev': d.step--; break
       case 'next':
@@ -434,32 +439,27 @@ const arrivalUI = (() => {
         return index + 1 < arrivals.length ? startStation(index + 1) : start(0)
       case 'hear':
       case 'slow':
-      case 'noise': return hear(+b.dataset.line, feedback, action)
-      case 'tap': return tap(+b.dataset.tile, feedback)
+      case 'noise': return hear(command.line, feedback, action)
+      case 'tap': return tap(command.index, feedback)
       case 'text':
         currentQuestion().state.text = true
         return unlock(feedback)
-      case 'choose': return chooseOption(+b.dataset.option)
+      case 'choose': return chooseOption(command.index)
       case 'print': {
-        const i = +b.dataset.index
+        const i = command.index
         return feedback.showName(i, s.pattern[i] + ' · ' + s.pattern[i + 1])
       }
       case 'shuffle':
         return feedback.showVowels(shuffle(s.lines.map(l => l.ja)).join('　'))
       case 'badge':
-        return feedback.showMatch(+b.dataset.badge === 2
+        return feedback.showMatch(command.index === 2
           ? 'That’s Emi’s badge. Swap roles now.' : 'Listen for the two beats in the name and try again.')
-      case 'swap':
-        feedback.swapRoles()
-        $('ar-swap').querySelector('button').focus()
-        return
+      case 'swap': return feedback.swapRoles()
       case 'record': return recordClip()
       case 'model':
         d.attempt.model = true
         save()
-        feedback.showModel()
-        $('ar-model').scrollIntoView({ block: 'nearest' })
-        return
+        return feedback.showModel()
       case 'independent':
       case 'supported':
       case 'later':

@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {courseLink, useDashboard} from '../platform/navigation.ts'
+import {courseLink} from '../platform/navigation.ts'
 import {checkedProfile, enrol, guestLanguage, guestProfileKey, languageSettings, newProfile}
   from '../platform/profile/model.ts'
 import {accountProfiles, guestProfiles, ProfileError, SessionError} from '../platform/profile/store.ts'
@@ -50,11 +50,9 @@ test('one guest profile keeps per-language preferences and independent course po
 })
 
 test('switching uses only catalogue IDs and discards previous deep links', () => {
-  const search = '?view=dashboard&lesson=meet-ren&course=ja-aobane&reference=topics'
-  assert.equal(courseLink(catalog,'zh-market',search),'?course=zh-market&view=dashboard')
-  assert.equal(courseLink(catalog,'ja-harbour','?view=classic'),'?course=ja-harbour&view=classic')
-  assert.equal(courseLink(catalog,'ja-harbour','?lesson=old&view=unknown'),'?course=ja-harbour')
-  assert.throws(() => courseLink(catalog,'https://example.com',''))
+  assert.equal(courseLink(catalog,'zh-market'),'?course=zh-market')
+  assert.equal(courseLink(catalog,'ja-harbour'),'?course=ja-harbour')
+  assert.throws(() => courseLink(catalog,'https://example.com'))
 })
 
 test('malformed or unsupported profiles and unexpected fields fail validation', () => {
@@ -196,12 +194,7 @@ test('expiry, account switches and unsafe endpoints fail closed', async () => {
   await assert.rejects(delayed.load(), SessionError)
 })
 
-test('hosted and extracted links open Angular unless classic was explicitly selected', () => {
-  for (const protocol of ['http:', 'https:', 'file:']) {
-    for (const search of ['', '?lesson=meet-ren', '?view=unknown']) {
-      assert.equal(useDashboard(search,protocol),true)
-    }
-    assert.equal(useDashboard('?view=classic&reference=desu',protocol),false)
-    assert.equal(useDashboard('?view=dashboard&lesson=FB02',protocol),true)
-  }
+test('new course links drop obsolete renderer selection and preserve encoded IDs', () => {
+  const custom = {...catalog[0],id:'course&view=classic'}
+  assert.equal(courseLink([custom],custom.id),'?course=course%26view%3Dclassic')
 })

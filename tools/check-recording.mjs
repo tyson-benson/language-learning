@@ -62,7 +62,7 @@ export async function checkRecording(browser,engine,base,serveMedia) {
     page.on('pageerror',err=>errors.push(err.message))
     page.setDefaultTimeout(9000)
     const click = name=>page.getByRole('button',{name,exact:true}).click()
-    const pilot = page.locator(view==='classic' ? 'main' : 'studio-practice studio-pilot')
+    const pilot = page.locator('studio-practice studio-pilot')
     const record = pilot.locator('#record')
     const clip = pilot.locator('#clip audio[controls]')
     const status = pilot.locator('#clip [role=status]')
@@ -119,7 +119,7 @@ export async function checkRecording(browser,engine,base,serveMedia) {
       }
       await speaking()
       for (const selector of ['#record[studioRecord]','#clip[studioClip]']) {
-        assert.equal(await pilot.locator(selector).count(),view==='classic'?0:1,selector+' in '+view)
+        assert.equal(await pilot.locator(selector).count(),1,selector+' in '+view)
       }
       const first = await capture(()=>click('Stop recording'))
 

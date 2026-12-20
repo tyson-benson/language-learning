@@ -95,7 +95,7 @@ export class LearnerProfile implements OnChanges, OnDestroy {
     enrol(profile, course)
     this.changed()
   }
-  link(id: string) { return courseLink(this.context().catalog, id, location.search) }
+  link(id: string) { return courseLink(this.context().catalog, id) }
   changed() {
     this.dirty.set(true)
     this.message.set('')

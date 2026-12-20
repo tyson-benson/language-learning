@@ -74,7 +74,17 @@ export async function checkReader(browser,engine,base,serveMedia, classicBase = 
       assert.equal(await reader.locator('#lines p').count(),0)
     })
     await compare('window',widths)
-    await both(async ({reader,page})=>{
+    await both(async ({reader,page,view})=>{
+      if (view==='dashboard') {
+        await button(reader,'Play scene').click()
+        await page.waitForFunction(()=>lessonPlayer.playing)
+        await page.locator('#sound').click()
+        await page.locator('#modal[open]').waitFor()
+        assert.equal(await page.evaluate(()=>lessonPlayer.active),false)
+        await page.keyboard.press('Escape')
+        await page.locator('#modal[open]').waitFor({state:'hidden'})
+        await button(reader,'Play scene').waitFor()
+      }
       // Play the cast recording, open a reference, then resume the scene.
       await button(reader,'Play scene').click()
       await page.waitForFunction(()=>lessonPlayer.playing)

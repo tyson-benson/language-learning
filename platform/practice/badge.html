@@ -1,6 +1,6 @@
 @let data = api();
 @let screen = data.screen;
-<section class="narrow arrival badge-desk" [attr.data-session]="data.id">
+<section #guide class="narrow arrival badge-desk" [attr.data-session]="data.id">
   <div class="ar-top">
     <button class="link" (click)="data.menu()"><svg practiceIcon="train"></svg> All sessions</button>
     <button type="button" class="link" data-bd="audio" (click)="data.act({kind:'audio'})"><svg practiceIcon="audio"></svg> Audio lesson</button>
@@ -43,7 +43,7 @@
       @let locked = screen.locked && !completion();
       @if (screen.audio; as audio) {
         <div class="ar-controls">
-          <button type="button" class="btn" data-bd="play" (click)="data.act({kind:'play'})"><svg practiceIcon="audio"></svg> {{audio.label}}</button>
+          <button type="button" class="btn" data-bd="play" #play (click)="data.act({kind:'play'})"><svg practiceIcon="audio"></svg> {{audio.label}}</button>
           @if (!audio.transcript) { <button type="button" class="link" data-bd="text" (click)="data.act({kind:'text'})">Show transcript</button> }
         </div>
         <div id="bd-audio" class="small" role="status">{{completion() || audio.status}}</div>
@@ -52,7 +52,7 @@
         }
       }
       @if (screen.kind === 'question') {
-        <div [class.bd-badges]="screen.badges">
+        <div #choices [class.bd-badges]="screen.badges">
           @for (option of screen.options; track $index) {
             <button type="button" data-bd="choose" (click)="data.act({kind:'choose',choice:$index})" [attr.data-choice]="$index" [disabled]="locked || option.disabled"
                     [class.bd-tag]="screen.badges" [class.choice]="!screen.badges"
@@ -67,11 +67,11 @@
             </button>
           }
         </div>
-        <div id="bd-feedback" aria-live="polite">
+        <div #answerStatus id="bd-feedback" aria-live="polite">
           @if (screen.answer; as answer) {
             <div class="feedback yes"><svg practiceIcon="check"></svg> {{answer.feedback}}</div>
             @if (answer.model; as model) { <div class="ar-example" (listen)="data.act({kind:'example',clip:$event})" [badgeExample]="model"></div> }
-            <div class="actions"><button type="button" class="btn hot" data-bd="next" (click)="data.act({kind:'next'})">{{answer.next}}</button></div>
+            <div class="actions"><button type="button" class="btn hot" data-bd="next" #next (click)="data.act({kind:'next'})">{{answer.next}}</button></div>
           } @else if (screen.hint) { <div class="feedback">{{screen.hint}}</div> }
         </div>
       } @else {
@@ -86,7 +86,7 @@
         @if (screen.examples.length) {
           <h3 class="stack">{{screen.checked ? 'Compare your answer' : 'One possible answer'}}</h3>
           @for (example of screen.examples; track $index) {
-            <div class="ar-example" (listen)="data.act({kind:'example',clip:$event})" [badgeExample]="example"></div>
+            <div class="ar-example" (listen)="data.act({kind:'example',clip:$event})" #help [badgeExample]="example"></div>
           }
         }
         @if (screen.checked) {

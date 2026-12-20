@@ -111,3 +111,15 @@ export class PracticeGuide {
   readonly roles = inject(PRACTICE_WORDS).roles
   readonly showEnglish = input(false)
 }
+
+// Keep the next action visible after the selected answer becomes disabled.
+// A station retry at the end of a list stays near the feedback.
+export function focusAfterAnswer(answers: HTMLElement, feedback: HTMLElement, from = -1) {
+  const options = Array.from(answers.querySelectorAll('button'))
+  const target = feedback.querySelector('button')
+    ?? options.find((item,i)=>i>from && !item.disabled)
+    ?? options.reverse().find(item=>!item.disabled)
+  target?.focus({preventScroll:true})
+  feedback.scrollIntoView({block:'nearest'})
+  target?.scrollIntoView({block:'nearest'})
+}
