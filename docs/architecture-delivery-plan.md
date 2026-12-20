@@ -14,10 +14,12 @@ Use [The badge mix-up][badge], session `B01-E01-S009`, as the end-to-end test ca
 
 The removal release deletes the duplicate renderers, view flags, inline events and unused styles. Course data, recordings, exercise rules, guest storage, permanent IDs and link aliases stay compatible. The [build guard](../infra/check-frontend.cjs) checks the source and the packaged files. [Model tests](../tests/studio-harness.cjs) now drive the course through the same actions as the Angular components.
 
-| Delivery | Angular cutover | After removal, local build |
+| Delivery | Angular cutover | After removal on CI |
 | --- | ---: | ---: |
 | Bundled site | 34.95 MB | 34.85 MB |
 | Split site | 4.40 MB | 4.30 MB |
+
+The [removal run](https://github.com/tyson-benson/language-learning/actions/runs/50616361456) verified both builds, all 134 visual comparisons, the rollback journey and [240 playback samples](playback.md#compiled-angular-results). It used a mobile viewport for WebKit. The timing sample predates the follow-up fix for keyboard focus on return from a reference.
 
 Use [the last dual-view build](https://github.com/tyson-benson/language-learning/commit/c781b57d0737fcd96794c8b1c63428310f7b67d1) for the isolated rollback test. For a regression introduced by cleanup, [the verified Angular cutover](https://github.com/tyson-benson/language-learning/commit/a8744fdf059e0fa68592869d47b8fa61cafbf540) is the closest recovery point. The [release procedure](frontend-architecture.md#rollout-and-recovery) covers both. Keep the independent design reference pinned separately.
 
@@ -90,7 +92,7 @@ This is the original five-step acceptance plan for the cutover and deletion. The
 
 ## Next implementation
 
-Use the compiled playback measurements for [#1282][i1282]. Confirm the service boundaries for [#1284][i1284] and document the remaining trade-offs for [#1288][i1288]. After the Azure checks, pursue the next publishing fixture and guest journal independently. Keep the storage rollout separate so its recovery path can be tested in isolation.
+Review the [compiled playback measurements](playback.md#compiled-angular-results) against [#1282][i1282]. Confirm the service boundaries for [#1284][i1284] and document the remaining trade-offs for [#1288][i1288]. After the Azure checks, pursue the next publishing fixture and guest journal independently. Keep the storage rollout separate so its recovery path can be tested in isolation.
 
 For #1286, capture real actions at their source. Store the event, current progress and pending upload in one IndexedDB transaction. Preserve old summaries without inventing history, retain local-only recovery when IndexedDB is denied and test a crash at commit time. For #1287, verify multiple sessions per episode, a specialist track and a second language with temporary fixtures. Check register totals and unchanged durations for existing material.
 

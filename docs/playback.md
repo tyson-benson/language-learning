@@ -26,6 +26,21 @@ The timing starts at the click and ends at the browser’s first `playing` event
 
 For a full measurement on a pull request, include `[measure-playback]` in the description when opening it. The release workflow records 20 cold and 20 warm samples per case for Chromium desktop and WebKit with touch emulation in the run summary. Ordinary runs keep the two-sample smoke check.
 
+## Compiled Angular results
+
+[Release candidate 8db283a](https://github.com/tyson-benson/language-learning/actions/runs/50616361456) ran 20 samples per case on the same Linux runner with Chromium 151.0.7922.34 and WebKit 26.5. The table gives the median and 95th percentile from activation to playback. Request counts and bytes are the same in both browsers. These measurements use the controlled delay described above. They do not measure physical devices or the Azure network.
+
+| Case | Chromium desktop median / p95 (ms) | WebKit touch viewport median / p95 (ms) | MP3 requests | Bytes served |
+| --- | ---: | ---: | ---: | ---: |
+| Podcast, cold | 237 / 249 | 307 / 310 | 1 | 328,124 |
+| Podcast, warm | 36 / 47 | 111 / 125 | 2 | 437,368 |
+| Exercise, cold | 122 / 124 | 159 / 160 | 1 | 20,106 |
+| Exercise, warm | 22 / 23 | 53 / 63 | 2 | 33,315 |
+| Sound it out, cold | 120 / 121 | 139 / 141 | 3 | 576,852 |
+| Sound it out, warm | 20 / 21 | 38 / 42 | 6 | 1,383,624 |
+
+Preparing the podcast saved a median 201 ms in Chromium and 196 ms in WebKit for 109,244 extra bytes. Switching to the slower performance saved about 100 ms in both browsers for 806,772 extra bytes. Keep the data-saving path available. Compare cold and warm cases within this run. Earlier measurements used different builds and runner conditions.
+
 ## Historical classic results
 
 The table predates the compiled Angular benchmark. Each case used 20 samples. The WebKit run uses a mobile viewport with touch emulation on Linux. Physical iOS playback and production network latency need separate checks.

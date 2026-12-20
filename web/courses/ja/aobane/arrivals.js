@@ -12,7 +12,6 @@ function openArrival(i) {
   arrivalUI.open(i)
 }
 function stopArrival() { arrivalUI.stop(); activeSequence?.stop() }
-function arrivalStats() { return arrivalUI.stats() }
 
 const arrivalUI = (() => {
   const stages = ['Discover', 'Read', 'Listen', 'Speak']

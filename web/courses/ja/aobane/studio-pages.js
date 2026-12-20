@@ -63,7 +63,7 @@ function currentStudioPage() {
         if (filter >= 0) chooseTrack(filter,false)
         go('curriculum')
       },
-      explore:button => Shelf.open('topics',button)
+      explore:returnTarget => Shelf.open('topics',returnTarget)
     }}
   }
   return {name:'learn'}

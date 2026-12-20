@@ -80,7 +80,10 @@ function openCourse(storage = new Map(), hash = '', search = '', requests) {
     if (retry) assert.equal(choose((question.correct + 1) % question.opts.length).correct,false)
     assert.equal(choose(question.correct).correct,true)
   }
-  return { run, load, station, answer, finishAudio, ui, get player(){ return player }, api: context, db: run('db') }
+  return {
+    run, load, station, answer, finishAudio, ui, get player(){ return player },
+    arrivalStats:run('arrivalUI.stats'), api:context, db:run('db')
+  }
 }
 
 test('study time distinguishes playable lessons, planned work and a released overrun',()=>{
@@ -106,7 +109,7 @@ test('study time distinguishes playable lessons, planned work and a released ove
 
 test('the first eight station sessions reach review, including five shuffled vowels', () => {
   const storage = new Map()
-  const { api, station, db, run, finishAudio } = openCourse(storage)
+  const { api, station, db, run, finishAudio, arrivalStats } = openCourse(storage)
   const sessions = run('arrivals.slice(0,8)')
   assert.equal(sessions.length, 8)
   api.arrivalMenu()
@@ -138,10 +141,10 @@ test('the first eight station sessions reach review, including five shuffled vow
     finishAudio(lesson.lines[lesson.speak.model].clip)
     station('supported')
     assert.equal(entry.spoke, 'supported')
-    assert.equal(api.arrivalStats().done, i + 1)
+    assert.equal(arrivalStats().done, i + 1)
   }
   const reloaded = openCourse(storage)
-  assert.equal(reloaded.api.arrivalStats().done, 8)
+  assert.equal(reloaded.arrivalStats().done, 8)
   const cards = reloaded.api.cardsFor(0).map(reloaded.api.cardContent)
   assert.ok(cards.length > 0)
   assert.equal(new Set(cards.map(c => c.text)).size, cards.length)
@@ -166,7 +169,7 @@ test('interrupted station audio cannot unlock a new attempt, transcript support 
   assert.ok(!first.db.arrivals['B01-01'].attempt.listen[0].heard)
 
   const next = openCourse(storage)
-  assert.equal(next.api.arrivalStats().inProgress, true)
+  assert.equal(next.arrivalStats().inProgress, true)
   next.api.openArrival(0)
   const session = next.db.arrivals['B01-01']
   assert.equal(session.step, 2)
@@ -280,7 +283,7 @@ test('Meet Ren opens with the audio lesson, remembers a chapter and returns to t
   assert.ok(position > 0)
   player.control('toggle')
   assert.equal(first.player.playing,false)
-  assert.equal(first.api.arrivalStats().done,0)
+  assert.equal(first.arrivalStats().done,0)
   assert.equal(first.db.arrivals['B01-01'],undefined)
   const again = openCourse(storage)
   again.api.openLesson()
@@ -298,7 +301,7 @@ test('Meet Ren opens with the audio lesson, remembers a chapter and returns to t
   first.api.openLesson(true)
   first.ui.player.api.control('practice')
   assert.equal(first.db.arrivals['B01-01'].step,1)
-  assert.equal(first.api.arrivalStats().done,0)
+  assert.equal(first.arrivalStats().done,0)
 })
 
 test('following a topic and related links preserves the exact podcast, loop and recording', () => {
@@ -860,7 +863,7 @@ test('the radio handover resumes a half-finished exchange and records assistance
   assert.equal(repeat.entry.step,0)
   assert.equal(repeat.entry.inProgress,true)
   assert.deepEqual([...repeat.entry.attempt.rounds[0].misses],[])
-  assert.equal(repeat.api.arrivalStats().done,1)
+  assert.equal(repeat.arrivalStats().done,1)
 })
 
 test('session nine keeps its own transcript position, delivery, dictionary and practice attempt',()=>{
@@ -906,7 +909,7 @@ test('session nine keeps its own transcript position, delivery, dictionary and p
   const resume = openCourse(storage)
   resume.api.startStation(8)
   assert.match(resume.ui.practice.api.screen.title,/Whose badge/)
-  assert.equal(resume.api.arrivalStats().done,0)
+  assert.equal(resume.arrivalStats().done,0)
 })
 
 test('episode order affects numbering but keeps each lesson, estimate, review and checkpoint together',()=>{

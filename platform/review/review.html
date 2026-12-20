@@ -55,7 +55,7 @@
       }</p>
       <div class="tools">
         @if (deck.foundations) {
-          <button #nextAction class="btn" aria-describedby="review-status" aria-haspopup="dialog" (click)="deck.explore(nextAction)">Explore Foundations</button>
+          <button #nextAction class="btn" aria-describedby="review-status" aria-haspopup="dialog" (click)="deck.explore(returnTarget)">Explore Foundations</button>
         } @else {
           <button #nextAction class="btn hot" aria-describedby="review-status" (click)="deck.startLesson()">{{deck.total ? 'Practise a lesson' : 'Start lesson'}}</button>
           <button class="link" (click)="deck.browse()">Browse examples</button>

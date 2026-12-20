@@ -10,7 +10,7 @@ type Tab = typeof tabs[number][0]
 type ShelfAction = {fd: string; id?: string; i?: string; row?: string; match?: string}
 
 export interface ShelfDialogModel {
-  opener?: HTMLElement
+  opener?: HTMLElement | (() => HTMLElement | undefined)
   host: HTMLElement
   lesson?: string
   podcast: boolean
@@ -199,7 +199,9 @@ export function mountShelfDialog(app: ApplicationRef, model: ShelfDialogModel) {
       dialog.remove()
       document.documentElement.classList.remove('fd-open')
       if (restore) {
-        model.opener?.focus({preventScroll:true})
+        const opener = typeof model.opener === 'function' ? model.opener() : model.opener
+        const target = opener?.isConnected ? opener : model.host
+        target.focus({preventScroll:true})
         window.scrollTo(0,scroll)
       }
     }

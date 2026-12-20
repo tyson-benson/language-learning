@@ -31,5 +31,5 @@ export interface ReviewApi {
   grade(value: Rating): void
   startLesson(): void
   browse(): void
-  explore(button: HTMLButtonElement): void
+  explore(returnTarget: () => HTMLButtonElement | undefined): void
 }
