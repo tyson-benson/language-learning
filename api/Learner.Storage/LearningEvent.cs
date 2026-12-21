@@ -22,6 +22,12 @@ public sealed class LearningEvent
     public int? Grade { get; }
     public long? DueAt { get; }
     public long? Stage { get; }
+    public string? ChapterId { get; private set; }
+    public string? CueId { get; private set; }
+    public string? Delivery { get; private set; }
+    public string? ActivityId { get; private set; }
+    public string? TurnId { get; private set; }
+    public string? SkillId { get; private set; }
     public string CanonicalJson { get; }
 
     internal const long MaxSafeInteger = 9_007_199_254_740_991;
@@ -85,15 +91,16 @@ public sealed class LearningEvent
 
         void Cue()
         {
-            Id("chapterId");
-            if (root.TryGetProperty("cueId", out _)) Id("cueId");
-            if (Id("delivery") is not ("natural" or "clear" or "practice" or "guided")) throw Invalid();
+            ChapterId = Id("chapterId");
+            if (root.TryGetProperty("cueId", out _)) CueId = Id("cueId");
+            Delivery = Id("delivery");
+            if (Delivery is not ("natural" or "clear" or "practice" or "guided")) throw Invalid();
         }
 
         void Exercise()
         {
-            Id("activityId");
-            if (root.TryGetProperty("turnId", out _)) Id("turnId");
+            ActivityId = Id("activityId");
+            if (root.TryGetProperty("turnId", out _)) TurnId = Id("turnId");
         }
 
         Count("version", 1, 1);
@@ -127,7 +134,7 @@ public sealed class LearningEvent
                 break;
             case "attempt":
                 Exercise();
-                Id("skillId");
+                SkillId = Id("skillId");
                 if (Id("outcome") is not ("independent" or "supported" or "miss" or "ungraded")) throw Invalid();
                 break;
             case "help":

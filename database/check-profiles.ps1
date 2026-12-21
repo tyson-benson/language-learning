@@ -37,6 +37,22 @@ function Get-LearnerCount([string]$sql) {
     } finally { $connection.Dispose() }
 }
 
+function Test-ProfileSummary([int]$profiles, [int]$languages, [int]$enrolments) {
+    $connection = Open-LearnerConnection $database
+    try {
+        $command = $connection.CreateCommand()
+        $command.CommandText = Get-Content -LiteralPath "$PSScriptRoot/profile-summary.sql" -Raw
+        $reader = $command.ExecuteReader()
+        try {
+            Assert-LearnerCheck ($reader.Read() -and $reader.FieldCount -eq 4) 'Expected four summary fields.'
+            Assert-LearnerCheck ($reader['DatabaseName'] -ceq $database -and
+                $reader['Profiles'] -eq $profiles -and $reader['Languages'] -eq $languages -and
+                $reader['Enrolments'] -eq $enrolments) 'Incorrect profile summary.'
+            Assert-LearnerCheck (-not $reader.Read() -and -not $reader.NextResult()) 'Unexpected extra summary results.'
+        } finally { $reader.Dispose() }
+    } finally { $connection.Dispose() }
+}
+
 function New-LearnerCommand($connection, $subject, $issuer, $tag, $body) {
     $command = $connection.CreateCommand()
     $command.CommandType = [System.Data.CommandType]::StoredProcedure
@@ -133,6 +149,7 @@ try {
     $tenant = Invoke-LearnerProfile 'Alice' -issuer 'issuer-a'
     Assert-LearnerCheck ($null -eq $first.Profile -and $first.Tag -cmatch '^"[0-9a-f]{32}"$') 'Unexpected first visit.'
     Assert-LearnerCheck ($first.Id -ne $other.Id -and $first.Id -ne $tenant.Id -and $first.Tag -ne $other.Tag) 'Identity collision.'
+    Test-ProfileSummary 0 0 0
     $document = @'
 {
   "version":1,"displayName":"Ren","timeZone":"Australia/Sydney","dailyMinutes":25,
@@ -151,6 +168,7 @@ try {
     Assert-LearnerCheck ((Get-LearnerCount 'SELECT COUNT(*) FROM dbo.Learner') -eq 3) 'Unknown write created a learner.'
     $saved = Invoke-LearnerProfile 'Alice' -tag $first.Tag -body $document
     Assert-LearnerCheck ($saved.Id -eq $first.Id -and $saved.Tag -cne $first.Tag) 'Profile tag did not rotate.'
+    Test-ProfileSummary 1 2 3
     Assert-LearnerFailure 51004 { Invoke-LearnerProfile 'Alice' -tag $first.Tag -body $document }
     Assert-LearnerFailure 51004 { Invoke-LearnerProfile 'alice' -tag $saved.Tag -body $document }
     Assert-LearnerCheck ($null -eq (Invoke-LearnerProfile 'alice').Profile) 'Another learner received a profile.'

@@ -1,10 +1,15 @@
 # Device sync rehearsal
 
-This [#1292](https://github.com/tyson-benson/language-learning/issues/1292) rehearsal runs
-inside the [staging studio](https://victorious-pond-040e23300.6.azurestaticapps.net/).
-The phone, laptop and server are simulated inside the browser.
-The public studio remains guest-only. No profile, study history, identity
-token or recording is sent to a server.
+This [#1292](https://github.com/tyson-benson/language-learning/issues/1292) rehearsal uses
+the optional [demo build](identity.md#try-simulated-learners-on-azure).
+The phone, laptop and server are simulated inside the browser. The live
+staging build uses External ID and [SQL profiles](learner-storage.md).
+The public studio remains guest-only. Neither hosted site accepts study
+history. The manual steps below apply when staging is in **demo** mode.
+To run the same journey without switching the live site, use the
+[local browser check](#recover-lesson-activity-in-separate-browsers).
+It serves the bundled files at the expected staging origin inside an
+isolated browser. Opening the demo on localhost disables it.
 
 ## Try it
 
@@ -61,7 +66,7 @@ account with a large history will need incremental storage.
 
 ## Guest import
 
-Use sample guest activity on the staging site. Opening a lesson as a guest
+Use sample guest activity in the demo build. Opening a lesson as a guest
 leaves the demo page. Study first, then sign in to the simulation. Choose
 **Preview guest progress** and inspect the totals before copying. Guest saves
 can contain work by more than one person who used the same browser.
@@ -202,6 +207,38 @@ dotnet test api/Learner.Api.Tests -c Release --filter FullyQualifiedName~Browser
 
 Retirement revokes a single course device and retains acknowledged history.
 It does not delete the account, erase the separate guest save or remotely
-wipe an offline browser. Account reset generations, catalogue membership
-checks, real device enrolment and recovery after a database restore still
-need testing before enabling hosted sync.
+wipe an offline browser. Account reset generations,
+real device enrolment and recovery after a database restore still need
+testing before enabling hosted sync.
+
+## Check uploaded content against the course
+
+The loopback host builds an [ID catalogue](../database/sync-catalogue.mjs)
+from the course reader and the studio's [revision](../tools/course-revision.mjs)
+on startup. The browser sends the revision in its events. The server picks
+the matching trusted release. A client cannot supply the catalogue or
+choose a file. SQL still checks enrolment and ownership.
+
+The [journal handler](../api/Learner.Api/JournalApi.cs) checks the entire
+batch before starting a SQL transaction. A card must belong to its session,
+story chapter or reference list. A turn and skill must match their exercise.
+A cue and recording mode must match the session and chapter. For example,
+`B01-E01-S009` accepts a speaking attempt on `A008`, turn `T002`. A
+listening attempt there rejects the upload, including any guest summary.
+The browser keeps the original save. No word saves are accepted until a
+stable word sense catalogue exists.
+
+A v1 guest summary has no revision. Check its completions and owner/card
+pairs against the approved releases of the same course. The server can
+load several releases for retries. The local host currently loads only
+the checked-out one. Before hosting, archive every published catalogue
+alongside the build, reject changes to membership under an existing
+revision and keep earlier releases available for offline uploads. The
+current shell hash covers three inputs and can miss changes to reference
+material. Membership alone cannot prove that a learner performed a task.
+
+Run `node --test database/sync-catalogue.test.mjs` for the generator.
+Set `LEARNER_SYNC_ROOT` to the repository root and run the API tests
+with Node 24 and .NET 10 to exercise the actual catalogue. Windows LocalDB
+also checks that a rejected batch leaves the cursor and guest summary
+unchanged before the next upload.

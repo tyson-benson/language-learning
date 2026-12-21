@@ -21,7 +21,8 @@ uses the dedicated `snet-learner-api` subnet with a Microsoft.Sql service
 endpoint. The server permits selected networks and has no blanket Azure
 services exception. Keep the SQL firewall restricted to the integration subnet
 and any explicitly authorised individual developer addresses. Close query
-connections after use to allow idle pause.
+connections after use to allow idle pause. The [workstation guide](../database/workstation.md)
+covers VS Code, a single-address rule and a read-only summary query.
 
 The [staging worker](https://github.com/tyson-benson/language-learning/actions/runs/50780654682)
 uses its system-assigned identity. [Migration 001](../database/001-profiles.up.sql)
@@ -100,7 +101,9 @@ The [SQL profile adapter](learner-api.md#exercise-the-sql-adapter) is off by
 default. Windows CI exercises profile persistence across worker instances,
 competing writes, an outage and a lost save response with simulated identities.
 Keep journal uploads off until [#1292](https://github.com/tyson-benson/language-learning/issues/1292)
-has covered catalogue validation, account reset and real device enrolment.
+has covered account reset and real device enrolment. The local host now
+[checks course membership](device-sync.md#check-uploaded-content-against-the-course)
+before writing a batch.
 A hosted backup and restore rehearsal is still required.
 
 ## Review replay

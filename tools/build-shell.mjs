@@ -9,6 +9,7 @@ import {gzipSync} from 'node:zlib'
 import {build} from 'esbuild'
 import {transformAsync} from '@babel/core'
 import linker from '@angular/compiler-cli/linker/babel'
+import {courseRevision} from './course-revision.mjs'
 import {buildIdentity} from './build-identity.mjs'
 
 const output = 'dist/site'
@@ -93,11 +94,7 @@ const reader = await save('reader', await classic('Reader',modules.get('reader.j
 const learner = await save('learner', await classic('Learner',modules.get('learner.js')),18000)
 const service = await build({...options, entryPoints:['dist/shell/bridge.js'],format:'iife',globalName:'LearningShell'})
 const bridge = await save('studio',service.outputFiles[0].contents,16000)
-const revision = sha(Buffer.concat(await Promise.all([
-  'web/courses/ja/aobane/session-index.js',
-  'web/courses/ja/aobane/course-map.js',
-  'courses/ja/aobane/shared/word-recordings.json'
-].map(path => readFile(path)))))
+const revision = await courseRevision()
 const attributes = Object.entries({dashboard, player, guide, study, practice, shelf, reader, learner, revision, ...await buildIdentity()})
   .map(([name,value])=>`data-${name}="${value}"`).join(' ')
 await writeFile(index, html.replace(marker, `<script id="learning-shell" src="${bridge}" ${attributes} defer></script>`))

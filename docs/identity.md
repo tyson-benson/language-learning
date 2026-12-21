@@ -2,7 +2,8 @@
 
 The normal build is guest-only. It emits no identity bundle or redirect page.
 The optional staging build gives a test learner access to the [profile API](learner-api.md).
-The API's test store can lose every profile on a restart. Course saves, review
+Staging uses [Azure SQL for profiles](learner-storage.md#deployment-decision).
+The optional in-memory test store loses profiles on restart. Course saves, review
 cards, backups and recordings stay on the device. Signing in does not transfer
 guest work or make a shared browser's guest data private.
 
@@ -23,7 +24,7 @@ the workforce account and switch directories to administer External ID.
 
 Use **Sign in** for an existing learner. The app waits up to five minutes for a
 response. After closing the popup, choose **Cancel and return to guest** to retry.
-Entra keeps the account even if the staging API loses the temporary profile.
+Entra keeps the account independently of the profile database.
 
 ## Try simulated learners on Azure
 

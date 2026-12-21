@@ -3,10 +3,10 @@ name: Check learner database
 on:
   pull_request:
     branches: [main]
-    paths: ['database/**', 'api/**', 'infra/api/*sync*', 'platform/learning-events.ts', 'platform/guest-store.ts', 'platform/guest-events.ts', 'platform/sync/**', 'web/shared/platform.js', 'package*.json', '.github/workflows/learner-database.yml']
+    paths: ['database/**', 'api/**', 'tools/course-*.mjs', 'tools/course-reader.cjs', 'web/catalog.js', 'web/courses/ja/aobane/**/*.js', 'web/shared/progress-ids.js', 'courses/ja/aobane/shared/word-recordings.json', 'infra/api/*sync*', 'platform/learning-events.ts', 'platform/guest-store.ts', 'platform/guest-events.ts', 'platform/sync/**', 'web/shared/platform.js', 'package*.json', '.github/workflows/learner-database.yml']
   push:
     branches: [main]
-    paths: ['database/**', 'api/**', 'infra/api/*sync*', 'platform/learning-events.ts', 'platform/guest-store.ts', 'platform/guest-events.ts', 'platform/sync/**', 'web/shared/platform.js', 'package*.json', '.github/workflows/learner-database.yml']
+    paths: ['database/**', 'api/**', 'tools/course-*.mjs', 'tools/course-reader.cjs', 'web/catalog.js', 'web/courses/ja/aobane/**/*.js', 'web/shared/progress-ids.js', 'courses/ja/aobane/shared/word-recordings.json', 'infra/api/*sync*', 'platform/learning-events.ts', 'platform/guest-store.ts', 'platform/guest-events.ts', 'platform/sync/**', 'web/shared/platform.js', 'package*.json', '.github/workflows/learner-database.yml']
 
 permissions:
   contents: read
@@ -35,6 +35,8 @@ jobs:
       - name: Compare replay with the studio and exercise the journal in disposable databases
         shell: pwsh
         run: |
+          node --test database/sync-catalogue.test.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $env:LEARNER_REPLAY_FIXTURE = Join-Path $env:RUNNER_TEMP 'replay-reference.json'
           node database/compare-replay.mjs $env:LEARNER_REPLAY_FIXTURE
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

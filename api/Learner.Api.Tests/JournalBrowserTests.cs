@@ -42,7 +42,9 @@ public partial class ProfileTests
         builder.WebHost.ConfigureKestrel(server => server.Listen(IPAddress.Loopback, 0));
         AddTestIdentity(builder.Services);
         await using var host = builder.Build();
-        var api = new JournalApi(host.Services.GetRequiredService<LearnerAccess>(), db.ConnectionString);
+        var manifest = await RunNode(root!, "database/sync-catalogue.mjs", "", TestContext.Current.CancellationToken);
+        var api = new JournalApi(host.Services.GetRequiredService<LearnerAccess>(), db.ConnectionString,
+            new JournalCatalogue(manifest));
         host.MapGet("/", () => Results.Content("<!doctype html><link rel='icon' href='data:,'><title>Local sync test</title>", "text/html"));
         host.MapPost("/v1/sync/{operation}", (HttpRequest request, string operation) => api.Handle(request, operation));
         var ct = TestContext.Current.CancellationToken;
@@ -57,7 +59,9 @@ public partial class ProfileTests
                 phone = JournalToken("River", "11-22"), laptop = JournalToken("River", "33-44"),
                 replacement = JournalToken("River", "55-66"), other = JournalToken("Fern", "11-22")
             };
-            await RunBrowser(root!, JsonSerializer.Serialize(sessions), ct);
+            var output = await RunNode(root!, "infra/api/check-sql-sync.mjs", JsonSerializer.Serialize(sessions), ct);
+            Assert.Contains("SQL browser sync passed", output);
+            Console.WriteLine(output);
         }
         finally { await host.StopAsync(CancellationToken.None); }
 
@@ -81,12 +85,12 @@ public partial class ProfileTests
             result.Review(session, "R001"));
     }
 
-    private static async Task RunBrowser(string root, string input, CancellationToken ct)
+    private static async Task<string> RunNode(string root, string script, string input, CancellationToken ct)
     {
         // Short-lived fixture credentials stay off the command line and disk.
         using var process = new Process
         {
-            StartInfo = new ProcessStartInfo("node", "infra/api/check-sql-sync.mjs")
+            StartInfo = new ProcessStartInfo("node", script)
             {
                 WorkingDirectory = root, UseShellExecute = false,
                 RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true
@@ -103,8 +107,7 @@ public partial class ProfileTests
             process.StandardInput.Close();
             await process.WaitForExitAsync(timeout.Token);
             Assert.True(process.ExitCode == 0, await error);
-            Assert.Contains("SQL browser sync passed", await output);
-            Console.WriteLine(await output);
+            return await output;
         }
         finally
         {
