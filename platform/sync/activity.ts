@@ -14,6 +14,7 @@ type Options = {
   schedule:Schedule
   store?:ReturnType<typeof activityStore>
   onResume?:()=>void
+  onSyncing?:()=>void
 }
 
 function check(valid:boolean): asserts valid {
@@ -104,6 +105,7 @@ export async function openActivity(options:Options) {
   async function exchange() {
     guard()
     if (!client.online) return
+    options.onSyncing?.()
     await client.sync()
     // If sign-out interrupted the exchange, leave the committed queue for
     // the next session. Idempotent retry also covers a crash before save.
@@ -117,6 +119,7 @@ export async function openActivity(options:Options) {
 
   return {
     get pending() { return client.pending },
+    get lastSync() { return state.lastSync },
     get issue() { return failure ?? client.issue },
     get status() { return session.aborted ? 'expired' : failure ?? (saving ? 'saving' : client.status) },
     progress() { guard(); return structuredClone(progress(state,Date.now(),schedule)) },

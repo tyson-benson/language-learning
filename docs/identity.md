@@ -39,6 +39,7 @@ Use a private browser profile with a disposable learner. Save an Aobane
 enrolment and choose **Check account progress**. This registers the browser,
 recovers the account's activity and retries previously confirmed copies.
 The panel shows completions, reviews, attempts, audio bookmarks and due cards.
+It shows the last successful sync, queued records and connection errors.
 Choose **Preview guest activity** to check this browser's records. **Cancel**
 leaves them here. **Copy guest activity** rechecks the preview before queuing
 the copy and leaves the source untouched. A changed save requires a new preview.

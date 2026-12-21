@@ -251,10 +251,69 @@ async function checkStudyReset() {
   console.log('SQL browser reset passed. Two retired devices, intact guest save and one new grade on both fresh devices.')
 }
 
+// Two browsers have the same starting cursor, disconnected edits and
+// clocks 15 minutes apart. A synthetic active interval accompanies each
+// real guest grade so a duplicate can be detected in the time projection.
+async function checkConcurrentStudy() {
+  const owner = config.concurrentId
+  const phone = await profile(), laptop = await profile()
+  const ahead = early+15*60000
+  async function queue(page,device,when,durationMs) {
+    await signIn(page,'current',device,{owner})
+    await page.evaluate(()=>client.setOnline(false))
+    const source = await grade(page,device,when)
+    const [event] = source.events
+    assert.equal(event.type,'review')
+    const {version,language,courseId,learnerId,deviceId,occurredAt,revision,sessionId} = event
+    source.events.push({version,language,courseId,learnerId,deviceId,occurredAt,revision,sessionId,
+      eventId:deviceId+':2',sequence:2,type:'active',durationMs})
+    await page.evaluate(data=>client.copy(data),source)
+    assert.deepEqual(await page.evaluate(()=>[client.status,client.pending]),['queued',2])
+  }
+  await Promise.all([queue(phone,'16-17',ahead,30000),queue(laptop,'18-19',early,60000)])
+
+  // Send a genuinely expired login to the Function. Device proof is
+  // still valid. The rejection must retain both records for re-sign-in.
+  await phone.route(origin+'/v1/sync/push',route=>route.continue({
+    headers:{...route.request().headers(),authorization:'Bearer '+config.expired}
+  }),{times:1})
+  await phone.evaluate(()=>client.setOnline(true))
+  assert.deepEqual(await phone.evaluate(()=>[client.status,client.pending]),['expired',2])
+  await phone.reload()
+  await signIn(phone,'current','16-17',{owner,interrupt:true})
+  assert.equal(await phone.evaluate(()=>client.pending),2)
+  const [lost] = await Promise.all([
+    phone.evaluate(async ()=>{
+      await client.sync()
+      const state = [client.issue,client.pending,window.reply?.receipts.length]
+      login.abort()
+      return state
+    }),
+    laptop.evaluate(()=>client.setOnline(true))
+  ])
+  assert.deepEqual(lost,['offline',2,2])
+  await phone.reload()
+  await signIn(phone,'current','16-17',{owner})
+  const expected = await recover(phone)
+  assert.equal(expected.status,'synced')
+  assert.equal(expected.pending,0)
+  assert.equal(expected.count,2)
+  assert.equal(expected.history.length,4)
+  assert.equal(expected.cards[0].dueAt,ahead+3*86400000)
+  const fresh = await profile()
+  await signIn(fresh,'current','21-22',{owner,fresh:true})
+  for (const page of [phone,laptop,fresh]) {
+    assert.deepEqual(await recover(page),expected)
+    assert.equal(await page.evaluate(()=>client.progress().activeMs),90000)
+    await page.context().close()
+  }
+  console.log('SQL concurrent study passed. Expired sign-in, 15 minute skew, lost reply, two grades, one due date and exactly 90 seconds on three devices.')
+}
+
 // The real HTTPS client runs unmodified. Intercept the reserved test
 // origin and forward only journal calls to the disposable local Function.
 async function checkAccountHistory() {
-  let pushes = 0
+  let pushes = 0, attempts = 0, unavailable = true, disconnected = false
   const makeTab = async ()=>{
     const page = await profile()
     page.setDefaultTimeout(8000)
@@ -270,6 +329,9 @@ async function checkAccountHistory() {
         unexpected++
         return route.abort()
       }
+      if (op==='push') attempts++
+      if (disconnected || (op==='push' && unavailable))
+        return route.fulfill({status:503,headers,json:{issue:'offline'}})
       if (op==='push') pushes++
       const ticket = await req.headerValue('x-learner-device-ticket')
       const reply = await fetch(origin+'/v1/sync/'+op,{
@@ -300,19 +362,37 @@ async function checkAccountHistory() {
   await click('Preview guest activity')
   assert.match(await first.locator('[data-history-preview]').innerText(),/Sessions complete 1 · Reviews 5/)
   await click('Cancel')
+  assert.equal(attempts,0)
   await click('Preview guest activity')
   const updated = await grade(first,'71-81',late)
   await first.evaluate(next=>{ window.source = next },updated)
   const before = await guestData(first)
   await click('Copy guest activity')
   await first.getByText(/The guest save changed/).waitFor()
+  assert.equal(attempts,0)
+  const state = first.locator('[data-history-state]')
+  assert.match(await state.innerText(),/Synced · Last successful sync/)
+  await click('Preview guest activity')
+  await click('Copy guest activity')
+  await first.getByText(/Sync paused · 5 queued/).waitFor()
   assert.equal(pushes,0)
-  for (let i=0;i<2;i++) {
-    await click('Preview guest activity')
-    await click('Copy guest activity')
-    await first.getByText(/Guest activity copied/).waitFor()
-    assert.match(await summary.innerText(),/Sessions complete 1 · Reviews 6 · Attempts 1 · Audio bookmarks 1/)
-  }
+  assert.deepEqual(await guestData(first),before)
+  assert.ok(attempts>0)
+  await click('Disconnect')
+  // Even without the guest source, a failed registration must show the
+  // original confirmed queue and last successful exchange.
+  disconnected = true
+  await connect(first)
+  assert.match(await state.innerText(),/Sync paused · 5 queued · Last successful sync/)
+  await click('Disconnect')
+  disconnected = false
+  unavailable = false
+  const resumed = await connect(first,updated)
+  assert.match(await resumed.innerText(),/Sessions complete 1 · Reviews 6 · Attempts 1 · Audio bookmarks 1/)
+  await click('Preview guest activity')
+  await click('Copy guest activity')
+  await first.getByText(/Guest activity copied/).waitFor()
+  assert.match(await state.innerText(),/Synced · Last successful sync/)
   assert.equal(pushes,1)
   const expected = await summary.innerText()
   assert.deepEqual(await guestData(first),before)
@@ -403,6 +483,7 @@ try {
   assert.deepEqual(await recover(replacement),shared)
   assert.deepEqual(await guestData(phone),lastSave)
   await checkAccountHistory()
+  await checkConcurrentStudy()
   assert.equal(unexpected,0)
   console.log('SQL browser sync passed. Four events, one baseline, unchanged receipts, six reviews, replacement recovery and device retirement.')
 } finally { await browser.close() }

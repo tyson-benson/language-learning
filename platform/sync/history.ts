@@ -1,7 +1,7 @@
 import type {GuestSyncSource, WrappedStore} from '../guest-store.ts'
 import type {Identity} from '../identity/session.ts'
 import {openActivity} from './activity.ts'
-import {activityStore} from './activity-store.ts'
+import {activityStore, pendingDevice} from './activity-store.ts'
 import type {Schedule} from './device.ts'
 import {deviceKey} from './device-key.ts'
 import {accountSync} from './http.ts'
@@ -62,17 +62,28 @@ export async function showHistory(host:HTMLElement, identity:Identity, learnerId
 
   const summary = document.createElement('p')
   summary.dataset.accountProgress = ''
+  const state = document.createElement('p')
+  state.dataset.historyState = ''
   const status = document.createElement('p')
   const preview = document.createElement('p')
   preview.dataset.historyPreview = ''
   const actions = document.createElement('div')
   actions.className = 'tools'
-  host.replaceChildren(summary,status,preview,actions)
+  host.replaceChildren(state,summary,status,preview,actions)
 
   let device:string
   let client:Awaited<ReturnType<typeof openActivity>> | undefined
   let proposed:string | undefined
+  let savedPending = 0
+  let savedSync:number | undefined
   let busy = false
+  function indicate(label:string) {
+    if (session.aborted) return
+    const queued = client ? client.pending : savedPending
+    const last = client ? client.lastSync : savedSync
+    state.textContent = [label,queued ? queued+' queued' : '',last===undefined ? '' :
+      'Last successful sync '+new Date(last).toLocaleString()].filter(Boolean).join(' · ')
+  }
   function button(label:string, action:()=>void, primary = false) {
     const element = document.createElement('button')
     element.type = 'button'
@@ -90,6 +101,8 @@ export async function showHistory(host:HTMLElement, identity:Identity, learnerId
       try { account = 'Account · '+totals(client.progress()) }
       catch { issue = 'invalid' }
     }
+    if (issue==='deleted') { savedPending = 0; savedSync = undefined }
+    indicate(issue ? 'Sync paused' : account ? 'Synced' : busy ? 'Checking account' : 'Device only')
     summary.hidden = !account
     summary.textContent = account
     status.setAttribute('role',issue ? 'alert' : 'status')
@@ -129,7 +142,7 @@ export async function showHistory(host:HTMLElement, identity:Identity, learnerId
     const progress = project(events,baseline,Date.now(),Learning.nextReview,baseline)
     session.throwIfAborted()
     proposed = JSON.stringify(source)
-    preview.textContent = 'Guest · '+totals(progress)
+    preview.textContent = 'Guest · Device only · '+totals(progress)
     const records = events.length===1 ? '1 activity record' : events.length+' activity records'
     return 'Copy this browser’s guest summary and '+records+' into this account? '+
       'They may include other people’s study. The guest save stays here. No recordings or notes are copied.'
@@ -152,16 +165,22 @@ export async function showHistory(host:HTMLElement, identity:Identity, learnerId
   await run('Checking account activity…',async ()=>{
     const source = await store.syncSource().catch(()=>undefined)
     session.throwIfAborted()
-    device = source ? sourceDevice(source) : await readerId(learnerId)
     const scope = {learnerId,language:course.language,courseId:course.courseId}
+    device = await pendingDevice(scope) ?? (source ? sourceDevice(source) : await readerId(learnerId))
     const saved = await activityStore(scope,device).read()
     session.throwIfAborted()
     if (saved?.value.retired) throw new SyncError('deleted')
+    if (saved) {
+      savedPending = saved.value.queue.size + (saved.value.pendingSeed ? 1 : 0)
+      savedSync = saved.value.lastSync
+      indicate('Connecting…')
+    }
     const transport = accountSync({apiOrigin:identity.apiOrigin,token:identity.token.bind(identity),session},learnerId,device)
     // Never advance a returning browser or its queue across a study reset.
     const generation = saved ? saved.value.generation : await transport.status(course)
     await transport.register({...course,generation})
     client = await openActivity({scope,device,generation,transport,session,schedule:Learning.nextReview,
+      onSyncing() { indicate('Syncing…') },
       onResume() {
         if (!busy) {
           proposed = undefined

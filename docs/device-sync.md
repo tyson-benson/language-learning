@@ -170,7 +170,7 @@ IndexedDB client and real HTTP requests on the loopback interface. Inputs
 are synthetic lesson snapshots and actions. The preceding lesson-screen
 test covers the Angular controls.
 
-The [test host](../api/Learner.Api.Tests/JournalBrowserTests.cs) enrols three
+The [test host](../api/Learner.Api.Tests/JournalBrowserTests.cs) enrols four
 learners using the profile API, issues short-lived test credentials and
 listens on a random port on 127.0.0.1. This host calls the same
 [journal Function](learner-api.md#study-history) as the release package. It checks the signed
@@ -234,6 +234,19 @@ and try the old ticket against an isolated restore.
    still contains that grade. Register two new device IDs for the next
    generation. Both see only the newly submitted grade with receipt 1.
    The first learner still has all six reviews.
+7. On the third account, cancel a preview, change the guest save and
+   confirm the stale preview. Neither sends a batch. Interrupt the next
+   upload before it reaches SQL. Check for five queued records and the
+   last successful sync time. Disconnect and reopen. Repeating the same
+   copy sends one successful batch in total. Sign out and recover the same
+   counts and bookmark on a clean browser without changing guest storage.
+8. On the fourth account, grade the same card on two offline browsers with
+   clocks 15 minutes apart. Include synthetic active intervals of 30 and 60
+   seconds. Reject an expired bearer, sign back in, reconnect both devices
+   concurrently and drop a committed reply. Both browsers, a new browser
+   and SQL replay must agree on two grades, a due date three days after the
+   later grade and exactly 90 seconds. These intervals test deduplication.
+   They do not measure the time a learner actually spent in a lesson.
 
 To reproduce from the repository root on Windows with LocalDB, .NET 10,
 Node 24 and the locked dependencies, run in PowerShell

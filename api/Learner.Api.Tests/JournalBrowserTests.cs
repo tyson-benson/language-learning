@@ -41,6 +41,7 @@ public partial class ProfileTests
         var otherId = await Enrol("Fern");
         Assert.NotEqual(learnerId, otherId);
         var previewId = await Enrol("Maple");
+        var concurrentId = await Enrol("Reed");
 
         // Never use inherited endpoints, external discovery or a supplied database.
         var builder = WebApplication.CreateSlimBuilder();
@@ -112,6 +113,8 @@ public partial class ProfileTests
             var sessions = new
             {
                 origin, learnerId, otherId, resetKey, previewId, preview = JournalToken("Maple"),
+                concurrentId, current = JournalToken("Reed"),
+                expired = Token("Reed", scope: "profile.readwrite journal.sync", lifetime: -600),
                 phone = JournalToken("River"), laptop = JournalToken("River"),
                 replacement = JournalToken("River"), other = JournalToken("Fern"),
                 sleeping = JournalToken("Fern"), fresh = JournalToken("Fern"),
@@ -121,6 +124,7 @@ public partial class ProfileTests
             Assert.Contains("SQL device renewal passed", output);
             Assert.Contains("SQL browser sync passed", output);
             Assert.Contains("SQL consent and recovery passed", output);
+            Assert.Contains("SQL concurrent study passed", output);
             Assert.Contains("SQL browser reset passed", output);
             Assert.Contains("SQL device enrolment passed", output);
             Console.WriteLine(output);
@@ -145,6 +149,14 @@ public partial class ProfileTests
         Assert.Equal("11-22:3", result.Audio(session)?.EventId);
         Assert.Equal(new CardSchedule(session, "R001", "33-44:1", 3, 1_800_604_860_000),
             result.Review(session, "R001"));
+
+        var concurrent = new SqlJournal(db.ConnectionString, Issuer, "Reed", "ja", "ja-aobane");
+        Assert.Equal(4, await concurrent.RebuildAsync(fromStart: true, ct));
+        var progress = await concurrent.SyncProgressAsync("21-22", 1, ct);
+        Assert.Equal(2, progress.ReviewCount);
+        Assert.Equal(90_000L, progress.ActiveMs);
+        Assert.Equal(new CardSchedule(session, "R001", "16-17:1", 2, 1_800_260_100_000),
+            progress.Review(session, "R001"));
 
         await Assert.ThrowsAsync<DeviceRetiredException>(() => fern.RegisterSyncDeviceAsync("11-22", 2, ct));
         await Assert.ThrowsAsync<DeviceRetiredException>(() => fern.ReadSyncAsync("33-44", 1, 0, 64, ct));
