@@ -37,9 +37,12 @@ async function readerId(learnerId:string) {
 }
 
 function totals(progress:ReturnType<typeof project>) {
+  let next = Infinity
+  for (const card of progress.cards.values()) next = Math.min(next,card.dueAt)
+  const date = Number.isFinite(next) && !progress.due.length ? ' · Next review '+new Date(next).toLocaleString() : ''
   return 'Sessions complete '+progress.completed.size+' · Reviews '+progress.reviewCount+
     ' · Attempts '+progress.history.filter(e=>e.type==='attempt').length+
-    ' · Audio bookmarks '+progress.audio.size+' · Cards due '+progress.due.length
+    ' · Audio bookmarks '+progress.audio.size+' · Cards due '+progress.due.length+date
 }
 
 // The profile verified this learner for the current session and enrolment.

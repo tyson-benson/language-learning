@@ -81,7 +81,7 @@ async function checkWrongDeviceKey() {
   await page.context().close()
 }
 
-async function signIn(page,name,device,{owner=learnerId,fresh=false,interrupt=false}={}) {
+async function signIn(page,name,device,{owner=learnerId,fresh=false,expectedGeneration=1,interrupt=false}={}) {
   await page.addScriptTag({content:outputFiles[0].text})
   const current = await page.evaluate(async ({partition,owner,device,token,interrupt,fresh})=>{
     const {version,language,courseId} = partition
@@ -110,7 +110,7 @@ async function signIn(page,name,device,{owner=learnerId,fresh=false,interrupt=fa
     window.retire = ()=>remote.retire(partition)
     return generation
   },{partition,owner,device,token:config[name],interrupt,fresh})
-  assert.equal(current,fresh ? 2 : 1)
+  assert.equal(current,expectedGeneration)
 }
 
 // Feed the existing guest writer the same snapshot and actions as the lesson.
@@ -239,14 +239,14 @@ async function checkStudyReset() {
   await checkRetiredOnRestart(sleeping,owner,'33-44',config.sleeping,3)
 
   const fresh = await profile(), peer = await profile()
-  await signIn(fresh,'fresh','77-88',{owner,fresh:true})
+  await signIn(fresh,'fresh','77-88',{owner,fresh:true,expectedGeneration:2})
   assert.deepEqual(await recover(fresh),empty)
   const gradeAfterReset = await grade(fresh,'77-88',late+60000)
   await fresh.evaluate(source=>client.copy(source),gradeAfterReset)
   const after = await recover(fresh)
   assert.equal(after.count,1)
   assert.deepEqual(after.history,gradeAfterReset.events.map(event=>({...event,learnerId:owner})))
-  await signIn(peer,'peer','99-00',{owner,fresh:true})
+  await signIn(peer,'peer','99-00',{owner,fresh:true,expectedGeneration:2})
   assert.deepEqual(await recover(peer),after)
   console.log('SQL browser reset passed. Two retired devices, intact guest save and one new grade on both fresh devices.')
 }

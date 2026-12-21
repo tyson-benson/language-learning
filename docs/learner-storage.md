@@ -45,6 +45,30 @@ after removal of the temporary query-editor IP rule.
 | Continue after the free allowance | Avoids the month-end outage. The idle pause still applies. Enabling overage billing permanently removes the monthly pause option for that database. | Obtain a current Australia East estimate and explicit approval first. General Purpose serverless rates apply to excess usage. |
 | Paid General Purpose | Compare configurable serverless idle pause with provisioned compute for sustained use. Check the selected [backup retention](https://learn.microsoft.com/azure/azure-sql/database/automated-backups-overview?view=azuresql) and redundancy before storing real learner data. | Compare compute, storage, backups and networking at the observed load. No paid fallback is automatic. |
 
+## Staging measurements on 22 December 2026
+
+The Azure activity log recorded these operations on 21 December in Sydney
+time (AEDT). Only one resume was available. Both pauses started and
+succeeded within the same displayed second.
+
+| Database operation | Started | Succeeded |
+| --- | --- | --- |
+| Pause | 21:19:57 | 21:19:57 |
+| Resume | 21:27:27 | 21:27:57 |
+| Pause | 21:55:55 | 21:55:55 |
+
+The observed resume took **30 seconds**. The activity log measures the
+database operation. It excludes the rest of sign-in and profile retrieval.
+Keep the initial-read retry window and the explicit retry for ambiguous
+saves. Do not infer a latency percentile from a single operation.
+
+The portal showed the database paused with 98,522 free vCore-seconds
+remaining and overage billing disabled. Properties reported seven days of
+point-in-time retention, locally redundant backup storage and 12-hour
+differential backups. The earliest restore point was 21 December at 10:08 UTC.
+These settings establish the available recovery window. A restore test is
+still required to verify recovery time and reconciliation of later work.
+
 ## Cost and recovery checks before production writes
 
 - Check the free monthly vCore balance in the database overview. The portal
