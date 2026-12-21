@@ -9,10 +9,10 @@ const day = 86400000
 
 // Share only the simulated account. The two browsers never share cookies,
 // IndexedDB, course snapshots or injected player state.
-export async function checkAccountStudy({browser,serve,html,webOrigin,apiOrigin,legacy}) {
+export async function checkAccountStudy({browser,phone,serve,html,webOrigin,apiOrigin,legacy}) {
   const account = new Replica()
   const tickets = new Map()
-  const connect = id=>account.connect(scope,id,new AbortController().signal)
+  const connect = (id,learnerId=scope.learnerId)=>account.connect({...scope,learnerId},id,new AbortController().signal)
   const original = connect('previous')
   const occurredAt = Date.now()-2*day
   const common = {version:1,language:scope.language,courseId:scope.courseId,revision:'previous',
@@ -27,29 +27,34 @@ export async function checkAccountStudy({browser,serve,html,webOrigin,apiOrigin,
   const sync = apiOrigin+'/api/v1/sync/'
   const headers = {'access-control-allow-origin':webOrigin,'access-control-allow-methods':'POST',
     'access-control-allow-headers':'authorization, content-type, x-learner-device-ticket'}
-  let disconnected = false
+  let disconnected = false, allowCopy = false, rejectLogin = false
+  const reviews = (phone ? legacy.history : 0)+2
   async function exchange(route) {
     const request = route.request()
     if (request.method()==='OPTIONS') return route.fulfill({status:204,headers})
     assert.equal(request.method(),'POST')
-    assert.equal(await request.headerValue('authorization'),'Bearer first')
+    const learnerId = /^Bearer (first|second)$/.exec(await request.headerValue('authorization'))?.[1]
+    assert.ok(learnerId)
     const operation = request.url().slice(sync.length)
     const body = request.postDataJSON()
     const respond = json=>route.fulfill({headers,json})
-    const registration = {...partition,learnerId:scope.learnerId,deviceId:body.deviceId}
-    if (operation==='status') return respond({...partition,learnerId:scope.learnerId})
+    const registration = {...partition,learnerId,deviceId:body.deviceId}
+    if (operation==='status') return respond({...partition,learnerId})
     if (operation==='challenge') return respond({...registration,challenge:'A'.repeat(64)})
     if (operation==='register') {
       const ticket = String(tickets.size+1).padStart(64,'0')
-      tickets.set(ticket,connect(body.deviceId))
+      tickets.set(ticket,connect(body.deviceId,learnerId))
       return respond({...registration,ticket})
     }
     const server = tickets.get(await request.headerValue('x-learner-device-ticket'))
     assert.ok(server,'Missing registration')
+    assert.equal(server.learnerId,learnerId)
     if (operation==='pull') return respond(await server.pull(body))
     assert.equal(operation,'push')
-    if (disconnected) return route.abort('internetdisconnected')
-    assert.ok(!Object.hasOwn(body,'seed'),'Study copied a guest baseline without permission')
+    if (rejectLogin) return route.fulfill({status:401,headers})
+    if (disconnected) return route.fulfill({status:503,headers})
+    assert.equal(learnerId,'first')
+    if (body.seed) assert.ok(allowCopy,'Study copied a guest baseline without permission')
     return respond(await server.push(body))
   }
 
@@ -57,7 +62,9 @@ export async function checkAccountStudy({browser,serve,html,webOrigin,apiOrigin,
   const study = studyPage(html,'shared/boot.js?v=25')
   const frame = 'iframe[title="Account lesson"]'
   for (const first of [true,false]) {
-    const context = await browser.newContext({serviceWorkers:'block',reducedMotion:'reduce',
+    const mobile = !!phone && first
+    const context = await (mobile ? phone : browser).newContext({serviceWorkers:'block',reducedMotion:'reduce',
+      ...(mobile ? {viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:3} : {}),
       ...(first ? {storageState:{cookies:[],origins:[{origin:webOrigin,localStorage:[
         {name:'aobane.story.v1',value:JSON.stringify(legacy)}
       ]}]}} : {})})
@@ -68,7 +75,9 @@ export async function checkAccountStudy({browser,serve,html,webOrigin,apiOrigin,
       await context.route(sync+'*',exchange)
       await context.route(webOrigin+'/account-study.html*',route=>route.fulfill({contentType:'text/html',body:study}))
       const page = await context.newPage()
-      const click = name=>page.getByRole('button',{name,exact:true}).click()
+      await page.addInitScript(()=>{ window.studyFixture = true })
+      const press = locator=>mobile ? locator.tap() : locator.click()
+      const click = name=>press(page.getByRole('button',{name,exact:true}))
       const guest = ()=>page.evaluate(async ()=>{
         // Query the guest journal alone. The account key cannot be exported.
         await progressStore.flush()
@@ -86,7 +95,7 @@ export async function checkAccountStudy({browser,serve,html,webOrigin,apiOrigin,
       if (first) {
         await page.goto(webOrigin+'/account-study.html')
         await page.getByRole('alert').waitFor()
-        assert.deepEqual(await page.evaluate(()=>indexedDB.databases()),[])
+        if (!mobile) assert.deepEqual(await page.evaluate(()=>indexedDB.databases()),[])
         assert.deepEqual(await page.evaluate(()=>({...localStorage})),{'aobane.story.v1':JSON.stringify(legacy)})
       }
       await page.goto(webOrigin+'/')
@@ -96,7 +105,18 @@ export async function checkAccountStudy({browser,serve,html,webOrigin,apiOrigin,
       await click('Sign in')
       await click('Check account progress')
       const totals = page.locator('[data-account-progress]')
-      await totals.filter({hasText:first ? /Reviews 1 .*Cards due 1/ : /Reviews 2 .*Cards due 0/}).waitFor()
+      const recovered = new RegExp('Reviews '+reviews+' .*Cards due 0')
+      await totals.filter({hasText:first ? /Reviews 1 .*Cards due 1/ : recovered}).waitFor()
+      if (mobile) {
+        // This time explicitly approve the original guest record before
+        // resuming signed-in study. Other runs must never copy it.
+        await click('Preview guest activity')
+        await page.locator('[data-history-preview]').filter({hasText:'Reviews '+legacy.history}).waitFor()
+        allowCopy = true
+        await click('Copy guest activity')
+        await totals.filter({hasText:'Sessions complete 1 · Reviews '+(reviews-1)}).waitFor()
+        allowCopy = false
+      }
       await click('Study with account')
       const lesson = page.frameLocator(frame)
       const badge = lesson.locator('studio-badge')
@@ -104,17 +124,17 @@ export async function checkAccountStudy({browser,serve,html,webOrigin,apiOrigin,
       await turn(first ? 1 : 2)
       assert.equal(await lesson.locator('#learning-shell[data-account-study]').getAttribute('data-identity'),null)
       if (first) {
-        await badge.locator('[data-bd="text"]').click()
+        await press(badge.locator('[data-bd="text"]'))
         const moved = pushed(e=>e.type==='practice' && e.turnId==='T002')
-        await badge.locator('[data-bd="reply"]').click()
+        await press(badge.locator('[data-bd="reply"]'))
         await turn(2)
         await moved
         await back()
         await click('Review account cards')
         const review = lesson.locator('studio-review')
-        await review.getByRole('button',{name:'Reveal answer'}).click()
+        await press(review.getByRole('button',{name:'Reveal answer'}))
         disconnected = true
-        await review.getByRole('button',{name:/^Good/}).click()
+        await press(review.getByRole('button',{name:/^Good/}))
         await review.getByText('All caught up',{exact:true}).waitFor()
         await page.getByRole('dialog',{name:'Account study'}).getByRole('status')
           .filter({hasText:/Sync paused · 1 queued/}).waitFor()
@@ -123,14 +143,16 @@ export async function checkAccountStudy({browser,serve,html,webOrigin,apiOrigin,
         await page.evaluate(()=>window.dispatchEvent(new Event('online')))
         await rated
         await back()
-        await totals.filter({hasText:/Reviews 2 .*Cards due 0/}).waitFor()
+        await totals.filter({hasText:recovered}).waitFor()
         await click('Sign out')
       } else {
         // Expiry during a study write must close the player. Its queued
         // evidence belongs only to this login and cannot reach another user.
-        await page.evaluate(()=>{ window.expireStudySession = true })
+        if (phone) rejectLogin = true
+        else await page.evaluate(()=>{ window.expireStudySession = true })
         await badge.locator('[data-bd="text"]').click()
         await page.getByText(/Session ended/).waitFor()
+        rejectLogin = false
         await page.evaluate(()=>{ window.expireStudySession = false })
       }
       await page.getByText('This browser only',{exact:true}).waitFor()
@@ -142,17 +164,20 @@ export async function checkAccountStudy({browser,serve,html,webOrigin,apiOrigin,
       assert.equal(await page.getByLabel('Display name').inputValue(),'Fern')
       assert.equal(await page.getByRole('button',{name:'Study with account'}).count(),0)
       assert.equal(await totals.count(),0)
+      await click('Check account progress')
+      await totals.filter({hasText:/Sessions complete 0 · Reviews 0 · Attempts 0 · Audio bookmarks 0 · Cards due 0/}).waitFor()
       await click('Sign out')
     } finally { await context.close() }
   }
 
   const {events,seed} = await original.pull({...partition,after:2,limit:64})
-  assert.equal(seed,undefined)
+  if (phone) assert.equal(seed.reviewCount,legacy.history)
+  else assert.equal(seed,undefined)
   assert.ok(events.every(e=>e.sessionId===sessionId && !/^[0-9-]+$/.test(e.deviceId)))
   assert.equal(new Set(events.map(e=>e.deviceId)).size,1)
   assert.ok(events.some(e=>e.type==='help' && e.source==='transcript' && e.turnId==='T001'))
   assert.ok(events.some(e=>e.type==='practice' && e.activityId==='A008' && e.turnId==='T002'))
   assert.deepEqual(events.filter(e=>e.type==='review').map(e=>[e.cardId,e.grade,e.stage]),[['R001',2,2]])
   assert.deepEqual(errors,[])
-  console.log('Account study passed. A fresh browser recovered the new practice turn and review schedule. Guest progress stayed separate.')
+  console.log(phone ? 'Mobile WebKit to Chromium.' : 'Chromium to Chromium.', 'Account study passed. A fresh browser recovered the new practice turn and review schedule. Guest progress stayed separate.')
 }

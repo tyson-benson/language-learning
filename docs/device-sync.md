@@ -164,12 +164,17 @@ verified guest journal on demand. It does not enable automatic uploads.
 ## Resume account study in the player
 
 Run `npm run build` and `node tools/check-profile-preview.mjs` with
-Playwright Chromium installed. The [browser check](../tools/check-account-study.mjs)
+Playwright Chromium installed. Add `--mobile` to the second command with
+WebKit installed to include a phone-sized touch browser. The [browser check](../tools/check-account-study.mjs)
 uses a simulated login and server with the real Angular player. It opens
 B01-E01-S009 on turn one, moves to turn two, grades an overdue card
 during a simulated outage and reconnects. A fresh browser must open turn
 two with the updated schedule. Expiring the session must close the lesson
-and leave the next learner and guest save separate.
+and leave the next learner and guest save separate. The mobile run also
+previews and copies an original guest record with an earlier completion
+and twelve reviews. After the grade uploads, desktop Chromium must
+recover fourteen reviews, including one grade already on the account.
+Both runs sign into another enrolled account and check its empty history.
 
 The profile owns the session and the network client. The embedded course
 receives a disposable snapshot, the saved reading and speech preferences,

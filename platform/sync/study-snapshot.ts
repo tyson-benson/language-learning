@@ -27,7 +27,16 @@ function check(value:unknown): asserts value {
 // Invert the portable ASCII encoding against the published sheet only.
 // No journal string may become a numeric player slot or an arbitrary key.
 function reference(id:string, content:StudyContext['content']) {
-  if (/^(?:ex-\w+-\d+|way:[\w-]+:\d+)$/.test(id)) return id
+  const example = /^ex-(\w+)-(\d+)$/.exec(id)
+  if (example) {
+    check(content.entries.has(example[1]+'-'+(Number(example[2])+1)))
+    return id
+  }
+  const way = /^way:([\w-]+):(0|[1-9]\d*)$/.exec(id)
+  if (way) {
+    check(content.entries.get(way[1]!)?.options[Number(way[2])])
+    return id
+  }
   const [,sheetId,encoded] = /^fd:([\w-]+):([a-z0-9.]+)$/.exec(id) ?? []
   const sheet = sheetId && content.sheets.get(sheetId)
   check(sheet)
@@ -64,13 +73,15 @@ function bookmark(event:Extract<LearningEvent,{type:'checkpoint'}>, chapters:rea
 // A completion automatically adds ungraded cards in the course controller.
 // Legacy summaries already include their own deck. Replay only journalled
 // completions and never reset a grade on a repeated visit.
-function addReviews(db:Player, completed:Set<string>, {content,cardText}:StudyContext) {
+function addReviews(db:Player, completed:ReadonlyMap<string,number>, {content,cardText}:StudyContext) {
   if (!cardText || !completed.size) return
   const text = new Set(Object.keys(db.cards).map(slot=>cardText(slot)))
   const compact = (s:string) => s.replace(/\s/g,'')
   const normalized = new Set([...text].map(compact))
-  for (const id of completed) {
-    const {kind,index} = content.sessions.get(id)!
+  for (const id of completed.keys()) {
+    const owner = content.sessions.get(id)
+    check(owner)
+    const {kind,index} = owner
     const source = kind==='arrival' ? content.arrivals[index] : content.scenes[index]
     check(source && 'cards' in source && Array.isArray(source.cards))
     source.cards.forEach((_,i)=>{
@@ -84,28 +95,87 @@ function addReviews(db:Player, completed:Set<string>, {content,cardText}:StudyCo
   }
 }
 
+// The review queue and history totals must use the same catalogue-only
+// reconstruction. Neither a grade nor a completion needs a lesson download.
+function restoreDeck(progress:Progress, context:StudyContext) {
+  const {content,progressIds} = context
+  const {sessions} = content
+  const db:Player = {current:0,tracks:[],lastSession:{},sessions:Array.from(content.scenes,()=>({})),
+    arrivals:{},cards:{}}
+  // ProgressIds owns all numeric card mapping rules, including reordered
+  // pilots, stations and reader lines. Give it one temporary slot per ID.
+  const ids = progressIds as typeof progressIds & {
+    snapshot(db:Player):Player & {progressIds:NonNullable<Snapshot['progressIds']>}
+  }
+  const indexed = ids.snapshot(db)
+  let n = 0
+  for (const {sessionId,cardId,stage,dueAt} of progress.cards.values()) {
+    let slot:string
+    if (sessionId==='reference') slot = reference(cardId,content)
+    else {
+      const owner = sessions.get(sessionId)
+      const family = owner ? owner.kind==='arrival' ? 'intro-' : '' : 'line-'
+      slot = family+'0-'+n++
+      indexed.progressIds.cards[slot] = [sessionId,cardId]
+    }
+    indexed.cards[slot] = {stage,at:dueAt}
+  }
+  const restored = ids.restore(indexed) as Player
+  check(ids.canSave(restored) && Object.keys(restored.cards).length===progress.cards.size)
+  const visits = new Map<string,number>()
+  for (const event of progress.history) if (event.type==='complete')
+    visits.set(event.sessionId,(visits.get(event.sessionId) ?? 0)+1)
+  addReviews(restored,visits,context)
+  return {db:restored,visits,ids}
+}
+
+export function additionalDue(progress:Progress, context:StudyContext):number {
+  if (!progress.history.some(e=>e.type==='complete')) return 0
+  const {db} = restoreDeck(progress,context)
+  return Object.keys(db.cards).length - progress.cards.size
+}
+
+function resumeRound(history:readonly LearningEvent[], id:string, activityId:string, turnId?:string) {
+  const round:SequenceRound = {activityId,misses:[],turn:turnId==='T002' ? 1 : 0}
+  if (round.turn) round.second = {}
+  for (let i=history.length-1;i>=0;i--) {
+    const event = history[i]!
+    if (event.sessionId!==id) continue
+    if (event.type==='complete') break
+    if ((event.type!=='help' && event.type!=='attempt') || event.activityId!==activityId) continue
+    // Misses record the outcome only. Preserve support without guessing
+    // which option to disable, or awarding a correct answer on replay.
+    if (event.type==='attempt') {
+      if (event.outcome==='miss' || event.outcome==='supported') round.help = true
+      continue
+    }
+    const turn = event.turnId==='T002' ? (round.second ??= {}) : round
+    if (event.source==='transcript') turn.text = true
+    else {
+      round.help = true
+      if (event.source==='hint') turn.hint = true
+    }
+  }
+  return round
+}
+
 // Materialise one verified account projection. The context supplies a new
 // player with the account's reading preferences and the trusted catalogue.
 // No browser storage, guest snapshot or live player is read or modified.
 export async function studySnapshot(progress:Progress, context:StudyContext) {
-  const {content,progressIds} = context
+  const {content} = context
   const {sessions,courseMap} = content
   const {byId} = courseMap as typeof courseMap & {byId:ReadonlyMap<string,{track:number}>}
   const {slow,hideRoman,tracks} = context.fresh() as {slow:boolean; hideRoman?:boolean; tracks:number[]}
-  const db = {
-    current:0, tracks:[...tracks], lastSession:{}, readChapters:{}, slow,
-    ...(hideRoman===undefined ? {} : {hideRoman}), history:progress.reviewCount,
-    sessions:Array.from(content.scenes,()=>({})), arrivals:{}, cards:{}, audioLessons:{}
-  } as Player
+  const {db,visits,ids} = restoreDeck(progress,context)
+  Object.assign(db,{tracks:[...tracks],readChapters:{},slow,
+    ...(hideRoman===undefined ? {} : {hideRoman}),history:progress.reviewCount,audioLessons:{}})
   const loaded = new Set<string>()
   async function loadSession(id:string) {
     if (loaded.has(id)) return
     await context.loadSession(id)
     loaded.add(id)
   }
-  const visits = new Map<string,number>()
-  for (const event of progress.history) if (event.type==='complete')
-    visits.set(event.sessionId,(visits.get(event.sessionId) ?? 0)+1)
   for (const id of progress.completed) {
     const owner = sessions.get(id)
     check(owner)
@@ -123,8 +193,7 @@ export async function studySnapshot(progress:Progress, context:StudyContext) {
     const step = steps.findIndex(s=>s.id===activityId)
     check(step>=0 && (!turnId || turnId==='T001' || (turnId==='T002' && steps[step]!.prompts?.[1])))
     const rounds:SequenceRound[] = []
-    if (turnId) rounds[step] = {activityId,misses:[],turn:turnId==='T002' ? 1 : 0,
-      ...(turnId==='T002' ? {second:{}} : {})}
+    rounds[step] = resumeRound(progress.history,id,activityId,turnId)
     db.arrivals[owner.key] = {...db.arrivals[owner.key],step,inProgress:true,attempt:{stepId:activityId,rounds}}
   }
   const slugs = new Map([...content.audioLessons.keys()].map(slug=>[courseMap.aliases['lesson:'+slug],slug]))
@@ -150,28 +219,8 @@ export async function studySnapshot(progress:Progress, context:StudyContext) {
       : {sessionId,kind:'audio',slug:slugs.get(sessionId)!}
   }
 
-  // ProgressIds owns all numeric card mapping rules, including reordered
-  // pilots, stations and reader lines. Give it one temporary slot per ID.
-  const ids = progressIds as typeof progressIds & {
-    snapshot(db:Player):Player & {progressIds:NonNullable<Snapshot['progressIds']>}
-  }
-  const indexed = ids.snapshot(db)
-  let n = 0
-  for (const {sessionId,cardId,stage,dueAt} of progress.cards.values()) {
-    let slot:string
-    if (sessionId==='reference') slot = reference(cardId,content)
-    else {
-      const owner = sessions.get(sessionId)
-      const family = owner ? owner.kind==='arrival' ? 'intro-' : '' : 'line-'
-      slot = family+'0-'+n++
-      indexed.progressIds.cards[slot] = [sessionId,cardId]
-    }
-    indexed.cards[slot] = {stage,at:dueAt}
-  }
-  const restored = ids.restore(indexed) as Player
-  check(ids.canSave(restored) && Object.keys(restored.cards).length===progress.cards.size)
-  const report = await inspectProgress(restored,{...context,loadSession})
+  const snapshot = ids.snapshot(db)
+  const report = await inspectProgress(snapshot,{...context,loadSession})
   check(!report.unknown.length)
-  addReviews(restored,new Set(visits.keys()),context)
-  return {snapshot:ids.snapshot(restored),resume}
+  return {snapshot,resume}
 }

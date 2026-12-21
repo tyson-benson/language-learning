@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {journal} from '../platform/sync/device.ts'
-import {activityStore} from '../platform/sync/activity-store.ts'
+import {activityStore,pendingDevices} from '../platform/sync/activity-store.ts'
 
 const scope = {learnerId:'demo:River',language:'ja',courseId:'ja-aobane'}
 const device = '12-34'
@@ -97,4 +97,21 @@ test('IndexedDB detects gaps and duplicate receipts, and retirement removes orph
   const tombstone = {...journal(scope,device,1),retired:true}
   await store.write(1,tombstone)
   assert.deepEqual(await store.read(),{revision:2,value:tombstone})
+})
+
+test('independent native and guest queues can both resume for the same enrolled learner',async t=>{
+  const {IDBFactory,IDBKeyRange} = await import('fake-indexeddb')
+  const previous = globalThis.IDBKeyRange
+  globalThis.IDBKeyRange = IDBKeyRange
+  t.after(()=>{ if (previous) globalThis.IDBKeyRange = previous; else delete globalThis.IDBKeyRange })
+  const factory = new IDBFactory()
+  const other = {...scope,learnerId:'demo:Fern'}
+  for (const [owner,id] of [[scope,device],[scope,'reader-123'],[other,'reader-456']]) {
+    const state = journal(owner,id,1)
+    const item = {...event(1),...owner,deviceId:id,eventId:id+':1'}
+    state.queue.set(item.eventId,item)
+    await activityStore(owner,id,factory).write(0,state)
+  }
+  assert.deepEqual(await pendingDevices(scope,factory),[device,'reader-123'])
+  assert.deepEqual(await pendingDevices(other,factory),['reader-456'])
 })

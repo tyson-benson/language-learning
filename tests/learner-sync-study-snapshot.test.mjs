@@ -4,7 +4,7 @@ import test from 'node:test'
 import vm from 'node:vm'
 import {baseline,capture} from '../platform/guest-events.ts'
 import {project} from '../platform/sync/projection.ts'
-import {studySnapshot} from '../platform/sync/study-snapshot.ts'
+import {additionalDue,studySnapshot} from '../platform/sync/study-snapshot.ts'
 import {readCourse} from '../tools/course-reader.cjs'
 import {createPracticeSequence,createSessionProgress} from '../web/courses/ja/aobane/session-service.js'
 import ProgressIds from '../web/shared/progress-ids.js'
@@ -74,6 +74,52 @@ test('a second device resumes the authored turn and selected take without genera
   assert.deepEqual(progress,original)
 })
 
+async function resumeSequence(events) {
+  const ctx = context()
+  const {snapshot} = await studySnapshot(journal(events),ctx)
+  const steps = ctx.content.sequence(ctx.content.arrivals[8]).steps
+  const evidence = []
+  const player = createPracticeSequence(steps,snapshot.arrivals['B01-09'],{
+    resume:ProgressIds.resumeSteps,play:(_,finished)=>finished(),changed(){},heard(){},
+    checkpoint(state,steps,action) {
+      ProgressIds.markSteps(state,steps)
+      if (action) evidence.push(action)
+    }
+  })
+  return {player,evidence}
+}
+
+test('support on the first turn follows a resumed reply and clears at completion',async()=>{
+  const help = {type:'help',activityId:'A008',turnId:'T001',source:'transcript'}
+  const reply = {type:'practice',activityId:'A008',turnId:'T002'}
+  const {player,evidence} = await resumeSequence([help,reply])
+  const {round,turn,supported} = player.current()
+  assert.equal(supported,true)
+  assert.equal(round.text,true)
+  assert.equal(turn.text,undefined)
+  player.act({kind:'play'})
+  player.act({kind:'check'})
+  player.act({kind:'independent'})
+  assert.equal(evidence[0].outcome,'supported')
+  assert.equal(evidence[0].turnId,'T002')
+  const hint = await resumeSequence([reply,{...help,source:'hint',turnId:'T002'}])
+  assert.equal(hint.player.current().turn.hint,true)
+  assert.equal(hint.player.current().supported,true)
+  const retry = await resumeSequence([help,{type:'complete'},{...help,activityId:'A009'},reply])
+  assert.equal(retry.player.current().supported,false)
+})
+
+test('a miss keeps the next answer supported without inventing a wrong option',async()=>{
+  const {player,evidence} = await resumeSequence([
+    {type:'practice',activityId:'A001',turnId:'T001'},
+    {type:'attempt',activityId:'A001',skillId:'read',outcome:'miss'}
+  ])
+  const {task,round} = player.current()
+  assert.deepEqual(round.misses,[])
+  player.act({kind:'choose',choice:task.answer})
+  assert.equal(evidence[0].outcome,'supported')
+})
+
 test('special and short bookmarks use their active slugs and switch the dashboard track',async()=>{
   const ctx = context()
   const window = ctx.content.courseMap.aliases['lesson:window-seat']
@@ -121,6 +167,26 @@ test('station and pilot completions restore ungraded cards alongside replayed gr
   assert.equal(saved[0].type,'review')
   assert.equal(saved[0].sessionId,badge)
   assert.equal(saved[0].cardId,'R002')
+})
+
+test('history adds only new ungraded cards, matching the live queue without loading packages',async()=>{
+  const ctx = context()
+  const seed = {completed:[ren],reviewCount:1,cards:[{sessionId:ren,cardId:'R001',stage:1,dueAt:10}]}
+  const events = [
+    {type:'complete'},{type:'complete'},checkpoint,
+    {type:'practice',activityId:'A008',turnId:'T002'}
+  ]
+  const first = journal(events,seed)
+  assert.equal(additionalDue(journal([],seed),ctx),0)
+  assert.equal(additionalDue(first,ctx),2)
+  const progress = journal([...events,{type:'review',cardId:'R001',grade:2,stage:1,dueAt:10000}],seed)
+  const extra = additionalDue(progress,ctx)
+  assert.equal(extra,1)
+  assert.deepEqual(ctx.loads,[])
+  const {snapshot} = await studySnapshot(progress,ctx)
+  const due = Object.values(snapshot.cards).filter(card=>card.at<=1000)
+  assert.equal(progress.due.length+extra,due.length)
+  assert.equal(due.length,2)
 })
 
 test('an imported deck round trips reference, reader and pilot IDs without loading the guest store',async()=>{

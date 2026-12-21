@@ -1,10 +1,11 @@
 import type {GuestSyncSource, WrappedStore} from '../guest-store.ts'
 import type {Identity} from '../identity/session.ts'
 import {openActivity} from './activity.ts'
-import {activityStore, pendingDevice} from './activity-store.ts'
+import {activityStore, pendingDevices} from './activity-store.ts'
 import type {Schedule} from './device.ts'
 import {deviceKey} from './device-key.ts'
 import {accountSync} from './http.ts'
+import {additionalDue} from './study-snapshot.ts'
 import {studyWindow, type Study} from './study-window.ts'
 import {project} from './projection.ts'
 import {SyncError, type Issue} from './protocol.ts'
@@ -37,13 +38,14 @@ async function readerId(learnerId:string) {
   return 'reader-'+new Uint8Array(raw,1,16).join('-')
 }
 
-function totals(progress:ReturnType<typeof project>) {
+function totals(progress:ReturnType<typeof project>, study?:Study) {
+  const due = progress.due.length + (study ? additionalDue(progress,study.context) : 0)
   let next = Infinity
   for (const card of progress.cards.values()) next = Math.min(next,card.dueAt)
-  const date = Number.isFinite(next) && !progress.due.length ? ' · Next review '+new Date(next).toLocaleString() : ''
+  const date = Number.isFinite(next) && !due ? ' · Next review '+new Date(next).toLocaleString() : ''
   return 'Sessions complete '+progress.completed.size+' · Reviews '+progress.reviewCount+
     ' · Attempts '+progress.history.filter(e=>e.type==='attempt').length+
-    ' · Audio bookmarks '+progress.audio.size+' · Cards due '+progress.due.length+date
+    ' · Audio bookmarks '+progress.audio.size+' · Cards due '+due+date
 }
 
 // The profile verified this learner for the current session and enrolment.
@@ -105,7 +107,7 @@ export async function showHistory(host:HTMLElement, identity:Identity, learnerId
     let issue = error ?? client?.issue
     let account = ''
     if (!busy && !issue && client?.status==='synced') {
-      try { account = 'Account · '+totals(client.progress()) }
+      try { account = 'Account · '+totals(client.progress(),study) }
       catch { issue = 'invalid' }
     }
     if (issue==='deleted') { savedPending = 0; savedSync = undefined }
@@ -178,7 +180,7 @@ export async function showHistory(host:HTMLElement, identity:Identity, learnerId
     // A guest mirror keeps allocating its numeric IDs outside the session.
     // Account study always uses a separate, stable per-learner device.
     await connect(await readerId(learnerId))
-    try { await studyWindow(target,client!,session,review,render=>updateStudy=render) }
+    try { await studyWindow(target,client!,session,review,render=>updateStudy=render,()=>void identity.expire()) }
     finally { updateStudy = undefined }
     return sync()
   }
@@ -225,8 +227,12 @@ export async function showHistory(host:HTMLElement, identity:Identity, learnerId
   await run('Checking account activity…',async ()=>{
     const source = await store.syncSource().catch(()=>undefined)
     session.throwIfAborted()
-    const pending = await pendingDevice(scope)
-    await connect(pending ?? (source ? sourceDevice(source) : await readerId(learnerId)))
+    const pending = await pendingDevices(scope)
+    // A guest copy and a signed-in lesson can both be interrupted in
+    // different tabs. Drain each committed queue under its original device.
+    if (pending.length) {
+      for (const id of pending) await connect(id)
+    } else await connect(source ? sourceDevice(source) : await readerId(learnerId))
     return 'Account activity checked. Your guest save is separate.'
   })
 }

@@ -10,7 +10,7 @@ export type Study = {context:StudyContext; settings():Language | undefined}
 // The dialog retains the authenticated transport. The course gets only a
 // disposable projection and an evidence sink, never the token or guest store.
 export async function studyWindow(study:Study, client:Client, session:AbortSignal,
-  review:boolean, onChange:(render:()=>void)=>void) {
+  review:boolean, onChange:(render:()=>void)=>void, expire:()=>void) {
   const settings = study.settings()
   const revision = document.getElementById('learning-shell')?.dataset['revision']
   if (!settings || !revision || client.status!=='synced') throw new SyncError(client.issue ?? 'invalid')
@@ -45,6 +45,7 @@ export async function studyWindow(study:Study, client:Client, session:AbortSigna
   const active = () => !session.aborted && !closing && dialog.open
   function render() {
     if (!active()) return
+    if (client.issue==='expired' || client.issue==='deleted') return expire()
     const label = failed ? 'Save failed. Some changes may be lost.' :
       saving ? 'Saving on this device…' :
       client.issue ? 'Sync paused' : client.status==='synced' ? 'Synced' : 'Syncing…'
