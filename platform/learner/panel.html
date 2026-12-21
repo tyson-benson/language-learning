@@ -20,7 +20,7 @@
           <p class="hint">Anyone using this browser can try either profile and see its saved sample reviews. Use sample details only.</p>
           <div class="choices">
             @for (name of names; track name) {
-              <button class="btn outline" [disabled]="busy()" (click)="signIn(client,name)">Try {{name}}</button>
+              <button class="btn outline" [disabled]="busy()" (click)="signIn(client,'login',name)">Try {{name}}</button>
             }
           </div>
         }
@@ -28,10 +28,21 @@
     } @else {
       @if (identity()) {
         <button class="link" [disabled]="busy()" (click)="signOut(client)">Sign out</button>
+        <p class="hint">Save edits before switching. Closing this window ends access to the test profile here.</p>
+      } @else if (waitingForAccount()) {
+        <p role="status">Continue in the Microsoft window. If you closed it, cancel here to try again.</p>
+        <button class="link" (click)="cancelSignIn()">Cancel and return to guest</button>
       } @else {
-        <button class="link" [disabled]="busy()" (click)="signIn(client)">Sign in to a test profile</button>
+        <section class="accounts" aria-label="Learner accounts">
+          <strong>New to Aobane?</strong>
+          <p class="hint">Create a learner account with an email you can verify. Use a different address from any tenant admin account.</p>
+          <div class="choices">
+            <button class="btn outline" [disabled]="busy()" (click)="signIn(client,'create')">Create learner account</button>
+            <button class="link" [disabled]="busy()" (click)="signIn(client)">Sign in</button>
+          </div>
+          <p class="hint">Test profiles are temporary. Save guest edits before switching.</p>
+        </section>
       }
-      <p class="hint">Save edits before switching. Closing this window ends access to the test profile here.</p>
     }
   }
   <learner-profile #editor [context]="profile()" />

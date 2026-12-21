@@ -6,6 +6,18 @@ The API's test store can lose every profile on a restart. Course saves, review
 cards, backups and recordings stay on the device. Signing in does not transfer
 guest work or make a shared browser's guest data private.
 
+## Create a staging learner
+
+On the [staging studio](https://victorious-pond-040e23300.6.azurestaticapps.net/)
+open **Learner profile** and choose **Create learner account**. If Microsoft
+shows **Sign in**, choose **No account? Create one** before entering an email.
+Check for **Create account**, verify the code in your inbox and set a password.
+Use a separate email from the tenant creator to [preserve direct administrator access](https://learn.microsoft.com/entra/external-id/customers/troubleshooting-known-issues).
+
+Use **Sign in** for an existing learner. The app waits up to five minutes for a
+response. After closing the popup, choose **Cancel and return to guest** to retry.
+Entra keeps the account even if the staging API loses the temporary profile.
+
 ## Try simulated learners on Azure
 
 When the **demo** build is deployed, open the [staging studio](https://victorious-pond-040e23300.6.azurestaticapps.net/)

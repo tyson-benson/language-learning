@@ -81,6 +81,20 @@ test('the bundled External ID authority accepts only the expected GUID-based CIA
   await assert.rejects(discover('44444444-4444-4444-8444-444444444444'), {errorCode:'endpoints_resolution_error'})
 })
 
+test('registration requests the create prompt and only the profile scope', async () => {
+  const prompts = []
+  const client = create({async loginPopup(request) {
+    prompts.push(request)
+    if (prompts.length === 1) throw Error('Closed')
+    return {account}
+  }})
+  await assert.rejects(client.login('create'), /Sign-in did not complete/)
+  const signedIn = await client.login()
+  assert.deepEqual(prompts,[{scopes:[scope],prompt:'create'},{scopes:[scope],prompt:'login'}])
+  assert.equal(await signedIn.token(),'first-session')
+  client.dispose()
+})
+
 test('login requests the API scope and refresh is bound to the selected account', async () => {
   let prompt, refresh, signedOut
   const signin = create({

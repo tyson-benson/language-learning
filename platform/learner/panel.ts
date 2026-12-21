@@ -65,12 +65,15 @@ class LearnerPanel implements OnDestroy {
   dialog!: HTMLDialogElement
   applying = false
   private disposed = false
+  private authenticate?: Authenticate
+  readonly waitingForAccount = signal(false)
 
   formatted(ms: number) { return new Date(ms).toLocaleString() }
 
   async start(authenticate?: Authenticate) {
     if (this.panel === 'profile') {
       if (!authenticate) return
+      this.authenticate = authenticate
       try {
         const client = await authenticate()
         if (this.disposed) client.dispose()
@@ -101,12 +104,14 @@ class LearnerPanel implements OnDestroy {
     } finally { this.busy.set(false) }
   }
 
-  async signIn(client: ProfileProvider, name?: string) {
+  async signIn(client: ProfileProvider, prompt: 'login' | 'create' = 'login', demoName?: string) {
+    if (this.busy() || this.identity() || this.provider() !== client) return
     this.busy.set(true)
+    this.waitingForAccount.set(!client.demoNames)
     this.error.set('')
     try {
-      const identity = await client.login(name)
-      if (this.disposed) return
+      const identity = client.demoNames ? await client.login(demoName) : await client.login(prompt)
+      if (this.disposed || this.provider() !== client) return
       this.identity.set(identity)
       identity.session.addEventListener('abort', () => {
         this.guest.set(undefined)
@@ -121,9 +126,29 @@ class LearnerPanel implements OnDestroy {
         if (!this.busy()) this.error.set(identity.demo ? 'Demo session ended. Choose a profile to try again.'
           : 'Session ended. Sign in again to reopen your test profile.')
       }, {once:true})
-    } catch { this.error.set('Sign-in did not finish. Your guest profile is still available.') }
-    finally { this.busy.set(false) }
+    } catch {
+      if (!this.disposed && this.provider() === client)
+        this.error.set('Sign-in did not finish. Your guest profile is still available.')
+    } finally {
+      if (this.provider() === client) {
+        this.waitingForAccount.set(false)
+        this.busy.set(false)
+      }
+    }
   }
+
+  // The popup bridge can keep waiting after the window closes. Discard this
+  // client so a late reply cannot switch profiles or interrupt the next attempt.
+  cancelSignIn() {
+    const client = this.provider()
+    if (!client || !this.waitingForAccount()) return
+    this.provider.set(undefined)
+    client.dispose()
+    this.waitingForAccount.set(false)
+    this.busy.set(false)
+    void this.start(this.authenticate)
+  }
+
   async signOut(client: ProfileProvider) {
     this.busy.set(true)
     this.error.set('')
