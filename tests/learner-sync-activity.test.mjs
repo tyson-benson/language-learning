@@ -1,0 +1,173 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import Learning from '../web/shared/platform.js'
+import {openActivity} from '../platform/sync/activity.ts'
+import {Replica} from '../platform/sync/replica.ts'
+import {SyncError, batchLimit} from '../platform/sync/protocol.ts'
+
+const scope = {learnerId:'test:River',language:'ja',courseId:'ja-aobane'}
+const sessionId = 'B01-E01-S009'
+const review = {type:'review',cardId:'R001',grade:2,stage:1,dueAt:86401000}
+const card = {sessionId,cardId:'R001',dueAt:0,stage:0}
+function source(device,...actions) {
+  const key = 'guest:'+device+':0'
+  const guest = {...scope,learnerId:key}
+  return {key,baseline:{...guest,completed:[],cards:[card],reviewCount:0},
+    events:actions.map((e,i)=>({...guest,version:1,deviceId:device,eventId:device+':'+(i+1),
+      sequence:i+1,occurredAt:1000+i,revision:'first',sessionId,...e}))}
+}
+function memory() {
+  return {
+    read() { return structuredClone(this.record) },
+    async write(revision,value) {
+      if (revision!==(this.record?.revision ?? 0)) throw new SyncError('conflict')
+      this.record = structuredClone({revision:revision+1,value})
+    }
+  }
+}
+function fixture(t) {
+  const server = new Replica()
+  const store = memory()
+  const device = '12-34'
+  const open = async (options={},wrap=remote=>remote) => {
+    const login = new AbortController()
+    const id = options.device ?? device
+    t.after(()=>login.abort())
+    const transport = wrap(server.connect(scope,id,login.signal),login)
+    const client = await openActivity({scope,session:login.signal,generation:server.generation(scope),
+      store,device:id,transport,schedule:Learning.nextReview,...options})
+    return {client,login}
+  }
+  return {server,store,device,open}
+}
+
+test('copies real activity before delivery, retries a lost receipt across pages and preserves the guest',async t=>{
+  const {device,store,open} = fixture(t)
+  const input = source(device,review,{type:'practice',activityId:'A001'},
+    {type:'help',activityId:'A001',source:'hint'},
+    {type:'attempt',activityId:'A001',skillId:'listen',outcome:'supported'},
+    {type:'complete'}, {type:'checkpoint',chapterId:'C02',delivery:'practice',offsetMs:750},
+    ...Array.from({length:batchLimit},()=>({type:'active',durationMs:1000})))
+  const original = structuredClone(input)
+  const sent = []
+  const {client,login} = await open({},remote=>({...remote,async push(batch) {
+    assert.equal(store.record.value.queue.size,input.events.length)
+    assert.equal(batch.seed,undefined)
+    const ack = await remote.push(batch)
+    sent.push(ack.receipts)
+    if (sent.length===2) throw new SyncError('offline')
+    return ack
+  }}))
+  await client.setOnline(false)
+  await client.copy(input)
+  assert.equal(client.status,'queued')
+  assert.equal(client.pending,input.events.length)
+  assert.equal(sent.length,0)
+  await client.setOnline(true)
+  assert.equal(client.issue,'offline')
+  assert.equal(client.pending,6)
+  assert.equal(store.record.value.confirmed.size,batchLimit)
+  login.abort()
+  assert.throws(()=>client.progress())
+  const {client:back} = await open({},remote=>({...remote,async push(batch) {
+    const ack = await remote.push(batch)
+    sent.push(ack.receipts)
+    return ack
+  }}))
+  assert.equal(back.pending,6)
+  await back.sync()
+  await Promise.all([back.copy(input),back.sync()])
+  assert.equal(sent.length,3)
+  assert.deepEqual(sent[1],sent[2])
+  assert.equal(back.status,'synced')
+  assert.equal(back.pending,0)
+  const progress = back.progress()
+  assert.equal(progress.reviewCount,1)
+  assert.equal(progress.activeMs,batchLimit*1000)
+  assert.equal(progress.audio.get(sessionId).offsetMs,750)
+  assert.equal(progress.history.length,input.events.length)
+  assert.ok(progress.completed.has(sessionId))
+  assert.equal(progress.practice.size,0)
+  assert.equal(progress.history.filter(e=>e.type==='attempt').length,1)
+  assert.deepEqual(input,original)
+  const {client:fresh} = await open({device:'5',store:memory()})
+  await fresh.sync()
+  assert.deepEqual(fresh.progress(),progress)
+})
+
+test('keep a nonempty baseline once and reject another or altered evidence before delivery',async t=>{
+  const {device,open} = fixture(t)
+  const {client} = await open()
+  const input = source(device,review)
+  input.baseline.reviewCount = 2
+  input.baseline.cards = [{...card,stage:2}]
+  await client.copy(input)
+  await client.copy(input)
+  assert.equal(client.progress().reviewCount,3)
+  assert.equal([...client.progress().cards.values()][0].stage,3)
+  const changed = structuredClone(input)
+  changed.events[0].grade = 1
+  await assert.rejects(client.copy(changed),{issue:'conflict'})
+  const {client:other} = await open({device:'2',store:memory()})
+  await other.sync()
+  await assert.rejects(other.copy(source('2')),{issue:'conflict'})
+  const malformed = source(device,review)
+  malformed.events[0].learnerId = 'guest:2:0'
+  await assert.rejects(client.copy(malformed),{issue:'invalid'})
+  assert.equal(client.pending,0)
+  assert.equal(other.pending,0)
+})
+
+test('stop before upload on storage failure or stale tab, and fail closed on damaged journals',async t=>{
+  const {device,open,store} = fixture(t)
+  let sent = 0
+  const track = remote=>({...remote,push(batch) { sent++; return remote.push(batch) }})
+  const {client:old} = await open({},track)
+  const {client} = await open()
+  await client.setOnline(false)
+  await client.copy(source(device,review))
+  await assert.rejects(old.copy(source(device,review)),{issue:'conflict'})
+  await assert.rejects(old.sync(),{issue:'conflict'})
+  const full = {...memory(),async write() { throw Error('full') }}
+  const {client:failed} = await open({store:full},track)
+  await assert.rejects(failed.copy(source(device,review)),{issue:'invalid'})
+  assert.equal(failed.status,'invalid')
+  assert.equal(sent,0)
+  await assert.rejects(open({device:'123'}),{issue:'invalid'})
+  const good = store.read()
+  for (const damage of [
+    x=>x.receiptIds.push('missing'), x=>x.scope.language='zh', x=>x.lastSync=-1,
+    x=>x.queue.values().next().value.learnerId='other', x=>x.retired=true
+  ]) {
+    store.record = structuredClone(good)
+    damage(store.record.value)
+    await assert.rejects(open(),{issue:'invalid'})
+  }
+})
+
+test('sign-out during commit keeps work retryable and a reset retires both open and offline devices',async t=>{
+  const {device,server,open,store} = fixture(t)
+  const {client} = await open({},(remote,login)=>({...remote,async push(batch) {
+    const ack = await remote.push(batch)
+    login.abort()
+    return ack
+  }}))
+  await client.copy(source(device,review))
+  assert.equal(client.status,'expired')
+  assert.equal(store.record.value.queue.size,1)
+  const {client:next} = await open()
+  await next.sync()
+  assert.equal(next.progress().reviewCount,1)
+  const second = memory()
+  const {client:offline} = await open({device:'7',store:second})
+  await offline.setOnline(false)
+  await offline.copy(source('7',review))
+  server.reset(scope)
+  await next.sync()
+  assert.equal(next.status,'deleted')
+  assert.equal(store.record.value.confirmed.size,0)
+  await assert.rejects(open({device:'7',store:second}),{issue:'deleted'})
+  assert.equal(second.record.value.queue.size,0)
+  assert.equal(second.record.value.retired,true)
+  await assert.rejects(open(),{issue:'deleted'})
+})

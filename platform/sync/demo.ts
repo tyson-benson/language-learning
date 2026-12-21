@@ -4,7 +4,7 @@ import type {LearningScope} from '../learning-events.ts'
 import {Device, journal, progress, studyClock, type Schedule} from './device.ts'
 import {SyncError} from './protocol.ts'
 import {Replica} from './replica.ts'
-import {project} from './projection.ts'
+import {queueGuest} from './guest-copy.ts'
 import {recoverReviews, cardId, sessionId, type Location, type Slot, type SavedReviews} from './saved-reviews.ts'
 
 export type DemoView = ReturnType<ReturnType<typeof openDemo>['read']>
@@ -106,7 +106,12 @@ function run(name:string, session:AbortSignal, schedule:Schedule, update:()=>voi
     function read() {
       const result = progress(local.state,now(),schedule)
       const card = result.cards.get(JSON.stringify([sessionId,cardId]))
-      return {id, name:id === 'phone' ? 'Phone' : 'Laptop', online:device.online,
+      const copied = result.history.filter(e=>e.deviceId!=='phone' && e.deviceId!=='laptop')
+      const guest = local.state.seed || copied.length ? {
+        completed:result.completed.size, attempts:copied.filter(e=>e.type==='attempt').length,
+        bookmarks:result.audio.size, due:result.due.filter(c=>c.cardId!==cardId).length
+      } : undefined
+      return {id, guest, name:id === 'phone' ? 'Phone' : 'Laptop', online:device.online,
         status:saved?.error() ? 'Not saved' : saving ? 'Saving…' : states[device.status],
         busy:!!saving || device.status === 'syncing', pending:device.pending,
         last:local.state.lastSync, reviews:result.reviewCount, seconds:(result.activeMs ?? 0) / 1000,
@@ -159,17 +164,11 @@ function run(name:string, session:AbortSignal, schedule:Schedule, update:()=>voi
     async copy(source: GuestSyncSource) {
       session.throwIfAborted()
       if (saved) throw new SyncError('invalid')
-      const {key,baseline,events} = source
-      const deviceId = key.split(':')[1]
-      if (!deviceId || baseline.learnerId !== key || baseline.language !== scope.language ||
-          baseline.courseId !== scope.courseId || events.some(e => e.learnerId !== key))
-        throw new SyncError('invalid')
-      // Prove this guest history can be scheduled before accepting any of it.
-      project(events,{...scope,learnerId:key},now(),schedule,baseline)
+      const deviceId = source.key.split(':')[1]
+      if (!deviceId) throw new SyncError('invalid')
       const {state} = slot(scope,deviceId)
       const client = new Device(state,server.connect(scope,deviceId,session),session)
-      const {completed,cards,reviewCount} = baseline
-      client.queue(events.map(e => ({...e, learnerId:scope.learnerId})),{key, completed,cards,reviewCount})
+      queueGuest(client,scope,deviceId,source,schedule)
       await client.sync()
       session.throwIfAborted()
       if (client.status !== 'synced') throw new SyncError(client.issue ?? 'invalid')

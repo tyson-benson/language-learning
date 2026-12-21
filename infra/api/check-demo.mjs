@@ -215,6 +215,8 @@ try {
   await phone.reviews(0)
   // Only an explicit copy makes the guest totals appear in a demo.
   const saved = await guestStorage()
+  const summary = sync.locator('[data-guest-activity]')
+  assert.equal(await summary.count(),0)
   await button('Preview guest progress').click()
   const table = dialog.getByRole('table',{name:'Guest progress on this device'})
   await table.waitFor()
@@ -225,6 +227,11 @@ try {
     await dialog.getByText(/Copied to this demo/).waitFor()
     await phone.reviews(12)
     await laptop.reviews(12)
+    assert.equal(await summary.count(),2)
+    for (const text of await summary.allInnerTexts()) {
+      assert.match(text,/Lessons completed 1\b/)
+      assert.match(text,/Cards due 1\b/)
+    }
   }
   await sync.locator('[data-device=phone]').getByRole('checkbox',{name:'Lose next reply'}).check()
   await phone.click('Review card')
@@ -255,6 +262,8 @@ try {
     await tryProfile(name)
     await enrol()
     await button('Try saved device sync').click()
+    await sync.locator('[data-device=phone]').waitFor()
+    assert.equal(await summary.count(),0)
   }
   async function emptyDevices() {
     for (const device of [phone,laptop]) {
@@ -335,6 +344,12 @@ try {
   assert.deepEqual(errors,[])
   console.log((live?'Azure':'Bundled')+' demo passed at 320px. Two offline and online reviews converged across devices. Verified lost replies, repeated guest import, profile isolation, expiry, close, restart recovery, per-learner reset and guest storage. No API or external requests.')
 } finally { await browser.close() }
+
+// Exercise an injected local transport only against private, bundled files.
+if (!live) {
+  const {checkActivity} = await import('./check-activity.mjs')
+  await checkActivity(root)
+}
 
 // A reload can still reuse a live browser process. Start Chromium twice on
 // the same temporary profile without exporting or re-injecting saved data.

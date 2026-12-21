@@ -26,10 +26,13 @@ test('simulation uses the same guest baseline once, resumes on visibility and le
   const original = structuredClone(source)
   await demo.phone.toggle()
   await demo.copy(source)
+  const guest = {completed:1,attempts:0,bookmarks:0,due:1}
+  assert.deepEqual(demo.read().map(d=>d.guest),[undefined,guest])
   assert.deepEqual(demo.read().map(d=>d.reviews),[0,6])
   await demo.phone.toggle()
   await demo.copy(source)
   assert.deepEqual(demo.read().map(d=>d.reviews),[6,6])
+  assert.deepEqual(demo.read().map(d=>d.guest),[guest,guest])
   assert.deepEqual(source,original)
   assert.deepEqual(start('Fern',other.signal).read().map(d=>d.reviews),[0,0])
   await assert.rejects(demo.copy({...source, key:'guest:42-27:1'}))

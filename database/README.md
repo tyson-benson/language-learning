@@ -26,8 +26,9 @@ migration twice, retires it and reapplies it. It drops only its own test
 database on exit.
 
 The .NET tests create separate disposable databases on the same local
-instance. A generated reference compares the .NET replay to the studio's
-TypeScript rules. On other operating systems the LocalDB tests are skipped.
+instance. A generated reference compares .NET and SQL replay with the
+studio's [shared projection](../platform/sync/projection.ts) and
+[review scheduler](../web/shared/platform.js). On other operating systems the LocalDB tests are skipped.
 The comparison is skipped if the fixture variable is missing.
 
 ## Profile contract
@@ -84,12 +85,15 @@ access and retains the history.
 4. Pull up to 256 events after the previous course cursor, starting at zero.
    Persist the returned cursor only with the consumed page. One extra row
    tells the caller whether more events are available. Late evidence gets
-   a fresh receipt. Bookmarks and reviews use study time, device, sequence
-   and event ID to decide which entry wins.
+   a fresh receipt. Replay uses study time, ordinal device ID, numeric
+   sequence and ordinal event ID to order bookmarks and reviews.
 5. Read progress from the live course record. It includes completions,
    distinct saved senses, active time, audio and practice positions, review
-   totals and the latest schedule per card. A completion keeps its ordering
-   information so an earlier practice turn cannot reopen the session.
+   totals and the shared schedule per session and card. Every distinct
+   grade contributes in study order, starting at stage zero. SQL has no
+   imported summary baseline. Pulls preserve the device's original stage
+   and due time. A completion keeps its ordering information so an earlier
+   practice turn cannot reopen the session.
 
 ## Journal recovery
 
@@ -98,6 +102,14 @@ transaction refreshes a separate snapshot. Both records carry their learner,
 language, course and cursor. A missing or stale live record with existing
 history blocks new writes until it is rebuilt.
 
+- Before using an existing v1 course projection, run
+  `RebuildAsync(fromStart: true)` for that learner and course. The old
+  projection retained just the last review per card. Reading it or writing
+  new events against it fails closed. A full replay replaces both projection
+  records and leaves all v1 events and receipts untouched.
+- Version 2 stores each card's grades and ordering keys. This lets an
+  earlier grade change later intervals across a snapshot boundary. Both
+  projection records grow with the number of grades.
 - Use `RebuildAsync()` to replay events after the snapshot, or all events if
   there is no snapshot. A failed rebuild leaves the prior live state intact.
 - If a snapshot is invalid or suspect, use `RebuildAsync(fromStart: true)`

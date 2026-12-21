@@ -19,11 +19,12 @@ public sealed class LearningEvent
     public long? DurationMs { get; }
     public string? SenseId { get; }
     public string? CardId { get; }
+    public int? Grade { get; }
     public long? DueAt { get; }
     public long? Stage { get; }
     public string CanonicalJson { get; }
 
-    private const long MaxSafeInteger = 9_007_199_254_740_991;
+    internal const long MaxSafeInteger = 9_007_199_254_740_991;
     private static ArgumentException Invalid() => new("Invalid learning event.");
 
     internal static void RequireId(string value)
@@ -135,7 +136,7 @@ public sealed class LearningEvent
                 break;
             case "review":
                 CardId = Id("cardId");
-                Count("grade", 0, 2);
+                Grade = (int)Count("grade", 0, 2);
                 Stage = Count("stage");
                 DueAt = Count("dueAt");
                 break;

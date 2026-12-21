@@ -77,3 +77,19 @@ competing writes, an outage and a lost save response with simulated identities.
 Keep journal uploads off until [#1292](https://github.com/tyson-benson/language-learning/issues/1292)
 handles device conflicts and retries. Neither recovery from a local snapshot
 nor a successful migration replaces a hosted backup and restore rehearsal.
+
+## Review replay
+
+The browser and SQL projection order each card’s distinct grades by study
+time, device ID, sequence and event ID. A late grade can change the next
+review date. Each journal entry retains the original schedule the learner
+saw. The [parity fixture](../database/compare-replay.mjs) uses the studio
+scheduler to supply expected results for the .NET replay checks.
+
+Version 2 of the progress snapshot keeps the grade and ordering data needed
+to replay a card after a late arrival. It grows with the number of reviews.
+Rebuild older projections from the immutable journal with
+`RebuildAsync(fromStart: true)` before resuming writes. The migration does
+not change event evidence or receipts. The SQL test starts at stage zero.
+Import of an older guest summary and its initial card stages still requires
+a separate storage contract before hosted journal writes can be enabled.

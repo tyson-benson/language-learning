@@ -153,6 +153,40 @@ public class RecoveryTests(ITestOutputHelper log)
     }
 
     [Fact]
+    public async Task VersionOneProjectionRequiresFullReplayOfBothGrades()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = await LocalDatabase.CreateAsync();
+        var journal = Open(db);
+        await journal.RegisterDeviceAsync("phone", ct);
+        var earlier = Evidence(2);
+        var later = Evidence(2 + 12 * 24);
+        var receipts = await journal.AppendAsync("phone", [later, earlier], ct);
+        Assert.Equal(2, await journal.RebuildAsync(fromStart: true, ct));
+
+        // v1 kept only the last observed review and the total on each projection.
+        await db.ExecuteAsync("""
+            UPDATE dbo.LearnerProjection
+            SET ProgressJson = JSON_MODIFY(ProgressJson, 'strict $.Progress', JSON_QUERY(
+                N'{"version":1,"activeMs":null,"reviewCount":2,"completed":[],"senses":[],"latest":[' +
+                (SELECT EventJson FROM dbo.LearnerEvent WHERE ReceiptCursor = 1) + N']}'));
+            """);
+        await Assert.ThrowsAsync<InvalidDataException>(() => journal.ProgressAsync(ct));
+        await Assert.ThrowsAsync<InvalidDataException>(() => journal.AppendAsync("phone", [Evidence(0)], ct));
+        await Assert.ThrowsAsync<InvalidDataException>(() => journal.RebuildAsync(ct: ct));
+
+        Assert.Equal(2, await journal.RebuildAsync(fromStart: true, ct));
+        Assert.Equal(0, await journal.RebuildAsync(ct: ct));
+        var progress = await journal.ProgressAsync(ct);
+        Assert.Equal(2, progress.ReviewCount);
+        Assert.Equal(new CardSchedule(later.SessionId, later.CardId!, later.EventId, 2, later.OccurredAt + 3 * 86_400_000L),
+            progress.Review(later.SessionId, later.CardId!));
+        var page = await journal.PullAsync(ct: ct);
+        Assert.Equal(receipts, page.Events.Select(item => item.Receipt));
+        Assert.Equal(new[] { later.CanonicalJson, earlier.CanonicalJson }, page.Events.Select(item => item.Event.CanonicalJson));
+    }
+
+    [Fact]
     public async Task DatabaseOutageAndProjectionFailurePreserveTheLastCompleteWrite()
     {
         var ct = TestContext.Current.CancellationToken;

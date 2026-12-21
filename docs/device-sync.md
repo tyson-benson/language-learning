@@ -72,8 +72,17 @@ transaction. The baseline preserves earlier completion IDs, card schedules
 and review count. The later records carry stable IDs. A copy rechecks the
 preview, preserves the original guest save and never acknowledges or deletes
 its outbox. Repeating the import into the same demo adds only new records.
+Each device shows the lessons completed, attempts, audio bookmarks and
+cards due in the guest copy it has received. An offline device catches up
+when reconnected. The sample card has its own due date. Old audio positions
+without checkpoint events and cards added after the baseline but never
+graded stay in the guest save and are excluded from the copied totals.
+
 The simulation accepts one source baseline per learner and course. It
 rejects a different baseline to avoid double-counting pre-journal history.
+A new guest needs no baseline if there are no old completions or reviews and
+every saved card starts at stage zero, is due at time zero and has a grade
+in the copied events. This lets two new devices submit independent work.
 Account preferences, recordings, notes and raw browser snapshots are excluded.
 An import requires an intact, committed journal. If the browser reports
 conflicting copies, resolve them with **Restore progress** before previewing.
@@ -119,10 +128,36 @@ blocked. It also exits Chromium and reopens the same temporary browser profile
 to check that a queued review survives a full restart. The staging publisher
 repeats the test on Azure.
 
-Before enabling hosted sync, implement authenticated transport and durable
-queues for real activity, bind import and deletion generations to server
-storage, validate catalogue membership, and reconcile the SQL projection
-with deterministic grade replay. The existing SQL journal retains the
-original schedule from each observation. The shared replay calculation
-currently runs in the simulation. Rehearse device replacement and recovery
-with separate browsers and a hosted test database before storing real data.
+## Recover lesson activity in separate browsers
+
+Run `LEARNER_DEMO=1 npm run build` and `node infra/api/check-demo.mjs`
+with Chromium installed. Only the local check runs the
+[independent browser test](../infra/api/check-activity.mjs). It uses the
+regular lesson and review screens on a private origin. A Playwright binding
+connects each profile to one in-memory test replica. No binding, durable
+activity client or test account is shipped to the staging or public site.
+
+1. Ask for transcript help in *The badge mix-up*, complete a supported turn
+   and grade the first card **Good**. Keep the phone copy offline.
+2. Grade the same card **Good** in another browser a minute later. Upload
+   that grade first. Reconnect the phone, drop the successful reply and
+   end its login. Exit that browser process.
+3. Restart the phone and retry the same events. Check the original receipts
+   and every event ID. Both profiles and a third, empty profile must agree
+   on two reviews and a due date three days after the later grade.
+   The test compares the guest saves and outboxes before and after sync.
+
+The [activity client](../platform/sync/activity.ts) saves the queue before
+upload. [IndexedDB](../platform/sync/activity-store.ts) appends new confirmed
+events and replaces the cursor and remaining queue in one revision-checked
+transaction per learner, language, course and device. A failed write stops
+the client until reopened. An expired session leaves the last durable queue
+available for retry. A retired device cannot reuse its old journal.
+Startup still loads the full history for replay. The exercise copies a
+verified guest journal on demand. It does not enable automatic uploads.
+
+The [SQL replay check](learner-storage.md#review-replay) covers journal
+events independently. The next test needs a local API backed by the SQL
+journal, including legacy summaries, catalogue checks, registered devices
+and deletion generations. Keep hosted sync disabled until the complete
+path has been tested with authenticated sessions and database recovery.

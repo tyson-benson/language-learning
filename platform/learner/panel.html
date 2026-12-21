@@ -57,7 +57,14 @@
                   <div class="device-name"><strong>{{device.name}}</strong><span>{{device.online ? 'Online' : 'Offline'}}</span></div>
                   <div role="status" data-status>{{device.status}}@if (device.pending) { · {{device.pending}} pending}</div>
                   <p><b data-reviews>{{device.reviews}}</b> {{device.reviews === 1 ? 'review' : 'reviews'}} · {{device.seconds}} s studied</p>
-                  <div class="hint">Card due <b data-due>{{device.due ? formatted(device.due) : '—'}}</b></div>
+                  @if (device.guest; as guest) {
+                    <p class="hint" data-guest-activity>
+                      <strong>Copied guest activity</strong><br>
+                      Lessons completed {{guest.completed}} · Attempts {{guest.attempts}}<br>
+                      Audio bookmarks {{guest.bookmarks}} · Cards due {{guest.due}}
+                    </p>
+                  }
+                  <div class="hint">Sample card due <b data-due>{{device.due ? formatted(device.due) : '—'}}</b></div>
                   <div class="hint">Last sync {{device.last ? formatted(device.last) : '—'}}</div>
                   <button type="button" class="btn outline" [disabled]="locked || device.busy" (click)="client.review()">Review card</button>
                   <div class="links">
