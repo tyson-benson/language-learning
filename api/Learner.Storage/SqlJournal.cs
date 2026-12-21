@@ -11,7 +11,7 @@ public sealed class JournalConflictException() : Exception("An event ID was reus
 
 // One server-side instance per verified principal and course. No caller-supplied
 // learner ID, implicit device registration or dependency on a browser's guest ID.
-public sealed class SqlJournal
+public sealed partial class SqlJournal
 {
     internal const int PageSize = 256;
     internal const int SnapshotInterval = 1024;
@@ -81,6 +81,8 @@ public sealed class SqlJournal
 
     private sealed class Session(SqlJournal journal, SqlTransaction transaction, Guid owner)
     {
+        public Guid Owner => owner;
+
         public SqlCommand Command(string sql)
         {
             var command = new SqlCommand(sql, transaction.Connection, transaction);
@@ -174,20 +176,19 @@ public sealed class SqlJournal
         LearningEvent.RequireId(deviceId);
         return RunAsync(true, async session =>
         {
-            using var insert = session.Command("""
-                IF NOT EXISTS (SELECT 1 FROM dbo.LearnerDevice WHERE LearnerId = @owner AND DeviceId = @device)
-                    INSERT dbo.LearnerDevice (LearnerId, DeviceId) VALUES (@owner, @device);
-                """);
-            insert.Parameters.Add("@device", SqlDbType.NVarChar, 160).Value = deviceId;
-            return await insert.ExecuteNonQueryAsync(ct);
+            await RequireLegacyWriter(session, ct);
+            return await RegisterDeviceRow(session, deviceId, ct);
         }, ct);
     }
 
     public Task<IReadOnlyList<EventReceipt>> AppendAsync(string deviceId, IReadOnlyList<LearningEvent> batch,
-        CancellationToken ct = default)
+        CancellationToken ct = default) => AppendCore(deviceId, batch, null, ct);
+
+    private Task<IReadOnlyList<EventReceipt>> AppendCore(string deviceId, IReadOnlyList<LearningEvent> batch,
+        SyncRequest? sync, CancellationToken ct)
     {
         LearningEvent.RequireId(deviceId);
-        if (batch.Count is < 1 or > PageSize) throw new ArgumentOutOfRangeException(nameof(batch));
+        if (batch.Count > PageSize || (batch.Count == 0 && sync?.Seed == null)) throw new ArgumentOutOfRangeException(nameof(batch));
         var input = batch.ToArray();
         var unique = new Dictionary<string, LearningEvent>(StringComparer.Ordinal);
         foreach (var e in input)
@@ -200,6 +201,15 @@ public sealed class SqlJournal
 
         return RunAsync<IReadOnlyList<EventReceipt>>(true, async session =>
         {
+            GuestSeed? priorSeed = null;
+            if (sync == null) await RequireLegacyWriter(session, ct);
+            else
+            {
+                await CheckDevice(session, deviceId, sync.Generation, ct);
+                priorSeed = await LoadSeed(session, ct);
+                if (sync.Seed != null && priorSeed != null && priorSeed.CanonicalJson() != sync.Seed.CanonicalJson())
+                    throw new JournalConflictException();
+            }
             var receipts = new Dictionary<string, EventReceipt>(StringComparer.Ordinal);
             using var prior = session.Command("""
                 IF NOT EXISTS (SELECT 1 FROM dbo.LearnerDevice WHERE LearnerId = @owner AND DeviceId = @device)
@@ -222,10 +232,18 @@ public sealed class SqlJournal
             }
             catch (SqlException ex) when (ex.Number == 51022) { throw new UnauthorizedAccessException(); }
 
-            if (receipts.Count < unique.Count)
+            // Retried receipts can be older than the current cursor. Only a
+            // genuinely new event or first summary requires an exact match.
+            var addSeed = sync?.Seed != null && priorSeed == null;
+            var changed = receipts.Count < unique.Count || addSeed;
+            var last = await session.LastCursor(ct);
+            if (sync != null && (sync.After > last || (changed && sync.After != last)))
+                throw new JournalStaleException();
+
+            if (changed)
             {
                 var (cursor, progress) = await session.Load(false, ct);
-                if (cursor != await session.LastCursor(ct)) throw new InvalidDataException("Rebuild the course first.");
+                if (cursor != last) throw new InvalidDataException("Rebuild the course first.");
                 long received = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
                 var pending = new List<string>();
                 foreach (var e in input)
@@ -250,8 +268,20 @@ public sealed class SqlJournal
                 append.Parameters.Add("@received", SqlDbType.BigInt).Value = received;
                 append.Parameters.Add("@device", SqlDbType.NVarChar, 160).Value = deviceId;
                 append.Parameters.Add("@batch", SqlDbType.NVarChar, -1).Value = JsonSerializer.Serialize(pending);
-                await append.ExecuteNonQueryAsync(ct);
-                await session.Save(cursor + pending.Count, progress, ct);
+                if (pending.Count != 0)
+                {
+                    await append.ExecuteNonQueryAsync(ct);
+                    await session.Save(cursor + pending.Count, progress, ct);
+                }
+
+                // The snapshot remains purely event-derived. Check the combined
+                // result in this transaction, even on a summary-only import.
+                if ((priorSeed ?? sync?.Seed) is { } seed)
+                {
+                    try { progress.ApplySeed(seed); }
+                    catch (InvalidDataException) { throw new ArgumentException("Invalid combined progress."); }
+                    if (addSeed) await SaveSeed(session, deviceId, seed, ct);
+                }
             }
             return input.Select(e => receipts[e.EventId]).ToArray();
         }, ct);

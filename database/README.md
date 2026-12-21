@@ -115,10 +115,37 @@ history blocks new writes until it is rebuilt.
 - If a snapshot is invalid or suspect, use `RebuildAsync(fromStart: true)`
   to replace both records from the immutable evidence. Never infer a new
   learner or empty course from a database failure.
-- To roll back, drain callers and run [002-journal.down.sql](002-journal.down.sql)
+- To roll back, drain callers, retire 003 if active, then run [002-journal.down.sql](002-journal.down.sql)
   before retiring 001. It marks the journal inactive, retains receipts and
   keeps the immutability trigger. Reapply in ascending order and verify
   receipts and progress before reopening access.
 
 See the [storage rehearsal](../docs/learner-storage.md) for query measurements
 and the checks still required before any hosted writes.
+
+## 003 · Local device sync
+
+Apply [003-sync.up.sql](003-sync.up.sql) to a disposable 002 database.
+Use the same connection for each script. A registered device is scoped to a
+learner, language and course. Only generation 1 is supported. Self-retirement
+leaves a permanent record and preserves all accepted events. A replacement
+device needs a different ID. Its first pull returns the frozen guest summary
+and up to 64 events. Subsequent pages include the summary even when there
+are no new events.
+
+- Use `RegisterSyncDeviceAsync`, `PushAsync`, `ReadSyncAsync`,
+  `SyncProgressAsync` and `RetireSyncDeviceAsync` for the sync path. Once
+  003 has been applied the earlier device and append methods reject writes,
+  including during rollback. Direct journal reads and rebuilds are for
+  storage maintenance. Only the sync view includes the baseline.
+- The first distinct batch or summary requires the current cursor.
+  Identical retries return the original receipts. A summary has no cursor
+  of its own. A conflicting summary or reused ID rejects the transaction.
+  Requests are limited to 512 KiB, including any baseline. A larger import
+  must remain local until a bounded import protocol exists.
+- To disable sync, stop the local host and run
+  [003-sync.down.sql](003-sync.down.sql). Reapply 003 to resume. Never
+  roll back to a writer that ignores retired devices. To test the legacy
+  002 writer use a separate disposable database.
+
+See the [browser and SQL checks](../docs/device-sync.md#recover-through-the-local-sql-api).

@@ -75,8 +75,8 @@ The [SQL profile adapter](learner-api.md#exercise-the-sql-adapter) is off by
 default. Windows CI exercises profile persistence across worker instances,
 competing writes, an outage and a lost save response with simulated identities.
 Keep journal uploads off until [#1292](https://github.com/tyson-benson/language-learning/issues/1292)
-handles device conflicts and retries. Neither recovery from a local snapshot
-nor a successful migration replaces a hosted backup and restore rehearsal.
+has covered catalogue validation, account reset and real device enrolment.
+A hosted backup and restore rehearsal is still required.
 
 ## Review replay
 
@@ -90,6 +90,15 @@ Version 2 of the progress snapshot keeps the grade and ordering data needed
 to replay a card after a late arrival. It grows with the number of reviews.
 Rebuild older projections from the immutable journal with
 `RebuildAsync(fromStart: true)` before resuming writes. The migration does
-not change event evidence or receipts. The SQL test starts at stage zero.
-Import of an older guest summary and its initial card stages still requires
-a separate storage contract before hosted journal writes can be enabled.
+not change event evidence or receipts. The original SQL projection starts at stage zero.
+With [migration 003](../database/003-sync.up.sql), a separate immutable
+guest summary supplies starting stages, completions and counts for the
+[device view](../api/Learner.Storage/SqlSync.cs). Late imports can change
+the schedule even when another device has already caught up. The journal
+snapshot stays independent so a rebuild cannot count the summary twice.
+
+The [local browser rehearsal](device-sync.md#recover-through-the-local-sql-api)
+tests the complete loopback path with synthetic identities. The course
+device, summary and event writes share the journal's learner lock. A
+retirement record survives migration rollback. Keep the journal route
+unmapped outside the test host.
