@@ -3,6 +3,10 @@
 import {checkedProfile, newProfile, type Profile} from '../profile/model.ts'
 import type {DemoSignIn} from './session.ts'
 
+import {openDemo} from '../sync/demo.ts'
+import type {Schedule} from '../sync/device.ts'
+
+declare const Learning: {nextReview:Schedule}
 const stage = 'https://victorious-pond-040e23300.6.azurestaticapps.net'
 const names = ['River','Fern'] as const
 const profiles = new Map<string, Profile>()
@@ -26,6 +30,12 @@ export async function prepare(): Promise<DemoSignIn> {
       let snapshot: Profile | undefined
       return {
         demo:name, session,
+        openSync(update) {
+          session.throwIfAborted()
+          if (!profiles.get(name)?.enrolments.some(e => e.course === 'ja-aobane' && e.language === 'ja'))
+            throw Error('Save enrolment first')
+          return openDemo(name,session,Learning.nextReview,update)
+        },
         async expire() { if (active === controller) end() },
         store:{
           async load() {

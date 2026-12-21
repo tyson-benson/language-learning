@@ -4,11 +4,13 @@ import {replayLearning, type LearningEvent, type LegacySummary} from './learning
 type Health = 'opening' | 'mirrored' | 'local-only' | 'conflict' | 'invalid' | 'unavailable' | 'closed'
 type Store = { key: string; load(fresh: () => object): object; save(state: object): boolean }
 type CheckSnapshot = (snapshot: object, source: 'local' | 'mirror') => Promise<boolean>
+export type GuestSyncSource = {key: string; baseline: LegacySummary; events: LearningEvent[]}
 export interface WrappedStore extends Store {
   readonly health: Health
   save(state: object, actions?: readonly Action[]): boolean
   reset(state: object): boolean
   backup(): Promise<string>
+  syncSource(): Promise<GuestSyncSource>
   recovery(checkSnapshot?: CheckSnapshot): Promise<Recovery>
   close(): Promise<void>
   flush(): Promise<void>
@@ -141,21 +143,53 @@ function connect(key: string): Promise<Connection | undefined> {
 type Pending = {events: LearningEvent[]; baseline?: LegacySummary}
 type JournalStamp = Stamp & {pending?: Pending}
 
-function readPending(stamp: JournalStamp | undefined, course: Course): Pending {
-  const pending = stamp?.pending
-  if (!pending || !stamp) return {events:[]}
-  const learnerId = 'guest:'+stamp.id+':'+(stamp.resetAt ?? 0)
-  if (!Array.isArray(pending.events)) throw Error('Invalid pending records')
+function generation(stamp: Stamp) {
+  return 'guest:'+stamp.id+':'+(stamp.resetAt ?? 0)
+}
+
+function checkEvents(events: LearningEvent[], stamp: Stamp, course: Course) {
+  const learnerId = generation(stamp)
+  if (!Array.isArray(events)) throw Error('Invalid journal records')
   let last = 0
-  for (const event of pending.events) {
+  for (const event of events) {
     validateEvent(event)
     if (event.courseId!==course.id || event.language!==course.language || event.learnerId!==learnerId ||
         event.deviceId!==stamp.id || event.sequence<=last || event.sequence>stamp.sequence ||
-        event.eventId!==stamp.id+':'+event.sequence) throw Error('Invalid pending event scope')
+        event.eventId!==stamp.id+':'+event.sequence) throw Error('Invalid journal event scope')
     last = event.sequence
   }
-  if (pending.baseline) replayLearning([], {courseId:course.id, language:course.language,learnerId}, 0, pending.baseline)
+}
+
+function readPending(stamp: JournalStamp | undefined, course: Course): Pending {
+  const pending = stamp?.pending
+  if (!pending || !stamp) return {events:[]}
+  checkEvents(pending.events,stamp,course)
+  if (pending.baseline) replayLearning([], {courseId:course.id, language:course.language,learnerId:generation(stamp)}, 0, pending.baseline)
   return pending
+}
+
+// A baseline may contain pre-journal totals. Copy only the typed summary
+// fields, never an arbitrary object read from browser storage.
+function checkedBaseline(value: unknown, stamp: Stamp, course: Course): LegacySummary {
+  const learnerId = generation(stamp)
+  const invalid = 'Invalid guest baseline'
+  if (!object(value) || value.learnerId!==learnerId || !id(learnerId) ||
+      value.language!==course.language || value.courseId!==course.id ||
+      !counter(value.reviewCount) || Object.keys(value).length!==6 ||
+      !Array.isArray(value.completed) || Object.keys(value.completed).length!==value.completed.length ||
+      !Array.isArray(value.cards) || Object.keys(value.cards).length!==value.cards.length) throw Error(invalid)
+  const completed = Array.from(value.completed, item => {
+    if (!id(item)) throw Error(invalid)
+    return item
+  })
+  const cards = Array.from(value.cards, card => {
+    if (!object(card) || Object.keys(card).length!==4 || !id(card.sessionId) || !id(card.cardId) ||
+        !counter(card.stage) || !counter(card.dueAt)) throw Error(invalid)
+    return {sessionId:card.sessionId,cardId:card.cardId,stage:card.stage,dueAt:card.dueAt}
+  })
+  if (new Set(completed).size!==completed.length ||
+      new Set(cards.map(c => JSON.stringify([c.sessionId,c.cardId]))).size!==cards.length) throw Error(invalid)
+  return {learnerId, language:course.language, courseId:course.id, completed,cards,reviewCount:value.reviewCount}
 }
 
 // Keep the latest unsent position per session, including when IndexedDB is
@@ -314,6 +348,48 @@ export async function openGuestStore(store: Store, course: Course): Promise<Wrap
     } catch { state = 'invalid'; return false }
   }
 
+  // Read a single confirmed generation for an explicit import. The outbox
+  // can contain v1 records and coalesced positions. Only the journal has the
+  // immutable v2 evidence. A demo acknowledgement never drains either store.
+  async function syncSource(): Promise<GuestSyncSource> {
+    const raw = expected
+    const unavailable = 'No verified guest journal to import'
+    await pending
+    const unchanged = () => !restoring && state==='mirrored' && current() && raw===expected && raw===mirrored
+    if (!link || !hasBaseline || !raw || !unchanged()) throw Error(unavailable)
+    const snapshot = decode(raw)
+    const stamp = snapshot.guestMirror
+    if (!stamp) throw Error(unavailable)
+    return new Promise((resolve,reject) => {
+      const tx = link.db.transaction(['progress','events'],'readonly')
+      const progress = tx.objectStore('progress')
+      const journal = tx.objectStore('events')
+      const saved = progress.get('current')
+      const summary = progress.get('baseline')
+      const keys = journal.getAllKeys()
+      const records = journal.getAll()
+      tx.onabort = () => reject(Error(unavailable))
+      tx.oncomplete = () => {
+        try {
+          if (saved.result!==raw || !unchanged()) throw Error(unavailable)
+          const initial = checkedBaseline(summary.result,stamp,course)
+          const events: LearningEvent[] = records.result
+          if (events.some((e,i) => !object(e) || keys.result[i]!==e.eventId)) throw Error(unavailable)
+          // Keys sort lexically. Skipped sequences are valid after offline
+          // checkpoint coalescing, a v1 migration or an explicit reset.
+          events.sort((a,b) => a.sequence-b.sequence)
+          checkEvents(events,stamp,course)
+          const ids = new Set(keys.result)
+          const reviews = events.filter(e => e.type==='review').length
+          if ((events.length && events.at(-1)!.sequence!==stamp.sequence) ||
+              readPending(stamp,course).events.some(e => !ids.has(e.eventId)) ||
+              initial.reviewCount+reviews!==(snapshot.history ?? 0)) throw Error(unavailable)
+          resolve({key:initial.learnerId, baseline:initial, events})
+        } catch { reject(Error(unavailable)) }
+      }
+    })
+  }
+
   // A preview is bound to the exact pair of saves the learner inspected.
   // Never fill in a missing primary or resolve a conflict on boot.
   async function recovery(checkSnapshot?: CheckSnapshot): Promise<Recovery> {
@@ -428,7 +504,7 @@ export async function openGuestStore(store: Store, course: Course): Promise<Wrap
   }
 
   return {
-    recovery,
+    recovery, syncSource,
     key, get health() { current(); return state },
     load(fresh) {
       if (!previous || !current()) return fresh()

@@ -3,7 +3,8 @@ import {attachFeature} from '../shared/feature.ts'
 import {LearnerDashboard} from '../dashboard/dashboard.ts'
 import type {AobaneReader} from '../aobane/adapter.ts'
 import {inspectProgress, InvalidProgress, type RecoveryContext} from '../aobane/recovery.ts'
-import type {Candidate, Recovery, WrappedStore} from '../guest-store.ts'
+import type {DemoSession, DemoView} from '../sync/demo.ts'
+import type {Candidate, GuestSyncSource, Recovery, WrappedStore} from '../guest-store.ts'
 import {LearnerProfile, type ProfileContext} from '../profile/profile.ts'
 import type {ProfileIdentity, ProfileProvider} from '../identity/session.ts'
 import {previewGuest, type GuestPreview} from './guest-preview.ts'
@@ -38,6 +39,11 @@ class LearnerPanel implements OnDestroy {
   readonly identity = signal<ProfileIdentity | undefined>(undefined)
   readonly provider = signal<ProfileProvider | undefined>(undefined)
   readonly guest = signal<GuestPreview | {status:'loading'} | undefined>(undefined)
+  trial?: DemoSession
+  readonly devices = signal<DemoView>([])
+  readonly copyStatus = signal('')
+  readonly copying = signal(false)
+  source?: GuestSyncSource
   readonly profile = computed<ProfileContext>(() => {
     const identity = this.identity()
     const {courseId} = this.context.profile
@@ -101,6 +107,11 @@ class LearnerPanel implements OnDestroy {
       this.identity.set(identity)
       identity.session.addEventListener('abort', () => {
         this.guest.set(undefined)
+        this.trial = undefined
+        this.source = undefined
+        this.devices.set([])
+        this.copyStatus.set('')
+        this.copying.set(false)
         this.identity.set(undefined)
         if (!this.busy()) this.error.set(identity.demo ? 'Demo session ended. Choose a profile to try again.'
           : 'Session ended. Sign in again to reopen your test profile.')
@@ -116,8 +127,41 @@ class LearnerPanel implements OnDestroy {
     finally { this.busy.set(false) }
   }
 
+  simulate(account: ProfileIdentity) {
+    if (account.demo === undefined || account !== this.identity() || this.trial || account.session.aborted) return
+    const refresh = () => {
+      if (account === this.identity() && this.trial && !account.session.aborted) this.devices.set(this.trial.read())
+    }
+    this.trial = account.openSync(refresh)
+    refresh()
+  }
+
+  async copyGuest(account: ProfileIdentity) {
+    const trial = this.trial, source = this.source
+    if (!trial || !source || this.copying() || account !== this.identity() || account.session.aborted) return
+    this.copying.set(true)
+    this.copyStatus.set('Checking the preview…')
+    try {
+      const current = await this.context.store.syncSource()
+      if (trial !== this.trial || source !== this.source || account.session.aborted) return
+      if (JSON.stringify(current) !== JSON.stringify(source)) {
+        this.source = undefined
+        this.copyStatus.set('The guest save changed. Hide and preview it again.')
+        return
+      }
+      await trial.copy(current)
+      if (trial === this.trial) this.copyStatus.set('Copied to this demo. Reconnecting will update offline devices.')
+    } catch {
+      if (trial === this.trial) this.copyStatus.set('Copy unavailable. Check the guest save or reload to reset the demo.')
+    } finally {
+      if (trial === this.trial) this.copying.set(false)
+    }
+  }
+
   async toggleGuest(account: ProfileIdentity) {
     if (account !== this.identity() || account.session.aborted || this.disposed) return
+    this.source = undefined
+    this.copyStatus.set('')
     if (this.guest()) {
       this.guest.set(undefined)
       return
@@ -126,7 +170,12 @@ class LearnerPanel implements OnDestroy {
     const request = {status:'loading'} as const
     this.guest.set(request)
     const result = await previewGuest(this.context, account.session)
-    if (this.guest() === request && this.identity() === account) this.guest.set(result)
+    const source = result?.status === 'ready' && account.demo
+      ? await this.context.store.syncSource().catch(() => undefined) : undefined
+    if (this.guest() === request && this.identity() === account && !account.session.aborted) {
+      this.source = source
+      this.guest.set(result)
+    }
   }
 
   async choose(label: string, source: Candidate | File) {
