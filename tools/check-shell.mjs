@@ -84,7 +84,13 @@ async function startReference() {
   referenceServer = serve(await verifiedBuild('--reference','reference'))
   return await listen(referenceServer)+'/'
 }
-const browser = await browserType.launch({executablePath:process.env[engine.toUpperCase()+'_PATH']})
+const browser = await browserType.launch({
+  executablePath:process.env[engine.toUpperCase()+'_PATH'],
+  // Repaint full tiles for the pinned comparison. The two mobile dialogs
+  // have different scroll extents below the visible form. Reusing partial
+  // tiles can leave different edge pixels on the same rounded control.
+  args:engine === 'chromium' && process.argv.includes('--reference') ? ['--disable-partial-raster'] : []
+})
 const errors = []
 const key = 'language-learning.ja-aobane.v1'
 async function run() {
