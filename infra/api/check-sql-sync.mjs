@@ -187,6 +187,16 @@ async function checkRetiredOnRestart(page,learnerId,device,token,confirmed) {
   assert.deepEqual(cold,[confirmed,'deleted',true,0,0,undefined])
 }
 
+// Expire the SQL tickets without advancing the login clock or exposing
+// any test controller credential to the browser.
+async function expireTickets() {
+  const result = await fetch(origin+'/fixture/expire-tickets',{
+    method:'POST',redirect:'error',signal:AbortSignal.timeout(30000),
+    headers:{'X-Fixture-Reset':config.resetKey}
+  })
+  assert.equal(result.status,204)
+}
+
 async function checkStudyReset() {
   const empty = {status:'synced',pending:0,count:0,completed:[],cards:[],history:[]}
   const owner = otherId
@@ -213,6 +223,7 @@ async function checkStudyReset() {
     method:'POST',redirect:'error',signal:AbortSignal.timeout(30000),headers
   })
   assert.equal((await resetFern({})).status,401)
+  await expireTickets()
   const reset = await resetFern({'X-Fixture-Reset':config.resetKey})
   assert.equal(reset.status,200)
   const {generation} = await reset.json()
@@ -255,12 +266,18 @@ try {
   await laptop.evaluate(source=>client.copy(source),second)
   assert.equal((await recover(laptop)).count,1)
 
+  await expireTickets()
+  const renewals = []
+  const record = request=>renewals.push(new URL(request.url()).pathname.split('/').at(-1))
+  phone.on('request',record)
   const lost = await phone.evaluate(async ()=>{
     await client.setOnline(true)
     const result = {cursors,reply:window.reply,issue:client.issue,pending:client.pending}
     login.abort() // stop automatic retry before reloading the tab
     return result
   })
+  phone.off('request',record)
+  assert.deepEqual(renewals,['push','challenge','register','push','pull','push'])
   assert.deepEqual(lost.cursors,[0,1])
   assert.equal(lost.issue,'offline')
   assert.equal(lost.pending,4)
@@ -280,6 +297,7 @@ try {
   assert.deepEqual(await recover(laptop),shared)
   assert.deepEqual(await guestData(phone),original)
   assert.deepEqual(await guestData(laptop),laptopSave)
+  console.log('SQL device renewal passed. Reconnected phone and laptop kept both grades after ticket expiry.')
 
   await phone.evaluate(()=>client.setOnline(false))
   const pending = await grade(phone,'11-22',late+60000)

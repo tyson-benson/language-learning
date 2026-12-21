@@ -225,9 +225,58 @@ exercises this protocol. Keep staging on the profile procedure.
 - A browser that has lost its key or has an older unkeyed registration
   needs a new ID. Never replace a binding or let a pre-005 writer connect.
   Maintenance reads and the test controller remain separate from browser access.
-- To suspend journal access, drain callers and run [005-devices.down.sql](005-devices.down.sql).
+- To suspend journal access, drain callers, retire 006 if active and run [005-devices.down.sql](005-devices.down.sql).
   The keys and retirement records stay in place. Reapply 005 before resuming.
 
 Run `dotnet test api/Learner.Storage.Tests -c Release --filter FullyQualifiedName~DeviceBindingTests`
 on Windows with LocalDB to check concurrent registration, upgrades,
 retirement, rollback and recovery after a restore.
+
+### Reconcile device retirements
+
+The [LocalDB exercise](../api/Learner.Storage.Tests/LocalDeviceLedger.cs)
+adds course-specific retirement receipts to the reset ledger for a fixed
+set of synthetic learners. Attach the ledger after enrolment and before
+backup. The receipt, per-learner count and retirement commit together.
+A missing ledger prevents a successful retirement. An offline or incomplete
+ledger prevents verification of the restored copy.
+
+Reconcile account resets first. The isolated copy checks the learner,
+generation, device ID, course and public key against recorded retirements.
+For a device registered and retired after backup it inserts an already
+retired registration. The original ID stays reserved. Running the check
+again preserves the result. A course retirement leaves other courses
+available. An account reset retires old IDs across courses.
+
+The companion database shares the LocalDB instance. The tests do not
+establish recovery from loss of that instance, restore post-backup grades
+or track new learners after the exercise starts. Keep a real restore
+isolated until the complete affected population has been verified.
+
+## 006 · Shared device sessions
+
+Apply [006-sessions.up.sql](006-sessions.up.sql) to a disposable database
+with 005 active and workers stopped. The [loopback API](../api/Learner.Api/SqlDeviceSessions.cs)
+uses the same deployment ID on each worker. Keep this ID in server
+configuration. Choose a new ID for each restored environment. No hosted
+route, permissions or worker configuration are installed by this exercise.
+
+- SQL records hashes of the random tokens and their authenticated scope,
+  the database name, learner ID, device ID and expiry. A ticket also carries
+  the registered public key. Bearer tokens and private keys stay out of SQL.
+- A worker atomically consumes a challenge before verifying the response.
+  It expires after 60 seconds. A ticket expires after five minutes. A new
+  worker in the same deployment can resume the request. The journal still
+  checks enrolment, generation, key and retirement in its transaction.
+- SQL time controls expiry. Each learner may have up to 64 outstanding
+  challenges and 64 active tickets. Issuance removes up to 128 expired rows.
+  Expired rows grant no access even if the database is idle.
+- To suspend shared sessions, drain all workers and run
+  [006-sessions.down.sql](006-sessions.down.sql). This clears temporary
+  sessions and retains bindings and history. Reapply 006 before reconnecting.
+  Use a new deployment ID and clear temporary sessions on any restore,
+  including one that reuses a database name.
+
+Run `dotnet test api/Learner.Api.Tests -c Release --filter FullyQualifiedName~Workers`
+for the worker handover and outage checks. The full API suite adds capacity,
+restored-session rejection and the [browser journey](../docs/device-sync.md#recover-through-the-local-sql-api).

@@ -41,61 +41,85 @@ public partial class ProfileTests
         public override DateTimeOffset GetUtcNow() => Now;
     }
 
+    // Parser and clock tests run without LocalDB. Only the test assembly
+    // includes this single-threaded session store.
+    private sealed class TestDeviceSessions(TimeProvider time) : IDeviceSessions
+    {
+        private readonly Dictionary<string, (DeviceTarget Target, DeviceSession Session, DateTimeOffset Until)> entries = new();
+
+        public Task StoreAsync(DeviceTarget target, string token, DeviceSession session, CancellationToken ct)
+        {
+            entries.Add(token, (target, session, time.GetUtcNow().AddMinutes(session.PublicKey == null ? 1 : 5)));
+            return Task.CompletedTask;
+        }
+
+        public Task<DeviceSession> ReadAsync(DeviceTarget target, string token, bool challenge, CancellationToken ct)
+        {
+            if (token == null || !entries.TryGetValue(token, out var entry) || (entry.Session.PublicKey == null) != challenge)
+                throw new UnauthorizedAccessException();
+            if (challenge) entries.Remove(token);
+            if (entry.Target != target || entry.Until <= time.GetUtcNow()) throw new UnauthorizedAccessException();
+            return Task.FromResult(entry.Session);
+        }
+    }
+
     [Fact]
-    public void ProofIsSingleUseAndTicketsAreShortLivedAndScoped()
+    public async Task ProofIsSingleUseAndTicketsAreShortLivedAndScoped()
     {
         var clock = new Clock();
-        var devices = new JournalDevices(clock);
+        var ct = TestContext.Current.CancellationToken;
+        var devices = new JournalDevices(new TestDeviceSessions(clock));
         var target = new DeviceTarget(new(Issuer, "Alice"), "ja", "ja-aobane", 1);
         var owner = Guid.NewGuid();
         using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         var spki = Convert.ToBase64String(key.ExportSubjectPublicKeyInfo());
-        string Begin() => devices.Begin(target, owner, "12-34");
-        DeviceLogin Prove(string nonce) => devices.Prove(target, "12-34", nonce, spki, SignChallenge(key, nonce));
+        Task<string> Begin() => devices.BeginAsync(target, owner, "12-34", ct);
+        Task<DeviceLogin> Prove(string nonce) => devices.ProveAsync(target, "12-34", nonce, spki, SignChallenge(key, nonce), ct);
 
-        var first = Begin();
-        var login = Prove(first);
+        var first = await Begin();
+        var login = await Prove(first);
         Assert.Equal(owner, login.Binding.LearnerId);
-        Assert.Throws<UnauthorizedAccessException>(() => Prove(first));
-        var ticket = devices.Grant(login);
-        Assert.Equal(login.Binding, devices.Resolve(target, ticket));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => Prove(first));
+        var ticket = await devices.GrantAsync(login, ct);
+        Assert.Equal(login.Binding, await devices.ResolveAsync(target, ticket, ct));
         foreach (var mismatch in new[]
         {
             target with { Identity = new(Issuer, "alice") }, target with { Identity = new("another", "Alice") },
             target with { Language = "zh" }, target with { CourseId = "ja-other" }, target with { Generation = 2 }
         })
         {
-            Assert.Throws<UnauthorizedAccessException>(() => devices.Resolve(mismatch, ticket));
-            var attempt = Begin();
-            Assert.Throws<UnauthorizedAccessException>(() =>
-                devices.Prove(mismatch, "12-34", attempt, spki, SignChallenge(key, attempt)));
+            await Assert.ThrowsAsync<UnauthorizedAccessException>(() => devices.ResolveAsync(mismatch, ticket, ct));
+            var attempt = await Begin();
+            await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+                devices.ProveAsync(mismatch, "12-34", attempt, spki, SignChallenge(key, attempt), ct));
         }
 
-        var swapped = Begin();
-        Assert.Throws<UnauthorizedAccessException>(() =>
-            devices.Prove(target, "33-44", swapped, spki, SignChallenge(key, swapped)));
-        var invalid = Begin();
-        Assert.Throws<UnauthorizedAccessException>(() =>
-            devices.Prove(target, "12-34", invalid, spki, SignChallenge(key, first)));
-        Assert.Throws<UnauthorizedAccessException>(() => Prove(invalid));
-        var malformed = Begin();
-        Assert.Throws<UnauthorizedAccessException>(() =>
-            devices.Prove(target, "12-34", malformed, new string('!',124), SignChallenge(key, malformed)));
-        var late = Begin();
+        var swapped = await Begin();
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            devices.ProveAsync(target, "33-44", swapped, spki, SignChallenge(key, swapped), ct));
+        var invalid = await Begin();
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            devices.ProveAsync(target, "12-34", invalid, spki, SignChallenge(key, first), ct));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => Prove(invalid));
+        var malformed = await Begin();
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            devices.ProveAsync(target, "12-34", malformed, new string('!',124), SignChallenge(key, malformed), ct));
+        var late = await Begin();
         clock.Now = clock.Now.AddMinutes(1);
-        Assert.Throws<UnauthorizedAccessException>(() => Prove(late));
-        Assert.Equal(login.Binding, devices.Resolve(target, ticket));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => Prove(late));
+        Assert.Equal(login.Binding, await devices.ResolveAsync(target, ticket, ct));
         clock.Now = clock.Now.AddMinutes(4);
-        Assert.Throws<UnauthorizedAccessException>(() => devices.Resolve(target, ticket));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => devices.ResolveAsync(target, ticket, ct));
     }
 
     [Fact]
-    public async Task WorkerRestartRequiresFreshProofWithOriginalBrowserKey()
+    public async Task NewDeploymentRequiresFreshProofWithOriginalBrowserKey()
     {
         await using var db = await LocalDatabase.CreateAsync();
         await db.MigrateAsync("003-sync.up.sql");
         await db.MigrateAsync("004-reset.up.sql");
         await db.MigrateAsync("005-devices.up.sql");
+        await db.MigrateAsync("006-sessions.up.sql");
         var profile = SqlWorker(db);
         const string subject = "River";
         var tag = (await Send(Token(subject), handler: profile)).Tag;

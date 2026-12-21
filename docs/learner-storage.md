@@ -105,7 +105,9 @@ has covered hosted device enrolment and recovery. The loopback host
 [verifies a browser key](device-sync.md#recover-through-the-local-sql-api)
 with simulated sign-in and [checks course membership](device-sync.md#check-uploaded-content-against-the-course)
 before writing a batch. The [LocalDB restore rehearsal](../database/README.md#restore-a-disposable-copy)
-reads reset receipts from a separate database on the same instance.
+reconciles resets and individual device retirements from a separate
+database on the same instance. [Temporary device sessions](../database/README.md#006--shared-device-sessions)
+can move between local workers. A restored copy requires a fresh login.
 Hosted recovery must also handle loss of the instance, later device
 revocations and work recorded after the backup.
 

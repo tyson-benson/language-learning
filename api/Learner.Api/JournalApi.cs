@@ -11,9 +11,9 @@ using Microsoft.Data.SqlClient;
 namespace Learner.Api;
 
 // Only the loopback integration host maps this handler. No Functions route.
-public sealed class JournalApi(LearnerAccess access, string connectionString, JournalCatalogue catalogue)
+internal sealed class JournalApi(LearnerAccess access, string connectionString, JournalCatalogue catalogue, JournalDevices devices)
 {
-    internal JournalDevices Devices { get; } = new(TimeProvider.System);
+    internal JournalDevices Devices { get; } = devices;
     private const int MaxBytes = 512 * 1024;
     private const int BatchLimit = 64;
     private const long MaxSafeInteger = 9_007_199_254_740_991;
@@ -104,7 +104,7 @@ public sealed class JournalApi(LearnerAccess access, string connectionString, Jo
         if (request is Start start) return await Enrol(target, start, ct);
 
         DeviceBinding binding;
-        try { binding = Devices.Resolve(target, ticket); }
+        try { binding = await Devices.ResolveAsync(target, ticket, ct); }
         catch (UnauthorizedAccessException) when (ticket.Length == 64) { return Error(403, "expired"); }
         var device = binding.DeviceId;
         var journal = new SqlJournal(connectionString, identity.Issuer, identity.Subject, language, courseId, binding);
@@ -152,10 +152,10 @@ public sealed class JournalApi(LearnerAccess access, string connectionString, Jo
         {
             if (request is Proof proof)
             {
-                var login = Devices.Prove(target, deviceId, proof.Challenge, proof.PublicKey, proof.Signature);
+                var login = await Devices.ProveAsync(target, deviceId, proof.Challenge, proof.PublicKey, proof.Signature, ct);
                 var journal = new SqlJournal(connectionString, identity.Issuer, identity.Subject, language, courseId, login.Binding);
                 var learnerId = await journal.RegisterSyncDeviceAsync(deviceId, generation, ct);
-                var ticket = Devices.Grant(login);
+                var ticket = await Devices.GrantAsync(login, ct);
                 return Results.Json(new { version, language, courseId, generation, learnerId, deviceId, ticket }, Wire);
             }
 
@@ -163,7 +163,7 @@ public sealed class JournalApi(LearnerAccess access, string connectionString, Jo
             var status = await current.DeviceStatusAsync(ct);
             if (generation > status.Generation) throw new JournalStaleException();
             if (generation < status.Generation) throw new DeviceRetiredException(status.LearnerId);
-            var challenge = Devices.Begin(target, status.LearnerId, deviceId);
+            var challenge = await Devices.BeginAsync(target, status.LearnerId, deviceId, ct);
             return Results.Json(new { version, language, courseId, generation, status.LearnerId, deviceId, challenge }, Wire);
         }
         catch (DeviceRetiredException e) when (e.Owner.HasValue)

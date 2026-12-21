@@ -7,7 +7,7 @@ namespace Learner.Storage.Tests;
 // generator. No linked server, distributed transaction or Azure credentials.
 internal sealed partial class LocalDatabase
 {
-    internal async Task<LocalDatabase> AttachResetLedgerAsync()
+    internal async Task<LocalDatabase> AttachResetLedgerAsync(bool includeDevices = false)
     {
         if (!created) throw new InvalidOperationException();
         var ledger = await CreateEmptyAsync();
@@ -58,6 +58,7 @@ internal sealed partial class LocalDatabase
                 SELECT LearnerId, Generation FROM dbo.LearnerStudyReset;
                 COMMIT;
                 """);
+            if (includeDevices) await TrackRetirementsAsync(ledger);
             return ledger;
         }
         catch

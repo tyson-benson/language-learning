@@ -25,6 +25,7 @@ public partial class ProfileTests
         await db.MigrateAsync("003-sync.up.sql");
         await db.MigrateAsync("004-reset.up.sql");
         await db.MigrateAsync("005-devices.up.sql");
+        await db.MigrateAsync("006-sessions.up.sql");
         var worker = SqlWorker(db);
         async Task<Guid> Enrol(string subject)
         {
@@ -46,14 +47,34 @@ public partial class ProfileTests
         AddTestIdentity(builder.Services);
         await using var host = builder.Build();
         var manifest = await RunNode(root!, "database/sync-catalogue.mjs", "", TestContext.Current.CancellationToken);
-        var api = new JournalApi(host.Services.GetRequiredService<LearnerAccess>(), db.ConnectionString,
-            new JournalCatalogue(manifest));
+        // Use independent workers for issuing challenges, verifying proof
+        // and exchanging events. They share SQL and the deployment ID only.
+        var clusterId = Guid.NewGuid();
+        JournalApi Worker() => new(host.Services.GetRequiredService<LearnerAccess>(), db.ConnectionString,
+            new JournalCatalogue(manifest), new JournalDevices(new SqlDeviceSessions(db.ConnectionString, clusterId)));
+        var challenges = Worker();
+        var registrations = Worker();
+        var activity = Worker();
         host.MapGet("/", () => Results.Content("<!doctype html><link rel='icon' href='data:,'><title>Local sync test</title>", "text/html"));
-        host.MapPost("/v1/sync/{operation}", (HttpRequest request, string operation) => api.Handle(request, operation));
-        // The fixture controller alone can advance Fern's study generation.
+        host.MapPost("/v1/sync/{operation}", (HttpRequest request, string operation) =>
+        {
+            var worker = operation switch { "challenge" => challenges, "register" => registrations, _ => activity };
+            return worker.Handle(request, operation);
+        });
+        // Only the fixture controller can expire tickets or reset Fern.
         // This key stays in the Node process and never reaches a browser.
         var resetKey = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
         var fern = new SqlJournal(db.ConnectionString, Issuer, "Fern", "ja", "ja-aobane");
+        host.MapPost("/fixture/expire-tickets", async Task<IResult> (HttpRequest request) =>
+        {
+            if (request.Headers["X-Fixture-Reset"] != resetKey) return Results.Unauthorized();
+            await db.ExecuteAsync("""
+                UPDATE dbo.LearnerDeviceSession SET ExpiresAt = DATEADD(second, -1, SYSUTCDATETIME())
+                WHERE PublicKey IS NOT NULL;
+                IF @@ROWCOUNT < 2 THROW 51032, 'Expected two connected devices.', 1;
+                """);
+            return Results.NoContent();
+        });
         host.MapPost("/fixture/reset-fern", async Task<IResult> (HttpRequest request) =>
         {
             if (request.Headers["X-Fixture-Reset"] != resetKey) return Results.Unauthorized();
@@ -75,6 +96,7 @@ public partial class ProfileTests
                 peer = JournalToken("Fern")
             };
             var output = await RunNode(root!, "infra/api/check-sql-sync.mjs", JsonSerializer.Serialize(sessions), ct);
+            Assert.Contains("SQL device renewal passed", output);
             Assert.Contains("SQL browser sync passed", output);
             Assert.Contains("SQL browser reset passed", output);
             Assert.Contains("SQL device enrolment passed", output);

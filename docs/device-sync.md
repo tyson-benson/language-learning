@@ -188,17 +188,29 @@ same device share the first saved key. A second browser with the same
 account and device ID must fail registration with a different key.
 
 [Migration 005](../database/README.md#005--device-keys-for-the-loopback-api)
-stores the public key. The host issues a five-minute ticket held in memory.
+stores the public key. [Migration 006](../database/README.md#006--shared-device-sessions)
+lets separate workers issue the challenge, verify the response and handle
+the upload. The browser keeps the five-minute ticket in memory. The test
+host uses three independent handlers in one process with a common database
+and deployment ID. It does not rely on sticky sessions.
+
 Push, pull and self-retirement require both that ticket and a valid bearer
-token. A worker restart or ticket expiry requires fresh proof with the
-same key. Preserve queued work on expiry or failed proof.
+token. A restarted worker in the same deployment can finish an upload.
+When SQL rejects an expired ticket, the browser proves possession of the
+same device key and retries the original push or pull once. Concurrent
+requests share one renewal. An expired sign-in stops sync and preserves
+queued work. Renewal never advances a generation or retries retirement. The
+[worker checks](../api/Learner.Api.Tests/JournalWorkerTests.cs) also
+race two registrations, retry a committed upload after a lost response
+and try the old ticket against an isolated restore.
 
 1. The offline phone has four previous reviews, a completed lesson and one
    card at stage 1. Its guest writer saves a Good grade, a supported attempt
    and an audio bookmark. A laptop grades the same card a minute later and
    reaches SQL first.
-2. The phone catches up, uploads its summary and three events, loses the
-   response and reloads. The same batch must receive the original receipts.
+2. Expire both device tickets while the phone is offline. The phone
+   renews its ticket, catches up, uploads its summary and three events,
+   loses the response and reloads. The same batch must receive the original receipts.
    Repeating the copy must leave both guest saves unchanged.
 3. Both journals and a fresh browser must show six reviews, a card at
    stage 3 due seven days after the later grade and the same four events.
@@ -209,7 +221,7 @@ same key. Preserve queued work on expiry or failed proof.
    The other learner can use the same device ID without seeing the first history.
 5. For the other learner, sync three events and a summary to a phone and a
    laptop. Close the laptop page and queue a new grade offline on the phone.
-   Reset the account's study history from the test controller. An unauthorised
+   Expire the tickets and reset the account's study history from the test controller. An unauthorised
    request must fail. The controller can only reset that one test learner.
 6. Reconnect the phone and reopen the laptop. The old account copies are
    retired, including the unsent grade. The separate guest save on the phone
@@ -238,9 +250,10 @@ clear the account copy.
 
 There is no reset control in either hosted site. Before offering one, explain
 the impact on unsent work, offer a backup and require explicit confirmation.
-Hosted sync still needs real delegated consent, a device session design
-for multiple workers, protection for reset and revocation records across
-service failures and a hosted restore test.
+Hosted sync still needs a verified consent flow, checks on separate
+worker instances, protection for reset and revocation records across
+service failures and a hosted restore test. The loopback checks use
+simulated scopes. They do not change Entra permissions.
 
 ## Check uploaded content against the course
 
