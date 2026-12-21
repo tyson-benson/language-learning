@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 import {chromium} from 'playwright'
+import {courseRevision} from '../../tools/course-revision.mjs'
 import {text} from 'node:stream/consumers'
 
 let config
@@ -11,6 +12,7 @@ catch { throw Error('Invalid test session input') }
 const {origin,learnerId,otherId} = config
 assert.ok(/^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(origin) && new URL(origin).origin===origin)
 assert.ok(learnerId && otherId && learnerId!==otherId)
+const revision = await courseRevision()
 const partition = {version:1,language:'ja',courseId:'ja-aobane',generation:1}
 const sessionId = 'B01-E01-S009'
 const early = 1800000000000, late = early+60000
@@ -74,8 +76,8 @@ async function signIn(page,name,device,interrupt=false) {
 // Feed the existing guest writer the same snapshot and actions as the lesson.
 async function grade(page,device,when,legacy=false) {
   await page.clock.setFixedTime(when)
-  return page.evaluate(async ({device,legacy,sessionId})=>{
-    const course = {id:'ja-aobane',language:'ja',revision:'first'}
+  return page.evaluate(async ({device,legacy,sessionId,revision})=>{
+    const course = {id:'ja-aobane',language:'ja',revision}
     const save = Test.Learning.progress(course)
     const state = save.load(()=>({
       current:0,sessions:[{done:legacy}],history:legacy?4:0,
@@ -92,12 +94,12 @@ async function grade(page,device,when,legacy=false) {
       const actions = [{type:'review',slot:'slot',grade:2}]
       if (legacy) {
         state.audioLessons = {badge:{chapterId:'C02',cueId:'Q001',cueOffset:.75,position:6,delivery:'practice'}}
-        actions.push({sessionId,type:'attempt',skillId:'listen',activityId:'A008',turnId:'T002',outcome:'supported'})
+        actions.push({sessionId,type:'attempt',skillId:'speak',activityId:'A008',turnId:'T002',outcome:'supported'})
       }
       if (!guest.save(state,actions)) throw Error('Guest save failed')
       return await guest.syncSource()
     } finally { await guest.close() }
-  },{device,legacy,sessionId})
+  },{device,legacy,sessionId,revision})
 }
 
 async function guestData(page) {

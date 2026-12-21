@@ -11,7 +11,7 @@ using Microsoft.Data.SqlClient;
 namespace Learner.Api;
 
 // Only the loopback integration host maps this handler. No Functions route.
-public sealed class JournalApi(LearnerAccess access, string connectionString)
+public sealed class JournalApi(LearnerAccess access, string connectionString, JournalCatalogue catalogue)
 {
     private const int MaxBytes = 512 * 1024;
     private const int BatchLimit = 64;
@@ -81,6 +81,7 @@ public sealed class JournalApi(LearnerAccess access, string connectionString)
         if (request is not { Version: 1, Generation: > 0 and <= MaxSafeInteger }) return Error(400);
         var (version, language, courseId, generation) = request;
         var journal = new SqlJournal(connectionString, identity.Issuer, identity.Subject, language, courseId);
+        if (!catalogue.Includes(language, courseId)) return Error(403);
 
         if (request is Push push)
         {
@@ -88,7 +89,8 @@ public sealed class JournalApi(LearnerAccess access, string connectionString)
             var seed = push.Seed.ValueKind == JsonValueKind.Undefined ? null : GuestSeed.Parse(push.Seed.GetRawText(), device);
             if (seed == null && push.Events.Length == 0) return Error(400);
             var events = push.Events.Select(e => LearningEvent.Parse(e.GetRawText())).ToArray();
-            if (events.Any(e => e.DeviceId != device || e.Language != language || e.CourseId != courseId))
+            if (events.Any(e => e.DeviceId != device || e.Language != language || e.CourseId != courseId) ||
+                !catalogue.Accepts(events, seed))
                 return Error(400);
             var result = await journal.PushAsync(device, generation, push.After, events, seed, ct);
             var receipts = result.Select(r => new { r.EventId, r.ReceivedAt, cursor = r.Cursor.ToString(CultureInfo.InvariantCulture) });

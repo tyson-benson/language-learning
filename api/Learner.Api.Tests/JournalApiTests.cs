@@ -1,6 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Text;
 using System.Text.Json;
+using Learner.Storage;
 using Learner.Storage.Tests;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,6 +13,15 @@ namespace Learner.Api.Tests;
 public partial class ProfileTests
 {
     private const string PartitionJson = """{"version":1,"language":"ja","courseId":"ja-aobane","generation":1}""";
+    private const string FirstRelease = """
+        {"language":"ja","courseId":"ja-aobane","revision":"first","sessions":[
+          {"id":"B01-E01-S009","cards":["R001"],"activities":[{"id":"A008","turns":["T001","T002"],"skills":["speak"]}],
+           "chapters":[{"id":"C02","cues":["Q001"],"deliveries":["natural","practice"]}]},
+          {"id":"other","cards":["R002"],"activities":[],"chapters":[]}
+        ],"reading":[{"id":"LB01","cards":["L001"]}],"reference":["ex-B01-0"],
+          "drills":[{"id":"way:B01-1:0","skills":["speak","notice"]}]}
+        """;
+    private static readonly JournalCatalogue Catalogue = new(FirstRelease);
     private const string CompleteJson = """
         {"version":1,"language":"ja","courseId":"ja-aobane","deviceId":"12-34","eventId":"12-34:1",
          "revision":"first","sequence":1,"occurredAt":1000,"sessionId":"B01-E01-S009","type":"complete"}
@@ -45,7 +55,7 @@ public partial class ProfileTests
         if (token != null) request.Headers.Authorization = $"Bearer {token}";
         var response = new MemoryStream();
         context.Response.Body = response;
-        var handler = new JournalApi(services.GetRequiredService<LearnerAccess>(), connection);
+        var handler = new JournalApi(services.GetRequiredService<LearnerAccess>(), connection, Catalogue);
         var result = await handler.Handle(request, operation);
         await result.ExecuteAsync(context);
         Assert.Equal("no-store", context.Response.Headers.CacheControl.ToString());
@@ -101,6 +111,98 @@ public partial class ProfileTests
     }
 
     [Fact]
+    public async Task UnknownContentRejectsTheEntireBatchBeforeOpeningSql()
+    {
+        var token = JournalToken("a", "12-34");
+        var write = PartitionJson[..^1] + ",\"after\":0,\"events\":[" + CompleteJson;
+        var other = CompleteJson.Replace("12-34:1", "12-34:2").Replace("\"sequence\":1", "\"sequence\":2");
+        foreach (var item in new[]
+        {
+            other.Replace("first", "unknown"), other.Replace("S009", "S010"),
+            other.Replace("B01-E01-S009", "LB01"), other.Replace("B01-E01-S009", "reference"),
+            other.Replace("complete\"", "review\",\"cardId\":\"R002\",\"grade\":1,\"stage\":1,\"dueAt\":1"),
+            other.Replace("complete\"", "practice\",\"activityId\":\"A009\"")
+        })
+        {
+            var result = await JournalRequest(token, "push", write + "," + item + "]}");
+            Assert.Equal(400, result.Status);
+            Assert.Equal("invalid", result.Data.GetProperty("issue").GetString());
+        }
+        foreach (var seed in new[]
+        {
+            """{"key":"guest:12-34:0","completed":["LB01"],"cards":[],"reviewCount":0}""",
+            """{"key":"guest:12-34:0","completed":[],"cards":[{"sessionId":"other","cardId":"R001","stage":1,"dueAt":1}],"reviewCount":0}"""
+        })
+            Assert.Equal(400, (await JournalRequest(token, "push", write + "],\"seed\":" + seed + "}")).Status);
+        Assert.Equal(403, (await JournalRequest(token, body: PartitionJson.Replace("ja-aobane", "ja-other"))).Status);
+    }
+
+    [Fact]
+    public void RetriesUseTheirOriginalReleaseAndSeedCardsKeepTheirOwners()
+    {
+        var second = FirstRelease.Replace("first", "second").Replace("S009", "S010").Replace("R001", "R003");
+        var catalogue = new JournalCatalogue(second, FirstRelease);
+        var older = LearningEvent.Parse(CompleteJson);
+        var newer = LearningEvent.Parse(CompleteJson.Replace("first", "second").Replace("S009", "S010"));
+        var seed = new GuestSeed("guest:12-34:0", ["B01-E01-S009", "B01-E01-S010"],
+            [new("B01-E01-S009", "R001", 1, 1), new("LB01", "L001", 0, 0), new("reference", "ex-B01-0", 0, 0)], 1);
+        Assert.True(catalogue.Accepts([older, newer], seed));
+        Assert.False(catalogue.Accepts([LearningEvent.Parse(CompleteJson.Replace("first", "second"))], null));
+        Assert.False(catalogue.Accepts([LearningEvent.Parse(CompleteJson.Replace("ja-aobane", "ja-other"))], null));
+        Assert.False(new JournalCatalogue(second).Accepts([], seed));
+        Assert.Throws<InvalidDataException>(() => new JournalCatalogue(FirstRelease, FirstRelease));
+        Assert.Throws<InvalidDataException>(() => new JournalCatalogue(FirstRelease, second.Replace("ja-aobane", "ja-other")));
+    }
+
+    [Fact]
+    public async Task PublishedCourseChecksAttemptsBookmarksAndReferenceItems()
+    {
+        var root = Environment.GetEnvironmentVariable("LEARNER_SYNC_ROOT");
+        Assert.SkipWhen(string.IsNullOrEmpty(root), "Set LEARNER_SYNC_ROOT to check published IDs.");
+        var json = await RunNode(root!, "database/sync-catalogue.mjs", "", TestContext.Current.CancellationToken);
+        var catalogue = new JournalCatalogue(json);
+        var revision = JsonSerializer.Deserialize<JsonElement>(json).GetProperty("revision").GetString()!;
+        bool Accepts(string fields, string session = "B01-E01-S009")
+        {
+            var item = CompleteJson.Replace("first", revision).Replace("B01-E01-S009", session)
+                .Replace("\"type\":\"complete\"", fields);
+            return catalogue.Accepts([LearningEvent.Parse(item)], null);
+        }
+
+        const string attempt = """
+            "type":"attempt","activityId":"A008","turnId":"T002","skillId":"speak","outcome":"supported"
+            """;
+        Assert.True(Accepts(attempt));
+        Assert.False(Accepts(attempt.Replace("speak", "listen")));
+        Assert.False(Accepts(attempt.Replace("T002", "T003")));
+        Assert.False(Accepts(attempt, "B01-E01-S001"));
+        Assert.True(Accepts("\"type\":\"help\",\"activityId\":\"A008\",\"source\":\"hint\""));
+        Assert.True(Accepts("\"type\":\"practice\",\"activityId\":\"A008\",\"turnId\":\"T002\""));
+        const string bookmark = """
+            "type":"checkpoint","chapterId":"C02","cueId":"Q001","delivery":"practice","offsetMs":750
+            """;
+        Assert.True(Accepts(bookmark));
+        Assert.False(Accepts(bookmark.Replace("Q001", "Q999")));
+        Assert.False(Accepts(bookmark.Replace("C02", "C01")));
+        Assert.False(Accepts(bookmark, "B01-E01-S002"));
+        Assert.True(Accepts("\"type\":\"listen\",\"chapterId\":\"C01\",\"delivery\":\"natural\",\"replay\":true"));
+        Assert.False(Accepts("\"type\":\"save-word\",\"senseId\":\"unlisted\""));
+        const string drill = """
+            "type":"attempt","activityId":"way:B01-1:0","skillId":"notice","outcome":"independent"
+            """;
+        Assert.True(Accepts(drill, "reference"));
+        Assert.False(Accepts(drill.Replace("notice", "read"), "reference"));
+        Assert.False(Accepts(drill.Replace("way:B01-1:0", "ex-B01-0"), "reference"));
+        const string review = """
+            "type":"review","grade":2,"stage":2,"dueAt":3000,"cardId":"L001"
+            """;
+        Assert.True(Accepts(review, "LB01"));
+        Assert.False(Accepts(review));
+        Assert.True(Accepts(review.Replace("L001", "ex-B01-0"), "reference"));
+        Assert.False(Accepts(review.Replace("L001", "way:B01-1:0"), "reference"));
+    }
+
+    [Fact]
     public async Task JournalScopesTheSameDeviceToEachLearnerAndRejectsTheWholeInvalidBatch()
     {
         await using var db = await LocalDatabase.CreateAsync();
@@ -116,7 +218,13 @@ public partial class ProfileTests
         var read = PartitionJson[..^1] + ",\"after\":0,\"limit\":64}";
         var write = PartitionJson[..^1] + ",\"after\":0,\"events\":[" + CompleteJson;
         Assert.Equal(400, (await JournalRequest(alice, "push", write + ",{\"note\":\"private\"}]}", db.ConnectionString)).Status);
-        Assert.Equal(0, (await JournalRequest(alice, "pull", read, db.ConnectionString)).Data.GetProperty("next").GetInt32());
+        var foreign = CompleteJson.Replace("12-34:1", "12-34:2").Replace("\"sequence\":1", "\"sequence\":2")
+            .Replace("S009", "S100");
+        var mixed = write + "," + foreign + """],"seed":{"key":"guest:12-34:0","completed":["other"],"cards":[],"reviewCount":2}}""";
+        Assert.Equal(400, (await JournalRequest(alice, "push", mixed, db.ConnectionString)).Status);
+        var empty = (await JournalRequest(alice, "pull", read, db.ConnectionString)).Data;
+        Assert.Equal(0, empty.GetProperty("next").GetInt32());
+        Assert.False(empty.TryGetProperty("seed", out _));
         var receipt = await JournalRequest(alice, "push", write + "]}", db.ConnectionString);
         Assert.Equal("1", receipt.Data.GetProperty("receipts")[0].GetProperty("cursor").GetString());
         Assert.False(receipt.Data.TryGetProperty("seedKey", out _));
