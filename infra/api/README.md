@@ -1,6 +1,26 @@
 # Stage the learner API independently
 
-The [staging template](staging.bicep) is opt-in. The studio still works as a guest without an API. The template defaults to disabled profiles. Its test store holds **disposable test data in memory**. The [SQL adapter](../../docs/learner-api.md#exercise-the-sql-adapter) is exercised on LocalDB and has no hosted connection. Restart, deployment or scaling to zero can erase every profile. Use test identities only. Durable history and sync are separate work under #1291 and #1292.
+The [staging template](staging.bicep) is opt-in. The studio still works as a guest without an API. The template defaults to disabled profiles. Its test store holds **disposable test data in memory**. Restart, deployment or scaling to zero can erase that test store. [Hosted staging](../../docs/learner-storage.md#deployment-decision) uses Azure SQL for signed-in profiles. Use test identities only. Durable history and sync are separate work under #1291 and #1292.
+
+## Preserve the hosted SQL configuration
+
+The original template creates a baseline. It omits the SQL settings and
+the Function's VNet integration. Review the deployment preview before using
+it against an existing app. A full redeployment can replace those settings.
+A normal code release uses the worker workflow.
+
+1. Keep the existing CORS and identity settings, system-assigned identity and
+   subnet integration. Disable both store flags before a worker release.
+   The publisher verifies disabled mode after uploading the code.
+2. Confirm migration 001 and procedure execution for the Function identity.
+   Set `LearnerSqlConnection` to
+   `Server=tcp:<server>.database.windows.net,1433;Initial Catalog=learner-stage;Authentication=Active Directory Managed Identity;Encrypt=True;TrustServerCertificate=False;`.
+   Supply neither a password nor a client ID for the system-assigned identity.
+3. Keep `LearnerEnableTestStore=false` and set `LearnerEnableSqlStore=true`.
+   Check for `profiles=sql` and rejection of anonymous reads. Verify a real
+   authenticated save and reload. Health alone never opens a SQL connection.
+4. For rollback, turn both flags off. Preserve the database and revision history.
+   Switching to the temporary store would allocate unrelated identities.
 
 ## Hosting and cost
 

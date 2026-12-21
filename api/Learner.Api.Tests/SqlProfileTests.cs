@@ -62,6 +62,38 @@ public partial class ProfileTests
         Assert.DoesNotContain("invalid/time-zone", damaged.Data.ToString());
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SqlProfileBeforeFirstEnrolmentRoundTripsEmptyArrays(bool hasLanguage)
+    {
+        await using var db = await LocalDatabase.CreateAsync();
+        var worker = SqlWorker(db);
+        var token = Token("new-learner");
+        var languages = hasLanguage
+            ? """[{"language":"ja","readingAid":"kana","speechSpeed":"natural","level":"beginner","dailyMinutes":15}]"""
+            : "[]";
+        var body = $$"""
+            {
+              "version":1,"displayName":"","timeZone":"Australia/Sydney","dailyMinutes":15,
+              "languages":{{languages}},"enrolments":[]
+            }
+            """;
+        var first = await Send(token, handler: worker);
+        Assert.Equal(200, first.Status);
+        var saved = await Send(token, body, first.Tag, handler: worker);
+        Assert.Equal(200, saved.Status);
+        Assert.NotEqual(first.Tag, saved.Tag);
+        var reloaded = await Send(token, handler: SqlWorker(db));
+        Assert.Equal(200, reloaded.Status);
+        Assert.Equal(saved.Tag, reloaded.Tag);
+        foreach (var response in new[] { saved, reloaded })
+        {
+            Assert.Equal(first.Data.GetProperty("learnerId").GetGuid(), response.Data.GetProperty("learnerId").GetGuid());
+            Assert.True(JsonElement.DeepEquals(JsonElement.Parse(body), response.Data.GetProperty("profile")));
+        }
+    }
+
     [Fact]
     public async Task OnlyOneSqlWorkerCanReplaceTheSameRevision()
     {

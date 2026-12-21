@@ -16,12 +16,26 @@ Gen5, two vCores, 32 GB, local backups and **overage billing disabled**.
 The existing AU$5 group budget alerts at AU$4. The estimate for database
 compute and storage was zero. Group charges can continue after the alert.
 
-The server started with Entra-only administration, TLS 1.2 and public network
-access disabled. No SQL password or Defender trial was configured. Creating
-the database alone leaves the API's temporary profiles unchanged. Before
-enabling SQL, restrict network access, apply [migration 001](../database/001-profiles.up.sql)
-and grant the Function's managed identity only execution of
-`dbo.LearnerProfileV1`. Leave journal routes off. Keep using LocalDB for CI.
+The staging server uses Entra-only authentication and TLS 1.2. The Function
+uses the dedicated `snet-learner-api` subnet with a Microsoft.Sql service
+endpoint. The server permits selected networks and has no blanket Azure
+services exception. Keep the SQL firewall restricted to the integration subnet
+and any explicitly authorised individual developer addresses. Close query
+connections after use to allow idle pause.
+
+The [staging worker](https://github.com/tyson-benson/language-learning/actions/runs/50780654682)
+uses its system-assigned identity. [Migration 001](../database/001-profiles.up.sql)
+is the only hosted schema. The identity has `EXECUTE` on `dbo.LearnerProfileV1`.
+A permission check confirmed no direct identity-table read, database ownership
+or data-writer membership. Journal and sync endpoints remain off.
+
+An authenticated save with no enrolments exposed a missing JSON array after
+the transaction had already committed. We confirmed the row before retrying
+any write, corrected the procedure, loaded the saved profile and verified a
+new conditional save and fresh read. The test ended with one identity, one
+profile and one language. A separate transaction exercised two empty lists
+and rolled back its synthetic learner. The final authenticated read worked
+after removal of the temporary query-editor IP rule.
 
 | Option | Availability and recovery | Cost decision |
 | --- | --- | --- |
@@ -30,10 +44,12 @@ and grant the Function's managed identity only execution of
 | Continue after the free allowance | Avoids the month-end outage. The idle pause still applies. Enabling overage billing permanently removes the monthly pause option for that database. | Obtain a current Australia East estimate and explicit approval first. General Purpose serverless rates apply to excess usage. |
 | Paid General Purpose | Compare configurable serverless idle pause with provisioned compute for sustained use. Check the selected [backup retention](https://learn.microsoft.com/azure/azure-sql/database/automated-backups-overview?view=azuresql) and redundancy before storing real learner data. | Compare compute, storage, backups and networking at the observed load. No paid fallback is automatic. |
 
-## Cost and recovery checks before hosted writes
+## Cost and recovery checks before production writes
 
-- Configure a warning below 10,000 remaining vCore seconds. Keep the staging
-  group budget and its 80% alert. Charges can continue after a budget alert.
+- Check the free monthly vCore balance in the database overview. The portal
+  quoted US$0.10/month for a separate metric alert, so it was left off.
+  Revisit a warning below 10,000 remaining vCore seconds before production.
+  Keep the staging group budget and its 80% alert.
   Reconcile actual usage with the database metrics after billing data arrives.
 - Close idle connections. The free tier has a 15-minute inactivity threshold.
   [Microsoft's guidance](https://learn.microsoft.com/azure/azure-sql/database/serverless-tier-auto-pause-resume?view=azuresql)
