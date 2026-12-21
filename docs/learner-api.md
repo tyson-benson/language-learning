@@ -2,7 +2,7 @@
 
 This [isolated .NET 10 Function](../api/Learner.Api) runs separately from the static studio. Lessons, guest saves, practice recordings and the [learning journal](learning-events.md) stay on the device. Only an explicit profile save sends profile fields to the API.
 
-**Use disposable test accounts.** A worker keeps an in-memory map of verified issuer and subject pairs to random learner IDs, profiles and revision tags. Restarting the process, scaling to zero or deploying a build clears that map. Different workers have different maps. A stale save must fail after a restart. A new GET will report a new learner ID and an empty profile. Never automatically upload a cached profile after this happens. Persistent identities and progress belong to #1291, cross-device sync to #1292.
+**Use disposable test accounts.** In test mode a worker keeps an in-memory map of verified issuer and subject pairs to random learner IDs, profiles and revision tags. Restarting the process, scaling to zero or deploying a build clears that map. Different workers have different maps. A stale save must fail after a restart. A new GET will report a new learner ID and an empty profile. Never automatically upload a cached profile after this happens. The optional SQL store for #1291 uses the same HTTP contract. Neither mode accepts journal uploads. Cross-device sync belongs to #1292.
 
 ## First hosted rehearsal
 
@@ -46,6 +46,36 @@ curl -i http://localhost:7071/api/v1/profile
 ```
 
 Expect 200 with `{"status":"ok","version":1,"profiles":"disabled"}` and 503 respectively. Health reports the worker's configuration. It does not contact the identity service or verify data durability.
+
+## Exercise the SQL adapter
+
+On Windows with SQL Server LocalDB, `dotnet test api/Learner.Api.Tests -c Release`
+runs the [handler tests](../api/Learner.Api.Tests/SqlProfileTests.cs) against temporary
+databases. They use locally signed identities, the real bearer handler and
+[profile procedure](../database/001-profiles.up.sql). They require no app
+settings, tenant or Azure credentials. Other operating systems skip the
+LocalDB cases. The [worker checks](../infra/api/check-worker.mjs) separately
+exercise anonymous requests to the published package in each mode.
+
+| Health mode | Store settings | Behaviour |
+| --- | --- | --- |
+| `disabled` | Both flags off by default. Conflicting flags, malformed settings or missing identity configuration also disable the route. | Health remains available. Profile requests return 503. |
+| `test` | Only `LearnerEnableTestStore` is true. | The process owns disposable profiles. |
+| `sql` | Only `LearnerEnableSqlStore` is true and `LearnerSqlConnection` names a server and database. | The verified issuer and subject select a durable learner. The database supplies each revision. |
+
+Keep connection settings outside source control. Health reports the configured
+mode without connecting to a database. The SQL adapter budgets eight seconds
+per operation. A connection failure, timeout or unreadable profile returns
+503 without a replacement identity or revision. After an uncertain save,
+keep the draft and read the current profile with the same identity. Compare
+the saved data and revision before deciding whether to submit again. An
+old revision returns 412 even if the client missed a successful response.
+
+To retire SQL access, turn both flags off and check for `disabled` health and
+503 on the profile endpoint. Follow the [migration recovery steps](../database/README.md)
+if the schema also needs to be retired. Switching to the test store creates
+a separate set of disposable identities. The [hosted staging template](../infra/api/staging.bicep)
+leaves SQL unconfigured.
 
 ## Enable authenticated staging
 
@@ -100,4 +130,4 @@ Responses from these handlers set `Cache-Control: no-store` and `X-Request-Id`. 
 | 400, 413, 415 | `invalid_profile`, `too_large`, `json_required` | Correct the document, size or media type. |
 | 401, 403 | `unauthorized`, `forbidden` | Renew the session or check the app registration, client and delegated permission. |
 | 412, 428 | `profile_changed`, `precondition_required` | Reload, check the current learner and review the latest version before saving. |
-| 503 | `unavailable` | Check configuration and identity discovery. Guest study remains available. |
+| 503 | `unavailable` | Check configuration, identity discovery and storage availability. Preserve drafts and reload before retrying a save. Guest study remains available. |

@@ -6,6 +6,8 @@
     "LearnerIssuer": "",
     "LearnerAudience": "",
     "LearnerClientId": "",
-    "LearnerEnableTestStore": "false"
+    "LearnerEnableTestStore": "false",
+    "LearnerEnableSqlStore": "false",
+    "LearnerSqlConnection": ""
   }
 }

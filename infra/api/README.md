@@ -1,6 +1,6 @@
 # Stage the learner API independently
 
-The [staging template](staging.bicep) is opt-in. The studio still works as a guest without an API. The profile store holds **disposable test data in memory** and defaults to disabled. Restart, deployment or scaling to zero can erase every profile. Use test identities only. Durable history and sync are separate work under #1291 and #1292.
+The [staging template](staging.bicep) is opt-in. The studio still works as a guest without an API. The template defaults to disabled profiles. Its test store holds **disposable test data in memory**. The [SQL adapter](../../docs/learner-api.md#exercise-the-sql-adapter) is exercised on LocalDB and has no hosted connection. Restart, deployment or scaling to zero can erase every profile. Use test identities only. Durable history and sync are separate work under #1291 and #1292.
 
 ## Hosting and cost
 
@@ -23,7 +23,7 @@ A group [budget](https://learn.microsoft.com/azure/cost-management-billing/costs
 The [API workflow](../../.github/workflows/learner-api.yml) runs on API, database and staging tooling changes independently of course-only releases. It has read-only repository access. SQL schema and replay checks belong to #1291.
 
 - Run the .NET profile tests, check the compiled Bicep template and run `node --test infra/api/*.test.mjs`.
-- Start the published worker under Functions Core Tools in three fresh directories. Check health, unique request IDs, browser headers and anonymous GET and PUT in disabled, test and disabled modes. No signed-in test uses a live identity.
+- Start the published worker under Functions Core Tools in four fresh directories. Check health, unique request IDs, browser headers and anonymous GET and PUT in disabled, test, SQL and disabled modes. The SQL check uses a dummy loopback address. No signed-in test uses a live identity.
 - Play B01-09, seek, resume a practice turn, grade a review, export progress and reopen a new tab. Block the API in the browser and verify one saved grade and one pending journal entry. Pull requests run over loopback HTTP and offline. Main uses the current Azure site and a separate offline build. This never stops a service.
 - Package the checked worker, including its hidden Functions files, and verify the checksum. Main retains the release for 14 days. Preserve a successful release privately before replacing it.
 
@@ -77,7 +77,7 @@ For an operator without local Azure CLI access, the [portal template](portal.bic
 
 Opt in to `enableMainPublisher` only for this repository. The operator needs permission to create the managed identity, its federation, the scoped custom role and its assignment. The role grants only site read and [SCM publication](https://learn.microsoft.com/azure/app-service/resources-kudu) on this one staging app. The trust is bound to `tyson-benson/language-learning` on `refs/heads/main` and excludes pull requests. Treat changes to workflows on main as privileged. Published code runs with the app’s host storage identity. Never use this staging app or storage account for live learner information. To revoke access, remove the assignment and the federated credential. Incremental deployment with the flag off cannot revoke them.
 
-Store `publisherClientId`, tenant ID and subscription ID in the repository’s Actions secrets as `LEARNER_STAGE_CLIENT_ID`, `LEARNER_STAGE_TENANT_ID` and `LEARNER_STAGE_SUBSCRIPTION_ID`. No client secret or publish profile is needed. The publisher cannot inspect budget contacts or app settings. Before each manual release, verify the unfiltered group budget and alert, the exact CORS origin and `LearnerEnableTestStore=false` in Azure. In **Check learner API**, run the workflow on main with both deployment origins and the publish option selected. The job uses the checked package from that run. A push or pull request never triggers staging publication.
+Store `publisherClientId`, tenant ID and subscription ID in the repository’s Actions secrets as `LEARNER_STAGE_CLIENT_ID`, `LEARNER_STAGE_TENANT_ID` and `LEARNER_STAGE_SUBSCRIPTION_ID`. No client secret or publish profile is needed. The publisher cannot inspect budget contacts or app settings. Before each manual release, verify the unfiltered group budget and alert, the exact CORS origin and both store flags (`LearnerEnableTestStore` and `LearnerEnableSqlStore`) absent or false in Azure. In **Check learner API**, run the workflow on main with both deployment origins and the publish option selected. The job uses the checked package from that run. A push or pull request never triggers staging publication.
 
 ## Publish the separate staging website
 

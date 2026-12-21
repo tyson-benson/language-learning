@@ -30,22 +30,24 @@ public sealed record Profile(int Version, string DisplayName, string TimeZone, i
 }
 
 // Test fixture only. Each worker process owns an independent set of learners.
-public sealed class TestProfileStore
+public sealed class TestProfileStore : IProfileStore
 {
-    public sealed record Entry(Guid LearnerId, Profile? Profile)
+    private readonly ConcurrentDictionary<ExternalIdentity, ProfileEntry> learners = new();
+
+    private static string NextRevision() => $"\"{Guid.NewGuid():N}\"";
+
+    public Task<ProfileEntry> GetAsync(ExternalIdentity identity, CancellationToken ct)
     {
-        public string ETag { get; } = $"\"{Guid.NewGuid():N}\"";
+        ct.ThrowIfCancellationRequested();
+        return Task.FromResult(learners.GetOrAdd(identity, _ => new(Guid.NewGuid(), null, NextRevision())));
     }
 
-    private readonly ConcurrentDictionary<ExternalIdentity, Entry> learners = new();
-
-    public Entry Get(ExternalIdentity identity) =>
-        learners.GetOrAdd(identity, _ => new(Guid.NewGuid(), null));
-
-    public Entry? Replace(ExternalIdentity identity, string expected, Profile profile)
+    public Task<ProfileEntry?> ReplaceAsync(ExternalIdentity identity, string expected, Profile profile, CancellationToken ct)
     {
-        if (!learners.TryGetValue(identity, out var current) || current.ETag != expected) return null;
-        var updated = new Entry(current.LearnerId, profile);
-        return learners.TryUpdate(identity, updated, current) ? updated : null;
+        ct.ThrowIfCancellationRequested();
+        if (!learners.TryGetValue(identity, out var current) || current.ETag != expected)
+            return Task.FromResult<ProfileEntry?>(null);
+        var next = new ProfileEntry(current.LearnerId, profile, NextRevision());
+        return Task.FromResult(learners.TryUpdate(identity, next, current) ? next : null);
     }
 }

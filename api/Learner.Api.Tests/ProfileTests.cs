@@ -16,7 +16,7 @@ using Xunit;
 namespace Learner.Api.Tests;
 
 // Exercise the real bearer handler with test signing keys and no discovery network requests.
-public class ProfileTests : IDisposable
+public partial class ProfileTests : IDisposable
 {
     private const string Tenant = "401274d9-d871-4f92-84d5-f817676a11fa";
     private const string Issuer = "https://local.ciamlogin.com/" + Tenant + "/v2.0";
@@ -56,7 +56,7 @@ public class ProfileTests : IDisposable
             options.ConfigurationManager = new StaticConfigurationManager<OpenIdConnectConfiguration>(
                 new() { Issuer = Issuer, SigningKeys = { SigningKey } }));
         services = collection.BuildServiceProvider();
-        api = new(new(), services.GetRequiredService<LearnerAccess>(), NullLogger<LearnerApi>.Instance);
+        api = new(services.GetRequiredService<LearnerAccess>(), NullLogger<LearnerApi>.Instance, services.GetRequiredService<IProfileStore>());
     }
 
     public void Dispose() => services.Dispose();
@@ -80,7 +80,7 @@ public class ProfileTests : IDisposable
     private sealed record Reply(int Status, JsonElement Data, string Tag);
 
     private async Task<Reply> Send(string? token, string? body = null, string? etag = null,
-        string contentType = "application/json")
+        string contentType = "application/json", LearnerApi? handler = null)
     {
         using var scope = services.CreateScope();
         var context = new DefaultHttpContext { RequestServices = scope.ServiceProvider };
@@ -93,7 +93,7 @@ public class ProfileTests : IDisposable
         request.Body = new MemoryStream(Encoding.UTF8.GetBytes(body ?? ""));
         var response = new MemoryStream();
         context.Response.Body = response;
-        var result = await api.ProfileRequest(request);
+        var result = await (handler ?? api).ProfileRequest(request);
         await result.ExecuteResultAsync(new ActionContext { HttpContext = context });
         var data = JsonSerializer.Deserialize<JsonElement>(response.ToArray());
         var headers = context.Response.Headers;
@@ -114,11 +114,39 @@ public class ProfileTests : IDisposable
         var collection = new ServiceCollection();
         collection.AddLearnerAuthentication(new ConfigurationBuilder().Build());
         using var provider = collection.BuildServiceProvider();
-        var disabled = new LearnerApi(new(), provider.GetRequiredService<LearnerAccess>(), NullLogger<LearnerApi>.Instance);
+        var disabled = new LearnerApi(provider.GetRequiredService<LearnerAccess>(), NullLogger<LearnerApi>.Instance);
         var context = new DefaultHttpContext();
         var health = Assert.IsType<JsonResult>(disabled.Health(context.Request));
         Assert.Equal("disabled", JsonSerializer.SerializeToElement(health.Value).GetProperty("profiles").GetString());
         Assert.Equal(503, Assert.IsType<JsonResult>(await disabled.ProfileRequest(context.Request)).StatusCode);
+    }
+
+    [Theory]
+    [InlineData("true", "true", "Data Source=localhost;Initial Catalog=ignored")]
+    [InlineData("true", "bad", null)]
+    [InlineData("bad", "true", "Data Source=localhost;Initial Catalog=ignored")]
+    [InlineData("false", "true", null)]
+    [InlineData("false", "true", "Data Source=localhost")]
+    [InlineData("false", "true", "not-a-connection-string")]
+    [InlineData("false", "false", "Data Source=localhost;Initial Catalog=ignored")]
+    public async Task ConflictingOrIncompleteStoreSettingsKeepTheRouteClosed(string test, string sql, string? connection)
+    {
+        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["LearnerIssuer"] = Issuer, ["LearnerClientId"] = Client, ["LearnerAudience"] = Audience,
+            ["LearnerEnableTestStore"] = test, ["LearnerEnableSqlStore"] = sql, ["LearnerSqlConnection"] = connection
+        }).Build();
+        var collection = new ServiceCollection();
+        collection.AddLogging();
+        collection.AddLearnerAuthentication(config);
+        using var provider = collection.BuildServiceProvider();
+        Assert.Null(provider.GetService<IProfileStore>());
+        var worker = ActivatorUtilities.CreateInstance<LearnerApi>(provider);
+        var health = Assert.IsType<JsonResult>(worker.Health(new DefaultHttpContext().Request));
+        Assert.Equal("disabled", JsonSerializer.SerializeToElement(health.Value).GetProperty("profiles").GetString());
+        var response = await Send(Token(), handler: worker);
+        Assert.Equal(503, response.Status);
+        Assert.Equal("unavailable", response.Data.GetProperty("error").GetProperty("code").GetString());
     }
 
     [Fact]
@@ -135,6 +163,7 @@ public class ProfileTests : IDisposable
         Assert.Equal(403, (await Send(Token(client: Audience))).Status);
         Assert.Equal(403, (await Send(Token(scope: "otherprofile.readwrite"))).Status);
         Assert.Equal(403, (await Send(Token(subject: ""))).Status);
+        Assert.Equal(403, (await Send(Token(subject: new string('x', 256)))).Status);
         Assert.Equal(original.Tag, (await Send(Token(scope: "other profile.readwrite"))).Tag);
     }
 
@@ -183,20 +212,23 @@ public class ProfileTests : IDisposable
     }
 
     [Fact]
-    public void AnIssuerChangeOrWorkerRestartCannotReuseAnOldRevision()
+    public async Task AnIssuerChangeOrWorkerRestartCannotReuseAnOldRevision()
     {
         var store = new TestProfileStore();
         var identity = new ExternalIdentity(Issuer, "a");
         var otherIssuer = new ExternalIdentity("https://another.example/", "a");
-        var entry = store.Get(identity);
+        var ct = TestContext.Current.CancellationToken;
+        var entry = await store.GetAsync(identity, ct);
         var profile = JsonSerializer.Deserialize<Profile>(Body, JsonSerializerOptions.Web)!;
-        Assert.NotNull(store.Replace(identity, entry.ETag, profile));
-        Assert.NotEqual(entry.LearnerId, store.Get(otherIssuer).LearnerId);
-        Assert.Null(store.Get(otherIssuer).Profile);
+        var saved = await store.ReplaceAsync(identity, entry.ETag, profile, ct);
+        Assert.NotNull(saved);
+        var other = await store.GetAsync(otherIssuer, ct);
+        Assert.NotEqual(entry.LearnerId, other.LearnerId);
+        Assert.Null(other.Profile);
 
         var replacement = new TestProfileStore();
-        Assert.Null(replacement.Replace(identity, store.Get(identity).ETag, profile));
-        Assert.Null(replacement.Get(identity).Profile);
+        Assert.Null(await replacement.ReplaceAsync(identity, saved.ETag, profile, ct));
+        Assert.Null((await replacement.GetAsync(identity, ct)).Profile);
     }
 
     [Fact]

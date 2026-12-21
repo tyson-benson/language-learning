@@ -71,8 +71,9 @@ row to detect another page. The counts exclude identity and cursor checks.
 The experiment measures a single learner with repeated sessions. It leaves
 Azure latency, contention across a large cohort and hosting costs unmeasured.
 
-Next, connect the profile procedure to the API behind a disabled-by-default
-storage setting. Test outages and uncertain saves with simulated identities.
+The [SQL profile adapter](learner-api.md#exercise-the-sql-adapter) is off by
+default. Windows CI exercises profile persistence across worker instances,
+competing writes, an outage and a lost save response with simulated identities.
 Keep journal uploads off until [#1292](https://github.com/tyson-benson/language-learning/issues/1292)
 handles device conflicts and retries. Neither recovery from a local snapshot
 nor a successful migration replaces a hosted backup and restore rehearsal.
