@@ -42,6 +42,11 @@ jobs:
           node infra/api/check-site.mjs guest --local
           npx playwright install --with-deps chromium
           node tools/check-profile-preview.mjs
+      - name: Recover mobile guest downloads in a clean desktop browser
+        if: github.event_name == 'pull_request'
+        run: |
+          npx playwright install --with-deps webkit
+          node infra/api/check-site-transfer.mjs
       - name: Check simulated switching without an API or external sign-in
         if: github.event_name == 'pull_request' || inputs.mode == 'demo'
         run: |

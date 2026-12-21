@@ -117,47 +117,47 @@
     <div class="save">
       <button class="btn" type="submit" [disabled]="busy() || !!importing()">{{busy() ? 'Saving…' : 'Save profile'}}</button>
       <span role="status">{{message() || (dirty() && !error() ? 'Unsaved changes' : '')}}</span>
+      <details #backup (toggle)="backup.open || cancelImport()">
+        <summary>Profile backup</summary>
+        <p>Includes your saved preferences, enrolments and lesson links. Use the separate progress backup for study history.</p>
+        @if (dirty()) {
+          <p>Save your edits first or reopen the profile to discard them.</p>
+        } @else {
+          <div class="actions">
+            <button type="button" class="link" [disabled]="busy()" (click)="download()">Download profile</button>
+            <input type="file" #file hidden accept=".json,application/json" (change)="choose(file)">
+            <button type="button" class="btn outline" [disabled]="busy()" (click)="file.click()">Choose profile file</button>
+          </div>
+          @if (importing(); as view) {
+            <div class="review" aria-live="polite">
+              @if (view.same) {
+                <p>This profile already matches your saved profile.</p>
+              } @else {
+                <strong>{{view.profile.displayName || 'Unnamed profile'}} · {{view.profile.dailyMinutes}} min/day</strong>
+                <p>{{view.profile.timeZone}} · Languages {{view.profile.languages.length}} · Courses {{view.profile.enrolments.length}}</p>
+                <ul>@for (change of view.changes; track change) { <li>{{change}}</li> }</ul>
+                @if (view.unknown.length) {
+                  <p role="alert">Unavailable courses or lessons prevent this import.</p>
+                  <ul>@for (item of view.unknown; track $index) { <li>{{item}}</li> }</ul>
+                } @else {
+                  <p>This replaces the profile {{context().identity?.demo ? 'in this demo' : context().identity ? 'on your test account' : 'in this browser'}}. Course progress stays here.</p>
+                }
+              }
+              <div class="actions">
+                @if (!view.same && !view.unknown.length) {
+                  <button type="button" class="btn" [disabled]="busy()" (click)="save(view.profile,'import')">Replace profile</button>
+                }
+                <button type="button" class="link" [disabled]="busy()" (click)="cancelImport()">Cancel import</button>
+              </div>
+            </div>
+          } @else if (undo(); as previous) {
+            <p>Undo is available until you save again, switch profiles or close this window.</p>
+            <button type="button" class="link" [disabled]="busy()" (click)="save(previous,'undo')">Undo import</button>
+          }
+        }
+      </details>
     </div>
   </form>
-  <details #backup (toggle)="backup.open || cancelImport()">
-    <summary>Profile backup</summary>
-    <p>Includes your saved preferences, enrolments and lesson links. Use the separate progress backup for study history.</p>
-    @if (dirty()) {
-      <p>Save your edits first or reopen the profile to discard them.</p>
-    } @else {
-      <div class="actions">
-        <button type="button" class="link" [disabled]="busy()" (click)="download()">Download profile</button>
-        <input type="file" #file hidden accept=".json,application/json" (change)="choose(file)">
-        <button type="button" class="btn outline" [disabled]="busy()" (click)="file.click()">Choose profile file</button>
-      </div>
-      @if (importing(); as view) {
-        <div class="review" aria-live="polite">
-          @if (view.same) {
-            <p>This profile already matches your saved profile.</p>
-          } @else {
-            <strong>{{view.profile.displayName || 'Unnamed profile'}} · {{view.profile.dailyMinutes}} min/day</strong>
-            <p>{{view.profile.timeZone}} · Languages {{view.profile.languages.length}} · Courses {{view.profile.enrolments.length}}</p>
-            <ul>@for (change of view.changes; track change) { <li>{{change}}</li> }</ul>
-            @if (view.unknown.length) {
-              <p role="alert">Unavailable courses or lessons prevent this import.</p>
-              <ul>@for (item of view.unknown; track $index) { <li>{{item}}</li> }</ul>
-            } @else {
-              <p>This replaces the profile {{context().identity?.demo ? 'in this demo' : context().identity ? 'on your test account' : 'in this browser'}}. Course progress stays here.</p>
-            }
-          }
-          <div class="actions">
-            @if (!view.same && !view.unknown.length) {
-              <button type="button" class="btn" [disabled]="busy()" (click)="save(view.profile,'import')">Replace profile</button>
-            }
-            <button type="button" class="link" [disabled]="busy()" (click)="cancelImport()">Cancel import</button>
-          </div>
-        </div>
-      } @else if (undo(); as previous) {
-        <p>Undo is available until you save again, switch profiles or close this window.</p>
-        <button type="button" class="link" [disabled]="busy()" (click)="save(previous,'undo')">Undo import</button>
-      }
-    }
-  </details>
 } @else if (busy()) {
   <p role="status">{{retrying() ? 'The profile service may be starting up. We’ll retry for up to 90 seconds. Close this window to cancel.' : 'Loading profile…'}}</p>
 }
