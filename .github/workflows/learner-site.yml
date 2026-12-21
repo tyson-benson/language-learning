@@ -3,7 +3,7 @@ name: Publish the staging studio
 on:
   pull_request:
     branches: [main]
-    paths: ['.github/workflows/learner-site.yml', 'infra/api/*site*', 'infra/api/check-demo.mjs', 'platform/learner/**', 'platform/profile/**', 'platform/identity/**', 'platform/sync/**', 'platform/guest-store.ts', 'tests/learner-sync-*.test.mjs', 'tests/guest-sync-source.test.mjs', 'tools/build-identity.mjs']
+    paths: ['.github/workflows/learner-site.yml', 'infra/api/*site*', 'infra/api/check-demo.mjs', 'infra/api/check-activity.mjs', 'platform/learner/**', 'platform/profile/**', 'platform/identity/**', 'platform/sync/**', 'platform/guest-store.ts', 'tests/learner-sync-*.test.mjs', 'tests/guest-sync-source.test.mjs', 'tools/build-identity.mjs']
   workflow_dispatch:
     inputs:
       mode:

@@ -3,10 +3,10 @@ name: Check learner database
 on:
   pull_request:
     branches: [main]
-    paths: ['database/**', 'api/**', 'platform/learning-events.ts', '.github/workflows/learner-database.yml']
+    paths: ['database/**', 'api/**', 'platform/learning-events.ts', 'platform/sync/projection.ts', 'web/shared/platform.js', '.github/workflows/learner-database.yml']
   push:
     branches: [main]
-    paths: ['database/**', 'api/**', 'platform/learning-events.ts', '.github/workflows/learner-database.yml']
+    paths: ['database/**', 'api/**', 'platform/learning-events.ts', 'platform/sync/projection.ts', 'web/shared/platform.js', '.github/workflows/learner-database.yml']
 
 permissions:
   contents: read

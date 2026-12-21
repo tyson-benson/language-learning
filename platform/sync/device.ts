@@ -50,6 +50,7 @@ export class Device {
   private readonly session: AbortSignal
   private readonly notify: () => void
   private readonly now: () => number
+  private readonly retry: () => void
   private flight?: Promise<void>
   private timer?: ReturnType<typeof setTimeout>
   private failures = 0
@@ -57,13 +58,14 @@ export class Device {
   online = true
 
   constructor(state: LocalJournal, transport: Transport, session: AbortSignal, notify = () => {},
-    now = Date.now) {
+    now = Date.now, retry?: () => void) {
     check(state.scope.learnerId === transport.learnerId)
     this.state = state
     this.transport = transport
     this.session = session
     this.notify = notify
     this.now = now
+    this.retry = retry ?? (() => void this.sync())
     const {language,courseId} = state.scope
     this.partition = {version:1, language, courseId, generation:state.generation}
     session.addEventListener('abort', () => clearTimeout(this.timer), {once:true})
@@ -232,7 +234,7 @@ export class Device {
       }
       if (this.online && (this.issue === 'offline' || this.issue === 'stale')) {
         const backoff = 1000 * 2 ** Math.min(this.failures++, 5)
-        this.timer = setTimeout(() => void this.sync(), backoff)
+        this.timer = setTimeout(this.retry, backoff)
       }
     }).finally(() => {
       this.flight = undefined

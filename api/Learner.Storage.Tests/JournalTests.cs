@@ -197,7 +197,7 @@ public class JournalTests
     }
 
     [Fact]
-    public async Task LateReviewAdvancesReceiptCursorWithoutMovingTheScheduleBack()
+    public async Task LateReviewAfterSnapshotReschedulesOnceWithoutChangingEvidenceOrReceipts()
     {
         var ct = TestContext.Current.CancellationToken;
         await using var db = await LocalDatabase.CreateAsync();
@@ -211,14 +211,21 @@ public class JournalTests
             grade = 2, stage = 2, cardId = "R001", dueAt = occurredAt + 1000
         }));
 
-        await journal.AppendAsync("laptop", [Review("laptop", 200)], ct);
-        await journal.AppendAsync("phone", [Review("phone", 100)], ct);
+        const long day = 86_400_000;
+        var laptop = Review("laptop", 200);
+        var phone = Review("phone", 100);
+        await journal.AppendAsync("laptop", [laptop], ct);
+        Assert.Equal(1, await journal.RebuildAsync(fromStart: true, ct));
+        Assert.Equal(new CardSchedule(Session, "R001", "laptop:1", 1, 200 + day),
+            (await journal.ProgressAsync(ct)).Review(Session, "R001"));
+        var receipt = Assert.Single(await journal.AppendAsync("phone", [phone], ct));
+        Assert.Equal(receipt, Assert.Single(await Journal(db).AppendAsync("phone", [phone], ct)));
         var page = await journal.PullAsync(limit: 1, ct: ct);
         Assert.True(page.HasMore);
-        Assert.Equal("laptop:1", Assert.Single(page.Events).Event.EventId);
+        Assert.Equal(laptop.CanonicalJson, Assert.Single(page.Events).Event.CanonicalJson);
         var tail = await journal.PullAsync(page.NextCursor, 1, ct);
         Assert.False(tail.HasMore);
-        Assert.Equal("phone:1", Assert.Single(tail.Events).Event.EventId);
+        Assert.Equal(phone.CanonicalJson, Assert.Single(tail.Events).Event.CanonicalJson);
         Assert.True(tail.NextCursor > page.NextCursor);
         var empty = await journal.PullAsync(tail.NextCursor, ct: ct);
         Assert.Empty(empty.Events);
@@ -226,8 +233,13 @@ public class JournalTests
 
         var progress = await journal.ProgressAsync(ct);
         Assert.Equal(2, progress.ReviewCount);
-        Assert.Equal("laptop:1", progress.Review(Session, "R001")?.EventId);
-        Assert.Empty(progress.Due(1199));
-        Assert.Single(progress.Due(1200));
+        var expected = new CardSchedule(Session, "R001", "laptop:1", 2, 200 + 3 * day);
+        Assert.Equal(expected, progress.Review(Session, "R001"));
+        Assert.Empty(progress.Due(expected.DueAt - 1));
+        Assert.Equal(expected, Assert.Single(progress.Due(expected.DueAt)));
+        Assert.Equal(1, await journal.RebuildAsync(ct: ct));
+        Assert.Equal(progress.Snapshot(), (await journal.ProgressAsync(ct)).Snapshot());
+        Assert.Equal(2, await journal.RebuildAsync(fromStart: true, ct));
+        Assert.Equal(progress.Snapshot(), (await journal.ProgressAsync(ct)).Snapshot());
     }
 }
