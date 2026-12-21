@@ -1,5 +1,6 @@
 import {mkdir, writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
+import {settledCapture} from './visual-comparison.mjs'
 
 // Render the same learner in two independent contexts. Compare in the same
 // browser run to avoid committing machine-dependent fonts or screenshot files.
@@ -39,7 +40,13 @@ export async function checkLayout(browser, engine, base, serveMedia, classicBase
       // A native dialog scrolls independently of the page. Reset both after
       // the narrow form reflows, not just once before the viewport changes.
       const dialog = document.querySelector('dialog.learner-dialog[open]')
-      if (dialog) dialog.scrollTop = 0
+      if (dialog) {
+        // Exercise the full scroll range, then repaint at the top. Otherwise
+        // the two native dialogs can capture different intermediate tiles.
+        dialog.scrollTop = dialog.scrollHeight
+        await new Promise(resolve=>requestAnimationFrame(resolve))
+        dialog.scrollTop = 0
+      }
       window.scrollTo(0,0)
       await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
       const result = []
@@ -68,7 +75,10 @@ export async function checkLayout(browser, engine, base, serveMedia, classicBase
     if (issues.length && !(reference && variant==='classic')) errors.push({variant,screen,width,issues:issues.slice(0,4)})
     // Keep the native modal and its backdrop at the actual viewport height.
     const modal = screen === 'profile' || screen === 'restore'
-    const png = await page.screenshot({fullPage:!modal,animations:'disabled'})
+    const captureFrame = () => page.screenshot({fullPage:!modal,animations:'disabled'})
+    // Settle each side independently. The comparison still requires every
+    // pixel of the dialog and backdrop to match the pinned reference.
+    const png = modal ? await settledCapture(page,screen+'-'+variant+'-'+width,captureFrame) : await captureFrame()
     return {png, height:png.readUInt32BE(20), variant}
   }
   async function compare(screen, widths) {
