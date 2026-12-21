@@ -9,7 +9,7 @@ guest work or make a shared browser's guest data private.
 ## Try simulated learners on Azure
 
 Open the [staging studio](https://victorious-pond-040e23300.6.azurestaticapps.net/)
-and choose **Learner profile**. Use sample details only. Anyone with this tab
+and choose **Learner profile**. Use sample details only. Anyone using this browser
 can try either learner. The [public studio](https://purple-stone-0a8e48d00.3.azurestaticapps.net/)
 keeps the guest experience.
 
@@ -17,17 +17,20 @@ keeps the guest experience.
 2. Sign out and choose **Try Fern**. Check that Fern has no enrolment.
 3. Choose **Expire session**, then **Try River** to recover the saved choice.
 4. Reload the page to discard both demo profiles. Opening a lesson as a guest
-   also leaves the page and clears the demo. Guest course activity stays in
+   also clears profile edits and enrolments. Guest course activity stays in
    the browser, including any lessons opened as a guest.
 
 After saving an Aobane enrolment, select **Try device sync** to
 [rehearse an offline review](device-sync.md) with a simulated phone and
 laptop. The optional guest copy stays in the tab and leaves the guest
-journal intact.
+journal intact. **Try saved device sync** instead keeps sample reviews on
+this browser across reloads. To resume, select the same demo learner, enrol,
+save and reopen that option. Use **Clear sample reviews** to remove the
+selected learner’s samples. This mode cannot copy guest progress.
 
 The **demo** workflow option bundles an in-memory provider limited to the
 staging origin. It uses no identity registration, popups, API calls or
-persistent account storage. The profile data lives only in the current
+saved login credentials. The profile data lives only in the current
 document. The sign-in tests below remain separate. To remove the demo,
 publish **guest**. No API deployment is needed.
 

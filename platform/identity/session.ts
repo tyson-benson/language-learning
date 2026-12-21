@@ -21,6 +21,7 @@ export type DemoIdentity = Pick<Identity,'session' | 'expire'> & {
   demo:string
   store:ProfileStore
   openSync(update:()=>void):DemoSession
+  openSavedSync(update:()=>void):Promise<DemoSession>
 }
 export type DemoSignIn = Pick<SignIn,'logout' | 'dispose'> & {
   demoNames: readonly string[]

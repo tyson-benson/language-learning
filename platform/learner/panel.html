@@ -17,7 +17,7 @@
             <button class="link" [disabled]="busy()" (click)="account.expire()">Expire session</button>
           </div>
         } @else {
-          <p class="hint">Try switching learners without an account. Use sample details only. Reload this page to reset both demos.</p>
+          <p class="hint">Anyone using this browser can try either profile and see its saved sample reviews. Use sample details only.</p>
           <div class="choices">
             @for (name of names; track name) {
               <button class="btn outline" [disabled]="busy()" (click)="signIn(client,name)">Try {{name}}</button>
@@ -39,10 +39,17 @@
     @if (editor.verifiedSession() === account.session) {
       @if (account.demo && editor.saved(profile().courseId) && profile().courseId === 'ja-aobane') {
         <section data-sync-demo aria-label="Device sync preview">
+          @if (syncError()) { <p role="alert">{{syncError()}}</p> }
           @if (trial; as demo) {
-            <h3>Device sync · {{account.demo}}</h3>
+            <h3>{{demo.saved ? 'Saved device sync' : 'Device sync'}} · {{account.demo}}</h3>
             <p class="hint">Take the phone offline and review the same card on both devices. Reconnect the phone, then sync the laptop.</p>
-            <p class="hint">Each review simulates 30 seconds of study and a Good grade in <i>The badge mix-up</i>. Reload to reset this demo.</p>
+            <p class="hint">Each review simulates 30 seconds of study and a Good grade in <i>The badge mix-up</i>.</p>
+            @if (demo.saved) {
+              <p class="hint">To resume after reloading, choose {{account.demo}}, enrol again, save your profile and select Try saved device sync.</p>
+            } @else {
+              <p class="hint">Reload to reset this demo.</p>
+            }
+            @let locked = syncAction() !== 'idle' || !!syncError();
             <div class="devices">
               @for (device of devices(); track device.id) {
                 @let client = demo[device.id];
@@ -52,18 +59,43 @@
                   <p><b data-reviews>{{device.reviews}}</b> {{device.reviews === 1 ? 'review' : 'reviews'}} · {{device.seconds}} s studied</p>
                   <div class="hint">Card due <b data-due>{{device.due ? formatted(device.due) : '—'}}</b></div>
                   <div class="hint">Last sync {{device.last ? formatted(device.last) : '—'}}</div>
-                  <button type="button" class="btn outline" [disabled]="device.busy" (click)="client.review()">Review card</button>
+                  <button type="button" class="btn outline" [disabled]="locked || device.busy" (click)="client.review()">Review card</button>
                   <div class="links">
-                    <button type="button" class="link" (click)="client.toggle()">{{device.online ? 'Go offline' : 'Reconnect'}}</button>
-                    <button type="button" class="link" [disabled]="!device.online || device.busy" (click)="client.sync()">Sync now</button>
+                    <button type="button" class="link" [disabled]="locked || (demo.saved && device.busy)" (click)="client.toggle()">{{device.online ? 'Go offline' : 'Reconnect'}}</button>
+                    <button type="button" class="link" [disabled]="locked || !device.online || device.busy" (click)="client.sync()">Sync now</button>
                   </div>
-                  <label><input type="checkbox" [checked]="device.skip" [disabled]="device.busy" (change)="client.interrupt()"> Lose next reply</label>
+                  <label><input type="checkbox" [checked]="device.skip" [disabled]="locked || device.busy" (change)="client.interrupt()"> Lose next reply</label>
                 </section>
               }
             </div>
+            @if (demo.saved) {
+              @switch (syncAction()) {
+                @case ('confirm') {
+                  <p role="status">Clear {{account.demo}}’s sample reviews on both simulated devices, including pending reviews? Guest progress stays intact.</p>
+                  <div class="choices">
+                    <button type="button" class="btn outline" [disabled]="syncing() || !!syncError()" (click)="clearReviews(demo)">Confirm clear</button>
+                    <button type="button" class="link" (click)="syncAction.set('idle')">Cancel</button>
+                  </div>
+                }
+                @case ('clearing') { <p role="status">Clearing sample reviews…</p> }
+                @default {
+                  <button type="button" class="link" [disabled]="syncing()" (click)="syncAction.set('confirm')">Clear sample reviews</button>
+                }
+              }
+            }
           } @else {
-            <button type="button" class="btn outline" (click)="simulate(account)">Try device sync</button>
-            <p class="hint">Use a simulated phone and laptop without changing your guest lessons.</p>
+            @let opening = syncAction() === 'opening';
+            <div class="devices">
+              <div>
+                <button type="button" class="btn outline" [disabled]="opening" (click)="simulate(account)">Try device sync</button>
+                <p class="hint">Simulate a phone and laptop in this tab. You can copy guest progress for practice. Reload to start over.</p>
+              </div>
+              <div>
+                <button type="button" class="btn outline" [disabled]="opening" (click)="simulate(account,true)">Try saved device sync</button>
+                <p class="hint">Keep only sample reviews in this browser. After reloading, enrol again to resume. Profile edits and guest progress stay separate.</p>
+              </div>
+            </div>
+            @if (opening) { <p role="status">Opening device sync…</p> }
           }
         </section>
       }
@@ -86,7 +118,7 @@
                     }
                   </tbody>
                 </table>
-                @if (trial && account.demo) {
+                @if (trial && !trial.saved && account.demo) {
                   @if (source) {
                     <p class="hint">Copy the starting summary and {{source.events.length}} activity records to {{account.demo}} for this tab. Your guest save stays here. No recordings or notes are included.</p>
                     <button type="button" class="btn outline" [disabled]="copying()" (click)="copyGuest(account)">Copy to {{account.demo}} demo</button>
