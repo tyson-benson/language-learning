@@ -161,6 +161,31 @@ available for retry. A retired device cannot reuse its old journal.
 Startup still loads the full history for replay. The exercise copies a
 verified guest journal on demand. It does not enable automatic uploads.
 
+## Resume account study in the player
+
+Run `npm run build` and `node tools/check-profile-preview.mjs` with
+Playwright Chromium installed. The [browser check](../tools/check-account-study.mjs)
+uses a simulated login and server with the real Angular player. It opens
+B01-E01-S009 on turn one, moves to turn two, grades an overdue card
+during a simulated outage and reconnects. A fresh browser must open turn
+two with the updated schedule. Expiring the session must close the lesson
+and leave the next learner and guest save separate.
+
+The profile owns the session and the network client. The embedded course
+receives a disposable snapshot, the saved reading and speech preferences,
+and a write function. A direct visit to the account page cannot open a
+guest writer. Each save extracts the same evidence as guest study. A
+separate account device allocates event IDs and commits to IndexedDB
+before transmission. Leaving the player waits for local writes. Reopening
+account history retries unconfirmed records for that learner and course.
+
+A completed lesson restores its new review cards. Grades rebuild the
+schedule. Only authored sequence checkpoints identify a resumable
+practice turn. Other unfinished attempts stay in history. Manually added
+cards without a grade, reading locations, recordings and notes are outside
+this event stream. Open account study again to pick up a different
+device's later changes. Keep guest backups while hosted sync is disabled.
+
 ## Recover through the local SQL API
 
 The [Windows database workflow](../.github/workflows/learner-database.yml)
@@ -183,6 +208,9 @@ The [account history view](identity.md#optional-study-history-build) also
 runs in separate browser profiles. Playwright forwards its HTTPS requests
 on a reserved test origin to this local host. The test checks cancellation,
 a stale preview, repeat confirmation, sign-out and clean-device recovery.
+A native account device also sends a practice turn and a grade, loses
+the response after commit and retries from its saved queue. SQL must
+return both original receipts. A new browser checks the turn and due date.
 This covers the client and SQL without measuring live Azure CORS or consent.
 
 A fresh browser asks SQL for the enrolled learner's current study generation.

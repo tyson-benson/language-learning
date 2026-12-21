@@ -314,6 +314,7 @@ async function checkConcurrentStudy() {
 // origin and forward only journal calls to the disposable local Function.
 async function checkAccountHistory() {
   let pushes = 0, attempts = 0, unavailable = true, disconnected = false
+  let lastAck
   const makeTab = async ()=>{
     const page = await profile()
     page.setDefaultTimeout(8000)
@@ -338,7 +339,9 @@ async function checkAccountHistory() {
         method:'POST',redirect:'error',body:req.postDataBuffer(),
         headers:{'content-type':'application/json',authorization:auth,...(ticket?{'x-learner-device-ticket':ticket}:{})}
       })
-      await route.fulfill({status:reply.status,headers,contentType:'application/json',body:await reply.text()})
+      const body = await reply.text()
+      if (op==='push' && reply.ok) lastAck = JSON.parse(body)
+      await route.fulfill({status:reply.status,headers,contentType:'application/json',body})
     })
     await page.addScriptTag({content:outputFiles[0].text})
     return page
@@ -405,9 +408,60 @@ async function checkAccountHistory() {
   assert.equal(await fresh.evaluate(()=>localStorage.length),0)
   await fresh.getByRole('button',{name:'Disconnect'}).click()
   assert.equal(await recovered.count(),0)
+  console.log('SQL consent and recovery passed. Cancel and stale preview sent nothing. Duplicate confirmation sent one batch. Fresh browser recovered six reviews.')
+
+  // The account writer has its own sequence even when this browser holds
+  // a guest save. Lose the first reply after SQL commits both observations.
+  const owner = config.previewId, device = 'reader-71-81'
+  const when = late+7*86400000
+  await first.reload()
+  await first.clock.setFixedTime(when)
+  await signIn(first,'preview',device,{owner,fresh:true,interrupt:true})
+  const previous = await recover(first)
+  assert.equal(previous.count,6)
+  assert.equal(previous.cards[0].dueAt,when)
+  const lost = await first.evaluate(async ({revision,sessionId})=>{
+    const [card] = client.progress().due
+    const {stage,at} = Test.Learning.nextReview(card.stage,0)
+    await client.record(revision,[
+      {sessionId,type:'practice',activityId:'A008',turnId:'T002'},
+      {sessionId,type:'review',cardId:card.cardId,grade:0,stage,dueAt:at}
+    ])
+    const result = {issue:client.issue,pending:client.pending,reply:window.reply}
+    login.abort()
+    return result
+  },{revision,sessionId})
+  assert.equal(lost.issue,'offline')
+  assert.equal(lost.pending,2)
+  assert.deepEqual(lost.reply.receipts.map(r=>r.eventId),[device+':1',device+':2'])
+
+  // Reopening the profile must retry this queue ahead of the guest device,
+  // without another copy or a second grade for the same decision.
+  await first.reload()
+  await first.addScriptTag({content:outputFiles[0].text})
+  const retry = await connect(first,updated)
+  assert.match(await retry.innerText(),/Sessions complete 1 · Reviews 7 · Attempts 1 · Audio bookmarks 1 · Cards due 0/)
+  assert.equal(pushes,2)
+  assert.deepEqual(lastAck,lost.reply)
+  assert.deepEqual(await guestData(first),before)
+  await fresh.clock.setFixedTime(when)
+  const peer = await connect(fresh)
+  assert.equal(await peer.innerText(),await retry.innerText())
+  const replacement = await profile()
+  await signIn(replacement,'preview','reader-replacement',{owner,fresh:true})
+  const restored = await recover(replacement)
+  assert.equal(restored.status,'synced')
+  assert.equal(restored.count,7)
+  assert.deepEqual(restored.history.slice(0,-2),previous.history)
+  assert.deepEqual(restored.history.slice(-2).map(e=>[e.eventId,e.type]),[
+    [device+':1','practice'],[device+':2','review']
+  ])
+  assert.equal(await replacement.evaluate(id=>client.progress().practice.get(id).turnId,sessionId),'T002')
+  assert.deepEqual(restored.cards,[{sessionId,cardId:'R001',stage:0,dueAt:when+600000}])
+  await replacement.context().close()
   await first.context().close()
   await fresh.context().close()
-  console.log('SQL consent and recovery passed. Cancel and stale preview sent nothing. Duplicate confirmation sent one batch. Fresh browser recovered six reviews.')
+  console.log('SQL account study passed. Replayed two original receipts after a lost reply. A new browser recovered the turn and the grade exactly once.')
 }
 
 try {

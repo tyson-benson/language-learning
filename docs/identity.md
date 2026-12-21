@@ -37,19 +37,27 @@ identity deployment enables this option. The
 
 Use a private browser profile with a disposable learner. Save an Aobane
 enrolment and choose **Check account progress**. This registers the browser,
-recovers the account's activity and retries previously confirmed copies.
+recovers the account's activity and retries queued work.
 The panel shows completions, reviews, attempts, audio bookmarks and due cards.
 It shows the last successful sync, queued records and connection errors.
 Choose **Preview guest activity** to check this browser's records. **Cancel**
 leaves them here. **Copy guest activity** rechecks the preview before queuing
 the copy and leaves the source untouched. A changed save requires a new preview.
 
+Choose **Study with account** to resume a sequence turn or an audio
+bookmark. With no active checkpoint, the course dashboard opens.
+**Review account cards** opens the recovered review queue. Check the
+status bar for queued work. Choose **Back to profile** to return to the
+summary. Sign in on another device and repeat these steps after sync.
+Only lessons launched from Account history use this journal. Course
+links labelled **Open as guest** still use the shared browser save.
+
 **Disconnect** closes this view. Signing out clears the view and stops
 requests. Neither action erases the IndexedDB copy or revokes the device.
-Opening lessons still records activity as a guest. This preview cannot
-restore account progress into guest storage or automatically upload later
-study. On a second device, sign into the same account and check progress
-to recover the private summary.
+Opening account study needs a connection. Once open, lessons already
+loaded can record work during an outage. Reconnect and check for
+**Synced** before replacing the device. See the [recovery test and
+limits](device-sync.md#resume-account-study-in-the-player).
 
 ## Try simulated learners on Azure
 

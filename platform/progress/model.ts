@@ -27,7 +27,7 @@ export interface ProgressApi {
   practice(ref: string): void
   review(): void
   openTopic(id: string, trigger: HTMLElement): void
-  confirmReset(): void
+  confirmReset?(): void
   manage?(panel: 'profile' | 'recovery'): void
 }
 

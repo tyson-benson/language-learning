@@ -6,7 +6,7 @@ for (const scene of scenes) {
  scene.trackId=tracks[entry.track].id
  scene.levelIndex=entry.band
 }
-let guestSettings = LearningShell.guestLanguage(course.language)
+let guestSettings = progressStore.study ? progressStore.settings : LearningShell.guestLanguage(course.language)
 function applyReadingAid() {
  document.documentElement.classList.toggle('plain-reading',guestSettings?.readingAid==='none')
 }
@@ -68,6 +68,7 @@ function rememberSession(id){
  db.lastSession[tracks[selected].id]=id
 }
 const saveLabels={
+ account:'Account study · See sync status above',
  device:'Progress saved on this device',
  saving:'Saving on this device…',
  local:'Saved in this browser · activity journal pending',
@@ -84,6 +85,7 @@ function saveState(){
  if(health==='conflict')return 'conflict'
  if(health==='invalid'||!progressIds.canSave(db))return 'protected'
  if(health==='unavailable'||!persistent)return 'temporary'
+ if(progressStore.study)return 'account'
  if(health==='opening')return 'saving'
  if(health==='local-only')return 'local'
  return 'device'
@@ -186,7 +188,7 @@ function settings(){
 const courseName='青羽 · '+course.languageName
 const studioView = LearningShell.connect({
  courseName,settings,trackChanged,reference:(topic,trigger)=>Shelf.open(topic,trigger),
- course, catalog, content:CourseReader, times:studyTimes.sessions,
+ course, catalog:progressStore.study ? [course] : catalog, content:CourseReader, times:studyTimes.sessions,
  selected:()=>selected, progress:()=>db, bookmark:savedLesson,
  duration:lesson=>lesson.short?lessonLength(lesson.chapters):lessonDuration(lesson),
  clock:lessonClock, mediaURL:Learning.mediaURL, warmLesson, openLesson, openArrival, start,
@@ -195,7 +197,7 @@ const studioView = LearningShell.connect({
  backup:progressStore.backup?.bind(progressStore),
  manage:progressStore.recovery && manageLearner,
  changeCourse(id){
-   if(!catalog.some(entry=>entry.id===id))return
+   if(progressStore.study || !catalog.some(entry=>entry.id===id))return
    const next=new URL(location.href)
    next.search=LearningShell.courseLink(catalog,id)
    next.hash=''
@@ -217,7 +219,8 @@ function manageLearner(panel) {
        }
      }
    },
-   store:progressStore, content:CourseReader, progressIds, fresh, loadSession:id=>SessionPackages.load(id)
+   store:progressStore, content:CourseReader, progressIds, fresh, cardText:slot=>cardContent(slot).text,
+   loadSession:id=>SessionPackages.load(id)
  })
 }
 function cleanup({retainClips=false}={}){
@@ -508,6 +511,19 @@ function openCourseLink(route=LearningShell.resolveCourseLink(location.search,Co
  }
 }
 const startLearningCourse=()=>{
+ if(progressStore.study){
+   const {resume,review}=progressStore
+   progressStore.ready(cleanup)
+   refreshStatus()
+   if(review)return go('review')
+   if(resume?.kind==='audio')return openLesson(false,resume.slug)
+   if(resume?.kind==='practice'){
+     const session=CourseReader.sessions.get(resume.sessionId)
+     if(session?.kind==='arrival')return openArrival(session.index)
+     if(session?.kind==='pilot')return start(session.index)
+   }
+   return go('learn')
+ }
  save()
  openCourseLink()
 }

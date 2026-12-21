@@ -42,7 +42,7 @@ function currentStudioPage() {
       topics:[...Foundations.sheets.values()].filter(s => db.foundationPractice?.[s.id])
         .map(s => ({id:s.id,title:s.title,scores:Foundations.skills.map((_,i) => Foundations.results(s.id,i))})),
       practice,
-      review:() => go('review',level,selected), openTopic:Shelf.open, confirmReset,
+      review:() => go('review',level,selected), openTopic:Shelf.open, confirmReset:progressStore.study ? undefined : confirmReset,
       manage:progressStore.recovery && manageLearner
     }}
   }

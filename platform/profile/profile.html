@@ -3,7 +3,7 @@
     @if (context().identity?.demo; as name) {
       <b>{{name}} · Demo profile</b> · Reloading or leaving this page clears profile edits and enrolments. Guest lessons stay in this browser.
     } @else if (context().identity?.history) {
-      <b>Test account</b> · Lessons open as a guest. You can copy guest activity in Account history.
+      <b>Test account</b> · Use Account history to study and sync. Guest lessons stay separate.
     } @else if (context().identity) {
       <b>Test account</b> · Use sample details only. Guest lessons and reviews stay in this browser.
     } @else {

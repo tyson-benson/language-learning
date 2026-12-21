@@ -5,6 +5,7 @@ import {activityStore, pendingDevice} from './activity-store.ts'
 import type {Schedule} from './device.ts'
 import {deviceKey} from './device-key.ts'
 import {accountSync} from './http.ts'
+import {studyWindow, type Study} from './study-window.ts'
 import {project} from './projection.ts'
 import {SyncError, type Issue} from './protocol.ts'
 
@@ -48,7 +49,7 @@ function totals(progress:ReturnType<typeof project>) {
 // The profile verified this learner for the current session and enrolment.
 // Never overlay these results on a shared browser's guest dashboard.
 export async function showHistory(host:HTMLElement, identity:Identity, learnerId:string,
-  store:Pick<WrappedStore,'syncSource'>) {
+  store:Pick<WrappedStore,'syncSource'>, study?:Study) {
   if (!host.isConnected || identity.session.aborted) return
   views.get(host)?.abort()
   const lifetime = new AbortController()
@@ -74,6 +75,9 @@ export async function showHistory(host:HTMLElement, identity:Identity, learnerId
   actions.className = 'tools'
   host.replaceChildren(state,summary,status,preview,actions)
 
+  const scope = {learnerId,language:course.language,courseId:course.courseId}
+  let connection:AbortController | undefined
+  let updateStudy:(()=>void) | undefined
   let device:string
   let client:Awaited<ReturnType<typeof openActivity>> | undefined
   let proposed:string | undefined
@@ -117,10 +121,14 @@ export async function showHistory(host:HTMLElement, identity:Identity, learnerId
       button('Copy guest activity',()=>void run('Copying guest activity…',copy),true)
       button('Cancel',()=>{ proposed = undefined; render() })
     } else if (account) {
-      button('Preview guest activity',()=>void run('Checking guest activity…',inspect),true)
+      if (study) {
+        button('Study with account',()=>void run('Opening lesson…',()=>start(study,false)),true)
+        button('Review account cards',()=>void run('Opening reviews…',()=>start(study,true)),true)
+      }
+      button('Preview guest activity',()=>void run('Checking guest activity…',inspect),!study)
       button('Refresh',()=>void run('Refreshing account activity…',sync))
     } else if (!busy && issue!=='deleted' && issue!=='expired') {
-      button('Refresh',()=>void showHistory(host,identity,learnerId,store))
+      button('Refresh',()=>void showHistory(host,identity,learnerId,store,study))
     }
     button('Disconnect',disconnect)
   }
@@ -137,7 +145,7 @@ export async function showHistory(host:HTMLElement, identity:Identity, learnerId
 
   async function inspect() {
     const source = await store.syncSource().catch(()=>undefined)
-    if (!source || device!==sourceDevice(source))
+    if (!source)
       return 'A verified guest save is needed. Save a lesson, then reopen account history.'
     const {baseline,events} = source
     if (!events.length && !baseline.completed.length && !baseline.reviewCount && !baseline.cards.length)
@@ -157,6 +165,7 @@ export async function showHistory(host:HTMLElement, identity:Identity, learnerId
     if (!latest || JSON.stringify(latest)!==snapshot)
       return 'The guest save changed or became unavailable. Preview it again before copying.'
     session.throwIfAborted()
+    await connect(sourceDevice(latest))
     await client!.copy(latest)
     return 'Guest activity copied. Your guest save is unchanged.'
   }
@@ -165,31 +174,59 @@ export async function showHistory(host:HTMLElement, identity:Identity, learnerId
     return 'Account activity checked. Your guest save is separate.'
   }
 
-  await run('Checking account activity…',async ()=>{
-    const source = await store.syncSource().catch(()=>undefined)
+  async function start(target:Study, review:boolean) {
+    // A guest mirror keeps allocating its numeric IDs outside the session.
+    // Account study always uses a separate, stable per-learner device.
+    await connect(await readerId(learnerId))
+    try { await studyWindow(target,client!,session,review,render=>updateStudy=render) }
+    finally { updateStudy = undefined }
+    return sync()
+  }
+
+  async function connect(id:string) {
     session.throwIfAborted()
-    const scope = {learnerId,language:course.language,courseId:course.courseId}
-    device = await pendingDevice(scope) ?? (source ? sourceDevice(source) : await readerId(learnerId))
+    if (device===id && client) {
+      if (client.status!=='synced') throw new SyncError(client.issue ?? 'stale')
+      return
+    }
+    if (client && client.status!=='synced') throw new SyncError(client.issue ?? 'stale')
+    connection?.abort()
+    connection = new AbortController()
+    const signal = AbortSignal.any([session,connection.signal])
+    device = id
+    client = undefined
+    savedPending = 0
+    savedSync = undefined
     const saved = await activityStore(scope,device).read()
-    session.throwIfAborted()
+    signal.throwIfAborted()
     if (saved?.value.retired) throw new SyncError('deleted')
     if (saved) {
       savedPending = saved.value.queue.size + (saved.value.pendingSeed ? 1 : 0)
       savedSync = saved.value.lastSync
       indicate('Connecting…')
     }
-    const transport = accountSync({apiOrigin:identity.apiOrigin,token:identity.token.bind(identity),session},learnerId,device)
+    const transport = accountSync({apiOrigin:identity.apiOrigin,token:identity.token.bind(identity),session:signal},learnerId,device)
     // Never advance a returning browser or its queue across a study reset.
     const generation = saved ? saved.value.generation : await transport.status(course)
     await transport.register({...course,generation})
-    client = await openActivity({scope,device,generation,transport,session,schedule:Learning.nextReview,
-      onSyncing() { indicate('Syncing…') },
+    client = await openActivity({scope,device,generation,transport,session:signal,schedule:Learning.nextReview,
+      onSyncing() { updateStudy?.(); indicate('Syncing…') },
       onResume() {
+        updateStudy?.()
         if (!busy) {
           proposed = undefined
           render('Account activity refreshed.')
         }
       }})
-    return sync()
+    await client.sync()
+    if (client.status!=='synced') throw new SyncError(client.issue ?? 'offline')
+  }
+
+  await run('Checking account activity…',async ()=>{
+    const source = await store.syncSource().catch(()=>undefined)
+    session.throwIfAborted()
+    const pending = await pendingDevice(scope)
+    await connect(pending ?? (source ? sourceDevice(source) : await readerId(learnerId)))
+    return 'Account activity checked. Your guest save is separate.'
   })
 }

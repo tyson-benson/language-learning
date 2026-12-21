@@ -3,7 +3,6 @@ let course, progressStore
 const find = id => document.getElementById(id)
 async function bootCourse() {
   course = Learning.select(catalog, new URLSearchParams(location.search).get('course'))
-  progressStore = Learning.progress(course)
   if (document.querySelector('meta[name="learning-media"][content="blob"]') && !globalThis.LEARNING_MEDIA)
     throw Error('Missing media index')
   const tag = find('learning-shell')
@@ -14,6 +13,17 @@ async function bootCourse() {
       typeof shell.connect !== 'function' || typeof shell.resolveCourseLink !== 'function' ||
       typeof shell.resolveTrack !== 'function' || typeof shell.guestLanguage !== 'function')
     throw Error('Incompatible progress service')
+  const account = tag.hasAttribute('data-account-study')
+  if (account) {
+    const store = window.frameElement?.aobaneStudy
+    if (!store?.study || !store.active() || store.revision!==shell.revision || course.id!=='ja-aobane')
+      throw Error('Account study requires an active session')
+    progressStore = store
+  } else {
+    if (window.frameElement?.aobaneStudy || location.pathname.endsWith('/account-study.html'))
+      throw Error('Missing account bootstrap')
+    progressStore = Learning.progress(course)
+  }
   document.title = course.title + ' · ' + course.languageName
   for (const href of course.styles) {
     const sheet = document.createElement('link')
@@ -29,11 +39,11 @@ async function bootCourse() {
     const timer = setTimeout(() => reject(Error('Course download timed out')), 15000)
     script.onload = () => { clearTimeout(timer); resolve() }
     script.onerror = () => { clearTimeout(timer); reject(Error('Course download failed')) }
-    script.src = course.root + file + '?v=26'
+    script.src = course.root + file + '?v=27'
     document.head.append(script)
   })
   const scripts = course.scripts
-  const prepare = course.guestStore === 'aobane-v1'
+  const prepare = !account && course.guestStore === 'aobane-v1'
     ? shell.openGuestStore(progressStore, {...course, revision:shell.revision})
     : progressStore
   const [ready, start] = await Promise.all([prepare, shell.prepare(), ...scripts.slice(0,-1).map(load)])
@@ -42,6 +52,7 @@ async function bootCourse() {
   await load(scripts.at(-1))
   // A script's load event alone cannot establish that its entry point ran.
   // This is the only place that authorizes the first progress write.
+  if (account && !progressStore.active()) throw Error('Session ended')
   startLearningCourse()
 }
 bootCourse().catch(() => {
