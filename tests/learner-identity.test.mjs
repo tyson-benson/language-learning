@@ -4,6 +4,7 @@ import {mkdtemp, readdir, readFile, rm} from 'node:fs/promises'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {runInNewContext} from 'node:vm'
+import {AuthorityFactory, Logger, StubPerformanceClient} from '@azure/msal-common/browser'
 import {CacheLookupPolicy} from '@azure/msal-browser'
 import {buildIdentity} from '../tools/build-identity.mjs'
 import {signIn} from '../platform/identity/session.ts'
@@ -13,6 +14,7 @@ const environment = {
   LEARNER_WEB_ORIGIN:'https://staging.example.com',
   LEARNER_API_ORIGIN:'https://profile.example.com',
   LEARNER_TENANT:'example',
+  LEARNER_TENANT_ID:'33333333-3333-4333-8333-333333333333',
   LEARNER_CLIENT_ID:'11111111-1111-1111-1111-111111111111',
   LEARNER_API_ID:'22222222-2222-2222-2222-222222222222'
 }
@@ -31,6 +33,8 @@ test('ordinary builds omit sign-in and incomplete or unsafe public settings stop
   t.after(() => rm(out, {recursive:true,force:true}))
   assert.deepEqual(await buildIdentity({}, out), {})
   for (const override of [
+    {LEARNER_TENANT_ID:undefined}, {LEARNER_TENANT_ID:environment.LEARNER_API_ID},
+    {LEARNER_TENANT_ID:'common'}, {LEARNER_TENANT_ID:environment.LEARNER_TENANT_ID + '/other'},
     {LEARNER_CLIENT_ID:undefined}, {LEARNER_CLIENT_ID:environment.LEARNER_API_ID},
     {LEARNER_API_ORIGIN:'http://example.com'}, {LEARNER_API_ORIGIN:'https://example.com/?secret=1'},
     {LEARNER_WEB_ORIGIN:'https://user@example.com'}, {LEARNER_TENANT:'example.com/'}
@@ -46,6 +50,35 @@ test('ordinary builds omit sign-in and incomplete or unsafe public settings stop
   const context = {location:{origin:'https://elsewhere.example.com'}}
   runInNewContext(script, context)
   await assert.rejects(context.LearningIdentity.prepare(), /Sign-in unavailable/)
+})
+
+test('the bundled External ID authority accepts only the expected GUID-based CIAM issuer', async t => {
+  const out = await mkdtemp(join(tmpdir(), 'identity-discovery-'))
+  t.after(() => rm(out, {recursive:true,force:true}))
+  const {identity} = await buildIdentity(environment, out)
+  const script = await readFile(join(out,identity), 'utf8')
+  const id = environment.LEARNER_TENANT_ID
+  const authority = 'https://example.ciamlogin.com/' + id + '/'
+  assert.ok(script.includes(authority))
+  const authorize = authority + 'oauth2/v2.0/authorize'
+
+  // Use MSAL's actual discovery and validation with an offline metadata response.
+  async function discover(issuerId) {
+    const network = {async sendGetRequestAsync(url) {
+      assert.equal(url, authority + 'v2.0/.well-known/openid-configuration')
+      return {status:200, headers:{}, body:{
+        issuer:'https://' + issuerId + '.ciamlogin.com/' + issuerId + '/v2.0',
+        authorization_endpoint:authorize, token_endpoint:authority + 'oauth2/v2.0/token',
+        end_session_endpoint:authority + 'oauth2/v2.0/logout', jwks_uri:authority + 'discovery/v2.0/keys'
+      }}
+    }}
+    const cache = {getAuthorityMetadataByAlias:()=>null, generateAuthorityMetadataCacheKey:()=>'test', setAuthorityMetadata(){}}
+    const options = {knownAuthorities:[],protocolMode:'AAD',cloudDiscoveryMetadata:'',authorityMetadata:''}
+    return AuthorityFactory.createDiscoveredInstance(authority,network,cache,options,
+      new Logger({},'test','1.0'),'test',new StubPerformanceClient())
+  }
+  assert.equal((await discover(id)).authorizationEndpoint, authorize)
+  await assert.rejects(discover('44444444-4444-4444-8444-444444444444'), {errorCode:'endpoints_resolution_error'})
 })
 
 test('login requests the API scope and refresh is bound to the selected account', async () => {

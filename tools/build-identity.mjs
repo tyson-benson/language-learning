@@ -5,12 +5,13 @@ import {join} from 'node:path'
 
 const guid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i
 const origin = /^https:\/\/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/
-const appId = value => guid.test(value) && value !== '00000000-0000-0000-0000-000000000000'
+const validId = value => guid.test(value) && value !== '00000000-0000-0000-0000-000000000000'
 
 // The ordinary site, including extracted ZIPs, has no identity entry point.
 export async function buildIdentity(env = process.env, out = 'dist/site') {
   const config = {
-    webOrigin:env.LEARNER_WEB_ORIGIN, apiOrigin:env.LEARNER_API_ORIGIN, tenant:env.LEARNER_TENANT,
+    webOrigin:env.LEARNER_WEB_ORIGIN, apiOrigin:env.LEARNER_API_ORIGIN,
+    tenant:env.LEARNER_TENANT, tenantId:env.LEARNER_TENANT_ID,
     clientId:env.LEARNER_CLIENT_ID, apiId:env.LEARNER_API_ID
   }
   if (env.LEARNER_DEMO) {
@@ -20,8 +21,8 @@ export async function buildIdentity(env = process.env, out = 'dist/site') {
   if (!Object.values(config).some(Boolean)) return {}
   if (!origin.test(config.webOrigin) || !origin.test(config.apiOrigin) || config.webOrigin === config.apiOrigin ||
     !config.tenant || !/^[a-z0-9]{1,63}$/.test(config.tenant) ||
-    !appId(config.clientId) || !appId(config.apiId) ||
-    config.clientId.toLowerCase() === config.apiId.toLowerCase()) throw Error('Invalid staging learner identity configuration')
+    ![config.tenantId,config.clientId,config.apiId].every(validId) ||
+    new Set([config.tenantId,config.clientId,config.apiId].map(id => id.toLowerCase())).size !== 3) throw Error('Invalid staging learner identity configuration')
 
   async function bundle(name, entry, options = {}) {
     const result = await build({
@@ -34,8 +35,12 @@ export async function buildIdentity(env = process.env, out = 'dist/site') {
     return file
   }
 
+  // External ID returns a GUID-hosted issuer. Include the tenant ID in the
+  // discovery path so MSAL can validate it against this exact directory.
+  const authority = 'https://' + config.tenant + '.ciamlogin.com/' + config.tenantId.toLowerCase() + '/'
+  const {webOrigin,apiOrigin,clientId,apiId} = config
   const identity = await bundle('identity', 'browser', {
-    globalName:'LearningIdentity', define:{PROFILE_AUTH:JSON.stringify(config)}
+    globalName:'LearningIdentity', define:{PROFILE_AUTH:JSON.stringify({webOrigin,apiOrigin,clientId,apiId,authority})}
   })
   const bridge = await bundle('profile-redirect', 'redirect')
   await writeFile(join(out, 'profile-redirect.html'), '<!doctype html><html lang="en"><meta charset="utf-8">' +

@@ -6,17 +6,17 @@ import {signIn, type SignIn} from './session.ts'
 declare const PROFILE_AUTH: {
   webOrigin: string
   apiOrigin: string
-  tenant: string
+  authority: string
   clientId: string
   apiId: string
 }
 
 export async function prepare(): Promise<SignIn> {
-  const {webOrigin, apiOrigin, tenant, clientId, apiId} = PROFILE_AUTH
+  const {webOrigin, apiOrigin, authority, clientId, apiId} = PROFILE_AUTH
   if (location.origin !== webOrigin || window.top !== window.self) throw Error('Sign-in unavailable')
   const redirectUri = webOrigin + '/profile-redirect.html'
   const client = new PublicClientApplication({
-    auth: {clientId, authority:'https://' + tenant + '.ciamlogin.com/', redirectUri, postLogoutRedirectUri:redirectUri},
+    auth: {clientId, authority, redirectUri, postLogoutRedirectUri:redirectUri},
     cache: {cacheLocation: BrowserCacheLocation.MemoryStorage}
   })
   await client.initialize()

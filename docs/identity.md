@@ -8,7 +8,7 @@ guest work or make a shared browser's guest data private.
 
 ## Try simulated learners on Azure
 
-Open the [staging studio](https://victorious-pond-040e23300.6.azurestaticapps.net/)
+When the **demo** build is deployed, open the [staging studio](https://victorious-pond-040e23300.6.azurestaticapps.net/)
 and choose **Learner profile**. Use sample details only. Anyone using this browser
 can try either learner. The [public studio](https://purple-stone-0a8e48d00.3.azurestaticapps.net/)
 keeps the guest experience.
@@ -49,7 +49,11 @@ published site. A separate browser test uses additional course fixtures to
 cover three enrolments across two languages. These checks cannot demonstrate
 real authentication, provider recovery or cross-device sync.
 
-## Configure a separate staging tenant
+## Configure staging in an external tenant
+
+Aobane uses one External ID directory with staging-specific registrations.
+Keep production guest-only until it has its own registrations and callback.
+The Azure publisher continues to use the workforce directory.
 
 1. In Microsoft Entra External ID, [register two applications](https://learn.microsoft.com/entra/identity-platform/quickstart-register-app).
    Use separate IDs for the single-page app and API. For the API, request v2 access tokens
@@ -76,18 +80,22 @@ the staging tenant and its matching API configuration.
 For a separate build use the staging guide's `site` and `api` outputs. Both are bare HTTPS origins,
 without trailing slashes, credentials, query strings or paths. Set `TENANT_SUBDOMAIN`
 to the first label of the external tenant's `<tenant>.ciamlogin.com` hostname.
-In a clean checkout with expanded Git LFS assets, run the following.
+Use the external directory GUID as `TENANT_ID`. MSAL discovers endpoints from
+`https://<subdomain>.ciamlogin.com/<tenant-id>/` so it can verify the GUID-based
+issuer against that directory. In a clean checkout with expanded Git LFS assets,
+run the following.
 
 ```bash
 npm ci --ignore-scripts
 LEARNER_WEB_ORIGIN="${site:?}" LEARNER_API_ORIGIN="${api:?}" \
-LEARNER_TENANT="${TENANT_SUBDOMAIN:?}" LEARNER_CLIENT_ID="${SPA_CLIENT_ID:?}" \
+LEARNER_TENANT="${TENANT_SUBDOMAIN:?}" LEARNER_TENANT_ID="${TENANT_ID:?}" \
+LEARNER_CLIENT_ID="${SPA_CLIENT_ID:?}" \
 LEARNER_API_ID="${API_CLIENT_ID:?}" npm run build
 ```
 
 Publish only to the designated staging site. An incomplete configuration fails
 the build. The client refuses other origins and embedded frames. Rebuilding
-without all five variables removes the feature.
+without all six variables removes the feature.
 
 - Open the learner profile and sign in using the popup. Save a distinctive
   preference, sign out and repeat with another test account. Confirm neither
