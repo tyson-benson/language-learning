@@ -91,6 +91,9 @@ function run(name:string, session:AbortSignal, schedule:Schedule, update:()=>voi
         if (saved.error()) throw new SyncError('invalid')
       }
       const result = await remote.push(message)
+      // Clearing samples or ending a session retires this writer, even if
+      // the simulated server already accepted its request.
+      session.throwIfAborted()
       if (saved) await saved.commit(message,result)
       if (skip) {
         skip = false

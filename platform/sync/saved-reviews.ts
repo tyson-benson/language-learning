@@ -35,7 +35,14 @@ function checkPair(review:LearningEvent, time:LearningEvent, scope:LearningScope
     time.type === 'active' && time.durationMs === 30000 && time.occurredAt === review.occurredAt)
 }
 
+// A quick sign-out and sign-in can overlap the previous transaction even
+// within one tab. Keep only pending writes here, never learner data.
+const pending = new Map<string,Promise<void>>()
+
 export async function recoverReviews(scope:LearningScope, signal:AbortSignal, store = reviewStore<Snapshot>(scope)) {
+  const key = JSON.stringify([scope.learnerId,scope.language,scope.courseId])
+  await pending.get(key)
+  signal.throwIfAborted()
   const stored = await store.read()
   signal.throwIfAborted()
   let revision = stored === undefined ? 0 : stored.revision
@@ -111,7 +118,12 @@ export async function recoverReviews(scope:LearningScope, signal:AbortSignal, st
           : 'Sample reviews couldn’t be saved. Check browser storage and reopen saved device sync. Recent changes may be missing.'
       }
     })
-    return tail
+    const write = tail
+    pending.set(key,write)
+    void write.then(() => {
+      if (pending.get(key) === write) pending.delete(key)
+    })
+    return write
   }
   return {
     server,phone,laptop,save,flush:()=>tail,error:()=>error,

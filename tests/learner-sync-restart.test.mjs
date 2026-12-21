@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import Learning from '../web/shared/platform.js'
+import {Replica} from '../platform/sync/replica.ts'
 import {openSavedDemo} from '../platform/sync/demo.ts'
 import {reviewStore, StaleReviewStore} from '../platform/sync/review-store.ts'
 
@@ -79,6 +80,47 @@ test('queued work across several upload pages survives repeated restarts and a l
   await demo.clear()
   const fresh = await start()
   assert.deepEqual(fresh.demo.read().map(d=>[d.online,d.reviews,d.pending]),[[true,0,0],[true,0,0]])
+})
+
+test('a late server reply cannot recreate reviews after clearing both devices',async t=>{
+  const {start} = setup(t)
+  const delivered = Promise.withResolvers()
+  const resume = Promise.withResolvers()
+  const connect = Replica.prototype.connect
+  t.mock.method(Replica.prototype,'connect',function(...args) {
+    const remote = connect.apply(this,args)
+    return {...remote,async push(message) {
+      const result = await remote.push(message)
+      delivered.resolve()
+      await resume.promise
+      return result
+    }}
+  })
+  const {demo} = await start()
+  const review = demo.phone.review()
+  await delivered.promise
+  await demo.clear()
+  resume.resolve()
+  await review
+  assert.equal(demo.phone.read().reviews,0)
+  const reopened = await start()
+  assert.equal(reopened.demo.phone.read().reviews,0)
+  assert.equal(reopened.demo.phone.read().pending,0)
+})
+
+test('immediate sign-in waits for the previous session’s offline write',async t=>{
+  const {start,storage} = setup(t)
+  const first = await start()
+  await first.demo.phone.toggle()
+  const writing = first.demo.phone.review()
+  first.close()
+  const next = await start()
+  await writing
+  assert.equal(next.demo.phone.read().reviews,1)
+  assert.equal(next.demo.phone.read().pending,2)
+  await next.demo.phone.review()
+  assert.equal(next.demo.error(),'')
+  assert.equal((await storage.read()).value.phone.queue.length,4)
 })
 
 test('a failed local commit never delivers the new grade or reports it synced',async t=>{
