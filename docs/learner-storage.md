@@ -51,8 +51,28 @@ foreign keys, independent course bookmarks, rollback and reapplication. The
 [migration guide](../database/README.md) describes the trust boundary and
 non-destructive rollback.
 
-Next, add device registration and append-only learning events. Keep the
-receipt cursor separate from the ordering used by [replay](learning-events.md).
-Verify idempotent receipts, conflicting retries, delayed reviews, snapshot
-rebuilds and indexed reads over multi-year histories. Introduce the .NET
-store behind a separate switch only after testing the failure behaviour.
+[PR #1326](https://github.com/tyson-benson/language-learning/pull/1326)
+adds the device and event journal. The [LocalDB rehearsal](https://github.com/tyson-benson/language-learning/actions/runs/50705341121)
+used three years of synthetic activity, a recording revision and a delayed
+review. It exercised concurrent writes and retries, account and course
+isolation, database unavailability and a failure between inserting events
+and updating progress. Retiring and reapplying migration 002 preserved the
+original receipt. Rebuilding from cursor 25,600 plus 681 events gave the
+same progress as replaying all 26,281 events.
+
+| Cursor | Page size | Rows examined | Logical reads |
+| ---: | ---: | ---: | ---: |
+| 0 | 32 | 33 | 7 |
+| 26,230 | 32 | 33 | 7 |
+
+These are SQL Server execution plan counters for the page query after a
+statistics refresh. Both plans sought the clustered key and read one extra
+row to detect another page. The counts exclude identity and cursor checks.
+The experiment measures a single learner with repeated sessions. It leaves
+Azure latency, contention across a large cohort and hosting costs unmeasured.
+
+Next, connect the profile procedure to the API behind a disabled-by-default
+storage setting. Test outages and uncertain saves with simulated identities.
+Keep journal uploads off until [#1292](https://github.com/tyson-benson/language-learning/issues/1292)
+handles device conflicts and retries. Neither recovery from a local snapshot
+nor a successful migration replaces a hosted backup and restore rehearsal.

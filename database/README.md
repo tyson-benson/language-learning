@@ -1,18 +1,21 @@
-# Durable learner profiles
+# Durable learner profiles and progress
 
-This first migration for [#1291](https://github.com/tyson-benson/language-learning/issues/1291)
-covers identities and profile settings. It runs against a temporary SQL Server
-LocalDB database in [CI](../.github/workflows/learner-database.yml).
-The hosted worker still uses the disposable profile store. No hosted
-database or production connection is created by this change.
+These migrations for [#1291](https://github.com/tyson-benson/language-learning/issues/1291)
+run on temporary SQL Server LocalDB databases in [CI](../.github/workflows/learner-database.yml).
+The hosted profile route stays disabled. The [journal library](../api/Learner.Storage)
+has no connection to either website or the Azure worker.
 
 ## Run the rehearsal
 
-On Windows with SQL Server LocalDB installed, run the following from the
-repository root in Windows PowerShell.
+Use Windows PowerShell from the repository root with SQL Server LocalDB,
+Node 24 and the .NET 10 SDK. Stop at the first failure.
 
 ```powershell
 .\database\check-profiles.ps1
+$env:LEARNER_REPLAY_FIXTURE = Join-Path $env:TEMP ("replay-" + [guid]::NewGuid() + ".json")
+node database/compare-replay.mjs $env:LEARNER_REPLAY_FIXTURE
+if ($LASTEXITCODE -ne 0) { throw "Failed to generate replay fixture" }
+dotnet test api/Learner.Storage.Tests -c Release --logger "console;verbosity=detailed"
 ```
 
 The script checks the engine before creating a new database with a random
@@ -21,6 +24,11 @@ connections, tests two racing first visits and replacements, and checks that
 an invalid language reference rolls the entire edit back. It applies the
 migration twice, retires it and reapplies it. It drops only its own test
 database on exit.
+
+The .NET tests create separate disposable databases on the same local
+instance. A generated reference compares the .NET replay to the studio's
+TypeScript rules. On other operating systems the LocalDB tests are skipped.
+The comparison is skipped if the fixture variable is missing.
 
 ## Profile contract
 
@@ -42,7 +50,7 @@ data. Keep them out of logs. Never accept a learner ID as an ownership claim.
   enrolments together. Enrolments reference a language owned by that learner.
   Their order, course positions and explicit nulls survive a round trip.
 
-## Migration and recovery
+## Profile migration and recovery
 
 Run the [up script](001-profiles.up.sql) in order on one connection, splitting
 only at the GO lines. Stop on any error and dispose of that connection.
@@ -52,6 +60,53 @@ restores access. Coordinate any future rollout with the caller so that the
 API reports temporary unavailability while the procedure is retired. Never
 fall back to a fresh identity when durable storage fails.
 
-Device registrations, event receipts, projections, a .NET store implementation
-and Azure SQL capacity and recovery checks remain separate work. Future
-history must outlive changes to editable preferences and enrolments.
+## Journal contract
+
+Apply [002-journal.up.sql](002-journal.up.sql) after migration 001 with the
+same connection and batch rules. Create a [SqlJournal](../api/Learner.Storage/SqlJournal.cs)
+for the verified issuer and subject and the selected language and course.
+Every operation checks the active migration, exact identity and current
+enrolment. Language keys are case insensitive as in the profile. Course,
+device and event IDs are case sensitive. Removing an enrolment suspends
+access and retains the history.
+
+1. Register the device for this learner. A device ID alone grants no access.
+2. Parse [v1 events](../docs/learning-events.md) without the browser's
+   `learnerId` field. Reject unknown fields, private content and invalid
+   types. Validate the catalogue and resolve device conflicts in the caller
+   before appending.
+3. Append 1–256 events from one registered device in one course. A learner
+   lock serializes writers. Each new event, its receipt and the live
+   progress commit together. The database blocks updates and deletes of
+   event rows. An identical retry returns the original receipt, even after
+   an uncertain commit. Different evidence under the same learner and event
+   ID rejects the whole batch, including across courses.
+4. Pull up to 256 events after the previous course cursor, starting at zero.
+   Persist the returned cursor only with the consumed page. One extra row
+   tells the caller whether more events are available. Late evidence gets
+   a fresh receipt. Bookmarks and reviews use study time, device, sequence
+   and event ID to decide which entry wins.
+5. Read progress from the live course record. It includes completions,
+   distinct saved senses, active time, audio and practice positions, review
+   totals and the latest schedule per card. A completion keeps its ordering
+   information so an earlier practice turn cannot reopen the session.
+
+## Journal recovery
+
+At the first batch boundary after at least 1,024 new receipts, the same
+transaction refreshes a separate snapshot. Both records carry their learner,
+language, course and cursor. A missing or stale live record with existing
+history blocks new writes until it is rebuilt.
+
+- Use `RebuildAsync()` to replay events after the snapshot, or all events if
+  there is no snapshot. A failed rebuild leaves the prior live state intact.
+- If a snapshot is invalid or suspect, use `RebuildAsync(fromStart: true)`
+  to replace both records from the immutable evidence. Never infer a new
+  learner or empty course from a database failure.
+- To roll back, drain callers and run [002-journal.down.sql](002-journal.down.sql)
+  before retiring 001. It marks the journal inactive, retains receipts and
+  keeps the immutability trigger. Reapply in ascending order and verify
+  receipts and progress before reopening access.
+
+See the [storage rehearsal](../docs/learner-storage.md) for query measurements
+and the checks still required before any hosted writes.
