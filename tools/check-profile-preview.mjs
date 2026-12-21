@@ -19,8 +19,8 @@ assert.ok(html!==staged)
 // Bundle the real origin check, session lifecycle and token handling.
 // Only the popup provider is a fixture. The second account expires on save.
 const {outputFiles:[identity]} = await build({
-  entryPoints:['platform/identity/browser.ts'],bundle:true,write:false,format:'iife',globalName:'LearningIdentity',
-  define:{PROFILE_AUTH:JSON.stringify({webOrigin,apiOrigin,authority:'https://example.ciamlogin.com/33333333-3333-4333-8333-333333333333/',clientId:'studio',apiId:'profile'})},
+  entryPoints:['platform/identity/history-browser.ts'],bundle:true,write:false,format:'iife',globalName:'LearningIdentity',
+  define:{PROFILE_AUTH:JSON.stringify({webOrigin,apiOrigin,authority:'https://example.ciamlogin.com/33333333-3333-4333-8333-333333333333/',clientId:'studio',apiId:'profile',journalScope:'api://profile/journal.sync'})},
   plugins:[{name:'offline-identity',setup(builder) {
     builder.onResolve({filter:/^@azure\/msal-browser$/},()=>({path:'provider',namespace:'mock'}))
     builder.onLoad({filter:/.*/,namespace:'mock'},()=>({contents:`
@@ -33,7 +33,8 @@ const {outputFiles:[identity]} = await build({
           if (config.system.popupBridgeTimeout !== 300000) throw Error('Registration timeout')
         }
         async initialize() {}
-        async loginPopup({prompt}) {
+        async loginPopup({prompt,scopes}) {
+          if (scopes.join(' ')!=='api://profile/profile.readwrite api://profile/journal.sync') throw Error('Unexpected scopes')
           window.testPrompts.push(prompt)
           if (prompt === 'create' && window.testPrompts.length === 1) return new Promise(resolve => {
             window.addEventListener('finish-cancelled-registration', () => resolve({
@@ -44,7 +45,8 @@ const {outputFiles:[identity]} = await build({
           this.calls = 0
           return {account:{homeAccountId:id,localAccountId:id,tenantId:'example'}}
         }
-        async acquireTokenSilent({account}) {
+        async acquireTokenSilent({account,scopes}) {
+          if (scopes.join(' ')!=='api://profile/profile.readwrite api://profile/journal.sync') throw Error('Unexpected renewal scopes')
           if (account.homeAccountId==='second' && ++this.calls>1) throw Error('Expired')
           return {account,accessToken:account.homeAccountId}
         }
@@ -129,6 +131,7 @@ try {
   page.on('request',request=>{ if (/\/verification-[a-f0-9]{16}\.js$/.test(request.url())) verifications++ })
   const dialog = page.getByRole('dialog',{name:'Learner profile'})
   const click = name=>page.getByRole('button',{name,exact:true}).click()
+  const history = dialog.getByRole('button',{name:'Check account progress',exact:true})
   const preview = dialog.locator('[data-guest-preview]')
   const table = preview.getByRole('table',{name:'Guest progress on this device'})
   const course = title=>dialog.locator('.course').filter({has:page.getByText(title,{exact:true})})
@@ -198,13 +201,17 @@ try {
   await show()
   assert.deepEqual(reads,['first'])
   assert.equal(writes.length,0)
+  assert.equal(await history.count(),0)
   await enrol('Aobane','ja-aobane')
+  assert.equal(await history.count(),0)
   await enrol('Harbour','ja-harbour')
   await language('zh')
   await enrol('Lantern','zh-lantern')
   assert.equal(await dialog.locator('.course a[href]').count(),0)
   await click('Save profile')
   await dialog.getByText('Profile saved to your test account.').waitFor()
+  await history.waitFor()
+  await fit()
   assert.equal(writes.length,1)
   assert.equal(writes[0].tag,'"first-1"')
   const saved = writes[0].body
@@ -232,6 +239,7 @@ try {
   assert.equal(await dialog.locator('.course a[href]').count(),0)
   await click('Sign out')
   await login('Fern')
+  assert.equal(await history.count(),0)
   assert.equal(await lesson('Aobane').count(),0)
   assert.equal(await lesson('Harbour').inputValue(),aobane)
   assert.equal(await lesson('Harbour').locator('option:checked').innerText(),'Unavailable in this edition')
@@ -267,6 +275,17 @@ try {
   replacement.setDefaultTimeout(10000)
   try {
     await replacement.route(files.url,serve)
+    let checks = 0
+    await replacement.route(apiOrigin+'/api/v1/sync/status',async route=>{
+      const headers = {'access-control-allow-origin':webOrigin,'access-control-allow-methods':'POST',
+        'access-control-allow-headers':'authorization, content-type'}
+      if (route.request().method()==='OPTIONS') return route.fulfill({status:204,headers})
+      assert.equal(route.request().method(),'POST')
+      assert.ok(await route.request().headerValue('authorization')==='Bearer first')
+      assert.deepEqual(route.request().postDataJSON(),{version:1,language:'ja',courseId:'ja-aobane'})
+      ++checks
+      await route.fulfill({status:503,headers,json:{issue:'offline'}})
+    })
     const device = await replacement.newPage()
     await device.goto(webOrigin+'/')
     await device.getByRole('button',{name:'Learner profile',exact:true}).click()
@@ -276,6 +295,13 @@ try {
     await link.waitFor()
     assert.equal(await link.getAttribute('href'),'?course=ja-aobane&lesson=B01-E01-S001')
     assert.equal(await device.evaluate(()=>localStorage.getItem('aobane.story.v1')),null)
+    assert.equal(checks,0)
+    await device.getByRole('button',{name:'Check account progress'}).click()
+    await device.getByText(/Couldn’t reach your account/).waitFor()
+    assert.equal(checks,1)
+    await device.getByRole('button',{name:'Sign out',exact:true}).click()
+    await device.getByText(/Couldn’t reach your account/).waitFor({state:'detached'})
+    assert.equal(await device.locator('[data-account-progress]').count(),0)
   } finally { await replacement.close() }
   await lesson('Aobane').selectOption(aobane)
   await click('Save profile')

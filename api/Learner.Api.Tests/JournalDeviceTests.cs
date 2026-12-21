@@ -120,6 +120,7 @@ public partial class ProfileTests
         await db.MigrateAsync("004-reset.up.sql");
         await db.MigrateAsync("005-devices.up.sql");
         await db.MigrateAsync("006-sessions.up.sql");
+        await db.MigrateAsync("007-journal-role.up.sql");
         var profile = SqlWorker(db);
         const string subject = "River";
         var tag = (await Send(Token(subject), handler: profile)).Tag;

@@ -171,3 +171,36 @@ test('sign-out during commit keeps work retryable and a reset retires both open 
   assert.equal(second.record.value.retired,true)
   await assert.rejects(open(),{issue:'deleted'})
 })
+
+test('background refresh reports committed progress and retirement only to the active view',async t=>{
+  globalThis.window = new EventTarget()
+  globalThis.document = new EventTarget()
+  t.after(()=>{ delete globalThis.window; delete globalThis.document })
+  const {device,server,open,store} = fixture(t)
+  const observed = []
+  const syncing = []
+  const {client,login} = await open({onSyncing() { syncing.push(client.lastSync) },onResume() {
+    const {confirmed,retired} = store.read().value
+    observed.push([client.status,confirmed.size,!!retired])
+  }})
+  const peer = await open({device:'77',store:memory()})
+  await peer.client.copy(source('77',review))
+  peer.login.abort()
+  const settle = () => new Promise(resolve=>setImmediate(resolve))
+  window.dispatchEvent(new Event('online'))
+  await settle()
+  assert.deepEqual(observed,[['synced',1,false]])
+  assert.deepEqual(syncing,[undefined])
+  assert.equal(client.lastSync,store.read().value.lastSync)
+  assert.ok(client.lastSync>0)
+  server.reset(scope)
+  document.dispatchEvent(new Event('visibilitychange'))
+  await settle()
+  assert.deepEqual(observed.at(-1),['deleted',0,true])
+  assert.equal(store.read().value.device,device)
+  assert.equal(client.lastSync,undefined)
+  window.dispatchEvent(new Event('online'))
+  login.abort()
+  await settle()
+  assert.equal(observed.length,2)
+})

@@ -2,11 +2,15 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
-import {readFile} from 'node:fs/promises'
+import {mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile} from 'node:fs/promises'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {brotliCompressSync} from 'node:zlib'
 import {fileURLToPath} from 'node:url'
 import {courseRevision} from '../tools/course-revision.mjs'
 import {readCourse} from '../tools/course-reader.cjs'
 import {syncCatalogue} from './sync-catalogue.mjs'
+import {archiveCatalogue, packageCatalogues} from './sync-releases.mjs'
 import {capture, validateEvent} from '../platform/guest-events.ts'
 
 const catalogue = await syncCatalogue()
@@ -104,4 +108,80 @@ test('every published exercise, card and audio cue fits the guest event contract
   for (const {id:activityId,skills} of catalogue.drills) {
     for (const skillId of skills) check('reference',{type:'attempt',activityId,skillId,outcome:'independent'})
   }
+})
+
+const filename = data => 'ja-aobane-'+data.revision+'.json'
+const bytes = data => Buffer.from(JSON.stringify(data)+'\n')
+const approval = data => createHash('sha256').update(bytes(data)).digest('hex')+'  '+filename(data)+'\n'
+
+async function fixture(t) {
+  const root = await mkdtemp(join(tmpdir(),'sync-releases-'))
+  t.after(()=>rm(root,{recursive:true,force:true}))
+  const directory = join(root,'releases')
+  await mkdir(directory)
+  const pins = join(directory,'approved.txt')
+  await writeFile(pins,approval(catalogue))
+  return {root,directory,pins,output:join(root,'out')}
+}
+
+test('the packaging command emits only the pinned catalogues with the original CLI bytes',async t=>{
+  const {root,output} = await fixture(t)
+  const script = fileURLToPath(new URL('./sync-catalogue.mjs',import.meta.url))
+  execFileSync(process.execPath,[script,'--package','out'],{cwd:root})
+  const approved = await readFile(new URL('./sync-releases/approved.txt',import.meta.url),'utf8')
+  const names = approved.trimEnd().split(/\r?\n/).map(line=>line.split('  ')[1])
+  assert.deepEqual((await readdir(output)).sort(),names.sort())
+  assert.deepEqual(await readFile(join(output,filename(catalogue))),bytes(catalogue))
+  assert.throws(()=>execFileSync(process.execPath,[script,'--package'],{cwd:root,stdio:'pipe'}))
+})
+
+test('an archive keeps prior offline IDs and publication cannot replace an approved revision',async t=>{
+  const {directory,pins,output} = await fixture(t)
+  const next = {...catalogue,revision:'1234567890abcdef',reference:catalogue.reference.slice(1)}
+  await assert.rejects(archiveCatalogue({...next,revision:catalogue.revision},directory),/Unapproved/)
+  await assert.rejects(packageCatalogues(next,output,directory),/last approved/)
+  await archiveCatalogue(catalogue,directory)
+  await archiveCatalogue(catalogue,directory)
+  await writeFile(pins,approval(catalogue)+approval(next))
+  await packageCatalogues(next,output,directory)
+  assert.deepEqual(await readFile(join(output,filename(catalogue))),bytes(catalogue))
+  assert.deepEqual(await readFile(join(output,filename(next))),bytes(next))
+  await assert.rejects(packageCatalogues(next,output,directory),/empty catalogue output/)
+  assert.deepEqual(await readFile(join(output,filename(next))),bytes(next))
+})
+
+test('missing, altered, mislabelled and stray archives stop the entire build before any output',async t=>{
+  const {directory,pins,output} = await fixture(t)
+  const prior = {...catalogue,revision:'0123456789abcdef'}
+  const archive = join(directory,filename(prior)+'.br')
+  await writeFile(pins,approval(prior)+approval(catalogue))
+  await assert.rejects(packageCatalogues(catalogue,output,directory),/Missing approved/)
+  await writeFile(archive,brotliCompressSync(bytes(catalogue)))
+  await assert.rejects(packageCatalogues(catalogue,output,directory),/Unapproved/)
+  await writeFile(pins,approval(catalogue).replace(catalogue.revision,prior.revision)+approval(catalogue))
+  await assert.rejects(packageCatalogues(catalogue,output,directory),/identity/)
+  await writeFile(pins,approval(prior)+approval(catalogue))
+  await writeFile(archive,Buffer.concat([brotliCompressSync(bytes(prior)),Buffer.of(1)]))
+  await assert.rejects(packageCatalogues(catalogue,output,directory),/Trailing data/)
+  await writeFile(pins,approval(catalogue))
+  await assert.rejects(packageCatalogues(catalogue,output,directory),/Unexpected catalogue archive/)
+  await assert.rejects(readdir(output),{code:'ENOENT'})
+})
+
+test('only unique lowercase pins, regular archives and an empty real output directory are allowed',async t=>{
+  const {directory,pins,output} = await fixture(t)
+  const current = approval(catalogue)
+  for (const invalid of [current+current,current.toUpperCase(),current.replace('ja-aobane','../ja-aobane'),
+    current.replace('.json','.json.br'),current.slice(1),'']) {
+    await writeFile(pins,invalid)
+    await assert.rejects(packageCatalogues(catalogue,output,directory),/Invalid or repeated/)
+  }
+  await writeFile(pins,current)
+  const other = output+'-external'
+  await mkdir(other)
+  await symlink(other,output,'junction')
+  await assert.rejects(packageCatalogues(catalogue,output,directory),/empty catalogue output/)
+  assert.deepEqual(await readdir(other),[])
+  await mkdir(join(directory,filename(catalogue)+'.br'))
+  await assert.rejects(packageCatalogues(catalogue,output,directory),/regular release files/)
 })

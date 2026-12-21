@@ -2,7 +2,7 @@
 
 This [isolated .NET 10 Function](../api/Learner.Api) runs separately from the static studio. Lessons, guest saves, practice recordings and the [learning journal](learning-events.md) stay on the device. Only an explicit profile save sends profile fields to the API.
 
-**Use disposable test accounts.** In test mode a worker keeps an in-memory map of verified issuer and subject pairs to random learner IDs, profiles and revision tags. Restarting the process, scaling to zero or deploying a build clears that map. Different workers have different maps. A stale save must fail after a restart. A new GET will report a new learner ID and an empty profile. Never automatically upload a cached profile after this happens. The optional SQL store for #1291 uses the same HTTP contract. Neither mode accepts journal uploads. Cross-device sync belongs to #1292.
+**Use disposable test accounts.** In test mode a worker keeps an in-memory map of verified issuer and subject pairs to random learner IDs, profiles and revision tags. Restarting the process, scaling to zero or deploying a build clears that map. Different workers have different maps. A stale save must fail after a restart. A new GET will report a new learner ID and an empty profile. Never automatically upload a cached profile after this happens. The optional SQL store for #1291 uses the same HTTP contract. Profile access alone cannot upload study history.
 
 ## Current staging service
 
@@ -12,6 +12,31 @@ now use External ID and [SQL profiles](learner-storage.md#deployment-decision).
 The switch discarded disposable profiles. Entra accounts remain valid.
 Reopen any profile left open across the switch to obtain its current revision.
 Production remains guest-only.
+
+## Study history
+
+The [journal Function](../api/Learner.Api/JournalFunction.cs) handles POST
+requests under `/api/v1/sync/{operation}`. It returns 503 unless all of
+the following are configured. The current staging release is profile-only.
+
+- Working SQL profile configuration, `LearnerEnableJournal=true` and
+  `LearnerJournalDeploymentId` set to the same nonzero GUID on each worker.
+- A [packaged course catalogue](device-sync.md#check-uploaded-content-against-the-course)
+  that matches the release pins. The worker checks the files once at startup.
+
+Anonymous calls then return 401 before opening SQL. A valid profile-only
+token returns 403. The browser also needs the same API's delegated
+`journal.sync` scope. No directory roles or Graph permissions are involved.
+The API uses [migration 007](../database/README.md#007--journal-worker-role).
+An absent grant or unavailable database prevents a successful exchange.
+
+`status` returns the current generation for an enrolled learner. `challenge`
+and `register` verify the device key. `push`, `pull` and `retire` require
+the resulting short-lived ticket in `X-Learner-Device-Ticket`. Keep it out of
+logs. Allow the staging site's exact origin, POST, Authorization, Content-Type
+and this ticket header in the CORS preflight. Verify CORS and recovery with
+disposable learners before offering sync. Turning the journal switch off
+leaves profiles available.
 
 ## First hosted rehearsal
 

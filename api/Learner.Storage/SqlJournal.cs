@@ -17,9 +17,29 @@ public sealed partial class SqlJournal
     internal const int SnapshotInterval = 1024;
     private readonly string connectionString, issuer, subject, language, courseId;
 
+    // A hosted worker must use the restricted resolver even if the same
+    // principal can execute the profile procedure. Never fall back on rollback.
+    private readonly bool runtime;
+    private readonly SqlConnection? scopedConnection;
+
+    public static SqlJournal ForRuntime(string connectionString, string issuer, string subject,
+        string language, string courseId, DeviceBinding? binding = null) =>
+        new(connectionString, issuer, subject, language, courseId, binding, true, null);
+
+    // LocalDB tests keep impersonation on one open, unpooled connection.
+    internal static SqlJournal ForRuntime(SqlConnection connection, string issuer, string subject,
+        string language, string courseId, DeviceBinding? binding = null) =>
+        new(connection.ConnectionString, issuer, subject, language, courseId, binding, true, connection);
+
     public SqlJournal(string connectionString, string issuer, string subject, string language, string courseId,
         DeviceBinding? binding = null)
+        : this(connectionString, issuer, subject, language, courseId, binding, false, null) { }
+
+    private SqlJournal(string connectionString, string issuer, string subject, string language, string courseId,
+        DeviceBinding? binding, bool runtime, SqlConnection? scopedConnection)
     {
+        this.runtime = runtime;
+        this.scopedConnection = scopedConnection;
         if (string.IsNullOrWhiteSpace(issuer) || issuer.Length > 384 ||
             string.IsNullOrWhiteSpace(subject) || subject.Length > 255)
             throw new ArgumentException("Invalid identity.");
@@ -40,16 +60,19 @@ public sealed partial class SqlJournal
     // All writers take the same learner lock before looking up receipts or
     // allocating cursors. It also protects retries racing across two courses.
     private async Task<T> RunAsync<T>(bool serialize, Func<Session, Task<T>> work, CancellationToken ct,
-        bool reset = false, string? deviceId = null)
+        bool reset = false, string? deviceId = null, bool statusOnly = false)
     {
-        await using var connection = new SqlConnection(connectionString);
-        await connection.OpenAsync(ct);
+        if (runtime && (reset || (!statusOnly && (deviceId == null || binding == null))))
+            throw new UnauthorizedAccessException();
+        await using var owned = scopedConnection == null ? new SqlConnection(connectionString) : null;
+        var connection = owned ?? scopedConnection!;
+        if (owned != null) await owned.OpenAsync(ct);
         await using var transaction = (SqlTransaction)await connection.BeginTransactionAsync(ct);
         var learnerLock = reset ? "XLOCK, HOLDLOCK" : serialize ? "UPDLOCK, HOLDLOCK" : "HOLDLOCK";
         // Reset covers the whole account, even after its last unenrolment.
         var target = reset ? "dbo.Learner" : "dbo.LearnerEnrolment";
         var courseFilter = reset ? "" : "AND CourseId = @course AND LanguageTag = @language";
-        using var resolve = new SqlCommand($"""
+        using var resolve = new SqlCommand(runtime ? "dbo.ResolveLearnerJournal" : $"""
             IF NOT EXISTS (SELECT 1 FROM dbo.LearnerMigration WITH (HOLDLOCK)
                 WHERE VersionNumber = 2 AND RetiredAt IS NULL)
                 THROW 51020, 'Journal migration is inactive.', 1;
@@ -67,6 +90,7 @@ public sealed partial class SqlJournal
                 WHERE VersionNumber = 5) FROM {target} WITH (HOLDLOCK)
             WHERE LearnerId = @id {courseFilter};
             """, connection, transaction);
+        if (runtime) resolve.CommandType = CommandType.StoredProcedure;
         resolve.Parameters.Add("@issuer", SqlDbType.NVarChar, 384).Value = issuer;
         resolve.Parameters.Add("@subject", SqlDbType.NVarChar, 255).Value = subject;
         AddCourse(resolve);
@@ -74,14 +98,20 @@ public sealed partial class SqlJournal
         await using (var row = await resolve.ExecuteReaderAsync(ct))
         {
             if (!await row.ReadAsync(ct)) throw new UnauthorizedAccessException();
-            session = new Session(this, transaction, row.GetGuid(0), row.GetInt32(1) == 1, row.GetInt32(2) == 1);
+            if (runtime)
+            {
+                session = new Session(this, transaction, row.GetGuid(0), resetsEnabled: true, bindingsEnabled: true);
+                session.SetBoundary(row.GetInt64(1), row.GetInt64(2));
+            }
+            else
+                session = new Session(this, transaction, row.GetGuid(0), row.GetInt32(1) == 1, row.GetInt32(2) == 1);
         }
         if (binding != null)
         {
             if (!session.BindingsEnabled) throw new InvalidOperationException("Device migration required.");
             if (binding.DeviceId != deviceId || session.Owner != binding.LearnerId) throw new UnauthorizedAccessException();
         }
-        if (session.ResetsEnabled) await session.LoadBoundary(ct);
+        if (!runtime && session.ResetsEnabled) await session.LoadBoundary(ct);
         var result = await work(session);
         await transaction.CommitAsync(ct);
         return result;
@@ -108,6 +138,7 @@ public sealed partial class SqlJournal
         public Guid Owner => owner;
         public bool ResetsEnabled => resetsEnabled;
         public bool BindingsEnabled => bindingsEnabled;
+        public void SetBoundary(long generation, long boundary) => (Generation, Boundary) = (generation, boundary);
 
         public SqlCommand Command(string sql)
         {
@@ -165,9 +196,11 @@ public sealed partial class SqlJournal
                 IF @replaceSnapshot = 1 OR @cursor - ISNULL((SELECT ThroughCursor FROM dbo.LearnerProjection
                     WHERE {Scope} AND IsSnapshot = 1), @boundary) >= @interval
                 BEGIN
-                    DELETE dbo.LearnerProjection WHERE {Scope} AND IsSnapshot = 1;
-                    INSERT dbo.LearnerProjection (LearnerId, LanguageTag, CourseId, IsSnapshot, ThroughCursor, ProgressJson)
-                    VALUES (@owner, @language, @course, 1, @cursor, @json);
+                    UPDATE dbo.LearnerProjection SET ThroughCursor = @cursor, ProgressJson = @json
+                    WHERE {Scope} AND IsSnapshot = 1;
+                    IF @@ROWCOUNT = 0
+                        INSERT dbo.LearnerProjection (LearnerId, LanguageTag, CourseId, IsSnapshot, ThroughCursor, ProgressJson)
+                        VALUES (@owner, @language, @course, 1, @cursor, @json);
                 END;
                 """);
             save.Parameters.Add("@cursor", SqlDbType.BigInt).Value = cursor;

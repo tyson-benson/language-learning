@@ -1,0 +1,195 @@
+import type {GuestSyncSource, WrappedStore} from '../guest-store.ts'
+import type {Identity} from '../identity/session.ts'
+import {openActivity} from './activity.ts'
+import {activityStore, pendingDevice} from './activity-store.ts'
+import type {Schedule} from './device.ts'
+import {deviceKey} from './device-key.ts'
+import {accountSync} from './http.ts'
+import {project} from './projection.ts'
+import {SyncError, type Issue} from './protocol.ts'
+
+declare const Learning: {nextReview:Schedule}
+const course = {version:1,language:'ja',courseId:'ja-aobane'} as const
+const views = new WeakMap<HTMLElement,AbortController>()
+const errors:Record<Issue,string> = {
+  offline:'Couldn’t reach your account. Check your connection and refresh.',
+  expired:'Sign in again to check your account activity.',
+  deleted:'This browser’s connection has been retired. Your guest save is separate.',
+  stale:'Activity changed on another device. Refresh to see the latest totals.',
+  conflict:'Couldn’t combine these records. Close other tabs and reopen your account history.',
+  invalid:'Couldn’t verify this activity. Check your enrolment and browser storage, then try again.'
+}
+
+function sourceDevice(source:GuestSyncSource) {
+  const match = /^guest:([0-9-]+):(0|[1-9][0-9]*)$/.exec(source.key)
+  const {learnerId,language,courseId} = source.baseline
+  if (!match || source.key!==learnerId || language!==course.language || courseId!==course.courseId)
+    throw new SyncError('invalid')
+  return match[1]!
+}
+
+// A new browser can read its account without creating or editing a guest
+// save. The stored key gives concurrent tabs the same opaque installation ID.
+async function readerId(learnerId:string) {
+  const pair = await deviceKey([learnerId,course.language,course.courseId,'reader'])
+  const raw = await crypto.subtle.exportKey('raw',pair.publicKey)
+  return 'reader-'+new Uint8Array(raw,1,16).join('-')
+}
+
+function totals(progress:ReturnType<typeof project>) {
+  let next = Infinity
+  for (const card of progress.cards.values()) next = Math.min(next,card.dueAt)
+  const date = Number.isFinite(next) && !progress.due.length ? ' · Next review '+new Date(next).toLocaleString() : ''
+  return 'Sessions complete '+progress.completed.size+' · Reviews '+progress.reviewCount+
+    ' · Attempts '+progress.history.filter(e=>e.type==='attempt').length+
+    ' · Audio bookmarks '+progress.audio.size+' · Cards due '+progress.due.length+date
+}
+
+// The profile verified this learner for the current session and enrolment.
+// Never overlay these results on a shared browser's guest dashboard.
+export async function showHistory(host:HTMLElement, identity:Identity, learnerId:string,
+  store:Pick<WrappedStore,'syncSource'>) {
+  if (!host.isConnected || identity.session.aborted) return
+  views.get(host)?.abort()
+  const lifetime = new AbortController()
+  views.set(host,lifetime)
+  const session = AbortSignal.any([identity.session,lifetime.signal])
+  const disconnect = () => lifetime.abort()
+  const observer = new MutationObserver(()=>{ if (!host.isConnected) disconnect() })
+  observer.observe(document,{childList:true,subtree:true})
+  session.addEventListener('abort',()=>{
+    observer.disconnect()
+    views.delete(host)
+    host.replaceChildren()
+  },{once:true})
+
+  const summary = document.createElement('p')
+  summary.dataset.accountProgress = ''
+  const state = document.createElement('p')
+  state.dataset.historyState = ''
+  const status = document.createElement('p')
+  const preview = document.createElement('p')
+  preview.dataset.historyPreview = ''
+  const actions = document.createElement('div')
+  actions.className = 'tools'
+  host.replaceChildren(state,summary,status,preview,actions)
+
+  let device:string
+  let client:Awaited<ReturnType<typeof openActivity>> | undefined
+  let proposed:string | undefined
+  let savedPending = 0
+  let savedSync:number | undefined
+  let busy = false
+  function indicate(label:string) {
+    if (session.aborted) return
+    const queued = client ? client.pending : savedPending
+    const last = client ? client.lastSync : savedSync
+    state.textContent = [label,queued ? queued+' queued' : '',last===undefined ? '' :
+      'Last successful sync '+new Date(last).toLocaleString()].filter(Boolean).join(' · ')
+  }
+  function button(label:string, action:()=>void, primary = false) {
+    const element = document.createElement('button')
+    element.type = 'button'
+    element.className = primary ? 'btn outline' : 'link'
+    element.style.minHeight = '44px'
+    element.textContent = label
+    element.addEventListener('click',()=>{ if (element.isConnected && !session.aborted) action() },{signal:session})
+    actions.append(element,' ')
+  }
+  function render(message = '', error?:Issue) {
+    if (session.aborted) return
+    let issue = error ?? client?.issue
+    let account = ''
+    if (!busy && !issue && client?.status==='synced') {
+      try { account = 'Account · '+totals(client.progress()) }
+      catch { issue = 'invalid' }
+    }
+    if (issue==='deleted') { savedPending = 0; savedSync = undefined }
+    indicate(issue ? 'Sync paused' : account ? 'Synced' : busy ? 'Checking account' : 'Device only')
+    summary.hidden = !account
+    summary.textContent = account
+    status.setAttribute('role',issue ? 'alert' : 'status')
+    status.textContent = issue ? errors[issue]+(client?.pending ? ' Some activity is still unconfirmed.' : '') : message
+    preview.hidden = !proposed || !account
+    if (!proposed) preview.textContent = ''
+    actions.replaceChildren()
+    if (account && proposed) {
+      button('Copy guest activity',()=>void run('Copying guest activity…',copy),true)
+      button('Cancel',()=>{ proposed = undefined; render() })
+    } else if (account) {
+      button('Preview guest activity',()=>void run('Checking guest activity…',inspect),true)
+      button('Refresh',()=>void run('Refreshing account activity…',sync))
+    } else if (!busy && issue!=='deleted' && issue!=='expired') {
+      button('Refresh',()=>void showHistory(host,identity,learnerId,store))
+    }
+    button('Disconnect',disconnect)
+  }
+  async function run(message:string, work:()=>Promise<string>) {
+    if (session.aborted || busy) return
+    busy = true
+    render(message)
+    let error:Issue | undefined
+    try { message = await work() }
+    catch (e) { error = e instanceof SyncError ? e.issue : 'invalid' }
+    busy = false
+    render(message,error)
+  }
+
+  async function inspect() {
+    const source = await store.syncSource().catch(()=>undefined)
+    if (!source || device!==sourceDevice(source))
+      return 'A verified guest save is needed. Save a lesson, then reopen account history.'
+    const {baseline,events} = source
+    if (!events.length && !baseline.completed.length && !baseline.reviewCount && !baseline.cards.length)
+      return 'No guest activity to copy yet.'
+    const progress = project(events,baseline,Date.now(),Learning.nextReview,baseline)
+    session.throwIfAborted()
+    proposed = JSON.stringify(source)
+    preview.textContent = 'Guest · Device only · '+totals(progress)
+    const records = events.length===1 ? '1 activity record' : events.length+' activity records'
+    return 'Copy this browser’s guest summary and '+records+' into this account? '+
+      'They may include other people’s study. The guest save stays here. No recordings or notes are copied.'
+  }
+  async function copy() {
+    const snapshot = proposed
+    proposed = undefined
+    const latest = await store.syncSource().catch(()=>undefined)
+    if (!latest || JSON.stringify(latest)!==snapshot)
+      return 'The guest save changed or became unavailable. Preview it again before copying.'
+    session.throwIfAborted()
+    await client!.copy(latest)
+    return 'Guest activity copied. Your guest save is unchanged.'
+  }
+  async function sync() {
+    await client!.sync()
+    return 'Account activity checked. Your guest save is separate.'
+  }
+
+  await run('Checking account activity…',async ()=>{
+    const source = await store.syncSource().catch(()=>undefined)
+    session.throwIfAborted()
+    const scope = {learnerId,language:course.language,courseId:course.courseId}
+    device = await pendingDevice(scope) ?? (source ? sourceDevice(source) : await readerId(learnerId))
+    const saved = await activityStore(scope,device).read()
+    session.throwIfAborted()
+    if (saved?.value.retired) throw new SyncError('deleted')
+    if (saved) {
+      savedPending = saved.value.queue.size + (saved.value.pendingSeed ? 1 : 0)
+      savedSync = saved.value.lastSync
+      indicate('Connecting…')
+    }
+    const transport = accountSync({apiOrigin:identity.apiOrigin,token:identity.token.bind(identity),session},learnerId,device)
+    // Never advance a returning browser or its queue across a study reset.
+    const generation = saved ? saved.value.generation : await transport.status(course)
+    await transport.register({...course,generation})
+    client = await openActivity({scope,device,generation,transport,session,schedule:Learning.nextReview,
+      onSyncing() { indicate('Syncing…') },
+      onResume() {
+        if (!busy) {
+          proposed = undefined
+          render('Account activity refreshed.')
+        }
+      }})
+    return sync()
+  })
+}

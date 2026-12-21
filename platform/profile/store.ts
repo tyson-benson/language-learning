@@ -118,6 +118,7 @@ export function accountProfiles(identity: Identity, send = fetch): ProfileStore 
     if (!tag || !/^"[^"]+"$/.test(tag)) throw Error('Missing profile revision')
     const settings = !profile && data.profile === null ? newProfile() : checkedProfile(data.profile)
     learner = data.learnerId
+    identity.history?.verified(data.learnerId)
     revision = tag
     return settings
   }

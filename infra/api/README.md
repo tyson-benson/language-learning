@@ -2,6 +2,11 @@
 
 The [staging template](staging.bicep) is opt-in. The studio still works as a guest without an API. The template defaults to disabled profiles. Its test store holds **disposable test data in memory**. Restart, deployment or scaling to zero can erase that test store. [Hosted staging](../../docs/learner-storage.md#deployment-decision) uses Azure SQL for signed-in profiles. Use test identities only. Durable history and sync are separate work under #1291 and #1292.
 
+The package includes approved course catalogues and an optional study-history
+route. Keep `LearnerEnableJournal` absent or false for a profile-only release.
+The test store cannot enable the route. CI grants no SQL memberships and
+does not change the sign-in app.
+
 ## Preserve the hosted SQL configuration
 
 The original template creates a baseline. It omits the SQL settings and
@@ -43,7 +48,7 @@ A group [budget](https://learn.microsoft.com/azure/cost-management-billing/costs
 The [API workflow](../../.github/workflows/learner-api.yml) runs on API, database and staging tooling changes independently of course-only releases. It has read-only repository access. SQL schema and replay checks belong to #1291.
 
 - Run the .NET profile tests, check the compiled Bicep template and run `node --test infra/api/*.test.mjs`.
-- Start the published worker under Functions Core Tools in four fresh directories. Check health, unique request IDs, browser headers and anonymous GET and PUT in disabled, test, SQL and disabled modes. The SQL check uses a dummy loopback address. No signed-in test uses a live identity.
+- Start the published worker under Functions Core Tools in six fresh directories. Check health, unique request IDs, browser headers, profile GET and PUT and all six [journal operations](../../docs/learner-api.md#study-history). Exercise disabled, test, SQL, journal, SQL and disabled modes. The SQL check uses a dummy loopback address. No signed-in test uses a live identity.
 - Play B01-09, seek, resume a practice turn, grade a review, export progress and reopen a new tab. Block the API in the browser and verify one saved grade and one pending journal entry. Pull requests run over loopback HTTP and offline. Main uses the current Azure site and a separate offline build. This never stops a service.
 - Package the checked worker, including its hidden Functions files, and verify the checksum. Main retains the release for 14 days. Preserve a successful release privately before replacing it.
 

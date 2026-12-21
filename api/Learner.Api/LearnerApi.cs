@@ -23,7 +23,7 @@ public sealed class LearnerApi(LearnerAccess access, ILogger<LearnerApi> logger,
         MaxDepth = 8
     };
 
-    private static string SetHeaders(HttpRequest request)
+    internal static string SetHeaders(HttpRequest request)
     {
         var headers = request.HttpContext.Response.Headers;
         headers.CacheControl = "no-store";

@@ -1,6 +1,7 @@
 // Build trusted membership data from the same packaged content the studio reads.
 import {readCourse} from '../tools/course-reader.cjs'
 import {courseRevision} from '../tools/course-revision.mjs'
+import {archiveCatalogue, packageCatalogues} from './sync-releases.mjs'
 import ProgressIds from '../web/shared/progress-ids.js'
 import {baseline} from '../platform/guest-events.ts'
 
@@ -87,4 +88,10 @@ export async function syncCatalogue() {
     sessions, reading, reference:cards.get('reference') ?? [], drills}
 }
 
-if (import.meta.main) process.stdout.write(JSON.stringify(await syncCatalogue())+'\n')
+if (import.meta.main) {
+  const args = process.argv.slice(2)
+  if (!args.length) process.stdout.write(JSON.stringify(await syncCatalogue())+'\n')
+  else if (args.length===1 && args[0]==='--archive') await archiveCatalogue(await syncCatalogue())
+  else if (args.length===2 && args[0]==='--package' && args[1]) await packageCatalogues(await syncCatalogue(),args[1])
+  else throw Error('Usage: node database/sync-catalogue.mjs [--package <directory> | --archive]')
+}

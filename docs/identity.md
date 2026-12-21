@@ -26,6 +26,31 @@ Use **Sign in** for an existing learner. The app waits up to five minutes for a
 response. After closing the popup, choose **Cancel and return to guest** to retry.
 Entra keeps the account independently of the profile database.
 
+## Optional study history build
+
+Setting `LEARNER_JOURNAL=1` alongside a complete staging identity build
+adds the same API's delegated `journal.sync` scope to interactive sign-in and
+silent renewal. Guest, demo and default staging builds exclude the HTTPS
+journal client. Neither the current hosted configuration nor a normal
+identity deployment enables this option. The
+[separate server switch](learner-api.md#study-history) is also required.
+
+Use a private browser profile with a disposable learner. Save an Aobane
+enrolment and choose **Check account progress**. This registers the browser,
+recovers the account's activity and retries previously confirmed copies.
+The panel shows completions, reviews, attempts, audio bookmarks and due cards.
+It shows the last successful sync, queued records and connection errors.
+Choose **Preview guest activity** to check this browser's records. **Cancel**
+leaves them here. **Copy guest activity** rechecks the preview before queuing
+the copy and leaves the source untouched. A changed save requires a new preview.
+
+**Disconnect** closes this view. Signing out clears the view and stops
+requests. Neither action erases the IndexedDB copy or revokes the device.
+Opening lessons still records activity as a guest. This preview cannot
+restore account progress into guest storage or automatically upload later
+study. On a second device, sign into the same account and check progress
+to recover the private summary.
+
 ## Try simulated learners on Azure
 
 When the **demo** build is deployed, open the [staging studio](https://victorious-pond-040e23300.6.azurestaticapps.net/)

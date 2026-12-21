@@ -48,6 +48,14 @@
   <learner-profile #editor [context]="profile()" />
   @if (identity(); as account) {
     @if (editor.verifiedSession() === account.session) {
+      @if (account.history && editor.saved(profile().courseId) && profile().courseId === 'ja-aobane') {
+        <section aria-label="Account history">
+          <h3>Account history</h3>
+          <p class="hint">Connect this browser to check progress and retry copies you already approved. A copy stays on this device after sign-out. Use a private browser profile.</p>
+          <button type="button" class="btn outline" (click)="account.history.open(historyPanel, context.store)">Check account progress</button>
+          <div #historyPanel aria-live="polite"></div>
+        </section>
+      }
       @if (account.demo && editor.saved(profile().courseId) && profile().courseId === 'ja-aobane') {
         <section data-sync-demo aria-label="Device sync preview">
           @if (syncError()) { <p role="alert">{{syncError()}}</p> }

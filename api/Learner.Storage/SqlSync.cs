@@ -16,7 +16,8 @@ public sealed partial class SqlJournal
 {
     private const int BatchLimit = 64;
     private sealed record SyncRequest(long Generation, long After, GuestSeed? Seed);
-    private const string RequireSync = """
+    // The hosted resolver already checked and locked every prerequisite.
+    private string RequireSync => runtime ? "" : """
         IF NOT EXISTS (SELECT 1 FROM dbo.LearnerMigration WITH (HOLDLOCK)
             WHERE VersionNumber IN (3, 4) AND RetiredAt IS NULL)
             THROW 51023, 'Sync migration is inactive.', 1;
@@ -120,10 +121,16 @@ public sealed partial class SqlJournal
         RunAsync(true, async session =>
         {
             await CheckDevice(session, deviceId, generation, ct, write: true);
-            using var retire = session.Command($"""
+            using var retire = session.Command(runtime ? "dbo.RetireLearnerDeviceV1" : $"""
                 UPDATE dbo.LearnerSyncDevice SET RetiredAt = SYSUTCDATETIME()
                 WHERE {Scope} AND DeviceId = @device;
                 """);
+            if (runtime)
+            {
+                retire.CommandType = CommandType.StoredProcedure;
+                retire.Parameters.Add("@generation", SqlDbType.BigInt).Value = generation;
+                retire.Parameters.Add("@key", SqlDbType.VarBinary, 91).Value = publicKey!;
+            }
             retire.Parameters.Add("@device", SqlDbType.NVarChar, 160).Value = deviceId;
             return await retire.ExecuteNonQueryAsync(ct);
         }, ct, deviceId: deviceId);

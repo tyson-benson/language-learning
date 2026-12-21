@@ -14,6 +14,9 @@ export async function buildIdentity(env = process.env, out = 'dist/site') {
     tenant:env.LEARNER_TENANT, tenantId:env.LEARNER_TENANT_ID,
     clientId:env.LEARNER_CLIENT_ID, apiId:env.LEARNER_API_ID
   }
+  const journal = env.LEARNER_JOURNAL === '1'
+  if (env.LEARNER_JOURNAL && (!journal || env.LEARNER_DEMO || !config.apiId))
+    throw Error('Study history requires an explicit staging identity build')
   if (env.LEARNER_DEMO) {
     if (env.LEARNER_DEMO !== '1' || Object.values(config).some(Boolean)) throw Error('Invalid demo configuration')
     return {identity:await bundle('demo', 'demo', {globalName:'LearningIdentity'})}
@@ -39,8 +42,9 @@ export async function buildIdentity(env = process.env, out = 'dist/site') {
   // discovery path so MSAL can validate it against this exact directory.
   const authority = 'https://' + config.tenant + '.ciamlogin.com/' + config.tenantId.toLowerCase() + '/'
   const {webOrigin,apiOrigin,clientId,apiId} = config
-  const identity = await bundle('identity', 'browser', {
-    globalName:'LearningIdentity', define:{PROFILE_AUTH:JSON.stringify({webOrigin,apiOrigin,clientId,apiId,authority})}
+  const journalScope = journal ? 'api://' + apiId + '/journal.sync' : undefined
+  const identity = await bundle('identity', journal ? 'history-browser' : 'browser', {
+    globalName:'LearningIdentity', define:{PROFILE_AUTH:JSON.stringify({webOrigin,apiOrigin,clientId,apiId,authority,journalScope})}
   })
   const bridge = await bundle('profile-redirect', 'redirect')
   await writeFile(join(out, 'profile-redirect.html'), '<!doctype html><html lang="en"><meta charset="utf-8">' +

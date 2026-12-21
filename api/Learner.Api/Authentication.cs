@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.Extensions.Logging;
 using System.Security.Claims;
 
 namespace Learner.Api;
@@ -59,6 +60,8 @@ public static class Authentication
             Guid.TryParse(config["LearnerClientId"], out client) && client != Guid.Empty &&
             Guid.TryParse(config["LearnerAudience"], out audience) && audience != Guid.Empty && audience != client;
         services.AddSingleton(new LearnerAccess(issuer, tenant, client, enabled));
+        services.AddSingleton(sp => new JournalRuntime(sp.GetRequiredService<LearnerAccess>(), store, config,
+            Path.Combine(AppContext.BaseDirectory, "sync-catalogues"), sp.GetRequiredService<ILogger<JournalRuntime>>()));
         if (!enabled || store == null) return;
         services.AddSingleton(store);
 

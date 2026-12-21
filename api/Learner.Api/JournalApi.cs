@@ -10,7 +10,6 @@ using Microsoft.Data.SqlClient;
 
 namespace Learner.Api;
 
-// Only the loopback integration host maps this handler. No Functions route.
 internal sealed class JournalApi(LearnerAccess access, string connectionString, JournalCatalogue catalogue, JournalDevices devices)
 {
     internal JournalDevices Devices { get; } = devices;
@@ -83,7 +82,7 @@ internal sealed class JournalApi(LearnerAccess access, string connectionString, 
             var course = JsonSerializer.Deserialize<Course>(body.Span, Wire);
             if (course is not { Version: 1, Language.Length: > 0, CourseId.Length: > 0 }) return Error(400);
             if (!catalogue.Includes(course.Language, course.CourseId)) return Error(403);
-            var current = new SqlJournal(connectionString, identity.Issuer, identity.Subject, course.Language, course.CourseId);
+            var current = SqlJournal.ForRuntime(connectionString, identity.Issuer, identity.Subject, course.Language, course.CourseId);
             var status = await current.DeviceStatusAsync(ct);
             return Results.Json(new { course.Version, course.Language, course.CourseId, status.Generation, status.LearnerId }, Wire);
         }
@@ -107,7 +106,7 @@ internal sealed class JournalApi(LearnerAccess access, string connectionString, 
         try { binding = await Devices.ResolveAsync(target, ticket, ct); }
         catch (UnauthorizedAccessException) when (ticket.Length == 64) { return Error(403, "expired"); }
         var device = binding.DeviceId;
-        var journal = new SqlJournal(connectionString, identity.Issuer, identity.Subject, language, courseId, binding);
+        var journal = SqlJournal.ForRuntime(connectionString, identity.Issuer, identity.Subject, language, courseId, binding);
 
         if (request is Push push)
         {
@@ -153,13 +152,13 @@ internal sealed class JournalApi(LearnerAccess access, string connectionString, 
             if (request is Proof proof)
             {
                 var login = await Devices.ProveAsync(target, deviceId, proof.Challenge, proof.PublicKey, proof.Signature, ct);
-                var journal = new SqlJournal(connectionString, identity.Issuer, identity.Subject, language, courseId, login.Binding);
+                var journal = SqlJournal.ForRuntime(connectionString, identity.Issuer, identity.Subject, language, courseId, login.Binding);
                 var learnerId = await journal.RegisterSyncDeviceAsync(deviceId, generation, ct);
                 var ticket = await Devices.GrantAsync(login, ct);
                 return Results.Json(new { version, language, courseId, generation, learnerId, deviceId, ticket }, Wire);
             }
 
-            var current = new SqlJournal(connectionString, identity.Issuer, identity.Subject, language, courseId);
+            var current = SqlJournal.ForRuntime(connectionString, identity.Issuer, identity.Subject, language, courseId);
             var status = await current.DeviceStatusAsync(ct);
             if (generation > status.Generation) throw new JournalStaleException();
             if (generation < status.Generation) throw new DeviceRetiredException(status.LearnerId);

@@ -7,6 +7,8 @@ using Learner.Storage.Tests;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -26,6 +28,7 @@ public partial class ProfileTests
         await db.MigrateAsync("004-reset.up.sql");
         await db.MigrateAsync("005-devices.up.sql");
         await db.MigrateAsync("006-sessions.up.sql");
+        await db.MigrateAsync("007-journal-role.up.sql");
         var worker = SqlWorker(db);
         async Task<Guid> Enrol(string subject)
         {
@@ -37,29 +40,49 @@ public partial class ProfileTests
         var learnerId = await Enrol("River");
         var otherId = await Enrol("Fern");
         Assert.NotEqual(learnerId, otherId);
+        var previewId = await Enrol("Maple");
+        var concurrentId = await Enrol("Reed");
 
-        // The test assembly is the only host for this route. Do not accept
-        // inherited endpoints, external discovery or a supplied database.
+        // Never use inherited endpoints, external discovery or a supplied database.
         var builder = WebApplication.CreateSlimBuilder();
         builder.Configuration.Sources.Clear();
         builder.Logging.ClearProviders();
         builder.WebHost.ConfigureKestrel(server => server.Listen(IPAddress.Loopback, 0));
         AddTestIdentity(builder.Services);
         await using var host = builder.Build();
-        var manifest = await RunNode(root!, "database/sync-catalogue.mjs", "", TestContext.Current.CancellationToken);
-        // Use independent workers for issuing challenges, verifying proof
-        // and exchanging events. They share SQL and the deployment ID only.
+        // Package the approved releases just as the Functions build does.
+        var releases = Directory.CreateTempSubdirectory("learner-releases-");
         var clusterId = Guid.NewGuid();
-        JournalApi Worker() => new(host.Services.GetRequiredService<LearnerAccess>(), db.ConnectionString,
-            new JournalCatalogue(manifest), new JournalDevices(new SqlDeviceSessions(db.ConnectionString, clusterId)));
-        var challenges = Worker();
-        var registrations = Worker();
-        var activity = Worker();
+        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["LearnerEnableJournal"] = "true", ["LearnerJournalDeploymentId"] = clusterId.ToString()
+        }).Build();
+        JournalFunction Worker()
+        {
+            var runtime = new JournalRuntime(host.Services.GetRequiredService<LearnerAccess>(),
+                new SqlProfileStore(db.ConnectionString), config, releases.FullName, NullLogger<JournalRuntime>.Instance);
+            Assert.NotNull(runtime.Handler);
+            return new JournalFunction(runtime);
+        }
+        JournalFunction challenges, registrations, activity;
+        try
+        {
+            await RunNode(root!, "database/sync-catalogue.mjs", "", TestContext.Current.CancellationToken,
+                "--package", releases.FullName);
+            File.Copy(Path.Combine(root!, "database", "sync-releases", "approved.txt"),
+                Path.Combine(releases.FullName, "approved.txt"));
+            // Independent workers share SQL and deployment ID, never memory.
+            challenges = Worker();
+            registrations = Worker();
+            activity = Worker();
+        }
+        finally { releases.Delete(true); }
         host.MapGet("/", () => Results.Content("<!doctype html><link rel='icon' href='data:,'><title>Local sync test</title>", "text/html"));
-        host.MapPost("/v1/sync/{operation}", (HttpRequest request, string operation) =>
+        host.MapPost("/v1/sync/{operation}", async (HttpRequest request, string operation) =>
         {
             var worker = operation switch { "challenge" => challenges, "register" => registrations, _ => activity };
-            return worker.Handle(request, operation);
+            var result = await worker.Sync(request, operation);
+            await result.ExecuteResultAsync(new ActionContext { HttpContext = request.HttpContext });
         });
         // Only the fixture controller can expire tickets or reset Fern.
         // This key stays in the Node process and never reaches a browser.
@@ -89,7 +112,9 @@ public partial class ProfileTests
             Assert.StartsWith("http://127.0.0.1:", origin);
             var sessions = new
             {
-                origin, learnerId, otherId, resetKey,
+                origin, learnerId, otherId, resetKey, previewId, preview = JournalToken("Maple"),
+                concurrentId, current = JournalToken("Reed"),
+                expired = Token("Reed", scope: "profile.readwrite journal.sync", lifetime: -600),
                 phone = JournalToken("River"), laptop = JournalToken("River"),
                 replacement = JournalToken("River"), other = JournalToken("Fern"),
                 sleeping = JournalToken("Fern"), fresh = JournalToken("Fern"),
@@ -98,6 +123,8 @@ public partial class ProfileTests
             var output = await RunNode(root!, "infra/api/check-sql-sync.mjs", JsonSerializer.Serialize(sessions), ct);
             Assert.Contains("SQL device renewal passed", output);
             Assert.Contains("SQL browser sync passed", output);
+            Assert.Contains("SQL consent and recovery passed", output);
+            Assert.Contains("SQL concurrent study passed", output);
             Assert.Contains("SQL browser reset passed", output);
             Assert.Contains("SQL device enrolment passed", output);
             Console.WriteLine(output);
@@ -123,6 +150,14 @@ public partial class ProfileTests
         Assert.Equal(new CardSchedule(session, "R001", "33-44:1", 3, 1_800_604_860_000),
             result.Review(session, "R001"));
 
+        var concurrent = new SqlJournal(db.ConnectionString, Issuer, "Reed", "ja", "ja-aobane");
+        Assert.Equal(4, await concurrent.RebuildAsync(fromStart: true, ct));
+        var progress = await concurrent.SyncProgressAsync("21-22", 1, ct);
+        Assert.Equal(2, progress.ReviewCount);
+        Assert.Equal(90_000L, progress.ActiveMs);
+        Assert.Equal(new CardSchedule(session, "R001", "16-17:1", 2, 1_800_260_100_000),
+            progress.Review(session, "R001"));
+
         await Assert.ThrowsAsync<DeviceRetiredException>(() => fern.RegisterSyncDeviceAsync("11-22", 2, ct));
         await Assert.ThrowsAsync<DeviceRetiredException>(() => fern.ReadSyncAsync("33-44", 1, 0, 64, ct));
         var fresh = await fern.ReadSyncAsync("99-00", 2, 0, 64, ct);
@@ -134,17 +169,19 @@ public partial class ProfileTests
         Assert.Equal(1, (await fern.SyncProgressAsync("77-88", 2, ct)).ReviewCount);
     }
 
-    private static async Task<string> RunNode(string root, string script, string input, CancellationToken ct)
+    private static async Task<string> RunNode(string root, string script, string input, CancellationToken ct, params string[] args)
     {
         // Short-lived fixture credentials stay off the command line and disk.
         using var process = new Process
         {
-            StartInfo = new ProcessStartInfo("node", script)
+            StartInfo = new ProcessStartInfo("node")
             {
                 WorkingDirectory = root, UseShellExecute = false,
                 RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true
             }
         };
+        process.StartInfo.ArgumentList.Add(script);
+        foreach (var arg in args) process.StartInfo.ArgumentList.Add(arg);
         process.Start();
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(TimeSpan.FromMinutes(2));
