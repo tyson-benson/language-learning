@@ -1,3 +1,4 @@
+import {readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 
 // Fresh origin storage. Exercise the compiled editor via a legacy link,
@@ -46,6 +47,13 @@ export async function checkRecovery(browser, base, staged) {
     await fits()
     await click('Save profile')
     await modal.getByText('Profile saved in this browser.').waitFor()
+    const backupSummary = modal.getByText('Profile backup',{exact:true})
+    const profile = () => page.evaluate(()=>JSON.parse(localStorage.getItem('language-learning.guest.profile.v1')))
+    const saved = await profile()
+    await backupSummary.click()
+    const [file] = await Promise.all([page.waitForEvent('download'),click('Download profile')])
+    const download = {name:file.suggestedFilename(),mimeType:'application/json',buffer:await readFile(await file.path())}
+    assert.deepEqual(JSON.parse(download.buffer.toString()).profile,saved)
     await page.keyboard.press('Escape')
     await modal.waitFor({state:'detached'})
     assert.equal(JSON.parse(await raw()).slow,true)
@@ -79,6 +87,26 @@ export async function checkRecovery(browser, base, staged) {
     assert.equal(await savedLesson.inputValue(),'B01-E01-S009')
     assert.equal(await resume.getAttribute('href'),'?course=ja-aobane&lesson=B01-E01-S009')
     await fits()
+
+    // The live site runs this in an isolated guest context as well. Replay
+    // the original download over the newer save, then undo in the same form.
+    const newer = await profile()
+    const before = await raw()
+    await backupSummary.click()
+    await modal.locator('input[type=file]').setInputFiles(download)
+    await modal.getByText(`River · ${saved.dailyMinutes} min/day`,{exact:true}).waitFor()
+    assert.deepEqual(await profile(),newer)
+    assert.equal(await raw(),before)
+    await click('Replace profile')
+    await modal.getByText('Profile imported.').waitFor()
+    assert.deepEqual(await profile(),saved)
+    assert.equal(await raw(),before)
+    await click('Undo import')
+    await modal.getByText('Previous profile restored.').waitFor()
+    assert.deepEqual(await profile(),newer)
+    assert.equal(await raw(),before)
+    assert.equal(await savedLesson.inputValue(),'B01-E01-S009')
+    console.log('Guest profile download, preview, restore and undo preserved course progress')
     await click('Close')
     const original = await raw()
     await click('Restore progress')

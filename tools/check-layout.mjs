@@ -40,13 +40,7 @@ export async function checkLayout(browser, engine, base, serveMedia, classicBase
       // A native dialog scrolls independently of the page. Reset both after
       // the narrow form reflows, not just once before the viewport changes.
       const dialog = document.querySelector('dialog.learner-dialog[open]')
-      if (dialog) {
-        // Exercise the full scroll range, then repaint at the top. Otherwise
-        // the two native dialogs can capture different intermediate tiles.
-        dialog.scrollTop = dialog.scrollHeight
-        await new Promise(resolve=>requestAnimationFrame(resolve))
-        dialog.scrollTop = 0
-      }
+      if (dialog) dialog.scrollTop = 0
       window.scrollTo(0,0)
       await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
       const result = []
