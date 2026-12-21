@@ -69,11 +69,18 @@ export async function smoke(args, {request=fetch, readToken=stdin, now=()=>perfo
   try {
     requireCheck(functionApp.test(api) && new URL(api).origin===api,'api-origin')
     requireCheck(staticSite.test(site) && new URL(site).origin===site,'site-origin')
-    requireCheck(mode==='disabled' || mode==='test','mode')
+    requireCheck(['disabled','test','identity'].includes(mode),'mode')
     requireCheck(args.length===3 || (args.length===4 && mode==='test' && option==='--signed-in'),'arguments')
 
+    // Website identity releases support either authenticated store. Pin the
+    // first result so a mixed deployment fails even if both stores require login.
+    let store = mode
     const health = (res,body) => {
-      requireCheck(res.status===200 && body?.version===1 && body.status==='ok' && body.profiles===mode,'health')
+      if (store==='identity') {
+        requireCheck(body?.profiles==='test' || body?.profiles==='sql','health')
+        store = body.profiles
+      }
+      requireCheck(res.status===200 && body?.version===1 && body.status==='ok' && body.profiles===store,'health')
     }
     const first = await probe('first-health','health',{},health)
     const warm = []
@@ -95,7 +102,7 @@ export async function smoke(args, {request=fetch, readToken=stdin, now=()=>perfo
     }
 
     await probe('anonymous-profile','profile',{},(res,body,id)=>{
-      const enabled = mode==='test'
+      const enabled = store==='test' || store==='sql'
       requireCheck(res.status===(enabled ? 401 : 503),'profile-status')
       requireCheck(!enabled || contains(res,'www-authenticate','bearer'),'challenge')
       requireCheck(body?.error?.requestId===id &&

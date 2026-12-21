@@ -8,7 +8,7 @@ This [isolated .NET 10 Function](../api/Learner.Api) runs separately from the st
 
 On 21 December 2026 the [manual staging run](https://github.com/tyson-benson/language-learning/actions/runs/50693413656) published [d798669](https://github.com/tyson-benson/language-learning/commit/d798669b39f88b222d0d024dca791b34c6a6c37b) to the separate Australia East Flex worker. Profiles remained disabled. The worker role grants read and publish permission on that Function App only.
 
-[PR #1322](https://github.com/tyson-benson/language-learning/pull/1322) added a separate role for the same main-branch publisher on the staging Static Web App. The [guest deployment](https://github.com/tyson-benson/language-learning/actions/runs/50695746277) verified all five checks including removal of the callback. [Website rollback and revocation](../infra/api/README.md#publish-the-separate-staging-website) are independent of the worker. [SQL profile tests](learner-storage.md) currently run against disposable LocalDB only.
+[PR #1322](https://github.com/tyson-benson/language-learning/pull/1322) added a separate role for the same main-branch publisher on the staging Static Web App. The [guest deployment](https://github.com/tyson-benson/language-learning/actions/runs/50695746277) verified all five checks including removal of the callback. [Website rollback and revocation](../infra/api/README.md#publish-the-separate-staging-website) are independent of the worker. [SQL profile tests](learner-storage.md) run against disposable LocalDB in CI. See the [staging database record](learner-storage.md#deployment-decision) for the Azure configuration.
 
 | Hosted check from the GitHub runner | Observed |
 | --- | --- |

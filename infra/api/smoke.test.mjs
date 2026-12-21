@@ -32,9 +32,10 @@ function fixture(mode='test', alter=()=>{}) {
         response.headers.etag = '"'+id+'"'
         response.body = {learnerId:'private-learner',profile:{version:1,displayName:'private-name'}}
       } else {
-        response.status = mode==='test' ? 401 : 503
-        if (mode==='test') response.headers['www-authenticate'] = 'Bearer'
-        response.body = {error:{requestId:id,code:mode==='test'?'unauthorized':'unavailable'}}
+        const enabled = mode==='test' || mode==='sql'
+        response.status = enabled ? 401 : 503
+        if (enabled) response.headers['www-authenticate'] = 'Bearer'
+        response.body = {error:{requestId:id,code:enabled?'unauthorized':'unavailable'}}
       }
     }
     alter(response,options)
@@ -65,6 +66,33 @@ test('disabled staging measures initial and warm health and checks both prefligh
   }
 })
 
+test('identity publishing requires a stable test or SQL store and a bearer challenge without credentials',async()=>{
+  for (const mode of ['test','sql']) {
+    const stub = fixture(mode)
+    const report = await smoke([api,site,'identity'],stub)
+    assert.equal(report.ok,true)
+    assert.equal(report.checks.at(-1).status,401)
+    assert.equal(stub.reads,0)
+    assert.ok(stub.requests.every(req=>!req.headers.authorization))
+    const missing = fixture(mode,r=>{delete r.headers['www-authenticate']})
+    assert.deepEqual((await smoke([api,site,'identity'],missing)).failure,
+      {phase:'anonymous-profile',code:'challenge'})
+  }
+})
+
+test('identity publishing rejects missing, disabled, unknown and changing stores without weakening exact tests',async()=>{
+  for (const mode of ['disabled','identity','other',null,undefined]) {
+    const stub = fixture('test',r=>{r.body.profiles=mode})
+    assert.deepEqual((await smoke([api,site,'identity'],stub)).failure,{phase:'first-health',code:'health'})
+  }
+  let samples = 0
+  const changing = fixture('sql',r=>{if (++samples===2) r.body.profiles='test'})
+  assert.deepEqual((await smoke([api,site,'identity'],changing)).failure,{phase:'warm-health',code:'health'})
+  const wrong = fixture('sql')
+  assert.deepEqual((await smoke(signed,wrong)).failure,{phase:'first-health',code:'health'})
+  assert.equal(wrong.reads,0)
+})
+
 test('only the optional profile GET receives the token and no private fields reach the report',async()=>{
   const stub = fixture()
   const report = await smoke(signed,stub)
@@ -82,7 +110,8 @@ test('reject unexpected hosts, credentials, paths, flags and token arguments bef
   for (const args of [
     ['https://production.azurewebsites.net',site,'test'],
     [api+'/api',site,'test'],[api+'@private.invalid',site,'test'],[api,site+'?private','test'],
-    [api,site,'test',token],[...signed,token],[api,site,'disabled','--signed-in'],[api,site,'other']
+    [api,site,'test',token],[...signed,token],[api,site,'disabled','--signed-in'],
+    [api,site,'identity','--signed-in'],[api,site,'other']
   ]) {
     const stub = fixture()
     const result = await smoke(args,stub)

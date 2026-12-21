@@ -4,16 +4,24 @@
 
 ## Deployment decision
 
-Keep the public studio guest-only and the hosted profile route disabled.
-Use SQL Server LocalDB in CI for migration and concurrency checks. For a
-future hosted rehearsal, prefer a new Azure SQL Database on the free tier
-with **pause until next month**. No Azure SQL resource was created.
+The public studio remains guest-only. Staging has a separate Entra External ID
+sign-in. The [identity release](https://github.com/tyson-benson/language-learning/actions/runs/50773790026)
+was checked against the disposable profile store. A learner could register,
+load their profile and save settings. These checks establish authentication
+and profile access only. Guest activity stays on the device.
 
-The Azure portal showed **Free offer applied** on the existing Pay-As-You-Go
-subscription and a free estimate with pause at the allowance. This was a draft
-without a selected server. Confirm region availability, remaining slots and
-the final estimate before provisioning. In advanced configuration, the first
-free database can determine the subscription's region for later free databases.
+On 21 December 2026 Azure provisioned `learner-stage` in Australia East in
+`rg-learner-api-stage`. The portal confirmed Free General Purpose serverless
+Gen5, two vCores, 32 GB, local backups and **overage billing disabled**.
+The existing AU$5 group budget alerts at AU$4. The estimate for database
+compute and storage was zero. Group charges can continue after the alert.
+
+The server started with Entra-only administration, TLS 1.2 and public network
+access disabled. No SQL password or Defender trial was configured. Creating
+the database alone leaves the API's temporary profiles unchanged. Before
+enabling SQL, restrict network access, apply [migration 001](../database/001-profiles.up.sql)
+and grant the Function's managed identity only execution of
+`dbo.LearnerProfileV1`. Leave journal routes off. Keep using LocalDB for CI.
 
 | Option | Availability and recovery | Cost decision |
 | --- | --- | --- |
@@ -30,9 +38,10 @@ free database can determine the subscription's region for later free databases.
 - Close idle connections. The free tier has a 15-minute inactivity threshold.
   [Microsoft's guidance](https://learn.microsoft.com/azure/azure-sql/database/serverless-tier-auto-pause-resume?view=azuresql)
   puts typical resume time near a minute. A first connection can return
-  40613. The current browser profile timeout is ten seconds. Preserve the
-  draft, explain temporary unavailability and retry the read after wake-up.
-  Never create a replacement identity or silently replay an uncertain save.
+  40613. The browser gives each initial profile request ten seconds.
+  It retries 502, 503, 504 and request timeouts for up to seven attempts or
+  90 seconds. Closing the dialog cancels the wait. A failed save keeps the
+  draft open. A save that may have reached the server is never replayed.
 - Measure cold and warm reads separately, including a connection failure
   during a conditional save. Reopen using the same verified principal and
   inspect the revision before resolving an ambiguous result. Verify the

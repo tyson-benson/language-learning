@@ -3,7 +3,7 @@
     @if (context().identity?.demo; as name) {
       <b>{{name}} · Demo profile</b> · Reloading or leaving this page clears profile edits and enrolments. Guest lessons stay in this browser.
     } @else if (context().identity) {
-      <b>Test account</b> · Settings can disappear when the server restarts. Guest lessons and reviews stay in this browser.
+      <b>Test account</b> · Use sample details only. Guest lessons and reviews stay in this browser.
     } @else {
       <b>This browser only</b> · Anyone using this browser profile can see your settings and lessons.
     }
@@ -120,6 +120,6 @@
     </div>
   </form>
 } @else if (busy()) {
-  <p role="status">Loading profile…</p>
+  <p role="status">{{retrying() ? 'The profile service may be starting up. We’ll retry for up to 90 seconds. Close this window to cancel.' : 'Loading profile…'}}</p>
 }
 @if (error()) { <p role="alert">{{error()}}</p> }

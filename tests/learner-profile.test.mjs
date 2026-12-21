@@ -169,6 +169,86 @@ test('two signed-in accounts never mix guest data or each other’s settings and
   assert.deepEqual(await guest.load(),local)
 })
 
+const settle = () => new Promise(resolve => setImmediate(resolve))
+
+test('a cold first read retries with the same identity and only saves on request', async t => {
+  t.mock.timers.enable({apis:['setTimeout']})
+  const {send,requests} = fixture()
+  let reads = 0, retries = 0
+  const store = accountProfiles(identity(), async (url,request) => {
+    assert.equal(request.headers.get('Authorization'),'Bearer learner-a')
+    if (request.method === 'GET') {
+      assert.equal(request.body,undefined)
+      if (++reads === 1) return new Response(null,{status:503})
+      if (reads === 2) throw new DOMException('Timed out','TimeoutError')
+    }
+    return send(url,request)
+  })
+  const loading = store.load(() => retries++)
+  await settle()
+  assert.equal(retries,1)
+  t.mock.timers.tick(2999)
+  await settle()
+  assert.equal(reads,1)
+  t.mock.timers.tick(1)
+  await settle()
+  assert.equal(retries,2)
+  t.mock.timers.tick(7000)
+  const draft = await loading
+  assert.equal(reads,3)
+  assert.deepEqual(requests.map(r => r.method),['GET'])
+  await store.save(draft)
+  assert.equal(requests[1].headers.get('If-Match'),'"learner-a-0"')
+})
+
+test('a persistent profile outage stops after a bounded number of reads', async t => {
+  t.mock.timers.enable({apis:['setTimeout']})
+  let reads = 0
+  const store = accountProfiles(identity(),async () => {
+    reads++
+    return new Response(null,{status:503})
+  })
+  const failed = assert.rejects(store.load(),/Profile request failed/)
+  for (const delay of [3000,7000,10000,15000,15000,15000]) {
+    await settle()
+    t.mock.timers.tick(delay)
+  }
+  await failed
+  assert.equal(reads,7)
+})
+
+test('ending the session cancels a pending wake-up without another read', async t => {
+  t.mock.timers.enable({apis:['setTimeout']})
+  const account = identity()
+  let reads = 0
+  const store = accountProfiles(account,async () => {
+    reads++
+    return new Response(null,{status:503})
+  })
+  const loading = store.load()
+  await settle()
+  await account.expire()
+  await assert.rejects(loading,SessionError)
+  t.mock.timers.tick(90_000)
+  assert.equal(reads,1)
+})
+
+test('failed saves and subsequent reads are never replayed automatically', async () => {
+  const {send} = fixture()
+  const methods = []
+  const store = accountProfiles(identity(), async (url,request) => {
+    methods.push(request.method)
+    if (methods.length === 1) return send(url,request)
+    return new Response(null,{status:503})
+  })
+  const draft = await store.load()
+  draft.displayName = 'Unsaved'
+  await assert.rejects(store.save(draft),/Profile request failed/)
+  await assert.rejects(store.load(),/Profile request failed/)
+  assert.deepEqual(methods,['GET','PUT','GET'])
+  assert.equal(draft.displayName,'Unsaved')
+})
+
 test('a temporary network failure leaves the same account draft available for retry', async () => {
   const {send} = fixture()
   const signedIn = identity()
