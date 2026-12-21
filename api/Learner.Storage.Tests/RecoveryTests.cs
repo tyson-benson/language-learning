@@ -120,6 +120,39 @@ public class RecoveryTests(ITestOutputHelper log)
     }
 
     [Fact]
+    public async Task StaleProgressAndInvalidSnapshotRequireRebuildingFromEvidence()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = await LocalDatabase.CreateAsync();
+        var journal = Open(db);
+        await journal.RegisterDeviceAsync("phone", ct);
+        await journal.AppendAsync("phone", [Evidence(0)], ct);
+        await journal.RebuildAsync(fromStart: true, ct);
+        var second = Assert.Single(await journal.AppendAsync("phone", [Evidence(1)], ct));
+        var expected = (await journal.ProgressAsync(ct)).Snapshot();
+
+        // Restore a structurally valid live view from before the last append.
+        await db.ExecuteAsync("""
+            DELETE dbo.LearnerProjection WHERE IsSnapshot = 0;
+            INSERT dbo.LearnerProjection (LearnerId, LanguageTag, CourseId, IsSnapshot, ThroughCursor, ProgressJson)
+            SELECT LearnerId, LanguageTag, CourseId, 0, ThroughCursor, ProgressJson
+            FROM dbo.LearnerProjection WHERE IsSnapshot = 1;
+            """);
+        await Assert.ThrowsAsync<InvalidDataException>(() => journal.ProgressAsync(ct));
+        await Assert.ThrowsAsync<InvalidDataException>(() => journal.AppendAsync("phone", [Evidence(2)], ct));
+        Assert.Equal(1, await journal.RebuildAsync(ct: ct));
+        Assert.Equal(expected, (await journal.ProgressAsync(ct)).Snapshot());
+
+        await db.ExecuteAsync("""UPDATE dbo.LearnerProjection SET ProgressJson = N'{"version":42}' WHERE IsSnapshot = 1""");
+        await Assert.ThrowsAsync<InvalidDataException>(() => journal.RebuildAsync(ct: ct));
+        Assert.Equal(expected, (await journal.ProgressAsync(ct)).Snapshot());
+        Assert.Equal(2, await journal.RebuildAsync(fromStart: true, ct));
+        Assert.Equal(0, await journal.RebuildAsync(ct: ct));
+        Assert.Equal(expected, (await journal.ProgressAsync(ct)).Snapshot());
+        Assert.Equal(second, Assert.Single(await journal.AppendAsync("phone", [Evidence(1)], ct)));
+    }
+
+    [Fact]
     public async Task DatabaseOutageAndProjectionFailurePreserveTheLastCompleteWrite()
     {
         var ct = TestContext.Current.CancellationToken;

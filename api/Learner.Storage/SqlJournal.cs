@@ -28,13 +28,15 @@ public sealed class SqlJournal
         this.connectionString = connectionString;
         this.issuer = issuer;
         this.subject = subject;
-        this.language = language;
+        // Match case-insensitive profile language tags. Preserve submitted
+        // evidence byte for byte after canonical JSON serialization.
+        this.language = language.ToLowerInvariant();
         this.courseId = courseId;
     }
 
     // All writers take the same learner lock before looking up receipts or
     // allocating cursors. It also protects retries racing across two courses.
-    private async Task<T> RunAsync<T>(bool write, Func<Session, Task<T>> work, CancellationToken ct)
+    private async Task<T> RunAsync<T>(bool serialize, Func<Session, Task<T>> work, CancellationToken ct)
     {
         await using var connection = new SqlConnection(connectionString);
         await connection.OpenAsync(ct);
@@ -47,11 +49,11 @@ public sealed class SqlJournal
             SELECT @id = LearnerId FROM dbo.LearnerIdentity WITH (HOLDLOCK)
             WHERE IssuerBytes = CONVERT(varbinary(768), @issuer)
               AND SubjectBytes = CONVERT(varbinary(510), @subject);
-            SELECT @id = LearnerId FROM dbo.Learner WITH ({(write ? "UPDLOCK, HOLDLOCK" : "HOLDLOCK")})
+            SELECT @id = LearnerId FROM dbo.Learner WITH ({(serialize ? "UPDLOCK, HOLDLOCK" : "HOLDLOCK")})
             WHERE LearnerId = @id;
             SELECT LearnerId FROM dbo.LearnerEnrolment WITH (HOLDLOCK)
             WHERE LearnerId = @id AND CourseId = @course
-              AND LanguageTag COLLATE Latin1_General_100_BIN2 = @language;
+              AND LanguageTag = @language;
             """, connection, transaction);
         resolve.Parameters.Add("@issuer", SqlDbType.NVarChar, 384).Value = issuer;
         resolve.Parameters.Add("@subject", SqlDbType.NVarChar, 255).Value = subject;
@@ -67,6 +69,9 @@ public sealed class SqlJournal
         command.Parameters.Add("@course", SqlDbType.NVarChar, 64).Value = courseId;
         command.Parameters.Add("@language", SqlDbType.NVarChar, 35).Value = language;
     }
+
+    private bool MatchesCourse(LearningEvent e) =>
+        string.Equals(e.Language, language, StringComparison.OrdinalIgnoreCase) && e.CourseId == courseId;
 
     private const string Scope = "LearnerId = @owner AND LanguageTag = @language AND CourseId = @course";
     internal const string PageSql = $"""
@@ -90,6 +95,12 @@ public sealed class SqlJournal
             return (long)(await query.ExecuteScalarAsync(ct))!;
         }
 
+        // Bind a restored document to its row. A valid snapshot copied from
+        // another learner, course or cursor must never become live progress.
+        private sealed record Projection(int Version, Guid Owner, string Language, string Course,
+            long Cursor, JsonElement Progress);
+        private static readonly JsonSerializerOptions Strict = new(JsonSerializerDefaults.Strict);
+
         public async Task<(long Cursor, CourseProgress Progress)> Load(bool snapshot, CancellationToken ct)
         {
             using var read = Command($"""
@@ -98,9 +109,17 @@ public sealed class SqlJournal
                 """);
             read.Parameters.Add("@snapshot", SqlDbType.Bit).Value = snapshot;
             await using var rows = await read.ExecuteReaderAsync(ct);
-            return await rows.ReadAsync(ct)
-                ? (rows.GetInt64(0), CourseProgress.Restore(rows.GetString(1)))
-                : (0, new CourseProgress());
+            if (!await rows.ReadAsync(ct)) return (0, new CourseProgress());
+            const string error = "Invalid stored projection.";
+            try
+            {
+                var p = JsonSerializer.Deserialize<Projection>(rows.GetString(1), Strict);
+                if (p is not { Version: 1 } || p.Owner != owner || p.Language != journal.language ||
+                    p.Course != journal.courseId || p.Cursor != rows.GetInt64(0))
+                    throw new InvalidDataException(error);
+                return (p.Cursor, CourseProgress.Restore(p.Progress.GetRawText()));
+            }
+            catch (JsonException) { throw new InvalidDataException(error); }
         }
 
         public async Task Save(long cursor, CourseProgress progress, CancellationToken ct, bool replaceSnapshot = false)
@@ -124,7 +143,9 @@ public sealed class SqlJournal
             save.Parameters.Add("@cursor", SqlDbType.BigInt).Value = cursor;
             save.Parameters.Add("@replaceSnapshot", SqlDbType.Bit).Value = replaceSnapshot;
             save.Parameters.Add("@interval", SqlDbType.Int).Value = SnapshotInterval;
-            save.Parameters.Add("@json", SqlDbType.NVarChar, -1).Value = progress.Snapshot();
+            var projection = new Projection(1, owner, journal.language, journal.courseId, cursor,
+                JsonSerializer.Deserialize<JsonElement>(progress.Snapshot()));
+            save.Parameters.Add("@json", SqlDbType.NVarChar, -1).Value = JsonSerializer.Serialize(projection, Strict);
             await save.ExecuteNonQueryAsync(ct);
         }
 
@@ -140,7 +161,7 @@ public sealed class SqlJournal
             {
                 if (page.Count == limit) return new(page, next, true);
                 var e = LearningEvent.Parse(rows.GetString(2));
-                if (e.Language != journal.language || e.CourseId != journal.courseId || rows.GetInt64(0) != ++next)
+                if (!journal.MatchesCourse(e) || rows.GetInt64(0) != ++next)
                     throw new InvalidDataException("Invalid journal page.");
                 page.Add(new(new(e.EventId, next, rows.GetInt64(1)), e));
             }
@@ -171,7 +192,7 @@ public sealed class SqlJournal
         var unique = new Dictionary<string, LearningEvent>(StringComparer.Ordinal);
         foreach (var e in input)
         {
-            if (e.DeviceId != deviceId || e.Language != language || e.CourseId != courseId)
+            if (e.DeviceId != deviceId || !MatchesCourse(e))
                 throw new ArgumentException("Event outside this partition.");
             if (!unique.TryAdd(e.EventId, e) && unique[e.EventId].CanonicalJson != e.CanonicalJson)
                 throw new JournalConflictException();
@@ -247,11 +268,13 @@ public sealed class SqlJournal
         }, ct);
     }
 
+    // Hold the writer lock across both reads. Otherwise a concurrent append
+    // can change the head after we read a perfectly good projection.
     public Task<CourseProgress> ProgressAsync(CancellationToken ct = default) =>
-        RunAsync(false, async session =>
+        RunAsync(true, async session =>
         {
             var (cursor, progress) = await session.Load(false, ct);
-            if (cursor == 0 && await session.LastCursor(ct) != 0)
+            if (cursor != await session.LastCursor(ct))
                 throw new InvalidDataException("Rebuild the course first.");
             return progress;
         }, ct);

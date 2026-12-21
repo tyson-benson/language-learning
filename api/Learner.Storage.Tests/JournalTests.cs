@@ -58,6 +58,52 @@ public class JournalTests
     }
 
     [Fact]
+    public async Task LanguageTagCaseDoesNotSplitAProfileOrItsReceipts()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = await LocalDatabase.CreateAsync();
+        await db.EnrolAsync("Alice", chineseTag: "zh-Hans", japaneseEnrolmentTag: "JA");
+        var japanese = Journal(db);
+        await japanese.RegisterDeviceAsync("phone", ct);
+        await japanese.AppendAsync("phone", [Active("ja1", 1, 100)], ct);
+        Assert.Equal(100, (await japanese.ProgressAsync(ct)).ActiveMs);
+        var chinese = Journal(db, language: "zh-Hans", course: "zh-market");
+        var retry = Journal(db, language: "zh-hans", course: "zh-market");
+        var evidence = Active("zh1", 2, 500, "zh-market", "zh-Hans");
+        var receipt = Assert.Single(await chinese.AppendAsync("phone", [evidence], ct));
+        Assert.Equal(receipt, Assert.Single(await retry.AppendAsync("phone", [evidence], ct)));
+        Assert.Equal("zh-Hans", Assert.Single((await retry.PullAsync(ct: ct)).Events).Event.Language);
+        Assert.Equal(500, (await retry.ProgressAsync(ct)).ActiveMs);
+    }
+
+    [Fact]
+    public async Task ARecoverySnapshotCopiedFromAnotherLearnerIsRejected()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = await LocalDatabase.CreateAsync();
+        var first = Journal(db);
+        var second = Journal(db, "alice");
+        await first.RegisterDeviceAsync("phone", ct);
+        await second.RegisterDeviceAsync("phone", ct);
+        await first.AppendAsync("phone", [Active("first", 1, 100)], ct);
+        await second.AppendAsync("phone", [Active("second", 1, 500)], ct);
+        await first.RebuildAsync(fromStart: true, ct);
+        await second.RebuildAsync(fromStart: true, ct);
+        await db.ExecuteAsync("""
+            UPDATE target SET ProgressJson = source.ProgressJson
+            FROM dbo.LearnerProjection target
+            JOIN dbo.LearnerProjection source ON source.LearnerId <> target.LearnerId
+            WHERE target.IsSnapshot = 1 AND source.IsSnapshot = 0;
+            """);
+        await Assert.ThrowsAsync<InvalidDataException>(() => first.RebuildAsync(ct: ct));
+        Assert.Equal(100, (await first.ProgressAsync(ct)).ActiveMs);
+        Assert.Equal(1, await first.RebuildAsync(fromStart: true, ct));
+        Assert.Equal(0, await first.RebuildAsync(ct: ct));
+        Assert.Equal(100, (await first.ProgressAsync(ct)).ActiveMs);
+        Assert.Equal(500, (await second.ProgressAsync(ct)).ActiveMs);
+    }
+
+    [Fact]
     public async Task ReplacingEnrolmentsSuspendsAccessWithoutDiscardingEvidence()
     {
         var ct = TestContext.Current.CancellationToken;

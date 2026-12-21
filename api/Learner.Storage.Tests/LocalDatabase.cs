@@ -46,7 +46,8 @@ internal sealed class LocalDatabase : IAsyncDisposable
     }
 
     // Use the actual profile procedure, including its first-read precondition.
-    internal async Task EnrolAsync(string subject, string primaryCourse = "ja-aobane")
+    internal async Task EnrolAsync(string subject, string primaryCourse = "ja-aobane",
+        string chineseTag = "zh", string japaneseEnrolmentTag = "ja")
     {
         await using var connection = new SqlConnection(ConnectionString);
         await connection.OpenAsync();
@@ -64,13 +65,13 @@ internal sealed class LocalDatabase : IAsyncDisposable
             {
               "version":1,"displayName":"Ren","timeZone":"Australia/Sydney","dailyMinutes":25,
               "languages":[
-                {"language":"zh","readingAid":"none","speechSpeed":"natural","level":"intermediate","dailyMinutes":10},
+                {"language":"{{chineseTag}}","readingAid":"none","speechSpeed":"natural","level":"intermediate","dailyMinutes":10},
                 {"language":"ja","readingAid":"kana","speechSpeed":"slow","level":"beginner","dailyMinutes":15}
               ],
               "enrolments":[
                 {"language":"ja","course":"ja-other","resume":"B01-E01-S002"},
-                {"language":"ja","course":"{{primaryCourse}}","resume":"B01-E01-S009"},
-                {"language":"zh","course":"zh-market","resume":null}
+                {"language":"{{japaneseEnrolmentTag}}","course":"{{primaryCourse}}","resume":"B01-E01-S009"},
+                {"language":"{{chineseTag.ToLowerInvariant()}}","course":"zh-market","resume":null}
               ]
             }
             """;
