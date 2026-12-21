@@ -4,9 +4,12 @@ This [#1292](https://github.com/tyson-benson/language-learning/issues/1292) rehe
 the optional [demo build](identity.md#try-simulated-learners-on-azure).
 The phone, laptop and server are simulated inside the browser. The live
 staging build uses External ID and [SQL profiles](learner-storage.md).
-Run the demo locally with `LEARNER_DEMO=1 npm run build` and serve
-`dist/site` on localhost. The public studio remains guest-only.
-Neither hosted site accepts study history.
+The public studio remains guest-only. Neither hosted site accepts study
+history. The manual steps below apply when staging is in **demo** mode.
+To run the same journey without switching the live site, use the
+[local browser check](#recover-lesson-activity-in-separate-browsers).
+It serves the bundled files at the expected staging origin inside an
+isolated browser. Opening the demo on localhost disables it.
 
 ## Try it
 

@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url'
 import {courseRevision} from '../tools/course-revision.mjs'
 import {readCourse} from '../tools/course-reader.cjs'
 import {syncCatalogue} from './sync-catalogue.mjs'
-import {capture} from '../platform/guest-events.ts'
+import {capture, validateEvent} from '../platform/guest-events.ts'
 
 const catalogue = await syncCatalogue()
 const session = id => catalogue.sessions.find(row => row.id === id)
@@ -77,4 +77,31 @@ test('the guest writer and catalogue agree on drill IDs and skills', () => {
   assert.deepEqual(drills.get(events[0].activityId), ['read','listen','speak'])
   assert.deepEqual(drills.get(events[1].activityId), ['notice','speak'])
   assert.ok(!drills.has('ex-B01-0'))
+})
+
+test('every published exercise, card and audio cue fits the guest event contract', () => {
+  let sequence = 0
+  function check(sessionId, evidence) {
+    validateEvent({version:1, learnerId:'guest:12-34:0', deviceId:'12-34', eventId:'12-34:'+(++sequence),
+      sequence, occurredAt:1000, language:catalogue.language, courseId:catalogue.courseId,
+      revision:catalogue.revision, sessionId, ...evidence})
+  }
+  for (const session of catalogue.sessions) {
+    check(session.id,{type:'complete'})
+    for (const {id:activityId,skills,turns} of session.activities) {
+      for (const skillId of skills) for (const turnId of turns.length ? turns : [null])
+        check(session.id,{type:'attempt',activityId,skillId,outcome:'supported',...(turnId ? {turnId} : {})})
+    }
+    for (const {id:chapterId,deliveries,cues} of session.chapters) {
+      for (const delivery of deliveries) for (const cueId of cues)
+        check(session.id,{type:'checkpoint',chapterId,delivery,cueId,offsetMs:500})
+    }
+  }
+  const reference = {id:'reference',cards:catalogue.reference}
+  for (const {id,cards} of [...catalogue.sessions,...catalogue.reading,reference]) {
+    for (const cardId of cards) check(id,{type:'review',cardId,grade:2,stage:2,dueAt:3000})
+  }
+  for (const {id:activityId,skills} of catalogue.drills) {
+    for (const skillId of skills) check('reference',{type:'attempt',activityId,skillId,outcome:'independent'})
+  }
 })
