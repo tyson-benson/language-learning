@@ -27,19 +27,20 @@ const {outputFiles:[identity]} = await build({
       export const BrowserCacheLocation = {MemoryStorage:'memory'}
       export const CacheLookupPolicy = {AccessTokenAndRefreshToken:'silent'}
       let logins = 0
+      window.testPrompts = []
       export class PublicClientApplication {
         constructor(config) {
           if (config.system.popupBridgeTimeout !== 300000) throw Error('Registration timeout')
         }
         async initialize() {}
         async loginPopup({prompt}) {
-          if (prompt !== (logins < 2 ? 'create' : 'login')) throw Error('Wrong account flow')
-          if (++logins === 1) return new Promise(resolve => {
+          window.testPrompts.push(prompt)
+          if (prompt === 'create' && window.testPrompts.length === 1) return new Promise(resolve => {
             window.addEventListener('finish-cancelled-registration', () => resolve({
               account:{homeAccountId:'stale',localAccountId:'stale',tenantId:'example'}
             }), {once:true})
           })
-          const id = logins===3 ? 'second' : 'first'
+          const id = ++logins===2 ? 'second' : 'first'
           this.calls = 0
           return {account:{homeAccountId:id,localAccountId:id,tenantId:'example'}}
         }
@@ -153,6 +154,7 @@ try {
     await guest()
     await click(action)
     await preview.waitFor()
+    assert.equal(await page.evaluate(()=>window.testPrompts.at(-1)),action==='Sign in' ? 'login' : 'create')
     assert.equal(await dialog.getByLabel('Display name').inputValue(),name)
     assert.equal(await table.count(),0)
   }
@@ -177,6 +179,7 @@ try {
   await fit()
   await click('Create learner account')
   await click('Cancel and return to guest')
+  assert.deepEqual(await page.evaluate(()=>window.testPrompts),['create'])
   await guest()
   assert.deepEqual(reads,[])
   await login('River','Create learner account')
