@@ -174,7 +174,7 @@ The [test host](../api/Learner.Api.Tests/JournalBrowserTests.cs) enrols two
 learners using the profile API, issues short-lived test credentials and
 listens on a random port on 127.0.0.1. Only this host maps the
 [journal handler](../api/Learner.Api/JournalApi.cs). It checks the signed
-subject, issuer, tenant, client, device, profile permission and a separate
+subject, issuer, tenant, client, device, study generation, profile permission and a separate
 `journal.sync` scope. The client checks the account and device returned on
 registration before sending work. Neither Azure site includes the loopback
 transport. No Azure Functions sync route is registered.
@@ -194,6 +194,15 @@ transport. No Azure Functions sync route is registered.
    discarded and a second session that missed retirement clears its local
    account copy on the next verified registration refusal. The other
    learner can use the same device ID without seeing the first history.
+5. For the other learner, sync three events and a summary to a phone and a
+   laptop. Close the laptop page and queue a new grade offline on the phone.
+   Reset the account's study history from the test controller. An unauthorised
+   request must fail. The controller can only reset that one test learner.
+6. Reconnect the phone and reopen the laptop. The old account copies are
+   retired, including the unsent grade. The separate guest save on the phone
+   still contains that grade. Register two new device IDs for the next
+   generation. Both see only the newly submitted grade with receipt 1.
+   The first learner still has all six reviews.
 
 To reproduce from the repository root on Windows with LocalDB, .NET 10,
 Node 24 and the locked dependencies, run in PowerShell
@@ -207,9 +216,17 @@ dotnet test api/Learner.Api.Tests -c Release --filter FullyQualifiedName~Browser
 
 Retirement revokes a single course device and retains acknowledged history.
 It does not delete the account, erase the separate guest save or remotely
-wipe an offline browser. Account reset generations,
-real device enrolment and recovery after a database restore still need
-testing before enabling hosted sync.
+wipe an offline browser. An [account-wide study reset](../database/README.md#004--account-wide-study-reset)
+retires every existing device for that learner. The loopback test issuer
+signs the generation with the device identity. Editing the request body
+cannot upgrade a stale session. A newer client contacting an older database
+gets a stale response and retains its work. Only confirmed retirement can
+clear the account copy.
+
+There is no reset control in either hosted site. Before offering one, explain
+the impact on unsent work, offer a backup and require explicit confirmation.
+Real device enrolment, independent reset records and a hosted restore test
+are still outstanding.
 
 ## Check uploaded content against the course
 

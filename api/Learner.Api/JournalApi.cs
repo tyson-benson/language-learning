@@ -49,6 +49,10 @@ public sealed class JournalApi(LearnerAccess access, string connectionString, Jo
             var identity = access.Authorize(auth.Principal);
             if (identity == null || auth.Principal.FindFirst("scp")?.Value.Split(' ').Contains("journal.sync") != true ||
                 auth.Principal.FindAll("device_id").ToArray() is not [var claim] ||
+                auth.Principal.FindAll("study_generation").ToArray() is not [var study] ||
+                study.Subject != auth.Principal.Identity ||
+                !long.TryParse(study.Value, NumberStyles.None, CultureInfo.InvariantCulture, out var signedGeneration) ||
+                signedGeneration is < 1 or > MaxSafeInteger ||
                 claim.Subject != auth.Principal.Identity || !Regex.IsMatch(claim.Value, @"\A[a-zA-Z0-9._:-]{1,160}\z"))
                 return Error(403);
 
@@ -58,7 +62,7 @@ public sealed class JournalApi(LearnerAccess access, string connectionString, Jo
             var buffer = new byte[MaxBytes + 1];
             var length = await request.Body.ReadAtLeastAsync(buffer, buffer.Length, false, ct);
             if (length > MaxBytes) return Error(413);
-            return await Exchange(operation, identity, claim.Value, buffer.AsMemory(0, length), ct);
+            return await Exchange(operation, identity, claim.Value, signedGeneration, buffer.AsMemory(0, length), ct);
         }
         catch (JournalConflictException) { return Error(409, "conflict"); }
         catch (JournalStaleException) { return Error(409, "stale"); }
@@ -69,7 +73,7 @@ public sealed class JournalApi(LearnerAccess access, string connectionString, Jo
                                   or HttpRequestException or TimeoutException) { return Error(503, "offline"); }
     }
 
-    private async Task<IResult> Exchange(string operation, ExternalIdentity identity, string device,
+    private async Task<IResult> Exchange(string operation, ExternalIdentity identity, string device, long signedGeneration,
         ReadOnlyMemory<byte> body, CancellationToken ct)
     {
         Partition? request = operation switch
@@ -80,6 +84,7 @@ public sealed class JournalApi(LearnerAccess access, string connectionString, Jo
         };
         if (request is not { Version: 1, Generation: > 0 and <= MaxSafeInteger }) return Error(400);
         var (version, language, courseId, generation) = request;
+        if (generation != signedGeneration) return Error(403);
         var journal = new SqlJournal(connectionString, identity.Issuer, identity.Subject, language, courseId);
         if (!catalogue.Includes(language, courseId)) return Error(403);
 

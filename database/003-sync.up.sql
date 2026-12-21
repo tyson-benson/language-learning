@@ -8,8 +8,8 @@ EXEC @lock = sys.sp_getapplock @Resource = 'learner-schema', @LockMode = 'Exclus
 IF @lock < 0 THROW 51000, 'Migration lock unavailable.', 1;
 IF NOT EXISTS (SELECT 1 FROM dbo.LearnerMigration WHERE VersionNumber = 2 AND RetiredAt IS NULL)
     THROW 51001, 'The journal migration must be active.', 1;
-IF EXISTS (SELECT 1 FROM dbo.LearnerMigration WHERE VersionNumber > 3 AND RetiredAt IS NULL)
-    THROW 51001, 'A later migration is active.', 1;
+IF EXISTS (SELECT 1 FROM dbo.LearnerMigration WHERE VersionNumber > 3)
+    THROW 51001, 'Reapply the reset-aware writer instead.', 1;
 
 IF NOT EXISTS (SELECT 1 FROM dbo.LearnerMigration WHERE VersionNumber = 3)
 BEGIN

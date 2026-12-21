@@ -36,30 +36,44 @@ public sealed partial class SqlJournal
 
     // All writers take the same learner lock before looking up receipts or
     // allocating cursors. It also protects retries racing across two courses.
-    private async Task<T> RunAsync<T>(bool serialize, Func<Session, Task<T>> work, CancellationToken ct)
+    private async Task<T> RunAsync<T>(bool serialize, Func<Session, Task<T>> work, CancellationToken ct,
+        bool reset = false)
     {
         await using var connection = new SqlConnection(connectionString);
         await connection.OpenAsync(ct);
         await using var transaction = (SqlTransaction)await connection.BeginTransactionAsync(ct);
+        var learnerLock = reset ? "XLOCK, HOLDLOCK" : serialize ? "UPDLOCK, HOLDLOCK" : "HOLDLOCK";
+        // Reset covers the whole account, even after its last unenrolment.
+        var target = reset ? "dbo.Learner" : "dbo.LearnerEnrolment";
+        var courseFilter = reset ? "" : "AND CourseId = @course AND LanguageTag = @language";
         using var resolve = new SqlCommand($"""
             IF NOT EXISTS (SELECT 1 FROM dbo.LearnerMigration WITH (HOLDLOCK)
                 WHERE VersionNumber = 2 AND RetiredAt IS NULL)
                 THROW 51020, 'Journal migration is inactive.', 1;
+            IF EXISTS (SELECT 1 FROM dbo.LearnerMigration WITH (HOLDLOCK)
+                WHERE VersionNumber = 4 AND RetiredAt IS NOT NULL)
+                THROW 51023, 'Study reset migration is inactive.', 1;
             DECLARE @id uniqueidentifier;
             SELECT @id = LearnerId FROM dbo.LearnerIdentity WITH (HOLDLOCK)
             WHERE IssuerBytes = CONVERT(varbinary(768), @issuer)
               AND SubjectBytes = CONVERT(varbinary(510), @subject);
-            SELECT @id = LearnerId FROM dbo.Learner WITH ({(serialize ? "UPDLOCK, HOLDLOCK" : "HOLDLOCK")})
+            SELECT @id = LearnerId FROM dbo.Learner WITH ({learnerLock})
             WHERE LearnerId = @id;
-            SELECT LearnerId FROM dbo.LearnerEnrolment WITH (HOLDLOCK)
-            WHERE LearnerId = @id AND CourseId = @course
-              AND LanguageTag = @language;
+            SELECT LearnerId, (SELECT COUNT(*) FROM dbo.LearnerMigration WITH (HOLDLOCK)
+                WHERE VersionNumber = 4) FROM {target} WITH (HOLDLOCK)
+            WHERE LearnerId = @id {courseFilter};
             """, connection, transaction);
         resolve.Parameters.Add("@issuer", SqlDbType.NVarChar, 384).Value = issuer;
         resolve.Parameters.Add("@subject", SqlDbType.NVarChar, 255).Value = subject;
         AddCourse(resolve);
-        if (await resolve.ExecuteScalarAsync(ct) is not Guid owner) throw new UnauthorizedAccessException();
-        var result = await work(new Session(this, transaction, owner));
+        Session session;
+        await using (var row = await resolve.ExecuteReaderAsync(ct))
+        {
+            if (!await row.ReadAsync(ct)) throw new UnauthorizedAccessException();
+            session = new Session(this, transaction, row.GetGuid(0), row.GetInt32(1) == 1);
+        }
+        if (session.ResetsEnabled) await session.LoadBoundary(ct);
+        var result = await work(session);
         await transaction.CommitAsync(ct);
         return result;
     }
@@ -79,9 +93,10 @@ public sealed partial class SqlJournal
         FROM dbo.LearnerEvent WHERE {Scope} AND ReceiptCursor > @after ORDER BY ReceiptCursor;
         """;
 
-    private sealed class Session(SqlJournal journal, SqlTransaction transaction, Guid owner)
+    private sealed partial class Session(SqlJournal journal, SqlTransaction transaction, Guid owner, bool resetsEnabled)
     {
         public Guid Owner => owner;
+        public bool ResetsEnabled => resetsEnabled;
 
         public SqlCommand Command(string sql)
         {
@@ -94,7 +109,7 @@ public sealed partial class SqlJournal
         public async Task<long> LastCursor(CancellationToken ct)
         {
             using var query = Command($"SELECT ISNULL(MAX(ReceiptCursor), 0) FROM dbo.LearnerEvent WHERE {Scope}");
-            return (long)(await query.ExecuteScalarAsync(ct))!;
+            return RelativeCursor((long)(await query.ExecuteScalarAsync(ct))!);
         }
 
         // Bind a restored document to its row. A valid snapshot copied from
@@ -119,7 +134,8 @@ public sealed partial class SqlJournal
                 if (p is not { Version: 1 } || p.Owner != owner || p.Language != journal.language ||
                     p.Course != journal.courseId || p.Cursor != rows.GetInt64(0))
                     throw new InvalidDataException(error);
-                return (p.Cursor, CourseProgress.Restore(p.Progress.GetRawText()));
+                if (p.Cursor <= Boundary) throw new InvalidDataException(error);
+                return (RelativeCursor(p.Cursor), CourseProgress.Restore(p.Progress.GetRawText()));
             }
             catch (JsonException) { throw new InvalidDataException(error); }
         }
@@ -127,6 +143,7 @@ public sealed partial class SqlJournal
         public async Task Save(long cursor, CourseProgress progress, CancellationToken ct, bool replaceSnapshot = false)
         {
             if (cursor == 0) return;
+            cursor = AbsoluteCursor(cursor);
             using var save = Command($"""
                 UPDATE dbo.LearnerProjection SET ThroughCursor = @cursor, ProgressJson = @json
                 WHERE {Scope} AND IsSnapshot = 0;
@@ -135,7 +152,7 @@ public sealed partial class SqlJournal
                     VALUES (@owner, @language, @course, 0, @cursor, @json);
 
                 IF @replaceSnapshot = 1 OR @cursor - ISNULL((SELECT ThroughCursor FROM dbo.LearnerProjection
-                    WHERE {Scope} AND IsSnapshot = 1), 0) >= @interval
+                    WHERE {Scope} AND IsSnapshot = 1), @boundary) >= @interval
                 BEGIN
                     DELETE dbo.LearnerProjection WHERE {Scope} AND IsSnapshot = 1;
                     INSERT dbo.LearnerProjection (LearnerId, LanguageTag, CourseId, IsSnapshot, ThroughCursor, ProgressJson)
@@ -144,6 +161,7 @@ public sealed partial class SqlJournal
                 """);
             save.Parameters.Add("@cursor", SqlDbType.BigInt).Value = cursor;
             save.Parameters.Add("@replaceSnapshot", SqlDbType.Bit).Value = replaceSnapshot;
+            save.Parameters.Add("@boundary", SqlDbType.BigInt).Value = Boundary;
             save.Parameters.Add("@interval", SqlDbType.Int).Value = SnapshotInterval;
             var projection = new Projection(1, owner, journal.language, journal.courseId, cursor,
                 JsonSerializer.Deserialize<JsonElement>(progress.Snapshot()));
@@ -155,7 +173,7 @@ public sealed partial class SqlJournal
         {
             using var query = Command(PageSql);
             query.Parameters.Add("@take", SqlDbType.Int).Value = limit + 1;
-            query.Parameters.Add("@after", SqlDbType.BigInt).Value = after;
+            query.Parameters.Add("@after", SqlDbType.BigInt).Value = AbsoluteCursor(after);
             await using var rows = await query.ExecuteReaderAsync(ct);
             var page = new List<StoredEvent>();
             long next = after;
@@ -163,7 +181,7 @@ public sealed partial class SqlJournal
             {
                 if (page.Count == limit) return new(page, next, true);
                 var e = LearningEvent.Parse(rows.GetString(2));
-                if (!journal.MatchesCourse(e) || rows.GetInt64(0) != ++next)
+                if (!journal.MatchesCourse(e) || rows.GetInt64(0) != AbsoluteCursor(++next))
                     throw new InvalidDataException("Invalid journal page.");
                 page.Add(new(new(e.EventId, next, rows.GetInt64(1)), e));
             }
@@ -226,8 +244,10 @@ public sealed partial class SqlJournal
                 while (await rows.ReadAsync(ct))
                 {
                     var id = rows.GetString(0);
-                    if (unique[id].CanonicalJson != rows.GetString(3)) throw new JournalConflictException();
-                    receipts.Add(id, new(id, rows.GetInt64(1), rows.GetInt64(2)));
+                    var cursor = rows.GetInt64(1);
+                    if (cursor <= session.Boundary || unique[id].CanonicalJson != rows.GetString(3))
+                        throw new JournalConflictException();
+                    receipts.Add(id, new(id, session.RelativeCursor(cursor), rows.GetInt64(2)));
                 }
             }
             catch (SqlException ex) when (ex.Number == 51022) { throw new UnauthorizedAccessException(); }
@@ -264,7 +284,7 @@ public sealed partial class SqlJournal
                         JSON_VALUE([value], '$.occurredAt'), JSON_VALUE([value], '$.sequence'), [value]
                     FROM OPENJSON(@batch);
                     """);
-                append.Parameters.Add("@cursor", SqlDbType.BigInt).Value = cursor;
+                append.Parameters.Add("@cursor", SqlDbType.BigInt).Value = session.AbsoluteCursor(cursor);
                 append.Parameters.Add("@received", SqlDbType.BigInt).Value = received;
                 append.Parameters.Add("@device", SqlDbType.NVarChar, 160).Value = deviceId;
                 append.Parameters.Add("@batch", SqlDbType.NVarChar, -1).Value = JsonSerializer.Serialize(pending);

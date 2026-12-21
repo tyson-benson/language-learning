@@ -27,13 +27,15 @@ public partial class ProfileTests
          "revision":"first","sequence":1,"occurredAt":1000,"sessionId":"B01-E01-S009","type":"complete"}
         """;
 
-    private static string JournalToken(string subject, object? device, string scope = "profile.readwrite journal.sync")
+    private static string JournalToken(string subject, object? device, string scope = "profile.readwrite journal.sync",
+        long? generation = 1)
     {
         var claims = new Dictionary<string, object>
         {
             ["sub"] = subject, ["azp"] = Client, ["scp"] = scope, ["tid"] = Tenant
         };
         if (device != null) claims["device_id"] = device;
+        if (generation.HasValue) claims["study_generation"] = generation.Value;
         return new JwtSecurityTokenHandler().CreateEncodedJwt(new SecurityTokenDescriptor
         {
             Issuer = Issuer, Audience = Audience, Expires = DateTime.UtcNow.AddMinutes(10), Claims = claims,
@@ -77,6 +79,9 @@ public partial class ProfileTests
             JournalToken("a", "12-34", "profile.readwrite"),
             JournalToken("a", "12-34", "journal.sync"),
             JournalToken("a", "12-34", "profile.readwrite otherjournal.sync"),
+            JournalToken("a", "12-34", generation: null),
+            JournalToken("a", "12-34", generation: 0),
+            JournalToken("a", "12-34", generation: 2),
             JournalToken("a", null), JournalToken("a", "../bad"), JournalToken("a", new[] { "12-34", "56" })
         })
             Assert.Equal(403, (await JournalRequest(token)).Status);
@@ -86,6 +91,7 @@ public partial class ProfileTests
     public async Task RejectInvalidEnvelopesAndForeignEvidenceBeforeOpeningSql()
     {
         var token = JournalToken("a", "12-34");
+        Assert.Equal(403, (await JournalRequest(token, body: PartitionJson.Replace("generation\":1", "generation\":2"))).Status);
         Assert.Equal(415, (await JournalRequest(token, contentType: "text/plain")).Status);
         Assert.Equal(413, (await JournalRequest(token, body: new string(' ', 512 * 1024 + 1))).Status);
         foreach (var invalid in new[]

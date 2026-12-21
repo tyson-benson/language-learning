@@ -47,7 +47,7 @@ async function profile() {
   return page
 }
 
-async function signIn(page,name,device,interrupt=false) {
+async function signIn(page,name,device,{owner=learnerId,generation=1,interrupt=false}={}) {
   await page.addScriptTag({content:outputFiles[0].text})
   await page.evaluate(async ({partition,owner,device,token,interrupt})=>{
     const {language,courseId,generation} = partition
@@ -70,7 +70,7 @@ async function signIn(page,name,device,interrupt=false) {
     window.reopen = ()=>Test.openActivity(options)
     window.register = ()=>remote.register(partition)
     window.retire = ()=>remote.retire(partition)
-  },{partition,owner:name==='other'?otherId:learnerId,device,token:config[name],interrupt})
+  },{partition:{...partition,generation},owner,device,token:config[name],interrupt})
 }
 
 // Feed the existing guest writer the same snapshot and actions as the lesson.
@@ -116,9 +116,75 @@ async function recover(page) {
   })
 }
 
+async function checkRetiredOnRestart(page,learnerId,device,token,confirmed) {
+  await page.addScriptTag({content:outputFiles[0].text})
+  const cold = await page.evaluate(async ({learnerId,device,token,partition})=>{
+    const {courseId,language} = partition
+    const store = Test.activityStore({learnerId,courseId,language},device)
+    const before = await store.read()
+    const remote = Test.localSync(learnerId,device,token,new AbortController().signal)
+    const issue = await remote.register(partition).then(()=>'accepted',error=>error.issue)
+    const {value} = await store.read()
+    return [before.value.confirmed.size,issue,value.retired,value.confirmed.size,value.queue.size,value.seed]
+  },{learnerId,device,token,partition})
+  assert.deepEqual(cold,[confirmed,'deleted',true,0,0,undefined])
+}
+
+async function checkStudyReset() {
+  const empty = {status:'synced',pending:0,count:0,completed:[],cards:[],history:[]}
+  const owner = otherId
+  const phone = await profile(), sleeping = await profile()
+  await signIn(phone,'other','11-22',{owner})
+  assert.deepEqual(await recover(phone),empty)
+  const original = await grade(phone,'11-22',early,true)
+  await phone.evaluate(source=>client.copy(source),original)
+  await signIn(sleeping,'sleeping','33-44',{owner})
+  const before = await recover(sleeping)
+  assert.equal(before.count,5)
+  assert.equal(before.history.length,3)
+  await sleeping.reload()
+
+  await phone.evaluate(()=>client.setOnline(false))
+  const queued = await grade(phone,'11-22',late)
+  await phone.evaluate(source=>client.copy(source),queued)
+  assert.equal(await phone.evaluate(()=>client.pending),1)
+  const guest = await guestData(phone)
+
+  // Only the Node fixture has this key. Neither the browser nor a posted
+  // identifier chooses the account to reset.
+  const resetFern = headers=>fetch(origin+'/fixture/reset-fern',{
+    method:'POST',redirect:'error',signal:AbortSignal.timeout(30000),headers
+  })
+  assert.equal((await resetFern({})).status,401)
+  const reset = await resetFern({'X-Fixture-Reset':config.resetKey})
+  assert.equal(reset.status,200)
+  const {generation} = await reset.json()
+  assert.equal(generation,2)
+  const retired = await phone.evaluate(async ()=>{
+    await client.setOnline(true)
+    const issue = await reopen().then(()=>'accepted',error=>error.issue)
+    return [client.status,client.pending,issue]
+  })
+  assert.deepEqual(retired,['deleted',0,'deleted'])
+  assert.deepEqual(await guestData(phone),guest)
+  await checkRetiredOnRestart(sleeping,owner,'33-44',config.sleeping,3)
+
+  const fresh = await profile(), peer = await profile()
+  await signIn(fresh,'fresh','77-88',{owner,generation})
+  assert.deepEqual(await recover(fresh),empty)
+  const gradeAfterReset = await grade(fresh,'77-88',late+60000)
+  await fresh.evaluate(source=>client.copy(source),gradeAfterReset)
+  const after = await recover(fresh)
+  assert.equal(after.count,1)
+  assert.deepEqual(after.history,gradeAfterReset.events.map(event=>({...event,learnerId:owner})))
+  await signIn(peer,'peer','99-00',{owner,generation})
+  assert.deepEqual(await recover(peer),after)
+  console.log('SQL browser reset passed. Two retired devices, intact guest save and one new grade on both fresh devices.')
+}
+
 try {
   const phone = await profile(), laptop = await profile()
-  await signIn(phone,'phone','11-22',true)
+  await signIn(phone,'phone','11-22',{interrupt:true})
   await phone.evaluate(()=>client.setOnline(false))
   const first = await grade(phone,'11-22',early,true)
   const original = await guestData(phone)
@@ -175,24 +241,14 @@ try {
   })
   assert.deepEqual(retired,['deleted',0,'deleted','deleted'])
   assert.deepEqual(await guestData(phone),lastSave)
-  await sleeping.addScriptTag({content:outputFiles[0].text})
-  const cold = await sleeping.evaluate(async ({learnerId,token,partition})=>{
-    const {courseId,language} = partition
-    const store = Test.activityStore({learnerId,courseId,language},'11-22')
-    const before = await store.read()
-    const remote = Test.localSync(learnerId,'11-22',token,new AbortController().signal)
-    const issue = await remote.register(partition).then(()=>'accepted',error=>error.issue)
-    const {value} = await store.read()
-    return [before.value.confirmed.size,issue,value.retired,value.confirmed.size,value.queue.size,value.seed]
-  },{learnerId,token:config.phone,partition})
-  assert.deepEqual(cold,[4,'deleted',true,0,0,undefined])
+  await checkRetiredOnRestart(sleeping,learnerId,'11-22',config.phone,4)
   const replacement = await profile()
   await signIn(replacement,'replacement','55-66')
   assert.equal(await replacement.evaluate(()=>client.progress().history.length),0)
   assert.deepEqual(await recover(replacement),shared)
-  const other = await profile()
-  await signIn(other,'other','11-22')
-  assert.deepEqual(await recover(other),{status:'synced',pending:0,count:0,completed:[],cards:[],history:[]})
+  await checkStudyReset()
+  assert.deepEqual(await recover(replacement),shared)
+  assert.deepEqual(await guestData(phone),lastSave)
   assert.equal(unexpected,0)
   console.log('SQL browser sync passed. Four events, one baseline, unchanged receipts, six reviews, replacement recovery and device retirement.')
 } finally { await browser.close() }
