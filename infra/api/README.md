@@ -100,6 +100,7 @@ these repository variables to the public identifiers of the test registrations.
 | Variable | Value |
 | --- | --- |
 | `LEARNER_EXTERNAL_SUBDOMAIN` | First label of the external tenant's ciamlogin.com hostname |
+| `LEARNER_EXTERNAL_TENANT_ID` | External directory GUID from the issuer URL. Keep the Azure publisher tenant separate. |
 | `LEARNER_EXTERNAL_SPA_ID` | Browser application client ID |
 | `LEARNER_EXTERNAL_API_ID` | API application client ID |
 
