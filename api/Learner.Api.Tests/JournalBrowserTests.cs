@@ -1,0 +1,114 @@
+using System.Diagnostics;
+using System.Net;
+using System.Text.Json;
+using Learner.Storage;
+using Learner.Storage.Tests;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Xunit;
+
+namespace Learner.Api.Tests;
+
+public partial class ProfileTests
+{
+    [Fact]
+    public async Task BrowserRecoveryMatchesSqlAfterGuestImportReplyLossAndRetirement()
+    {
+        var root = Environment.GetEnvironmentVariable("LEARNER_SYNC_ROOT");
+        Assert.SkipWhen(string.IsNullOrEmpty(root), "Set LEARNER_SYNC_ROOT to run the LocalDB browser check.");
+        await using var db = await LocalDatabase.CreateAsync();
+        await db.MigrateAsync("003-sync.up.sql");
+        var worker = SqlWorker(db);
+        async Task<Guid> Enrol(string subject)
+        {
+            var first = await Send(Token(subject), handler: worker);
+            var saved = await Send(Token(subject), Body, first.Tag, handler: worker);
+            Assert.Equal(200, saved.Status);
+            return saved.Data.GetProperty("learnerId").GetGuid();
+        }
+        var learnerId = await Enrol("River");
+        var otherId = await Enrol("Fern");
+        Assert.NotEqual(learnerId, otherId);
+
+        // The test assembly is the only host for this route. Do not accept
+        // inherited endpoints, external discovery or a supplied database.
+        var builder = WebApplication.CreateSlimBuilder();
+        builder.Configuration.Sources.Clear();
+        builder.Logging.ClearProviders();
+        builder.WebHost.ConfigureKestrel(server => server.Listen(IPAddress.Loopback, 0));
+        AddTestIdentity(builder.Services);
+        await using var host = builder.Build();
+        var api = new JournalApi(host.Services.GetRequiredService<LearnerAccess>(), db.ConnectionString);
+        host.MapGet("/", () => Results.Content("<!doctype html><link rel='icon' href='data:,'><title>Local sync test</title>", "text/html"));
+        host.MapPost("/v1/sync/{operation}", (HttpRequest request, string operation) => api.Handle(request, operation));
+        var ct = TestContext.Current.CancellationToken;
+        await host.StartAsync(ct);
+        try
+        {
+            var origin = Assert.Single(host.Urls);
+            Assert.StartsWith("http://127.0.0.1:", origin);
+            var sessions = new
+            {
+                origin, learnerId, otherId,
+                phone = JournalToken("River", "11-22"), laptop = JournalToken("River", "33-44"),
+                replacement = JournalToken("River", "55-66"), other = JournalToken("Fern", "11-22")
+            };
+            await RunBrowser(root!, JsonSerializer.Serialize(sessions), ct);
+        }
+        finally { await host.StopAsync(CancellationToken.None); }
+
+        // Reopen without the HTTP process. Compare both recovery paths to
+        // the same browser expectations, including the original receipt order.
+        var journal = new SqlJournal(db.ConnectionString, Issuer, "River", "ja", "ja-aobane");
+        await Assert.ThrowsAsync<DeviceRetiredException>(() => journal.ReadSyncAsync("11-22", 1, 0, 64, ct));
+        var recovered = await journal.ReadSyncAsync("55-66", 1, 0, 64, ct);
+        Assert.Equal("guest:11-22:0", recovered.Seed?.Key);
+        Assert.Equal(new[] { "33-44:1", "11-22:1", "11-22:2", "11-22:3" },
+            recovered.Page.Events.Select(row => row.Event.EventId));
+        Assert.Equal("attempt", recovered.Page.Events[2].Event.Type);
+        Assert.Equal(4, await journal.RebuildAsync(fromStart: true, ct));
+        Assert.Equal(0, await journal.RebuildAsync(ct: ct));
+        var result = await journal.SyncProgressAsync("55-66", 1, ct);
+        Assert.True(result.Completed("B01-E01-S001"));
+        Assert.Equal(6, result.ReviewCount);
+        const string session = "B01-E01-S009";
+        Assert.Equal("11-22:3", result.Audio(session)?.EventId);
+        Assert.Equal(new CardSchedule(session, "R001", "33-44:1", 3, 1_800_604_860_000),
+            result.Review(session, "R001"));
+    }
+
+    private static async Task RunBrowser(string root, string input, CancellationToken ct)
+    {
+        // Short-lived fixture credentials stay off the command line and disk.
+        using var process = new Process
+        {
+            StartInfo = new ProcessStartInfo("node", "infra/api/check-sql-sync.mjs")
+            {
+                WorkingDirectory = root, UseShellExecute = false,
+                RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true
+            }
+        };
+        process.Start();
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromMinutes(2));
+        try
+        {
+            var output = process.StandardOutput.ReadToEndAsync(timeout.Token);
+            var error = process.StandardError.ReadToEndAsync(timeout.Token);
+            await process.StandardInput.WriteAsync(input.AsMemory(), timeout.Token);
+            process.StandardInput.Close();
+            await process.WaitForExitAsync(timeout.Token);
+            Assert.True(process.ExitCode == 0, await error);
+            Assert.Contains("SQL browser sync passed", await output);
+            Console.WriteLine(await output);
+        }
+        finally
+        {
+            if (!process.HasExited) process.Kill(entireProcessTree: true);
+        }
+    }
+}

@@ -5,7 +5,8 @@ namespace Learner.Storage;
 
 // The journal keeps the learner's original stage and due time on LearningEvent.
 // A shared schedule can differ after replaying grades from other devices.
-public sealed record CardSchedule(string SessionId, string CardId, string EventId, int Stage, long DueAt);
+// A card inherited from guest storage has no event ID until its first grade.
+public sealed record CardSchedule(string SessionId, string CardId, string? EventId, long Stage, long DueAt);
 
 // The journal supplies each accepted event once, scoped to one learner and course.
 // Receipt order can differ from the replay order in platform/learning-events.ts.
@@ -16,6 +17,7 @@ public sealed class CourseProgress
     private readonly Dictionary<string, LearningEvent> audio = [];
     private readonly Dictionary<string, LearningEvent> exercises = [];
     private readonly Dictionary<(string Session, string Card), ReviewTrail> reviews = [];
+    private Dictionary<(string Session, string Card), CardSchedule>? seeded;
 
     public long? ActiveMs { get; private set; }
     public long ReviewCount { get; private set; }
@@ -25,21 +27,48 @@ public sealed class CourseProgress
     public LearningEvent? Audio(string sessionId) => audio.GetValueOrDefault(sessionId);
     public LearningEvent? Practice(string sessionId) =>
         exercises.GetValueOrDefault(sessionId) is { Type: "practice" } practice ? practice : null;
-    public CardSchedule? Review(string sessionId, string cardId) =>
-        reviews.GetValueOrDefault((sessionId, cardId))?.Schedule();
+    public CardSchedule? Review(string sessionId, string cardId) => seeded is null
+        ? reviews.GetValueOrDefault((sessionId, cardId))?.Schedule()
+        : seeded.GetValueOrDefault((sessionId, cardId));
 
     public IReadOnlyList<CardSchedule> Due(long now)
     {
         if (now is < 0 or > LearningEvent.MaxSafeInteger) throw new ArgumentOutOfRangeException(nameof(now));
-        return reviews.Values.Select(card => card.Schedule()).Where(e => e.DueAt <= now)
+        var schedules = seeded?.Values ?? reviews.Values.Select(card => card.Schedule());
+        return schedules.Where(e => e.DueAt <= now)
             .OrderBy(e => e.DueAt)
             .ThenBy(e => e.SessionId, StringComparer.Ordinal)
             .ThenBy(e => e.CardId, StringComparer.Ordinal)
             .ToArray();
     }
 
+    // Overlay the immutable baseline only after restoring the journal. This
+    // also covers imports that arrive after other devices have graded cards.
+    // Validate the combined view before changing any observable totals.
+    public void ApplySeed(GuestSeed seed)
+    {
+        RequireJournal();
+        seed.Validate();
+        if (ReviewCount > LearningEvent.MaxSafeInteger - seed.ReviewCount)
+            throw new InvalidDataException("Invalid combined review count.");
+        var cards = seed.Cards.ToDictionary(c => (c.SessionId, c.CardId),
+            c => new CardSchedule(c.SessionId, c.CardId, null, c.Stage, c.DueAt));
+        foreach (var (key, trail) in reviews)
+            cards[key] = cards.TryGetValue(key, out var start) ? trail.Schedule(start.Stage) : trail.Schedule();
+
+        completed.UnionWith(seed.Completed);
+        ReviewCount += seed.ReviewCount;
+        seeded = cards;
+    }
+
+    private void RequireJournal()
+    {
+        if (seeded != null) throw new InvalidOperationException("The guest summary view is read-only.");
+    }
+
     public void Apply(LearningEvent e)
     {
+        RequireJournal();
         switch (e.Type)
         {
             case "active":
@@ -116,11 +145,12 @@ public sealed class CourseProgress
             cached = null;
         }
 
-        // Matches web/shared/platform.js nextReview and platform/sync/projection.ts.
-        public CardSchedule Schedule()
+        public CardSchedule Schedule() => cached ??= Schedule(0);
+
+        public CardSchedule Schedule(long initialStage)
         {
-            if (cached is not null) return cached;
-            int stage = 0;
+            // nextReview clamps the signed 32-bit result of (stage | 0).
+            int stage = Math.Clamp(unchecked((int)initialStage), 0, Intervals.Length - 1);
             long due = 0;
             foreach (var mark in Grades)
             {
@@ -134,7 +164,7 @@ public sealed class CourseProgress
                 };
                 if (due > LearningEvent.MaxSafeInteger) throw new InvalidDataException("Invalid review schedule.");
             }
-            return cached = new(SessionId, CardId, Grades[^1].Order.EventId, stage, due);
+            return new(SessionId, CardId, Grades[^1].Order.EventId, stage, due);
         }
     }
 
@@ -163,6 +193,7 @@ public sealed class CourseProgress
 
     public string Snapshot()
     {
+        RequireJournal();
         var latest = audio.Values.Concat(exercises.Values)
             .OrderBy(e => e.EventId, StringComparer.Ordinal).ToArray();
         var trails = reviews.Values.OrderBy(card => card.SessionId, StringComparer.Ordinal)

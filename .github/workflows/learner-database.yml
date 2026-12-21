@@ -3,10 +3,10 @@ name: Check learner database
 on:
   pull_request:
     branches: [main]
-    paths: ['database/**', 'api/**', 'platform/learning-events.ts', 'platform/sync/projection.ts', 'web/shared/platform.js', '.github/workflows/learner-database.yml']
+    paths: ['database/**', 'api/**', 'infra/api/*sync*', 'platform/learning-events.ts', 'platform/guest-store.ts', 'platform/guest-events.ts', 'platform/sync/**', 'web/shared/platform.js', 'package*.json', '.github/workflows/learner-database.yml']
   push:
     branches: [main]
-    paths: ['database/**', 'api/**', 'platform/learning-events.ts', 'platform/sync/projection.ts', 'web/shared/platform.js', '.github/workflows/learner-database.yml']
+    paths: ['database/**', 'api/**', 'infra/api/*sync*', 'platform/learning-events.ts', 'platform/guest-store.ts', 'platform/guest-events.ts', 'platform/sync/**', 'web/shared/platform.js', 'package*.json', '.github/workflows/learner-database.yml']
 
 permissions:
   contents: read
@@ -18,7 +18,7 @@ concurrency:
 jobs:
   profiles:
     runs-on: windows-2025
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -39,5 +39,14 @@ jobs:
           node database/compare-replay.mjs $env:LEARNER_REPLAY_FIXTURE
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet test api/Learner.Storage.Tests -c Release --logger "console;verbosity=detailed"
-      - name: Verify profile durability and outage responses through the authenticated handler
+      - name: Install the isolated browser and check the local sync transport
+        run: |
+          npm ci --ignore-scripts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npx tsc --noEmit --strict --target es2022 --module esnext --moduleResolution bundler --lib "DOM,ES2022" --allowImportingTsExtensions --ignoreConfig infra/api/local-sync.ts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npx playwright install chromium --only-shell
+      - name: Verify authenticated profiles and recover browser activity through the local SQL API
+        env:
+          LEARNER_SYNC_ROOT: ${{ github.workspace }}
         run: dotnet test api/Learner.Api.Tests -c Release --logger "console;verbosity=detailed"

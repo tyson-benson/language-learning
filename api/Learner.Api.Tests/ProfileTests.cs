@@ -43,20 +43,25 @@ public partial class ProfileTests : IDisposable
 
     public ProfileTests()
     {
+        var collection = new ServiceCollection();
+        collection.AddLogging();
+        collection.AddMvcCore();
+        AddTestIdentity(collection);
+        services = collection.BuildServiceProvider();
+        api = new(services.GetRequiredService<LearnerAccess>(), NullLogger<LearnerApi>.Instance, services.GetRequiredService<IProfileStore>());
+    }
+
+    private static void AddTestIdentity(IServiceCollection collection)
+    {
         var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["LearnerIssuer"] = Issuer, ["LearnerClientId"] = Client,
             ["LearnerAudience"] = Audience, ["LearnerEnableTestStore"] = "true"
         }).Build();
-        var collection = new ServiceCollection();
-        collection.AddLogging();
-        collection.AddMvcCore();
         collection.AddLearnerAuthentication(config);
         collection.Configure<JwtBearerOptions>(LearnerAccess.Scheme, options =>
             options.ConfigurationManager = new StaticConfigurationManager<OpenIdConnectConfiguration>(
                 new() { Issuer = Issuer, SigningKeys = { SigningKey } }));
-        services = collection.BuildServiceProvider();
-        api = new(services.GetRequiredService<LearnerAccess>(), NullLogger<LearnerApi>.Instance, services.GetRequiredService<IProfileStore>());
     }
 
     public void Dispose() => services.Dispose();

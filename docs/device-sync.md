@@ -156,8 +156,52 @@ available for retry. A retired device cannot reuse its old journal.
 Startup still loads the full history for replay. The exercise copies a
 verified guest journal on demand. It does not enable automatic uploads.
 
-The [SQL replay check](learner-storage.md#review-replay) covers journal
-events independently. The next test needs a local API backed by the SQL
-journal, including legacy summaries, catalogue checks, registered devices
-and deletion generations. Keep hosted sync disabled until the complete
-path has been tested with authenticated sessions and database recovery.
+## Recover through the local SQL API
+
+The [Windows database workflow](../.github/workflows/learner-database.yml)
+also runs a separate [Chromium test](../infra/api/check-sql-sync.mjs)
+against a temporary SQL Server LocalDB database. This uses the guest writer,
+IndexedDB client and real HTTP requests on the loopback interface. Inputs
+are synthetic lesson snapshots and actions. The preceding lesson-screen
+test covers the Angular controls.
+
+The [test host](../api/Learner.Api.Tests/JournalBrowserTests.cs) enrols two
+learners using the profile API, issues short-lived test credentials and
+listens on a random port on 127.0.0.1. Only this host maps the
+[journal handler](../api/Learner.Api/JournalApi.cs). It checks the signed
+subject, issuer, tenant, client, device, profile permission and a separate
+`journal.sync` scope. The client checks the account and device returned on
+registration before sending work. Neither Azure site includes the loopback
+transport. No Azure Functions sync route is registered.
+
+1. The offline phone has four previous reviews, a completed lesson and one
+   card at stage 1. Its guest writer saves a Good grade, a supported attempt
+   and an audio bookmark. A laptop grades the same card a minute later and
+   reaches SQL first.
+2. The phone catches up, uploads its summary and three events, loses the
+   response and reloads. The same batch must receive the original receipts.
+   Repeating the copy must leave both guest saves unchanged.
+3. Both journals and a fresh browser must show six reviews, a card at
+   stage 3 due seven days after the later grade and the same four events.
+   SQL independently rebuilds the same result from the journal and snapshot.
+4. Retire the phone with another grade still queued. Verify that this
+   grade stays in the original guest save, the retired account queue is
+   discarded and a second session that missed retirement clears its local
+   account copy on the next verified registration refusal. The other
+   learner can use the same device ID without seeing the first history.
+
+To reproduce from the repository root on Windows with LocalDB, .NET 10,
+Node 24 and the locked dependencies, run in PowerShell
+
+```powershell
+npm ci --ignore-scripts
+npx playwright install chromium --only-shell
+$env:LEARNER_SYNC_ROOT = (Get-Location).Path
+dotnet test api/Learner.Api.Tests -c Release --filter FullyQualifiedName~BrowserRecoveryMatchesSql
+```
+
+Retirement revokes a single course device and retains acknowledged history.
+It does not delete the account, erase the separate guest save or remotely
+wipe an offline browser. Account reset generations, catalogue membership
+checks, real device enrolment and recovery after a database restore still
+need testing before enabling hosted sync.
