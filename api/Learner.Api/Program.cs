@@ -9,6 +9,5 @@ builder.ConfigureFunctionsWebApplication();
 builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
 builder.Logging.AddFilter("Microsoft.AspNetCore.Authentication", LogLevel.None);
 builder.Logging.AddFilter("Microsoft.IdentityModel", LogLevel.None);
-builder.Services.AddSingleton<TestProfileStore>();
 builder.Services.AddLearnerAuthentication(builder.Configuration);
 builder.Build().Run();

@@ -3,10 +3,10 @@ name: Check learner database
 on:
   pull_request:
     branches: [main]
-    paths: ['database/**', 'api/Learner.Storage/**', 'api/Learner.Storage.Tests/**', 'platform/learning-events.ts', '.github/workflows/learner-database.yml']
+    paths: ['database/**', 'api/**', 'platform/learning-events.ts', '.github/workflows/learner-database.yml']
   push:
     branches: [main]
-    paths: ['database/**', 'api/Learner.Storage/**', 'api/Learner.Storage.Tests/**', 'platform/learning-events.ts', '.github/workflows/learner-database.yml']
+    paths: ['database/**', 'api/**', 'platform/learning-events.ts', '.github/workflows/learner-database.yml']
 
 permissions:
   contents: read
@@ -39,3 +39,5 @@ jobs:
           node database/compare-replay.mjs $env:LEARNER_REPLAY_FIXTURE
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet test api/Learner.Storage.Tests -c Release --logger "console;verbosity=detailed"
+      - name: Verify profile durability and outage responses through the authenticated handler
+        run: dotnet test api/Learner.Api.Tests -c Release --logger "console;verbosity=detailed"

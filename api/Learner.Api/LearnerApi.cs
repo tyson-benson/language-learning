@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Learner.Storage;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -9,10 +10,10 @@ using Microsoft.Extensions.Logging;
 
 namespace Learner.Api;
 
-public sealed class LearnerApi(TestProfileStore store, LearnerAccess access, ILogger<LearnerApi> logger)
+public sealed class LearnerApi(LearnerAccess access, ILogger<LearnerApi> logger, IProfileStore? store = null)
 {
     private const int MaxBytes = 64 * 1024;
-    private static readonly JsonSerializerOptions Input = new()
+    internal static readonly JsonSerializerOptions ProfileJson = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
@@ -36,7 +37,8 @@ public sealed class LearnerApi(TestProfileStore store, LearnerAccess access, ILo
     public IActionResult Health([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "v1/health")] HttpRequest request)
     {
         SetHeaders(request);
-        return new JsonResult(new { status = "ok", version = 1, profiles = access.Enabled ? "test" : "disabled" });
+        var profiles = !access.Enabled || store == null ? "disabled" : store is SqlProfileStore ? "sql" : "test";
+        return new JsonResult(new { status = "ok", version = 1, profiles });
     }
 
     [Function("LearnerProfile")]
@@ -45,7 +47,12 @@ public sealed class LearnerApi(TestProfileStore store, LearnerAccess access, ILo
     {
         var started = Stopwatch.GetTimestamp();
         var requestId = SetHeaders(request);
-        var result = await Handle(request, requestId);
+        JsonResult result;
+        try { result = await Handle(request, requestId); }
+        catch (ProfileUnavailableException)
+        {
+            result = new JsonResult(new { error = new { code = "unavailable", requestId } }) { StatusCode = 503 };
+        }
         logger.LogInformation("Profile request {RequestId} returned {Status} in {DurationMs} ms",
             requestId, result.StatusCode ?? 200, Stopwatch.GetElapsedTime(started).TotalMilliseconds);
         return result;
@@ -56,7 +63,7 @@ public sealed class LearnerApi(TestProfileStore store, LearnerAccess access, ILo
         JsonResult Error(int status, string code) =>
             new(new { error = new { code, requestId } }) { StatusCode = status };
 
-        if (!access.Enabled) return Error(503, "unavailable");
+        if (!access.Enabled || store == null) return Error(503, "unavailable");
         AuthenticateResult auth;
         try
         {
@@ -76,9 +83,9 @@ public sealed class LearnerApi(TestProfileStore store, LearnerAccess access, ILo
         var identity = access.Authorize(auth.Principal);
         if (identity == null) return Error(403, "forbidden");
 
-        TestProfileStore.Entry? entry;
+        ProfileEntry? entry;
         if (HttpMethods.IsGet(request.Method))
-            entry = store.Get(identity);
+            entry = await store.GetAsync(identity, request.HttpContext.RequestAborted);
         else if (HttpMethods.IsPut(request.Method))
         {
             var expected = request.Headers.IfMatch.ToString();
@@ -91,9 +98,9 @@ public sealed class LearnerApi(TestProfileStore store, LearnerAccess access, ILo
             if (size > MaxBytes) return Error(413, "too_large");
             try
             {
-                var profile = JsonSerializer.Deserialize<Profile>(body.AsSpan(0, size), Input);
+                var profile = JsonSerializer.Deserialize<Profile>(body.AsSpan(0, size), ProfileJson);
                 if (profile?.IsValid() != true) return Error(400, "invalid_profile");
-                entry = store.Replace(identity, expected, profile);
+                entry = await store.ReplaceAsync(identity, expected, profile, request.HttpContext.RequestAborted);
             }
             catch (JsonException)
             {

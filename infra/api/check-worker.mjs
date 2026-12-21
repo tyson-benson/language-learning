@@ -25,7 +25,8 @@ async function request(origin, mode, path, method='GET') {
   const res = await fetch(origin+'/api/v1/'+path, {
     method, redirect:'error', signal:AbortSignal.timeout(10000)
   })
-  const status = path==='health' ? 200 : mode==='test' ? 401 : 503
+  const enabled = mode==='test' || mode==='sql'
+  const status = path==='health' ? 200 : enabled ? 401 : 503
   assert.equal(res.status,status,method+' '+path+' returned HTTP '+res.status)
   const id = res.headers.get('x-request-id')
   assert(/^[a-f0-9]{32}$/.test(id) && !ids.has(id), 'Missing or repeated request ID')
@@ -40,9 +41,9 @@ async function request(origin, mode, path, method='GET') {
   if (path==='health') {
     assert(body?.version===1 && body.status==='ok' && body.profiles===mode, 'Unexpected worker mode')
   } else {
-    assert(body?.error?.requestId===id && body.error.code===(mode==='test'?'unauthorized':'unavailable'),
+    assert(body?.error?.requestId===id && body.error.code===(enabled?'unauthorized':'unavailable'),
       'Unexpected profile error or request ID')
-    if (mode==='test') assert(res.headers.get('www-authenticate')==='Bearer', 'Missing authentication challenge')
+    if (enabled) assert(res.headers.get('www-authenticate')==='Bearer', 'Missing authentication challenge')
     assert(!res.headers.has('etag') && !('profile' in body) && !('learnerId' in body), 'Profile was disclosed')
   }
   return performance.now()-start
@@ -59,9 +60,14 @@ async function exercise(mode, port) {
     const values = {
       FUNCTIONS_WORKER_RUNTIME:'dotnet-isolated', AzureWebJobsStorage:'',
       AzureWebJobsSecretStorageType:'files', LearnerEnableTestStore:String(mode==='test'),
+      LearnerEnableSqlStore:String(mode==='sql'),
       LearnerIssuer:'https://local.ciamlogin.com/'+randomUUID()+'/v2.0',
       LearnerAudience:randomUUID(), LearnerClientId:randomUUID()
     }
+    // No database is provisioned. Health and unauthenticated requests must
+    // complete without opening this deliberately unusable loopback endpoint.
+    if (mode==='sql')
+      values.LearnerSqlConnection = 'Data Source=tcp:127.0.0.1,1;Initial Catalog=LearnerSmoke;Connect Timeout=1;ConnectRetryCount=0'
     await writeFile(join(app,'local.settings.json'),JSON.stringify({IsEncrypted:false,Values:values}))
     const started = performance.now()
     // Do not forward Core Tools logs, connection strings or deployment secrets.
@@ -93,7 +99,7 @@ async function exercise(mode, port) {
     await request(origin,mode,'profile','PUT')
     console.log('Local Functions worker',JSON.stringify({mode,startupMs,warmHealthSamples:samples.length,
       medianMs:+((samples[9]+samples[10])/2).toFixed(2),p95Ms:+samples[18].toFixed(2),
-      anonymousGetAndPut:mode==='test'?401:503,unexpectedResponses:0}))
+      anonymousGetAndPut:mode==='disabled'?503:401,unexpectedResponses:0}))
   } finally {
     if (host?.pid) {
       try { process.kill(-host.pid,'SIGKILL') } catch (e) { if (e.code!=='ESRCH') throw e }
@@ -104,4 +110,5 @@ async function exercise(mode, port) {
 
 await exercise('disabled',7071)
 await exercise('test',7072)
-await exercise('disabled',7073)
+await exercise('sql',7073)
+await exercise('disabled',7074)
