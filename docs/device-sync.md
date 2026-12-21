@@ -115,7 +115,9 @@ a third empty device, a clock jump, stale writes, a lost reply, conflicting
 retries, deletion, invalid pages, sign-out during a commit, a changed guest
 revision and a failed IndexedDB write. The [demo browser test](../infra/api/check-demo.mjs)
 uses the real Angular build at 320 pixels with external and API requests
-blocked. The staging publisher repeats the test on Azure.
+blocked. It also exits Chromium and reopens the same temporary browser profile
+to check that a queued review survives a full restart. The staging publisher
+repeats the test on Azure.
 
 Before enabling hosted sync, implement authenticated transport and durable
 queues for real activity, bind import and deletion generations to server

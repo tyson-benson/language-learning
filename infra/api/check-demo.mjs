@@ -1,7 +1,9 @@
 // Drive the actual page without injecting identity, course or API fixtures.
 // Both modes use the staging origin. Only --live can fetch its static files.
 import assert from 'node:assert/strict'
-import {realpath} from 'node:fs/promises'
+import {mkdtemp,realpath,rm} from 'node:fs/promises'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
 import {isDeepStrictEqual} from 'node:util'
 import {chromium} from 'playwright'
 import {bundledFiles,origin} from '../../tools/serve-bundled.mjs'
@@ -14,17 +16,7 @@ const session = 'B01-E01-S009'
 const root = live ? undefined : await realpath('dist/site')
 const errors = []
 const files = bundledFiles(()=>root,errors)
-const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
-try {
-  const context = await browser.newContext({
-    viewport:{width:320,height:640},reducedMotion:'reduce',offline:!live,serviceWorkers:'block',
-    // This isolated browser starts with guest history predating the journal.
-    storageState:{cookies:[],origins:[{origin:site,localStorage:[{
-      name:'aobane.story.v1', value:JSON.stringify({
-        current:0,sessions:[{done:true}],cards:{'0-0':{stage:3,at:12345678}},history:12
-      })
-    }]}]}
-  })
+async function guard(context) {
   context.setDefaultTimeout(live ? 30000 : 10000)
   context.on('weberror',()=>errors.push('Uncaught browser error'))
   await context.routeWebSocket('**/*',socket=>{
@@ -52,6 +44,20 @@ try {
       fulfill:options=>route.fulfill(options),abort:()=>route.abort()
     })
   })
+}
+
+const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+try {
+  const context = await browser.newContext({
+    viewport:{width:320,height:640},reducedMotion:'reduce',offline:!live,serviceWorkers:'block',
+    // This isolated browser starts with guest history predating the journal.
+    storageState:{cookies:[],origins:[{origin:site,localStorage:[{
+      name:'aobane.story.v1', value:JSON.stringify({
+        current:0,sessions:[{done:true}],cards:{'0-0':{stage:3,at:12345678}},history:12
+      })
+    }]}]}
+  })
+  await guard(context)
 
   const page = await context.newPage()
   const dialog = page.getByRole('dialog',{name:'Learner profile'})
@@ -325,5 +331,51 @@ try {
   assert.deepEqual(await guestOnly(),original,'Switching learners changed guest storage')
   assert.equal(context.pages().length,1)
   assert.deepEqual(errors,[])
+  await coldRestart()
+  assert.deepEqual(errors,[])
   console.log((live?'Azure':'Bundled')+' demo passed at 320px. Two offline and online reviews converged across devices. Verified lost replies, repeated guest import, profile isolation, expiry, close, restart recovery, per-learner reset and guest storage. No API or external requests.')
 } finally { await browser.close() }
+
+// A reload can still reuse a live browser process. Start Chromium twice on
+// the same temporary profile without exporting or re-injecting saved data.
+async function coldRestart() {
+  const folder = await mkdtemp(join(tmpdir(),'learner-restart-'))
+  try {
+    for (const reopen of [false,true]) {
+      const context = await chromium.launchPersistentContext(folder,{
+        executablePath:process.env.CHROMIUM_PATH,viewport:{width:320,height:640},
+        reducedMotion:'reduce',offline:!live,serviceWorkers:'block'
+      })
+      try {
+        await guard(context)
+        const page = context.pages()[0] ?? await context.newPage()
+        await page.goto(site+'/')
+        await page.getByRole('button',{name:'Learner profile',exact:true}).click()
+        const dialog = page.getByRole('dialog',{name:'Learner profile'})
+        const click = name=>dialog.getByRole('button',{name,exact:true}).click()
+        await click('Try River')
+        await click('Enrol')
+        await click('Save profile')
+        await click('Try saved device sync')
+        const phone = dialog.locator('[data-device=phone]')
+        const laptop = dialog.locator('[data-device=laptop]')
+        if (!reopen) {
+          await phone.getByText('Go offline',{exact:true}).click()
+          await phone.getByText('Review card',{exact:true}).click()
+        }
+        await phone.locator('[data-status]').filter({hasText:'Queued'}).waitFor()
+        assert.equal(await phone.locator('[data-reviews]').innerText(),'1')
+        assert.equal(await laptop.locator('[data-reviews]').innerText(),'0')
+        if (reopen) {
+          await phone.getByText('Reconnect',{exact:true}).click()
+          await phone.getByText('Synced',{exact:true}).waitFor()
+          await laptop.getByText('Sync now',{exact:true}).click()
+          await laptop.getByText('Synced',{exact:true}).waitFor()
+          assert.equal(await laptop.locator('[data-reviews]').innerText(),'1')
+          assert.equal(await laptop.locator('[data-due]').innerText(),await phone.locator('[data-due]').innerText())
+        }
+      } finally { await context.close() }
+    }
+    console.log('Chromium restart passed. An offline review survived browser exit and synced to the laptop once.')
+  } finally { await rm(folder,{recursive:true,force:true}) }
+}
