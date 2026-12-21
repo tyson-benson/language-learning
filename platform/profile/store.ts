@@ -2,7 +2,7 @@ import {checkedProfile, guestProfileKey, newProfile, type Profile} from './model
 import type {Identity} from '../identity/session.ts'
 
 export type ProfileStore = {
-  load(): Promise<Profile>
+  load(onRetry?: () => void): Promise<Profile>
   save(profile: Profile): Promise<void>
 }
 
@@ -39,6 +39,19 @@ export class SessionError extends ProfileError {
   constructor() { super('Your account is unavailable. Sign in again to edit your profile.') }
 }
 
+function pause(delay: number, signal: AbortSignal) {
+  return new Promise<void>(resolve => {
+    if (signal.aborted) return resolve()
+    const timer = setTimeout(finish, delay)
+    function finish() {
+      clearTimeout(timer)
+      signal.removeEventListener('abort', finish)
+      resolve()
+    }
+    signal.addEventListener('abort', finish, {once:true})
+  })
+}
+
 // Bound to one authenticated session. There is deliberately no local storage
 // fallback, account selector, credential cache or background guest upload.
 export function accountProfiles(identity: Identity, send = fetch): ProfileStore {
@@ -55,7 +68,31 @@ export function accountProfiles(identity: Identity, send = fetch): ProfileStore 
     throw new SessionError()
   }
 
-  async function request(profile?: Profile) {
+  // A paused database can take about a minute to resume. Only the initial
+  // read can retry. A timed-out PUT might already have committed.
+  async function firstRead(options: RequestInit, onRetry?: () => void) {
+    const deadline = AbortSignal.any([session, AbortSignal.timeout(90_000)])
+    for (const delay of [0, 3000, 7000, 10000, 15000, 15000, 15000]) {
+      if (delay) {
+        onRetry?.()
+        await pause(delay, deadline)
+      }
+      if (session.aborted) throw new SessionError()
+      deadline.throwIfAborted()
+      try {
+        const signal = AbortSignal.any([deadline, AbortSignal.timeout(10000)])
+        const response = await send(endpoint, {...options, signal})
+        if (![502,503,504].includes(response.status)) return response
+        void response.body?.cancel().catch(() => {})
+      } catch (error) {
+        if (session.aborted) throw new SessionError()
+        if (deadline.aborted || !(error instanceof DOMException && error.name === 'TimeoutError')) throw error
+      }
+    }
+    throw Error('Profile request failed')
+  }
+
+  async function request(profile?: Profile, onRetry?: () => void) {
     if (session.aborted) throw new SessionError()
     const token = await identity.token().catch(() => null)
     if (session.aborted || !token) return expired()
@@ -65,11 +102,12 @@ export function accountProfiles(identity: Identity, send = fetch): ProfileStore 
       headers.set('Content-Type','application/json')
       headers.set('If-Match',revision)
     }
-    const response = await send(endpoint, {
+    const options: RequestInit = {
       method:profile ? 'PUT' : 'GET', headers, body:profile ? JSON.stringify(checkedProfile(profile)) : undefined,
-      credentials:'omit', cache:'no-store', redirect:'error', referrerPolicy:'no-referrer',
-      signal:AbortSignal.any([session,AbortSignal.timeout(10000)])
-    })
+      credentials:'omit', cache:'no-store', redirect:'error', referrerPolicy:'no-referrer'
+    }
+    const response = !profile && !learner ? await firstRead(options, onRetry)
+      : await send(endpoint, {...options, signal:AbortSignal.any([session,AbortSignal.timeout(10000)])})
     if (session.aborted || response.status === 401 || response.status === 403) return expired()
     if (response.status === 412) throw new ProfileError('The profile changed. Reopen it to see the latest settings.')
     if (!response.ok) throw Error('Profile request failed')
@@ -83,5 +121,5 @@ export function accountProfiles(identity: Identity, send = fetch): ProfileStore 
     revision = tag
     return settings
   }
-  return {load:() => request(), async save(profile) { await request(profile) }}
+  return {load:onRetry => request(undefined, onRetry), async save(profile) { await request(profile) }}
 }

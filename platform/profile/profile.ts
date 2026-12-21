@@ -25,6 +25,7 @@ export class LearnerProfile implements OnChanges, OnDestroy {
   // A successful popup alone does not confirm that the API accepted this account.
   readonly verifiedSession = signal<AbortSignal | undefined>(undefined)
   readonly busy = signal(false)
+  readonly retrying = signal(false)
   readonly error = signal('')
   readonly message = signal('')
   readonly dirty = signal(false)
@@ -53,6 +54,7 @@ export class LearnerProfile implements OnChanges, OnDestroy {
   ngOnDestroy() { this.detach() }
   ngOnChanges() {
     this.detach()
+    this.retrying.set(false)
     this.draft.set(undefined)
     this.error.set('')
     this.message.set('')
@@ -70,7 +72,9 @@ export class LearnerProfile implements OnChanges, OnDestroy {
       this.session?.addEventListener('abort', this.expire, {once:true})
       store = this.store = !identity ? guestProfiles()
         : identity.demo !== undefined ? identity.store : accountProfiles(identity)
-      const profile = await store.load()
+      const profile = await store.load(() => {
+        if (store === this.store) this.retrying.set(true)
+      })
       if (store !== this.store) return
       this.current = catalog.find(item => item.id === courseId)!
       this.languages = catalog.filter((item, i) => catalog.findIndex(c => c.language === item.language) === i)

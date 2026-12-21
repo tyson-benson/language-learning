@@ -105,8 +105,11 @@ these repository variables to the public identifiers of the test registrations.
 | `LEARNER_EXTERNAL_API_ID` | API application client ID |
 
 Keep the subscription directory and publisher IDs in the existing Actions
-secrets. These are separate from the browser settings. The identity workflow
-requires the test API to reject anonymous access with HTTP 401 before publishing.
+secrets. These are separate from the browser settings. Before publishing, the identity workflow
+requires the same enabled store (`test` or `sql`) across eleven health checks.
+It also checks CORS and a 401 Bearer challenge for anonymous profile reads.
+These probes do not open a SQL connection. Verify an authenticated read, save
+and reload before relying on persistence.
 Each mode bundles its own course files. A separate job signs in, checks the
 exact Free site, masks its token and passes it directly to the deployment
 action. It checks deployed bytes and verifies the sign-in callback is present

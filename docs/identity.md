@@ -14,6 +14,13 @@ shows **Sign in**, choose **No account? Create one** before entering an email.
 Check for **Create account**, verify the code in your inbox and set a password.
 Use a separate email from the tenant creator to [preserve direct administrator access](https://learn.microsoft.com/entra/external-id/customers/troubleshooting-known-issues).
 
+On a shared computer Microsoft can reuse a previous session even when you
+choose **Create learner account**. Use **Sign out** before switching users.
+Closing the profile clears Aobane's in-memory session, but Microsoft may still
+recognise the browser. If a learner and a directory administrator already share
+an email, open the [Entra admin centre](https://entra.microsoft.com/) with
+the workforce account and switch directories to administer External ID.
+
 Use **Sign in** for an existing learner. The app waits up to five minutes for a
 response. After closing the popup, choose **Cancel and return to guest** to retry.
 Entra keeps the account even if the staging API loses the temporary profile.
@@ -81,7 +88,7 @@ The Azure publisher continues to use the workforce directory.
    For email and password, enable and rehearse [self-service password recovery](https://learn.microsoft.com/entra/external-id/customers/how-to-enable-password-reset-customers).
    The provider collects passwords and recovery codes.
 4. Follow the [API staging guide](../infra/api/README.md) to configure the matching
-   issuer, API audience, SPA client ID, CORS origin and disposable test store.
+   issuer, API audience, SPA client ID, CORS origin and one profile store.
 
 ## Build and rehearse
 
