@@ -188,10 +188,19 @@ same device share the first saved key. A second browser with the same
 account and device ID must fail registration with a different key.
 
 [Migration 005](../database/README.md#005--device-keys-for-the-loopback-api)
-stores the public key. The host issues a five-minute ticket held in memory.
+stores the public key. [Migration 006](../database/README.md#006--shared-device-sessions)
+lets separate workers issue the challenge, verify the response and handle
+the upload. The browser keeps the five-minute ticket in memory. The test
+host uses three independent handlers in one process with a common database
+and deployment ID. It does not rely on sticky sessions.
+
 Push, pull and self-retirement require both that ticket and a valid bearer
-token. A worker restart or ticket expiry requires fresh proof with the
-same key. Preserve queued work on expiry or failed proof.
+token. A restarted worker in the same deployment can finish an upload.
+Ticket expiry or a new deployment ID requires fresh proof with the same
+key. Preserve queued work on expiry or failed proof. The
+[worker checks](../api/Learner.Api.Tests/JournalWorkerTests.cs) also
+race two registrations, retry a committed upload after a lost response
+and try the old ticket against an isolated restore.
 
 1. The offline phone has four previous reviews, a completed lesson and one
    card at stage 1. Its guest writer saves a Good grade, a supported attempt
@@ -238,9 +247,10 @@ clear the account copy.
 
 There is no reset control in either hosted site. Before offering one, explain
 the impact on unsent work, offer a backup and require explicit confirmation.
-Hosted sync still needs real delegated consent, a device session design
-for multiple workers, protection for reset and revocation records across
-service failures and a hosted restore test.
+Hosted sync still needs a verified consent flow, checks on separate
+worker instances, protection for reset and revocation records across
+service failures and a hosted restore test. The loopback checks use
+simulated scopes. They do not change Entra permissions.
 
 ## Check uploaded content against the course
 
