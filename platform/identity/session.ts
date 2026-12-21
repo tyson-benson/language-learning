@@ -1,16 +1,28 @@
 import {CacheLookupPolicy, type AccountInfo, type IPublicClientApplication} from '@azure/msal-browser'
+import type {ProfileStore} from '../profile/store.ts'
 
 export type Identity = {
+  demo?: never
   apiOrigin: string
   session: AbortSignal
   token(): Promise<string | null>
   expire(): Promise<void>
 }
 export type SignIn = {
+  demoNames?: never
   login(): Promise<Identity>
   logout(): Promise<void>
   dispose(): void
 }
+
+// Demo sessions have neither an API address nor a token provider.
+export type DemoIdentity = Pick<Identity,'session' | 'expire'> & {demo:string; store:ProfileStore}
+export type DemoSignIn = Pick<SignIn,'logout' | 'dispose'> & {
+  demoNames: readonly string[]
+  login(name?: string): Promise<DemoIdentity>
+}
+export type ProfileIdentity = Identity | DemoIdentity
+export type ProfileProvider = SignIn | DemoSignIn
 
 type Client = Pick<IPublicClientApplication, 'loginPopup' | 'acquireTokenSilent' | 'logoutPopup' | 'clearCache'>
 

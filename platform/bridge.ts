@@ -21,7 +21,7 @@ import type {ReaderApi} from './reader/reader.ts'
 declare const LearningGuide: typeof Guide
 declare const LearningShelf: typeof Shelf
 declare const LearningLearner: typeof Learner
-declare const LearningIdentity: typeof import('./identity/browser.ts')
+declare const LearningIdentity: typeof import('./identity/browser.ts') | typeof import('./identity/demo.ts')
 declare const LearningReader: typeof Reader
 declare const LearningDashboard: typeof Dashboard
 declare const LearningPractice: typeof Practice

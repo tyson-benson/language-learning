@@ -53,7 +53,7 @@ function checkFrontend(dir,{platform,compiled=false}={}) {
         !/\bdata-dashboard="dashboard-[a-f0-9]{16}\.js"/.test(shells[0]))
       throw Error('Expected one compiled Angular entry in '+dir)
     // Only staging identity builds include the OAuth response document.
-    if (shells[0].includes('data-identity=')) {
+    if (shells[0].includes('data-identity=') && !/\bdata-identity="demo-[a-f0-9]{16}\.js"/.test(shells[0])) {
       assets.add('profile-redirect.html')
       includeScripts(read('profile-redirect.html'))
     }

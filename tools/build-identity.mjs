@@ -13,6 +13,10 @@ export async function buildIdentity(env = process.env, out = 'dist/site') {
     webOrigin:env.LEARNER_WEB_ORIGIN, apiOrigin:env.LEARNER_API_ORIGIN, tenant:env.LEARNER_TENANT,
     clientId:env.LEARNER_CLIENT_ID, apiId:env.LEARNER_API_ID
   }
+  if (env.LEARNER_DEMO) {
+    if (env.LEARNER_DEMO !== '1' || Object.values(config).some(Boolean)) throw Error('Invalid demo configuration')
+    return {identity:await bundle('demo', 'demo', {globalName:'LearningIdentity'})}
+  }
   if (!Object.values(config).some(Boolean)) return {}
   if (!origin.test(config.webOrigin) || !origin.test(config.apiOrigin) || config.webOrigin === config.apiOrigin ||
     !config.tenant || !/^[a-z0-9]{1,63}$/.test(config.tenant) ||

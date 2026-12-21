@@ -1,5 +1,5 @@
 import {Component, input, signal, type OnChanges, type OnDestroy} from '@angular/core'
-import type {Identity} from '../identity/session.ts'
+import type {ProfileIdentity} from '../identity/session.ts'
 import type {Course} from '../studio.ts'
 import {courseLink} from '../navigation.ts'
 import {enrol, languageSettings, resumeLink, type Language, type Profile, type ProfileCourse} from './model.ts'
@@ -8,7 +8,7 @@ import {accountProfiles, guestProfiles, ProfileError, SessionError, type Profile
 export type ProfileContext = {
   catalog: readonly ProfileCourse[]
   courseId: string
-  identity?: Identity
+  identity?: ProfileIdentity
   slow?: boolean
   readingAid?: Language['readingAid']
   onSaved?: (settings: Language) => void
@@ -68,7 +68,8 @@ export class LearnerProfile implements OnChanges, OnDestroy {
       this.session = identity?.session
       if (this.session?.aborted) return this.expire()
       this.session?.addEventListener('abort', this.expire, {once:true})
-      store = this.store = identity ? accountProfiles(identity) : guestProfiles()
+      store = this.store = !identity ? guestProfiles()
+        : identity.demo !== undefined ? identity.store : accountProfiles(identity)
       const profile = await store.load()
       if (store !== this.store) return
       this.current = catalog.find(item => item.id === courseId)!
@@ -121,7 +122,8 @@ export class LearnerProfile implements OnChanges, OnDestroy {
       this.enrolled = new Set(profile.enrolments.map(item => item.course))
       this.dirty.set(false)
       const {identity, onSaved} = this.context()
-      this.message.set(identity ? 'Profile saved to your test account.' : 'Profile saved in this browser.')
+      this.message.set(!identity ? 'Profile saved in this browser.'
+        : identity.demo ? 'Demo profile saved in this tab.' : 'Profile saved to your test account.')
       if (!identity) onSaved?.({...languageSettings(profile, this.current.language)})
     } catch (error) {
       if (store !== this.store) return

@@ -8,12 +8,31 @@
 @if (error()) { <p role="alert">{{error()}}</p> }
 @if (panel === 'profile') {
   @if (provider(); as client) {
-    @if (identity()) {
-      <button class="link" [disabled]="busy()" (click)="signOut(client)">Sign out</button>
+    @if (client.demoNames; as names) {
+      <section class="demo" aria-label="Demo profiles">
+        <strong>Demo profiles</strong>
+        @if (identity(); as account) {
+          <div class="choices">
+            <button class="btn outline" [disabled]="busy()" (click)="signOut(client)">Sign out</button>
+            <button class="link" [disabled]="busy()" (click)="account.expire()">Expire session</button>
+          </div>
+        } @else {
+          <p class="hint">Try switching learners without an account. Use sample details only. Reload this page to reset both demos.</p>
+          <div class="choices">
+            @for (name of names; track name) {
+              <button class="btn outline" [disabled]="busy()" (click)="signIn(client,name)">Try {{name}}</button>
+            }
+          </div>
+        }
+      </section>
     } @else {
-      <button class="link" [disabled]="busy()" (click)="signIn(client)">Sign in to a test profile</button>
+      @if (identity()) {
+        <button class="link" [disabled]="busy()" (click)="signOut(client)">Sign out</button>
+      } @else {
+        <button class="link" [disabled]="busy()" (click)="signIn(client)">Sign in to a test profile</button>
+      }
+      <p class="hint">Save edits before switching. Closing this window ends access to the test profile here.</p>
     }
-    <p class="hint">Save edits before switching. Closing this window ends access to the test profile here.</p>
   }
   <learner-profile #editor [context]="profile()" />
   @if (identity(); as account) {
