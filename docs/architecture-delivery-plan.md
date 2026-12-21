@@ -98,9 +98,9 @@ The [guest journal](guest-store.md) implements [#1286][i1286] in a separate rele
 
 The [first hosted API release](learner-api.md#first-hosted-rehearsal) for [#1289][i1289] passed with profiles disabled. The [manual publisher](../.github/workflows/learner-api.yml) can publish to the staging Function App from main. Checks run without Azure credentials. The public studio remains guest-only.
 
-For [#1290][i1290], the [guest preview](identity.md#preview-guest-progress) passed with two simulated accounts, including sign-out, expiry and a conflicting save. Next, exercise real External ID sign-in and recovery with two disposable identities on the separate staging site. Check independent course positions, signed-in writes, stale revisions and a return to disabled profiles. Reconcile delayed group charges and rehearse replacing the worker with the first verified release.
+For [#1290][i1290], [the profile release](https://github.com/tyson-benson/language-learning/actions/runs/50695402058) passed all 134 visual comparisons and opened a saved B01 lesson on Azure. [The browser rehearsal](https://github.com/tyson-benson/language-learning/actions/runs/50694903064) covered two simulated accounts, two Japanese courses and a Chinese course, including expiry and a stale update. Only Aobane ships in the learner catalogue. Keep [identity simulated](identity.md#try-simulated-learners-on-azure) on the separate stage. External ID registration, provider sign-in and recovery remain deferred.
 
-In parallel, build the SQL migrations and replay tests for [#1291][i1291]. The database path already triggers CI. Verify isolation, recovery and cost before enabling database writes in a hosted environment. Leave cross-device upload disabled until [#1292][i1292].
+For [#1291][i1291], the [first SQL migration](../database/README.md) passed on LocalDB with concurrent readers and writers. Next add device registrations, immutable events, indexed incremental reads and snapshot replay. Follow the [storage decision](learner-storage.md) before any hosted database deployment. Keep uploads disabled until [#1292][i1292].
 
 Review the [compiled playback measurements](playback.md#compiled-angular-results) against [#1282][i1282]. Confirm the service boundaries for [#1284][i1284] and document the remaining trade-offs for [#1288][i1288].
 
