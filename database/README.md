@@ -2,8 +2,8 @@
 
 These migrations for [#1291](https://github.com/tyson-benson/language-learning/issues/1291)
 run on temporary SQL Server LocalDB databases in [CI](../.github/workflows/learner-database.yml).
-The hosted profile route stays disabled. The [journal library](../api/Learner.Storage)
-has no connection to either website or the Azure worker.
+[Staging](../docs/learner-storage.md#deployment-decision) uses migration 001 for
+authenticated profiles. The hosted worker exposes no journal or sync routes.
 
 ## Run the rehearsal
 
@@ -50,6 +50,9 @@ data. Keep them out of logs. Never accept a learner ID as an ownership claim.
 - A successful edit rotates the revision and replaces the preferences and
   enrolments together. Enrolments reference a language owned by that learner.
   Their order, course positions and explicit nulls survive a round trip.
+  A saved profile always includes both `languages` and `enrolments` arrays.
+  An empty child query can yield SQL NULL. Return `[]` to avoid dropping a
+  required property after a successful commit.
 
 ## Profile migration and recovery
 
@@ -121,7 +124,7 @@ history blocks new writes until it is rebuilt.
   receipts and progress before reopening access.
 
 See the [storage rehearsal](../docs/learner-storage.md) for query measurements
-and the checks still required before any hosted writes.
+and the checks still required before production writes.
 
 ## 003 · Local device sync
 

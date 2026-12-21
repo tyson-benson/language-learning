@@ -4,6 +4,15 @@ This [isolated .NET 10 Function](../api/Learner.Api) runs separately from the st
 
 **Use disposable test accounts.** In test mode a worker keeps an in-memory map of verified issuer and subject pairs to random learner IDs, profiles and revision tags. Restarting the process, scaling to zero or deploying a build clears that map. Different workers have different maps. A stale save must fail after a restart. A new GET will report a new learner ID and an empty profile. Never automatically upload a cached profile after this happens. The optional SQL store for #1291 uses the same HTTP contract. Neither mode accepts journal uploads. Cross-device sync belongs to #1292.
 
+## Current staging service
+
+The [identity site](https://github.com/tyson-benson/language-learning/actions/runs/50777540144)
+and [Function](https://github.com/tyson-benson/language-learning/actions/runs/50780654682)
+now use External ID and [SQL profiles](learner-storage.md#deployment-decision).
+The switch discarded disposable profiles. Entra accounts remain valid.
+Reopen any profile left open across the switch to obtain its current revision.
+Production remains guest-only.
+
 ## First hosted rehearsal
 
 On 21 December 2026 the [manual staging run](https://github.com/tyson-benson/language-learning/actions/runs/50693413656) published [d798669](https://github.com/tyson-benson/language-learning/commit/d798669b39f88b222d0d024dca791b34c6a6c37b) to the separate Australia East Flex worker. Profiles remained disabled. The worker role grants read and publish permission on that Function App only.
@@ -23,7 +32,7 @@ These timings include the network path. The initial request does not prove the h
 
 With the API blocked in Chromium, the same run recovered one grade and recorded zero guest API calls both on the Azure studio and in the offline bundle. The [studio release](https://github.com/tyson-benson/language-learning/actions/runs/50692374831) matched all 134 reference captures. Its two-account preview used a simulated identity provider. Live identity and persistence tests remain separate.
 
-For the next replacement, retain the checked package and checksum from the staging run before the 14-day retention ends. Restore that package using the [rollback procedure](../infra/api/README.md#release-and-roll-back). The first release had no earlier hosted binary to restore. Until a replacement is verified, keep profiles off and stop the staging worker if needed. Guest lessons and saves continue independently.
+For a worker replacement, retain the checked package and checksum from the staging run before the 14-day retention ends. Restore that package using the [rollback procedure](../infra/api/README.md#release-and-roll-back). The first release had no earlier hosted binary to restore. During a release, keep profiles disabled until the new worker passes its checks. Guest lessons and saves continue independently.
 
 ## Check the API locally
 

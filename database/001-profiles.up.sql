@@ -142,13 +142,13 @@ BEGIN
     SELECT @body = (
         SELECT 1 AS [version], p.DisplayName AS [displayName],
                p.TimeZoneId AS [timeZone], p.DailyMinutes AS [dailyMinutes],
-               JSON_QUERY((SELECT LanguageTag AS [language], ReadingAid AS [readingAid],
+               JSON_QUERY(ISNULL((SELECT LanguageTag AS [language], ReadingAid AS [readingAid],
                            SpeechSpeed AS [speechSpeed], Proficiency AS [level], DailyMinutes AS [dailyMinutes]
                     FROM dbo.LearnerLanguage WHERE LearnerId = @learner
-                    ORDER BY Position FOR JSON PATH)) AS [languages],
-               JSON_QUERY((SELECT LanguageTag AS [language], CourseId AS [course], ResumeSession AS [resume]
+                    ORDER BY Position FOR JSON PATH), N'[]')) AS [languages],
+               JSON_QUERY(ISNULL((SELECT LanguageTag AS [language], CourseId AS [course], ResumeSession AS [resume]
                     FROM dbo.LearnerEnrolment WHERE LearnerId = @learner
-                    ORDER BY Position FOR JSON PATH, INCLUDE_NULL_VALUES)) AS [enrolments]
+                    ORDER BY Position FOR JSON PATH, INCLUDE_NULL_VALUES), N'[]')) AS [enrolments]
         FOR JSON PATH, WITHOUT_ARRAY_WRAPPER
     ) FROM dbo.LearnerProfile AS p WHERE p.LearnerId = @learner;
     COMMIT;
