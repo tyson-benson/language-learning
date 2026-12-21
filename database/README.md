@@ -118,7 +118,7 @@ history blocks new writes until it is rebuilt.
 - If a snapshot is invalid or suspect, use `RebuildAsync(fromStart: true)`
   to replace both records from the immutable evidence. Never infer a new
   learner or empty course from a database failure.
-- To roll back, drain callers, retire 004 or 003 if active, then run [002-journal.down.sql](002-journal.down.sql)
+- To roll back, drain callers, retire 005 first if active, then 004 or 003 if active, then run [002-journal.down.sql](002-journal.down.sql)
   before retiring 001. It marks the journal inactive, retains receipts and
   keeps the immutability trigger. Reapply 001 and 002, then the most
   recent device migration used on that database. Verify receipts and
@@ -179,7 +179,7 @@ deletion, retention period, undo or permanent erasure is implemented here.
 The [browser check](../docs/device-sync.md#recover-through-the-local-sql-api)
 uses a test-only controller. Never send a real learner to that host.
 
-To stop access, drain callers and run [004-reset.down.sql](004-reset.down.sql).
+To stop access, drain callers, retire 005 if active, then run [004-reset.down.sql](004-reset.down.sql).
 Reapply 004 to resume. The down migration retains boundaries and leaves
 003 inactive. Keep older binaries and migration scripts away from this
 database because a reader unaware of resets could reveal historical work.
@@ -188,12 +188,19 @@ database because a reader unaware of resets could reveal historical work.
 
 Run `dotnet test api/Learner.Storage.Tests -c Release --filter FullyQualifiedName~StudyResetTests`
 on Windows with LocalDB. The [restore test](../api/Learner.Storage.Tests/StudyResetTests.cs)
-backs up its randomly named database, records two subsequent resets outside
-the backup in test memory and restores to a new database with separate files.
-The original database stays online. The test checks that an incorrect
-learner cannot receive the reset, then reapplies the latest generation,
-rebuilds the course and verifies that repeating reconciliation preserves
-new work. Both disposable databases and the backup are removed afterwards.
+attaches a [second disposable database](../api/Learner.Storage.Tests/LocalResetLedger.cs)
+to the same LocalDB instance. It copies existing reset receipts and records
+each later reset in the same transaction as the learner update. An outage
+or a later write failure rolls back the reset. The receipts contain only
+the internal learner ID and generation. Updates and deletes are rejected.
+
+The test backs up the learner database, resets twice and restores an isolated
+copy under a new name. A fresh connection reads the latest uninterrupted
+sequence of receipts. Reconciliation checks the owner and applies the latest
+generation before rebuilding progress. It rejects a missing history, a gap
+or a mismatched learner. Repeating it preserves new work. The copy cannot
+issue a new reset against the original ledger. The test removes all three
+databases and the backup.
 
 A backup alone cannot establish which resets occurred after it was taken.
 Keep the restored database isolated from all clients until a trusted,
@@ -201,5 +208,26 @@ independent record of every affected learner and generation has been
 reconciled. Never infer the latest generation from a device. If a record
 is missing, ambiguous or belongs to another identity, keep the restore
 offline. This rehearsal cannot recover post-backup grades or prove
-Azure recovery time. A durable external record, individual revocations
-after the backup and recovery of later work still need separate tests.
+Azure recovery time. Both LocalDB databases share one failure domain.
+Hosted recovery still needs an independently protected record of resets
+and device revocations, plus a plan for work saved after the backup.
+
+## 005 · Device keys for the loopback API
+
+Stop journal traffic before applying [005-devices.up.sql](005-devices.up.sql)
+to a disposable database with 004 active. Only the [loopback host](../docs/device-sync.md#recover-through-the-local-sql-api)
+exercises this protocol. Keep staging on the profile procedure.
+
+- First registration binds a public key to one learner, language, course
+  and device ID under the learner lock. Each sync request rechecks the key,
+  account generation, course membership and retirement status. A retry with
+  the same key preserves the binding.
+- A browser that has lost its key or has an older unkeyed registration
+  needs a new ID. Never replace a binding or let a pre-005 writer connect.
+  Maintenance reads and the test controller remain separate from browser access.
+- To suspend journal access, drain callers and run [005-devices.down.sql](005-devices.down.sql).
+  The keys and retirement records stay in place. Reapply 005 before resuming.
+
+Run `dotnet test api/Learner.Storage.Tests -c Release --filter FullyQualifiedName~DeviceBindingTests`
+on Windows with LocalDB to check concurrent registration, upgrades,
+retirement, rollback and recovery after a restore.

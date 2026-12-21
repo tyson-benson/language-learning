@@ -24,6 +24,7 @@ const {outputFiles} = await build({
     export {openActivity} from './platform/sync/activity.ts'
     export {SyncError} from './platform/sync/protocol.ts'
     export {localSync} from './infra/api/local-sync.ts'
+    export {deviceKey} from './infra/api/sync-key.ts'
   `},
   bundle:true,write:false,globalName:'Test',format:'iife'
 })
@@ -36,7 +37,7 @@ async function profile() {
     const request = route.request(), url = new URL(request.url())
     if (url.origin===origin && !url.search && !url.hash &&
         ((request.method()==='GET' && url.pathname==='/') ||
-         (request.method()==='POST' && /^\/v1\/sync\/(register|push|pull|retire)$/.test(url.pathname))))
+         (request.method()==='POST' && /^\/v1\/sync\/(status|challenge|register|push|pull|retire)$/.test(url.pathname))))
       return route.continue()
     unexpected++
     return route.abort()
@@ -47,14 +48,50 @@ async function profile() {
   return page
 }
 
-async function signIn(page,name,device,{owner=learnerId,generation=1,interrupt=false}={}) {
+// Two tabs can race to initialise the same device. Only the public key
+// leaves the page, and neither registration can replace the other key.
+async function checkKeyRace(page) {
+  const sibling = await page.context().newPage()
+  await sibling.goto(origin)
+  async function create(tab) {
+    await tab.addScriptTag({content:outputFiles[0].text})
+    return tab.evaluate(async index=>{
+      const key = await Test.deviceKey(index)
+      if (key.privateKey.extractable) throw Error('Extractable device key')
+      const spki = await crypto.subtle.exportKey('spki',key.publicKey)
+      return btoa(String.fromCharCode(...new Uint8Array(spki)))
+    },[learnerId,partition.language,partition.courseId,'11-22'])
+  }
+  const [a,b] = await Promise.all([create(page),create(sibling)])
+  assert.equal(a,b)
+  await sibling.close()
+  await page.reload()
+}
+
+async function checkWrongDeviceKey() {
+  const page = await profile()
   await page.addScriptTag({content:outputFiles[0].text})
-  await page.evaluate(async ({partition,owner,device,token,interrupt})=>{
-    const {language,courseId,generation} = partition
+  const issues = await page.evaluate(async ({owner,token,partition})=>{
+    const remote = Test.localSync(owner,'11-22',token,new AbortController().signal)
+    const issue = action=>action.then(()=>'accepted',error=>error.issue)
+    return [await issue(remote.register(partition)),await issue(remote.pull({...partition,after:0,limit:1}))]
+  },{owner:learnerId,token:config.phone,partition})
+  assert.deepEqual(issues,['invalid','invalid'])
+  await page.context().close()
+}
+
+async function signIn(page,name,device,{owner=learnerId,fresh=false,interrupt=false}={}) {
+  await page.addScriptTag({content:outputFiles[0].text})
+  const current = await page.evaluate(async ({partition,owner,device,token,interrupt,fresh})=>{
+    const {version,language,courseId} = partition
     const scope = {language,courseId,learnerId:owner}
     const login = window.login = new AbortController()
     const session = login.signal
     const remote = Test.localSync(owner,device,token,session)
+    // Existing devices always send their original generation. Only a new
+    // browser without pending work asks the service where to start.
+    if (fresh) partition.generation = await remote.status({version,language,courseId})
+    const {generation} = partition
     await remote.register(partition)
     window.cursors = []
     const transport = {...remote,async push(batch) {
@@ -70,7 +107,9 @@ async function signIn(page,name,device,{owner=learnerId,generation=1,interrupt=f
     window.reopen = ()=>Test.openActivity(options)
     window.register = ()=>remote.register(partition)
     window.retire = ()=>remote.retire(partition)
-  },{partition:{...partition,generation},owner,device,token:config[name],interrupt})
+    return generation
+  },{partition,owner,device,token:config[name],interrupt,fresh})
+  assert.equal(current,fresh ? 2 : 1)
 }
 
 // Feed the existing guest writer the same snapshot and actions as the lesson.
@@ -103,8 +142,26 @@ async function grade(page,device,when,legacy=false) {
 }
 
 async function guestData(page) {
-  const {origins} = await page.context().storageState({indexedDB:true})
-  return origins.map(o=>({...o,indexedDB:o.indexedDB.filter(db=>db.name.endsWith('.guest'))}))
+  // Read only guest stores. Playwright storageState would try to serialise
+  // every origin database, including the non-extractable device key.
+  return page.evaluate(async ()=>{
+    const read = request=>new Promise((resolve,reject)=>{
+      request.onsuccess = ()=>resolve(request.result)
+      request.onerror = ()=>reject(request.error)
+    })
+    const guests = (await indexedDB.databases()).filter(d=>d.name.endsWith('.guest'))
+    if (guests.length!==1) throw Error('Expected one guest database')
+    const db = await read(indexedDB.open(guests[0].name))
+    try {
+      const names = [...db.objectStoreNames]
+      const tx = db.transaction(names,'readonly')
+      const records = await Promise.all(names.map(async name=>{
+        const store = tx.objectStore(name)
+        return [name,...await Promise.all([read(store.getAllKeys()),read(store.getAll())])]
+      }))
+      return {records,local:{...localStorage}}
+    } finally { db.close() }
+  })
 }
 
 async function recover(page) {
@@ -170,21 +227,23 @@ async function checkStudyReset() {
   await checkRetiredOnRestart(sleeping,owner,'33-44',config.sleeping,3)
 
   const fresh = await profile(), peer = await profile()
-  await signIn(fresh,'fresh','77-88',{owner,generation})
+  await signIn(fresh,'fresh','77-88',{owner,fresh:true})
   assert.deepEqual(await recover(fresh),empty)
   const gradeAfterReset = await grade(fresh,'77-88',late+60000)
   await fresh.evaluate(source=>client.copy(source),gradeAfterReset)
   const after = await recover(fresh)
   assert.equal(after.count,1)
   assert.deepEqual(after.history,gradeAfterReset.events.map(event=>({...event,learnerId:owner})))
-  await signIn(peer,'peer','99-00',{owner,generation})
+  await signIn(peer,'peer','99-00',{owner,fresh:true})
   assert.deepEqual(await recover(peer),after)
   console.log('SQL browser reset passed. Two retired devices, intact guest save and one new grade on both fresh devices.')
 }
 
 try {
   const phone = await profile(), laptop = await profile()
+  await checkKeyRace(phone)
   await signIn(phone,'phone','11-22',{interrupt:true})
+  await checkWrongDeviceKey()
   await phone.evaluate(()=>client.setOnline(false))
   const first = await grade(phone,'11-22',early,true)
   const original = await guestData(phone)
@@ -222,12 +281,6 @@ try {
   assert.deepEqual(await guestData(phone),original)
   assert.deepEqual(await guestData(laptop),laptopSave)
 
-  // Another session on this device shuts down with a local copy and learns
-  // about retirement only when the next sign-in is rejected.
-  const sleeping = await profile()
-  await signIn(sleeping,'phone','11-22')
-  assert.deepEqual(await recover(sleeping),shared)
-  await sleeping.reload()
   await phone.evaluate(()=>client.setOnline(false))
   const pending = await grade(phone,'11-22',late+60000)
   const lastSave = await guestData(phone)
@@ -241,7 +294,9 @@ try {
   })
   assert.deepEqual(retired,['deleted',0,'deleted','deleted'])
   assert.deepEqual(await guestData(phone),lastSave)
-  await checkRetiredOnRestart(sleeping,learnerId,'11-22',config.phone,4)
+  await phone.reload()
+  await checkRetiredOnRestart(phone,learnerId,'11-22',config.phone,0)
+  console.log('SQL device enrolment passed. Shared key across tabs, rejected impostor, verified reload and retirement.')
   const replacement = await profile()
   await signIn(replacement,'replacement','55-66')
   assert.equal(await replacement.evaluate(()=>client.progress().history.length),0)

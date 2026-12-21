@@ -7,7 +7,7 @@ namespace Learner.Storage.Tests;
 
 // No configurable address, credentials or persistent connection pool. Each test
 // owns a randomly named database on the runner's private LocalDB instance.
-internal sealed class LocalDatabase : IAsyncDisposable
+internal sealed partial class LocalDatabase : IAsyncDisposable
 {
     private const string Server = @"Data Source=(localdb)\MSSQLLocalDB;Integrated Security=True;TrustServerCertificate=True;Pooling=False;Connect Timeout=60;";
     private readonly string name = "LearnerJournal_" + Guid.NewGuid().ToString("N");
@@ -18,7 +18,7 @@ internal sealed class LocalDatabase : IAsyncDisposable
 
     internal string ConnectionString => Server + "Initial Catalog=" + name;
 
-    internal static async Task<LocalDatabase> CreateAsync()
+    private static async Task<LocalDatabase> CreateEmptyAsync()
     {
         Assert.SkipWhen(!OperatingSystem.IsWindows(), "Requires Windows LocalDB.");
         var db = new LocalDatabase();
@@ -31,6 +31,20 @@ internal sealed class LocalDatabase : IAsyncDisposable
             admin.CommandText = $"CREATE DATABASE [{db.name}] COLLATE Latin1_General_100_CI_AS";
             await admin.ExecuteNonQueryAsync();
             db.created = true;
+            return db;
+        }
+        catch
+        {
+            await db.DisposeAsync();
+            throw;
+        }
+    }
+
+    internal static async Task<LocalDatabase> CreateAsync()
+    {
+        var db = await CreateEmptyAsync();
+        try
+        {
             await db.MigrateAsync("001-profiles.up.sql");
             await db.EnrolAsync("Alice");
             await db.EnrolAsync("alice");

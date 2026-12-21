@@ -1,11 +1,10 @@
-using System.IdentityModel.Tokens.Jwt;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Learner.Storage;
 using Learner.Storage.Tests;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.IdentityModel.Tokens;
 using Xunit;
 
 namespace Learner.Api.Tests;
@@ -27,24 +26,13 @@ public partial class ProfileTests
          "revision":"first","sequence":1,"occurredAt":1000,"sessionId":"B01-E01-S009","type":"complete"}
         """;
 
-    private static string JournalToken(string subject, object? device, string scope = "profile.readwrite journal.sync",
-        long? generation = 1)
-    {
-        var claims = new Dictionary<string, object>
-        {
-            ["sub"] = subject, ["azp"] = Client, ["scp"] = scope, ["tid"] = Tenant
-        };
-        if (device != null) claims["device_id"] = device;
-        if (generation.HasValue) claims["study_generation"] = generation.Value;
-        return new JwtSecurityTokenHandler().CreateEncodedJwt(new SecurityTokenDescriptor
-        {
-            Issuer = Issuer, Audience = Audience, Expires = DateTime.UtcNow.AddMinutes(10), Claims = claims,
-            SigningCredentials = new SigningCredentials(SigningKey, SecurityAlgorithms.RsaSha256)
-        });
-    }
+    private static string JournalToken(string subject) => Token(subject, scope: "profile.readwrite journal.sync");
 
-    private async Task<(int Status, JsonElement Data)> JournalRequest(string? token, string operation = "register",
-        string body = PartitionJson, string connection = "", string contentType = "application/json")
+    private JournalApi JournalHandler(string connection = "") =>
+        new(services.GetRequiredService<LearnerAccess>(), connection, Catalogue);
+
+    private async Task<(int Status, JsonElement Data)> JournalRequest(string? token, string operation = "retire",
+        string body = PartitionJson, JournalApi? handler = null, string? ticket = null, string contentType = "application/json")
     {
         using var scope = services.CreateScope();
         var context = new DefaultHttpContext { RequestServices = scope.ServiceProvider };
@@ -57,7 +45,8 @@ public partial class ProfileTests
         if (token != null) request.Headers.Authorization = $"Bearer {token}";
         var response = new MemoryStream();
         context.Response.Body = response;
-        var handler = new JournalApi(services.GetRequiredService<LearnerAccess>(), connection, Catalogue);
+        handler ??= JournalHandler();
+        if (ticket != null) request.Headers["X-Learner-Device-Ticket"] = ticket;
         var result = await handler.Handle(request, operation);
         await result.ExecuteAsync(context);
         Assert.Equal("no-store", context.Response.Headers.CacheControl.ToString());
@@ -68,30 +57,38 @@ public partial class ProfileTests
     }
 
     [Fact]
-    public async Task SyncRequiresBothDelegatedScopesAndOneSignedDevice()
+    public async Task SyncRequiresBothDelegatedScopesAndASeparateDeviceTicket()
     {
         var missing = await JournalRequest(null);
         Assert.Equal(401, missing.Status);
         Assert.Equal("expired", missing.Data.GetProperty("issue").GetString());
         Assert.Equal(401, (await JournalRequest(Token(lifetime: -600))).Status);
-        foreach (var token in new[]
-        {
-            JournalToken("a", "12-34", "profile.readwrite"),
-            JournalToken("a", "12-34", "journal.sync"),
-            JournalToken("a", "12-34", "profile.readwrite otherjournal.sync"),
-            JournalToken("a", "12-34", generation: null),
-            JournalToken("a", "12-34", generation: 0),
-            JournalToken("a", "12-34", generation: 2),
-            JournalToken("a", null), JournalToken("a", "../bad"), JournalToken("a", new[] { "12-34", "56" })
-        })
-            Assert.Equal(403, (await JournalRequest(token)).Status);
+        foreach (var scope in new[] { "profile.readwrite", "journal.sync", "profile.readwrite otherjournal.sync" })
+            Assert.Equal(403, (await JournalRequest(Token(scope: scope), "challenge", ChallengeBody)).Status);
+        Assert.Equal(403, (await JournalRequest(JournalToken("a"))).Status);
+        Assert.Equal(403, (await JournalRequest(JournalToken("a"), ticket: new string('A', 64))).Status);
+        Assert.Equal(400, (await JournalRequest(JournalToken("a"), "challenge", ChallengeBody.Replace("12-34", "../bad"))).Status);
+        Assert.Equal(400, (await JournalRequest(JournalToken("a"), "register", PartitionJson)).Status);
+        Assert.Equal(400, (await JournalRequest(JournalToken("a"), "status", PartitionJson)).Status);
+    }
+
+    // The request parser and catalogue tests only exercise the pre-SQL checks.
+    // Give those requests a one-host ticket without starting LocalDB.
+    private (JournalApi Handler, string Ticket) ParserSession()
+    {
+        var handler = JournalHandler();
+        var target = new DeviceTarget(new(Issuer, "a"), "ja", "ja-aobane", 1);
+        using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        var publicKey = Convert.ToBase64String(key.ExportSubjectPublicKeyInfo());
+        return (handler, handler.Devices.Grant(new(target, new(Guid.NewGuid(), "12-34", publicKey))));
     }
 
     [Fact]
     public async Task RejectInvalidEnvelopesAndForeignEvidenceBeforeOpeningSql()
     {
-        var token = JournalToken("a", "12-34");
-        Assert.Equal(403, (await JournalRequest(token, body: PartitionJson.Replace("generation\":1", "generation\":2"))).Status);
+        var token = JournalToken("a");
+        var (handler, ticket) = ParserSession();
+        Assert.Equal(403, (await JournalRequest(token, handler: handler, ticket: ticket, body: PartitionJson.Replace("generation\":1", "generation\":2"))).Status);
         Assert.Equal(415, (await JournalRequest(token, contentType: "text/plain")).Status);
         Assert.Equal(413, (await JournalRequest(token, body: new string(' ', 512 * 1024 + 1))).Status);
         foreach (var invalid in new[]
@@ -104,7 +101,7 @@ public partial class ProfileTests
         })
             Assert.Equal(400, (await JournalRequest(token, "retire", invalid)).Status);
         foreach (var fields in new[] { "\"limit\":1", "\"after\":-1,\"limit\":1", "\"after\":0,\"limit\":65" })
-            Assert.Equal(400, (await JournalRequest(token, "pull", PartitionJson[..^1] + "," + fields + "}")).Status);
+            Assert.Equal(400, (await JournalRequest(token, "pull", PartitionJson[..^1] + "," + fields + "}", handler, ticket)).Status);
         foreach (var events in new[]
         {
             "null", "[]", "[" + string.Join(",", Enumerable.Repeat(CompleteJson, 65)) + "]",
@@ -113,13 +110,14 @@ public partial class ProfileTests
             "[" + CompleteJson[..^1] + ",\"learnerId\":\"b\"}]",
             "[],\"seed\":{\"key\":\"guest:56:0\",\"cards\":[],\"reviewCount\":2,\"completed\":[]}"
         })
-            Assert.Equal(400, (await JournalRequest(token, "push", PartitionJson[..^1] + ",\"after\":0,\"events\":" + events + "}")).Status);
+            Assert.Equal(400, (await JournalRequest(token, "push", PartitionJson[..^1] + ",\"after\":0,\"events\":" + events + "}", handler, ticket)).Status);
     }
 
     [Fact]
     public async Task UnknownContentRejectsTheEntireBatchBeforeOpeningSql()
     {
-        var token = JournalToken("a", "12-34");
+        var token = JournalToken("a");
+        var (handler, ticket) = ParserSession();
         var write = PartitionJson[..^1] + ",\"after\":0,\"events\":[" + CompleteJson;
         var other = CompleteJson.Replace("12-34:1", "12-34:2").Replace("\"sequence\":1", "\"sequence\":2");
         foreach (var item in new[]
@@ -130,7 +128,7 @@ public partial class ProfileTests
             other.Replace("complete\"", "practice\",\"activityId\":\"A009\"")
         })
         {
-            var result = await JournalRequest(token, "push", write + "," + item + "]}");
+            var result = await JournalRequest(token, "push", write + "," + item + "]}", handler, ticket);
             Assert.Equal(400, result.Status);
             Assert.Equal("invalid", result.Data.GetProperty("issue").GetString());
         }
@@ -139,7 +137,7 @@ public partial class ProfileTests
             """{"key":"guest:12-34:0","completed":["LB01"],"cards":[],"reviewCount":0}""",
             """{"key":"guest:12-34:0","completed":[],"cards":[{"sessionId":"other","cardId":"R001","stage":1,"dueAt":1}],"reviewCount":0}"""
         })
-            Assert.Equal(400, (await JournalRequest(token, "push", write + "],\"seed\":" + seed + "}")).Status);
+            Assert.Equal(400, (await JournalRequest(token, "push", write + "],\"seed\":" + seed + "}", handler, ticket)).Status);
         Assert.Equal(403, (await JournalRequest(token, body: PartitionJson.Replace("ja-aobane", "ja-other"))).Status);
     }
 
@@ -213,32 +211,39 @@ public partial class ProfileTests
     {
         await using var db = await LocalDatabase.CreateAsync();
         await db.MigrateAsync("003-sync.up.sql");
+        await db.MigrateAsync("004-reset.up.sql");
+        await db.MigrateAsync("005-devices.up.sql");
+        var handler = JournalHandler(db.ConnectionString);
+        var tickets = new Dictionary<string, string>();
         foreach (var subject in new[] { "Alice", "alice" })
         {
             var profile = SqlWorker(db);
             var tag = (await Send(Token(subject), handler: profile)).Tag;
             Assert.Equal(200, (await Send(Token(subject), Body, tag, handler: profile)).Status);
-            Assert.Equal(200, (await JournalRequest(JournalToken(subject, "12-34"), connection: db.ConnectionString)).Status);
+            using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+            tickets.Add(subject, await EnrolDevice(handler, JournalToken(subject), key));
         }
-        var alice = JournalToken("Alice", "12-34");
+        var alice = JournalToken("Alice");
+        var ticket = tickets["Alice"];
         var read = PartitionJson[..^1] + ",\"after\":0,\"limit\":64}";
         var write = PartitionJson[..^1] + ",\"after\":0,\"events\":[" + CompleteJson;
-        Assert.Equal(400, (await JournalRequest(alice, "push", write + ",{\"note\":\"private\"}]}", db.ConnectionString)).Status);
+        Assert.Equal(400, (await JournalRequest(alice, "push", write + ",{\"note\":\"private\"}]}", handler, ticket)).Status);
         var foreign = CompleteJson.Replace("12-34:1", "12-34:2").Replace("\"sequence\":1", "\"sequence\":2")
             .Replace("S009", "S100");
         var mixed = write + "," + foreign + """],"seed":{"key":"guest:12-34:0","completed":["other"],"cards":[],"reviewCount":2}}""";
-        Assert.Equal(400, (await JournalRequest(alice, "push", mixed, db.ConnectionString)).Status);
-        var empty = (await JournalRequest(alice, "pull", read, db.ConnectionString)).Data;
+        Assert.Equal(400, (await JournalRequest(alice, "push", mixed, handler, ticket)).Status);
+        var empty = (await JournalRequest(alice, "pull", read, handler, ticket)).Data;
         Assert.Equal(0, empty.GetProperty("next").GetInt32());
         Assert.False(empty.TryGetProperty("seed", out _));
-        var receipt = await JournalRequest(alice, "push", write + "]}", db.ConnectionString);
+        var receipt = await JournalRequest(alice, "push", write + "]}", handler, ticket);
         Assert.Equal("1", receipt.Data.GetProperty("receipts")[0].GetProperty("cursor").GetString());
         Assert.False(receipt.Data.TryGetProperty("seedKey", out _));
-        var page = (await JournalRequest(alice, "pull", read, db.ConnectionString)).Data;
+        var page = (await JournalRequest(alice, "pull", read, handler, ticket)).Data;
         Assert.False(page.TryGetProperty("seed", out _));
         Assert.True(JsonElement.DeepEquals(JsonSerializer.Deserialize<JsonElement>(CompleteJson), page.GetProperty("events")[0]));
-        var other = JournalToken("alice", "12-34");
-        Assert.Equal(0, (await JournalRequest(other, "pull", read, db.ConnectionString)).Data.GetProperty("next").GetInt32());
-        Assert.Equal(403, (await JournalRequest(alice, "pull", read.Replace("ja-aobane", "unknown"), db.ConnectionString)).Status);
+        var other = JournalToken("alice");
+        Assert.Equal(403, (await JournalRequest(other, "pull", read, handler, ticket)).Status);
+        Assert.Equal(0, (await JournalRequest(other, "pull", read, handler, tickets["alice"])).Data.GetProperty("next").GetInt32());
+        Assert.Equal(403, (await JournalRequest(alice, "pull", read.Replace("ja-aobane", "unknown"), handler, ticket)).Status);
     }
 }

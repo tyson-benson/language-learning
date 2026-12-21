@@ -43,19 +43,28 @@ public sealed partial class SqlJournal
         return await insert.ExecuteNonQueryAsync(ct);
     }
 
-    private static async Task CheckDevice(Session session, string deviceId, long generation, CancellationToken ct)
+    private async Task CheckDevice(Session session, string deviceId, long generation, CancellationToken ct,
+        bool write = false)
     {
         LearningEvent.RequireId(deviceId);
+        if (write && session.BindingsEnabled && binding == null) throw new UnauthorizedAccessException();
         session.CheckGeneration(generation);
+        // Recheck the durable key on each request. A previously issued ticket
+        // cannot stand in for a missing registration after a database restore.
+        var match = publicKey == null ? "" : $"""
+            AND EXISTS (SELECT 1 FROM dbo.LearnerDeviceKey WITH (HOLDLOCK)
+                WHERE {Scope} AND DeviceId = @device AND PublicKey = @key)
+            """;
         using var read = session.Command(RequireSync + $"""
 
-            SELECT Generation, RetiredAt FROM dbo.LearnerSyncDevice WHERE {Scope} AND DeviceId = @device;
+            SELECT Generation, RetiredAt FROM dbo.LearnerSyncDevice
+            WHERE {Scope} AND DeviceId = @device {match};
             """);
         read.Parameters.Add("@device", SqlDbType.NVarChar, 160).Value = deviceId;
+        if (publicKey != null) read.Parameters.Add("@key", SqlDbType.VarBinary, 91).Value = publicKey;
         await using var row = await read.ExecuteReaderAsync(ct);
         if (!await row.ReadAsync(ct)) throw new UnauthorizedAccessException();
-        if (row.GetInt64(0) != generation) throw new DeviceRetiredException();
-        if (!row.IsDBNull(1)) throw new DeviceRetiredException(session.Owner);
+        if (row.GetInt64(0) != generation || !row.IsDBNull(1)) throw new DeviceRetiredException(session.Owner);
     }
 
     public Task<Guid> RegisterSyncDeviceAsync(string deviceId, long generation, CancellationToken ct = default)
@@ -66,39 +75,58 @@ public sealed partial class SqlJournal
             session.CheckGeneration(generation);
             if (session.ResetsEnabled)
             {
-                using var blocked = session.Command("""
-                    SELECT RetiredGeneration FROM dbo.LearnerDevice
-                    WHERE LearnerId = @owner AND DeviceId = @device AND RetiredGeneration IS NOT NULL;
+                // A pre-005 device (including an old 002 journal writer)
+                // cannot claim its ID in a different course after upgrade.
+                var hasKey = publicKey == null ? "1" : """
+                    CASE WHEN EXISTS (SELECT 1 FROM dbo.LearnerDeviceKey
+                        WHERE LearnerId = @owner AND DeviceId = @device) THEN 1 ELSE 0 END
+                    """;
+                using var blocked = session.Command($"""
+                    SELECT CASE WHEN RetiredGeneration IS NOT NULL THEN -1 ELSE {hasKey} END
+                    FROM dbo.LearnerDevice WHERE LearnerId = @owner AND DeviceId = @device;
                     """);
                 blocked.Parameters.Add("@device", SqlDbType.NVarChar, 160).Value = deviceId;
-                if (await blocked.ExecuteScalarAsync(ct) != null) throw new DeviceRetiredException(session.Owner);
+                var status = await blocked.ExecuteScalarAsync(ct);
+                if (status is -1) throw new DeviceRetiredException(session.Owner);
+                if (status is 0) throw new UnauthorizedAccessException();
             }
+            if (session.BindingsEnabled && binding == null) throw new UnauthorizedAccessException();
+            // Only the transaction that creates the registration can bind a
+            // key. A retry must match it, including after a lost response.
+            var bind = publicKey == null ? "" : """
+                INSERT dbo.LearnerDeviceKey (LearnerId, LanguageTag, CourseId, DeviceId, PublicKey)
+                VALUES (@owner, @language, @course, @device, @key);
+                """;
             await RegisterDeviceRow(session, deviceId, ct);
             using var add = session.Command(RequireSync + $"""
 
                 IF NOT EXISTS (SELECT 1 FROM dbo.LearnerSyncDevice WHERE {Scope} AND DeviceId = @device)
+                BEGIN
                     INSERT dbo.LearnerSyncDevice (LearnerId, LanguageTag, CourseId, DeviceId, Generation)
                     VALUES (@owner, @language, @course, @device, @generation);
+                    {bind}
+                END;
                 """);
+            if (publicKey != null) add.Parameters.Add("@key", SqlDbType.VarBinary, 91).Value = publicKey;
             add.Parameters.Add("@generation", SqlDbType.BigInt).Value = generation;
             add.Parameters.Add("@device", SqlDbType.NVarChar, 160).Value = deviceId;
             await add.ExecuteNonQueryAsync(ct);
             await CheckDevice(session, deviceId, generation, ct);
             return session.Owner;
-        }, ct);
+        }, ct, deviceId: deviceId);
     }
 
     public Task RetireSyncDeviceAsync(string deviceId, long generation, CancellationToken ct = default) =>
         RunAsync(true, async session =>
         {
-            await CheckDevice(session, deviceId, generation, ct);
+            await CheckDevice(session, deviceId, generation, ct, write: true);
             using var retire = session.Command($"""
                 UPDATE dbo.LearnerSyncDevice SET RetiredAt = SYSUTCDATETIME()
                 WHERE {Scope} AND DeviceId = @device;
                 """);
             retire.Parameters.Add("@device", SqlDbType.NVarChar, 160).Value = deviceId;
             return await retire.ExecuteNonQueryAsync(ct);
-        }, ct);
+        }, ct, deviceId: deviceId);
 
     private static async Task<GuestSeed?> LoadSeed(Session session, CancellationToken ct)
     {
@@ -140,7 +168,7 @@ public sealed partial class SqlJournal
             await CheckDevice(session, deviceId, generation, ct);
             if (after > await session.LastCursor(ct)) throw new JournalStaleException();
             return new SyncPage(await session.Page(after, limit, ct), await LoadSeed(session, ct));
-        }, ct);
+        }, ct, deviceId: deviceId);
     }
 
     public Task<CourseProgress> SyncProgressAsync(string deviceId, long generation, CancellationToken ct = default) =>
@@ -151,5 +179,5 @@ public sealed partial class SqlJournal
             if (cursor != await session.LastCursor(ct)) throw new InvalidDataException("Rebuild the course first.");
             if (await LoadSeed(session, ct) is { } seed) progress.ApplySeed(seed);
             return progress;
-        }, ct);
+        }, ct, deviceId: deviceId);
 }

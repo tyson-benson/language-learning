@@ -24,6 +24,7 @@ public partial class ProfileTests
         await using var db = await LocalDatabase.CreateAsync();
         await db.MigrateAsync("003-sync.up.sql");
         await db.MigrateAsync("004-reset.up.sql");
+        await db.MigrateAsync("005-devices.up.sql");
         var worker = SqlWorker(db);
         async Task<Guid> Enrol(string subject)
         {
@@ -68,14 +69,15 @@ public partial class ProfileTests
             var sessions = new
             {
                 origin, learnerId, otherId, resetKey,
-                phone = JournalToken("River", "11-22"), laptop = JournalToken("River", "33-44"),
-                replacement = JournalToken("River", "55-66"), other = JournalToken("Fern", "11-22"),
-                sleeping = JournalToken("Fern", "33-44"), fresh = JournalToken("Fern", "77-88", generation: 2),
-                peer = JournalToken("Fern", "99-00", generation: 2)
+                phone = JournalToken("River"), laptop = JournalToken("River"),
+                replacement = JournalToken("River"), other = JournalToken("Fern"),
+                sleeping = JournalToken("Fern"), fresh = JournalToken("Fern"),
+                peer = JournalToken("Fern")
             };
             var output = await RunNode(root!, "infra/api/check-sql-sync.mjs", JsonSerializer.Serialize(sessions), ct);
             Assert.Contains("SQL browser sync passed", output);
             Assert.Contains("SQL browser reset passed", output);
+            Assert.Contains("SQL device enrolment passed", output);
             Console.WriteLine(output);
         }
         finally { await host.StopAsync(CancellationToken.None); }

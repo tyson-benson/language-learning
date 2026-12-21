@@ -3,13 +3,22 @@
 import {activityStore} from '../../platform/sync/activity-store.ts'
 import {journal} from '../../platform/sync/device.ts'
 import {SyncError, type Ack, type Page, type Partition, type Transport} from '../../platform/sync/protocol.ts'
+import {deviceKey} from './sync-key.ts'
 
+type Course = Omit<Partition,'generation'>
 type Connection = Transport & {
+  status(request:Course):Promise<number>
   register(request:Partition):Promise<void>
   retire(request:Partition):Promise<void>
 }
+type Registration = Partition & {learnerId:string;deviceId:string}
+const hex = (value:unknown):value is string => typeof value==='string' && /^[A-F0-9]{64}$/.test(value)
+const base64 = (bytes:ArrayBuffer)=>btoa(String.fromCharCode(...new Uint8Array(bytes)))
+const matches = (a:Partition,b:Course & {generation?:number})=>a.version===b.version && a.language===b.language &&
+  a.courseId===b.courseId && a.generation===b.generation
 
-export function localSync(learnerId:string, deviceId:string, token:string, session:AbortSignal):Connection {
+export function localSync(learnerId:string, deviceId:string, token:string, session:AbortSignal,
+  keyFor = deviceKey):Connection {
   const origin = location.origin
   if (!/^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(origin) || !learnerId || !deviceId || !token) throw new SyncError('invalid')
 
@@ -24,15 +33,22 @@ export function localSync(learnerId:string, deviceId:string, token:string, sessi
     }
   }
 
-  let registered = false
-  async function send<T extends Partition>(operation:string, message:Partition):Promise<T> {
+  let registered:(Partition & {ticket:string})|undefined
+  session.addEventListener('abort',()=>{ registered=undefined },{once:true})
+
+  async function send<T extends Partition>(operation:string,message:Course & {generation?:number}):Promise<T> {
     if (session.aborted) throw new SyncError('expired')
-    if (operation!=='register' && !registered) throw new SyncError('invalid')
+    if (message.version!==1) throw new SyncError('invalid')
+    const enrol = operation==='challenge' || operation==='register'
+    const headers:Record<string,string> = {'Content-Type':'application/json',Authorization:'Bearer '+token}
+    if (!enrol && operation!=='status') {
+      if (!registered || !matches(registered,message)) throw new SyncError('invalid')
+      headers['X-Learner-Device-Ticket'] = registered.ticket
+    }
     let reply:Response
     try {
       reply = await fetch(origin+'/v1/sync/'+operation,{
-        method:'POST',mode:'same-origin',redirect:'error',cache:'no-store',credentials:'omit',
-        headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+        method:'POST',mode:'same-origin',redirect:'error',cache:'no-store',credentials:'omit',headers,
         signal:AbortSignal.any([session,AbortSignal.timeout(30000)]),
         body:JSON.stringify(message)
       })
@@ -42,31 +58,51 @@ export function localSync(learnerId:string, deviceId:string, token:string, sessi
     const data = await reply.json().catch(()=>undefined)
     if (session.aborted) throw new SyncError('expired')
     if (!reply.ok) {
+      if (reply.status===403 && data?.issue==='expired') throw new SyncError('expired')
       if (reply.status===409 && (data?.issue==='stale' || data?.issue==='conflict')) throw new SyncError(data.issue)
       // Clearing the local partition requires an explicit retirement response.
-      if (reply.status===410 && data?.issue==='deleted') {
-        if (operation==='register') {
-          if (data.version!==1 || data.learnerId!==learnerId || data.deviceId!==deviceId ||
-              data.language!==message.language || data.courseId!==message.courseId ||
-              data.generation!==message.generation) throw new SyncError('invalid')
-          await retireStored(message)
+      if (reply.status===410 && data?.issue==='deleted' && operation!=='status') {
+        if (enrol) {
+          if (data.learnerId!==learnerId || data.deviceId!==deviceId || !matches(data,message))
+            throw new SyncError('invalid')
+          await retireStored(data)
         }
         throw new SyncError('deleted')
       }
       throw new SyncError('invalid')
     }
     if (data?.version!==1 || data.language!==message.language || data.courseId!==message.courseId ||
-        data.generation!==message.generation) throw new SyncError('invalid')
+        !Number.isSafeInteger(data.generation) || data.generation<=0 ||
+        (operation!=='status' && data.generation!==message.generation) ||
+        ((enrol || operation==='status') && data.learnerId!==learnerId) ||
+        (enrol && data.deviceId!==deviceId)) throw new SyncError('invalid')
     return data
   }
 
   return {
     learnerId,
-    async register(message) {
-      registered = false
-      const result = await send<Partition & {learnerId:string;deviceId:string}>('register',message)
-      if (result.learnerId!==learnerId || result.deviceId!==deviceId) throw new SyncError('invalid')
-      registered = true
+    // Only a brand new device discovers the generation. Never rebase an
+    // existing journal or a pending upload after an account reset.
+    async status({version,language,courseId}) {
+      return (await send<Partition>('status',{version,language,courseId})).generation
+    },
+    async register({version,language,courseId,generation}) {
+      registered = undefined
+      const request = {version,language,courseId,generation,deviceId}
+      const {challenge} = await send<Registration & {challenge:string}>('challenge',request)
+      if (!hex(challenge)) throw new SyncError('invalid')
+      let publicKey:string, signature:string
+      try {
+        const pair = await keyFor([learnerId,language,courseId,deviceId])
+        if (session.aborted || pair.privateKey.extractable) throw new SyncError('invalid')
+        publicKey = base64(await crypto.subtle.exportKey('spki',pair.publicKey))
+        signature = base64(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},pair.privateKey,
+          new TextEncoder().encode('Aobane sync v1\n'+challenge)))
+      } catch { throw new SyncError(session.aborted ? 'expired' : 'invalid') }
+      const proof = {...request,challenge,publicKey,signature}
+      const {ticket} = await send<Registration & {ticket:string}>('register',proof)
+      if (!hex(ticket)) throw new SyncError('invalid')
+      registered = {version,language,courseId,generation,ticket}
     },
     async retire(message) { await send('retire',message) },
     push:message=>send<Ack>('push',message),
