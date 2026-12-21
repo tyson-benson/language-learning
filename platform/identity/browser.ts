@@ -9,6 +9,7 @@ declare const PROFILE_AUTH: {
   authority: string
   clientId: string
   apiId: string
+  journalScope?: string
 }
 
 export async function prepare(): Promise<SignIn> {
@@ -22,5 +23,5 @@ export async function prepare(): Promise<SignIn> {
     cache: {cacheLocation: BrowserCacheLocation.MemoryStorage}
   })
   await client.initialize()
-  return signIn(client, apiOrigin, 'api://' + apiId + '/profile.readwrite')
+  return signIn(client, apiOrigin, 'api://' + apiId + '/profile.readwrite', PROFILE_AUTH.journalScope)
 }

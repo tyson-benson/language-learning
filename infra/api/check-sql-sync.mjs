@@ -23,6 +23,7 @@ const {outputFiles} = await build({
     export {activityStore} from './platform/sync/activity-store.ts'
     export {openActivity} from './platform/sync/activity.ts'
     export {SyncError} from './platform/sync/protocol.ts'
+    export {showHistory} from './platform/sync/history.ts'
     export {localSync} from './infra/api/local-sync.ts'
     export {deviceKey} from './infra/api/sync-key.ts'
   `},
@@ -250,6 +251,85 @@ async function checkStudyReset() {
   console.log('SQL browser reset passed. Two retired devices, intact guest save and one new grade on both fresh devices.')
 }
 
+// The real HTTPS client runs unmodified. Intercept the reserved test
+// origin and forward only journal calls to the disposable local Function.
+async function checkAccountHistory() {
+  let pushes = 0
+  const makeTab = async ()=>{
+    const page = await profile()
+    page.setDefaultTimeout(8000)
+    await page.route('https://history.example.test/api/v1/sync/*',async route=>{
+      const req = route.request()
+      const op = new URL(req.url()).pathname.split('/').at(-1)
+      const headers = {'access-control-allow-origin':origin,'access-control-allow-methods':'POST',
+        'access-control-allow-headers':'authorization, content-type, x-learner-device-ticket'}
+      if (req.method()==='OPTIONS') return route.fulfill({status:204,headers})
+      const auth = await req.headerValue('authorization')
+      if (req.method()!=='POST' || !['status','challenge','register','pull','push'].includes(op) ||
+          auth!=='Bearer '+config.preview || await req.headerValue('cookie')) {
+        unexpected++
+        return route.abort()
+      }
+      if (op==='push') pushes++
+      const ticket = await req.headerValue('x-learner-device-ticket')
+      const reply = await fetch(origin+'/v1/sync/'+op,{
+        method:'POST',redirect:'error',body:req.postDataBuffer(),
+        headers:{'content-type':'application/json',authorization:auth,...(ticket?{'x-learner-device-ticket':ticket}:{})}
+      })
+      await route.fulfill({status:reply.status,headers,contentType:'application/json',body:await reply.text()})
+    })
+    await page.addScriptTag({content:outputFiles[0].text})
+    return page
+  }
+  async function connect(page,source) {
+    await page.evaluate(async ({token,learnerId,source})=>{
+      window.Learning = Test.Learning
+      window.source = source
+      window.login = new AbortController()
+      const identity = {apiOrigin:'https://history.example.test',session:login.signal,token:async()=>token}
+      const host = document.body.appendChild(document.createElement('section'))
+      await Test.showHistory(host,identity,learnerId,{syncSource:async()=>window.source})
+    },{token:config.preview,learnerId:config.previewId,source})
+    return page.locator('[data-account-progress]')
+  }
+  const first = await makeTab()
+  const source = await grade(first,'71-81',early,true)
+  const summary = await connect(first,source)
+  const click = name=>first.getByRole('button',{name,exact:true}).click()
+  assert.match(await summary.innerText(),/Sessions complete 0 · Reviews 0/)
+  await click('Preview guest activity')
+  assert.match(await first.locator('[data-history-preview]').innerText(),/Sessions complete 1 · Reviews 5/)
+  await click('Cancel')
+  await click('Preview guest activity')
+  const updated = await grade(first,'71-81',late)
+  await first.evaluate(next=>{ window.source = next },updated)
+  const before = await guestData(first)
+  await click('Copy guest activity')
+  await first.getByText(/The guest save changed/).waitFor()
+  assert.equal(pushes,0)
+  for (let i=0;i<2;i++) {
+    await click('Preview guest activity')
+    await click('Copy guest activity')
+    await first.getByText(/Guest activity copied/).waitFor()
+    assert.match(await summary.innerText(),/Sessions complete 1 · Reviews 6 · Attempts 1 · Audio bookmarks 1/)
+  }
+  assert.equal(pushes,1)
+  const expected = await summary.innerText()
+  assert.deepEqual(await guestData(first),before)
+  await first.evaluate(()=>login.abort())
+  assert.equal(await summary.count(),0)
+  const fresh = await makeTab()
+  await fresh.clock.setFixedTime(late)
+  const recovered = await connect(fresh)
+  assert.equal(await recovered.innerText(),expected)
+  assert.equal(await fresh.evaluate(()=>localStorage.length),0)
+  await fresh.getByRole('button',{name:'Disconnect'}).click()
+  assert.equal(await recovered.count(),0)
+  await first.context().close()
+  await fresh.context().close()
+  console.log('SQL consent and recovery passed. Cancel and stale preview sent nothing. Duplicate confirmation sent one batch. Fresh browser recovered six reviews.')
+}
+
 try {
   const phone = await profile(), laptop = await profile()
   await checkKeyRace(phone)
@@ -322,6 +402,7 @@ try {
   await checkStudyReset()
   assert.deepEqual(await recover(replacement),shared)
   assert.deepEqual(await guestData(phone),lastSave)
+  await checkAccountHistory()
   assert.equal(unexpected,0)
   console.log('SQL browser sync passed. Four events, one baseline, unchanged receipts, six reviews, replacement recovery and device retirement.')
 } finally { await browser.close() }

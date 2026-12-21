@@ -170,7 +170,7 @@ IndexedDB client and real HTTP requests on the loopback interface. Inputs
 are synthetic lesson snapshots and actions. The preceding lesson-screen
 test covers the Angular controls.
 
-The [test host](../api/Learner.Api.Tests/JournalBrowserTests.cs) enrols two
+The [test host](../api/Learner.Api.Tests/JournalBrowserTests.cs) enrols three
 learners using the profile API, issues short-lived test credentials and
 listens on a random port on 127.0.0.1. This host calls the same
 [journal Function](learner-api.md#study-history) as the release package. It checks the signed
@@ -178,6 +178,12 @@ subject, issuer, tenant, client, profile permission and a separate
 `journal.sync` scope. The short-lived tokens simulate delegated sign-in.
 Neither Azure site includes the loopback transport. The Functions
 route defaults to disabled.
+
+The [account history view](identity.md#optional-study-history-build) also
+runs in separate browser profiles. Playwright forwards its HTTPS requests
+on a reserved test origin to this local host. The test checks cancellation,
+a stale preview, repeat confirmation, sign-out and clean-device recovery.
+This covers the client and SQL without measuring live Azure CORS or consent.
 
 A fresh browser asks SQL for the enrolled learner's current study generation.
 Returning browsers keep the generation attached to their saved work. The

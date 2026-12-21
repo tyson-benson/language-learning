@@ -40,6 +40,7 @@ public partial class ProfileTests
         var learnerId = await Enrol("River");
         var otherId = await Enrol("Fern");
         Assert.NotEqual(learnerId, otherId);
+        var previewId = await Enrol("Maple");
 
         // Never use inherited endpoints, external discovery or a supplied database.
         var builder = WebApplication.CreateSlimBuilder();
@@ -110,7 +111,7 @@ public partial class ProfileTests
             Assert.StartsWith("http://127.0.0.1:", origin);
             var sessions = new
             {
-                origin, learnerId, otherId, resetKey,
+                origin, learnerId, otherId, resetKey, previewId, preview = JournalToken("Maple"),
                 phone = JournalToken("River"), laptop = JournalToken("River"),
                 replacement = JournalToken("River"), other = JournalToken("Fern"),
                 sleeping = JournalToken("Fern"), fresh = JournalToken("Fern"),
@@ -119,6 +120,7 @@ public partial class ProfileTests
             var output = await RunNode(root!, "infra/api/check-sql-sync.mjs", JsonSerializer.Serialize(sessions), ct);
             Assert.Contains("SQL device renewal passed", output);
             Assert.Contains("SQL browser sync passed", output);
+            Assert.Contains("SQL consent and recovery passed", output);
             Assert.Contains("SQL browser reset passed", output);
             Assert.Contains("SQL device enrolment passed", output);
             Console.WriteLine(output);

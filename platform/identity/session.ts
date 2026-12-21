@@ -2,7 +2,12 @@ import {CacheLookupPolicy, type AccountInfo, type IPublicClientApplication} from
 import type {DemoSession} from '../sync/demo.ts'
 import type {ProfileStore} from '../profile/store.ts'
 
+export type History = {
+  verified(learnerId:string):void
+  open(host:HTMLElement, store:Pick<import('../guest-store.ts').WrappedStore,'syncSource'>):Promise<void>
+}
 export type Identity = {
+  history?: History
   demo?: never
   apiOrigin: string
   session: AbortSignal
@@ -18,6 +23,7 @@ export type SignIn = {
 
 // Demo sessions have neither an API address nor a token provider.
 export type DemoIdentity = Pick<Identity,'session' | 'expire'> & {
+  history?: never
   demo:string
   store:ProfileStore
   openSync(update:()=>void):DemoSession
@@ -34,8 +40,8 @@ type Client = Pick<IPublicClientApplication, 'loginPopup' | 'acquireTokenSilent'
 
 // One dialog owns one memory-only client. Pin every silent request to the
 // account selected in its popup. Never choose the first account in a cache.
-export function signIn(client: Client, apiOrigin: string, scope: string): SignIn {
-  const scopes = [scope]
+export function signIn(client: Client, apiOrigin: string, scope: string, journalScope?: string): SignIn {
+  const scopes = journalScope ? [scope,journalScope] : [scope]
   let active: {account: AccountInfo; controller: AbortController} | undefined
   let clearing: Promise<void> | undefined
   let disposed = false

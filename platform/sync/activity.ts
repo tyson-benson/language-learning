@@ -13,6 +13,7 @@ type Options = {
   transport:Transport
   schedule:Schedule
   store?:ReturnType<typeof activityStore>
+  onResume?:()=>void
 }
 
 function check(valid:boolean): asserts valid {
@@ -48,8 +49,7 @@ function verify(state:LocalJournal, scope:LearningScope, device:string) {
   }
 }
 
-// Requires an explicit, session-bound transport. The staging profiles never
-// open this store. Only the isolated browser rehearsal supplies a connection.
+// The caller supplies a session-bound transport for one verified enrolment.
 export async function openActivity(options:Options) {
   const {session,device,generation,transport,schedule} = options
   const scope = {...options.scope}
@@ -74,7 +74,9 @@ export async function openActivity(options:Options) {
   let failure:Issue | undefined
   let tail = Promise.resolve()
   let saving = false
-  const resume = () => { void sync().catch(()=>{}) }
+  const resume = () => {
+    void sync().catch(()=>{}).then(()=>{ if (!session.aborted) options.onResume?.() })
+  }
   const client = new Device(state,transport,session,undefined,Date.now,resume)
   function guard() {
     session.throwIfAborted()
