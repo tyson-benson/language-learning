@@ -191,6 +191,9 @@ export async function checkPlayer(browser, engine, base, serveMedia, classicBase
       const pair = transcript.locator('[data-pair="5"]')
       const ending = pair.locator('.wg-ja .wg-token').filter({hasText:'です'})
       assert.deepEqual(await pair.locator('.wg-spoken').allTextContents(),['です',"'m"])
+      // Focusing a transcript word scrolls it into view. Keep the pointer
+      // outside the text so a hover cannot reopen the card after Escape.
+      await page.mouse.move(0,0)
       await ending.focus()
       await seek(page,'17')
       assert.ok(await ending.evaluate(el=>el===document.activeElement),'A word change must preserve the focused transcript token')
