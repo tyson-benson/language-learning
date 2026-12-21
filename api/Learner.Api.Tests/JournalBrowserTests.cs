@@ -61,10 +61,20 @@ public partial class ProfileTests
             var worker = operation switch { "challenge" => challenges, "register" => registrations, _ => activity };
             return worker.Handle(request, operation);
         });
-        // The fixture controller alone can advance Fern's study generation.
+        // Only the fixture controller can expire tickets or reset Fern.
         // This key stays in the Node process and never reaches a browser.
         var resetKey = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
         var fern = new SqlJournal(db.ConnectionString, Issuer, "Fern", "ja", "ja-aobane");
+        host.MapPost("/fixture/expire-tickets", async Task<IResult> (HttpRequest request) =>
+        {
+            if (request.Headers["X-Fixture-Reset"] != resetKey) return Results.Unauthorized();
+            await db.ExecuteAsync("""
+                UPDATE dbo.LearnerDeviceSession SET ExpiresAt = DATEADD(second, -1, SYSUTCDATETIME())
+                WHERE PublicKey IS NOT NULL;
+                IF @@ROWCOUNT < 2 THROW 51032, 'Expected two connected devices.', 1;
+                """);
+            return Results.NoContent();
+        });
         host.MapPost("/fixture/reset-fern", async Task<IResult> (HttpRequest request) =>
         {
             if (request.Headers["X-Fixture-Reset"] != resetKey) return Results.Unauthorized();
@@ -86,6 +96,7 @@ public partial class ProfileTests
                 peer = JournalToken("Fern")
             };
             var output = await RunNode(root!, "infra/api/check-sql-sync.mjs", JsonSerializer.Serialize(sessions), ct);
+            Assert.Contains("SQL device renewal passed", output);
             Assert.Contains("SQL browser sync passed", output);
             Assert.Contains("SQL browser reset passed", output);
             Assert.Contains("SQL device enrolment passed", output);

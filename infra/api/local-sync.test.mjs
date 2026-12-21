@@ -15,8 +15,8 @@ function setup(t) {
   const location = {origin}
   Object.defineProperty(globalThis,'location',{configurable:true,value:location})
   t.after(()=>{ login.abort(); delete globalThis.location })
-  const keyFor = t.mock.fn(async ()=>crypto.subtle.generateKey(
-    {name:'ECDSA',namedCurve:'P-256'},false,['sign','verify']))
+  const pair = crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},false,['sign','verify'])
+  const keyFor = t.mock.fn(()=>pair)
   const open = ()=>localSync('test','11-22','test-session',login.signal,keyFor)
   const client = open()
   const responses = []
@@ -108,7 +108,7 @@ test('only explicit retirement clears local work and expired sessions cannot sen
   await client.register(scope)
   for (const [status,body,issue] of [
     [410,'invalid','invalid'], [400,'deleted','invalid'], [503,'deleted','offline'],
-    [403,'expired','expired'], [409,'conflict','conflict'], [409,'stale','stale'], [401,'expired','expired'], [410,'deleted','deleted']
+    [403,'invalid','invalid'], [409,'conflict','conflict'], [409,'stale','stale'], [401,'expired','expired'], [410,'deleted','deleted']
   ]) {
     reply({issue:body},status)
     await assert.rejects(client.pull(page),{issue})
@@ -116,4 +116,69 @@ test('only explicit retirement clears local work and expired sessions cannot sen
   login.abort()
   await assert.rejects(client.retire(scope),{issue:'expired'})
   assert.equal(send.mock.callCount(),10)
+})
+
+test('reconnect renews the same device once and resends the original batch',async t=>{
+  const {send,client,reply} = setup(t)
+  reply({...registration,challenge})
+  reply({...registration,ticket})
+  await client.register(scope)
+  const next = 'EF'.repeat(32)
+  reply({issue:'expired'},403)
+  reply({...registration,challenge:'FA'.repeat(32)})
+  reply({...registration,ticket:next})
+  const ack = {...scope,receipts:[{eventId:'11-22:1',cursor:'1',receivedAt:300}]}
+  reply(ack)
+  const request = {...scope,after:0,events:[{eventId:'11-22:1'}]}
+  const upload = client.push(request)
+  request.events.length = 0
+  assert.deepEqual(await upload,ack)
+  assert.deepEqual(send.mock.calls.map(c=>c.arguments[0].split('/').at(-1)),
+    ['challenge','register','push','challenge','register','push'])
+  const [,first,oldBatch,renew,second,newBatch] = send.mock.calls.map(c=>c.arguments[1])
+  assert.equal(renew.headers['X-Learner-Device-Ticket'],undefined)
+  assert.equal(second.headers['X-Learner-Device-Ticket'],undefined)
+  assert.equal(JSON.parse(second.body).publicKey,JSON.parse(first.body).publicKey)
+  assert.equal(oldBatch.headers['X-Learner-Device-Ticket'],ticket)
+  assert.equal(newBatch.headers['X-Learner-Device-Ticket'],next)
+  assert.equal(oldBatch.body,newBatch.body)
+  assert.equal(JSON.parse(newBatch.body).events.length,1)
+})
+
+test('concurrent reads share one proof, stop after the retry and never replay retirement',async t=>{
+  const {send,client,reply,keyFor} = setup(t)
+  reply({...registration,challenge})
+  reply({...registration,ticket})
+  await client.register(scope)
+  reply({issue:'expired'},403)
+  reply({issue:'expired'},403)
+  reply({...registration,challenge})
+  reply({...registration,ticket:'EF'.repeat(32)})
+  reply({issue:'expired'},403)
+  reply({issue:'expired'},403)
+  await Promise.all([client.pull(page),client.pull(page)].map(p=>assert.rejects(p,{issue:'expired'})))
+  assert.equal(keyFor.mock.callCount(),2)
+  reply({issue:'expired'},403)
+  await assert.rejects(client.retire(scope),{issue:'expired'})
+  assert.equal(send.mock.callCount(),9)
+})
+
+test('a failed renewal preserves the partition and a verified reset prevents replay',async t=>{
+  const {send,client,reply} = setup(t)
+  reply({...registration,challenge})
+  reply({...registration,ticket})
+  await client.register(scope)
+  for (const [failure,status,issue] of [
+    [{issue:'offline'},503,'offline'],
+    [{issue:'expired'},401,'expired'],
+    [{...registration,challenge,generation:2},200,'invalid'],
+    [{...registration,issue:'deleted',learnerId:'other'},410,'invalid'],
+    [{...registration,issue:'deleted'},410,'deleted']
+  ]) {
+    reply({issue:'expired'},403)
+    reply(failure,status)
+    await assert.rejects(client.pull(page),{issue})
+  }
+  assert.equal(send.mock.callCount(),12)
+  assert.ok(send.mock.calls.every(c=>!c.arguments[0].endsWith('/status')))
 })

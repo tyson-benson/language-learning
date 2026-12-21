@@ -196,8 +196,10 @@ and deployment ID. It does not rely on sticky sessions.
 
 Push, pull and self-retirement require both that ticket and a valid bearer
 token. A restarted worker in the same deployment can finish an upload.
-Ticket expiry or a new deployment ID requires fresh proof with the same
-key. Preserve queued work on expiry or failed proof. The
+When SQL rejects an expired ticket, the browser proves possession of the
+same device key and retries the original push or pull once. Concurrent
+requests share one renewal. An expired sign-in stops sync and preserves
+queued work. Renewal never advances a generation or retries retirement. The
 [worker checks](../api/Learner.Api.Tests/JournalWorkerTests.cs) also
 race two registrations, retry a committed upload after a lost response
 and try the old ticket against an isolated restore.
@@ -206,8 +208,9 @@ and try the old ticket against an isolated restore.
    card at stage 1. Its guest writer saves a Good grade, a supported attempt
    and an audio bookmark. A laptop grades the same card a minute later and
    reaches SQL first.
-2. The phone catches up, uploads its summary and three events, loses the
-   response and reloads. The same batch must receive the original receipts.
+2. Expire both device tickets while the phone is offline. The phone
+   renews its ticket, catches up, uploads its summary and three events,
+   loses the response and reloads. The same batch must receive the original receipts.
    Repeating the copy must leave both guest saves unchanged.
 3. Both journals and a fresh browser must show six reviews, a card at
    stage 3 due seven days after the later grade and the same four events.
@@ -218,7 +221,7 @@ and try the old ticket against an isolated restore.
    The other learner can use the same device ID without seeing the first history.
 5. For the other learner, sync three events and a summary to a phone and a
    laptop. Close the laptop page and queue a new grade offline on the phone.
-   Reset the account's study history from the test controller. An unauthorised
+   Expire the tickets and reset the account's study history from the test controller. An unauthorised
    request must fail. The controller can only reset that one test learner.
 6. Reconnect the phone and reopen the laptop. The old account copies are
    retired, including the unsent grade. The separate guest save on the phone
