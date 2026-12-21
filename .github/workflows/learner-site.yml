@@ -3,13 +3,13 @@ name: Publish the staging studio
 on:
   pull_request:
     branches: [main]
-    paths: ['.github/workflows/learner-site.yml', 'infra/api/*site*', 'platform/identity/**', 'tools/build-identity.mjs']
+    paths: ['.github/workflows/learner-site.yml', 'infra/api/*site*', 'infra/api/check-demo.mjs', 'platform/learner/**', 'platform/profile/**', 'platform/identity/**', 'tools/build-identity.mjs']
   workflow_dispatch:
     inputs:
       mode:
         description: Choose guest to remove the staging sign-in build
         type: choice
-        options: [guest, identity]
+        options: [guest, demo, identity]
         default: guest
         required: true
 
@@ -42,6 +42,12 @@ jobs:
           node infra/api/check-site.mjs guest --local
           npx playwright install --with-deps chromium
           node tools/check-profile-preview.mjs
+      - name: Check simulated switching without an API or external sign-in
+        if: github.event_name == 'pull_request' || inputs.mode == 'demo'
+        run: |
+          LEARNER_DEMO=1 npm run build
+          node infra/api/check-site.mjs demo --local
+          node infra/api/check-demo.mjs
       - name: Check the optional identity build
         if: github.event_name == 'pull_request' || inputs.mode == 'identity'
         env:
@@ -70,7 +76,7 @@ jobs:
 
   publish:
     needs: package
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && (inputs.mode == 'guest' || inputs.mode == 'identity')
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && (inputs.mode == 'guest' || inputs.mode == 'demo' || inputs.mode == 'identity')
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
@@ -113,3 +119,22 @@ jobs:
         env:
           MODE: ${{ inputs.mode }}
         run: node infra/api/check-site.mjs "$MODE"
+
+  verify-demo:
+    needs: publish
+    if: inputs.mode == 'demo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+      - name: Verify the two demo profiles in a fresh Azure browser session
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium
+          node infra/api/check-demo.mjs --live

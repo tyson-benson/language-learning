@@ -1,5 +1,5 @@
-// Only read assets from this one staging site. The guest and identity builds
-// share the Angular bundles but differ in their opt-in sign-in entry points.
+// Only read assets from this one staging site. Guest, simulated and real
+// sign-in builds share the Angular bundles but have different entry points.
 import {createHash} from 'node:crypto'
 import {readFileSync,readdirSync} from 'node:fs'
 import {join} from 'node:path'
@@ -38,6 +38,8 @@ function localAssets(mode,read,list) {
   const index = add('index.html')
   const tags = index.match(/<script id="learning-shell"[^>]*>/g)
   if (tags?.length!==1 || index.includes('name="learning-media"')) throw Error()
+  if ((index.match(/\sdata-identity\s*=/gi) ?? []).length!==(mode==='guest'?0:1)) throw Error()
+  if (mode!=='demo' && /demo-[^"'\s>]*\.js/i.test(index)) throw Error()
   const [tag] = tags
   script(tag,'src','studio')
   script(tag,'data-dashboard','dashboard')
@@ -59,10 +61,19 @@ function localAssets(mode,read,list) {
     }
     if (!safeCallback(headers)) throw Error()
   } else {
-    if (/data-identity|profile-redirect|identity-.*\.js/i.test(index)) throw Error()
+    if (/profile-redirect|identity-[^"'\s>]*\.js/i.test(index)) throw Error()
+    if (mode==='demo') {
+      const demo = script(tag,'data-identity','demo')
+      const origin = '"'+stage+'"'
+      if (!demo.includes(origin) || /https?:\/\//i.test(demo.replaceAll(origin,''))) throw Error()
+      for (const bytes of assets.values()) {
+        if (/\.azurewebsites\.net\b|\.ciamlogin\.com\b|login\.microsoftonline\.com\b|msal|profile-redirect/i.test(bytes.toString('utf8')))
+          throw Error()
+      }
+    } else if (/data-identity/i.test(index)) throw Error()
     assets.set(callback,null) // Azure must also have removed the previous callback.
   }
-  if (list().some(file=>/^(identity-|profile-redirect)/i.test(file) && !assets.get(file))) throw Error()
+  if (list().some(file=>/^(demo-|identity-|profile-redirect|msal[.-])/i.test(file) && !assets.get(file))) throw Error()
   return assets
 }
 
@@ -90,7 +101,7 @@ async function verify(file,expected,request) {
 export async function checkSite(args,{request=fetch,pause=sleep,
   read=file=>readFileSync(join(root,file)),list=()=>readdirSync(root)}={}) {
   const [mode,option] = args
-  if (!['guest','identity'].includes(mode) || !(args.length===1 || (args.length===2 && option==='--local')))
+  if (!['guest','demo','identity'].includes(mode) || !(args.length===1 || (args.length===2 && option==='--local')))
     return {ok:false,failure:{code:'arguments'}}
   let assets
   try { assets = localAssets(mode,read,list) }

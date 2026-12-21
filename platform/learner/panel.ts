@@ -5,7 +5,7 @@ import type {AobaneReader} from '../aobane/adapter.ts'
 import {inspectProgress, InvalidProgress, type RecoveryContext} from '../aobane/recovery.ts'
 import type {Candidate, Recovery, WrappedStore} from '../guest-store.ts'
 import {LearnerProfile, type ProfileContext} from '../profile/profile.ts'
-import type {Identity, SignIn} from '../identity/session.ts'
+import type {ProfileIdentity, ProfileProvider} from '../identity/session.ts'
 import {previewGuest, type GuestPreview} from './guest-preview.ts'
 
 export type Panel = 'profile' | 'recovery'
@@ -19,7 +19,7 @@ type Preview = {
   candidate: Candidate; label: string; summary: Summary; same: boolean
   before?: Summary; beforeLabel: string; afterLabel: string
 }
-type Authenticate = () => Promise<SignIn>
+type Authenticate = () => Promise<ProfileProvider>
 
 @Component({
   selector: 'learner-panel',
@@ -35,8 +35,8 @@ class LearnerPanel implements OnDestroy {
   readonly preview = signal<Preview | undefined>(undefined)
   private current?: Summary
   private backup?: Summary
-  readonly identity = signal<Identity | undefined>(undefined)
-  readonly provider = signal<SignIn | undefined>(undefined)
+  readonly identity = signal<ProfileIdentity | undefined>(undefined)
+  readonly provider = signal<ProfileProvider | undefined>(undefined)
   readonly guest = signal<GuestPreview | {status:'loading'} | undefined>(undefined)
   readonly profile = computed<ProfileContext>(() => {
     const identity = this.identity()
@@ -92,22 +92,23 @@ class LearnerPanel implements OnDestroy {
     } finally { this.busy.set(false) }
   }
 
-  async signIn(client: SignIn) {
+  async signIn(client: ProfileProvider, name?: string) {
     this.busy.set(true)
     this.error.set('')
     try {
-      const identity = await client.login()
+      const identity = await client.login(name)
       if (this.disposed) return
       this.identity.set(identity)
       identity.session.addEventListener('abort', () => {
         this.guest.set(undefined)
         this.identity.set(undefined)
-        if (!this.busy()) this.error.set('Session ended. Sign in again to reopen your test profile.')
+        if (!this.busy()) this.error.set(identity.demo ? 'Demo session ended. Choose a profile to try again.'
+          : 'Session ended. Sign in again to reopen your test profile.')
       }, {once:true})
     } catch { this.error.set('Sign-in did not finish. Your guest profile is still available.') }
     finally { this.busy.set(false) }
   }
-  async signOut(client: SignIn) {
+  async signOut(client: ProfileProvider) {
     this.busy.set(true)
     this.error.set('')
     try { await client.logout() }
@@ -115,7 +116,7 @@ class LearnerPanel implements OnDestroy {
     finally { this.busy.set(false) }
   }
 
-  async toggleGuest(account: Identity) {
+  async toggleGuest(account: ProfileIdentity) {
     if (account !== this.identity() || account.session.aborted || this.disposed) return
     if (this.guest()) {
       this.guest.set(undefined)

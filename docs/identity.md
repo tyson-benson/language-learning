@@ -6,6 +6,26 @@ The API's test store can lose every profile on a restart. Course saves, review
 cards, backups and recordings stay on the device. Signing in does not transfer
 guest work or make a shared browser's guest data private.
 
+## Try simulated learners on Azure
+
+Open the [staging studio](https://victorious-pond-040e23300.6.azurestaticapps.net/)
+and choose **Learner profile**. Use sample details only. Anyone with this tab
+can try either learner. The [public studio](https://purple-stone-0a8e48d00.3.azurestaticapps.net/)
+keeps the guest experience.
+
+1. Choose **Try River**, enrol in Aobane, select *The badge mix-up* and save.
+2. Sign out and choose **Try Fern**. Check that Fern has no enrolment.
+3. Choose **Expire session**, then **Try River** to recover the saved choice.
+4. Reload the page to discard both demo profiles. Opening a lesson as a guest
+   also leaves the page and clears the demo. Guest course activity stays in
+   the browser, including any lessons opened as a guest.
+
+The **demo** workflow option bundles an in-memory provider limited to the
+staging origin. It uses no identity registration, popups, API calls or
+persistent account storage. The profile data lives only in the current
+document. The sign-in tests below remain separate. To remove the demo,
+publish **guest**. No API deployment is needed.
+
 ## Configure a separate staging tenant
 
 1. In Microsoft Entra External ID, [register two applications](https://learn.microsoft.com/entra/identity-platform/quickstart-register-app).

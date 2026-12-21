@@ -91,7 +91,9 @@ It grants no permission to edit the worker configuration, production site,
 course storage or budget. The deployed site is public. Use only test data.
 
 On **main**, run **Publish the staging studio** manually. The guest option
-also serves as rollback. It needs no API or registration. For **identity**,
+also serves as rollback. The **demo** option enables [two simulated learners](../../docs/identity.md#try-simulated-learners-on-azure)
+and checks their isolation in Chromium before and after publishing. Neither
+option needs an API or registration. For **identity**,
 configure the [external directory and API](../../docs/identity.md) first and set
 these repository variables to the public identifiers of the test registrations.
 
@@ -104,7 +106,7 @@ these repository variables to the public identifiers of the test registrations.
 Keep the subscription directory and publisher IDs in the existing Actions
 secrets. These are separate from the browser settings. The identity workflow
 requires the test API to reject anonymous access with HTTP 401 before publishing.
-Both modes bundle their own course files. A separate job signs in, checks the
+Each mode bundles its own course files. A separate job signs in, checks the
 exact Free site, masks its token and passes it directly to the deployment
 action. It checks deployed bytes and verifies the sign-in callback is present
 only for the identity build. A failed verification may follow a successful
