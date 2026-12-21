@@ -22,6 +22,7 @@ td:last-child{background:var(--tint);color:var(--teal);font-weight:700}
 [data-sync-demo] h3{font-size:18px;margin:0 0 8px}
 [data-sync-demo] p{margin:6px 0 10px}
 .devices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-top:14px}
+.devices>div>.btn{width:100%;white-space:normal;line-height:1.25}
 [data-device]{padding:14px;border:1px solid var(--line);border-radius:14px;min-width:0;font-size:15px;font-variant-numeric:tabular-nums}
 .device-name,.links{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 8px}
 .device-name span,[data-device] label{font-size:14px;color:var(--muted)}

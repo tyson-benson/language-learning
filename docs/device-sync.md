@@ -2,7 +2,7 @@
 
 This [#1292](https://github.com/tyson-benson/language-learning/issues/1292) rehearsal runs
 inside the [staging studio](https://victorious-pond-040e23300.6.azurestaticapps.net/).
-The two devices, signed-in queues and server are simulated in one tab.
+The phone, laptop and server are simulated inside the browser.
 The public studio remains guest-only. No profile, study history, identity
 token or recording is sent to a server.
 
@@ -24,8 +24,40 @@ token or recording is sent to a server.
 
 Closing the dialog ends the login. The demo journals survive another
 login to the same profile in this tab. Reloading or leaving the page
-discards all simulated state. Publishing the staging workflow in **guest**
-mode removes the demo entry point.
+discards this temporary session and any guest copy. Publishing the staging
+workflow in **guest** mode removes the demo entry point. It does not erase
+saved samples from browsers.
+
+## Rehearse restart recovery
+
+After enrolment choose **Try saved device sync**. Anyone using this browser
+can access either demo learner. This option keeps only synthetic reviews,
+their study time, the simulated receipts and device sync state in a separate
+IndexedDB database. Profile edits, enrolments and guest imports stay out of it.
+
+1. Choose River. Take the phone offline and review once. Wait for **Queued**.
+   Review on the laptop and wait for **Synced**. Close the page.
+2. Reopen the site in the same browser profile. Choose Fern, enrol, save
+   and open saved sync. On a fresh run both devices show zero reviews.
+3. Switch back to River, enrol, save and open saved sync. The phone should
+   still be offline with one grade. Choose **Lose next reply**, reconnect
+   and reload while the phone is retrying.
+4. Return to River the same way. The phone retries its pending work when
+   online. Sync the laptop. Both devices should show two reviews, 60 seconds
+   and the same due date. Further retries leave those totals unchanged.
+5. Choose **Clear sample reviews** and **Confirm clear**. Only this learner's
+   samples are reset. Reopening a stale tab cannot bring them back.
+
+The [store](../platform/sync/review-store.ts) compares revisions inside a
+single write transaction per learner, language and course. A stale writer or
+a failed write stops the rehearsal and prompts the learner to reopen it.
+[Recovery](../platform/sync/saved-reviews.ts) verifies the event pairs,
+restores the original receipts in order and rebuilds each device from its
+cursor and pending events. The outbox is written before delivery and the
+receipt is written before the reply. Closing during **Saving…** can leave the
+previous committed state. Removing site data also removes these samples.
+This compact rehearsal rewrites one snapshot for each save. A production
+account with a large history will need incremental storage.
 
 ## Guest import
 
@@ -85,8 +117,8 @@ revision and a failed IndexedDB write. The [demo browser test](../infra/api/chec
 uses the real Angular build at 320 pixels with external and API requests
 blocked. The staging publisher repeats the test on Azure.
 
-Before enabling hosted sync, implement the authenticated transport and
-durable account queues, bind import and deletion generations to server
+Before enabling hosted sync, implement authenticated transport and durable
+queues for real activity, bind import and deletion generations to server
 storage, validate catalogue membership, and reconcile the SQL projection
 with deterministic grade replay. The existing SQL journal retains the
 original schedule from each observation. The shared replay calculation

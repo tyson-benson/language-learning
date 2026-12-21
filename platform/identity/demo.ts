@@ -3,7 +3,7 @@
 import {checkedProfile, newProfile, type Profile} from '../profile/model.ts'
 import type {DemoSignIn} from './session.ts'
 
-import {openDemo} from '../sync/demo.ts'
+import {openDemo,openSavedDemo} from '../sync/demo.ts'
 import type {Schedule} from '../sync/device.ts'
 
 declare const Learning: {nextReview:Schedule}
@@ -28,13 +28,20 @@ export async function prepare(): Promise<DemoSignIn> {
       const controller = active = new AbortController()
       const session = controller.signal
       let snapshot: Profile | undefined
+      const requireEnrolment = () => {
+        session.throwIfAborted()
+        if (!profiles.get(name)?.enrolments.some(e => e.course === 'ja-aobane' && e.language === 'ja'))
+          throw Error('Save enrolment first')
+      }
       return {
         demo:name, session,
         openSync(update) {
-          session.throwIfAborted()
-          if (!profiles.get(name)?.enrolments.some(e => e.course === 'ja-aobane' && e.language === 'ja'))
-            throw Error('Save enrolment first')
+          requireEnrolment()
           return openDemo(name,session,Learning.nextReview,update)
+        },
+        async openSavedSync(update) {
+          requireEnrolment()
+          return openSavedDemo(name,session,Learning.nextReview,update)
         },
         async expire() { if (active === controller) end() },
         store:{

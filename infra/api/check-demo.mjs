@@ -66,6 +66,8 @@ try {
       click:name=>panel.getByRole('button',{name,exact:true}).click(),
       reviews:count=>panel.locator('[data-reviews]').filter({hasText:new RegExp('^\\s*'+count+'\\s*$')}).waitFor(),
       status:label=>panel.locator('[data-status]').filter({hasText:label}).waitFor(),
+      online:value=>panel.getByText(value?'Online':'Offline',{exact:true}).waitFor(),
+      studied:seconds=>panel.getByText(new RegExp('\\b'+seconds+' s studied$')).waitFor(),
       due:()=>panel.locator('[data-due]').innerText()
     }
   }
@@ -89,6 +91,7 @@ try {
     assert.equal(await lesson.count(),0)
     assert.equal(await link.count(),0)
     assert.equal(await button('Try device sync').count(),0)
+    assert.equal(await button('Try saved device sync').count(),0)
     assert.equal(await sync.locator('[data-device]').count(),0)
     await checkLayoutAndStorage()
   }
@@ -112,6 +115,7 @@ try {
       assert.equal(await lesson.count(),0)
       assert.equal(await link.count(),0)
       assert.equal(await button('Try device sync').count(),0)
+      assert.equal(await button('Try saved device sync').count(),0)
       assert.equal(await sync.locator('[data-device]').count(),0)
       await checkLayoutAndStorage()
     }
@@ -226,7 +230,100 @@ try {
   assert.equal(await laptop.due(),await phone.due())
   await checkLayoutAndStorage()
   assert.ok(isDeepStrictEqual(await guestStorage(),saved),'An import changed guest storage')
+
+  // Compare all guest data within each page lifetime, after startup migration.
+  // Only the opt-in rehearsal may use its own separate IndexedDB database.
+  async function guestOnly() {
+    const origins = await guestStorage()
+    for (const entry of origins) {
+      if (entry.origin===site && entry.indexedDB)
+        entry.indexedDB = entry.indexedDB.filter(db=>db.name!=='language-learning.demo-sync.v1')
+    }
+    return origins
+  }
+  let original = await guestOnly()
+  async function restart(name) {
+    await page.reload()
+    await open()
+    original = await guestOnly()
+    await tryProfile(name)
+    await enrol()
+    await button('Try saved device sync').click()
+  }
+  async function emptyDevices() {
+    for (const device of [phone,laptop]) {
+      await device.reviews(0)
+      await device.studied(0)
+      await device.online(true)
+    }
+    await checkLayoutAndStorage()
+  }
+
+  // River's guest import and extra review from the temporary demo stay in that mode.
+  await button('Sign out').click()
+  await guest()
+  await tryProfile('River',true)
+  await button('Try saved device sync').click()
+  await emptyDevices()
+  await button('Preview guest progress').click()
+  await table.waitFor()
+  assert.equal(await button('Copy to River demo').count(),0)
+  await phone.click('Go offline')
+  await phone.online(false)
+  await phone.click('Review card')
+  await phone.status('Queued')
+  await phone.reviews(1)
+  await laptop.click('Review card')
+  await laptop.reviews(1)
+  await laptop.status('Synced')
+  assert.deepEqual(await guestOnly(),original,'Saving sample reviews changed guest storage')
+
+  await restart('Fern')
+  await emptyDevices()
+  await laptop.click('Review card')
+  await laptop.reviews(1)
+  await laptop.status('Synced')
+  await button('Sign out').click()
+  await guest()
+  await tryProfile('River')
+  await enrol()
+  await button('Try saved device sync').click()
+  await phone.online(false)
+  await phone.status('Queued')
+  await phone.reviews(1)
+  await laptop.reviews(1)
+  await laptop.status('Synced')
+  assert.deepEqual(await guestOnly(),original,'Reopening saved devices changed guest storage')
+
+  // Reload in the backoff window, after the simulated server committed the phone batch.
+  await sync.locator('[data-device=phone]').getByRole('checkbox',{name:'Lose next reply'}).check()
+  await phone.click('Reconnect')
+  await phone.status('Reply lost')
+  await restart('River')
+  await phone.online(true)
+  await phone.status('Synced')
+  await phone.reviews(2)
+  await laptop.click('Sync now')
+  const restoredDue = await converged()
+  await phone.click('Sync now')
+  await laptop.click('Sync now')
+  assert.equal(await converged(),restoredDue,'Retry after restart changed the review schedule')
+  for (const device of [phone,laptop]) await device.studied(60)
+  await button('Clear sample reviews').click()
+  await button('Confirm clear').click()
+  await emptyDevices()
+  assert.deepEqual(await guestOnly(),original,'Recovering or clearing sample reviews changed guest storage')
+  await restart('River')
+  await emptyDevices()
+  await button('Sign out').click()
+  await guest()
+  await tryProfile('Fern')
+  await enrol()
+  await button('Try saved device sync').click()
+  await laptop.reviews(1)
+  await laptop.studied(30)
+  assert.deepEqual(await guestOnly(),original,'Switching learners changed guest storage')
   assert.equal(context.pages().length,1)
   assert.deepEqual(errors,[])
-  console.log((live?'Azure':'Bundled')+' demo passed at 320px. Two offline and online reviews converged across devices. Verified lost replies, repeated guest import, profile isolation, expiry, close, reload and guest storage. No API or external requests.')
+  console.log((live?'Azure':'Bundled')+' demo passed at 320px. Two offline and online reviews converged across devices. Verified lost replies, repeated guest import, profile isolation, expiry, close, restart recovery, per-learner reset and guest storage. No API or external requests.')
 } finally { await browser.close() }

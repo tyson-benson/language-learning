@@ -41,6 +41,9 @@ class LearnerPanel implements OnDestroy {
   readonly guest = signal<GuestPreview | {status:'loading'} | undefined>(undefined)
   trial?: DemoSession
   readonly devices = signal<DemoView>([])
+  readonly syncAction = signal<'idle' | 'opening' | 'confirm' | 'clearing'>('idle')
+  readonly syncError = signal('')
+  readonly syncing = computed(() => this.devices().some(device => device.busy))
   readonly copyStatus = signal('')
   readonly copying = signal(false)
   source?: GuestSyncSource
@@ -110,6 +113,8 @@ class LearnerPanel implements OnDestroy {
         this.trial = undefined
         this.source = undefined
         this.devices.set([])
+        this.syncAction.set('idle')
+        this.syncError.set('')
         this.copyStatus.set('')
         this.copying.set(false)
         this.identity.set(undefined)
@@ -127,18 +132,45 @@ class LearnerPanel implements OnDestroy {
     finally { this.busy.set(false) }
   }
 
-  simulate(account: ProfileIdentity) {
-    if (account.demo === undefined || account !== this.identity() || this.trial || account.session.aborted) return
+  async simulate(account: ProfileIdentity, saved = false) {
+    const active = () => !this.disposed && account === this.identity() && !account.session.aborted
+    if (account.demo === undefined || !active() || this.trial || this.syncAction() !== 'idle') return
     const refresh = () => {
-      if (account === this.identity() && this.trial && !account.session.aborted) this.devices.set(this.trial.read())
+      if (!active() || !this.trial) return
+      this.devices.set(this.trial.read())
+      this.syncError.set(this.trial.error())
     }
-    this.trial = account.openSync(refresh)
-    refresh()
+    this.syncAction.set('opening')
+    this.syncError.set('')
+    try {
+      const demo = saved ? await account.openSavedSync(refresh) : account.openSync(refresh)
+      if (!active()) return
+      this.trial = demo
+      if (saved) this.source = undefined
+      refresh()
+    } catch {
+      if (active()) this.syncError.set(saved
+        ? 'Couldn’t open saved reviews. Close other demo tabs, allow browser storage and try again.'
+        : 'Couldn’t start device sync. Save your enrolment and try again.')
+    } finally {
+      if (active()) this.syncAction.set('idle')
+    }
+  }
+
+  async clearReviews(demo: DemoSession) {
+    if (demo !== this.trial || !demo.saved || this.syncAction() !== 'confirm' || this.syncing()) return
+    this.syncAction.set('clearing')
+    try { await demo.clear() }
+    catch {
+      if (demo === this.trial) this.syncError.set('Couldn’t clear sample reviews. Reopen this profile and try again.')
+    } finally {
+      if (demo === this.trial) this.syncAction.set('idle')
+    }
   }
 
   async copyGuest(account: ProfileIdentity) {
     const trial = this.trial, source = this.source
-    if (!trial || !source || this.copying() || account !== this.identity() || account.session.aborted) return
+    if (!trial || trial.saved || !source || this.copying() || account !== this.identity() || account.session.aborted) return
     this.copying.set(true)
     this.copyStatus.set('Checking the preview…')
     try {
@@ -170,10 +202,10 @@ class LearnerPanel implements OnDestroy {
     const request = {status:'loading'} as const
     this.guest.set(request)
     const result = await previewGuest(this.context, account.session)
-    const source = result?.status === 'ready' && account.demo
+    const source = result?.status === 'ready' && account.demo && !this.trial?.saved
       ? await this.context.store.syncSource().catch(() => undefined) : undefined
     if (this.guest() === request && this.identity() === account && !account.session.aborted) {
-      this.source = source
+      this.source = this.trial?.saved ? undefined : source
       this.guest.set(result)
     }
   }
