@@ -26,6 +26,21 @@ persistent account storage. The profile data lives only in the current
 document. The sign-in tests below remain separate. To remove the demo,
 publish **guest**. No API deployment is needed.
 
+### Verification on 21 December 2026
+
+The [demo build check](https://github.com/tyson-benson/language-learning/actions/runs/50700906760)
+used Chromium at 320 pixels with a fresh guest and the actual demo bundle.
+It saved a lesson, switched learners, expired a session and reopened the
+profile without changing the guest save. Reloading reset both profiles.
+The [studio regression run](https://github.com/tyson-benson/language-learning/actions/runs/50700906730)
+passed 271 tests, matched all 134 reference captures and verified rollback.
+
+The [manual Azure workflow](https://github.com/tyson-benson/language-learning/actions/runs/50701532791)
+checks the exact staging assets and runs the same journey against the
+published site. A separate browser test uses additional course fixtures to
+cover three enrolments across two languages. These checks cannot demonstrate
+real authentication, provider recovery or cross-device sync.
+
 ## Configure a separate staging tenant
 
 1. In Microsoft Entra External ID, [register two applications](https://learn.microsoft.com/entra/identity-platform/quickstart-register-app).
