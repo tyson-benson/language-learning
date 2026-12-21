@@ -128,7 +128,9 @@ public class SyncJournalTests
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => journal.ReadSyncAsync(Phone, 1, 0, 1, ct));
         await journal.RegisterSyncDeviceAsync(Phone, 1, ct);
         await journal.RegisterSyncDeviceAsync(Laptop, 1, ct);
-        await Assert.ThrowsAsync<DeviceRetiredException>(() => journal.ReadSyncAsync(Phone, 2, 0, 1, ct));
+        // A newer device may be talking to a restored pre-004 database.
+        await Assert.ThrowsAsync<JournalStaleException>(() => journal.ReadSyncAsync(Phone, 2, 0, 1, ct));
+        await Assert.ThrowsAsync<JournalStaleException>(() => journal.RegisterSyncDeviceAsync(Phone, 2, ct));
         var receipt = Assert.Single(await journal.PushAsync(Phone, 1, 0, [Grade(Phone)], Seed(), ct));
         await journal.RetireSyncDeviceAsync(Phone, 1, ct);
         await Assert.ThrowsAsync<SqlException>(() => journal.AppendAsync(Phone, [Grade(Phone, 2)], ct));

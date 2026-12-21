@@ -97,6 +97,39 @@ internal sealed class LocalDatabase : IAsyncDisposable
         }
     }
 
+    // Only a database created by this fixture can be backed up. Restore
+    // to a second random database with new files, never over the original.
+    internal async Task RestoreCopyAsync(Func<Task> afterBackup, Func<LocalDatabase, Task> inspect)
+    {
+        if (!created) throw new InvalidOperationException();
+        var folder = Directory.CreateTempSubdirectory("learner-restore-");
+        try
+        {
+            await using var copy = new LocalDatabase();
+            await copy.master.OpenAsync();
+            using var command = copy.master.CreateCommand();
+            command.CommandText = "SELECT CONVERT(int, SERVERPROPERTY('IsLocalDB'))";
+            if (await command.ExecuteScalarAsync() is not 1) throw new InvalidOperationException("Expected LocalDB.");
+            command.CommandTimeout = 90;
+            command.Parameters.Add("@backup", SqlDbType.NVarChar, 4000).Value = Path.Combine(folder.FullName, "source.bak");
+            command.CommandText = $"BACKUP DATABASE [{name}] TO DISK = @backup WITH COPY_ONLY, CHECKSUM";
+            await command.ExecuteNonQueryAsync();
+            await afterBackup();
+
+            // The two logical names are assigned by CREATE DATABASE above.
+            var path = folder.FullName.Replace("'", "''");
+            command.CommandText = $"""
+                RESTORE DATABASE [{copy.name}] FROM DISK = @backup WITH CHECKSUM,
+                    MOVE N'{name}' TO N'{path}\copy.mdf',
+                    MOVE N'{name}_log' TO N'{path}\copy_log.ldf';
+                """;
+            await command.ExecuteNonQueryAsync();
+            copy.created = true;
+            await inspect(copy);
+        }
+        finally { folder.Delete(recursive: true); }
+    }
+
     internal async Task WhileOfflineAsync(Func<Task> attempt)
     {
         using var command = master.CreateCommand();

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Net;
+using System.Security.Cryptography;
 using System.Text.Json;
 using Learner.Storage;
 using Learner.Storage.Tests;
@@ -22,6 +23,7 @@ public partial class ProfileTests
         Assert.SkipWhen(string.IsNullOrEmpty(root), "Set LEARNER_SYNC_ROOT to run the LocalDB browser check.");
         await using var db = await LocalDatabase.CreateAsync();
         await db.MigrateAsync("003-sync.up.sql");
+        await db.MigrateAsync("004-reset.up.sql");
         var worker = SqlWorker(db);
         async Task<Guid> Enrol(string subject)
         {
@@ -47,6 +49,16 @@ public partial class ProfileTests
             new JournalCatalogue(manifest));
         host.MapGet("/", () => Results.Content("<!doctype html><link rel='icon' href='data:,'><title>Local sync test</title>", "text/html"));
         host.MapPost("/v1/sync/{operation}", (HttpRequest request, string operation) => api.Handle(request, operation));
+        // The fixture controller alone can advance Fern's study generation.
+        // This key stays in the Node process and never reaches a browser.
+        var resetKey = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+        var fern = new SqlJournal(db.ConnectionString, Issuer, "Fern", "ja", "ja-aobane");
+        host.MapPost("/fixture/reset-fern", async Task<IResult> (HttpRequest request) =>
+        {
+            if (request.Headers["X-Fixture-Reset"] != resetKey) return Results.Unauthorized();
+            var generation = await fern.ResetStudyAsync(1, request.HttpContext.RequestAborted);
+            return Results.Json(new { generation });
+        });
         var ct = TestContext.Current.CancellationToken;
         await host.StartAsync(ct);
         try
@@ -55,12 +67,15 @@ public partial class ProfileTests
             Assert.StartsWith("http://127.0.0.1:", origin);
             var sessions = new
             {
-                origin, learnerId, otherId,
+                origin, learnerId, otherId, resetKey,
                 phone = JournalToken("River", "11-22"), laptop = JournalToken("River", "33-44"),
-                replacement = JournalToken("River", "55-66"), other = JournalToken("Fern", "11-22")
+                replacement = JournalToken("River", "55-66"), other = JournalToken("Fern", "11-22"),
+                sleeping = JournalToken("Fern", "33-44"), fresh = JournalToken("Fern", "77-88", generation: 2),
+                peer = JournalToken("Fern", "99-00", generation: 2)
             };
             var output = await RunNode(root!, "infra/api/check-sql-sync.mjs", JsonSerializer.Serialize(sessions), ct);
             Assert.Contains("SQL browser sync passed", output);
+            Assert.Contains("SQL browser reset passed", output);
             Console.WriteLine(output);
         }
         finally { await host.StopAsync(CancellationToken.None); }
@@ -83,6 +98,16 @@ public partial class ProfileTests
         Assert.Equal("11-22:3", result.Audio(session)?.EventId);
         Assert.Equal(new CardSchedule(session, "R001", "33-44:1", 3, 1_800_604_860_000),
             result.Review(session, "R001"));
+
+        await Assert.ThrowsAsync<DeviceRetiredException>(() => fern.RegisterSyncDeviceAsync("11-22", 2, ct));
+        await Assert.ThrowsAsync<DeviceRetiredException>(() => fern.ReadSyncAsync("33-44", 1, 0, 64, ct));
+        var fresh = await fern.ReadSyncAsync("99-00", 2, 0, 64, ct);
+        Assert.Null(fresh.Seed);
+        var receipt = Assert.Single(fresh.Page.Events).Receipt;
+        Assert.Equal("77-88:1", receipt.EventId);
+        Assert.Equal(1, receipt.Cursor);
+        Assert.Equal(1, await fern.RebuildAsync(fromStart: true, ct));
+        Assert.Equal(1, (await fern.SyncProgressAsync("77-88", 2, ct)).ReviewCount);
     }
 
     private static async Task<string> RunNode(string root, string script, string input, CancellationToken ct)

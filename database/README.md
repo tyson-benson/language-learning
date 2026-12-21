@@ -118,10 +118,11 @@ history blocks new writes until it is rebuilt.
 - If a snapshot is invalid or suspect, use `RebuildAsync(fromStart: true)`
   to replace both records from the immutable evidence. Never infer a new
   learner or empty course from a database failure.
-- To roll back, drain callers, retire 003 if active, then run [002-journal.down.sql](002-journal.down.sql)
+- To roll back, drain callers, retire 004 or 003 if active, then run [002-journal.down.sql](002-journal.down.sql)
   before retiring 001. It marks the journal inactive, retains receipts and
-  keeps the immutability trigger. Reapply in ascending order and verify
-  receipts and progress before reopening access.
+  keeps the immutability trigger. Reapply 001 and 002, then the most
+  recent device migration used on that database. Verify receipts and
+  progress before reopening access.
 
 See the [storage rehearsal](../docs/learner-storage.md) for query measurements
 and the checks still required before production writes.
@@ -152,3 +153,53 @@ are no new events.
   002 writer use a separate disposable database.
 
 See the [browser and SQL checks](../docs/device-sync.md#recover-through-the-local-sql-api).
+
+## 004 · Account-wide study reset
+
+Stop the test host. Apply [004-reset.up.sql](004-reset.up.sql) to a
+disposable database with 003 active. This supersedes 003 and retains its
+tables. Only migration 001 runs on Azure staging.
+
+[ResetStudyAsync](../api/Learner.Storage/StudyReset.cs) uses the verified
+identity and expected account generation. Generation 1 is the original
+journal. The reset takes an exclusive lock on the learner and commits
+the following changes together.
+
+- Increment the generation and record each course's last stored cursor,
+  including courses no longer in the profile.
+- Retire the learner's device IDs, remove imported summaries and derived
+  progress, clear all resume positions and change the profile revision.
+  Keep the account, preferences and enrolments.
+- Start each device view at zero. New receipts count from one. Stored
+  cursors keep increasing. Both incremental and full replay skip every
+  event up to the boundary. Previous event IDs remain reserved.
+
+This is a logical reset. Earlier event evidence stays in SQL. No account
+deletion, retention period, undo or permanent erasure is implemented here.
+The [browser check](../docs/device-sync.md#recover-through-the-local-sql-api)
+uses a test-only controller. Never send a real learner to that host.
+
+To stop access, drain callers and run [004-reset.down.sql](004-reset.down.sql).
+Reapply 004 to resume. The down migration retains boundaries and leaves
+003 inactive. Keep older binaries and migration scripts away from this
+database because a reader unaware of resets could reveal historical work.
+
+### Restore a disposable copy
+
+Run `dotnet test api/Learner.Storage.Tests -c Release --filter FullyQualifiedName~StudyResetTests`
+on Windows with LocalDB. The [restore test](../api/Learner.Storage.Tests/StudyResetTests.cs)
+backs up its randomly named database, records two subsequent resets outside
+the backup in test memory and restores to a new database with separate files.
+The original database stays online. The test checks that an incorrect
+learner cannot receive the reset, then reapplies the latest generation,
+rebuilds the course and verifies that repeating reconciliation preserves
+new work. Both disposable databases and the backup are removed afterwards.
+
+A backup alone cannot establish which resets occurred after it was taken.
+Keep the restored database isolated from all clients until a trusted,
+independent record of every affected learner and generation has been
+reconciled. Never infer the latest generation from a device. If a record
+is missing, ambiguous or belongs to another identity, keep the restore
+offline. This rehearsal cannot recover post-backup grades or prove
+Azure recovery time. A durable external record, individual revocations
+after the backup and recovery of later work still need separate tests.

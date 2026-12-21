@@ -101,10 +101,12 @@ The [SQL profile adapter](learner-api.md#exercise-the-sql-adapter) is off by
 default. Windows CI exercises profile persistence across worker instances,
 competing writes, an outage and a lost save response with simulated identities.
 Keep journal uploads off until [#1292](https://github.com/tyson-benson/language-learning/issues/1292)
-has covered account reset and real device enrolment. The local host now
+has covered real device enrolment and durable reset recovery. The local host
 [checks course membership](device-sync.md#check-uploaded-content-against-the-course)
 before writing a batch.
-A hosted backup and restore rehearsal is still required.
+The [LocalDB restore rehearsal](../database/README.md#restore-a-disposable-copy)
+uses an independently held checkpoint. A hosted backup and restore
+rehearsal is still required.
 
 ## Review replay
 

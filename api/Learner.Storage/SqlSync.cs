@@ -18,7 +18,7 @@ public sealed partial class SqlJournal
     private sealed record SyncRequest(long Generation, long After, GuestSeed? Seed);
     private const string RequireSync = """
         IF NOT EXISTS (SELECT 1 FROM dbo.LearnerMigration WITH (HOLDLOCK)
-            WHERE VersionNumber = 3 AND RetiredAt IS NULL)
+            WHERE VersionNumber IN (3, 4) AND RetiredAt IS NULL)
             THROW 51023, 'Sync migration is inactive.', 1;
         """;
 
@@ -46,6 +46,7 @@ public sealed partial class SqlJournal
     private static async Task CheckDevice(Session session, string deviceId, long generation, CancellationToken ct)
     {
         LearningEvent.RequireId(deviceId);
+        session.CheckGeneration(generation);
         using var read = session.Command(RequireSync + $"""
 
             SELECT Generation, RetiredAt FROM dbo.LearnerSyncDevice WHERE {Scope} AND DeviceId = @device;
@@ -60,17 +61,26 @@ public sealed partial class SqlJournal
     public Task<Guid> RegisterSyncDeviceAsync(string deviceId, long generation, CancellationToken ct = default)
     {
         LearningEvent.RequireId(deviceId);
-        // Account reset is not exposed. Never accept a caller-selected new generation.
-        if (generation != 1) throw new DeviceRetiredException();
         return RunAsync(true, async session =>
         {
+            session.CheckGeneration(generation);
+            if (session.ResetsEnabled)
+            {
+                using var blocked = session.Command("""
+                    SELECT RetiredGeneration FROM dbo.LearnerDevice
+                    WHERE LearnerId = @owner AND DeviceId = @device AND RetiredGeneration IS NOT NULL;
+                    """);
+                blocked.Parameters.Add("@device", SqlDbType.NVarChar, 160).Value = deviceId;
+                if (await blocked.ExecuteScalarAsync(ct) != null) throw new DeviceRetiredException(session.Owner);
+            }
             await RegisterDeviceRow(session, deviceId, ct);
             using var add = session.Command(RequireSync + $"""
 
                 IF NOT EXISTS (SELECT 1 FROM dbo.LearnerSyncDevice WHERE {Scope} AND DeviceId = @device)
                     INSERT dbo.LearnerSyncDevice (LearnerId, LanguageTag, CourseId, DeviceId, Generation)
-                    VALUES (@owner, @language, @course, @device, 1);
+                    VALUES (@owner, @language, @course, @device, @generation);
                 """);
+            add.Parameters.Add("@generation", SqlDbType.BigInt).Value = generation;
             add.Parameters.Add("@device", SqlDbType.NVarChar, 160).Value = deviceId;
             await add.ExecuteNonQueryAsync(ct);
             await CheckDevice(session, deviceId, generation, ct);
