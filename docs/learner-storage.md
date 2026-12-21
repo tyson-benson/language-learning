@@ -133,5 +133,5 @@ snapshot stays independent so a rebuild cannot count the summary twice.
 The [local browser rehearsal](device-sync.md#recover-through-the-local-sql-api)
 tests the complete loopback path with synthetic identities. The course
 device, summary and event writes share the journal's learner lock. A
-retirement record survives migration rollback. Keep the journal route
-unmapped outside the test host.
+retirement record survives migration rollback. The [journal Function](learner-api.md#study-history)
+defaults to off. Its SQL role starts empty and grants no reset rights.

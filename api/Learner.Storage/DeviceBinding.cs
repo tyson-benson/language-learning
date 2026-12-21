@@ -27,5 +27,5 @@ public sealed partial class SqlJournal
         {
             if (!session.BindingsEnabled) throw new InvalidOperationException("Device migration required.");
             return Task.FromResult((session.Owner, session.Generation));
-        }, ct);
+        }, ct, statusOnly: true);
 }

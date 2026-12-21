@@ -25,7 +25,8 @@ async function request(origin, mode, path, method='GET') {
   const res = await fetch(origin+'/api/v1/'+path, {
     method, redirect:'error', signal:AbortSignal.timeout(10000)
   })
-  const enabled = mode==='test' || mode==='sql'
+  const journal = path.startsWith('sync/')
+  const enabled = journal ? mode==='journal' : mode!=='disabled'
   const status = path==='health' ? 200 : enabled ? 401 : 503
   assert.equal(res.status,status,method+' '+path+' returned HTTP '+res.status)
   const id = res.headers.get('x-request-id')
@@ -39,7 +40,10 @@ async function request(origin, mode, path, method='GET') {
   // Never include a response body or header value in an assertion diagnostic.
   const body = await res.json().catch(()=>{throw Error('Worker returned invalid JSON')})
   if (path==='health') {
-    assert(body?.version===1 && body.status==='ok' && body.profiles===mode, 'Unexpected worker mode')
+    assert(body?.version===1 && body.status==='ok' && body.profiles===(mode==='journal'?'sql':mode), 'Unexpected worker mode')
+  } else if (journal) {
+    assert.deepEqual(body,{issue:enabled?'expired':'offline'})
+    if (enabled) assert.equal(res.headers.get('www-authenticate'),'Bearer')
   } else {
     assert(body?.error?.requestId===id && body.error.code===(enabled?'unauthorized':'unavailable'),
       'Unexpected profile error or request ID')
@@ -60,13 +64,14 @@ async function exercise(mode, port) {
     const values = {
       FUNCTIONS_WORKER_RUNTIME:'dotnet-isolated', AzureWebJobsStorage:'',
       AzureWebJobsSecretStorageType:'files', LearnerEnableTestStore:String(mode==='test'),
-      LearnerEnableSqlStore:String(mode==='sql'),
+      LearnerEnableSqlStore:String(mode==='sql'||mode==='journal'),
+      LearnerEnableJournal:String(mode==='test'||mode==='journal'), LearnerJournalDeploymentId:randomUUID(),
       LearnerIssuer:'https://local.ciamlogin.com/'+randomUUID()+'/v2.0',
       LearnerAudience:randomUUID(), LearnerClientId:randomUUID()
     }
     // No database is provisioned. Health and unauthenticated requests must
     // complete without opening this deliberately unusable loopback endpoint.
-    if (mode==='sql')
+    if (mode==='sql'||mode==='journal')
       values.LearnerSqlConnection = 'Data Source=tcp:127.0.0.1,1;Initial Catalog=LearnerSmoke;Connect Timeout=1;ConnectRetryCount=0'
     await writeFile(join(app,'local.settings.json'),JSON.stringify({IsEncrypted:false,Values:values}))
     const started = performance.now()
@@ -97,7 +102,9 @@ async function exercise(mode, port) {
     samples.sort((a,b)=>a-b)
     await request(origin,mode,'profile')
     await request(origin,mode,'profile','PUT')
-    console.log('Local Functions worker',JSON.stringify({mode,startupMs,warmHealthSamples:samples.length,
+    for (const op of ['status','challenge','register','push','pull','retire'])
+      await request(origin,mode,'sync/'+op,'POST')
+    console.log('Local Functions worker',JSON.stringify({mode,anonymousSync:mode==='journal'?401:503,startupMs,warmHealthSamples:samples.length,
       medianMs:+((samples[9]+samples[10])/2).toFixed(2),p95Ms:+samples[18].toFixed(2),
       anonymousGetAndPut:mode==='disabled'?503:401,unexpectedResponses:0}))
   } finally {
@@ -111,4 +118,6 @@ async function exercise(mode, port) {
 await exercise('disabled',7071)
 await exercise('test',7072)
 await exercise('sql',7073)
-await exercise('disabled',7074)
+await exercise('journal',7074)
+await exercise('sql',7075)
+await exercise('disabled',7076)

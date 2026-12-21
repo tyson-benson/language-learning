@@ -15,6 +15,7 @@ public partial class ProfileTests
         await db.MigrateAsync("004-reset.up.sql");
         await db.MigrateAsync("005-devices.up.sql");
         await db.MigrateAsync("006-sessions.up.sql");
+        await db.MigrateAsync("007-journal-role.up.sql");
         var profile = SqlWorker(db);
         foreach (var subject in new[] { "River", "river" })
         {
@@ -105,9 +106,11 @@ public partial class ProfileTests
 
         ticket = await EnrolDevice(second, token, key);
         var pending = Registration(key, await WorkerChallenge(first, token));
+        await db.MigrateAsync("007-journal-role.down.sql");
         await db.MigrateAsync("006-sessions.down.sql");
         Assert.Equal(503, (await JournalRequest(token, "pull", WorkerRead, first, ticket)).Status);
         await db.MigrateAsync("006-sessions.up.sql");
+        await db.MigrateAsync("007-journal-role.up.sql");
         Assert.Equal(403, (await JournalRequest(token, "pull", WorkerRead, first, ticket)).Status);
         Assert.Equal(403, (await JournalRequest(token, "register", pending, second)).Status);
         var renewed = await EnrolDevice(first, token, key);
@@ -145,7 +148,7 @@ public partial class ProfileTests
     {
         await using var db = await LocalDatabase.CreateAsync();
         await PrepareWorkers(db);
-        await db.MigrateAsync("006-sessions.up.sql");
+        await db.MigrateAsync("007-journal-role.up.sql");
         var api = JournalHandler(db.ConnectionString);
         var token = JournalToken("River");
         var first = await WorkerChallenge(api, token);

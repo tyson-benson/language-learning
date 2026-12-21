@@ -172,17 +172,17 @@ test covers the Angular controls.
 
 The [test host](../api/Learner.Api.Tests/JournalBrowserTests.cs) enrols two
 learners using the profile API, issues short-lived test credentials and
-listens on a random port on 127.0.0.1. Only this host maps the
-[journal handler](../api/Learner.Api/JournalApi.cs). It checks the signed
+listens on a random port on 127.0.0.1. This host calls the same
+[journal Function](learner-api.md#study-history) as the release package. It checks the signed
 subject, issuer, tenant, client, profile permission and a separate
 `journal.sync` scope. The short-lived tokens simulate delegated sign-in.
-Neither Azure site includes the loopback transport. No Azure Functions
-sync route is registered.
+Neither Azure site includes the loopback transport. The Functions
+route defaults to disabled.
 
 A fresh browser asks SQL for the enrolled learner's current study generation.
 Returning browsers keep the generation attached to their saved work. The
 browser verifies the account and course before signing a one-use challenge
-that lasts 60 seconds. Its [P-256 private key](../infra/api/sync-key.ts)
+that lasts 60 seconds. Its [P-256 private key](../platform/sync/device-key.ts)
 is non-extractable and stored separately in IndexedDB. Two tabs opening the
 same device share the first saved key. A second browser with the same
 account and device ID must fail registration with a different key.
@@ -274,12 +274,19 @@ stable word sense catalogue exists.
 
 A v1 guest summary has no revision. Check its completions and owner/card
 pairs against the approved releases of the same course. The server can
-load several releases for retries. The local host currently loads only
-the checked-out one. Before hosting, archive every published catalogue
-alongside the build, reject changes to membership under an existing
-revision and keep earlier releases available for offline uploads. The
-current shell hash covers three inputs and can miss changes to reference
-material. Membership alone cannot prove that a learner performed a task.
+load several releases for retries. The worker and the LocalDB test both load the current and archived
+catalogues. The three-input shell hash can miss changes to reference
+material, so the build also checks a digest of the complete catalogue.
+
+Before changing a published course, run `node database/sync-catalogue.mjs --archive`
+on the approved checkout. Commit the resulting JSON Brotli archive. For
+the next distinct shell revision, review the output of
+`node database/sync-catalogue.mjs` including its final LF. Append its
+lowercase SHA-256, two spaces and `ja-aobane-<revision>.json` to
+[approved.txt](../database/sync-releases/approved.txt). Never replace an
+existing pin. If membership changes without a new revision, update the
+course revision inputs before publishing. Packaging fails on a missing or
+changed pinned release. Membership alone cannot prove that a learner performed a task.
 
 Run `node --test database/sync-catalogue.test.mjs` for the generator.
 Set `LEARNER_SYNC_ROOT` to the repository root and run the API tests

@@ -3,7 +3,7 @@
 These migrations for [#1291](https://github.com/tyson-benson/language-learning/issues/1291)
 run on temporary SQL Server LocalDB databases in [CI](../.github/workflows/learner-database.yml).
 [Staging](../docs/learner-storage.md#deployment-decision) uses migration 001 for
-authenticated profiles. The hosted worker exposes no journal or sync routes.
+authenticated profiles. The [journal Function](../docs/learner-api.md#study-history) defaults to disabled.
 
 ## Run the rehearsal
 
@@ -225,7 +225,7 @@ exercises this protocol. Keep staging on the profile procedure.
 - A browser that has lost its key or has an older unkeyed registration
   needs a new ID. Never replace a binding or let a pre-005 writer connect.
   Maintenance reads and the test controller remain separate from browser access.
-- To suspend journal access, drain callers, retire 006 if active and run [005-devices.down.sql](005-devices.down.sql).
+- To suspend journal access, drain callers, retire 007 and 006 in descending order if active and run [005-devices.down.sql](005-devices.down.sql).
   The keys and retirement records stay in place. Reapply 005 before resuming.
 
 Run `dotnet test api/Learner.Storage.Tests -c Release --filter FullyQualifiedName~DeviceBindingTests`
@@ -271,7 +271,7 @@ route, permissions or worker configuration are installed by this exercise.
 - SQL time controls expiry. Each learner may have up to 64 outstanding
   challenges and 64 active tickets. Issuance removes up to 128 expired rows.
   Expired rows grant no access even if the database is idle.
-- To suspend shared sessions, drain all workers and run
+- To suspend shared sessions, drain all workers, retire 007 if active and run
   [006-sessions.down.sql](006-sessions.down.sql). This clears temporary
   sessions and retains bindings and history. Reapply 006 before reconnecting.
   Use a new deployment ID and clear temporary sessions on any restore,
@@ -280,3 +280,26 @@ route, permissions or worker configuration are installed by this exercise.
 Run `dotnet test api/Learner.Api.Tests -c Release --filter FullyQualifiedName~Workers`
 for the worker handover and outage checks. The full API suite adds capacity,
 restored-session rejection and the [browser journey](../docs/device-sync.md#recover-through-the-local-sql-api).
+
+## 007 · Journal worker role
+
+Run [007-journal-role.up.sql](007-journal-role.up.sql) after 006 with workers
+stopped. It creates the empty `LearnerJournalRuntime` role. Membership is
+separate from profile access. No account is added by a migration.
+
+- `ResolveLearnerJournal` checks identity, enrolment and generation under the
+  learner lock. The worker uses it for every request. `RetireLearnerDeviceV1`
+  checks the owner, course, generation and key before a one-way retirement.
+  The role also executes the two temporary session procedures.
+- The worker can read and insert journal rows across learners. It can update
+  two projection fields. The API enforces learner isolation. There is no
+  direct identity or profile table grant, event update, device reactivation,
+  reset, delete, schema management or database-wide role.
+- The [impersonation test](../api/Learner.Storage.Tests/JournalRoleTests.cs)
+  exercises a disposable database user with the profile and journal grants.
+  It checks denied operations, rollback and reactivation.
+- For rollback, disable journal clients, stop workers and remove the worker
+  from the role. Run [007-journal-role.down.sql](007-journal-role.down.sql),
+  then retire 006 to purge tickets. The down script preserves memberships,
+  independently granted rights and study data. Recheck membership before
+  reapplying 006 and 007. Use a fresh deployment ID.

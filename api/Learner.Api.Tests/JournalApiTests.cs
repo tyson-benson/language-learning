@@ -217,6 +217,7 @@ public partial class ProfileTests
         await db.MigrateAsync("004-reset.up.sql");
         await db.MigrateAsync("005-devices.up.sql");
         await db.MigrateAsync("006-sessions.up.sql");
+        await db.MigrateAsync("007-journal-role.up.sql");
         var handler = JournalHandler(db.ConnectionString);
         var tickets = new Dictionary<string, string>();
         foreach (var subject in new[] { "Alice", "alice" })

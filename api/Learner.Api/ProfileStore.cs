@@ -13,6 +13,7 @@ public interface IProfileStore
 
 public sealed class SqlProfileStore(string connectionString) : IProfileStore
 {
+    internal string Connection { get; } = connectionString;
     private readonly SqlProfiles database = new(connectionString);
 
     public async Task<ProfileEntry> GetAsync(ExternalIdentity identity, CancellationToken ct) =>

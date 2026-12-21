@@ -54,6 +54,8 @@ jobs:
       - name: Exercise the published worker and rehearse disabling profiles
         run: |
           dotnet publish api/Learner.Api -c Release -o "$RUNNER_TEMP/worker"
+          node database/sync-catalogue.mjs --package "$RUNNER_TEMP/worker/sync-catalogues"
+          cp database/sync-releases/approved.txt "$RUNNER_TEMP/worker/sync-catalogues/"
           npm install --prefix "$RUNNER_TEMP/core-tools" --no-audit --no-fund azure-functions-core-tools@4.17.0
           export PATH="$RUNNER_TEMP/core-tools/node_modules/.bin:$PATH"
           node infra/api/check-worker.mjs "$RUNNER_TEMP/worker"
