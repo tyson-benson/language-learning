@@ -2,12 +2,12 @@ import {Component, computed, inject, signal, type ApplicationRef, type OnDestroy
 import {attachFeature} from '../shared/feature.ts'
 import {LearnerDashboard} from '../dashboard/dashboard.ts'
 import type {AobaneReader} from '../aobane/adapter.ts'
-import {inspectProgress, InvalidProgress, type RecoveryContext} from '../aobane/recovery.ts'
+import type {RecoveryContext} from '../aobane/recovery.ts'
 import type {DemoSession, DemoView} from '../sync/demo.ts'
 import type {Candidate, GuestSyncSource, Recovery, WrappedStore} from '../guest-store.ts'
 import {LearnerProfile, type ProfileContext} from '../profile/profile.ts'
 import type {ProfileIdentity, ProfileProvider} from '../identity/session.ts'
-import {previewGuest, type GuestPreview} from './guest-preview.ts'
+import type {GuestPreview} from './guest-preview.ts'
 
 export type Panel = 'profile' | 'recovery'
 export type Context = RecoveryContext & {
@@ -15,7 +15,9 @@ export type Context = RecoveryContext & {
   profile: ProfileContext
   content: Pick<AobaneReader, 'sessions'>
 }
-type Summary = Awaited<ReturnType<typeof inspectProgress>>
+type Verification = typeof import('./verification.ts')
+type Verify = () => Promise<Verification>
+type Summary = Awaited<ReturnType<Verification['inspectProgress']>>
 type Preview = {
   candidate: Candidate; label: string; summary: Summary; same: boolean
   before?: Summary; beforeLabel: string; afterLabel: string
@@ -34,6 +36,8 @@ class LearnerPanel implements OnDestroy {
   readonly error = signal('')
   readonly sources = signal<Recovery | undefined>(undefined)
   readonly preview = signal<Preview | undefined>(undefined)
+  verify!: Verify
+  private inspect?: Verification['inspectProgress']
   private current?: Summary
   private backup?: Summary
   readonly identity = signal<ProfileIdentity | undefined>(undefined)
@@ -84,10 +88,15 @@ class LearnerPanel implements OnDestroy {
     this.dashboard.message.set('')
     this.busy.set(true)
     try {
+      const {inspectProgress, InvalidProgress} = await this.verify()
+      if (this.disposed) return
+      this.inspect = inspectProgress
       const inspect = (state: object) => inspectProgress(state,this.context)
       const options = await this.context.store.recovery(async (state,source) => {
         try {
+          if (this.disposed) return true
           const summary = await inspect(state)
+          if (this.disposed) return true
           if (source === 'local') this.current = summary
           else this.backup = summary
           return true
@@ -96,11 +105,12 @@ class LearnerPanel implements OnDestroy {
           return !(error instanceof InvalidProgress)
         }
       })
+      if (this.disposed) return
       if (options.current && !options.local)
         this.current = await inspect(options.current).catch(() => undefined)
-      this.sources.set(options)
+      if (!this.disposed) this.sources.set(options)
     } catch {
-      this.error.set('Unable to check this save. Close other tabs, allow site storage and reopen this course.')
+      if (!this.disposed) this.error.set('Unable to check this save. Check your connection and browser storage, then reopen this course.')
     } finally { this.busy.set(false) }
   }
 
@@ -226,27 +236,38 @@ class LearnerPanel implements OnDestroy {
     // Hiding, reopening or switching accounts invalidates a pending preview.
     const request = {status:'loading'} as const
     this.guest.set(request)
-    const result = await previewGuest(this.context, account.session)
-    const source = result?.status === 'ready' && account.demo && !this.trial?.saved
-      ? await this.context.store.syncSource().catch(() => undefined) : undefined
-    if (this.guest() === request && this.identity() === account && !account.session.aborted) {
+    const active = () => !this.disposed && this.guest() === request && this.identity() === account && !account.session.aborted
+    try {
+      const {previewGuest} = await this.verify()
+      if (!active()) return
+      const {reader,progress} = this.dashboard.studio
+      const id = progress.currentTrack()
+      const result = await previewGuest(this.context, account.session, {id, lessons:reader.sessions(id)})
+      if (!active()) return
+      const source = result?.status === 'ready' && account.demo && !this.trial?.saved
+        ? await this.context.store.syncSource().catch(() => undefined) : undefined
+      if (!active()) return
       this.source = this.trial?.saved ? undefined : source
       this.guest.set(result)
+    } catch {
+      if (active()) this.guest.set({status:'unavailable'})
     }
   }
 
   async choose(label: string, source: Candidate | File) {
-    if (this.busy()) return
+    if (this.busy() || this.disposed || !this.inspect) return
     this.error.set('')
     this.busy.set(true)
     try {
       if (source instanceof File && source.size > 5 * 1024 * 1024) throw Error('File too large')
       const options = this.sources()!
       const candidate = source instanceof File ? options.file?.(await source.text()) : source
+      if (this.disposed) return
       if (!candidate) throw Error('No backup')
       const local = candidate === options.local, mirror = candidate === options.mirror
       const cached = local ? this.current : mirror ? this.backup : undefined
-      const summary = cached ?? await inspectProgress(candidate.state,this.context)
+      const summary = cached ?? await this.inspect(candidate.state,this.context)
+      if (this.disposed) return
       const normalize = (state: object) => JSON.stringify(this.context.progressIds.restore({...this.context.fresh(), ...state}))
       const same = source instanceof File && !!this.current && !options.local &&
         normalize(candidate.state) === normalize(options.current!)
@@ -293,12 +314,12 @@ class LearnerPanel implements OnDestroy {
 }
 
 export function mount(app: ApplicationRef, dialog: HTMLDialogElement, panel: Panel,
-                      context: Context, authenticate?: Authenticate) {
+                      context: Context, verify: Verify, authenticate?: Authenticate) {
   const host = document.createElement('learner-panel')
   dialog.replaceChildren(host)
   const view = attachFeature(app,host,LearnerPanel)
   const instance = view.instance
-  Object.assign(instance,{dialog,panel,context})
+  Object.assign(instance,{dialog,panel,context,verify})
   dialog.oncancel = event => { if (instance.applying) event.preventDefault() }
   void instance.start(authenticate)
   view.changeDetectorRef.detectChanges()

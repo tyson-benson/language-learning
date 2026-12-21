@@ -3,11 +3,13 @@ import type {WrappedStore} from '../guest-store.ts'
 
 type Source = RecoveryContext & {store: Pick<WrappedStore, 'recovery' | 'health'>}
 type Counts = Pick<Awaited<ReturnType<typeof inspectProgress>>, 'completed' | 'cards' | 'reviews' | 'bookmarks'>
-export type GuestPreview = {status: 'ready'; counts: Counts} | {status: 'empty' | 'conflict' | 'unavailable'}
+type Lesson = {id:string; title:string}
+export type GuestPreview = {status: 'ready'; counts: Counts; lesson?:Lesson} | {status: 'empty' | 'conflict' | 'unavailable'}
 
 // Use the verifier for the active course. Never return a restore action, raw
 // snapshot, unknown content ID or identifier from the guest journal.
-export async function previewGuest(context: Source, session: AbortSignal): Promise<GuestPreview | undefined> {
+export async function previewGuest(context: Source, session: AbortSignal,
+                                   track?: {id:string; lessons:readonly Lesson[]}): Promise<GuestPreview | undefined> {
   if (session.aborted) return
   try {
     const {current, local, mirror, damaged} = await context.store.recovery()
@@ -29,7 +31,12 @@ export async function previewGuest(context: Source, session: AbortSignal): Promi
     const health = context.store.health
     if (health === 'conflict' || health === 'invalid') return {status:'conflict'}
     if (unknown.length || (health !== 'mirrored' && health !== 'local-only')) return {status:'unavailable'}
-    return {status:'ready', counts:{completed, cards, reviews, bookmarks}}
+    // Only expose an authored lesson in the selected track after checking the
+    // same guest snapshot that produced the counts. Never forward a raw ID.
+    const counts = {completed, cards, reviews, bookmarks}
+    const last = (current as {lastSession?: Record<string,string>}).lastSession
+    const lesson = track && track.lessons.find(item => item.id === last?.[track.id])
+    return lesson ? {status:'ready', counts, lesson:{id:lesson.id, title:lesson.title}} : {status:'ready', counts}
   } catch (error) {
     if (session.aborted) return
     return {status:error instanceof InvalidProgress ? 'conflict' : 'unavailable'}

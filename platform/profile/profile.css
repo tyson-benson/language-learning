@@ -16,3 +16,10 @@ small{display:block}
 a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 .save{border-top:1px solid var(--line);padding-top:16px;margin-top:18px;font-size:14px}
 [role=alert]{color:#882b1d}
+details{border-top:1px solid var(--line);margin-top:16px;font-size:15px}
+summary{cursor:pointer;color:var(--teal);font-weight:700;padding:14px 0}
+details p{margin:0 0 12px}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
+.actions button,details .link{min-height:44px;max-width:100%;white-space:normal}
+.review{background:var(--paper);padding:14px;border-radius:12px;margin-top:12px}
+.review ul{padding-left:20px;margin:10px 0}

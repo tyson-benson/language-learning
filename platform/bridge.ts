@@ -21,6 +21,7 @@ import type {ReaderApi} from './reader/reader.ts'
 declare const LearningGuide: typeof Guide
 declare const LearningShelf: typeof Shelf
 declare const LearningLearner: typeof Learner
+declare const LearningVerification: typeof import('./learner/verification.ts')
 declare const LearningIdentity: typeof import('./identity/browser.ts') | typeof import('./identity/demo.ts')
 declare const LearningReader: typeof Reader
 declare const LearningDashboard: typeof Dashboard
@@ -30,7 +31,7 @@ declare const LearningStudy: typeof Study
 
 type Shell = Awaited<ReturnType<typeof Dashboard.start>>
 type Screen = 'dashboard' | 'player' | 'study' | 'practice' | 'reader'
-type Bundle = Screen | 'guide' | 'shelf' | 'learner' | 'identity'
+type Bundle = Screen | 'guide' | 'shelf' | 'learner' | 'verification' | 'identity'
 const tag = document.currentScript as HTMLScriptElement
 export const revision = tag.dataset['revision']
 const scripts = new Map<Bundle, Promise<void>>()
@@ -48,6 +49,10 @@ function available(name: Bundle) {
     case 'guide': return typeof LearningGuide !== 'undefined' && typeof LearningGuide.mount === 'function'
     case 'shelf': return typeof LearningShelf !== 'undefined' && typeof LearningShelf.mount === 'function'
     case 'learner': return typeof LearningLearner !== 'undefined' && typeof LearningLearner.mount === 'function'
+    case 'verification': return typeof LearningVerification !== 'undefined' &&
+      typeof LearningVerification.inspectProgress === 'function' &&
+      typeof LearningVerification.InvalidProgress === 'function' &&
+      typeof LearningVerification.previewGuest === 'function'
     case 'identity': return typeof LearningIdentity !== 'undefined' && typeof LearningIdentity.prepare === 'function'
   }
 }
@@ -138,7 +143,8 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
       if (!dialog.isConnected || !dialog.open) return
       const authenticate = panel === 'profile' && tag.dataset['identity'] && location.protocol === 'https:'
         ? async () => { await load('identity'); return LearningIdentity.prepare() } : undefined
-      destroy = LearningLearner.mount(root.app, dialog, panel, context, authenticate)
+      const verify = async () => { await load('verification'); return LearningVerification }
+      destroy = LearningLearner.mount(root.app, dialog, panel, context, verify, authenticate)
     } catch {
       if (!dialog.isConnected || !dialog.open) return
       const button = document.createElement('button')

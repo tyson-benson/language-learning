@@ -82,3 +82,18 @@ test('session expiry before opening or during verification discards the preview 
   assert.equal(await previewGuest(scope,controller.signal),undefined)
   assert.equal(loads,1)
 })
+
+test('the optional lesson link comes only from the verified save and current track catalogue',async()=>{
+  const id = 'B01-E01-S001', title = 'Meet Ren'
+  const track = {id:'core',lessons:[{id,title,other:'omit'}]}
+  const current = {...saved,lastSession:{core:id}}
+  const ready = await previewGuest(source({current}),session(),track)
+  assert.equal(ready.status,'ready')
+  assert.deepEqual(ready.lesson,{id,title})
+  assert.equal((await previewGuest(source({current}),session())).lesson,undefined)
+  assert.equal((await previewGuest(source({current}),session(),{...track,id:'love'})).lesson,undefined)
+  assert.equal((await previewGuest(source({current}),session(),{...track,lessons:[]})).lesson,undefined)
+  assert.deepEqual(await previewGuest(source({current,damaged:true}),session(),track),{status:'conflict'})
+  assert.deepEqual(await previewGuest(source({current:{...saved,lastSession:{core:'unknown'}}}),session(),track),
+    {status:'unavailable'})
+})

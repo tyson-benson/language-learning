@@ -66,7 +66,7 @@ const catalog = await readFile(join(root,'catalog.js'),'utf8')+'\ncatalog.push(.
 const aobane = 'B01-E01-S009'
 const positions = {'ja-aobane':aobane,'ja-harbour':'JA-002','zh-lantern':'B01-E01-S001'}
 const progressKey = 'language-learning.ja-aobane.v1'
-const legacy = {current:0,sessions:[{done:true}],cards:{'0-0':{stage:3,at:12345678}},history:12}
+const legacy = {current:0,lastSession:{core:'B01-E01-S001'},sessions:[{done:true}],cards:{'0-0':{stage:3,at:12345678}},history:12}
 const profile = displayName=>({version:1,displayName,timeZone:'UTC',dailyMinutes:15,languages:[],enrolments:[]})
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
 try {
@@ -87,7 +87,7 @@ try {
   const files = bundledFiles(()=>root,errors)
   context.setDefaultTimeout(10000)
   context.on('weberror',()=>errors.push('Uncaught browser error'))
-  await context.route(files.url,async route=>{
+  const serve = async route=>{
     const request = route.request()
     const url = new URL(request.url())
     const method = request.method()
@@ -122,8 +122,11 @@ try {
       request:()=>({url:()=>origin+url.pathname,headers:()=>request.headers()}),
       fulfill:options=>route.fulfill(options),abort:()=>route.abort()
     })
-  })
+  }
+  await context.route(files.url,serve)
   const page = await context.newPage()
+  let verifications = 0
+  page.on('request',request=>{ if (/\/verification-[a-f0-9]{16}\.js$/.test(request.url())) verifications++ })
   const dialog = page.getByRole('dialog',{name:'Learner profile'})
   const click = name=>page.getByRole('button',{name,exact:true}).click()
   const preview = dialog.locator('[data-guest-preview]')
@@ -186,7 +189,10 @@ try {
   await page.evaluate(()=>window.dispatchEvent(new Event('finish-cancelled-registration')))
   assert.equal(await dialog.getByRole('alert').count(),0)
   assert.equal(await dialog.getByLabel('Display name').inputValue(),'River')
+  assert.equal(verifications,0)
   await show()
+  assert.equal(verifications,1)
+  assert.equal(await preview.getByRole('button',{name:'Use this lesson link'}).count(),0)
   await click('Hide guest progress')
   await table.waitFor({state:'detached'})
   await show()
@@ -242,11 +248,44 @@ try {
   await language('zh')
   await verifyResume('Lantern','zh-lantern')
   await show()
+  assert.equal(verifications,1)
+  await click('Use this lesson link')
+  await preview.getByText(/Link selected/).waitFor()
+  assert.equal(await lesson('Aobane').inputValue(),'B01-E01-S001')
+  assert.equal(await lesson('Harbour').inputValue(),positions['ja-harbour'])
+  assert.equal(profiles.first.enrolments.find(item=>item.course==='ja-aobane').resume,aobane)
+  assert.equal(writes.length,2)
+  await fit()
+  await click('Save profile')
+  await dialog.getByText('Profile saved to your test account.').waitFor()
+  const bookmarked = structuredClone(saved)
+  bookmarked.enrolments.find(e=>e.course==='ja-aobane').resume = 'B01-E01-S001'
+  assert.deepEqual(writes.at(-1).body,bookmarked)
+
+  // A second browser starts without any of the first browser's guest saves.
+  const replacement = await browser.newContext({serviceWorkers:'block'})
+  replacement.setDefaultTimeout(10000)
+  try {
+    await replacement.route(files.url,serve)
+    const device = await replacement.newPage()
+    await device.goto(webOrigin+'/')
+    await device.getByRole('button',{name:'Learner profile',exact:true}).click()
+    await device.getByRole('button',{name:'Sign in',exact:true}).click()
+    const link = device.locator('learner-profile .course').filter({hasText:'Aobane'})
+      .getByRole('link',{name:'Open as guest',exact:true})
+    await link.waitFor()
+    assert.equal(await link.getAttribute('href'),'?course=ja-aobane&lesson=B01-E01-S001')
+    assert.equal(await device.evaluate(()=>localStorage.getItem('aobane.story.v1')),null)
+  } finally { await replacement.close() }
+  await lesson('Aobane').selectOption(aobane)
+  await click('Save profile')
+  await dialog.getByText('Profile saved to your test account.').waitFor()
+  assert.deepEqual(profiles.first,saved)
   await click('Close')
   await dialog.waitFor({state:'detached'})
   await click('Learner profile')
   await guest()
-  assert.deepEqual(reads,['first','second','first'])
+  assert.deepEqual(reads,['first','second','first','first'])
   assert.ok(isDeepStrictEqual(await storage(),original),'Profile access changed browser storage')
 
   // A split local/IndexedDB history must not expose either copy as authoritative.
@@ -263,8 +302,123 @@ try {
   await preview.getByRole('alert').filter({hasText:/Restore progress/}).waitFor()
   assert.equal(await table.count(),0)
   assert.ok(isDeepStrictEqual(await storage(),conflict),'Preview resolved a conflict')
-  assert.deepEqual(reads,['first','second','first','first'])
-  assert.equal(writes.length,2)
+  assert.deepEqual(reads,['first','second','first','first','first'])
+  assert.equal(writes.length,4)
   assert.deepEqual(errors,[])
+
+  // A profile travels independently of this browser's conflicted course history.
+  const editor = dialog.locator('learner-profile')
+  const replace = editor.getByRole('button',{name:'Replace profile',exact:true})
+  const cancel = editor.getByRole('button',{name:'Cancel import',exact:true})
+  const undo = editor.getByRole('button',{name:'Undo import',exact:true})
+  const savedWrites = writes.length
+  async function openBackup() {
+    const summary = editor.locator('summary').filter({hasText:'Profile backup'})
+    if (!await summary.evaluate(el=>el.parentElement.open)) await summary.click()
+    await fit()
+  }
+  async function chooseProfile(data) {
+    await editor.locator('input[type=file]').setInputFiles({
+      name:'profile.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))
+    })
+  }
+  await openBackup()
+  const downloading = page.waitForEvent('download')
+  await click('Download profile')
+  const download = await downloading
+  const file = JSON.parse(await readFile(await download.path(),'utf8'))
+  assert.ok(Number.isSafeInteger(file.exportedAt) && file.exportedAt>0)
+  // Exact equality excludes the learner ID, ETag, login credentials and guest records.
+  assert.deepEqual(file,{format:'language-learning.profile',version:1,exportedAt:file.exportedAt,profile:profiles.first})
+  assert.deepEqual(Object.fromEntries(file.profile.enrolments.map(row=>[row.course,row.resume])),positions)
+  await chooseProfile({...file,profile:{...file.profile,learnerId:'first'}})
+  await editor.getByText(/Could not read this profile file/).waitFor()
+  assert.equal(await replace.count(),0)
+  const unknown = structuredClone(file)
+  unknown.profile.enrolments[1].resume = 'missing-session'
+  await chooseProfile(unknown)
+  await editor.getByText(/Unavailable courses or lessons/).waitFor()
+  await editor.getByText(/missing-session/).waitFor()
+  assert.equal(await replace.count(),0)
+  await click('Cancel import')
+  const edited = {...file,profile:{...file.profile,displayName:'Other name'}}
+  await chooseProfile(edited)
+  await replace.waitFor()
+  await fit()
+  await click('Cancel import')
+  await replace.waitFor({state:'detached'})
+  assert.equal(await editor.getByLabel('Display name').inputValue(),'River')
+  assert.equal(writes.length,savedWrites)
+
+  // A concurrent account edit wins over an old preview. Never retry with a fresh tag.
+  await chooseProfile(edited)
+  await replace.waitFor()
+  const oldTag = etag('first')
+  const newer = profile('Updated')
+  profiles.first = newer
+  version++
+  await click('Replace profile')
+  await editor.getByText(/The profile changed/).waitFor()
+  assert.equal(writes.length,savedWrites+1)
+  assert.deepEqual(writes.at(-1),{tag:oldTag,body:edited.profile})
+  assert.deepEqual(profiles.first,newer)
+  await click('Sign out')
+  await login('Fern')
+  await openBackup()
+  assert.equal(await cancel.count(),0)
+  await chooseProfile(file)
+  await replace.waitFor()
+  await click('Sign out')
+  await login('Updated')
+  await openBackup()
+  assert.equal(await cancel.count(),0)
+  assert.equal(await undo.count(),0)
+  assert.equal(writes.length,savedWrites+1)
+
+  // Restore the download to the updated account. A repeat needs no PUT and
+  // must keep the original undo copy, including its empty language list.
+  const newTag = etag('first')
+  await chooseProfile(file)
+  await replace.waitFor()
+  assert.equal(writes.length,savedWrites+1)
+  await click('Replace profile')
+  await undo.waitFor()
+  assert.deepEqual(writes.at(-1),{tag:newTag,body:file.profile})
+  await language('ja')
+  await verifyResume('Aobane','ja-aobane')
+  await verifyResume('Harbour','ja-harbour')
+  await language('zh')
+  await verifyResume('Lantern','zh-lantern')
+  await chooseProfile(file)
+  await editor.getByText('This profile already matches your saved profile.',{exact:true}).waitFor()
+  if (await replace.isVisible()) assert.ok(await replace.isDisabled())
+  if (await cancel.isVisible()) await click('Cancel import')
+  assert.equal(writes.length,savedWrites+2)
+  const undoTag = etag('first')
+  await click('Undo import')
+  await undo.waitFor({state:'detached'})
+  assert.deepEqual(writes.at(-1),{tag:undoTag,body:newer})
+  assert.equal(await editor.getByLabel('Display name').inputValue(),'Updated')
+  assert.equal(await lesson('Aobane').count(),0)
+  await click('Sign out')
+  await guest()
+  assert.ok(isDeepStrictEqual(await storage(),conflict),'Account restore changed guest data')
+
+  // Import the same file explicitly as a guest and undo without an API call.
+  await openBackup()
+  await chooseProfile(file)
+  await replace.waitFor()
+  const beforeGuest = reads.length
+  await click('Replace profile')
+  await undo.waitFor()
+  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('language-learning.guest.profile.v1'))),file.profile)
+  await click('Undo import')
+  await undo.waitFor({state:'detached'})
+  await guest()
+  assert.ok(isDeepStrictEqual(await storage(),conflict),'Guest undo failed to restore all device data')
+  assert.equal(reads.length,beforeGuest)
+  assert.equal(writes.length,savedWrites+3)
+  assert.deepEqual(errors,[])
+  console.log('Portable profile passed. Three course positions, stale import, account isolation, repeat and undo.')
   console.log('Independent course positions, conditional saves, profile preview and account isolation passed')
 } finally { await browser.close() }

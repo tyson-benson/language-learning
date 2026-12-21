@@ -16,7 +16,7 @@ function fixture(mode='guest',alter=()=>{},host=stage,backend=api,demoSource='')
     return file
   }
   const tag = '<script id="learning-shell" src="'+script('studio')+'" data-dashboard="'+script('dashboard')+
-    '" data-learner="'+script('learner')+'"'
+    '" data-learner="'+script('learner')+'" data-verification="'+script('verification')+'"'
   let auth = ''
   if (mode==='demo') {
     auth = ' data-identity="'+script('demo','location.origin==="'+host+'";'+demoSource)+'"'
@@ -52,7 +52,7 @@ test('local checks verify each build mode without making a request',async()=>{
 test('checks exact bytes on the fixed stage and requires a missing callback in guest and demo',async()=>{
   for (const mode of ['guest','demo','identity']) {
     const {options,requests,files} = fixture(mode)
-    const checks = {guest:5,demo:6,identity:7}[mode]
+    const checks = {guest:6,demo:7,identity:8}[mode]
     assert.deepEqual(await checkSite([mode],options),{ok:true,mode,stage,attempts:1,checks})
     assert.equal(requests.length,checks)
     assert.deepEqual(requests.map(r=>r.url).sort(),
@@ -130,7 +130,7 @@ test('retries a mixed release and requires all files to agree on one attempt',as
   assert.equal(result.ok,true)
   assert.equal(result.attempts,5)
   assert.deepEqual(delays,[6000,6000,6000,6000])
-  assert.equal(requests.length,7*5)
+  assert.equal(requests.length,8*5)
 })
 
 test('stale callbacks, wrong MIME, redirects and unsafe popup headers fail with bounded, redacted diagnostics',async()=>{
