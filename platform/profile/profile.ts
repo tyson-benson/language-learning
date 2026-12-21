@@ -33,7 +33,7 @@ export class LearnerProfile implements OnChanges, OnDestroy {
   zones: string[] = []
   settings!: Language
   current!: Course
-  private enrolled = new Set<string>()
+  private readonly enrolled = signal(new Set<string>())
   private store?: ProfileStore
   private session?: AbortSignal
 
@@ -75,7 +75,7 @@ export class LearnerProfile implements OnChanges, OnDestroy {
       this.current = catalog.find(item => item.id === courseId)!
       this.languages = catalog.filter((item, i) => catalog.findIndex(c => c.language === item.language) === i)
       this.zones = [...new Set([profile.timeZone, 'UTC', ...(Intl.supportedValuesOf?.('timeZone') ?? [])])]
-      this.enrolled = new Set(profile.enrolments.map(item => item.course))
+      this.enrolled.set(new Set(profile.enrolments.map(item => item.course)))
       this.selectLanguage(profile, this.current.language)
       if (!identity && slow !== undefined) this.settings.speechSpeed = slow ? 'slow' : 'natural'
       if (!identity && readingAid) this.settings.readingAid = readingAid
@@ -95,7 +95,7 @@ export class LearnerProfile implements OnChanges, OnDestroy {
     this.courses = this.context().catalog.filter(item => item.language === language)
     this.settings = languageSettings(profile, language)
   }
-  saved(id: string) { return this.enrolled.has(id) }
+  saved(id: string) { return this.enrolled().has(id) }
   readonly resumeLink = resumeLink
   enrolment(profile: Profile, id: string) { return profile.enrolments.find(item => item.course === id) }
   add(profile: Profile, course: Course) {
@@ -119,7 +119,7 @@ export class LearnerProfile implements OnChanges, OnDestroy {
       profile.displayName = profile.displayName.trim()
       await store.save(profile)
       if (store !== this.store) return
-      this.enrolled = new Set(profile.enrolments.map(item => item.course))
+      this.enrolled.set(new Set(profile.enrolments.map(item => item.course)))
       this.dirty.set(false)
       const {identity, onSaved} = this.context()
       this.message.set(!identity ? 'Profile saved in this browser.'

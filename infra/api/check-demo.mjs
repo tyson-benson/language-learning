@@ -17,7 +17,13 @@ const files = bundledFiles(()=>root,errors)
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
 try {
   const context = await browser.newContext({
-    viewport:{width:320,height:640},reducedMotion:'reduce',offline:!live,serviceWorkers:'block'
+    viewport:{width:320,height:640},reducedMotion:'reduce',offline:!live,serviceWorkers:'block',
+    // This isolated browser starts with guest history predating the journal.
+    storageState:{cookies:[],origins:[{origin:site,localStorage:[{
+      name:'aobane.story.v1', value:JSON.stringify({
+        current:0,sessions:[{done:true}],cards:{'0-0':{stage:3,at:12345678}},history:12
+      })
+    }]}]}
   })
   context.setDefaultTimeout(live ? 30000 : 10000)
   context.on('weberror',()=>errors.push('Uncaught browser error'))
@@ -197,7 +203,30 @@ try {
   await phone.click('Sync now')
   await phone.status('Synced')
   await phone.reviews(0)
+  // Only an explicit copy makes the guest totals appear in a demo.
+  const saved = await guestStorage()
+  await button('Preview guest progress').click()
+  const table = dialog.getByRole('table',{name:'Guest progress on this device'})
+  await table.waitFor()
+  assert.deepEqual(await table.locator('td').allTextContents(),['1','1','12','0'])
+  await phone.reviews(0)
+  for (let i=0; i<2; i++) {
+    await button('Copy to River demo').click()
+    await dialog.getByText(/Copied to this demo/).waitFor()
+    await phone.reviews(12)
+    await laptop.reviews(12)
+  }
+  await sync.locator('[data-device=phone]').getByRole('checkbox',{name:'Lose next reply'}).check()
+  await phone.click('Review card')
+  await phone.reviews(13)
+  await phone.status('Synced')
+  await laptop.click('Sync now')
+  await laptop.reviews(13)
+  await phone.reviews(13)
+  assert.equal(await laptop.due(),await phone.due())
+  await checkLayoutAndStorage()
+  assert.ok(isDeepStrictEqual(await guestStorage(),saved),'An import changed guest storage')
   assert.equal(context.pages().length,1)
   assert.deepEqual(errors,[])
-  console.log((live?'Azure':'Bundled')+' demo passed at 320px. Two offline and online reviews converged across devices. Verified retries, profile isolation, expiry, close, reload and guest storage. No API or external requests.')
+  console.log((live?'Azure':'Bundled')+' demo passed at 320px. Two offline and online reviews converged across devices. Verified lost replies, repeated guest import, profile isolation, expiry, close, reload and guest storage. No API or external requests.')
 } finally { await browser.close() }

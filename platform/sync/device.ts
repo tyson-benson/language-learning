@@ -16,6 +16,7 @@ export type LocalJournal = {
   device: string
   generation: number
   confirmed: Map<string, LearningEvent>
+  receiptIds: string[]
   queue: Map<string, LearningEvent>
   seed?: Seed
   pendingSeed?: Seed
@@ -24,7 +25,7 @@ export type LocalJournal = {
 }
 
 export function journal(scope: LearningScope, device: string, generation: number): LocalJournal {
-  return {scope:{...scope}, device, generation, confirmed:new Map(), queue:new Map()}
+  return {scope:{...scope}, device, generation, confirmed:new Map(), receiptIds:[], queue:new Map()}
 }
 
 function check(ok: boolean): asserts ok {
@@ -136,7 +137,10 @@ export class Device {
     }
     // The cursor is the count of fully validated, contiguous receipts.
     if (page.seed) this.state.seed = structuredClone(page.seed)
-    for (const [id,event] of additions) confirmed.set(id,event)
+    for (const [id,event] of additions) {
+      confirmed.set(id,event)
+      this.state.receiptIds.push(id)
+    }
   }
 
   private async refresh() {
@@ -163,7 +167,11 @@ export class Device {
     let races = 0
     do {
       this.guard()
-      const events = Array.from(state.queue.values()).slice(0,batchLimit)
+      const events: LearningEvent[] = []
+      for (const event of state.queue.values()) {
+        events.push(event)
+        if (events.length === batchLimit) break
+      }
       const seed = state.pendingSeed
       let ack: Ack | undefined
       if (events.length || seed) {
@@ -182,8 +190,7 @@ export class Device {
       if (ack) {
         // Never jump the pull cursor to the last acknowledgement. There may
         // be intervening work from another device, or a lost response.
-        const keys = Array.from(state.confirmed.keys())
-        for (const receipt of ack.receipts) check(keys[Number(receipt.cursor)-1] === receipt.eventId)
+        for (const receipt of ack.receipts) check(state.receiptIds[Number(receipt.cursor)-1] === receipt.eventId)
         if (seed) {
           check(state.seed?.key === seed.key)
           delete state.pendingSeed
@@ -218,6 +225,7 @@ export class Device {
         this.state.retired = true
         this.state.queue.clear()
         this.state.confirmed.clear()
+        this.state.receiptIds.length = 0
         delete this.state.lastSync
         delete this.state.seed
         delete this.state.pendingSeed

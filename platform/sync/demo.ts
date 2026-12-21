@@ -5,6 +5,7 @@ import type {LearningScope} from '../learning-events.ts'
 import {Device, journal, progress, studyClock, type LocalJournal, type Schedule} from './device.ts'
 import {SyncError} from './protocol.ts'
 import {Replica} from './replica.ts'
+import {project} from './projection.ts'
 
 type Slot = {state:LocalJournal; sequence:number; online:boolean}
 type Location = 'phone' | 'laptop'
@@ -98,6 +99,8 @@ export function openDemo(name: string, session: AbortSignal, schedule: Schedule,
       if (!deviceId || baseline.learnerId !== key || baseline.language !== scope.language ||
           baseline.courseId !== scope.courseId || events.some(e => e.learnerId !== key))
         throw new SyncError('invalid')
+      // Prove this guest history can be scheduled before accepting any of it.
+      project(events,{...scope,learnerId:key},now(),schedule,baseline)
       const {state} = slot(scope,deviceId)
       const client = new Device(state,server.connect(scope,deviceId,session),session)
       const {completed,cards,reviewCount} = baseline

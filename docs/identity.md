@@ -20,6 +20,11 @@ keeps the guest experience.
    also leaves the page and clears the demo. Guest course activity stays in
    the browser, including any lessons opened as a guest.
 
+After saving an Aobane enrolment, select **Try device sync** to
+[rehearse an offline review](device-sync.md) with a simulated phone and
+laptop. The optional guest copy stays in the tab and leaves the guest
+journal intact.
+
 The **demo** workflow option bundles an in-memory provider limited to the
 staging origin. It uses no identity registration, popups, API calls or
 persistent account storage. The profile data lives only in the current
