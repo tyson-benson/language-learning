@@ -1,4 +1,5 @@
 import {CacheLookupPolicy, type AccountInfo, type IPublicClientApplication} from '@azure/msal-browser'
+import type {DemoSession} from '../sync/demo.ts'
 import type {ProfileStore} from '../profile/store.ts'
 
 export type Identity = {
@@ -16,7 +17,11 @@ export type SignIn = {
 }
 
 // Demo sessions have neither an API address nor a token provider.
-export type DemoIdentity = Pick<Identity,'session' | 'expire'> & {demo:string; store:ProfileStore}
+export type DemoIdentity = Pick<Identity,'session' | 'expire'> & {
+  demo:string
+  store:ProfileStore
+  openSync(update:()=>void):DemoSession
+}
 export type DemoSignIn = Pick<SignIn,'logout' | 'dispose'> & {
   demoNames: readonly string[]
   login(name?: string): Promise<DemoIdentity>

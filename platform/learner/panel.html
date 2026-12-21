@@ -37,8 +37,38 @@
   <learner-profile #editor [context]="profile()" />
   @if (identity(); as account) {
     @if (editor.verifiedSession() === account.session) {
+      @if (account.demo && editor.saved(profile().courseId) && profile().courseId === 'ja-aobane') {
+        <section data-sync-demo aria-label="Device sync preview">
+          @if (trial; as demo) {
+            <h3>Device sync · {{account.demo}}</h3>
+            <p class="hint">Take the phone offline and review the same card on both devices. Reconnect the phone, then sync the laptop.</p>
+            <p class="hint">Each review simulates 30 seconds of study and a Good grade in <i>The badge mix-up</i>. Reload to reset this demo.</p>
+            <div class="devices">
+              @for (device of devices(); track device.id) {
+                @let client = demo[device.id];
+                <section [attr.data-device]="device.id" [attr.aria-label]="device.name">
+                  <div class="device-name"><strong>{{device.name}}</strong><span>{{device.online ? 'Online' : 'Offline'}}</span></div>
+                  <div role="status" data-status>{{device.status}}@if (device.pending) { · {{device.pending}} pending}</div>
+                  <p><b data-reviews>{{device.reviews}}</b> {{device.reviews === 1 ? 'review' : 'reviews'}} · {{device.seconds}} s studied</p>
+                  <div class="hint">Card due <b data-due>{{device.due ? formatted(device.due) : '—'}}</b></div>
+                  <div class="hint">Last sync {{device.last ? formatted(device.last) : '—'}}</div>
+                  <button type="button" class="btn outline" [disabled]="device.busy" (click)="client.review()">Review card</button>
+                  <div class="links">
+                    <button type="button" class="link" (click)="client.toggle()">{{device.online ? 'Go offline' : 'Reconnect'}}</button>
+                    <button type="button" class="link" [disabled]="!device.online || device.busy" (click)="client.sync()">Sync now</button>
+                  </div>
+                  <label><input type="checkbox" [checked]="device.skip" [disabled]="device.busy" (change)="client.interrupt()"> Lose next reply</label>
+                </section>
+              }
+            </div>
+          } @else {
+            <button type="button" class="btn outline" (click)="simulate(account)">Try device sync</button>
+            <p class="hint">Use a simulated phone and laptop without changing your guest lessons.</p>
+          }
+        </section>
+      }
       <section data-guest-preview>
-        <button type="button" class="link" [attr.aria-expanded]="!!guest()" aria-controls="guest-preview"
+        <button type="button" class="link" [disabled]="copying()" [attr.aria-expanded]="!!guest()" aria-controls="guest-preview"
           (click)="toggleGuest(account)">{{guest() ? 'Hide guest progress' : 'Preview guest progress'}}</button>
         <div id="guest-preview" aria-live="polite">
           @if (guest(); as view) {
@@ -56,6 +86,15 @@
                     }
                   </tbody>
                 </table>
+                @if (trial && account.demo) {
+                  @if (source) {
+                    <p class="hint">Copy the starting summary and {{source.events.length}} activity records to {{account.demo}} for this tab. Your guest save stays here. No recordings or notes are included.</p>
+                    <button type="button" class="btn outline" [disabled]="copying()" (click)="copyGuest(account)">Copy to {{account.demo}} demo</button>
+                  } @else if (!copyStatus()) {
+                    <p class="hint">A verified local journal is needed to copy progress. Save a lesson and preview again.</p>
+                  }
+                  <p role="status">{{copyStatus()}}</p>
+                }
               }
             }
           }
