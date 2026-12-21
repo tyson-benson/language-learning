@@ -13,6 +13,7 @@ namespace Learner.Api;
 // Only the loopback integration host maps this handler. No Functions route.
 public sealed class JournalApi(LearnerAccess access, string connectionString, JournalCatalogue catalogue)
 {
+    internal JournalDevices Devices { get; } = new(TimeProvider.System);
     private const int MaxBytes = 512 * 1024;
     private const int BatchLimit = 64;
     private const long MaxSafeInteger = 9_007_199_254_740_991;
@@ -23,6 +24,11 @@ public sealed class JournalApi(LearnerAccess access, string connectionString, Jo
         MaxDepth = 8
     };
     private record Partition(int Version, string Language, string CourseId, long Generation);
+    private sealed record Course(int Version, string Language, string CourseId);
+    private record Start(int Version, string Language, string CourseId, long Generation, string DeviceId)
+        : Partition(Version, Language, CourseId, Generation);
+    private sealed record Proof(int Version, string Language, string CourseId, long Generation, string DeviceId,
+        string Challenge, string PublicKey, string Signature) : Start(Version, Language, CourseId, Generation, DeviceId);
     private sealed record Push(int Version, string Language, string CourseId, long Generation,
         long After, JsonElement[] Events, JsonElement Seed = default) : Partition(Version, Language, CourseId, Generation);
     private sealed record Pull(int Version, string Language, string CourseId, long Generation,
@@ -35,7 +41,7 @@ public sealed class JournalApi(LearnerAccess access, string connectionString, Jo
         request.HttpContext.Response.Headers.CacheControl = "no-store";
         if (!access.Enabled) return Error(503, "offline");
         if (!HttpMethods.IsPost(request.Method)) return Error(405);
-        if (operation is not ("register" or "retire" or "push" or "pull")) return Error(404);
+        if (operation is not ("status" or "challenge" or "register" or "retire" or "push" or "pull")) return Error(404);
         try
         {
             var auth = await request.HttpContext.AuthenticateAsync(LearnerAccess.Scheme);
@@ -47,13 +53,8 @@ public sealed class JournalApi(LearnerAccess access, string connectionString, Jo
                 return Error(401, "expired");
             }
             var identity = access.Authorize(auth.Principal);
-            if (identity == null || auth.Principal.FindFirst("scp")?.Value.Split(' ').Contains("journal.sync") != true ||
-                auth.Principal.FindAll("device_id").ToArray() is not [var claim] ||
-                auth.Principal.FindAll("study_generation").ToArray() is not [var study] ||
-                study.Subject != auth.Principal.Identity ||
-                !long.TryParse(study.Value, NumberStyles.None, CultureInfo.InvariantCulture, out var signedGeneration) ||
-                signedGeneration is < 1 or > MaxSafeInteger ||
-                claim.Subject != auth.Principal.Identity || !Regex.IsMatch(claim.Value, @"\A[a-zA-Z0-9._:-]{1,160}\z"))
+            if (identity == null || auth.Principal.FindAll("scp").ToArray() is not [var scopes] ||
+                scopes.Subject != auth.Principal.Identity || !scopes.Value.Split(' ').Contains("journal.sync"))
                 return Error(403);
 
             if (!request.HasJsonContentType()) return Error(415);
@@ -62,7 +63,8 @@ public sealed class JournalApi(LearnerAccess access, string connectionString, Jo
             var buffer = new byte[MaxBytes + 1];
             var length = await request.Body.ReadAtLeastAsync(buffer, buffer.Length, false, ct);
             if (length > MaxBytes) return Error(413);
-            return await Exchange(operation, identity, claim.Value, signedGeneration, buffer.AsMemory(0, length), ct);
+            var ticket = request.Headers["X-Learner-Device-Ticket"].ToString();
+            return await Exchange(operation, identity, ticket, buffer.AsMemory(0, length), ct);
         }
         catch (JournalConflictException) { return Error(409, "conflict"); }
         catch (JournalStaleException) { return Error(409, "stale"); }
@@ -73,20 +75,39 @@ public sealed class JournalApi(LearnerAccess access, string connectionString, Jo
                                   or HttpRequestException or TimeoutException) { return Error(503, "offline"); }
     }
 
-    private async Task<IResult> Exchange(string operation, ExternalIdentity identity, string device, long signedGeneration,
+    private async Task<IResult> Exchange(string operation, ExternalIdentity identity, string ticket,
         ReadOnlyMemory<byte> body, CancellationToken ct)
     {
+        if (operation == "status")
+        {
+            var course = JsonSerializer.Deserialize<Course>(body.Span, Wire);
+            if (course is not { Version: 1, Language.Length: > 0, CourseId.Length: > 0 }) return Error(400);
+            if (!catalogue.Includes(course.Language, course.CourseId)) return Error(403);
+            var current = new SqlJournal(connectionString, identity.Issuer, identity.Subject, course.Language, course.CourseId);
+            var status = await current.DeviceStatusAsync(ct);
+            return Results.Json(new { course.Version, course.Language, course.CourseId, status.Generation, status.LearnerId }, Wire);
+        }
+
         Partition? request = operation switch
         {
+            "challenge" => JsonSerializer.Deserialize<Start>(body.Span, Wire),
+            "register" => JsonSerializer.Deserialize<Proof>(body.Span, Wire),
             "push" => JsonSerializer.Deserialize<Push>(body.Span, Wire),
             "pull" => JsonSerializer.Deserialize<Pull>(body.Span, Wire),
             _ => JsonSerializer.Deserialize<Partition>(body.Span, Wire)
         };
-        if (request is not { Version: 1, Generation: > 0 and <= MaxSafeInteger }) return Error(400);
+        if (request is not { Version: 1, Generation: > 0 and <= MaxSafeInteger, Language.Length: > 0, CourseId.Length: > 0 })
+            return Error(400);
         var (version, language, courseId, generation) = request;
-        if (generation != signedGeneration) return Error(403);
-        var journal = new SqlJournal(connectionString, identity.Issuer, identity.Subject, language, courseId);
         if (!catalogue.Includes(language, courseId)) return Error(403);
+        var target = new DeviceTarget(identity, language, courseId, generation);
+        if (request is Start start) return await Enrol(target, start, ct);
+
+        DeviceBinding binding;
+        try { binding = Devices.Resolve(target, ticket); }
+        catch (UnauthorizedAccessException) when (ticket.Length == 64) { return Error(403, "expired"); }
+        var device = binding.DeviceId;
+        var journal = new SqlJournal(connectionString, identity.Issuer, identity.Subject, language, courseId, binding);
 
         if (request is Push push)
         {
@@ -117,22 +138,39 @@ public sealed class JournalApi(LearnerAccess access, string connectionString, Jo
             return Results.Json(new { version, language, courseId, generation, pull.After,
                 next = page.NextCursor, more = page.HasMore, events, seed }, Wire);
         }
-        if (operation == "register")
-        {
-            try
-            {
-                var learnerId = await journal.RegisterSyncDeviceAsync(device, generation, ct);
-                return Results.Json(new { version, language, courseId, generation, learnerId, deviceId = device }, Wire);
-            }
-            catch (DeviceRetiredException e) when (e.Owner.HasValue)
-            {
-                // A browser restarting after revocation must verify ownership
-                // before clearing the device journal left by the old session.
-                return Results.Json(new { issue = "deleted", version, language, courseId, generation,
-                    learnerId = e.Owner.Value, deviceId = device }, Wire, statusCode: 410);
-            }
-        }
         await journal.RetireSyncDeviceAsync(device, generation, ct);
         return Results.Json(request, Wire);
+    }
+
+    private async Task<IResult> Enrol(DeviceTarget target, Start request, CancellationToken ct)
+    {
+        var (version, language, courseId, generation, deviceId) = request;
+        if (string.IsNullOrEmpty(deviceId) || !Regex.IsMatch(deviceId, @"\A[a-zA-Z0-9._:-]{1,160}\z"))
+            return Error(400);
+        var identity = target.Identity;
+        try
+        {
+            if (request is Proof proof)
+            {
+                var login = Devices.Prove(target, deviceId, proof.Challenge, proof.PublicKey, proof.Signature);
+                var journal = new SqlJournal(connectionString, identity.Issuer, identity.Subject, language, courseId, login.Binding);
+                var learnerId = await journal.RegisterSyncDeviceAsync(deviceId, generation, ct);
+                var ticket = Devices.Grant(login);
+                return Results.Json(new { version, language, courseId, generation, learnerId, deviceId, ticket }, Wire);
+            }
+
+            var current = new SqlJournal(connectionString, identity.Issuer, identity.Subject, language, courseId);
+            var status = await current.DeviceStatusAsync(ct);
+            if (generation > status.Generation) throw new JournalStaleException();
+            if (generation < status.Generation) throw new DeviceRetiredException(status.LearnerId);
+            var challenge = Devices.Begin(target, status.LearnerId, deviceId);
+            return Results.Json(new { version, language, courseId, generation, status.LearnerId, deviceId, challenge }, Wire);
+        }
+        catch (DeviceRetiredException e) when (e.Owner.HasValue)
+        {
+            // A returning browser verifies the scope before clearing a local copy.
+            return Results.Json(new { issue = "deleted", version, language, courseId, generation,
+                learnerId = e.Owner.Value, deviceId }, Wire, statusCode: 410);
+        }
     }
 }

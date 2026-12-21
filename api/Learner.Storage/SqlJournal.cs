@@ -17,7 +17,8 @@ public sealed partial class SqlJournal
     internal const int SnapshotInterval = 1024;
     private readonly string connectionString, issuer, subject, language, courseId;
 
-    public SqlJournal(string connectionString, string issuer, string subject, string language, string courseId)
+    public SqlJournal(string connectionString, string issuer, string subject, string language, string courseId,
+        DeviceBinding? binding = null)
     {
         if (string.IsNullOrWhiteSpace(issuer) || issuer.Length > 384 ||
             string.IsNullOrWhiteSpace(subject) || subject.Length > 255)
@@ -25,6 +26,8 @@ public sealed partial class SqlJournal
         LearningEvent.RequireId(language);
         LearningEvent.RequireId(courseId);
         if (language.Length > 35 || courseId.Length > 64) throw new ArgumentException("Invalid course.");
+        this.binding = binding;
+        if (binding != null) publicKey = DecodeDeviceKey(binding);
         this.connectionString = connectionString;
         this.issuer = issuer;
         this.subject = subject;
@@ -37,7 +40,7 @@ public sealed partial class SqlJournal
     // All writers take the same learner lock before looking up receipts or
     // allocating cursors. It also protects retries racing across two courses.
     private async Task<T> RunAsync<T>(bool serialize, Func<Session, Task<T>> work, CancellationToken ct,
-        bool reset = false)
+        bool reset = false, string? deviceId = null)
     {
         await using var connection = new SqlConnection(connectionString);
         await connection.OpenAsync(ct);
@@ -51,8 +54,8 @@ public sealed partial class SqlJournal
                 WHERE VersionNumber = 2 AND RetiredAt IS NULL)
                 THROW 51020, 'Journal migration is inactive.', 1;
             IF EXISTS (SELECT 1 FROM dbo.LearnerMigration WITH (HOLDLOCK)
-                WHERE VersionNumber = 4 AND RetiredAt IS NOT NULL)
-                THROW 51023, 'Study reset migration is inactive.', 1;
+                WHERE VersionNumber IN (4, 5) AND RetiredAt IS NOT NULL)
+                THROW 51023, 'Journal migration is inactive.', 1;
             DECLARE @id uniqueidentifier;
             SELECT @id = LearnerId FROM dbo.LearnerIdentity WITH (HOLDLOCK)
             WHERE IssuerBytes = CONVERT(varbinary(768), @issuer)
@@ -60,7 +63,8 @@ public sealed partial class SqlJournal
             SELECT @id = LearnerId FROM dbo.Learner WITH ({learnerLock})
             WHERE LearnerId = @id;
             SELECT LearnerId, (SELECT COUNT(*) FROM dbo.LearnerMigration WITH (HOLDLOCK)
-                WHERE VersionNumber = 4) FROM {target} WITH (HOLDLOCK)
+                WHERE VersionNumber = 4), (SELECT COUNT(*) FROM dbo.LearnerMigration WITH (HOLDLOCK)
+                WHERE VersionNumber = 5) FROM {target} WITH (HOLDLOCK)
             WHERE LearnerId = @id {courseFilter};
             """, connection, transaction);
         resolve.Parameters.Add("@issuer", SqlDbType.NVarChar, 384).Value = issuer;
@@ -70,7 +74,12 @@ public sealed partial class SqlJournal
         await using (var row = await resolve.ExecuteReaderAsync(ct))
         {
             if (!await row.ReadAsync(ct)) throw new UnauthorizedAccessException();
-            session = new Session(this, transaction, row.GetGuid(0), row.GetInt32(1) == 1);
+            session = new Session(this, transaction, row.GetGuid(0), row.GetInt32(1) == 1, row.GetInt32(2) == 1);
+        }
+        if (binding != null)
+        {
+            if (!session.BindingsEnabled) throw new InvalidOperationException("Device migration required.");
+            if (binding.DeviceId != deviceId || session.Owner != binding.LearnerId) throw new UnauthorizedAccessException();
         }
         if (session.ResetsEnabled) await session.LoadBoundary(ct);
         var result = await work(session);
@@ -93,10 +102,12 @@ public sealed partial class SqlJournal
         FROM dbo.LearnerEvent WHERE {Scope} AND ReceiptCursor > @after ORDER BY ReceiptCursor;
         """;
 
-    private sealed partial class Session(SqlJournal journal, SqlTransaction transaction, Guid owner, bool resetsEnabled)
+    private sealed partial class Session(SqlJournal journal, SqlTransaction transaction, Guid owner,
+        bool resetsEnabled, bool bindingsEnabled)
     {
         public Guid Owner => owner;
         public bool ResetsEnabled => resetsEnabled;
+        public bool BindingsEnabled => bindingsEnabled;
 
         public SqlCommand Command(string sql)
         {
@@ -223,7 +234,7 @@ public sealed partial class SqlJournal
             if (sync == null) await RequireLegacyWriter(session, ct);
             else
             {
-                await CheckDevice(session, deviceId, sync.Generation, ct);
+                await CheckDevice(session, deviceId, sync.Generation, ct, write: true);
                 priorSeed = await LoadSeed(session, ct);
                 if (sync.Seed != null && priorSeed != null && priorSeed.CanonicalJson() != sync.Seed.CanonicalJson())
                     throw new JournalConflictException();
@@ -304,7 +315,7 @@ public sealed partial class SqlJournal
                 }
             }
             return input.Select(e => receipts[e.EventId]).ToArray();
-        }, ct);
+        }, ct, deviceId: sync == null ? null : deviceId);
     }
 
     public Task<EventPage> PullAsync(long after = 0, int limit = 100, CancellationToken ct = default)

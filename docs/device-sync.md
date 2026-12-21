@@ -174,10 +174,24 @@ The [test host](../api/Learner.Api.Tests/JournalBrowserTests.cs) enrols two
 learners using the profile API, issues short-lived test credentials and
 listens on a random port on 127.0.0.1. Only this host maps the
 [journal handler](../api/Learner.Api/JournalApi.cs). It checks the signed
-subject, issuer, tenant, client, device, study generation, profile permission and a separate
-`journal.sync` scope. The client checks the account and device returned on
-registration before sending work. Neither Azure site includes the loopback
-transport. No Azure Functions sync route is registered.
+subject, issuer, tenant, client, profile permission and a separate
+`journal.sync` scope. The short-lived tokens simulate delegated sign-in.
+Neither Azure site includes the loopback transport. No Azure Functions
+sync route is registered.
+
+A fresh browser asks SQL for the enrolled learner's current study generation.
+Returning browsers keep the generation attached to their saved work. The
+browser verifies the account and course before signing a one-use challenge
+that lasts 60 seconds. Its [P-256 private key](../infra/api/sync-key.ts)
+is non-extractable and stored separately in IndexedDB. Two tabs opening the
+same device share the first saved key. A second browser with the same
+account and device ID must fail registration with a different key.
+
+[Migration 005](../database/README.md#005--device-keys-for-the-loopback-api)
+stores the public key. The host issues a five-minute ticket held in memory.
+Push, pull and self-retirement require both that ticket and a valid bearer
+token. A worker restart or ticket expiry requires fresh proof with the
+same key. Preserve queued work on expiry or failed proof.
 
 1. The offline phone has four previous reviews, a completed lesson and one
    card at stage 1. Its guest writer saves a Good grade, a supported attempt
@@ -191,9 +205,8 @@ transport. No Azure Functions sync route is registered.
    SQL independently rebuilds the same result from the journal and snapshot.
 4. Retire the phone with another grade still queued. Verify that this
    grade stays in the original guest save, the retired account queue is
-   discarded and a second session that missed retirement clears its local
-   account copy on the next verified registration refusal. The other
-   learner can use the same device ID without seeing the first history.
+   discarded and reloading the retired device cannot restore access.
+   The other learner can use the same device ID without seeing the first history.
 5. For the other learner, sync three events and a summary to a phone and a
    laptop. Close the laptop page and queue a new grade offline on the phone.
    Reset the account's study history from the test controller. An unauthorised
@@ -217,16 +230,17 @@ dotnet test api/Learner.Api.Tests -c Release --filter FullyQualifiedName~Browser
 Retirement revokes a single course device and retains acknowledged history.
 It does not delete the account, erase the separate guest save or remotely
 wipe an offline browser. An [account-wide study reset](../database/README.md#004--account-wide-study-reset)
-retires every existing device for that learner. The loopback test issuer
-signs the generation with the device identity. Editing the request body
-cannot upgrade a stale session. A newer client contacting an older database
+retires every existing device for that learner. A device ticket is bound
+to its account, course and generation. Editing the request body cannot
+upgrade a stale session. A newer client contacting an older database
 gets a stale response and retains its work. Only confirmed retirement can
 clear the account copy.
 
 There is no reset control in either hosted site. Before offering one, explain
 the impact on unsent work, offer a backup and require explicit confirmation.
-Real device enrolment, independent reset records and a hosted restore test
-are still outstanding.
+Hosted sync still needs real delegated consent, a device session design
+for multiple workers, protection for reset and revocation records across
+service failures and a hosted restore test.
 
 ## Check uploaded content against the course
 

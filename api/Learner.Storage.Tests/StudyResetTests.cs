@@ -196,6 +196,50 @@ public class StudyResetTests
     }
 
     [Fact]
+    public async Task LedgerFailureBlocksTheResetAndLaterFailureRollsBackBothDatabases()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = await LocalDatabase.CreateAsync();
+        await db.MigrateAsync("003-sync.up.sql");
+        await db.MigrateAsync("004-reset.up.sql");
+        var journal = Open(db);
+        var owner = await journal.RegisterSyncDeviceAsync(Phone, 1, ct);
+        // Attach after a reset to verify the initial copy as well as new receipts.
+        Assert.Equal(2, await journal.ResetStudyAsync(1, ct));
+        await using var ledger = await db.AttachResetLedgerAsync();
+        Assert.Equal(2, await ledger.ReadResetGenerationAsync(owner, ct));
+        await journal.RegisterSyncDeviceAsync(Fresh, 2, ct);
+        await journal.PushAsync(Fresh, 2, 0, [Active(Fresh, "retained")], null, ct);
+
+        await ledger.WhileOfflineAsync(async () =>
+        {
+            await Assert.ThrowsAsync<SqlException>(() => journal.ResetStudyAsync(2, ct));
+        });
+        Assert.Equal(1000, (await journal.SyncProgressAsync(Fresh, 2, ct)).ActiveMs);
+        await db.ExecuteAsync("""
+            CREATE TRIGGER dbo.InterruptAfterReceipt ON dbo.Learner AFTER UPDATE AS
+            BEGIN
+                THROW 51099, 'Stop after the companion insert.', 1;
+            END;
+            """);
+        await Assert.ThrowsAsync<SqlException>(() => journal.ResetStudyAsync(2, ct));
+        await db.ExecuteAsync("DROP TRIGGER dbo.InterruptAfterReceipt");
+        Assert.Equal(2, await ledger.ReadResetGenerationAsync(owner, ct));
+        Assert.Equal(1000, (await journal.SyncProgressAsync(Fresh, 2, ct)).ActiveMs);
+        Assert.Equal(3, await journal.ResetStudyAsync(2, ct));
+        await Assert.ThrowsAsync<SqlException>(() => ledger.ExecuteAsync("DELETE FROM dbo.ResetReceipt"));
+        await Assert.ThrowsAsync<SqlException>(() => ledger.ExecuteAsync("UPDATE dbo.ResetReceipt SET Generation = 4 WHERE Generation = 3"));
+        Assert.Equal(3, await ledger.ReadResetGenerationAsync(owner, ct));
+        // Simulate damage to the companion database. A later receipt alone
+        // cannot make a history with a missing generation safe to use.
+        await ledger.ExecuteAsync("""
+            INSERT dbo.ResetReceipt (LearnerId, Generation)
+            SELECT LearnerId, 5 FROM dbo.ResetReceipt WHERE Generation = 3;
+            """);
+        await Assert.ThrowsAsync<InvalidDataException>(() => ledger.ReadResetGenerationAsync(owner, ct));
+    }
+
+    [Fact]
     public async Task RestoreAnOlderBackupInIsolationAndReapplyTheLatestResetBeforeServing()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -210,23 +254,25 @@ public class StudyResetTests
         await neighbour.RegisterSyncDeviceAsync(Phone, 1, ct);
         await neighbour.PushAsync(Phone, 1, 0, [Active(Phone, "untouched")], null, ct);
 
-        // This checkpoint is kept outside the backup for the rehearsal.
-        // A real restore needs independently durable reset records.
-        long checkpoint = 0;
+        await using var ledger = await db.AttachResetLedgerAsync();
         await db.RestoreCopyAsync(async () =>
         {
             Assert.Equal(2, await live.ResetStudyAsync(1, ct));
-            checkpoint = await live.ResetStudyAsync(2, ct);
-            await live.RegisterSyncDeviceAsync(Fresh, checkpoint, ct);
-            await live.PushAsync(Fresh, checkpoint, 0, [Active(Fresh, "after-backup", 500)], null, ct);
+            var current = await live.ResetStudyAsync(2, ct);
+            await live.RegisterSyncDeviceAsync(Fresh, current, ct);
+            await live.PushAsync(Fresh, current, 0, [Active(Fresh, "after-backup", 500)], null, ct);
         }, async copy =>
         {
             var restored = Open(copy);
             Assert.Equal(1000, (await restored.ProgressAsync(ct)).ActiveMs);
+            var checkpoint = await ledger.ReadResetGenerationAsync(owner, ct);
+            Assert.Equal(3, checkpoint);
             await Assert.ThrowsAsync<JournalStaleException>(() => restored.RegisterSyncDeviceAsync(Fresh, checkpoint, ct));
+            await Assert.ThrowsAsync<InvalidDataException>(() =>
+                ledger.ReconcileFromLedgerAsync(restored, Guid.NewGuid(), ct));
             await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
-                Open(copy, "alice").ReconcileStudyAsync(owner, checkpoint, ct));
-            Assert.Equal(3, await restored.ReconcileStudyAsync(owner, checkpoint, ct));
+                ledger.ReconcileFromLedgerAsync(Open(copy, "alice"), owner, ct));
+            Assert.Equal(3, await ledger.ReconcileFromLedgerAsync(restored, owner, ct));
             await Assert.ThrowsAsync<DeviceRetiredException>(() => restored.RegisterSyncDeviceAsync(Phone, 1, ct));
             Assert.Equal(0, await restored.RebuildAsync(fromStart: true, ct));
             await restored.RegisterSyncDeviceAsync(Fresh, checkpoint, ct);
@@ -236,8 +282,10 @@ public class StudyResetTests
             Assert.Equal(1000, (await Open(copy, "alice").ProgressAsync(ct)).ActiveMs);
             var newWork = Active(Fresh, "recovered", 300);
             await restored.PushAsync(Fresh, checkpoint, 0, [newWork], null, ct);
-            Assert.Equal(3, await restored.ReconcileStudyAsync(owner, checkpoint, ct));
-            await Assert.ThrowsAsync<JournalStaleException>(() => restored.ReconcileStudyAsync(owner, 2, ct));
+            Assert.Equal(3, await ledger.ReconcileFromLedgerAsync(restored, owner, ct));
+            // The restored database cannot create a reset on the live learner.
+            await Assert.ThrowsAsync<SqlException>(() => restored.ResetStudyAsync(checkpoint, ct));
+            Assert.Equal(3, await ledger.ReadResetGenerationAsync(owner, ct));
             Assert.Equal(300, (await restored.ProgressAsync(ct)).ActiveMs);
         });
         Assert.Equal(500, (await live.ProgressAsync(ct)).ActiveMs);
