@@ -11,7 +11,7 @@ export type Identity = {
 }
 export type SignIn = {
   demoNames?: never
-  login(): Promise<Identity>
+  login(prompt?: 'login' | 'create'): Promise<Identity>
   logout(): Promise<void>
   dispose(): void
 }
@@ -50,14 +50,14 @@ export function signIn(client: Client, apiOrigin: string, scope: string): SignIn
   const forget = () => client.clearCache().catch(() => {})
 
   return {
-    async login() {
+    async login(prompt = 'login') {
       if (busy || disposed || active) throw Error('Sign-in unavailable')
       busy = true
       try {
         // A retry from the abort handler must not race the old cache clear.
         if (clearing) await clearing
         if (disposed) throw Error('Sign-in ended')
-        const {account} = await client.loginPopup({scopes, prompt:'login'})
+        const {account} = await client.loginPopup({scopes, prompt})
         if (disposed || !account?.homeAccountId) throw Error('Sign-in ended')
         const controller = new AbortController()
         active = {account, controller}

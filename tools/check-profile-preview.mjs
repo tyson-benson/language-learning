@@ -20,16 +20,26 @@ assert.ok(html!==staged)
 // Only the popup provider is a fixture. The second account expires on save.
 const {outputFiles:[identity]} = await build({
   entryPoints:['platform/identity/browser.ts'],bundle:true,write:false,format:'iife',globalName:'LearningIdentity',
-  define:{PROFILE_AUTH:JSON.stringify({webOrigin,apiOrigin,tenant:'example',clientId:'studio',apiId:'profile'})},
+  define:{PROFILE_AUTH:JSON.stringify({webOrigin,apiOrigin,authority:'https://example.ciamlogin.com/33333333-3333-4333-8333-333333333333/',clientId:'studio',apiId:'profile'})},
   plugins:[{name:'offline-identity',setup(builder) {
     builder.onResolve({filter:/^@azure\/msal-browser$/},()=>({path:'provider',namespace:'mock'}))
     builder.onLoad({filter:/.*/,namespace:'mock'},()=>({contents:`
       export const BrowserCacheLocation = {MemoryStorage:'memory'}
       export const CacheLookupPolicy = {AccessTokenAndRefreshToken:'silent'}
       let logins = 0
+      window.testPrompts = []
       export class PublicClientApplication {
+        constructor(config) {
+          if (config.system.popupBridgeTimeout !== 300000) throw Error('Registration timeout')
+        }
         async initialize() {}
-        async loginPopup() {
+        async loginPopup({prompt}) {
+          window.testPrompts.push(prompt)
+          if (prompt === 'create' && window.testPrompts.length === 1) return new Promise(resolve => {
+            window.addEventListener('finish-cancelled-registration', () => resolve({
+              account:{homeAccountId:'stale',localAccountId:'stale',tenantId:'example'}
+            }), {once:true})
+          })
           const id = ++logins===2 ? 'second' : 'first'
           this.calls = 0
           return {account:{homeAccountId:id,localAccountId:id,tenantId:'example'}}
@@ -140,10 +150,11 @@ try {
     assert.equal(await preview.count(),0)
     assert.equal(await lesson('Aobane').count(),0)
   }
-  async function login(name) {
+  async function login(name,action='Sign in') {
     await guest()
-    await click('Sign in to a test profile')
+    await click(action)
     await preview.waitFor()
+    assert.equal(await page.evaluate(()=>window.testPrompts.at(-1)),action==='Sign in' ? 'login' : 'create')
     assert.equal(await dialog.getByLabel('Display name').inputValue(),name)
     assert.equal(await table.count(),0)
   }
@@ -165,7 +176,16 @@ try {
   assert.ok(original.origins[0].indexedDB.some(db=>db.name===progressKey+'.guest'))
   assert.deepEqual(reads,[])
 
-  await login('River')
+  await fit()
+  await click('Create learner account')
+  await click('Cancel and return to guest')
+  assert.deepEqual(await page.evaluate(()=>window.testPrompts),['create'])
+  await guest()
+  assert.deepEqual(reads,[])
+  await login('River','Create learner account')
+  await page.evaluate(()=>window.dispatchEvent(new Event('finish-cancelled-registration')))
+  assert.equal(await dialog.getByRole('alert').count(),0)
+  assert.equal(await dialog.getByLabel('Display name').inputValue(),'River')
   await show()
   await click('Hide guest progress')
   await table.waitFor({state:'detached'})

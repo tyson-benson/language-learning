@@ -15,9 +15,10 @@ thead{color:var(--muted)}
 tbody th{font-weight:400}
 td:last-child{background:var(--tint);color:var(--teal);font-weight:700}
 @media(max-width:370px){.heading h2{font-size:21px}td,th{font-size:14px}}
-.demo{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
-.demo .hint{margin:6px 0 0}
-.demo .choices{margin-top:12px;gap:8px 14px}
+.demo,.accounts{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.demo .hint,.accounts .hint{margin:6px 0 0}
+.demo .choices,.accounts .choices{margin-top:12px;gap:8px 14px}
+.accounts .btn{max-width:100%;white-space:normal;line-height:1.3;min-height:44px}
 [data-sync-demo]{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
 [data-sync-demo] h3{font-size:18px;margin:0 0 8px}
 [data-sync-demo] p{margin:6px 0 10px}

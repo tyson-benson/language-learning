@@ -17,6 +17,8 @@ export async function prepare(): Promise<SignIn> {
   const redirectUri = webOrigin + '/profile-redirect.html'
   const client = new PublicClientApplication({
     auth: {clientId, authority, redirectUri, postLogoutRedirectUri:redirectUri},
+    // First-time learners must receive a code and choose a password.
+    system: {popupBridgeTimeout: 5 * 60_000},
     cache: {cacheLocation: BrowserCacheLocation.MemoryStorage}
   })
   await client.initialize()
