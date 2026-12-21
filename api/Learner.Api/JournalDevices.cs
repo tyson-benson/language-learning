@@ -7,23 +7,33 @@ namespace Learner.Api;
 internal sealed record DeviceTarget(ExternalIdentity Identity, string Language, string CourseId, long Generation);
 internal sealed record DeviceLogin(DeviceTarget Target, DeviceBinding Binding);
 
-// One loopback host owns this bounded, short-lived state. A restart requires
-// a fresh proof. Only the public key and registration are durable in SQL.
-internal sealed class JournalDevices(TimeProvider time)
+internal sealed record DeviceSession(Guid Owner, string Device, string? PublicKey = null);
+
+internal interface IDeviceSessions
 {
-    private sealed record Challenge(DeviceTarget Target, Guid Owner, string Device);
-    private readonly Cache<Challenge> challenges = new(time, TimeSpan.FromMinutes(1));
-    private readonly Cache<DeviceLogin> tickets = new(time, TimeSpan.FromMinutes(5));
+    Task StoreAsync(DeviceTarget target, string token, DeviceSession session, CancellationToken ct);
+    Task<DeviceSession> ReadAsync(DeviceTarget target, string token, bool challenge, CancellationToken ct);
+}
 
-    public string Begin(DeviceTarget target, Guid owner, string device) =>
-        challenges.Issue(new(target, owner, device));
+internal sealed class JournalDevices(IDeviceSessions sessions)
+{
+    private async Task<string> IssueAsync(DeviceTarget target, DeviceSession session, CancellationToken ct)
+    {
+        var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+        await sessions.StoreAsync(target, token, session, ct);
+        return token;
+    }
 
-    public DeviceLogin Prove(DeviceTarget target, string device, string challenge, string publicKey, string signature)
+    public Task<string> BeginAsync(DeviceTarget target, Guid owner, string device, CancellationToken ct) =>
+        IssueAsync(target, new(owner, device), ct);
+
+    public async Task<DeviceLogin> ProveAsync(DeviceTarget target, string device, string challenge,
+        string publicKey, string signature, CancellationToken ct)
     {
         // Consume once, including on rejection. Re-enrolment after an
         // interrupted response uses the same durable key and a new challenge.
-        var attempt = challenges.Get(challenge, consume: true);
-        if (attempt.Target != target || attempt.Device != device ||
+        var attempt = await sessions.ReadAsync(target, challenge, true, ct);
+        if (attempt.Device != device ||
             publicKey is not { Length: 124 } || signature is not { Length: 88 })
             throw new UnauthorizedAccessException();
         try
@@ -46,47 +56,12 @@ internal sealed class JournalDevices(TimeProvider time)
         return new(target, new DeviceBinding(attempt.Owner, device, publicKey));
     }
 
-    public string Grant(DeviceLogin login) => tickets.Issue(login);
+    public Task<string> GrantAsync(DeviceLogin login, CancellationToken ct) =>
+        IssueAsync(login.Target, new(login.Binding.LearnerId, login.Binding.DeviceId, login.Binding.PublicKey), ct);
 
-    public DeviceBinding Resolve(DeviceTarget target, string ticket)
+    public async Task<DeviceBinding> ResolveAsync(DeviceTarget target, string ticket, CancellationToken ct)
     {
-        var login = tickets.Get(ticket, consume: false);
-        if (login.Target != target) throw new UnauthorizedAccessException();
-        return login.Binding;
-    }
-
-    private sealed class Cache<T>(TimeProvider time, TimeSpan lifetime)
-    {
-        private readonly Dictionary<string, (T Value, DateTimeOffset Until)> entries = new(StringComparer.Ordinal);
-
-        public string Issue(T item)
-        {
-            lock (entries)
-            {
-                var now = time.GetUtcNow();
-                if (entries.Count >= 1024)
-                {
-                    foreach (var pair in entries.Where(p => p.Value.Until <= now).ToArray())
-                        entries.Remove(pair.Key);
-                    if (entries.Count >= 1024) throw new InvalidOperationException("Device login capacity reached.");
-                }
-                var id = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
-                entries.Add(id, (item, now + lifetime));
-                return id;
-            }
-        }
-
-        public T Get(string id, bool consume)
-        {
-            lock (entries)
-            {
-                if (id is not { Length: 64 } || !entries.TryGetValue(id, out var entry))
-                    throw new UnauthorizedAccessException();
-                var expired = entry.Until <= time.GetUtcNow();
-                if (consume || expired) entries.Remove(id);
-                if (expired) throw new UnauthorizedAccessException();
-                return entry.Value;
-            }
-        }
+        var session = await sessions.ReadAsync(target, ticket, false, ct);
+        return new(session.Owner, session.Device, session.PublicKey ?? throw new UnauthorizedAccessException());
     }
 }

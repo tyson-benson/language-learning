@@ -28,8 +28,10 @@ public partial class ProfileTests
 
     private static string JournalToken(string subject) => Token(subject, scope: "profile.readwrite journal.sync");
 
-    private JournalApi JournalHandler(string connection = "") =>
-        new(services.GetRequiredService<LearnerAccess>(), connection, Catalogue);
+    private JournalApi JournalHandler(string connection = "", Guid? clusterId = null) =>
+        new(services.GetRequiredService<LearnerAccess>(), connection, Catalogue,
+            new JournalDevices(connection.Length == 0 ? new TestDeviceSessions(TimeProvider.System)
+                : new SqlDeviceSessions(connection, clusterId ?? Guid.NewGuid())));
 
     private async Task<(int Status, JsonElement Data)> JournalRequest(string? token, string operation = "retire",
         string body = PartitionJson, JournalApi? handler = null, string? ticket = null, string contentType = "application/json")
@@ -74,20 +76,21 @@ public partial class ProfileTests
 
     // The request parser and catalogue tests only exercise the pre-SQL checks.
     // Give those requests a one-host ticket without starting LocalDB.
-    private (JournalApi Handler, string Ticket) ParserSession()
+    private async Task<(JournalApi Handler, string Ticket)> ParserSession()
     {
         var handler = JournalHandler();
         var target = new DeviceTarget(new(Issuer, "a"), "ja", "ja-aobane", 1);
         using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         var publicKey = Convert.ToBase64String(key.ExportSubjectPublicKeyInfo());
-        return (handler, handler.Devices.Grant(new(target, new(Guid.NewGuid(), "12-34", publicKey))));
+        return (handler, await handler.Devices.GrantAsync(new(target, new(Guid.NewGuid(), "12-34", publicKey)),
+            TestContext.Current.CancellationToken));
     }
 
     [Fact]
     public async Task RejectInvalidEnvelopesAndForeignEvidenceBeforeOpeningSql()
     {
         var token = JournalToken("a");
-        var (handler, ticket) = ParserSession();
+        var (handler, ticket) = await ParserSession();
         Assert.Equal(403, (await JournalRequest(token, handler: handler, ticket: ticket, body: PartitionJson.Replace("generation\":1", "generation\":2"))).Status);
         Assert.Equal(415, (await JournalRequest(token, contentType: "text/plain")).Status);
         Assert.Equal(413, (await JournalRequest(token, body: new string(' ', 512 * 1024 + 1))).Status);
@@ -117,7 +120,7 @@ public partial class ProfileTests
     public async Task UnknownContentRejectsTheEntireBatchBeforeOpeningSql()
     {
         var token = JournalToken("a");
-        var (handler, ticket) = ParserSession();
+        var (handler, ticket) = await ParserSession();
         var write = PartitionJson[..^1] + ",\"after\":0,\"events\":[" + CompleteJson;
         var other = CompleteJson.Replace("12-34:1", "12-34:2").Replace("\"sequence\":1", "\"sequence\":2");
         foreach (var item in new[]
@@ -213,6 +216,7 @@ public partial class ProfileTests
         await db.MigrateAsync("003-sync.up.sql");
         await db.MigrateAsync("004-reset.up.sql");
         await db.MigrateAsync("005-devices.up.sql");
+        await db.MigrateAsync("006-sessions.up.sql");
         var handler = JournalHandler(db.ConnectionString);
         var tickets = new Dictionary<string, string>();
         foreach (var subject in new[] { "Alice", "alice" })
