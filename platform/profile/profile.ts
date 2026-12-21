@@ -3,6 +3,7 @@ import type {ProfileIdentity} from '../identity/session.ts'
 import type {Course} from '../studio.ts'
 import {courseLink} from '../navigation.ts'
 import {enrol, languageSettings, resumeLink, type Language, type Profile, type ProfileCourse} from './model.ts'
+import {exportProfile, maxProfileBytes, previewProfile, type ProfilePreview} from './portable.ts'
 import {accountProfiles, guestProfiles, ProfileError, SessionError, type ProfileStore} from './store.ts'
 
 export type ProfileContext = {
@@ -38,7 +39,18 @@ export class LearnerProfile implements OnChanges, OnDestroy {
   private store?: ProfileStore
   private session?: AbortSignal
 
+  // Keep an exact copy before the editor adds defaults for the visible language.
+  private snapshot?: Profile
+  readonly importing = signal<ProfilePreview | undefined>(undefined)
+  readonly undo = signal<Profile | undefined>(undefined)
+  private clearBackup() {
+    this.snapshot = undefined
+    this.importing.set(undefined)
+    this.undo.set(undefined)
+  }
+
   private readonly expire = () => {
+    this.clearBackup()
     this.verifiedSession.set(undefined)
     this.store = undefined
     this.draft.set(undefined)
@@ -47,6 +59,7 @@ export class LearnerProfile implements OnChanges, OnDestroy {
     this.error.set(new SessionError().message)
   }
   private detach() {
+    this.clearBackup()
     this.verifiedSession.set(undefined)
     this.store = undefined
     this.session?.removeEventListener('abort', this.expire)
@@ -78,12 +91,9 @@ export class LearnerProfile implements OnChanges, OnDestroy {
       if (store !== this.store) return
       this.current = catalog.find(item => item.id === courseId)!
       this.languages = catalog.filter((item, i) => catalog.findIndex(c => c.language === item.language) === i)
-      this.zones = [...new Set([profile.timeZone, 'UTC', ...(Intl.supportedValuesOf?.('timeZone') ?? [])])]
-      this.enrolled.set(new Set(profile.enrolments.map(item => item.course)))
-      this.selectLanguage(profile, this.current.language)
+      this.edit(profile)
       if (!identity && slow !== undefined) this.settings.speechSpeed = slow ? 'slow' : 'natural'
       if (!identity && readingAid) this.settings.readingAid = readingAid
-      this.draft.set(profile)
       this.verifiedSession.set(identity?.session)
     } catch (error) {
       if (store !== this.store) return
@@ -93,6 +103,14 @@ export class LearnerProfile implements OnChanges, OnDestroy {
     } finally {
       if (store === this.store) this.busy.set(false)
     }
+  }
+
+  private edit(profile: Profile) {
+    this.snapshot = structuredClone(profile)
+    this.zones = [...new Set([profile.timeZone, 'UTC', ...(Intl.supportedValuesOf?.('timeZone') ?? [])])]
+    this.enrolled.set(new Set(profile.enrolments.map(item => item.course)))
+    this.selectLanguage(profile, this.current.language)
+    this.draft.set(profile)
   }
 
   selectLanguage(profile: Profile, language: string) {
@@ -113,18 +131,82 @@ export class LearnerProfile implements OnChanges, OnDestroy {
     this.error.set('')
   }
 
-  async save(profile: Profile) {
+  useLesson(id: string) {
+    const draft = this.draft()
+    const {courseId, catalog, identity} = this.context()
+    if (!draft || !identity || identity.session !== this.verifiedSession() || identity.session.aborted ||
+        this.busy() || this.importing() || !this.saved(courseId)) return
+    const entry = this.enrolment(draft, courseId)
+    const course = catalog.find(item => item.id === courseId)
+    if (!course || !entry || !resumeLink(course, {...entry, resume:id})) return
+    entry.resume = id
+    this.selectLanguage(draft, course.language)
+    this.changed()
+    this.message.set('Choose Save profile to keep this lesson link.')
+  }
+
+  download() {
+    if (!this.snapshot || this.dirty() || this.busy()) return
+    this.error.set('')
+    try {
+      const url = URL.createObjectURL(new Blob([exportProfile(this.snapshot)], {type:'application/json'}))
+      const link = document.createElement('a')
+      link.href = url
+      link.download = 'learner-profile-' + new Date().toISOString().slice(0,10) + '.json'
+      setTimeout(() => URL.revokeObjectURL(url), 30000)
+      link.click()
+    } catch { this.error.set('Could not prepare the profile download.') }
+  }
+
+  async choose(input: HTMLInputElement) {
+    const file = input.files?.[0], store = this.store
+    input.value = ''
+    if (!file || !store || !this.snapshot || this.dirty() || this.busy()) return
+    this.importing.set(undefined)
+    this.message.set('')
+    this.error.set('')
+    this.busy.set(true)
+    try {
+      if (file.size > maxProfileBytes) throw Error('File too large')
+      const text = await file.text()
+      if (store === this.store) this.importing.set(previewProfile(text,this.snapshot,this.context().catalog))
+    } catch {
+      if (store === this.store) this.error.set('Could not read this profile file. Choose an unedited profile download up to 256 KB.')
+    } finally {
+      if (store === this.store) this.busy.set(false)
+    }
+  }
+
+  cancelImport() {
+    if (this.busy()) return
+    this.importing.set(undefined)
+    this.error.set('')
+  }
+
+  async save(profile: Profile, action: 'save' | 'import' | 'undo' = 'save') {
     const store = this.store
-    if (!store || this.busy()) return
+    if (!store || !this.snapshot || this.busy()) return
+    const view = this.importing()
+    if (action === 'import') {
+      if (!view || view.profile !== profile || view.same || view.unknown.length || this.dirty()) return
+    } else if (view || (action === 'undo' && (profile !== this.undo() || this.dirty()))) return
     this.busy.set(true)
     this.error.set('')
     this.message.set('')
     try {
-      profile.displayName = profile.displayName.trim()
+      if (action === 'save') profile.displayName = profile.displayName.trim()
       await store.save(profile)
       if (store !== this.store) return
-      this.enrolled.set(new Set(profile.enrolments.map(item => item.course)))
+      this.undo.set(action === 'import' ? this.snapshot : undefined)
+      this.importing.set(undefined)
       this.dirty.set(false)
+      if (action !== 'save') {
+        this.edit(structuredClone(profile))
+        this.message.set(action === 'import' ? 'Profile imported.' : 'Previous profile restored.')
+        return
+      }
+      this.snapshot = structuredClone(profile)
+      this.enrolled.set(new Set(profile.enrolments.map(item => item.course)))
       const {identity, onSaved} = this.context()
       this.message.set(!identity ? 'Profile saved in this browser.'
         : identity.demo ? 'Demo profile saved in this tab.' : 'Profile saved to your test account.')

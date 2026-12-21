@@ -136,6 +136,21 @@
                     }
                   </tbody>
                 </table>
+                @if (view.lesson; as lesson) {
+                  @if (editor.saved(profile().courseId) && editor.draft(); as draft) {
+                    @let entry = editor.enrolment(draft,profile().courseId);
+                    @if (entry && entry.language === editor.current.language) {
+                      <p class="hint">Last lesson in this track · <strong>{{lesson.title}}</strong></p>
+                      @if (entry.resume !== lesson.id) {
+                        <button type="button" class="btn outline" [disabled]="editor.busy() || !!editor.importing()"
+                          (click)="editor.useLesson(lesson.id)">Use this lesson link</button>
+                        <p class="hint">Only the lesson link changes when you save your profile.</p>
+                      } @else {
+                        <p role="status">{{editor.dirty() ? 'Link selected. Choose Save profile to keep it.' : 'This lesson is already saved.'}}</p>
+                      }
+                    }
+                  }
+                }
                 @if (trial && !trial.saved && account.demo) {
                   @if (source) {
                     <p class="hint">Copy the starting summary and {{source.events.length}} activity records to {{account.demo}} for this tab. Your guest save stays here. No recordings or notes are included.</p>

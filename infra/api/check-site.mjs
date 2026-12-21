@@ -44,6 +44,7 @@ function localAssets(mode,read,list) {
   script(tag,'src','studio')
   script(tag,'data-dashboard','dashboard')
   script(tag,'data-learner','learner')
+  script(tag,'data-verification','verification')
   if (mode==='identity') {
     // The opt-in build injects both bare origins into PROFILE_AUTH.
     const settings = 'webOrigin:"'+stage+'",apiOrigin:"'+api+'"'

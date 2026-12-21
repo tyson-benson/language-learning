@@ -92,9 +92,12 @@ const practice = await save('practice', await classic('Practice',modules.get('pr
 const shelf = await save('shelf', await classic('Shelf',modules.get('shelf.js')),14000)
 const reader = await save('reader', await classic('Reader',modules.get('reader.js')),6000)
 const learner = await save('learner', await classic('Learner',modules.get('learner.js')),18000)
+// The course verifier has no Angular dependencies and stays out of profile editing.
+const verifier = await build({...options, entryPoints:['dist/shell/learner/verification.js'],format:'iife',globalName:'LearningVerification'})
+const verification = await save('verification',verifier.outputFiles[0].contents,4000)
 const service = await build({...options, entryPoints:['dist/shell/bridge.js'],format:'iife',globalName:'LearningShell'})
 const bridge = await save('studio',service.outputFiles[0].contents,16000)
 const revision = await courseRevision()
-const attributes = Object.entries({dashboard, player, guide, study, practice, shelf, reader, learner, revision, ...await buildIdentity()})
+const attributes = Object.entries({dashboard, player, guide, study, practice, shelf, reader, learner, verification, revision, ...await buildIdentity()})
   .map(([name,value])=>`data-${name}="${value}"`).join(' ')
 await writeFile(index, html.replace(marker, `<script id="learning-shell" src="${bridge}" ${attributes} defer></script>`))
