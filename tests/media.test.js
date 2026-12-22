@@ -88,6 +88,7 @@ test('anonymous checks require matching content, origin, type and seekable MP3s 
     const file=release.files.find(x=>url===mediaBase+'/'+x.blob)
     const body=fs.readFileSync(path.join(out,'media',file.blob))
     const headers={'access-control-allow-origin':mode==='cors'?'https://invalid.example':site,'content-type':mode==='type'?'text/html':file.type}
+    if (mode!=='missing-cache') headers['cache-control']=mode==='stale'?'private, max-age=60':'Public, Immutable, max-age=31536000'
     if (mode==='tampered') body[0]++
     if (init.headers.Range && mode!=='no-range') {
       assert.equal(init.headers.Range,'bytes=0-0')
@@ -99,7 +100,7 @@ test('anonymous checks require matching content, origin, type and seekable MP3s 
   }
   assert.equal(await verifyMedia(release,request()),3)
   for(const [mode,reason] of [['cors',/CORS/],['type',/content type/],['tampered',/SHA-256/],
-    ['no-range',/range request/],['wrong-size',/Content-Range/]]) {
+    ['missing-cache',/Cache-Control/],['stale',/Cache-Control/],['no-range',/range request/],['wrong-size',/Content-Range/]]) {
     await assert.rejects(verifyMedia(release,request(mode)),reason)
   }
 })
@@ -119,6 +120,7 @@ const opt=k=>args[args.indexOf('--'+k)+1]
 if(opt('auth-mode')!=='login'||opt('account-name')!=='lessonstore') process.exit(2)
 if(args[2]==='list') console.log(process.env.PREVIOUS)
 else if(args[2]==='upload-batch'&&opt('overwrite')==='false'&&opt('destination')==='media'){
+ if(opt('content-cache-control')!=='public, max-age=31536000, immutable') process.exit(4)
  const list=fs.readdirSync(opt('source'),{recursive:true,withFileTypes:true})
  const path=require('node:path')
  for(const f of list) if(f.isFile()) fs.appendFileSync('uploaded',path.relative(opt('source'),path.join(f.parentPath,f.name))+' '+opt('content-type')+'\\n')
@@ -130,15 +132,58 @@ else if(args[2]==='upload-batch'&&opt('overwrite')==='false'&&opt('destination')
     const body=require('node:fs').readFileSync('dist/media/'+blob)
     return new Response(headers.Range?body.subarray(0,1):body,{
       status:headers.Range?206:200,
-      headers:{'access-control-allow-origin':'${site}','content-type':blob.endsWith('.mp3')?'audio/mpeg':'image/webp','content-range':'bytes 0-0/'+body.length}
+      headers:{'cache-control':'public, max-age=31536000, immutable','access-control-allow-origin':'${site}','content-type':blob.endsWith('.mp3')?'audio/mpeg':'image/webp','content-range':'bytes 0-0/'+body.length}
     })
   }`)
   const run=prior=>execFileSync('bash',['infra/publish-media.sh',site],{cwd:dir,encoding:'utf8',
     env:{...process.env,PATH:dir+':'+process.env.PATH,NODE_OPTIONS:'--require ./mock-fetch.cjs',PREVIOUS:JSON.stringify(prior.map(x=>x.blob))}})
-  assert.match(run(files.slice(0,1)),/Verified 3 public/)
+  const first=run(files.slice(0,1))
+  assert.match(first,/Verified 3 public/)
+  assert.ok(first.includes((files[1].bytes+files[2].bytes)+' new bytes'))
   const uploaded=()=>fs.readFileSync(path.join(dir,'uploaded'),'utf8').trim().split('\n').sort()
   const expected=files.slice(1).map(x=>x.blob+' '+x.type).sort()
   assert.deepEqual(uploaded(),expected)
-  assert.match(run(files),/0 new files/)
+  assert.match(run(files),/0 new files out of 3 \(0 new bytes/)
   assert.deepEqual(uploaded(),expected)
+})
+
+test('rollback restores bundled paths and retains verified media for clients on both split releases',async t=>{
+  const {source,out,put}=fixture(t)
+  const retained=new Map()
+  function stage() {
+    buildSite({source,out,mediaBase})
+    const release=readRelease(site,out)
+    for(const entry of release.files) {
+      const url=release.base+'/'+entry.blob
+      if(!retained.has(url)) retained.set(url,{data:fs.readFileSync(path.join(out,'media',entry.blob)),type:entry.type})
+    }
+    return release
+  }
+  const old=stage()
+  put(root+'audio/intro-0.mp3','different performance')
+  const next=stage()
+  assert.equal(retained.size,4)
+  buildSite({source,out})
+  assert.equal(fs.readFileSync(path.join(out,'site',root+'audio/intro-0.mp3'),'utf8'),'different performance')
+  assert.ok(!fs.existsSync(path.join(out,'media-manifest.json')))
+  const read=async(url,{headers})=>{
+    const {data,type}=retained.get(url)
+    const reply={'access-control-allow-origin':site,'content-type':type,'cache-control':'public, max-age=31536000, immutable'}
+    if(!headers.Range) return new Response(data,{headers:reply})
+    reply['content-range']='bytes 0-0/'+data.length
+    return new Response(data.subarray(0,1),{status:206,headers:reply})
+  }
+  for(const release of [old,next]) assert.equal(await verifyMedia(release,read),3)
+  assert.deepEqual(stage(),next)
+})
+
+test('CI separates the public app footprint from active media across split and bundled builds',t=>{
+  const {dir,source,out}=fixture(t)
+  const size=()=>execFileSync(process.execPath,[path.join(__dirname,'../infra/size.mjs'),'dist/site'],{cwd:dir,encoding:'utf8'})
+  const {files}=buildSite({source,out,mediaBase})
+  const split=size()
+  assert.match(split,/Site .* in 5 files, including 0.00 MB of MP3s/)
+  assert.ok(split.includes('Current Blob release '+files.reduce((n,f)=>n+f.bytes,0)+' bytes in 3 files'))
+  buildSite({source,out})
+  assert.doesNotMatch(size(),/Current Blob release/)
 })

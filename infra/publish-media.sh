@@ -20,7 +20,7 @@ const existing = new Set(JSON.parse(execFileSync('az',[
   '--container-name',container,'--prefix','courses/','--num-results','*',
   '--query','[].name','--output','json','--only-show-errors'
 ],{encoding:'utf8',maxBuffer:128*1024*1024})))
-let count=0
+let count=0, addedBytes=0
 for (const {blob,sha256:hash} of files) {
   if (existing.has(blob)) continue
   const data=fs.readFileSync(path.join('dist/media',blob))
@@ -29,8 +29,9 @@ for (const {blob,sha256:hash} of files) {
   fs.mkdirSync(path.dirname(file),{recursive:true})
   fs.writeFileSync(file,data)
   count++
+  addedBytes+=data.length
 }
-console.log(count+' new files out of '+files.length)
+console.log(count+' new files out of '+files.length+' ('+addedBytes+' new bytes). Retaining prior media revisions.')
 NODE
 
 for ext in mp3 webp; do

@@ -36,6 +36,12 @@ async function verifyMedia({base,files,origin}, request=fetch) {
       if (response.status!==(range ? 206 : 200)) fail('HTTP '+response.status+(range ? ' for a range request' : ''))
       if (response.headers.get('access-control-allow-origin')!==origin) fail('CORS for '+origin)
       if (response.headers.get('content-type')?.split(';')[0]!==f.type) fail('content type')
+      // A long-lived cache is safe only because the URL carries the file digest.
+      // Check existing blobs as well as those uploaded by this run.
+      if (!range) {
+        const cache=(response.headers.get('cache-control') ?? '').toLowerCase().split(',').map(x=>x.trim()).sort()
+        if (cache.join(',')!=='immutable,max-age=31536000,public') fail('Cache-Control')
+      }
       if (range && response.headers.get('content-range')!=='bytes 0-0/'+f.bytes) fail('Content-Range')
       const bytes=Buffer.from(await response.arrayBuffer())
       if (bytes.length!==(range ? 1 : f.bytes)) fail('byte count')
@@ -52,7 +58,7 @@ async function verifyMedia({base,files,origin}, request=fetch) {
 
 if (require.main===module) {
   const release=readRelease(process.argv[2])
-  verifyMedia(release).then(count=>console.log('Verified '+count+' public media files for '+release.origin))
+  verifyMedia(release).then(count=>console.log('Verified '+count+' public media files including cache policy for '+release.origin))
 }
 
 module.exports={readRelease,verifyMedia}
