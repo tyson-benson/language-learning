@@ -17,9 +17,9 @@
   @if (queue && !retry && deck.total) {
     <div data-review-controls class="pace">
       <label>Daily limit
-        <select #cap [value]="run.limit" (change)="setLimit(cap.value)">
-          <option value="0">No limit</option>
-          @for (n of limits; track n) { <option [value]="n">{{n}}</option> }
+        <select #cap (change)="setLimit(cap.value)">
+          <option value="0" [selected]="!run.limit">No limit</option>
+          @for (n of limits; track n) { <option [value]="n" [selected]="n === run.limit">{{n}}</option> }
         </select>
       </label>
       <label><input #check type="checkbox" [checked]="confirm" (change)="confirm = check.checked; pending = undefined">Confirm ratings</label>
@@ -47,7 +47,7 @@
     } @else if (!retry && queue && deck.card && progress.full) {
       <h2>Review limit reached</h2>
       <p class="gap">You can stop here. Your remaining cards keep their due dates.</p>
-      <button #nextAction class="btn stack" (click)="run.extend()">Catch up · up to 5 more</button>
+      <button #nextAction class="btn stack" (click)="extend($event)">Catch up · up to 5 more</button>
     } @else if (retry || deck.card; as card) {
       <div class="between">
         <span class="tag">{{card.track}} · {{card.ref}}</span>
@@ -84,13 +84,13 @@
         </div>
       } @else if (shown && pending !== undefined) {
         <div class="pause">
-          <button class="link" (click)="pending = undefined">Undo rating</button>
-          <button class="btn" (click)="advance($event, pending)">Save rating · {{names[pending]}}</button>
+          <button class="link" (click)="undo($event)">Undo rating</button>
+          <button #confirmRating class="btn" (click)="advance($event, pending)">Save rating · {{names[pending]}}</button>
         </div>
       } @else if (shown) {
         <p id="review-question" class="center">How easily did you recall it?</p>
         <div class="rating" role="group" aria-labelledby="review-question">
-          <button class="btn outline" (click)="advance($event, 0)">Again<small>10 min</small></button>
+          <button #firstRating class="btn outline" (click)="advance($event, 0)">Again<small>10 min</small></button>
           <button class="btn outline" (click)="advance($event, 1)">Hard<small>1 day</small></button>
           <button class="btn" (click)="advance($event, 2)">Good<small>{{card.interval}} day{{card.interval > 1 ? 's' : ''}}</small></button>
         </div>

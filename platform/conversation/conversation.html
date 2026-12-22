@@ -10,7 +10,7 @@
     <span>{{turn.replies ? 'Turn ' + (current.history.length + 1) : 'Finished'}}</span>
   </div>
   @if (current.last; as last) {
-    <p class="line"><b>You</b> <span lang="ja">{{last.ja}}</span></p>
+    <p class="your-reply"><b>You</b> <span lang="ja">{{last.ja}}</span></p>
     @if (last.repair) { <p class="notice">{{last.repair}}</p> }
   } @else {
     <p>{{current.scene.context}}</p>
@@ -22,7 +22,7 @@
       @if (showMeaning) {
         <p class="gloss"><span lang="ja">{{partner.reading}}</span>{{partner.en}}</p>
       }
-      <div class="actions">
+      <div class="reply-controls">
         <button (click)="listen(partner.clip)" [disabled]="takeNow.phase !== 'idle'">
           <svg studioIcon="audio"></svg> {{playing() ? 'Stop playback' : 'Listen'}}
         </button>
@@ -33,7 +33,7 @@
   }
   @if (turn.replies; as choices) {
     <p class="prompt">{{turn.prompt}}</p>
-    <div class="modes" role="group" aria-label="How to reply">
+    <div class="reply-modes" role="group" aria-label="How to reply">
       @for (name of modes; track name) {
         <button [attr.aria-pressed]="mode === name" (click)="mode !== name && change(name)">{{labels[name]}}</button>
       }
@@ -51,7 +51,7 @@
     }
     @if (mode === 'speak') {
       <p class="gloss">Speak aloud or record up to 45 seconds. Only you assess your reply. Audio stays on this device and is discarded when you move on.</p>
-      <div class="actions">
+      <div class="reply-controls">
         <button class="primary" (click)="record()" [disabled]="takeNow.phase === 'requesting' || takeNow.phase === 'stopping'">
           @switch (takeNow.phase) {
             @case ('requesting') { Waiting for microphone… }
@@ -92,7 +92,7 @@
     <p class="prompt">Try this next</p>
     <p>{{coach(current)}}</p>
   }
-  <div class="actions foot">
+  <div class="reply-controls foot">
     <button (click)="select()">All scenes</button>
     <button (click)="restart(current)">{{turn.replies ? 'Start over' : 'Try again'}}</button>
     <button (click)="dismiss.emit()">Exit</button>

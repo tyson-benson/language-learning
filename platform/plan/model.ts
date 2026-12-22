@@ -52,7 +52,8 @@ function durations(session: Session) {
   const audio = clock ? Number(clock[1]) + Number(clock[2]) / 60 : 0
   const match = /^(?:(\d+) h\s*)?(?:(\d+) min)?$/.exec(session.time)
   const total = Number(match?.[1] ?? 0) * 60 + Number(match?.[2] ?? 0)
-  return {audio:Math.max(1,Math.ceil(audio)), practice:Math.max(1,Math.round(total - audio))}
+  const playback = Math.ceil(audio)
+  return {audio:Math.max(1,playback), practice:Math.max(1,total - playback)}
 }
 
 export function dailyPlan(studio: Studio, now: number, evidence?: StudyEvidence) {
@@ -79,7 +80,7 @@ export function dailyPlan(studio: Studio, now: number, evidence?: StudyEvidence)
     const skill = s === weak ? history?.focus?.skill.toLowerCase() : undefined
     items.push({id:'practice:' + s.id, session:s.id, kind:'practice', title:s.title,
       action:s.started ? 'Resume practice' : s.done ? 'Practise again' : 'Start practice',
-      reason:skill ? 'Try ' + skill + ' again after a recent miss or use of help.' : fallback,
+      reason:skill ? 'Try ' + skill + ' again. A recent answer needed another try or a hint.' : fallback,
       minutes:durations(s).practice})
   }
   function audio(s: Session) {
@@ -89,16 +90,18 @@ export function dailyPlan(studio: Studio, now: number, evidence?: StudyEvidence)
       reason:s.audio.position ? 'Pick up at ' + s.audio.position + '.' : 'Hear the dialogue in context before you practise.',
       minutes:durations(s).audio})
   }
+  const resume = next?.started || next?.audio?.position
+  if (weak && weak !== next && !resume) practice(weak, '')
   if (next) {
     if (!next.started && !next.audio?.finished) audio(next)
     practice(next, next.started ? 'Pick up where you left off.' :
-      next.done ? 'Revisit a familiar session.' : 'Your next step in ' + next.episode + '.')
+      next.done ? 'Revisit a familiar session.' : next.goal || 'Your next step in ' + next.episode + '.')
   }
-  if (weak && weak !== next) practice(weak, '')
+  if (weak && weak !== next && resume) practice(weak, '')
   for (const s of sessions) {
     if (s === next || s === weak || s.level !== next?.level || s.done) continue
     if (!s.started && !s.audio?.finished) audio(s)
-    practice(s, 'Continue the story in ' + s.episode + '.')
+    practice(s, s.goal || 'Continue the story in ' + s.episode + '.')
     if (items.length >= 6) break
   }
   if (next && (next.started || next.audio?.finished)) audio(next)

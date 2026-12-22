@@ -21,7 +21,12 @@ export async function checkReviewTools(page,base) {
     return {history,cards,grades:events.filter(e=>e.type==='review').map(e=>e.grade)}
   })
   const click = name=>review.getByRole('button',{name,exact:typeof name==='string'}).click()
-  const prompt = ()=>review.locator('#review-prompt').innerText()
+  const prompt = async previous=>{
+    const field = review.locator('#review-prompt')
+    if (previous) await field.filter({hasNotText:previous}).waitFor()
+    return field.innerText()
+  }
+  const expectPrompt = text=>review.locator('#review-prompt').filter({hasText:text}).waitFor()
   const cap = review.getByRole('combobox',{name:'Daily limit'})
   const checkSize = async width => {
     await page.setViewportSize({width,height:780})
@@ -29,7 +34,7 @@ export async function checkReviewTools(page,base) {
       await document.fonts.ready
       const controls = [...node.querySelectorAll('[data-review-controls] button, [data-review-controls] select, [data-review-controls] label')]
       return [
-        ...document.documentElement.scrollWidth>innerWidth+1 ? ['page overflow'] : [],
+        ...(document.documentElement.scrollWidth>innerWidth+1 ? ['page overflow'] : []),
         ...controls.filter(el=>el.scrollWidth>el.clientWidth+1 || el.offsetHeight<36).map(el=>el.innerText)
       ]
     })
@@ -41,19 +46,19 @@ export async function checkReviewTools(page,base) {
   await review.getByText(/0 of 1 ratings today/).waitFor()
   const first = await prompt()
   await click('Pause card')
-  const second = await prompt()
+  const second = await prompt(first)
   assert.notEqual(second,first)
   await click('Pause card')
-  const otherLesson = await prompt()
+  const otherLesson = await prompt(second)
   await checkSize(320)
   await click('Pause card')
   await review.getByText('Remaining cards paused').waitFor()
   await click('Undo pause')
-  assert.equal(await prompt(),otherLesson)
+  await expectPrompt(otherLesson)
   await click('Undo pause')
-  assert.equal(await prompt(),second)
+  await expectPrompt(second)
   await click('Undo pause')
-  assert.equal(await prompt(),first)
+  await expectPrompt(first)
   await review.getByRole('checkbox',{name:'Confirm ratings'}).check()
   await click('Reveal answer')
   await click(/^Good/)
@@ -68,18 +73,19 @@ export async function checkReviewTools(page,base) {
   assert.deepEqual(scheduled.cards['intro-8-1'],cards['intro-8-1'])
   await checkSize(320)
   await click('Retry missed (1)')
-  assert.equal(await prompt(),first)
+  await expectPrompt(first)
   await click('Reveal answer')
   assert.equal(await review.locator('.rating').count(),0)
   await click('Finish retry')
   assert.deepEqual(await read(),scheduled)
   await click(/^Catch up/)
-  assert.equal(await prompt(),otherLesson,'The next card should come from a different lesson when possible')
+  // Interleaving should skip the second card from the same lesson.
+  await expectPrompt(otherLesson)
   await page.reload()
   await open()
   await review.getByText('Review limit reached').waitFor()
   assert.equal(await cap.inputValue(),'1')
   await cap.selectOption('0')
-  assert.equal(await prompt(),second)
+  await expectPrompt(second)
   assert.deepEqual(await read(),scheduled)
 }

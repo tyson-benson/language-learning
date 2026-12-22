@@ -8,7 +8,7 @@
   }
   <div role="group" aria-label="Time available">
     <button [attr.aria-pressed]="selection.mode === 'short'" (click)="change({mode:'short'})">5 min</button>
-    <button [attr.aria-pressed]="selection.mode === 'goal'" (click)="change({mode:'goal'})">Goal · {{data.remaining}} min</button>
+    <button [attr.aria-pressed]="selection.mode === 'goal'" (click)="change({mode:'goal'})">{{data.active ? data.remaining + ' min left' : 'Goal · ' + data.goal + ' min'}}</button>
     <button [attr.aria-pressed]="selection.mode === 'custom'" (click)="change({mode:'custom'})">Custom</button>
   </div>
   @if (selection.mode === 'custom') {
@@ -34,12 +34,13 @@
       <li [attr.data-kind]="step.kind">
         <div class="heading">
           <span aria-hidden="true">{{i+1}}</span>
-          <h3>{{step.title}}</h3>
+          <h3>{{step.kind === 'audio' ? 'Listen · ' : ''}}{{step.title}}</h3>
           <b>{{step.minutes}} min</b>
         </div>
         <p>{{step.reason}}</p>
         <div class="edit">
-          <button class="launch" (click)="launch(step.kind,step.session)">{{step.action}}</button>
+          <button class="launch" [attr.aria-label]="step.session ? step.action + ' · ' + step.title : null"
+            (click)="launch(step.kind,step.session)">{{step.action}}</button>
           @if (options().length > 1) {
             <button [attr.aria-label]="'Swap step ' + (i+1)" (click)="swap(i)">Swap</button>
           }
@@ -51,7 +52,7 @@
   @if (data.next; as next) {
     <button class="continue" (click)="launch('practice',next.id)">Continue course · {{next.title}}</button>
   }
-  <p>Times are estimates. Reopen the plan after a step for updated suggestions. Edits last in this tab today.</p>
+  <p>Plan up to four steps at a time. Times are estimates. Reopen after each step for fresh suggestions. Edits last in this tab today.</p>
 } @else {
   <p role="status">Checking your course progress…</p>
 }

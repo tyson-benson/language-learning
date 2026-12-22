@@ -25,6 +25,8 @@ export class ReviewComponent {
   private readonly injector = inject(Injector)
   private readonly nextAction = viewChild<ElementRef<HTMLButtonElement>>('nextAction')
   private readonly studio = inject(STUDIO)
+  private readonly confirmRating = viewChild<ElementRef<HTMLButtonElement>>('confirmRating')
+  private readonly firstRating = viewChild<ElementRef<HTMLButtonElement>>('firstRating')
   private readonly progress = this.studio.progress
   private readonly key = 'language-learning.' + this.studio.reader.course.id + '.guest.review-limit'
   readonly run = new ReviewRun(this.progress.preferences?.().timeZone)
@@ -69,6 +71,16 @@ export class ReviewComponent {
     } catch { this.temporary = true }
   }
 
+  extend(event: MouseEvent) {
+    this.focusNext(event)
+    this.run.extend()
+  }
+
+  undo(event: MouseEvent) {
+    this.pending = undefined
+    this.focusNext(event, this.firstRating)
+  }
+
   select(id: number) {
     this.retry = undefined
     this.pending = undefined
@@ -107,20 +119,24 @@ export class ReviewComponent {
   // still open. Resolve the current action when the learner returns.
   readonly returnTarget = () => this.nextAction()?.nativeElement
 
-  private focusNext(event: MouseEvent) {
+  private focusNext(event: MouseEvent, action = this.nextAction) {
     if (event.detail === 0) {
-      afterNextRender(() => this.nextAction()?.nativeElement.focus(), {injector: this.injector})
+      afterNextRender(() => action()?.nativeElement.focus(), {injector: this.injector})
     }
   }
 
   advance(event: MouseEvent, rating?: Rating) {
+    const deck = this.api()
+    if (rating !== undefined && deck.queue && this.confirm && this.pending === undefined) {
+      this.pending = rating
+      this.focusNext(event, this.confirmRating)
+      return
+    }
     this.focusNext(event)
     if (this.retry) { this.retryShown = true; return }
-    const deck = this.api()
     if (rating === undefined) deck.reveal()
     else if (!deck.queue) deck.grade(rating)
     else if (deck.card && deck.revealed) {
-      if (this.confirm && this.pending === undefined) { this.pending = rating; return }
       this.pending = undefined
       this.run.record(deck.card, rating === 0)
       deck.queue.rate(rating)
