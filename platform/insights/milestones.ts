@@ -1,0 +1,195 @@
+import type {LearningEvent, LearningScope} from '../learning-events.ts'
+import type {Session} from '../studio.ts'
+
+const labels = {read:'Reading', listen:'Listening', speak:'Speaking', recall:'Recall'} as const
+type Skill = keyof typeof labels
+export type Milestone = {
+  session: Session
+  skill: typeof labels[Skill]
+  statement: string
+  basis: string
+}
+
+// Each short lesson has one exercise per skill. Describe what its prompt asks
+// the learner to do, which can be narrower than the lesson's overall goal.
+const lessons = new Map<string, Record<'read' | 'listen' | 'speak', string>>([
+  ['B01-E01-S001', {
+    read:'find Ren’s name on a badge',
+    listen:'pick out Ren’s name in his introduction',
+    speak:'say hello and give my name'
+  }],
+  ['B01-E01-S002', {
+    read:'find the missing kana in the vowel row',
+    listen:'match all five vowel sounds to their kana',
+    speak:'say the five Japanese vowels'
+  }],
+  ['B01-E01-S003', {
+    read:'spot ん as the second beat of a name',
+    listen:'match Emi’s spoken name to her badge',
+    speak:'introduce Ren to someone else'
+  }],
+  ['B01-E01-S004', {
+    read:'find the name in a written introduction',
+    listen:'tell when someone says hello without giving a name',
+    speak:'return a greeting and introduce myself'
+  }],
+  ['B01-E01-S005', {
+    read:'match names on a hiragana list to katakana badges',
+    listen:'tell whose name Emi is checking',
+    speak:'ask someone if they’re Ren'
+  }],
+  ['B01-E01-S006', {
+    read:'recognise the words for “one more time” in a request',
+    listen:'choose the right badge after hearing a name',
+    speak:'ask politely to hear a name again'
+  }],
+  ['B01-E01-S007', {
+    read:'recognise a polite question asking for a name',
+    listen:'recognise a reply confirming a name',
+    speak:'ask a visitor’s name and give my own'
+  }],
+  ['B01-E01-S008', {
+    read:'match a name on a note to a badge in another script',
+    listen:'tell when someone wants me to point out Ren',
+    speak:'introduce myself and then introduce Ren'
+  }],
+  ['B01-E03-S001', {
+    read:'find the bus to Aobane by its destination sign',
+    listen:'tell when a driver points me to another bus',
+    speak:'ask a driver if the bus goes to Aobane'
+  }],
+  ['I05-E02-S001', {
+    read:'find a train platform by departure time and destination',
+    listen:'pick out the new platform in a station announcement',
+    speak:'check a platform change with station staff'
+  }],
+  ['A07-E04-S001', {
+    read:'work out which bus staff can catch after closing',
+    listen:'identify the condition for a later bus service',
+    speak:'request a later bus and offer to send passenger numbers'
+  }],
+  ['FB01-E01-S001', {
+    read:'find the artist’s name on a club list',
+    listen:'identify the next speaker by their introduction',
+    speak:'introduce myself to a club for the first time'
+  }],
+  ['FB02-E02-S001', {
+    read:'tell which episodes a fan has seen from their message',
+    listen:'tell where to stop a discussion to avoid spoilers',
+    speak:'ask how far someone has watched before discussing a show'
+  }],
+  ['FI04-E03-S001', {
+    read:'work out when to pull a lever from game instructions',
+    listen:'identify the new signal a teammate suggests',
+    speak:'tell a teammate which lever to pull and when'
+  }],
+  ['FA01-E03-S001', {
+    read:'spot a gesture in a story that suggests a welcome',
+    listen:'follow Nao’s explanation for a pause in conversation',
+    speak:'suggest two ways to interpret an invitation'
+  }],
+  ['SB01-E01-S001', {
+    read:'identify Mori’s name on a staff badge',
+    listen:'recognise Ono’s name in a greeting',
+    speak:'introduce myself formally at the lodge'
+  }],
+  ['SB02-E03-S001', {
+    read:'find the busiest hours on a reception notice',
+    listen:'pick out the time Mori suggests for a chat',
+    speak:'ask when it would be convenient to talk'
+  }],
+  ['SI03-E03-S001', {
+    read:'identify the task staff repeat after each booking',
+    listen:'recognise a concern about double bookings',
+    speak:'ask which booking task would add the most work'
+  }],
+  ['SA04-E04-S001', {
+    read:'identify the limits of an approved trial in meeting notes',
+    listen:'tell when a manager wants a trial paused',
+    speak:'confirm the scope of a trial and propose weekly reviews'
+  }],
+  ['LB01-E01-S001', {
+    read:'find Aki’s name on a coffee cup',
+    listen:'recognise an invitation to take a seat',
+    speak:'ask to sit down and comment on a sketch'
+  }],
+  ['LB04-E02-S001', {
+    read:'recognise an invitation for just two people',
+    listen:'pick out the alternative time Aki suggests',
+    speak:'invite someone for coffee and suggest a day'
+  }],
+  ['LI05-E03-S001', {
+    read:'identify a request to listen in a personal message',
+    listen:'tell when Ren offers advice after Aki asks him to listen',
+    speak:'explain that I wanted someone to listen'
+  }],
+  ['LA07-E03-S001', {
+    read:'tell what a couple has yet to decide about moving in',
+    listen:'recognise an assumption about a decision deadline',
+    speak:'express a wish to live together while asking for time'
+  }]
+])
+
+// The badge sequence has distinct prompts within each skill. A rating on
+// one prompt says nothing about how the learner handled the others.
+const badge = new Map<string, [Skill, string]>([
+  ['A001', ['read','match a guest’s written name to a badge']],
+  ['A002', ['read','find a badge collector’s name on a list']],
+  ['A003', ['read','choose the question that checks a guest’s name']],
+  ['A004', ['listen','distinguish a speaker’s name from the name they ask about']],
+  ['A005', ['listen','identify the guest from a spoken introduction']],
+  ['A006', ['listen','tell when someone repeats their name on request']],
+  ['A007', ['listen','identify a guest from a question and its reply']],
+  ['A008', ['speak','return a greeting and give the name on my badge']],
+  ['A009', ['speak','confirm my name and repeat it when asked']],
+  ['A010', ['speak','ask who Ren is and check with him directly']],
+  ['A011', ['speak','greet an interviewer and point out the guest']],
+  ['A012', ['recall','recall how to ask a visitor’s name politely']],
+  ['A013', ['recall','recall how to ask to hear a name again']],
+  ['A014', ['recall','recall how to ask which person is Ren']],
+  ['A015', ['recall','recall how to introduce Ren to an interviewer']]
+])
+
+function prompt(event: Extract<LearningEvent, {type:'attempt'}>, vowels: Set<string>): [Skill, string] | undefined {
+  const {sessionId, skillId, activityId, turnId} = event
+  if (sessionId === 'B01-E01-S009') {
+    const task = badge.get(activityId)
+    // The player records one self-rating after the second spoken turn.
+    if (task?.[0] === skillId && turnId === (skillId === 'speak' ? 'T002' : undefined)) return task
+    return
+  }
+  const lesson = lessons.get(sessionId)
+  if (!lesson || activityId !== skillId || (skillId !== 'read' && skillId !== 'listen' && skillId !== 'speak')) return
+  if (sessionId === 'B01-E01-S002' && skillId === 'listen') {
+    // Shuffling changes playback order but each sound keeps its own ID.
+    if (!turnId || !/^T00[1-5]$/.test(turnId)) return
+    vowels.add(turnId)
+    if (vowels.size < 5) return
+  } else if (turnId !== undefined) return
+  return [skillId, lesson[skillId]]
+}
+
+/** Both inputs come from the same studyInsights window. Use its first-try
+ * and help rules and its recorded completions, never the legacy done flag. */
+export function studyMilestones(scope: LearningScope, sessions: readonly Session[],
+  independent: readonly LearningEvent[], finished: ReadonlySet<string>): Milestone[] {
+  if (scope.courseId !== 'ja-aobane' || scope.language !== 'ja') return []
+  const known = new Map(sessions.filter(s => finished.has(s.id)).map(s => [s.id, s]))
+  const rows = new Map<string, Milestone>()
+  const vowels = new Set<string>()
+  for (const event of independent) {
+    if (event.type !== 'attempt' || event.outcome !== 'independent') continue
+    const session = known.get(event.sessionId)
+    if (!session) continue
+    const task = prompt(event, vowels)
+    if (!task) continue
+    const [skillId, action] = task
+    const skill = labels[skillId]
+    const basis = skillId === 'speak' || skillId === 'recall' ? 'Self-rated without help' : 'First try without help'
+    // Show the most recent example of each skill in this lesson once.
+    const key = session.id + ':' + skillId
+    rows.delete(key)
+    rows.set(key, {session, skill, statement:'I can ' + action + '.', basis})
+  }
+  return [...rows.values()].reverse()
+}

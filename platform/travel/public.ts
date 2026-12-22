@@ -1,6 +1,6 @@
 // Keep the installer and the worker on the same public, guest-only paths.
 // Paths are relative to the site root and must already be canonical.
-const shell = /^(dashboard|player|guide|study|practice|shelf|reader|tools|learner|verification|studio|travel|media)-[a-f0-9]{16}\.js$/
+const shell = /^(dashboard|player|guide|study|practice|shelf|reader|tools|insights|learner|verification|studio|travel|media)-[a-f0-9]{16}\.js$/
 const course = /^courses\/ja\/aobane\/(?:[\w-][\w.-]*\/)*[\w-][\w.-]*\.(js|css|svg|woff2?|mp3|webp)$/
 const blob = /^https:\/\/[a-z0-9]{3,24}\.blob\.core\.windows\.net\/([a-z0-9][a-z0-9-]{1,61}[a-z0-9])\/(courses\/ja\/aobane\/.+)\.([a-f0-9]{64})\.(mp3|webp)$/
 

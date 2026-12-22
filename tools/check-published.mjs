@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
+import {checkListening} from './check-listening.mjs'
 import {checkTravel} from './check-travel.mjs'
 import {checkBadgeJourney} from './check-badge-journey.mjs'
 import {checkRecovery} from './check-recovery.mjs'
@@ -26,6 +27,12 @@ try {
   assert.deepEqual(errors,[])
   await page.close()
   console.log('Azure Angular home and bookmarked lesson with reference passed')
+  const guest = await browser.newPage({reducedMotion:'reduce'})
+  guest.setDefaultTimeout(20000)
+  try {
+    await checkListening(guest,base)
+    console.log('Azure guest listening, pace changes, first tries and skill milestones passed')
+  } finally { await guest.close() }
   await checkBadgeJourney(browser,'chromium',base)
   await checkRecovery(browser,base)
   await checkTravel(browser,'chromium',base)

@@ -63,7 +63,7 @@ const split = await build({
     dashboard:'dist/shell/shell.js', player:'dist/shell/player/player.js',
     guide:'dist/shell/shared/word-guide.js', study:'dist/shell/study.js', practice:'dist/shell/practice/practice.js',
     shelf:'dist/shell/shelf/shelf.js', reader:'dist/shell/reader/mount.js',
-    learner:'dist/shell/learner/panel.js', tools:'dist/shell/tools.js',
+    learner:'dist/shell/learner/panel.js', tools:'dist/shell/tools.js', insights:'dist/shell/insights/insights.js',
     ...guest && {travel:'dist/shell/travel/panel.js'}
   }
 })
@@ -97,6 +97,7 @@ const practice = await save('practice', await classic('Practice',modules.get('pr
 const shelf = await save('shelf', await classic('Shelf',modules.get('shelf.js')),14000)
 const reader = await save('reader', await classic('Reader',modules.get('reader.js')),6000)
 const tools = await save('tools', await classic('Tools',modules.get('tools.js')),24000)
+const insights = await save('insights', await classic('Insights',modules.get('insights.js')),12000)
 const learner = await save('learner', await classic('Learner',modules.get('learner.js')),18000)
 // The course verifier has no Angular dependencies and stays out of profile editing.
 const verifier = await build({...options, entryPoints:['dist/shell/learner/verification.js'],format:'iife',globalName:'LearningVerification'})
@@ -112,7 +113,7 @@ if (guest) {
   const serviceWorker = await build({...options, entryPoints:['dist/shell/travel/worker.js'],format:'iife'})
   downloads.worker = await save('travel-worker',serviceWorker.outputFiles[0].contents,5000)
 }
-const attributes = Object.entries({dashboard, player, guide, study, practice, shelf, reader, learner, tools, verification, revision, ...identity, ...downloads})
+const attributes = Object.entries({dashboard, player, guide, study, practice, shelf, reader, learner, tools, insights, verification, revision, ...identity, ...downloads})
   .map(([name,value])=>`data-${name}="${value}"`).join(' ')
 let site = html.replace(marker, `<script id="learning-shell" src="${bridge}" ${attributes} defer></script>`)
 if (process.env.LEARNER_JOURNAL==='1') {

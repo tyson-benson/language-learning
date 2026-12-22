@@ -21,9 +21,9 @@
   <div class="totals" role="status">
     <span><b>{{report.studyDays}}</b>Study days</span>
     <span><b>{{report.sessions}}</b>Lessons finished</span>
-    <span><b>{{report.activeMs === null ? '—' : wholeMinutes(report.activeMs)}}</b>Active min</span>
+    <span><b>{{report.activeMs === null ? '—' : wholeMinutes(report.activeMs)}}</b>Practice min</span>
   </div>
-  <p class="fine">Days use {{zone()}}. Minutes count time between practice actions up to a minute apart. Audio and older summaries add no time.</p>
+  <p class="fine">Days use {{zone()}}. Practice minutes count gaps of up to a minute between practice actions. Audio plays and older summaries add no minutes.</p>
 
   @if (report.next; as next) {
     <div class="suggestion">
@@ -33,9 +33,44 @@
       <button class="btn" (click)="practise(next.session.id)">Practise this lesson</button>
     </div>
   }
+  @let achievements = milestones();
+  <section class="milestones">
+    <h3>What I can do</h3>
+    @if (achievements.length) {
+      <p class="fine">From lessons you finished in this period. Speaking and recall are self-rated. Related Japan Foundation (JF) goals are practice references only. They do not certify a level.</p>
+      <ul>
+        @for (row of achievements.slice(0, visible()); track row.session.id + row.skill) {
+          <li>
+            <div class="label">{{row.skill}} · {{row.session.title}}</div>
+            <strong>{{row.statement}}</strong>
+            <span class="fine">{{row.basis}}</span>
+            @if (row.goal; as goal) {
+              <a class="link" [href]="goal.url" target="_blank" rel="noopener noreferrer">
+                Related JF Can-do · {{goal.level}} · #{{goal.number}} (PDF)
+              </a>
+            }
+          </li>
+        }
+      </ul>
+      @if (achievements.length > visible()) {
+        <button class="link" (click)="visible.update(more)">Show more ({{achievements.length - visible()}} remaining)</button>
+      } @else if (visible() > 3) {
+        <button class="link" (click)="visible.set(3)">Show fewer</button>
+      }
+    } @else {
+      <p>Finish a lesson and answer a question on your first try without help to see a skill here. Replaying a recording alone doesn’t earn a skill.</p>
+    }
+  </section>
   <section>
     <h3>First tries</h3>
     @if (report.skills.length) {
+      @let latest = attempts();
+      <p><strong>{{latest.independent}} of {{latest.total}} unaided</strong> in the last {{days()}} days</p>
+      @if (report.earlier.total) {
+        <p class="fine">Previous {{days()}} days · {{report.earlier.independent}} of {{report.earlier.total}} unaided</p>
+      } @else {
+        <p class="fine">No earlier first tries to compare in the previous {{days()}} days.</p>
+      }
       @for (row of report.skills; track row.label) {
         <div class="skill">
           <div><strong>{{row.label}}</strong> <span>{{row.independent}} of {{row.total}} independent</span></div>
@@ -53,10 +88,31 @@
     @if (report.help.transcript || report.help.hint || report.help.example) {
       <p>Transcripts {{report.help.transcript}} · Hints {{report.help.hint}} · Examples {{report.help.example}}</p>
     }
+  </section>
+  <section class="listening">
+    <h3>Listening by pace</h3>
+    @let audio = report.listening;
+    @let plays = audio.first + audio.replays;
+    @if (plays) {
+      <p><strong>{{plays}} {{plays === 1 ? 'line played' : 'lines played'}}</strong> · {{audio.first}} new · {{audio.replays}} {{audio.replays === 1 ? 'replay' : 'replays'}}</p>
+      @for (pace of paces; track pace.key) {
+        @if (pace.key !== 'guided' || audio.guided) {
+          <div class="pace">
+            <span>{{pace.label}} <b>{{audio[pace.key]}}</b></span>
+            <div class="bar" aria-hidden="true"><i [style.width.%]="100 * audio[pace.key] / plays"></i></div>
+          </div>
+        }
+      }
+      <p class="fine">A play covers at least 80% of one timed Japanese line in the lesson player. Hearing that line at another pace counts as a replay. Playback doesn’t measure comprehension.</p>
+    } @else {
+      <p>Play a Japanese line in an audio lesson to see its pace here. Bookmarks and skipped lines don’t count.</p>
+    }
     @if (report.bookmarked) {
-      <p><b>Chapter bookmarks by pace</b></p>
-      <p>Natural {{report.audio.natural}} · Clear {{report.audio.clear}} · Sound it out {{report.audio.practice}} · Guided {{report.audio.guided}}</p>
-      <p class="fine">Each chapter counts once per pace. A bookmark can come from a seek or a replay.</p>
+      <details>
+        <summary>Chapter bookmarks by pace</summary>
+        <p>Natural {{report.audio.natural}} · Clear {{report.audio.clear}} · Sound it out {{report.audio.practice}} · Guided {{report.audio.guided}}</p>
+        <p class="fine">Each chapter counts once per pace. A bookmark can come from a seek or a replay.</p>
+      </details>
     }
   </section>
   <section>

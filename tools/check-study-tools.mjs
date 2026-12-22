@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {checkReferenceSave} from './check-reference-save.mjs'
 import {checkPlan} from './check-plan.mjs'
+import {checkListening} from './check-listening.mjs'
 import {checkInsights} from './check-insights.mjs'
 import {checkDictionary} from './check-dictionary.mjs'
 import {checkReviewTools} from './check-review-tools.mjs'
@@ -41,12 +42,12 @@ async function checkShortcuts(page,base) {
     await dialog.waitFor({state:'detached'})
     assert.ok(await opener.evaluate(el=>document.activeElement===el),name+' must return keyboard focus')
   }
-  assert.equal(requests,2,'All four tools share one retriable download')
+  assert.equal(requests,2,'The four tools share one retriable entry script')
 }
 
 export async function checkStudyTools(browser,engine,base,staged) {
   const failures = []
-  for (const check of [checkShortcuts,checkPlan,checkDictionary,checkReferenceSave,checkInsights,checkPracticeClock,checkReviewTools,checkConversation]) {
+  for (const check of [checkShortcuts,checkPlan,checkDictionary,checkReferenceSave,checkInsights,checkListening,checkPracticeClock,checkReviewTools,checkConversation]) {
     const page = await browser.newPage({viewport:engine==='webkit'?{width:390,height:844}:{width:1220,height:900},
       acceptDownloads:true,hasTouch:engine==='webkit',reducedMotion:'reduce'})
     const errors = []
