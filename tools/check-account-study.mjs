@@ -200,8 +200,24 @@ export async function checkAccountStudy({browser,phone,serve,html,webOrigin,apiO
         await press(lesson.locator('[data-control="back"]'))
         await recording.filter({hasText:'Resume audio'}).waitFor()
         await dashboard.getByRole('status').filter({hasText:'Account study · Synced'}).waitFor()
+        assert.ok(await page.evaluate(()=>sessionStorage.getItem('aobane.study.active')==='1'))
         await page.reload()
-        await recording.filter({hasText:'Resume audio'}).waitFor()
+        try {
+          await dashboard.waitFor()
+          await recording.waitFor()
+          await recording.filter({hasText:'Resume audio'}).waitFor()
+        } catch (error) {
+          // This test runs exclusively against fixture data on example.test.
+          console.error('Account reload',await page.evaluate(()=>({
+            selected:!!sessionStorage.getItem('fixtureAccount'),
+            launch:sessionStorage.getItem('aobane.study.active')==='1',
+            dialogs:[...document.querySelectorAll('dialog')].map(d=>d.getAttribute('aria-label')),
+            messages:[...document.querySelectorAll('[role=alert],[data-history-state]')].map(n=>n.textContent),
+            verified:!!document.querySelector('[data-guest-preview]'),
+            auto:!!document.querySelector('[data-auto-study]')
+          })),errors)
+          throw error
+        }
         assert.deepEqual(await page.evaluate(()=>window.testPrompts),[],'Reload opened a new sign-in prompt')
         await press(dashboard.getByRole('button',{name:'Learner profile',exact:true}))
         await page.locator(frame).waitFor({state:'detached'})

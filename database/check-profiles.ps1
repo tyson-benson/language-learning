@@ -1,4 +1,4 @@
-# Windows PowerShell 5.1 and its built-in System.Data.SqlClient only.
+# Windows PowerShell 5.1, built-in System.Data.SqlClient, Node 24 and LocalDB.
 # No connection parameter, named production database or credential is accepted.
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -106,14 +106,14 @@ function Test-StagingJournal {
 
     # Replace just the Azure admission checks for this random LocalDB fixture.
     # Neither the generator nor this script accepts a connection or database.
-    function LocalBatch([string]$batch) {
+    function ConvertTo-LocalJournalBatch([string]$batch) {
         $guard = "IF ISNULL(CONVERT(int, SERVERPROPERTY('IsLocalDB')),0) <> 1 OR DB_NAME() <> N'$database' "
         $local = $batch -replace '(?s)IF NOT \(ISNULL\(.*?(?=    THROW 51030,)', $guard
         return $local.Replace("AND type = 'E'", "AND type = 'S'")
     }
 
-    $preview = LocalBatch $preview
-    $apply = LocalBatch $apply
+    $preview = ConvertTo-LocalJournalBatch $preview
+    $apply = ConvertTo-LocalJournalBatch $apply
     [void](Get-LearnerCount 'CREATE USER Worker WITHOUT LOGIN;')
     Assert-LearnerFailure 51032 { Get-LearnerCount $apply }
     [void](Get-LearnerCount 'GRANT EXECUTE ON OBJECT::dbo.LearnerProfileV1 TO Worker;')
