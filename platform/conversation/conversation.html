@@ -1,4 +1,7 @@
 <h3 #heading tabindex="-1">{{run?.scene?.title ?? 'Choose a scene'}}</h3>
+@if (revision()) {
+  <p class="gloss">Revision only. Try a reply from memory before using hints. Your saved conversation and review scores stay unchanged.</p>
+}
 @if (temporary) {
   <p class="notice" role="status">Storage unavailable. Keep this window open to continue your practice.</p>
 }
@@ -93,9 +96,9 @@
     <p>{{coach(current)}}</p>
   }
   <div class="reply-controls foot">
-    <button (click)="select()">All scenes</button>
+    @if (!revision()) { <button (click)="select()">All scenes</button> }
     <button (click)="restart(current)">{{turn.replies ? 'Start over' : 'Try again'}}</button>
-    <button (click)="dismiss.emit()">Exit</button>
+    <button (click)="dismiss.emit()">{{revision() ? 'Back to plan' : 'Exit'}}</button>
   </div>
 } @else if (runs.size) {
   <p>Practise a short exchange. Choose a line, type in Japanese or say your reply aloud.</p>

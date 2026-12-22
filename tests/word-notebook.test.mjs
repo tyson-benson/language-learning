@@ -167,3 +167,66 @@ test('saved examples replay the original clip at normal and slow speed without a
   api.play('removed-model',0,error=>done.push(error))
   assert.deepEqual(done,[true])
 })
+
+const shelfScript = readFileSync(new URL('../web/courses/ja/aobane/shelf.js',import.meta.url),'utf8')
+function referencePage(study, saveWord) {
+  let api, content, status
+  const shelf = runInNewContext(shelfScript+';Shelf',{
+    Foundations:{...course.Foundations,alreadySaved:()=>false,addCard:()=>assert.fail('Unexpected review save')},
+    progressStore:{study}, db:{hideRoman:true}, course:{id:'ja-aobane',language:'ja'},
+    main:{},page:'learn',lessonDeck:null,currentAudioLesson:null,conversationCues:{},
+    interruptStory(){},stopAudio(){},setStationNoise(){},
+    studioView:{
+      saveWord,
+      openShelfDialog(model) {
+        api = model
+        return {
+          ready:true,dialog:{open:true},select(){},focus(){},start(){},
+          message(value) { status=value },
+          update(data) { content=data.content }
+        }
+      }
+    }
+  })
+  shelf.open('colours')
+  api.action({fd:'view',id:'sheet'})
+  const yellow = content.rows.find(row=>row.jp==='黄色')
+  api.action({fd:'save-word',row:String(yellow.index)})
+  return {content,status,yellow}
+}
+
+test('a Foundations entry retains its reading, topic and example without creating a review',()=>{
+  const storage = memory()
+  const save = (language,entry)=>capture(storage,language,entry)
+  const {content,status,yellow} = referencePage(false,save)
+  assert.equal(content.dictionary,true)
+  assert.equal(yellow.roman,'')
+  assert.match(status,/黄色 saved to My words/)
+  referencePage(false,save)
+  const {words,damaged} = readWords(storage,'ja')
+  assert.equal(damaged,false)
+  assert.equal(words.length,1)
+  const [item] = words
+  assert.equal(item.encounters.length,1)
+  assert.equal(item.word.text,'黄色')
+  assert.equal(item.word.kana,'きいろ')
+  assert.ok(item.word.roman)
+  assert.equal(item.word.meaning,'Yellow')
+  assert.ok(includesWord(item,'foundations colours'))
+  const data = JSON.parse(wordExport(words,'ja',new URL('https://example.org/')))
+  const [{url,source}] = data.words[0].encounters
+  assert.equal(source.example,course.sheets.get('colours').example[0])
+  assert.equal(source.translation,course.sheets.get('colours').example[2])
+  assert.equal(source.kind,'reference')
+  assert.equal(new URL(url).searchParams.has('lesson'),false)
+  assert.deepEqual(resolveCourseLink(new URL(url).search,course),{kind:'home',reference:'colours'})
+})
+
+test('Foundations hides guest saves during account study and reports local storage failures',()=>{
+  const account = referencePage(true,()=>assert.fail('Account tried to write to guest storage'))
+  assert.equal(account.content.dictionary,false)
+  assert.equal(account.status,'')
+  assert.equal(referencePage(false,undefined).content.dictionary,false)
+  const blocked = referencePage(false,()=>{throw Error('quota')})
+  assert.match(blocked.status,/Could not save/)
+})

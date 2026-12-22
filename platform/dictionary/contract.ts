@@ -4,14 +4,12 @@ export type Source = {
   course: string
   track: string
   title: string
-  session: string
-  lesson: string
-  kind: 'practice' | 'transcript'
-  model: string
-  slot: number
   example: string
   translation: string
-}
+} & (
+  | {kind: 'reference'; reference: string}
+  | {kind: 'practice' | 'transcript'; session: string; lesson: string; model: string; slot: number}
+)
 export type Encounter = {word: Entry; source: Source; savedAt: number}
 
 // Keep individual encounters separate from notes. A save from a second tab

@@ -20,6 +20,7 @@ const empty: Take = {phase:'idle', url:'', message:''}
   }
 })
 export class ConversationComponent {
+  readonly revision = input<Scene>()
   readonly studio = input.required<Studio>()
   readonly dismiss = output<void>()
   readonly scenes = [bus, lodge]
@@ -47,6 +48,12 @@ export class ConversationComponent {
     const {progress, reader} = this.studio()
     if (!progress.openTool || reader.course.id !== 'ja-aobane') return
     this.microphone = progress.conversationMic?.(state => this.take.set(state))
+    const revision = this.revision()
+    if (revision) {
+      this.mode = 'type'
+      this.run = start(revision)
+      return
+    }
     for (const scene of this.scenes) {
       try {
         this.runs.set(scene, resume(scene, localStorage.getItem(key(reader.course.id, scene))))
@@ -59,6 +66,7 @@ export class ConversationComponent {
 
   private save(run: Run) {
     this.run = run
+    if (this.revision()) return
     this.runs.set(run.scene, run)
     try {
       const id = key(this.studio().reader.course.id, run.scene)
@@ -77,7 +85,7 @@ export class ConversationComponent {
   }
 
   select(run?: Run) {
-    this.change('choose')
+    this.change(this.revision() ? 'type' : 'choose')
     this.run = run
     this.showHint = this.showMeaning = false
     this.focus()

@@ -135,6 +135,8 @@ export async function checkAccountStudy({browser,phone,serve,html,webOrigin,apiO
         await back()
         await click('Review account cards')
         const review = lesson.locator('studio-review')
+        await review.getByRole('button',{name:'Reveal answer'}).waitFor()
+        assert.equal(await review.locator('[data-review-controls]').count(),0,'Guest review settings leaked into account study')
         await press(review.getByRole('button',{name:'Reveal answer'}))
         disconnected = true
         await press(review.getByRole('button',{name:/^Good/}))

@@ -72,12 +72,13 @@ export class DictionaryComponent implements OnInit, OnDestroy {
     const {course,catalog} = this.studio().reader
     if (source.course!==course.id)
       return catalog.some(item=>item.id===source.course && item.language===this.language)
+    if (source.kind==='reference') return true
     return this.sessions.has(source.session) && (source.kind==='practice' || this.sessions.get(source.session))
   }
 
   open(event: MouseEvent, source: Source) {
     const studio = this.studio()
-    if (source.course!==studio.reader.course.id || event.metaKey || event.ctrlKey || event.shiftKey) return
+    if (source.kind==='reference' || source.course!==studio.reader.course.id || event.metaKey || event.ctrlKey || event.shiftKey) return
     event.preventDefault()
     this.stop()
     this.dismiss.emit()
@@ -86,6 +87,7 @@ export class DictionaryComponent implements OnInit, OnDestroy {
   }
 
   play(source: Source, action: 'word' | 'line' | 'slow') {
+    if (source.kind==='reference') return
     const current = this.playing()
     this.stop()
     if (current?.source===source && current.action===action) return

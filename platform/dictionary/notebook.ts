@@ -28,12 +28,14 @@ function identity(language: string, word: Entry) {
 
 function encounter(raw: string): Encounter {
   const {word,source,savedAt} = JSON.parse(raw)
-  if (!Number.isSafeInteger(savedAt) || savedAt < 1 ||
-      !Number.isSafeInteger(source.slot) || source.slot < 0 ||
-      !['practice','transcript'].includes(source.kind) ||
+  const valid = source.kind==='reference'
+    ? typeof source.reference==='string' && /^[a-z][a-z-]*$/.test(source.reference)
+    : ['practice','transcript'].includes(source.kind) && Number.isSafeInteger(source.slot) && source.slot>=0 &&
+      [source.session,source.lesson,source.model].every(value=>typeof value==='string')
+  if (!valid || !Number.isSafeInteger(savedAt) || savedAt < 1 ||
       ![word.text,word.kana,word.roman,word.role,word.label,word.meaning,word.usage,word.note,
-        source.course,source.track,source.title,source.session,source.lesson,source.model,
-        source.example,source.translation].every(value=>typeof value==='string')) throw Error('Invalid example')
+        source.course,source.track,source.title,source.example,source.translation]
+        .every(value=>typeof value==='string')) throw Error('Invalid example')
   return {word,source,savedAt}
 }
 
@@ -97,10 +99,13 @@ export function includesWord(item: SavedWord, query: string) {
 }
 
 export function sourceLink(source: Source) {
-  return '?' + new URLSearchParams({course:source.course,lesson:source.lesson})
+  const link = new URLSearchParams({course:source.course})
+  if (source.kind==='reference') link.set('reference',source.reference)
+  else link.set('lesson',source.lesson)
+  return '?' + link
 }
 
-// Only course and lesson parameters belong in a portable link. In particular,
+// Only course and source parameters belong in a portable link. In particular,
 // never include a sign-in response, view parameters or a local filesystem path.
 export function wordExport(words: SavedWord[], language: string, page: URL) {
   const base = /^https?:$/.test(page.protocol) ? page.origin + page.pathname : ''

@@ -123,7 +123,7 @@ async function run() {
     await route.fulfill(result)
   }
   const staged = release && {url:release.base+'/**',handle:serveMedia}
-  if (!mobileOnly) await checkStudyTools(browser,engine,base,staged)
+  await checkStudyTools(browser,engine,base,staged)
   await checkMobile(browser,engine,base,staged)
   await checkNativeRecording(browser,engine,base,staged)
   if (mobileOnly) {

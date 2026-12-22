@@ -30,12 +30,12 @@
       @for (encounter of item.encounters; track $index) {
         @let source = encounter.source;
         <div class="example">
-          <small>{{source.track}} · {{source.title}}</small>
+          <small>{{source.track}} · {{source.title}}@if (source.kind==='reference') { · Topic example}</small>
           <p [lang]="studio().reader.course.language">{{source.example}}</p>
           <p>{{source.translation}}</p>
           @if (available(source)) {
             <div class="buttons">
-              @if (studio().progress.wordAudio && source.course===studio().reader.course.id) {
+              @if (source.kind!=='reference' && studio().progress.wordAudio && source.course===studio().reader.course.id) {
                 @let active = playing()?.source===source ? playing()?.action : '';
                 <button type="button" (click)="play(source,'word')" [attr.aria-pressed]="active==='word'">
                   <svg studioIcon="audio"></svg>{{active==='word' ? 'Stop' : 'Hear word'}}
@@ -45,7 +45,7 @@
                   <button type="button" (click)="play(source,'slow')" [attr.aria-pressed]="active==='slow'">{{active==='slow' ? 'Stop' : 'Slow'}}</button>
                 }
               }
-              <a class="link" [href]="sourceLink(source)" (click)="open($event,source)">Open {{source.kind==='practice' ? 'practice' : 'lesson'}}</a>
+              <a class="link" [href]="sourceLink(source)" (click)="open($event,source)">Open {{source.kind==='reference' ? 'topic' : source.kind==='practice' ? 'practice' : 'lesson'}}</a>
             </div>
           } @else {<small>This source is no longer available.</small>}
         </div>
@@ -64,6 +64,7 @@
       <svg studioIcon="book"></svg>
       <h3>Save a word in context</h3>
       <p>Choose an underlined word in a lesson transcript or practice line, then select <b>Save word</b>. Save it in another line to keep both examples together.</p>
+      <p>On a Foundations cheat sheet, select the book icon beside an entry to save it here.</p>
     </div>
   } @else if (words().length) {
     <p>{{query().trim() ? 'No matches in this list.' : archived() ? 'No archived words yet.' : 'Your saved words are in the archive.'}}</p>

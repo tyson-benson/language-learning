@@ -1,4 +1,6 @@
-@if (model(); as data) {
+@if (revision(); as scene) {
+  <studio-conversation [studio]="studio()" [revision]="scene" (dismiss)="revision.set(undefined)" />
+} @else if (model(); as data) {
   @let selection = edits();
   <p>{{data.track.title}} · {{data.goal}} min goal
     @if (data.goal !== data.daily) { of {{data.daily}} min shared }
@@ -46,6 +48,9 @@
           }
           <button [attr.aria-label]="'Skip step ' + (i+1)" (click)="skip(step)">Skip</button>
         </div>
+        @if (step.revision && step.minutes >= 2) {
+          <button class="continue" (click)="revision.set(step.revision)">Revise as a conversation · 2 min</button>
+        }
       </li>
     }
   </ol>

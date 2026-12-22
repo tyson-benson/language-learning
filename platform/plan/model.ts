@@ -1,3 +1,4 @@
+import {bus, lodge, type Scene} from '../conversation/scenes.ts'
 import {dashboard, type Session, type Studio} from '../studio.ts'
 import {studyInsights} from '../insights/model.ts'
 import type {StudyEvidence, StudyPreferences} from '../evidence.ts'
@@ -5,6 +6,7 @@ import type {StudyEvidence, StudyPreferences} from '../evidence.ts'
 export type Suggestion = {
   id: string
   session?: string
+  revision?: Scene
   kind: 'practice' | 'audio' | 'review'
   title: string
   action: string
@@ -78,7 +80,11 @@ export function dailyPlan(studio: Studio, now: number, evidence?: StudyEvidence)
   })
   function practice(s: Session, fallback: string) {
     const skill = s === weak ? history?.focus?.skill.toLowerCase() : undefined
-    items.push({id:'practice:' + s.id, session:s.id, kind:'practice', title:s.title,
+    // An attempted but unfinished episode must not disclose the rest of its story.
+    const revision = skill && s.done && course.id === 'ja-aobane'
+      ? s.id === 'B01-E03-S001' ? bus : s.id === 'SB02-E03-S001' ? lodge : undefined
+      : undefined
+    items.push({revision, id:'practice:' + s.id, session:s.id, kind:'practice', title:s.title,
       action:s.started ? 'Resume practice' : s.done ? 'Practise again' : 'Start practice',
       reason:skill ? 'Try ' + skill + ' again. A recent answer needed another try or a hint.' : fallback,
       minutes:durations(s).practice})

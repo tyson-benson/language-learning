@@ -37,6 +37,7 @@ export async function checkDictionary(page,base) {
   await page.locator('#nav [data-page="learn"]').click()
   await open()
   const row = book.locator('details')
+  await row.first().waitFor()
   assert.equal(await row.count(),1)
   assert.match(await row.locator('summary').innerText(),/こんにちは/)
   await row.locator('summary').click()

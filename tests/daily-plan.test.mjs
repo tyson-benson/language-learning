@@ -100,3 +100,19 @@ test('recent unresolved evidence suggests targeted practice until answered indep
   assert.equal(focus([{...attempt, occurredAt:now - 31 * 24 * hour}]),undefined)
   assert.equal(focus([{...attempt, outcome:'ungraded'}]),undefined)
 })
+
+test('revision scenes follow recent gaps in completed stories and disappear after later independent recall',()=>{
+  for (const [sessionId,scene] of [['B01-E03-S001','bus'],['SB02-E03-S001','lodge']]) {
+    const {plan,sessions} = fixture()
+    sessions[0].id = sessionId
+    const miss = {...envelope, sessionId, type:'attempt', activityId:'a', skillId:'listen',
+      outcome:'miss', eventId:'weak', sequence:1, occurredAt:now-48*hour}
+    const revision = events => plan(events).items.find(step=>step.revision)?.revision.id
+    assert.equal(revision([miss]),undefined)
+    sessions[0].done = true
+    assert.equal(revision([]),undefined)
+    assert.equal(revision([miss]),scene)
+    assert.equal(revision([{...miss,occurredAt:now - 31*24*hour}]),undefined)
+    assert.equal(revision([miss,{...miss,eventId:'later',sequence:2,occurredAt:now,outcome:'independent'}]),undefined)
+  }
+})

@@ -1,4 +1,6 @@
 import {Component, computed, input, output, signal} from '@angular/core'
+import {ConversationComponent} from '../conversation/conversation.ts'
+import type {Scene} from '../conversation/scenes.ts'
 import type {Studio} from '../studio.ts'
 import {dailyPlan, fitPlan, type Suggestion} from './model.ts'
 
@@ -15,10 +17,12 @@ const choices = new WeakMap<Studio,{scope:string; edits:Changes}>()
 
 @Component({
   selector: 'studio-plan',
+  imports: [ConversationComponent],
   templateUrl: './plan.html',
   styleUrl: './plan.css'
 })
 export class DailyPlanComponent {
+  readonly revision = signal<Scene | undefined>(undefined)
   readonly studio = input.required<Studio>()
   readonly dismiss = output<void>()
   readonly model = signal<ReturnType<typeof dailyPlan> | undefined>(undefined)

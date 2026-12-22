@@ -25,8 +25,8 @@ export async function checkInsights(page, base) {
   await report.getByText(/Transcripts 1/).waitFor()
   for (const days of [90,180]) {
     await button(days+' days').click()
-    assert.equal(await button(days+' days').getAttribute('aria-pressed'),'true')
     await report.getByText(new RegExp('No delayed checks in the last '+days+' days')).waitFor()
+    assert.equal(await button(days+' days').getAttribute('aria-pressed'),'true')
   }
   const tracks = report.getByRole('combobox',{name:'Track',exact:true})
   await tracks.selectOption('core')
