@@ -1,4 +1,4 @@
-import {replayLearning} from '../learning-events.ts'
+import {replayLearning, type LearningEvent} from '../learning-events.ts'
 import type {StudyEvidence} from '../evidence.ts'
 import type {Session} from '../studio.ts'
 
@@ -27,6 +27,11 @@ export function studyInsights(source: StudyEvidence, sessions: readonly Session[
   let activeToday = 0
   const studied = new Set<string>()
   const finished = new Set<string>()
+  const completedAt = new Map<string, number>()
+  const successes: LearningEvent[] = []
+  const heard = new Set<string>()
+  const listening = {natural:0, clear:0, practice:0, guided:0, first:0, replays:0}
+  const earlier = {independent:0, total:0}
   const previous = ratings(), current = ratings()
   const last = new Map<string, number>()
   const skills = new Map<string, Skill>()
@@ -68,12 +73,17 @@ export function studyInsights(source: StudyEvidence, sessions: readonly Session[
       helped.delete(exercise)
       const key = JSON.stringify([sessionId, event.skillId, event.activityId, event.turnId])
       const gap = elapsed(key, at)
+      if (at >= from - days * day && at < from && (gap === undefined || gap >= day)) {
+        earlier.total++
+        if (event.outcome === 'independent' && !recentHelp) earlier.independent++
+      }
       if (at >= from && (gap === undefined || gap >= day)) {
         const label = labels.get(event.skillId) ?? 'Other exercises'
         const row = skills.get(label) ?? {label, independent:0, supported:0, missed:0, total:0}
         row.total++
         if (event.outcome === 'independent' && !recentHelp) {
           row.independent++
+          successes.push(event)
           gaps.delete(key)
         } else {
           if (event.outcome === 'miss') row.missed++
@@ -83,6 +93,17 @@ export function studyInsights(source: StudyEvidence, sessions: readonly Session[
         }
         skills.set(label, row)
       }
+    }
+    // Take changes are another pass at the same line. Include history before
+    // the window so yesterday's repeat cannot turn into a new line today.
+    if (event.type === 'listen' && event.cueId) {
+      const key = JSON.stringify([sessionId, event.chapterId, event.cueId])
+      if (at >= from) {
+        listening[event.delivery]++
+        if (event.replay || heard.has(key)) listening.replays++
+        else listening.first++
+      }
+      heard.add(key)
     }
     if (at < from) continue
     // Opening a screen, seeking or leaving a tab open isn't proof of study.
@@ -95,6 +116,7 @@ export function studyInsights(source: StudyEvidence, sessions: readonly Session[
       }
       if (event.type === 'complete') {
         finished.add(sessionId)
+        completedAt.set(sessionId, at)
         if (date === today) completedToday.add(sessionId)
       }
     }
@@ -108,6 +130,9 @@ export function studyInsights(source: StudyEvidence, sessions: readonly Session[
   const rows = [...skills.values()].sort((a,b) => a.independent/a.total - b.independent/b.total)
   const priority = new Map(rows.map((row,index) => [row.label, index]))
   const next = [...gaps.values()].sort((a,b) => priority.get(a.skill)! - priority.get(b.skill)! || b.at-a.at)[0]
-  return {current, previous, skills:rows, next, help, audio, bookmarked:chapters.size > 0,
+  // A prior completion cannot qualify a fresh try in an unfinished run.
+  const independent = successes.filter(e => e.occurredAt <= (completedAt.get(e.sessionId) ?? -1))
+  return {current, previous, earlier, skills:rows, next, help, audio, bookmarked:chapters.size > 0,
+    independent, finished, listening,
     activeMs, activeToday, completedToday, studyDays:studied.size, sessions:finished.size}
 }

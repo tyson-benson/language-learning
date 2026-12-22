@@ -138,3 +138,14 @@ test('all authored reference cards have unique portable IDs for both baseline an
   assert.equal(replay.cards.size,ids.length)
   assert.equal(replay.due.length,ids.length-1)
 })
+
+test('only identified lesson lines may enter the journal and the event excludes raw media or text',()=>{
+  const saved=snapshot(), device=stamp()
+  const action={type:'listen',sessionId,chapterId:'C02',cueId:'Q001',delivery:'natural',replay:false}
+  for (const invalid of [{sessionId:'B01-E01-S001'},{cueId:undefined},{text:'test'},{delivery:'unexpected'},{replay:1}])
+    assert.throws(()=>capture(saved,saved,device,course,[{...action,...invalid}]))
+  assert.equal(device.sequence,0)
+  const [line]=capture(saved,saved,device,course,[action])
+  assert.equal(line.eventId,'device-01:1')
+  for (const key of Object.keys(action)) assert.equal(line[key],action[key])
+})

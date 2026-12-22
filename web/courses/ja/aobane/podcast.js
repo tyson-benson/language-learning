@@ -241,7 +241,8 @@ function openLesson(autoplay = false, id=CourseReader.renLesson.id, onReady) {
       checkpoint(s,cueJump)
       lastState = s
     }
-    deck = lessonDeck = Learning.playlist(mixes, base, redraw, bookmark, undefined, prepared, originals)
+    const played = studioView.observeLesson?.(lesson.sessionId ?? courseMap.aliases['lesson:'+id], save)
+    deck = lessonDeck = Learning.playlist(mixes, base, redraw, bookmark, undefined, prepared, originals, played)
     // A learner can open a reference or audio settings during a cold load.
     // Leave focus and sound with that dialog until they return to the player.
     if (!Shelf.isOpen && !$('modal').open) {

@@ -131,13 +131,33 @@ const Learning = (() => {
   // One media element keeps a playlist running across chapter boundaries on mobile.
   // A recording has its own clock. Alternate cuts share cue order, not timestamps.
   function playlist(tracks, base, onChange, resume = {}, media = new Audio(),
-                    cache = globalThis.LearningMedia?.create(), originals = tracks) {
+                    cache = globalThis.LearningMedia?.create(), originals = tracks, onPlayed) {
     let index = -1, position = 0, repeat = 'off', locked = -1
     let revision = 0, playing = false, finished = false, error = '', timer = null, closed = false
     let pendingSeek = false, download = null, localURL = ''
     const track = () => tracks[index]
     const cueAt = time => track().cues.findLastIndex(cue => cue.at <= time)
     const endOf = line => track().cues[line + 1]?.at ?? track().duration
+    // UI positions include requested seeks and speculative starts. Only collect
+    // spans between consecutive native clock readings after playback starts.
+    let confirmed = false, sample
+    function breakSpan() { sample = undefined }
+    function stopClock() { confirmed = false; breakSpan() }
+    function playedUntil(time, ended = false) {
+      if (!onPlayed || !confirmed) return
+      if (pendingSeek || media.seeking || media.muted || media.volume === 0 ||
+          (media.paused && !ended) || !Number.isFinite(time)) return breakSpan()
+      const to = Math.min(time, locked >= 0 ? endOf(locked) : track().duration)
+      const now = performance.now()
+      const prior = sample
+      // Some browsers round the media clock to 100 ms. Avoid counting a
+      // small backwards correction twice or mistaking a forward seek for play.
+      if (prior && to < prior.time && prior.time - to <= .1) return
+      sample = {time:to, now}
+      if (!prior || to <= prior.time || to - prior.time > (now - prior.now) / 1000 + .1) return
+      try { onPlayed(track(), prior.time, to) }
+      catch { /* A failed observation must not interrupt the lesson. */ }
+    }
     function prepareNext() {
       if (!cache?.enabled) return
       const original = originals[index]
@@ -186,6 +206,7 @@ const Learning = (() => {
       report()
     }
     function pause() {
+      stopClock()
       revision++
       clearTimeout(timer)
       playing = false
@@ -210,6 +231,7 @@ const Learning = (() => {
       if (download) return
       if (localURL || typeof fetch !== 'function') return fail(revision)
       const request = download = new AbortController()
+      stopClock()
       revision++
       media.pause()
       clearTimeout(timer)
@@ -254,6 +276,8 @@ const Learning = (() => {
       playing = true
       media.onended = () => {
         if (id !== revision || !playing) return
+        playedUntil(media.currentTime, true)
+        stopClock()
         if (repeat !== 'off') return seek(locked < 0 ? 0 : track().cues[locked].at)
         if (index + 1 < tracks.length) return load(index + 1, 0, true)
         position = track().duration
@@ -268,7 +292,11 @@ const Learning = (() => {
         if (localURL) cache?.clear()
         fail(id)
       }
-      media.onplaying = () => { if (id === revision) syncPosition() }
+      media.onplaying = () => {
+        if (id !== revision) return
+        confirmed = true
+        syncPosition()
+      }
       report()
       try {
         media.play()?.catch(() => fail(id))
@@ -308,6 +336,7 @@ const Learning = (() => {
     }
     function load(i, from = 0, start = true, keepLoop = false) {
       if (closed || !Number.isInteger(i) || !tracks[i]) return
+      stopClock()
       revision++
       playing = false
       clearTimeout(timer)
@@ -337,24 +366,32 @@ const Learning = (() => {
     // Keep the requested cue (including a saved bookmark) until the media
     // clock confirms it. A stale zero must not replace it while loading.
     function syncPosition() {
-      if (closed || error || download || media.readyState === 0 || media.seeking) return
+      if (closed || error || download || media.readyState === 0 || media.seeking) return breakSpan()
       if (pendingSeek) {
+        breakSpan()
         if (media.currentTime + .05 < position) return bufferChapter()
         pendingSeek = false
       }
       if (!playing) return
       position = media.currentTime
+      playedUntil(position, media.ended)
       listenForBoundary()
       report()
     }
     media.onloadedmetadata = applySeek
-    media.onseeked = media.ontimeupdate = syncPosition
+    media.ontimeupdate = syncPosition
+    media.onseeked = () => { breakSpan(); syncPosition() }
+    if (onPlayed) {
+      media.onseeking = media.onvolumechange = breakSpan
+      media.onwaiting = stopClock
+    }
     function close() {
       pause()
       closed = true
       cache?.clear()
       releaseChapter()
       media.onloadedmetadata = media.onseeked = null
+      if (onPlayed) media.onseeking = media.onwaiting = media.onvolumechange = null
       media.ontimeupdate = media.onpause = media.onerror = media.onended = media.onplaying = null
       media.removeAttribute('src')
       media.load()

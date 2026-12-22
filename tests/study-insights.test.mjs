@@ -101,3 +101,29 @@ test('showing the model keeps that first self-check out of unaided successes', (
   const older = report([{...help, occurredAt:now-2*day},response])
   assert.equal(older.skills[0].independent,1)
 })
+
+test('line identity spans periods and player restarts without inflating time or demonstrated skills',()=>{
+  const play = {type:'listen', chapterId:'C02', cueId:'Q001', delivery:'natural', replay:false}
+  const events = [
+    event(1,32,play), event(2,3,{...play,delivery:'practice'}), event(3,2,{...play,chapterId:'C03'}),
+    event(4,1,{...play,delivery:'clear',replay:true, cueId:'Q003'}),
+    event(5,0,{type:'checkpoint',chapterId:'C05',cueId:'Q002',delivery:'guided',offsetMs:0})
+  ]
+  const result = report([...events,...events])
+  assert.deepEqual(result.listening,{first:1,replays:2,natural:1,practice:1,clear:1,guided:0})
+  assert.equal(result.audio.guided,1)
+  assert.equal(result.activeMs,null)
+  assert.equal(result.skills.length,0)
+  assert.equal(result.independent.length,0)
+  assert.equal(report(events,90).listening.first,2)
+})
+
+test('first-try comparisons exclude retries and credit requires a later completion with no recent help',()=>{
+  const attempt = {type:'attempt',skillId:'listen',activityId:'A1',outcome:'independent'}
+  const result = report([event(1,34,attempt),event(2,33.9,attempt),
+    event(3,30.1,{type:'help',source:'transcript',activityId:'A1'}),event(4,29.9,attempt),
+    event(5,9,{...attempt,activityId:'A2'}),event(6,8,{type:'complete'}),event(7,1,attempt)])
+  assert.deepEqual(result.earlier,{independent:1,total:1})
+  assert.deepEqual(result.skills,[{label:'Listening',independent:2,supported:1,missed:0,total:3}])
+  assert.deepEqual(result.independent.map(e=>e.activityId),['A2'])
+})

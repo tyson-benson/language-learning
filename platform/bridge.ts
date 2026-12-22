@@ -11,6 +11,7 @@ import type {Page} from './pages.ts'
 import type {DashboardView, StudyTool} from './studio.ts'
 import {capture} from './dictionary/capture.ts'
 import type {Encounter} from './dictionary/contract.ts'
+import {observeLesson} from './insights/listening.ts'
 import {studyPreferences} from './evidence.ts'
 import type * as Dashboard from './shell.ts'
 import type {DialogModel} from './controls.ts'
@@ -22,6 +23,7 @@ import type * as Reader from './reader/mount.ts'
 import type {ReaderApi} from './reader/reader.ts'
 
 declare const LearningTravel: typeof import('./travel/panel.ts')
+declare const LearningInsights: typeof import('./insights/insights.ts')
 declare const LearningTools: typeof import('./tools.ts')
 declare const LearningGuide: typeof Guide
 declare const LearningShelf: typeof Shelf
@@ -36,7 +38,7 @@ declare const LearningStudy: typeof Study
 
 type Shell = Awaited<ReturnType<typeof Dashboard.start>>
 type Screen = 'dashboard' | 'player' | 'study' | 'practice' | 'reader'
-type Bundle = Screen | 'travel' | 'tools' | 'guide' | 'shelf' | 'learner' | 'verification' | 'identity'
+type Bundle = Screen | 'insights' | 'travel' | 'tools' | 'guide' | 'shelf' | 'learner' | 'verification' | 'identity'
 const tag = document.currentScript as HTMLScriptElement
 export const revision = tag.dataset['revision']
 const scripts = new Map<Bundle, Promise<void>>()
@@ -52,6 +54,7 @@ function available(name: Bundle) {
     case 'player': return typeof LearningPlayer !== 'undefined' && typeof LearningPlayer.mount === 'function'
     case 'practice': return typeof LearningPractice !== 'undefined' && typeof LearningPractice.mount === 'function'
     case 'travel': return typeof LearningTravel !== 'undefined' && typeof LearningTravel.mount === 'function'
+    case 'insights': return typeof LearningInsights !== 'undefined' && typeof LearningInsights.mount === 'function'
     case 'tools': return typeof LearningTools !== 'undefined' && typeof LearningTools.mount === 'function'
     case 'guide': return typeof LearningGuide !== 'undefined' && typeof LearningGuide.mount === 'function'
     case 'shelf': return typeof LearningShelf !== 'undefined' && typeof LearningShelf.mount === 'function'
@@ -152,7 +155,9 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
 
   function openTool(tool: StudyTool) {
     const title = {plan:'Today’s plan', dictionary:'My words', conversation:'Conversations', insights:'Study insights'}[tool]
-    void showPanel('tools', title, dialog => LearningTools.mount(root.app, dialog, studio, tool, title))
+    const insights = tool === 'insights'
+    void showPanel('tools', title, dialog => LearningTools.mount(root.app, dialog, studio, tool, title,
+      insights ? LearningInsights.mount : undefined), insights ? 'insights' : undefined)
   }
 
   function openLearner(panel: Learner.Panel, context: Learner.Context) {
@@ -164,7 +169,7 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     })
   }
 
-  async function showPanel(bundle: 'learner' | 'tools' | 'travel', title: string, mount: (dialog: HTMLDialogElement) => () => void) {
+  async function showPanel(bundle: 'learner' | 'tools' | 'travel', title: string, mount: (dialog: HTMLDialogElement) => () => void, extra?: Bundle) {
     const dialog = document.createElement('dialog')
     dialog.className = 'learner-dialog'
     if (bundle === 'tools') dialog.classList.add('study-dialog')
@@ -183,7 +188,7 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     dialog.addEventListener('close', close)
     window.addEventListener('pagehide', close)
     try {
-      await load(bundle)
+      await Promise.all(extra ? [load(bundle), load(extra)] : [load(bundle)])
       if (!dialog.isConnected || !dialog.open) return
       destroy = mount(dialog)
     } catch {
@@ -342,6 +347,7 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
   return {
     show, showPlayer, warmPlayer, showPractice, showReader, showNavigation, showStatus,
     showLoading, showFailure, openDialog, openWordGuide, openShelfDialog, openShelf, openLearner, hide, refresh,
+    observeLesson: controller.guestTools ? observeLesson : undefined,
     saveWord: controller.guestTools ? (language: string, entry: Encounter) => capture(localStorage, language, entry) : undefined,
     get renderRecording() { return practice?.renderRecording },
     get reading() { return screen === 'reader' },

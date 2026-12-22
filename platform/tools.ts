@@ -4,11 +4,12 @@ import {attachFeature} from './shared/feature.ts'
 import {DailyPlanComponent} from './plan/plan.ts'
 import {DictionaryComponent} from './dictionary/dictionary.ts'
 import {ConversationComponent} from './conversation/conversation.ts'
-import {InsightsComponent} from './insights/insights.ts'
+import {studyInsights} from './insights/model.ts'
+type Details = typeof import('./insights/insights.ts').mount
 
 @Component({
   selector:'studio-tools',
-  imports:[DailyPlanComponent, DictionaryComponent, ConversationComponent, InsightsComponent],
+  imports:[DailyPlanComponent, DictionaryComponent, ConversationComponent],
   styles:[`
     :host{display:block;padding:0 clamp(16px,4vw,28px) 24px;overflow-wrap:anywhere}
     .heading{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;
@@ -26,7 +27,6 @@ import {InsightsComponent} from './insights/insights.ts'
       @case ('plan') { <studio-plan [studio]="studio()" (dismiss)="dismiss.emit()" /> }
       @case ('dictionary') { <studio-dictionary [studio]="studio()" (dismiss)="dismiss.emit()" /> }
       @case ('conversation') { <studio-conversation [studio]="studio()" (dismiss)="dismiss.emit()" /> }
-      @case ('insights') { <studio-insights [studio]="studio()" (dismiss)="dismiss.emit()" /> }
     }
   `
 })
@@ -37,7 +37,8 @@ class StudyTools {
   readonly dismiss = output<void>()
 }
 
-export function mount(app: ApplicationRef, dialog: HTMLDialogElement, studio: Studio, tool: StudyTool, title: string) {
+export function mount(app: ApplicationRef, dialog: HTMLDialogElement, studio: Studio, tool: StudyTool, title: string,
+    details?: Details) {
   const host = document.createElement('studio-tools')
   dialog.replaceChildren(host)
   const view = attachFeature(app, host, StudyTools)
@@ -47,8 +48,11 @@ export function mount(app: ApplicationRef, dialog: HTMLDialogElement, studio: St
     view.setInput('studio', studio)
     view.instance.dismiss.subscribe(() => dialog.close())
     view.changeDetectorRef.detectChanges()
+    // The plan already uses this projection. Share it with the optional report
+    // without moving either feature into the dashboard's initial bundle.
+    const detach = details?.(app,host,studio,() => dialog.close(),studyInsights)
     host.querySelector('button')?.focus()
-    return () => view.destroy()
+    return () => { detach?.(); view.destroy() }
   } catch (error) {
     view.destroy()
     throw error

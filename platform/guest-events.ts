@@ -25,6 +25,7 @@ export type Snapshot = {
 }
 
 export type Action =
+  | (Extract<Evidence, {type: 'listen'}> & {sessionId: string; cueId: string})
   | (Extract<Evidence, {type: 'attempt' | 'help'}> & {sessionId: string})
   | {type: 'review'; slot: string; grade: 0 | 1 | 2}
   | {type: 'drill'; slot: string; skillId: 'read' | 'listen' | 'speak' | 'notice'; outcome: 'independent' | 'miss'}
@@ -69,6 +70,11 @@ export function baseline(after: Snapshot, stamp: Stamp, course: Course): LegacyS
 type Observation = Evidence & {sessionId: string}
 
 function observed(action: Action, after: Snapshot): Observation {
+  if (action.type === 'listen') {
+    if (!action.cueId || !Object.values(after.progressIds?.audio ?? {}).includes(action.sessionId))
+      throw Error('Invalid listening action')
+    return action
+  }
   if (action.type === 'review') {
     const schedule = card(after, action.slot)
     if (!schedule || Object.keys(action).some(key => !['type','slot','grade'].includes(key)))

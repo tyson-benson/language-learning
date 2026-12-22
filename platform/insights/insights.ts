@@ -1,7 +1,10 @@
-import {Component, computed, input, output, signal} from '@angular/core'
+import {Component, computed, input, output, signal, type ApplicationRef} from '@angular/core'
 import type {StudyEvidence} from '../evidence.ts'
 import type {Studio} from '../studio.ts'
-import {periods, studyInsights, type Period} from './model.ts'
+import {attachFeature} from '../shared/feature.ts'
+import {studyMilestones} from './milestones.ts'
+import {relatedGoal} from './references.ts'
+import type {studyInsights, Period} from './model.ts'
 
 @Component({
   selector: 'studio-insights',
@@ -11,7 +14,14 @@ import {periods, studyInsights, type Period} from './model.ts'
 export class InsightsComponent {
   readonly studio = input.required<Studio>()
   readonly dismiss = output<void>()
-  readonly periods = periods
+  analyse!: typeof studyInsights
+  readonly periods = [30,90,180] as const
+  readonly visible = signal(3)
+  readonly more = (n: number) => n + 6
+  readonly paces = [
+    {key:'natural',label:'Natural'}, {key:'clear',label:'Clear'},
+    {key:'practice',label:'Sound it out'}, {key:'guided',label:'Guided'}
+  ] as const
   readonly days = signal<Period>(30)
   readonly track = signal('')
   readonly episode = signal('')
@@ -28,8 +38,18 @@ export class InsightsComponent {
     const source = this.source()
     if (!source) return source
     const list = this.sessions().filter(s => !this.episode() || s.episode === this.episode())
-    try { return studyInsights(source, list, this.now, this.days(), this.zone(), !this.track()) }
+    try { return this.analyse(source, list, this.now, this.days(), this.zone(), !this.track()) }
     catch { return null }
+  })
+  readonly attempts = computed(() => {
+    const rows = this.result()?.skills ?? []
+    return {independent:rows.reduce((n,row) => n + row.independent,0), total:rows.reduce((n,row) => n + row.total,0)}
+  })
+  readonly milestones = computed(() => {
+    const report = this.result(), source = this.source()
+    if (!report || !source) return []
+    return studyMilestones(source.baseline, this.sessions(), report.independent, report.finished)
+      .map(row => ({...row, goal:relatedGoal(row)}))
   })
   readonly due = computed(() => this.studio().reviews.summary(this.now).due)
   readonly wholeMinutes = (ms: number) => ms < 60_000 ? '<1' : Math.floor(ms / 60_000)
@@ -62,5 +82,23 @@ export class InsightsComponent {
     const studio = this.studio()
     this.dismiss.emit()
     studio.reviews.open()
+  }
+}
+
+// The report and its authored examples load only when requested. The daily
+// plan and this view use the same replay and first-attempt rules.
+export function mount(app: ApplicationRef, host: HTMLElement, studio: Studio, close: () => void, analyse: typeof studyInsights) {
+  const target = document.createElement('studio-insights')
+  host.append(target)
+  const view = attachFeature(app, target, InsightsComponent)
+  try {
+    view.instance.analyse = analyse
+    view.setInput('studio', studio)
+    view.instance.dismiss.subscribe(close)
+    view.changeDetectorRef.detectChanges()
+    return () => view.destroy()
+  } catch (error) {
+    view.destroy()
+    throw error
   }
 }
