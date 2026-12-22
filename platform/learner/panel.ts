@@ -1,4 +1,4 @@
-import {Component, afterRenderEffect, computed, inject, signal, viewChild, type ElementRef, type ApplicationRef, type OnDestroy} from '@angular/core'
+import {Component, computed, inject, signal, type ApplicationRef, type OnDestroy} from '@angular/core'
 import {attachFeature} from '../shared/feature.ts'
 import {LearnerDashboard} from '../dashboard/dashboard.ts'
 import type {AobaneReader} from '../aobane/adapter.ts'
@@ -142,22 +142,26 @@ class LearnerPanel implements OnDestroy {
     return this.identity()?.history?.enrolled() && this.context.profile.courseId === 'ja-aobane'
   }
 
-  // Only a freshly verified, enrolled profile instantiates this embedded
-  // view. Watch the actual host so a late response can resume study even
-  // when the enclosing panel has already finished its first change check.
-  private readonly historyPanel = viewChild<ElementRef<HTMLElement>>('historyPanel')
-  constructor() {
-    afterRenderEffect(() => {
-      if (!this.historyPanel() || !this.dialog.hasAttribute('data-auto-study')) return
-      this.dialog.removeAttribute('data-auto-study')
+  // A verified profile is rendered asynchronously in a nested Angular view.
+  // Observe this dialog only until the account check completes or it closes.
+  resumeStudy() {
+    const dialog = this.dialog
+    if (!dialog.hasAttribute('data-auto-study')) return undefined
+    const observer = new MutationObserver(() => {
+      if (!dialog.hasAttribute('data-auto-study') || !dialog.open) { observer.disconnect(); return }
+      if (!dialog.querySelector('[data-guest-preview]')) return
+      observer.disconnect()
+      dialog.removeAttribute('data-auto-study')
       if (this.canStudy()) this.close()
     })
+    observer.observe(dialog,{childList:true,subtree:true})
+    return observer
   }
 
   close() {
     if (this.applying) return
     const account = this.identity()
-    const host = this.historyPanel()?.nativeElement
+    const host = this.dialog.querySelector<HTMLElement>('[data-account-host]')
     if (!host || !account?.history || !this.canStudy()) return this.dialog.close()
     account.useAccountDashboard?.(true)
     host.focus()
@@ -359,8 +363,9 @@ export function mount(app: ApplicationRef, dialog: HTMLDialogElement, panel: Pan
   const instance = view.instance
   Object.assign(instance,{dialog,panel,context,verify})
   dialog.oncancel = event => { event.preventDefault(); instance.close() }
+  const resume = instance.resumeStudy()
   void instance.start(authenticate)
   view.changeDetectorRef.detectChanges()
   dialog.querySelector('button')?.focus()
-  return () => view.destroy()
+  return () => { resume?.disconnect(); view.destroy() }
 }

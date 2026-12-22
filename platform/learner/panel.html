@@ -60,7 +60,7 @@
           <h3>Account history</h3>
           <p class="hint">Check your synced progress here to preview and copy guest activity. Account history stays on this device after sign-out.</p>
           <button type="button" class="btn outline" (click)="account.history.open(historyPanel, context)">Check account progress</button>
-          <div #historyPanel tabindex="-1" aria-live="polite"></div>
+          <div #historyPanel data-account-host tabindex="-1" aria-live="polite"></div>
         </section>
       }
       @if (account.demo && editor.saved(profile().courseId) && profile().courseId === 'ja-aobane') {
