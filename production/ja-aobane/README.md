@@ -20,6 +20,10 @@ The 47 arcs span 12 track and level combinations. Each of the current modules ha
 
 ## Production order
 
+**Current writing queue · Everyday Aobane Beginner.** Follow B01 through B05 in *A first week in Aobane*, then B06 through B10 in *From guest to host*. Within a module follow E01 through E05 and the session order in the course map. Existing pilots are reference points. Fill the earlier gaps before continuing past them. The cross-track checks below can use the existing pilots while the story team stays with the beginner sequence.
+
+Begin each session with the audio story. Give the learner a reason to listen, time to answer, and a clean replay. Then use the same language in a changed reading, listening or speaking task. Keep direct practice and resume links for returning learners. At each handoff record what the learner heard, who has met whom, which props are visible and what the next scene must resolve.
+
 | Phase | Work | Evidence to proceed |
 | --- | --- | --- |
 | 1 · Establish the format | Start with [B01-E01](https://github.com/tyson-benson/language-learning/issues/7). Review the ninth session, [The badge mix-up](B01.md), then finish the episode and E02–E05. | A beginner reads unfamiliar signs, checks the destination, acts correctly on both answers and can return later for recall. Estimate, actual study time, production effort, recording cost and delivery size are recorded separately. |
