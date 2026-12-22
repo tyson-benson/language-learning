@@ -8,5 +8,28 @@
     "names",
     "questions"
   ],
-  "way": "hello"
+  "way": "hello",
+  "audio": {
+    "id": "a-second-voice",
+    "track": "core",
+    "title": "A second voice",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/a-second-voice/",
+    "invitation": "Does every hello include a name?",
+    "finish": "Pick out the greeting and make it your own.",
+    "cast": "Emi and Ren",
+    "guidance": "Follow Ellie and Tom’s cues",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "station.coffee"
+  }
 }

@@ -1,0 +1,480 @@
+{
+  "id": "C06",
+  "topics": [
+    "scripts",
+    "katakana"
+  ],
+  "way": "confirm",
+  "title": "An answer without a name",
+  "summary": "Practise confirming the name you just heard.",
+  "file": "06-speak.mp3",
+  "duration": 19.98,
+  "audioRevision": "b9c9f7187a1c",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "Take Ren’s part. Listen to his answer before you try it.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 3.99,
+      "model": "intro-15",
+      "who": "Ren",
+      "text": "はい、そうです。",
+      "reading": "Hai, sō desu.",
+      "timings": {
+        "natural": [
+          [
+            100,
+            435
+          ],
+          [
+            545,
+            782
+          ],
+          [
+            782,
+            1155
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            445
+          ],
+          [
+            705,
+            1015
+          ],
+          [
+            1015,
+            1340
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            520
+          ],
+          [
+            900,
+            1305
+          ],
+          [
+            1305,
+            1660
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "は"
+        ],
+        [
+          260,
+          "い"
+        ],
+        [
+          440,
+          null
+        ],
+        [
+          820,
+          "そ"
+        ],
+        [
+          1105,
+          "う"
+        ],
+        [
+          1225,
+          "で"
+        ],
+        [
+          1340,
+          "す"
+        ],
+        [
+          1580,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "who": "Tom",
+      "text": "I hear a quick yes, then a longer sound. I’ll leave room for both beats of that long vowel.",
+      "id": "Q003",
+      "at": 5.52
+    },
+    {
+      "at": 11.59,
+      "model": "intro-15",
+      "who": "Ren",
+      "text": "はい、そうです。",
+      "reading": "Hai, sō desu.",
+      "timings": {
+        "natural": [
+          [
+            100,
+            435
+          ],
+          [
+            545,
+            782
+          ],
+          [
+            782,
+            1155
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            445
+          ],
+          [
+            705,
+            1015
+          ],
+          [
+            1015,
+            1340
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            520
+          ],
+          [
+            900,
+            1305
+          ],
+          [
+            1305,
+            1660
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "は"
+        ],
+        [
+          260,
+          "い"
+        ],
+        [
+          440,
+          null
+        ],
+        [
+          820,
+          "そ"
+        ],
+        [
+          1105,
+          "う"
+        ],
+        [
+          1225,
+          "で"
+        ],
+        [
+          1340,
+          "す"
+        ],
+        [
+          1580,
+          null
+        ]
+      ],
+      "id": "Q004"
+    },
+    {
+      "at": 13.12,
+      "model": "intro-14",
+      "timings": {
+        "clear": [
+          [
+            120,
+            510
+          ],
+          [
+            510,
+            800
+          ],
+          [
+            800,
+            1120
+          ],
+          [
+            1120,
+            1365
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            657
+          ],
+          [
+            657,
+            1147
+          ],
+          [
+            1479,
+            1907
+          ],
+          [
+            1907,
+            2177
+          ]
+        ],
+        "natural": [
+          [
+            39,
+            268
+          ],
+          [
+            268,
+            538
+          ],
+          [
+            538,
+            745
+          ],
+          [
+            761,
+            1085
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "レ"
+        ],
+        [
+          308,
+          "ン"
+        ],
+        [
+          577,
+          "さ"
+        ],
+        [
+          822,
+          "ん"
+        ],
+        [
+          1067,
+          null
+        ],
+        [
+          1399,
+          "で"
+        ],
+        [
+          1613,
+          "す"
+        ],
+        [
+          1827,
+          "か"
+        ],
+        [
+          2097,
+          null
+        ]
+      ],
+      "who": "Emi",
+      "text": "レンさんですか。",
+      "reading": "Ren-san desu ka?",
+      "id": "Q005"
+    },
+    {
+      "who": "Your turn",
+      "text": "Confirm that you are Ren.",
+      "id": "Q006",
+      "at": 14.65
+    },
+    {
+      "at": 18.45,
+      "model": "intro-15",
+      "who": "Ren",
+      "text": "はい、そうです。",
+      "reading": "Hai, sō desu.",
+      "timings": {
+        "natural": [
+          [
+            100,
+            435
+          ],
+          [
+            545,
+            782
+          ],
+          [
+            782,
+            1155
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            445
+          ],
+          [
+            705,
+            1015
+          ],
+          [
+            1015,
+            1340
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            520
+          ],
+          [
+            900,
+            1305
+          ],
+          [
+            1305,
+            1660
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "は"
+        ],
+        [
+          260,
+          "い"
+        ],
+        [
+          440,
+          null
+        ],
+        [
+          820,
+          "そ"
+        ],
+        [
+          1105,
+          "う"
+        ],
+        [
+          1225,
+          "で"
+        ],
+        [
+          1340,
+          "す"
+        ],
+        [
+          1580,
+          null
+        ]
+      ],
+      "id": "Q007"
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.ellie",
+      "at": 0,
+      "alt": "Ellie holds up two fingers as she counts the beats of Ren’s name."
+    },
+    {
+      "art": "station.ren",
+      "at": 3.99,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.tom",
+      "at": 5.52,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.ren",
+      "at": 11.59,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.emi",
+      "at": 13.12,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.turn",
+      "at": 14.65,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.ren",
+      "at": 18.45,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "06-speak-clear.mp3",
+      "duration": 21.355,
+      "audioRevision": "748f19385676",
+      "at": [
+        0.16,
+        3.99,
+        5.85,
+        11.92,
+        13.78,
+        15.695,
+        19.495
+      ]
+    },
+    "practice": {
+      "file": "06-speak-practice.mp3",
+      "duration": 23.927,
+      "audioRevision": "a98d445560ba",
+      "at": [
+        0.16,
+        3.99,
+        6.37,
+        12.44,
+        14.82,
+        17.747,
+        21.547
+      ]
+    },
+    "guided": {
+      "file": "06-speak-guided.mp3",
+      "duration": 21.16,
+      "audioRevision": "35aa78f1de28",
+      "at": [
+        0.16,
+        3.99,
+        5.85,
+        11.92,
+        14.3,
+        15.83,
+        19.63
+      ],
+      "takes": [
+        "clear",
+        "practice",
+        "natural",
+        "natural"
+      ]
+    }
+  }
+}

@@ -32,6 +32,7 @@ const sessions = {
 }
 const extras = {
   bus:{id:reserveSession('B01-E03'),title:'Second scene beside the original bus'},
+  unvoiced:{id:reserveSession('B01-E04'),title:'Unrecorded station practice'},
   station:{id:reserveSession('FB01-E02'),title:'Club introductions'}
 }
 const readJson = file=>JSON.parse(fs.readFileSync(file,'utf8'))
@@ -53,7 +54,7 @@ function promoteClub(source) {
   writeJson(registry,outlines.filter(m=>m!==club))
 }
 
-function author(source,{extraBus=false,station=false}={}) {
+function author(source,{extraBus=false,station=false,unvoiced=false}={}) {
   fs.cpSync(join(project,course),source,{recursive:true})
   promoteClub(source)
   const aliasesFile = join(source,'compat/v1-aliases.json')
@@ -73,7 +74,13 @@ function author(source,{extraBus=false,station=false}={}) {
     if (slug) {
       Object.assign(session.audio,{id:slug,track,title})
       aliases['lesson:'+slug] = id
-    } else if (session.kind==='scene') {
+    } else if (session.audio) {
+      // A published template may have gained a recording since the fixture
+      // was written. The standalone practice must keep testing that route.
+      delete session.audio
+      fs.rmSync(join(dir,'chapters'),{recursive:true})
+    }
+    if (session.kind==='scene') {
       Object.assign(session,{audioRef:'B01',way:'bus',topics:['signs','questions']})
       const practiceFile = join(dir,'practice.json')
       writeJson(practiceFile,{...readJson(practiceFile),ep:episode.sourceSlot})
@@ -85,6 +92,7 @@ function author(source,{extraBus=false,station=false}={}) {
   add(sessions.club,'E01/sessions/S009','fandom')
   if (extraBus) add(extras.bus,'E03/sessions/S001')
   if (station) add(extras.station,'E01/sessions/S003')
+  if (unvoiced) add(extras.unvoiced,'E01/sessions/S003')
   writeJson(aliasesFile,aliases)
 }
 
@@ -108,7 +116,7 @@ function buildSiteFixture(dir) {
     fs.cpSync(join(project,name),join(dir,name),{recursive:true})
   }
   fs.symlinkSync(join(project,'node_modules'),join(dir,'node_modules'),'junction')
-  author(join(dir,course))
+  author(join(dir,course),{unvoiced:true})
   for (const script of ['tools/course-map.cjs','tools/sessions.cjs','production/ja-aobane/plan.cjs']) {
     execFileSync(process.execPath,[script,'write'],{cwd:dir,stdio:'inherit'})
   }

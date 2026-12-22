@@ -3,7 +3,8 @@ import {writeFile} from 'node:fs/promises'
 import {dirname, join, posix, relative, resolve, sep} from 'node:path'
 import {sha256} from '../infra/build-site.cjs'
 import {readRelease} from '../infra/verify-media.cjs'
-import {lessons} from '../platform/travel/contract.ts'
+import {revisionData} from '../platform/travel/contract.ts'
+import {validateManifest} from '../platform/travel/store.ts'
 import {localFile} from '../platform/travel/public.ts'
 import {readCourse} from './course-reader.cjs'
 
@@ -12,8 +13,7 @@ const root = 'courses/ja/aobane/'
 
 // Most lesson media is private to its folder. Some slides appear in both
 // lessons, and the dictionary plays words cut from a lesson recording.
-function checkCourse(files, read) {
-  const {audioLessons, recordings, GuideData} = readCourse(course, read)
+function checkCourse(files, read, {audioLessons, recordings, GuideData}) {
   function use(file, group = 'shared') {
     const path = posix.join(root, file.split(/[?#]/,1)[0])
     const asset = files.get(path)
@@ -35,27 +35,30 @@ function checkCourse(files, read) {
     for (const [file] of Object.values(line.pronunciations || {})) use(file)
   }
   for (const lesson of audioLessons.values()) {
-    const group = lessons.includes(lesson.id) ? lesson.id : 'shared'
-    if (lesson.cover) use(lesson.cover) // Both posters are visible on the dashboard.
+    const group = lesson.short ? 'shared' : lesson.id
+    if (lesson.cover) use(lesson.cover) // All covers are visible on the dashboard.
     for (const chapter of lesson.chapters) {
       for (const mix of [chapter, ...Object.values(chapter.versions || {})]) use(lesson.path+mix.file, group)
       for (const slide of chapter.slides) use((lesson.artPath ?? lesson.path)+slide.file, group)
     }
   }
-  // Another published activity may reuse every recording from one lesson.
-  // In that case its dependencies are all shared and it has no private files.
-  for (const id of lessons) if (!audioLessons.has(id)) throw Error('Missing travel lesson '+id)
 }
 
 export async function writeTravelManifest(output = 'dist/site') {
   const site = resolve(output)
   const out = dirname(site)
   const read = path => readFileSync(join(site, path), 'utf8')
+  const content = readCourse(course, read)
+  const lessons = [...content.audioLessons.values()].filter(lesson=>!lesson.short)
+    .map(({id,title,path})=>({id,title,path}))
+  // A later exercise can reuse a complete earlier recording. The dependency
+  // pass below promotes those files to shared while preserving both links.
+  const folders = new Map(lessons.map(lesson=>[root+lesson.path,lesson.id]))
   const files = new Map()
   function add(path, url, data) {
     if (!localFile(path)) throw Error('Unexpected travel asset '+path)
     if (!data.length || files.has(path)) throw Error('Empty or duplicate travel asset '+path)
-    const group = lessons.find(id => path.startsWith(root+'lessons/'+id+'/') && /\.(mp3|webp)$/.test(path)) ?? 'shared'
+    const group = /\.(mp3|webp)$/.test(path) ? folders.get(posix.dirname(path)+'/') ?? 'shared' : 'shared'
     const asset = {path, url, bytes:data.length, sha256:sha256(data), group}
     files.set(path, asset)
     return asset
@@ -83,9 +86,11 @@ export async function writeTravelManifest(output = 'dist/site') {
         throw Error('Travel media mismatch '+item.path)
     }
   }
-  checkCourse(files, read)
+  checkCourse(files, read, content)
   const assets = [...files.keys()].sort().map(path => files.get(path))
-  const manifest = {version:1, revision:sha256(JSON.stringify(assets)), course, worker, assets}
+  const manifest = {version:2, course, worker, lessons, assets}
+  manifest.revision = sha256(revisionData(manifest))
+  await validateManifest(manifest)
   await writeFile(join(site, 'travel.json'), JSON.stringify(manifest)+'\n')
   return manifest
 }

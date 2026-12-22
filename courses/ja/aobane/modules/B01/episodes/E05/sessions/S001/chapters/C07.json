@@ -1,0 +1,305 @@
+{
+  "id": "C07",
+  "topics": [
+    "signs",
+    "questions",
+    "directions"
+  ],
+  "way": "B01-5",
+  "title": "Back on your own route",
+  "summary": "Recall the original destination after a delay.",
+  "file": "07-your-turn.mp3",
+  "duration": 32.986,
+  "audioRevision": "5d275125ae0c",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "Ren puts the cards away. Back to your real journey. What was the four-beat name on his map?",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "who": "Your turn",
+      "text": "Say the town from memory.",
+      "id": "Q002",
+      "at": 5.98
+    },
+    {
+      "at": 9.98,
+      "who": "Ren",
+      "text": "青羽。",
+      "reading": "Aobane.",
+      "model": "bus-town",
+      "timings": {
+        "natural": [
+          [
+            110,
+            739
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            1025
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            1010
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "あ"
+        ],
+        [
+          202,
+          "お"
+        ],
+        [
+          458,
+          "ば"
+        ],
+        [
+          608,
+          "ね"
+        ],
+        [
+          930,
+          null
+        ]
+      ],
+      "id": "Q003"
+    },
+    {
+      "who": "Tom",
+      "text": "And how did you turn that into a polite question at the door?",
+      "id": "Q004",
+      "at": 11.139
+    },
+    {
+      "who": "Your turn",
+      "text": "Ask the full question.",
+      "id": "Q005",
+      "at": 14.519
+    },
+    {
+      "at": 20.519,
+      "who": "Ren",
+      "text": "すみません。青羽行きですか。",
+      "reading": "Sumimasen. Aobane-yuki desu ka?",
+      "model": "bus-check",
+      "timings": {
+        "natural": [
+          [
+            110,
+            699
+          ],
+          [
+            1225,
+            1633
+          ],
+          [
+            1633,
+            1829
+          ],
+          [
+            1829,
+            1996
+          ],
+          [
+            2013,
+            2217
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            843
+          ],
+          [
+            1469,
+            1873
+          ],
+          [
+            1873,
+            2125
+          ],
+          [
+            2125,
+            2280
+          ],
+          [
+            2311,
+            2535
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            784
+          ],
+          [
+            1400,
+            1829
+          ],
+          [
+            1829,
+            2066
+          ],
+          [
+            2066,
+            2213
+          ],
+          [
+            2228,
+            2444
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "す"
+        ],
+        [
+          186,
+          "み"
+        ],
+        [
+          298,
+          "ま"
+        ],
+        [
+          432,
+          "せ"
+        ],
+        [
+          556,
+          "ん"
+        ],
+        [
+          704,
+          null
+        ],
+        [
+          1320,
+          "あ"
+        ],
+        [
+          1427,
+          "お"
+        ],
+        [
+          1552,
+          "ば"
+        ],
+        [
+          1648,
+          "ね"
+        ],
+        [
+          1749,
+          "ゆ"
+        ],
+        [
+          1902,
+          "き"
+        ],
+        [
+          1986,
+          "で"
+        ],
+        [
+          2072,
+          "す"
+        ],
+        [
+          2148,
+          "か"
+        ],
+        [
+          2364,
+          null
+        ]
+      ],
+      "id": "Q006"
+    },
+    {
+      "who": "Ellie",
+      "text": "The bus pulls into town. At the guesthouse, two keys are waiting beside two similar names. Take the same habit with you. Check before you choose.",
+      "id": "Q007",
+      "at": 23.156
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.desk",
+      "at": 0,
+      "alt": "Three name badges on the desk read ミキ, エミ and ユキ from left to right."
+    },
+    {
+      "art": "station.turn",
+      "at": 5.98,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.sign",
+      "at": 9.98,
+      "alt": "Ren holds the route map and gestures towards a bus with 青羽行き above its windscreen."
+    },
+    {
+      "art": "station.tom",
+      "at": 11.139,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.turn",
+      "at": 14.519,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.ren",
+      "at": 20.519,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.station",
+      "at": 23.156,
+      "alt": "A red and cream train pulls in beneath the snow-capped Japanese Alps."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "07-your-turn-clear.mp3",
+      "duration": 33.8,
+      "audioRevision": "dd21f8e98336",
+      "at": [
+        0.16,
+        5.98,
+        9.98,
+        11.53,
+        14.91,
+        20.91,
+        23.97
+      ]
+    },
+    "practice": {
+      "file": "07-your-turn-practice.mp3",
+      "duration": 34.094,
+      "audioRevision": "1396fc769917",
+      "at": [
+        0.16,
+        5.98,
+        9.98,
+        11.715,
+        15.095,
+        21.095,
+        24.264
+      ]
+    }
+  }
+}

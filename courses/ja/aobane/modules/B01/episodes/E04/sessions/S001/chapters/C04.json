@@ -1,0 +1,531 @@
+{
+  "id": "C04",
+  "topics": [
+    "directions",
+    "clarification",
+    "requests"
+  ],
+  "way": "B01-4",
+  "title": "Listen to the first word",
+  "summary": "Tell a refusal from a confirmation.",
+  "file": "04-listen.mp3",
+  "duration": 25.449,
+  "audioRevision": "13ae5a31a09d",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "Two drivers, two different answers. Call out stop or go after each one.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 5.64,
+      "who": "Second driver",
+      "text": "はい、そうです。",
+      "reading": "Hai, sō desu.",
+      "model": "bus-yes",
+      "timings": {
+        "natural": [
+          [
+            110,
+            478
+          ],
+          [
+            628,
+            910
+          ],
+          [
+            910,
+            1249
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            591
+          ],
+          [
+            863,
+            1274
+          ],
+          [
+            1274,
+            1684
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            597
+          ],
+          [
+            966,
+            1443
+          ],
+          [
+            1443,
+            1868
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "は"
+        ],
+        [
+          401,
+          "い"
+        ],
+        [
+          517,
+          null
+        ],
+        [
+          886,
+          "そ"
+        ],
+        [
+          1188,
+          "う"
+        ],
+        [
+          1363,
+          "で"
+        ],
+        [
+          1530,
+          "す"
+        ],
+        [
+          1788,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "who": "Your turn",
+      "text": "Stop or go?",
+      "id": "Q003",
+      "at": 7.309
+    },
+    {
+      "at": 9.709,
+      "who": "Bus driver",
+      "text": "いいえ。青羽行きはあちらです。",
+      "reading": "Iie. Aobane-yuki wa achira desu.",
+      "model": "bus-no",
+      "timings": {
+        "natural": [
+          [
+            110,
+            638
+          ],
+          [
+            1267,
+            1754
+          ],
+          [
+            1754,
+            2009
+          ],
+          [
+            2009,
+            2242
+          ],
+          [
+            2319,
+            2644
+          ],
+          [
+            2644,
+            2945
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            715
+          ],
+          [
+            1460,
+            1961
+          ],
+          [
+            1961,
+            2373
+          ],
+          [
+            2373,
+            2598
+          ],
+          [
+            2840,
+            3292
+          ],
+          [
+            3292,
+            3632
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            752
+          ],
+          [
+            1444,
+            1960
+          ],
+          [
+            1960,
+            2282
+          ],
+          [
+            2282,
+            2543
+          ],
+          [
+            2742,
+            3170
+          ],
+          [
+            3170,
+            3545
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "い"
+        ],
+        [
+          177,
+          "い"
+        ],
+        [
+          381,
+          "え"
+        ],
+        [
+          672,
+          null
+        ],
+        [
+          1364,
+          "あ"
+        ],
+        [
+          1486,
+          "お"
+        ],
+        [
+          1650,
+          "ば"
+        ],
+        [
+          1773,
+          "ね"
+        ],
+        [
+          1880,
+          "ゆ"
+        ],
+        [
+          2056,
+          "き"
+        ],
+        [
+          2202,
+          "は"
+        ],
+        [
+          2463,
+          null
+        ],
+        [
+          2662,
+          "あ"
+        ],
+        [
+          2803,
+          "ち"
+        ],
+        [
+          2969,
+          "ら"
+        ],
+        [
+          3090,
+          "で"
+        ],
+        [
+          3224,
+          "す"
+        ],
+        [
+          3465,
+          null
+        ]
+      ],
+      "id": "Q004"
+    },
+    {
+      "who": "Your turn",
+      "text": "Stop or go?",
+      "id": "Q005",
+      "at": 13.074
+    },
+    {
+      "who": "Tom",
+      "text": "Go for the first one. Stop for the second. That long sound at the beginning of the second answer warned me.",
+      "id": "Q006",
+      "at": 15.774
+    },
+    {
+      "at": 22.084,
+      "who": "Bus driver",
+      "text": "いいえ。青羽行きはあちらです。",
+      "reading": "Iie. Aobane-yuki wa achira desu.",
+      "model": "bus-no",
+      "timings": {
+        "natural": [
+          [
+            110,
+            638
+          ],
+          [
+            1267,
+            1754
+          ],
+          [
+            1754,
+            2009
+          ],
+          [
+            2009,
+            2242
+          ],
+          [
+            2319,
+            2644
+          ],
+          [
+            2644,
+            2945
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            715
+          ],
+          [
+            1460,
+            1961
+          ],
+          [
+            1961,
+            2373
+          ],
+          [
+            2373,
+            2598
+          ],
+          [
+            2840,
+            3292
+          ],
+          [
+            3292,
+            3632
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            752
+          ],
+          [
+            1444,
+            1960
+          ],
+          [
+            1960,
+            2282
+          ],
+          [
+            2282,
+            2543
+          ],
+          [
+            2742,
+            3170
+          ],
+          [
+            3170,
+            3545
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "い"
+        ],
+        [
+          177,
+          "い"
+        ],
+        [
+          381,
+          "え"
+        ],
+        [
+          672,
+          null
+        ],
+        [
+          1364,
+          "あ"
+        ],
+        [
+          1486,
+          "お"
+        ],
+        [
+          1650,
+          "ば"
+        ],
+        [
+          1773,
+          "ね"
+        ],
+        [
+          1880,
+          "ゆ"
+        ],
+        [
+          2056,
+          "き"
+        ],
+        [
+          2202,
+          "は"
+        ],
+        [
+          2463,
+          null
+        ],
+        [
+          2662,
+          "あ"
+        ],
+        [
+          2803,
+          "ち"
+        ],
+        [
+          2969,
+          "ら"
+        ],
+        [
+          3090,
+          "で"
+        ],
+        [
+          3224,
+          "す"
+        ],
+        [
+          3465,
+          null
+        ]
+      ],
+      "id": "Q007"
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.station",
+      "at": 0,
+      "alt": "A red and cream train pulls in beneath the snow-capped Japanese Alps."
+    },
+    {
+      "art": "station.turn",
+      "at": 7.309,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.bus",
+      "at": 9.709,
+      "alt": "An older driver in a navy cap looks at you from the open bus door."
+    },
+    {
+      "art": "station.turn",
+      "at": 13.074,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.tom",
+      "at": 15.774,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.point",
+      "at": 22.084,
+      "alt": "The driver gestures with an open hand towards another bus across the forecourt."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "04-listen-clear.mp3",
+      "duration": 27.573,
+      "audioRevision": "943951071ff7",
+      "at": [
+        0.16,
+        5.64,
+        7.849,
+        10.249,
+        14.406,
+        17.106,
+        23.416
+      ]
+    },
+    "practice": {
+      "file": "04-listen-practice.mp3",
+      "duration": 28.183,
+      "audioRevision": "781b6dd3b479",
+      "at": [
+        0.16,
+        5.64,
+        8.233,
+        10.633,
+        14.903,
+        17.603,
+        23.913
+      ]
+    },
+    "guided": {
+      "file": "04-listen-guided.mp3",
+      "duration": 27.686,
+      "audioRevision": "8644ca219940",
+      "at": [
+        0.16,
+        5.64,
+        7.849,
+        10.249,
+        14.406,
+        17.106,
+        23.416
+      ],
+      "takes": [
+        "clear",
+        "clear",
+        "practice"
+      ]
+    }
+  }
+}

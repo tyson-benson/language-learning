@@ -1,0 +1,477 @@
+{
+  "id": "C03",
+  "topics": [
+    "requests",
+    "questions"
+  ],
+  "way": "B01-3",
+  "title": "The driver confirms",
+  "summary": "Match each part to what the speaker needs.",
+  "file": "03-bilingual.mp3",
+  "duration": 21.971,
+  "audioRevision": "373ce53ea1c7",
+  "cues": [
+    {
+      "who": "Tom",
+      "text": "That sounded reassuring. Let’s find the exact point where we know.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 4.3,
+      "who": "Ren",
+      "text": "すみません。青羽行きですか。",
+      "reading": "Sumimasen. Aobane-yuki desu ka?",
+      "model": "bus-check",
+      "timings": {
+        "natural": [
+          [
+            110,
+            699
+          ],
+          [
+            1225,
+            1633
+          ],
+          [
+            1633,
+            1829
+          ],
+          [
+            1829,
+            1996
+          ],
+          [
+            2013,
+            2217
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            843
+          ],
+          [
+            1469,
+            1873
+          ],
+          [
+            1873,
+            2125
+          ],
+          [
+            2125,
+            2280
+          ],
+          [
+            2311,
+            2535
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            784
+          ],
+          [
+            1400,
+            1829
+          ],
+          [
+            1829,
+            2066
+          ],
+          [
+            2066,
+            2213
+          ],
+          [
+            2228,
+            2444
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "す"
+        ],
+        [
+          186,
+          "み"
+        ],
+        [
+          298,
+          "ま"
+        ],
+        [
+          432,
+          "せ"
+        ],
+        [
+          556,
+          "ん"
+        ],
+        [
+          704,
+          null
+        ],
+        [
+          1320,
+          "あ"
+        ],
+        [
+          1427,
+          "お"
+        ],
+        [
+          1552,
+          "ば"
+        ],
+        [
+          1648,
+          "ね"
+        ],
+        [
+          1749,
+          "ゆ"
+        ],
+        [
+          1902,
+          "き"
+        ],
+        [
+          1986,
+          "で"
+        ],
+        [
+          2072,
+          "す"
+        ],
+        [
+          2148,
+          "か"
+        ],
+        [
+          2364,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "at": 6.877,
+      "who": "Ellie",
+      "text": "Excuse me. Is this bus for Aobane?",
+      "translation": "bus-check",
+      "timings": {
+        "english": [
+          [
+            110,
+            850
+          ],
+          [
+            1085,
+            1215
+          ],
+          [
+            1230,
+            1690
+          ],
+          [
+            1690,
+            1930
+          ],
+          [
+            1930,
+            2745
+          ]
+        ]
+      },
+      "id": "Q003"
+    },
+    {
+      "at": 10.157,
+      "who": "Second driver",
+      "text": "はい、そうです。",
+      "reading": "Hai, sō desu.",
+      "model": "bus-yes",
+      "timings": {
+        "natural": [
+          [
+            110,
+            478
+          ],
+          [
+            628,
+            910
+          ],
+          [
+            910,
+            1249
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            591
+          ],
+          [
+            863,
+            1274
+          ],
+          [
+            1274,
+            1684
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            597
+          ],
+          [
+            966,
+            1443
+          ],
+          [
+            1443,
+            1868
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "は"
+        ],
+        [
+          401,
+          "い"
+        ],
+        [
+          517,
+          null
+        ],
+        [
+          886,
+          "そ"
+        ],
+        [
+          1188,
+          "う"
+        ],
+        [
+          1363,
+          "で"
+        ],
+        [
+          1530,
+          "す"
+        ],
+        [
+          1788,
+          null
+        ]
+      ],
+      "id": "Q004"
+    },
+    {
+      "at": 11.766,
+      "who": "Tom",
+      "text": "Yes, that’s right.",
+      "translation": "bus-yes",
+      "timings": {
+        "english": [
+          [
+            110,
+            550
+          ],
+          [
+            650,
+            760
+          ],
+          [
+            760,
+            860
+          ],
+          [
+            860,
+            1120
+          ]
+        ]
+      },
+      "id": "Q005"
+    },
+    {
+      "at": 13.421,
+      "who": "Ren",
+      "text": "ありがとうございます。",
+      "reading": "Arigatō gozaimasu.",
+      "model": "thanks",
+      "timings": {
+        "natural": [
+          [
+            100,
+            625
+          ],
+          [
+            625,
+            1315
+          ]
+        ],
+        "clear": [
+          [
+            85,
+            865
+          ],
+          [
+            865,
+            1640
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1030
+          ],
+          [
+            1270,
+            2080
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "あ"
+        ],
+        [
+          145,
+          "り"
+        ],
+        [
+          285,
+          "が"
+        ],
+        [
+          530,
+          "と"
+        ],
+        [
+          745,
+          "う"
+        ],
+        [
+          950,
+          null
+        ],
+        [
+          1190,
+          "ご"
+        ],
+        [
+          1305,
+          "ざ"
+        ],
+        [
+          1480,
+          "い"
+        ],
+        [
+          1570,
+          "ま"
+        ],
+        [
+          1750,
+          "す"
+        ],
+        [
+          2000,
+          null
+        ]
+      ],
+      "id": "Q006"
+    },
+    {
+      "at": 15.121,
+      "who": "Tom",
+      "text": "Thank you.",
+      "translation": "thanks",
+      "timings": {
+        "english": [
+          [
+            115,
+            620
+          ]
+        ]
+      },
+      "id": "Q007"
+    },
+    {
+      "who": "Ellie",
+      "text": "The driver confirms the destination. Now a thank you and a step aboard make sense.",
+      "id": "Q008",
+      "at": 16.301
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.tom",
+      "at": 0,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.sign",
+      "at": 4.3,
+      "alt": "Ren holds the route map and gestures towards a bus with 青羽行き above its windscreen."
+    },
+    {
+      "art": "station.station",
+      "at": 10.157,
+      "alt": "A red and cream train pulls in beneath the snow-capped Japanese Alps."
+    },
+    {
+      "art": "station.ren",
+      "at": 13.421,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.station",
+      "at": 16.301,
+      "alt": "A red and cream train pulls in beneath the snow-capped Japanese Alps."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "03-bilingual-clear.mp3",
+      "duration": 23.364,
+      "audioRevision": "a77ff3262327",
+      "at": [
+        0.16,
+        4.3,
+        7.3,
+        10.58,
+        12.729,
+        14.384,
+        16.514,
+        17.694
+      ]
+    },
+    "practice": {
+      "file": "03-bilingual-practice.mp3",
+      "duration": 24.497,
+      "audioRevision": "da0d8cb7b173",
+      "at": [
+        0.16,
+        4.3,
+        7.409,
+        10.689,
+        13.222,
+        14.877,
+        17.647,
+        18.827
+      ]
+    }
+  }
+}

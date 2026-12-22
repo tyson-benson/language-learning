@@ -12,7 +12,7 @@ The first course is [Aobane Japanese](web/courses/ja/aobane/). It follows one to
 | Snow partnerships | Introduce yourself to a lodge owner | Arrange a meeting, discuss double bookings and agree what a resort pilot permits |
 | The language of love | Take the window seat beside Aki | Make an invitation, listen after a missed call and discuss moving in together |
 
-The course contains 24 playable sessions. Across the four tracks, the curriculum outlines **212 modules, 1,060 episodes and 3,900 planned learning hours**. You can listen to examples and save them for review while the full lessons are in production.
+The course contains 27 playable sessions. Across the four tracks, the curriculum outlines **212 modules, 1,060 episodes and 3,900 planned learning hours**. You can listen to examples and save them for review while the full lessons are in production.
 
 Use the [course structure and authoring guide](docs/course-structure.md) to find lesson files or explore the [interactive baseline map](docs/Aobane-course-structure.html).
 
@@ -53,7 +53,11 @@ Open [Meet Ren](https://purple-stone-0a8e48d00.3.azurestaticapps.net/?lesson=mee
 
 In **Five vowels** (session 2), Ren writes あ い う え お on a spare ticket. Open `/?lesson=five-vowels` and listen for the first sound of his question and Emi’s answer. In chapter 7 fill the gap by ear. Choose **Practice** to try a different gap, recognise the five sounds in a shuffled order and say them yourself.
 
+In **Two beats** (session 3), tap once for れ and once for ん. Open `/?lesson=two-beats` and listen for Ren’s name in two different voices. Practise introducing him, then work through the handwritten list, printed badges and the noise of the arrivals desk.
+
 In **The badge mix-up** (session 9), Haru’s guest list says れん. The badge beside his microphone says エミ. Find the right guest and introduce him on air. Select **Listen** on the home page or open `/?lesson=badge-mix-up`. **Practice** takes you straight to the radio desk. The player and the 15 practice steps save your place separately.
+
+After the interview, follow Ren’s map to **The name on the sign** (`/?lesson=name-on-the-sign`). Ask the driver about Aobane, recover from a wrong bus and try **A different destination** (`/?lesson=different-destination`). Make both travel decisions before listening to the models.
 
 Choose how the Japanese cast speak in the station scene, the bilingual replay, the role-play and the final dialogue. The dialogue has separate performances. For the five isolated vowels, the player gives you extra space between the same short sounds. Ellie and Tom always speak at their usual pace.
 
@@ -73,7 +77,7 @@ Try **Replay line** at お名前は？ in chapter 3 of Meet Ren. Watch 名前 an
 - **English** adds translations where they are optional. Chapter 3 always pairs both languages.
 - **Word guide** controls role colours. Choose **On hover or tap**, **Always** or **Off**. These preferences carry across the course on this device.
 
-The same guide covers the recorded examples, listening transcripts and speaking models in all nine station sessions and 15 pilots. Listening answers stay hidden until you reveal the transcript or answer correctly. The guide uses local entries and recordings. Device narration, review cards and your own microphone recordings have no word timings.
+The same guide covers the recorded examples, listening transcripts and speaking models across the 13 B01 sessions and 14 other pilots. Listening answers stay hidden until you reveal the transcript or answer correctly. The guide uses local entries and recordings. Device narration, review cards and your own microphone recordings have no word timings.
 
 ### Compare ways to say it
 
@@ -115,7 +119,7 @@ npm run build
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist/site
 ```
 
-Open [the studio](http://127.0.0.1:8080/) to start on the Angular dashboard. Older `?view=classic` and `?view=dashboard` bookmarks open Angular and retain the requested course, lesson and reference. The Angular view covers the main navigation, Curriculum, Review, Progress, the player, all 24 playable practice sessions, the reference shelf and the story reader. Open **Audio** to hear the cast and adjust playback speed. **Reset Japanese progress** under Progress opens a confirmation dialog. Choose **Cancel** to keep your practice data. Try [Meet Ren](http://127.0.0.1:8080/?lesson=meet-ren), choose chapter 2, turn on English and select **Sound it out**. Select an expression in the transcript, then its timestamp. Opening the bundled `dist/site/index.html` directly from disk also starts Angular. A failed feature download offers **Try again** or **All lessons**. If startup fails, **Reload** keeps the original link. Rebuild after edits and preview `dist/site/`. The raw `web/` directory requires the compiled application.
+Open [the studio](http://127.0.0.1:8080/) to start on the Angular dashboard. Older `?view=classic` and `?view=dashboard` bookmarks open Angular and retain the requested course, lesson and reference. The Angular view covers the main navigation, Curriculum, Review, Progress, the player, all 27 playable practice sessions, the reference shelf and the story reader. Open **Audio** to hear the cast and adjust playback speed. **Reset Japanese progress** under Progress opens a confirmation dialog. Choose **Cancel** to keep your practice data. Try [Meet Ren](http://127.0.0.1:8080/?lesson=meet-ren), choose chapter 2, turn on English and select **Sound it out**. Select an expression in the transcript, then its timestamp. Opening the bundled `dist/site/index.html` directly from disk also starts Angular. A failed feature download offers **Try again** or **All lessons**. If startup fails, **Reload** keeps the original link. Rebuild after edits and preview `dist/site/`. The raw `web/` directory requires the compiled application.
 
 For practice, open [No spoilers, please](http://127.0.0.1:8080/?lesson=FB02). Try a reading question, reveal a listening transcript, then switch replies during the speaking exercise. [Swap roles](http://127.0.0.1:8080/?lesson=B01-07) takes you to the station. [The badge mix-up](http://127.0.0.1:8080/?lesson=B01-09) opens its longer practice sequence directly. Practice loads when you first open an exercise. Curriculum, Review and Progress share another on-demand download.
 

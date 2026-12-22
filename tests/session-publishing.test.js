@@ -45,8 +45,12 @@ test('publishing from JSON extends the playable course without changing existing
     for (const [id,[key]] of Object.entries(released)) {
       const item = sessions.get(id)
       assert.equal(item.key,key)
-      assert.equal(link(key).kind,item.kind)
-      assert.equal(link(key).index,item.index)
+      const lesson = [...reader.audioLessons.values()].find(a=>a.practice===key)
+      if (key===id && lesson) assert.deepEqual(link(key),link(lesson.id))
+      else {
+        assert.equal(link(key).kind,item.kind)
+        assert.equal(link(key).index,item.index)
+      }
     }
     assert.equal(link('club-chat').id,'club-chat')
     assert.equal(link('badge-mix-up').id,'badge-mix-up')

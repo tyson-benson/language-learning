@@ -357,6 +357,40 @@ test('the first eight station sessions reach review, including five shuffled vow
   }
 })
 
+test('multi-part speaking examples preserve the authored beat line and model order',()=>{
+  const {api,db,ui,run,station,finishAudio} = openCourse()
+  for (const [index,session] of run('arrivals').entries()) {
+    if (!session.speak?.models) continue
+    api.openArrival(index)
+    let beats = 0
+    const feedback = {beatCount:()=>beats,showBeats:count=>{beats=count}}
+    for (const i of session.pattern.keys()) ui.practice.api.act({kind:'tap',index:i},feedback)
+    assert.equal(beats,session.pattern.length)
+    const line = session.lines[session.patternLine ?? session.speak.model]
+    assert.equal(line.reading.replace(/[。、？]/g,''),session.pattern.join(''))
+    finishAudio(line.clip)
+    station('next')
+    station('choose',session.read.answer)
+    station('next')
+    station('hear',session.listen.line)
+    finishAudio(session.lines[session.listen.line].clip)
+    station('choose',session.listen.answer)
+    station('next')
+    station('model')
+    const examples = ui.practice.api.activity.models
+    assert.deepEqual(Array.from(examples,line=>line.index),[...session.speak.models])
+    for (const {index,clip} of examples) {
+      station('hear',index)
+      finishAudio(clip)
+    }
+    station('supported')
+    assert.equal(db.arrivals[session.id].done,true)
+    assert.deepEqual(structuredClone(ui.practice.api.activity.scores),[
+      ['Reading','First try'],['Listening','First try'],['Speaking','With help']
+    ])
+  }
+})
+
 test('interrupted station audio cannot unlock a new attempt, transcript support is logged', () => {
   const storage = new Map()
   const first = openCourse(storage)
@@ -537,6 +571,39 @@ test('Meet Ren hands off to Five vowels audio, then resumes the exact practice s
   assert.equal(again.ui.player.state.mode,'clear')
   assert.equal(again.ui.player.api.practiceLabel,'Resume practice')
   assert.equal(again.arrivalStats().done,1)
+})
+
+test('every recorded B01 continuation starts with audio and hands off to its own exercise',()=>{
+  const {run,ui,api} = openCourse()
+  const sessions = run('CourseReader.sessions')
+  const ids = run("courseMap.byId.get('B01').module.episodes.flatMap(e=>e.sessions)")
+  const audio = new Map([...run('audioLessons').values()].map(lesson=>[lesson.practice,lesson]))
+  for (let i=1;i<ids.length;i++) {
+    const previous = sessions.get(ids[i-1])
+    const target = sessions.get(ids[i])
+    const lesson = audio.get(target.key)
+    if (!lesson) continue
+    let action
+    if (previous.kind==='pilot') {
+      api.start(previous.index)
+      ui.practice.api.move(4)
+      action=ui.practice.api.activity.next
+    } else action=run('nextActivity(arrivals['+previous.index+'])')
+    assert.equal(action.label,'Listen · '+target.title)
+    action.open()
+    assert.equal(ui.player.api.title,lesson.title)
+    ui.player.api.control('practice')
+    assert.equal(ui.practice.api.title,target.title)
+    if (target.kind==='arrival') assert.equal(ui.practice.api.id,target.key)
+    else {
+      assert.equal(ui.practice.api.ref,target.moduleId)
+      ui.practice.api.move(1)
+      ui.practice.api.audio.open()
+      assert.equal(ui.player.api.practiceLabel,'Resume practice')
+      ui.player.api.control('practice')
+      assert.equal(ui.practice.api.step,1)
+    }
+  }
 })
 
 test('a finished recording without a practice attempt leads directly to the associated activity',()=>{
@@ -1007,6 +1074,77 @@ function openDesk(storage) {
   return {...app,entry,steps,screen,press,solve}
 }
 
+test('each practice sequence tracks its own four skills, two-turn replies and final review',()=>{
+  const app = openCourse()
+  const {api,db,run,ui,finishAudio} = app
+  const events = observations(app)
+  const reader = run('CourseReader')
+  const press = (kind,choice)=>ui.practice.api.act({kind,choice})
+  const screen = ()=>ui.practice.api.screen
+  for (const [index,row] of reader.arrivals.entries()) {
+    if (row.kind!=='sequence') continue
+    const {sessionId} = row
+    const {steps,finishTitle,ending} = reader.sequence(row)
+    const bus = sessionId==='B01-E05-S001'
+    const expected = []
+    const transitions = []
+    api.openArrival(index)
+    assert.equal(ui.practice.api.id,row.id)
+    if (bus) {
+      assert.equal(screen().stamp,'Route check')
+      assert.equal(screen().stampIcon,'bus')
+    }
+    for (const step of steps) {
+      const stage = step.options ? step.clips ? 1 : 0 : step.clips ? 2 : 3
+      assert.equal(ui.practice.api.stage,stage)
+      assert.equal(screen().title,step.title)
+      expected.push([step.id,['read','listen','speak','recall'][stage],step.prompts?'T002':undefined,'independent'])
+      if (step.clips) {
+        assert.equal(screen().locked,true)
+        press('play')
+        finishAudio(step.clips[0])
+        if (step.prompts) {
+          press('reply')
+          assert.equal(screen().prompt,step.prompts[1])
+        }
+        step.clips.slice(1).forEach(finishAudio)
+        if (step.clips.length===1) assert.equal(ui.completion,'Reply complete.')
+      }
+      if (step.options) {
+        press('choose',step.answer)
+        if (screen().answer.next!=='Continue') transitions.push(screen().answer.next)
+        press('next')
+      } else {
+        press('check')
+        assert.deepEqual(Array.from(screen().examples,line=>line.clip),[...step.models])
+        press('independent')
+      }
+    }
+    if (bus) assert.deepEqual(transitions,['Listen at the bus stop','Speak to the driver'])
+    if (sessionId==='B01-E01-S009') assert.deepEqual(transitions,['Check the tapes','Take a role'])
+    assert.equal(screen().kind,'summary')
+    assert.equal(screen().title,finishTitle)
+    assert.equal(screen().ending,ending)
+    assert.deepEqual(structuredClone(screen().scores),[
+      ['Reading','First try'],['Listening','First try'],['Speaking','On my own'],['Recall','On my own']
+    ])
+    assert.equal(db.arrivals[row.id].done,true)
+    assert.equal(db.arrivals[row.id].visits,1)
+    const own = events.filter(e=>e.sessionId===sessionId)
+    assert.deepEqual(own.filter(e=>e.type==='attempt').map(e=>[e.activityId,e.skillId,e.turnId,e.outcome]),expected)
+    assert.equal(own.filter(e=>e.type==='complete').length,1)
+    const reviewed = new Set(app.api.cardsFor().map(slot=>api.cardContent(slot).text))
+    for (const card of row.cards) assert.ok(reviewed.has(row.lines[card.line].ja))
+    const route = reader.courseMap.byId.get(row.moduleId).module.episodes.flatMap(e=>e.sessions)
+    if (route.at(-1)===sessionId) {
+      assert.equal(screen().next,'All lessons')
+      ui.practice.api.continue()
+      assert.equal(ui.practice,undefined)
+      assert.equal(run('page'),'learn')
+    }
+  }
+})
+
 test('the badge desk resumes feedback, requires both voices and keeps assisted answers separate',()=>{
   const storage = new Map()
   const first = openDesk(storage)
@@ -1102,7 +1240,9 @@ test('the radio handover resumes a half-finished exchange and records assistance
   assert.equal(screen().kind,'summary')
   const following = app.run("courseMap.byId.get('B01').module.episodes.flatMap(ep=>ep.sessions)")
   const nextId = following[following.indexOf('B01-E01-S009')+1]
-  assert.equal(screen().next,nextId==='B01-E03-S001' ? 'Try the bus scene' : 'Next session')
+  const next = app.run('CourseReader.sessions').get(nextId)
+  const recorded = [...app.run('audioLessons').values()].some(a=>a.practice===next.key)
+  assert.equal(screen().next,recorded ? 'Listen · '+next.title : next.key==='B01' ? 'Try the bus scene' : 'Next session')
   const reloaded = openCourse(storage)
   const cards = reloaded.api.cardsFor(0).map(reloaded.api.cardContent)
   assert.ok(cards.length>0)
@@ -1291,8 +1431,8 @@ test('canonical links open audio, a standalone exercise and a station session',a
     assert.equal(vowels.db.arrivals['B01-02'],undefined)
   }
   assert.equal(openCourse(new Map(),'','?lesson=B01-02',[]).ui.practice.api.title,'Five vowels')
-  assert.equal(openCourse(new Map(),'','?lesson=B01-E01-S003',[]).ui.practice.api.title,'Two beats')
-  assert.match(openCourse(new Map(),'','?lesson=B01-E03-S001',[]).ui.practice.api.subtitle,/Find the right bus/)
+  assert.equal(openCourse(new Map(),'','?lesson=B01-03',[]).ui.practice.api.title,'Two beats')
+  assert.match(openCourse(new Map(),'','?lesson=B01',[]).ui.practice.api.subtitle,/Find the right bus/)
 })
 
 test('conflicting saved identities cannot replace the original browser store',()=>{

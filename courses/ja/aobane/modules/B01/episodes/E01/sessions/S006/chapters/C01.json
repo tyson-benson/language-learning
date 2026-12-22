@@ -1,0 +1,51 @@
+{
+  "id": "C01",
+  "topics": [
+    "clarification",
+    "requests",
+    "fillers"
+  ],
+  "way": "repeat",
+  "title": "Outside the window",
+  "summary": "Find out what Emi does when she misses a name.",
+  "file": "01-opening.mp3",
+  "duration": 15.25,
+  "audioRevision": "e48020765965",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "The next visitor is nearly here. Ren is showing you how to run the desk when a bus pulls in right beside the window.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "who": "Tom",
+      "text": "Perfect timing. How do I ask someone to say their name again without guessing?",
+      "id": "Q002",
+      "at": 7.05
+    },
+    {
+      "who": "Ellie",
+      "text": "Listen for what Emi says between Ren’s two turns.",
+      "id": "Q003",
+      "at": 11.84
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.noise",
+      "at": 0,
+      "alt": "Emi cups her ear as Ren speaks and a red and cream bus pulls up behind them."
+    },
+    {
+      "art": "station.tom",
+      "at": 7.05,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.meet",
+      "at": 11.84,
+      "alt": "Emi bows slightly and Ren smiles in greeting beside the bus map."
+    }
+  ]
+}

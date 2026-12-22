@@ -75,7 +75,7 @@ The two compilers generate `course-map.js`, `session-index.js` and `packages/<se
 
 ## Conversion boundary
 
-B01 has nine station sessions in E01 and one bus practice in E03. The ten sessions now contribute 59 min 24 s, including the audio for Five vowels. Both episodes are still in production. Short station exercises and review data remain in the startup index. The other 14 playable pilots, curriculum prose, word guide, cast, Ways and Foundations still use existing course scripts. The shared controllers support multiple sessions per episode on the existing paths. A new exercise type still needs a renderer, progress rules and a timing model.
+B01 has nine station sessions in E01 and one session each in E02 through E05. All 13 have eight audio chapters followed by practice. They contribute 1 h 45 min 32 s across the five episodes, which remain in production. Short station exercises and review data remain in the startup index. The other 14 playable pilots, curriculum prose, word guide, cast, Ways and Foundations still use existing course scripts. The shared controllers support multiple sessions per episode on the existing paths. A new exercise type still needs a renderer, progress rules and a timing model.
 
 Before bulk production, split large dictionaries and media indexes by course or session and make verification incremental for unchanged media. Track both site bytes and file count. Per-module offline downloads and larger offline saves remain separate work.
 

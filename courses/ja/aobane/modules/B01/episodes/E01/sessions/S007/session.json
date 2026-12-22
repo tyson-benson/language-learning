@@ -9,5 +9,28 @@
     "desu",
     "aizuchi"
   ],
-  "way": "name"
+  "way": "name",
+  "audio": {
+    "id": "swap-roles",
+    "track": "core",
+    "title": "Swap roles",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/swap-roles/",
+    "invitation": "Do you need a name or a confirmation?",
+    "finish": "Take the desk first. Then be the visitor.",
+    "cast": "Ren and Emi",
+    "guidance": "Follow Ellie and Tom’s cues",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "station.visitor"
+  }
 }

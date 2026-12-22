@@ -341,6 +341,54 @@ const recordings = {
     "speaker": "haru",
     "text": "レンさんはどなたですか。"
   },
+  "bus-town": {
+    "speaker": "ren",
+    "text": "青羽。"
+  },
+  "bus-bound": {
+    "speaker": "ren",
+    "text": "青羽行き。"
+  },
+  "bus-check": {
+    "speaker": "ren",
+    "text": "すみません。青羽行きですか。"
+  },
+  "bus-short": {
+    "speaker": "ren",
+    "text": "青羽行きですか。"
+  },
+  "bus-sakura": {
+    "speaker": "ren",
+    "text": "桜台行きですか。"
+  },
+  "bus-hoshi": {
+    "speaker": "ren",
+    "text": "星川行きですか。"
+  },
+  "bus-casual": {
+    "speaker": "ren",
+    "text": "これ、桜台行き？"
+  },
+  "bus-no": {
+    "speaker": "driver",
+    "text": "いいえ。青羽行きはあちらです。"
+  },
+  "bus-there": {
+    "speaker": "driver",
+    "text": "あちらです。"
+  },
+  "bus-yes": {
+    "speaker": "second-driver",
+    "text": "はい、そうです。"
+  },
+  "bus-other": {
+    "speaker": "dispatcher",
+    "text": "いいえ。星川行きはあちらです。"
+  },
+  "bus-confirm": {
+    "speaker": "dispatcher",
+    "text": "はい、桜台行きです。"
+  },
   "B01-phrase": {
     "speaker": "ren",
     "text": "すみません。青羽行きですか。"

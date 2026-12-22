@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os'
 import {dirname, join} from 'node:path'
 import {buildSite} from '../infra/build-site.cjs'
 import {validateManifest} from '../platform/travel/store.ts'
-import {filesFor, lessons} from '../platform/travel/contract.ts'
+import {filesFor} from '../platform/travel/contract.ts'
 import {writeTravelManifest} from '../tools/travel-manifest.mjs'
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
@@ -28,15 +28,15 @@ function fixture(t, mediaBase) {
   put('catalog.js',`const catalog = [{id:'ja-aobane', root:'${root}', content:['reader.js']}]`)
   put(root+'reader.js',`
     const lessons = [
-      {id:'meet-ren', path:'lessons/meet-ren/', cover:'lessons/meet-ren/meet.webp',
+      {id:'meet-ren', title:'Meet Ren', path:'lessons/meet-ren/', cover:'lessons/meet-ren/meet.webp',
         chapters:[{file:'welcome.mp3', versions:{clear:{file:'clear.mp3'},practice:{file:'practice.mp3'}},
                    slides:[{file:'ren.webp'},{file:'desk.webp'}]}]},
-      {id:'badge-mix-up', path:'lessons/badge-mix-up/', cover:'lessons/badge-mix-up/clue.webp',
+      {id:'badge-mix-up', title:'The badge mix-up', path:'lessons/badge-mix-up/', cover:'lessons/badge-mix-up/clue.webp',
         chapters:[{file:'badge.mp3', slides:[{file:'../meet-ren/ren.webp'},{file:'interview.webp'}]}]},
-      {id:'five-vowels', path:'lessons/five-vowels/', cover:'lessons/five-vowels/ticket.webp',
+      {id:'five-vowels', title:'Five vowels', path:'lessons/five-vowels/', cover:'lessons/five-vowels/ticket.webp',
         chapters:[{file:'vowels.mp3', versions:{clear:{file:'vowels-clear.mp3'}},
                    slides:[{file:'ticket.webp'},{file:'../meet-ren/ren.webp'}]}]},
-      {id:'club-chat', path:'audio/', artPath:'', chapters:[{file:'chat.mp3', slides:[{file:'cafe.webp'}]}]}
+      {id:'club-chat', short:true, path:'audio/', artPath:'', chapters:[{file:'chat.mp3', slides:[{file:'cafe.webp'}]}]}
     ]
     const CourseReader = {
       recordings:{intro:{}}, audioLessons:new Map(lessons.map(lesson=>[lesson.id,lesson])),
@@ -64,8 +64,12 @@ test('travel revision pins final bytes, shared dependencies and each lesson’s 
   const {course,version,revision,assets} = manifest
   assert.equal(course,'ja-aobane')
   assert.equal(manifest.worker,'travel-worker-0123456789abcdef.js')
-  assert.equal(version,1)
-  assert.equal(revision,sha(JSON.stringify(assets)))
+  assert.equal(version,2)
+  assert.deepEqual(manifest.lessons.map(({id,title})=>[id,title]),[
+    ['meet-ren','Meet Ren'],['badge-mix-up','The badge mix-up'],['five-vowels','Five vowels']
+  ])
+  assert.equal(revision,sha(JSON.stringify([manifest.lessons,assets])))
+  await validateManifest(manifest)
   const paths = assets.map(a=>a.path)
   assert.deepEqual(paths,[...new Set(paths)].sort())
   assert.ok(!paths.some(p=>/\.txt$|\.json$|^travel-worker-/.test(p)))
@@ -96,7 +100,8 @@ test('a newly published activity can reuse an entire lesson without duplicating 
   const release = await writeTravelManifest(site)
   await validateManifest(release)
   assert.equal(release.assets.some(a=>a.group==='badge-mix-up'),false)
-  for (const pack of lessons) {
+  assert.equal(release.lessons.at(-1).id,'rehearsal')
+  for (const {id:pack} of release.lessons) {
     const paths = filesFor(release,[pack]).map(a=>a.path)
     assert.equal(paths.filter(p=>p===badge+'badge.mp3').length,1)
   }

@@ -13,6 +13,7 @@ type Option = {
 type Question = {
   kind: 'question'
   stamp: string
+  stampIcon: 'bus' | 'mic'
   slip?: readonly string[]
   badges: boolean
   options: readonly Option[]

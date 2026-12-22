@@ -1,0 +1,326 @@
+{
+  "id": "C07",
+  "topics": [
+    "beats",
+    "katakana"
+  ],
+  "way": "ren",
+  "title": "Your turn at the map",
+  "summary": "Introduce the helper, then speak as Ren.",
+  "file": "07-your-turn.mp3",
+  "duration": 35.485,
+  "audioRevision": "af1a2c085255",
+  "cues": [
+    {
+      "who": "Tom",
+      "text": "Here comes someone else. They’re looking for the man who can help with the buses.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "who": "Ellie",
+      "text": "You’re standing beside Ren. Introduce him.",
+      "id": "Q002",
+      "at": 3.86
+    },
+    {
+      "who": "Your turn",
+      "text": "Introduce Ren.",
+      "id": "Q003",
+      "at": 6.79
+    },
+    {
+      "at": 11.79,
+      "model": "intro-8",
+      "timings": {
+        "clear": [
+          [
+            120,
+            830
+          ],
+          [
+            830,
+            1095
+          ],
+          [
+            1346,
+            1750
+          ],
+          [
+            1750,
+            2040
+          ],
+          [
+            2040,
+            2485
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            882
+          ],
+          [
+            882,
+            1142
+          ],
+          [
+            1635,
+            2232
+          ],
+          [
+            2232,
+            2602
+          ],
+          [
+            2602,
+            3052
+          ]
+        ],
+        "natural": [
+          [
+            35,
+            451
+          ],
+          [
+            451,
+            700
+          ],
+          [
+            745,
+            985
+          ],
+          [
+            985,
+            1280
+          ],
+          [
+            1280,
+            1605
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "こ"
+        ],
+        [
+          294,
+          "ち"
+        ],
+        [
+          548,
+          "ら"
+        ],
+        [
+          802,
+          "は"
+        ],
+        [
+          1062,
+          null
+        ],
+        [
+          1555,
+          "レ"
+        ],
+        [
+          1854,
+          "ン"
+        ],
+        [
+          2152,
+          "さ"
+        ],
+        [
+          2337,
+          "ん"
+        ],
+        [
+          2522,
+          "で"
+        ],
+        [
+          2747,
+          "す"
+        ],
+        [
+          2972,
+          null
+        ]
+      ],
+      "who": "Emi",
+      "text": "こちらはレンさんです。",
+      "reading": "Kochira wa Ren-san desu.",
+      "id": "Q004"
+    },
+    {
+      "who": "Ellie",
+      "text": "Switch places. You’re Ren. Give just your name and the polite ending.",
+      "id": "Q005",
+      "at": 13.84
+    },
+    {
+      "who": "Your turn",
+      "text": "Introduce yourself as Ren.",
+      "id": "Q006",
+      "at": 18.54
+    },
+    {
+      "at": 22.54,
+      "who": "Ren",
+      "text": "レンです。",
+      "reading": "Ren desu.",
+      "model": "renName",
+      "timings": {
+        "natural": [
+          [
+            85,
+            280
+          ],
+          [
+            280,
+            610
+          ]
+        ],
+        "clear": [
+          [
+            85,
+            510
+          ],
+          [
+            510,
+            845
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            620
+          ],
+          [
+            620,
+            1040
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "レ"
+        ],
+        [
+          255,
+          "ン"
+        ],
+        [
+          540,
+          "で"
+        ],
+        [
+          670,
+          "す"
+        ],
+        [
+          960,
+          null
+        ]
+      ],
+      "id": "Q007"
+    },
+    {
+      "who": "Tom",
+      "text": "I left the title off that time. And I can hear someone coming back with the coffees.",
+      "id": "Q008",
+      "at": 23.595
+    },
+    {
+      "who": "Ellie",
+      "text": "We’ll listen for that voice next. First, hear the introductions once more. Then find the names on the desk list.",
+      "id": "Q009",
+      "at": 28.415
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.station",
+      "at": 0,
+      "alt": "A red and cream train pulls in beneath the snow-capped Japanese Alps."
+    },
+    {
+      "art": "station.desk",
+      "at": 3.86,
+      "alt": "Three name badges on the desk read ミキ, エミ and ユキ from left to right."
+    },
+    {
+      "art": "station.turn",
+      "at": 6.79,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.meet",
+      "at": 11.79,
+      "alt": "Emi bows slightly and Ren smiles in greeting beside the bus map."
+    },
+    {
+      "art": "station.ellie",
+      "at": 13.84,
+      "alt": "Ellie holds up two fingers as she counts the beats of Ren’s name."
+    },
+    {
+      "art": "station.turn",
+      "at": 18.54,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.ren",
+      "at": 22.54,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.tom",
+      "at": 23.595,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.studio",
+      "at": 28.415,
+      "alt": "Ellie and Tom at their microphones, overlooking the station in Aobane."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "07-your-turn-clear.mp3",
+      "duration": 36.81,
+      "audioRevision": "f3f581e5a2e5",
+      "at": [
+        0.16,
+        3.86,
+        6.79,
+        11.79,
+        14.825,
+        19.525,
+        23.525,
+        24.92,
+        29.74
+      ]
+    },
+    "practice": {
+      "file": "07-your-turn-practice.mp3",
+      "duration": 37.972,
+      "audioRevision": "e2f6f0d8ef15",
+      "at": [
+        0.16,
+        3.86,
+        6.79,
+        11.79,
+        15.592,
+        20.292,
+        24.292,
+        26.082,
+        30.902
+      ]
+    }
+  }
+}

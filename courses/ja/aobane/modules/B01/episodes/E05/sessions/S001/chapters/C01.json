@@ -1,0 +1,60 @@
+{
+  "id": "C01",
+  "topics": [
+    "signs",
+    "questions",
+    "directions"
+  ],
+  "way": "B01-5",
+  "title": "Two destination cards",
+  "summary": "Try both journeys before hearing a model.",
+  "file": "01-opening.mp3",
+  "duration": 28.42,
+  "audioRevision": "007cb6454650",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "On the ride into town, Ren slides two route cards out of the map. They’re for a different station. Imagine you’re there on your own.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "who": "Tom",
+      "text": "Let’s do this without a script. Look away from the transcript. Ask out loud, listen to the answer, then say what you’ll do.",
+      "id": "Q002",
+      "at": 8.14
+    },
+    {
+      "who": "Ellie",
+      "text": "Your first destination is Sakuradai. The person at the door is waiting. Ask now.",
+      "id": "Q003",
+      "at": 15.94
+    },
+    {
+      "who": "Your turn",
+      "text": "Ask about 桜台（さくらだい）.",
+      "mentions": [
+        "sakuradai"
+      ],
+      "id": "Q004",
+      "at": 21.92
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.transfer",
+      "at": 0,
+      "alt": "At a different station, two similar buses wait in separate bays. Neither destination is visible from here."
+    },
+    {
+      "art": "station.tom",
+      "at": 8.14,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.transfer",
+      "at": 15.94,
+      "alt": "At a different station, two similar buses wait in separate bays. Neither destination is visible from here."
+    }
+  ]
+}

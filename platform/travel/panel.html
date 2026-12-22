@@ -9,7 +9,7 @@
   <p role="alert">This browser cannot save lessons offline. Open the HTTPS site in an up-to-date browser with site storage enabled.</p>
 } @else if (confirming(); as selection) {
   <section class="confirm" aria-labelledby="remove-title">
-    <h3 id="remove-title">Remove {{selection === 'all' ? 'all downloads' : titles[selection]}} from this browser?</h3>
+    <h3 id="remove-title">Remove {{selection === 'all' ? 'all downloads' : library()?.titles?.[selection]}} from this browser?</h3>
     <p>This removes the selected lesson files, including any partial download. Your progress, bookmarks and review cards stay on this device.</p>
     <div class="controls">
       <button class="link" data-cancel (click)="confirm()">Cancel</button>

@@ -1,0 +1,564 @@
+{
+  "id": "C05",
+  "topics": [
+    "clarification",
+    "requests",
+    "fillers"
+  ],
+  "way": "repeat",
+  "title": "Ask for another try",
+  "summary": "Listen for the long vowel in the middle.",
+  "file": "05-notice.mp3",
+  "duration": 31.911,
+  "audioRevision": "2dc452475157",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "Emi starts with a little apology. In the middle she asks for one more time. The end makes it a polite request.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 7.65,
+      "model": "intro-12",
+      "who": "Emi",
+      "text": "すみません。もう一度お願いします。",
+      "reading": "Sumimasen. Mō ichido onegai shimasu.",
+      "timings": {
+        "natural": [
+          [
+            100,
+            1192
+          ],
+          [
+            1272,
+            1477
+          ],
+          [
+            1477,
+            1807
+          ],
+          [
+            1807,
+            2737
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            1368
+          ],
+          [
+            1814,
+            2049
+          ],
+          [
+            2049,
+            2757
+          ],
+          [
+            2914,
+            3884
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            1240
+          ],
+          [
+            1910,
+            2140
+          ],
+          [
+            2140,
+            2875
+          ],
+          [
+            3170,
+            4260
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "す"
+        ],
+        [
+          260,
+          "み"
+        ],
+        [
+          460,
+          "ま"
+        ],
+        [
+          640,
+          "せ"
+        ],
+        [
+          910,
+          "ん"
+        ],
+        [
+          1160,
+          null
+        ],
+        [
+          1830,
+          "も"
+        ],
+        [
+          1950,
+          "う"
+        ],
+        [
+          2060,
+          "い"
+        ],
+        [
+          2320,
+          "ち"
+        ],
+        [
+          2500,
+          "ど"
+        ],
+        [
+          2795,
+          null
+        ],
+        [
+          3090,
+          "お"
+        ],
+        [
+          3190,
+          "ね"
+        ],
+        [
+          3370,
+          "が"
+        ],
+        [
+          3490,
+          "い"
+        ],
+        [
+          3580,
+          "し"
+        ],
+        [
+          3720,
+          "ま"
+        ],
+        [
+          3930,
+          "す"
+        ],
+        [
+          4180,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "who": "Tom",
+      "text": "I can hear a long vowel just after the apology. Can I hear that more slowly?",
+      "id": "Q003",
+      "at": 10.777
+    },
+    {
+      "at": 15.557,
+      "model": "intro-12",
+      "who": "Emi",
+      "text": "すみません。もう一度お願いします。",
+      "reading": "Sumimasen. Mō ichido onegai shimasu.",
+      "timings": {
+        "natural": [
+          [
+            100,
+            1192
+          ],
+          [
+            1272,
+            1477
+          ],
+          [
+            1477,
+            1807
+          ],
+          [
+            1807,
+            2737
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            1368
+          ],
+          [
+            1814,
+            2049
+          ],
+          [
+            2049,
+            2757
+          ],
+          [
+            2914,
+            3884
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            1240
+          ],
+          [
+            1910,
+            2140
+          ],
+          [
+            2140,
+            2875
+          ],
+          [
+            3170,
+            4260
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "す"
+        ],
+        [
+          260,
+          "み"
+        ],
+        [
+          460,
+          "ま"
+        ],
+        [
+          640,
+          "せ"
+        ],
+        [
+          910,
+          "ん"
+        ],
+        [
+          1160,
+          null
+        ],
+        [
+          1830,
+          "も"
+        ],
+        [
+          1950,
+          "う"
+        ],
+        [
+          2060,
+          "い"
+        ],
+        [
+          2320,
+          "ち"
+        ],
+        [
+          2500,
+          "ど"
+        ],
+        [
+          2795,
+          null
+        ],
+        [
+          3090,
+          "お"
+        ],
+        [
+          3190,
+          "ね"
+        ],
+        [
+          3370,
+          "が"
+        ],
+        [
+          3490,
+          "い"
+        ],
+        [
+          3580,
+          "し"
+        ],
+        [
+          3720,
+          "ま"
+        ],
+        [
+          3930,
+          "す"
+        ],
+        [
+          4180,
+          null
+        ]
+      ],
+      "id": "Q004"
+    },
+    {
+      "who": "Ellie",
+      "text": "Give that long sound two taps. Try the whole request.",
+      "id": "Q005",
+      "at": 18.684
+    },
+    {
+      "who": "Your turn",
+      "text": "Ask for one more time, politely.",
+      "id": "Q006",
+      "at": 22.784
+    },
+    {
+      "at": 28.784,
+      "model": "intro-12",
+      "who": "Emi",
+      "text": "すみません。もう一度お願いします。",
+      "reading": "Sumimasen. Mō ichido onegai shimasu.",
+      "timings": {
+        "natural": [
+          [
+            100,
+            1192
+          ],
+          [
+            1272,
+            1477
+          ],
+          [
+            1477,
+            1807
+          ],
+          [
+            1807,
+            2737
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            1368
+          ],
+          [
+            1814,
+            2049
+          ],
+          [
+            2049,
+            2757
+          ],
+          [
+            2914,
+            3884
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            1240
+          ],
+          [
+            1910,
+            2140
+          ],
+          [
+            2140,
+            2875
+          ],
+          [
+            3170,
+            4260
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "す"
+        ],
+        [
+          260,
+          "み"
+        ],
+        [
+          460,
+          "ま"
+        ],
+        [
+          640,
+          "せ"
+        ],
+        [
+          910,
+          "ん"
+        ],
+        [
+          1160,
+          null
+        ],
+        [
+          1830,
+          "も"
+        ],
+        [
+          1950,
+          "う"
+        ],
+        [
+          2060,
+          "い"
+        ],
+        [
+          2320,
+          "ち"
+        ],
+        [
+          2500,
+          "ど"
+        ],
+        [
+          2795,
+          null
+        ],
+        [
+          3090,
+          "お"
+        ],
+        [
+          3190,
+          "ね"
+        ],
+        [
+          3370,
+          "が"
+        ],
+        [
+          3490,
+          "い"
+        ],
+        [
+          3580,
+          "し"
+        ],
+        [
+          3720,
+          "ま"
+        ],
+        [
+          3930,
+          "す"
+        ],
+        [
+          4180,
+          null
+        ]
+      ],
+      "id": "Q007"
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.ellie",
+      "at": 0,
+      "alt": "Ellie holds up two fingers as she counts the beats of Ren’s name."
+    },
+    {
+      "art": "station.emi",
+      "at": 7.65,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.tom",
+      "at": 10.777,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.emi",
+      "at": 15.557,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.studio",
+      "at": 18.684,
+      "alt": "Ellie and Tom at their microphones, overlooking the station in Aobane."
+    },
+    {
+      "art": "station.turn",
+      "at": 22.784,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.emi",
+      "at": 28.784,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "05-notice-clear.mp3",
+      "duration": 35.742,
+      "audioRevision": "da6e1255baa8",
+      "at": [
+        0.16,
+        7.65,
+        12.054,
+        16.834,
+        21.238,
+        25.338,
+        31.338
+      ]
+    },
+    "practice": {
+      "file": "05-notice-practice.mp3",
+      "duration": 37.47,
+      "audioRevision": "3d80eab1db74",
+      "at": [
+        0.16,
+        7.65,
+        12.63,
+        17.41,
+        22.39,
+        26.49,
+        32.49
+      ]
+    },
+    "guided": {
+      "file": "05-notice-guided.mp3",
+      "duration": 35.041,
+      "audioRevision": "d0ebcf577f6c",
+      "at": [
+        0.16,
+        7.65,
+        12.054,
+        16.834,
+        21.814,
+        25.914,
+        31.914
+      ],
+      "takes": [
+        "clear",
+        "practice",
+        "natural"
+      ]
+    }
+  }
+}

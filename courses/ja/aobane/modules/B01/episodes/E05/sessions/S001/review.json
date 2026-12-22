@@ -1,0 +1,12 @@
+[
+  {
+    "id": "R001",
+    "prompt": "Ask the driver whether this bus is for 星川.",
+    "line": 1
+  },
+  {
+    "id": "R002",
+    "prompt": "Check the 桜台 bus with your sibling beside you.",
+    "line": 2
+  }
+]

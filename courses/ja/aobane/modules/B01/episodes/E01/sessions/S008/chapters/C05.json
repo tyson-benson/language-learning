@@ -1,0 +1,511 @@
+{
+  "id": "C05",
+  "topics": [
+    "names",
+    "vowels"
+  ],
+  "way": "who",
+  "title": "Which person?",
+  "summary": "Choose a reply that identifies someone.",
+  "file": "05-notice.mp3",
+  "duration": 25.77,
+  "audioRevision": "b83e9782ddd7",
+  "cues": [
+    {
+      "who": "Tom",
+      "text": "If Haru were checking my badge, I might answer yes. Is that what he needs?",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 4.93,
+      "model": "intro-14",
+      "timings": {
+        "clear": [
+          [
+            120,
+            510
+          ],
+          [
+            510,
+            800
+          ],
+          [
+            800,
+            1120
+          ],
+          [
+            1120,
+            1365
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            657
+          ],
+          [
+            657,
+            1147
+          ],
+          [
+            1479,
+            1907
+          ],
+          [
+            1907,
+            2177
+          ]
+        ],
+        "natural": [
+          [
+            39,
+            268
+          ],
+          [
+            268,
+            538
+          ],
+          [
+            538,
+            745
+          ],
+          [
+            761,
+            1085
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "レ"
+        ],
+        [
+          308,
+          "ン"
+        ],
+        [
+          577,
+          "さ"
+        ],
+        [
+          822,
+          "ん"
+        ],
+        [
+          1067,
+          null
+        ],
+        [
+          1399,
+          "で"
+        ],
+        [
+          1613,
+          "す"
+        ],
+        [
+          1827,
+          "か"
+        ],
+        [
+          2097,
+          null
+        ]
+      ],
+      "who": "Emi",
+      "text": "レンさんですか。",
+      "reading": "Ren-san desu ka?",
+      "id": "Q002"
+    },
+    {
+      "at": 6.46,
+      "model": "intro-17",
+      "timings": {
+        "clear": [
+          [
+            120,
+            407
+          ],
+          [
+            407,
+            667
+          ],
+          [
+            667,
+            907
+          ],
+          [
+            907,
+            1267
+          ],
+          [
+            1267,
+            1477
+          ],
+          [
+            1477,
+            1617
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            416
+          ],
+          [
+            416,
+            746
+          ],
+          [
+            746,
+            856
+          ],
+          [
+            1109,
+            1496
+          ],
+          [
+            1496,
+            1716
+          ],
+          [
+            1716,
+            1888
+          ]
+        ],
+        "natural": [
+          [
+            45,
+            255
+          ],
+          [
+            255,
+            513
+          ],
+          [
+            513,
+            744
+          ],
+          [
+            760,
+            1140
+          ],
+          [
+            1140,
+            1316
+          ],
+          [
+            1324,
+            1540
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "レ"
+        ],
+        [
+          188,
+          "ン"
+        ],
+        [
+          336,
+          "さ"
+        ],
+        [
+          501,
+          "ん"
+        ],
+        [
+          666,
+          "は"
+        ],
+        [
+          776,
+          null
+        ],
+        [
+          1029,
+          "ど"
+        ],
+        [
+          1158,
+          "な"
+        ],
+        [
+          1287,
+          "た"
+        ],
+        [
+          1416,
+          "で"
+        ],
+        [
+          1526,
+          "す"
+        ],
+        [
+          1636,
+          "か"
+        ],
+        [
+          1808,
+          null
+        ]
+      ],
+      "who": "Haru",
+      "text": "レンさんはどなたですか。",
+      "reading": "Ren-san wa donata desu ka?",
+      "id": "Q003"
+    },
+    {
+      "who": "Ellie",
+      "text": "Only the second question asks which person. Listen after the name and title for the polite word meaning who.",
+      "id": "Q004",
+      "at": 8.445
+    },
+    {
+      "at": 15.645,
+      "model": "intro-17",
+      "timings": {
+        "clear": [
+          [
+            120,
+            407
+          ],
+          [
+            407,
+            667
+          ],
+          [
+            667,
+            907
+          ],
+          [
+            907,
+            1267
+          ],
+          [
+            1267,
+            1477
+          ],
+          [
+            1477,
+            1617
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            416
+          ],
+          [
+            416,
+            746
+          ],
+          [
+            746,
+            856
+          ],
+          [
+            1109,
+            1496
+          ],
+          [
+            1496,
+            1716
+          ],
+          [
+            1716,
+            1888
+          ]
+        ],
+        "natural": [
+          [
+            45,
+            255
+          ],
+          [
+            255,
+            513
+          ],
+          [
+            513,
+            744
+          ],
+          [
+            760,
+            1140
+          ],
+          [
+            1140,
+            1316
+          ],
+          [
+            1324,
+            1540
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "レ"
+        ],
+        [
+          188,
+          "ン"
+        ],
+        [
+          336,
+          "さ"
+        ],
+        [
+          501,
+          "ん"
+        ],
+        [
+          666,
+          "は"
+        ],
+        [
+          776,
+          null
+        ],
+        [
+          1029,
+          "ど"
+        ],
+        [
+          1158,
+          "な"
+        ],
+        [
+          1287,
+          "た"
+        ],
+        [
+          1416,
+          "で"
+        ],
+        [
+          1526,
+          "す"
+        ],
+        [
+          1636,
+          "か"
+        ],
+        [
+          1808,
+          null
+        ]
+      ],
+      "who": "Haru",
+      "text": "レンさんはどなたですか。",
+      "reading": "Ren-san wa donata desu ka?",
+      "id": "Q005"
+    },
+    {
+      "who": "Your turn",
+      "text": "Should you confirm your own name or point someone out?",
+      "id": "Q006",
+      "at": 17.63
+    },
+    {
+      "who": "Ellie",
+      "text": "Point out Ren. A yes on its own would leave Haru looking around.",
+      "id": "Q007",
+      "at": 21.13
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.tom",
+      "at": 0,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.emi",
+      "at": 4.93,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.haru",
+      "at": 6.46,
+      "alt": "Haru arrives at the welcome desk with headphones around his neck, a microphone and a notebook."
+    },
+    {
+      "art": "station.ellie",
+      "at": 8.445,
+      "alt": "Ellie holds up two fingers as she counts the beats of Ren’s name."
+    },
+    {
+      "art": "station.haru",
+      "at": 15.645,
+      "alt": "Haru arrives at the welcome desk with headphones around his neck, a microphone and a notebook."
+    },
+    {
+      "art": "station.turn",
+      "at": 17.63,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.ren",
+      "at": 21.13,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "05-notice-clear.mp3",
+      "duration": 26.519,
+      "audioRevision": "73ec7727e2c1",
+      "at": [
+        0.16,
+        4.93,
+        6.845,
+        9.012,
+        16.212,
+        18.379,
+        21.879
+      ]
+    },
+    "practice": {
+      "file": "05-notice-practice.mp3",
+      "duration": 28.473,
+      "audioRevision": "50516a618e6d",
+      "at": [
+        0.16,
+        4.93,
+        7.857,
+        10.495,
+        17.695,
+        20.333,
+        23.833
+      ]
+    },
+    "guided": {
+      "file": "05-notice-guided.mp3",
+      "duration": 26.99,
+      "audioRevision": "e1a4a81cb9e7",
+      "at": [
+        0.16,
+        4.93,
+        6.845,
+        9.012,
+        16.212,
+        18.85,
+        22.35
+      ],
+      "takes": [
+        "clear",
+        "clear",
+        "practice"
+      ]
+    }
+  }
+}

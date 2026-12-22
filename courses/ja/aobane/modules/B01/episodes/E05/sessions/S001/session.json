@@ -1,0 +1,35 @@
+{
+  "id": "B01-E05-S001",
+  "kind": "sequence",
+  "title": "A different destination",
+  "goal": "Choose the display, ask the driver and act on the answer without a script.",
+  "topics": [
+    "signs",
+    "questions",
+    "directions"
+  ],
+  "way": "B01-5",
+  "audio": {
+    "id": "different-destination",
+    "track": "core",
+    "title": "A different destination",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/different-destination/",
+    "invitation": "Can you make the decision without Ren?",
+    "finish": "Take two new journeys and check before boarding.",
+    "cast": "Ren, the dispatcher and the second driver",
+    "guidance": "Follow Ellie and Tom’s cues",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "station.transfer"
+  }
+}

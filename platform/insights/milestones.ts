@@ -53,10 +53,20 @@ const lessons = new Map<string, Record<'read' | 'listen' | 'speak', string>>([
     listen:'tell when someone wants me to point out Ren',
     speak:'introduce myself and then introduce Ren'
   }],
+  ['B01-E02-S001', {
+    read:'distinguish 青羽 from similar names on bus signs',
+    listen:'tell when someone reads a bus destination aloud',
+    speak:'say Aobane and then read the full destination aloud'
+  }],
   ['B01-E03-S001', {
     read:'find the bus to Aobane by its destination sign',
     listen:'tell when a driver points me to another bus',
     speak:'ask a driver if the bus goes to Aobane'
+  }],
+  ['B01-E04-S001', {
+    read:'find a polite request to repeat a direction',
+    listen:'recognise that the bus for Aobane is somewhere else',
+    speak:'ask for a repeat and check the destination with another driver'
   }],
   ['I05-E02-S001', {
     read:'find a train platform by departure time and destination',
@@ -130,7 +140,7 @@ const lessons = new Map<string, Record<'read' | 'listen' | 'speak', string>>([
   }]
 ])
 
-// The badge sequence has distinct prompts within each skill. A rating on
+// Each sequence has distinct prompts within each skill. A rating on
 // one prompt says nothing about how the learner handled the others.
 const badge = new Map<string, [Skill, string]>([
   ['A001', ['read','match a guest’s written name to a badge']],
@@ -149,11 +159,25 @@ const badge = new Map<string, [Skill, string]>([
   ['A014', ['recall','recall how to ask which person is Ren']],
   ['A015', ['recall','recall how to introduce Ren to an interviewer']]
 ])
+const routes = new Map<string, [Skill, string]>([
+  ['A001', ['read','match the name on a route card to the bus for Sakuradai']],
+  ['A002', ['read','find Hoshikawa on a board of bus destinations']],
+  ['A003', ['listen','tell when a dispatcher directs me to a different bus for Hoshikawa']],
+  ['A004', ['listen','recognise confirmation that the bus goes to Sakuradai']],
+  ['A005', ['speak','ask about Sakuradai and thank the person who confirms the route']],
+  ['A006', ['speak','ask to hear a direction again and check the next bus for Hoshikawa']],
+  ['A007', ['speak','ask about the same route casually with family and politely with a driver']],
+  ['A008', ['recall','recall how to ask if a bus goes to Hoshikawa']],
+  ['A009', ['recall','recall how to ask for a repeat and check another bus for Sakuradai']],
+  ['A010', ['recall','recall how to get a driver’s attention, check the Aobane bus and say thanks']]
+])
+const sequences = new Map([['B01-E01-S009',badge],['B01-E05-S001',routes]])
 
 function prompt(event: Extract<LearningEvent, {type:'attempt'}>, vowels: Set<string>): [Skill, string] | undefined {
   const {sessionId, skillId, activityId, turnId} = event
-  if (sessionId === 'B01-E01-S009') {
-    const task = badge.get(activityId)
+  const tasks = sequences.get(sessionId)
+  if (tasks) {
+    const task = tasks.get(activityId)
     // The player records one self-rating after the second spoken turn.
     if (task?.[0] === skillId && turnId === (skillId === 'speak' ? 'T002' : undefined)) return task
     return

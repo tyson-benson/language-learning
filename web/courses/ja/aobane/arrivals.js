@@ -9,28 +9,29 @@ function enterPractice(session) {
   db.arrivals ??= {}
   nav()
 }
-function openActivity(item) {
-  if (item.kind === 'arrival') startStation(item.index)
-  else start(item.index)
+function activityAction(item, compact = false) {
+  const station = item.kind === 'arrival'
+  const practise = () => station ? openArrival(item.index) : start(item.index)
+  const audio = [...audioLessons.values()].find(lesson => lesson.practice === item.key)
+  if (audio) {
+    const progress = station ? db.arrivals?.[item.key] : db.sessions[item.index]
+    const started = station ? progress?.inProgress : progress?.step
+    if (started || (savedLesson(audio.id)?.finished && !progress?.done)) {
+      return {label:(started ? 'Resume' : 'Practise')+' · '+item.title, open:practise}
+    }
+    return {label:'Listen · '+item.title, open:()=>openLesson(true,audio.id)}
+  }
+  const label = item.key === 'B01' ? 'Try the bus scene' : compact ? 'Next session' : 'Next · ' + item.title
+  return {label, open:practise}
 }
-function nextActivity(session, compact = false) {
+function followingActivity(session, compact = false) {
   const {module} = courseMap.byId.get(session.moduleId)
   const ids = module.episodes.flatMap(episode => episode.sessions)
   const next = CourseReader.sessions.get(ids[ids.indexOf(session.sessionId) + 1])
-  if (!next) return {label:'All lessons', open:()=>go('learn')}
-  // Continue the story through the recording. A learner who already heard
-  // it or started the exercise can pick up practice without another replay.
-  const audio = next.kind === 'arrival' && stationLesson(next.index)
-  if (audio) {
-    const progress = db.arrivals?.[next.key]
-    if (progress?.inProgress || (savedLesson(audio.id)?.finished && !progress?.done)) {
-      const action = progress?.inProgress ? 'Resume' : 'Practise'
-      return {label:action+' · '+next.title, open:()=>openArrival(next.index)}
-    }
-    return {label:'Listen · '+next.title, open:()=>startStation(next.index)}
-  }
-  const label = next.key === 'B01' ? 'Try the bus scene' : compact ? 'Next session' : 'Next · ' + next.title
-  return {label, open:()=>openActivity(next)}
+  return next && activityAction(next,compact)
+}
+function nextActivity(session, compact = false) {
+  return followingActivity(session,compact) ?? {label:'All lessons', open:()=>go('learn')}
 }
 let activeSequence
 function openArrival(i) {
@@ -109,7 +110,7 @@ const arrivalUI = (() => {
       title:episode.title, intro:episodeId === 'B01-E01'
         ? 'Before you catch the bus to Aobane, meet the people at the station. Learn to greet them, read their badges and give your name.'
         : episode.task,
-      leave:()=>go('learn'), start:i=>openActivity(items[i])
+      leave:()=>go('learn'), start:i=>activityAction(items[i]).open()
     }, ()=>save(), ()=>menu(session))
   }
   function open(i) {
@@ -134,7 +135,7 @@ const arrivalUI = (() => {
     if (pos === 1 || pos === 2) return quizData()
     if (pos === 3) return {
       kind:'speak', prompt:s.speak.prompt, check:s.speak.check, coach:is(8) ? s.coach : undefined,
-      models:(is(8) ? [3, s.speak.model] : [s.speak.model]).map(i => describe(s.lines[i], i)),
+      models:(s.speak.models ?? (is(8) ? [3, s.speak.model] : [s.speak.model])).map(i => describe(s.lines[i], i)),
       vowels:s.lines.map(l => l.ja).join('　')
     }
     return {
@@ -245,7 +246,7 @@ const arrivalUI = (() => {
     const end = i === length - 1
     feedback.showBeats(i + 1, end ? 'Now say it again without the tiles.' : (i + 1) + ' of ' + length)
     if (is(3) && (i === 1 || i === 3)) hear(i === 1 ? 0 : 1, feedback)
-    else if (!is(3) && end) hear(s.speak.model, feedback)
+    else if (!is(3) && end) hear(s.patternLine ?? s.speak.model, feedback)
   }
   function act(command, feedback) {
     if (!active) return

@@ -1,0 +1,51 @@
+{
+  "id": "C01",
+  "topics": [
+    "directions",
+    "clarification",
+    "requests"
+  ],
+  "way": "B01-4",
+  "title": "The nearer door",
+  "summary": "Listen for a correction before following the gesture.",
+  "file": "01-opening.mp3",
+  "duration": 16.41,
+  "audioRevision": "43a258070888",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "Back up to that first open door. You’re with Ren and Emi. A bus engine turns over just as Ren checks the destination.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "who": "Tom",
+      "text": "I can see the driver pointing, but someone’s bag is in the way. I can’t see where.",
+      "id": "Q002",
+      "at": 7.84
+    },
+    {
+      "who": "Ellie",
+      "text": "Listen for what Emi does when she needs the direction again.",
+      "id": "Q003",
+      "at": 13.15
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.bus",
+      "at": 0,
+      "alt": "An older driver in a navy cap looks at you from the open bus door."
+    },
+    {
+      "art": "station.tom",
+      "at": 7.84,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.noise",
+      "at": 13.15,
+      "alt": "Emi cups her ear as Ren speaks and a red and cream bus pulls up behind them."
+    }
+  ]
+}

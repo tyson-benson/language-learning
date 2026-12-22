@@ -93,14 +93,15 @@ async function discover(browser,files,track,{id,title,slug}) {
     assert.deepEqual(packages,[id,id])
 
     if (track==='core') {
-      // Five vowels offers audio and direct practice. An unvoiced station
-      // must still open from Learn without requesting a lesson package.
+      // Keep one practice-only control even after every station has audio.
       await showAll()
+      const {unvoiced} = fixture.extras
+      const busAudio = await learn.locator('.recording[data-session="B01-E03-S001"]').count()
       assert.equal(await learn.locator('.recording[data-session="B01-E01-S002"] b').innerText(),'Five vowels')
-      assert.equal(await learn.locator('.recording[data-session="B01-E01-S003"]').count(),0)
-      await learn.locator('.session[data-session="B01-E01-S003"]').click()
-      const station = page.locator('studio-arrival [data-session="B01-03"]')
-      assert.equal(await station.locator('h1').innerText(),'Two beats')
+      assert.equal(await learn.locator('.recording[data-session="'+unvoiced.id+'"]').count(),0)
+      await learn.locator('.session[data-session="'+unvoiced.id+'"]').click()
+      const station = page.locator('studio-arrival [data-session="'+unvoiced.id+'"]')
+      assert.equal(await station.locator('h1').innerText(),unvoiced.title)
       assert.equal(await station.locator('.pod-return').count(),0)
       assert.deepEqual(packages,[id,id])
 
@@ -113,13 +114,14 @@ async function discover(browser,files,track,{id,title,slug}) {
       await pilot.locator('#answers').waitFor()
       for (const bus of ['B01','B01-E03-S001']) {
         await page.goto(base+'?lesson='+bus)
+        if (busAudio && bus==='B01-E03-S001') await player.locator('[data-control="practice"]').click()
         assert.equal(await heading.innerText(),'The bus to Aobane')
         await pilot.getByRole('button',{name:'Try reading'}).waitFor()
       }
       await page.goto(base+'?lesson='+scene.id)
       await pilot.locator('#answers').waitFor()
       assert.equal(await heading.innerText(),scene.title)
-      assert.deepEqual(packages,[id,id])
+      assert.deepEqual(packages,busAudio ? [id,id,'B01-E03-S001'] : [id,id])
     }
     assert.deepEqual(errors,[])
   } finally {

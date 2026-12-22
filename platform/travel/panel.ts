@@ -1,11 +1,8 @@
 import {Component, Injector, afterNextRender, inject, signal, type ApplicationRef, type OnDestroy} from '@angular/core'
 import {attachFeature} from '../shared/feature.ts'
-import {lessons, type Lesson, type Manifest} from './contract.ts'
-import {estimate, install, loadManifest, readTravel, remove} from './store.ts'
+import {catalogue, type Lesson, type Manifest} from './contract.ts'
+import {estimates, install, loadManifest, readTravel, remove} from './store.ts'
 
-const titles: Record<Lesson,string> = {
-  'meet-ren':'Meet Ren', 'five-vowels':'Five vowels', 'badge-mix-up':'The badge mix-up'
-}
 type Selection = Lesson | 'all'
 type Action = 'Download' | 'Download all' | 'Update' | 'Resume' | 'Repair'
 type Offer = {action: Action; title: string; packs: Lesson[]; bytes: number; tooLarge: boolean}
@@ -13,30 +10,35 @@ type Inventory = Awaited<ReturnType<typeof readTravel>>
 
 async function choices(state: Inventory, manifest?: Manifest) {
   const {current, pending, missing, available} = state
-  const offer = async (action: Action, title: string, packs: Lesson[]): Promise<Offer | undefined> => {
-    if (!manifest) return
-    const bytes = await estimate(manifest, packs, state.invalid)
+  const index = manifest ?? pending?.manifest ?? current?.manifest
+  const records = index ? catalogue(index) : []
+  const lessons = records.map(lesson=>lesson.id)
+  const titles = Object.fromEntries(records.map(lesson=>[lesson.id,lesson.title]))
+  const estimate = manifest && await estimates(manifest, current, state.invalid)
+  const offer = (action: Action, title: string, packs: Lesson[]): Offer | undefined => {
+    if (!estimate) return
+    const bytes = estimate(packs)
     return {action, title, packs, bytes, tooLarge: available !== null && bytes > available}
   }
   // An interrupted update still has a working edition. Keep it available until
   // the whole replacement has passed verification.
   let primary: Offer | undefined
-  if (pending) primary = await offer('Resume', 'Download paused', pending.packs)
-  else if (current && missing.length) primary = await offer('Repair', 'Missing or damaged files', current.packs)
+  if (pending) primary = offer('Resume', 'Download paused', pending.packs)
+  else if (current && missing.length) primary = offer('Repair', 'Missing or damaged files', current.packs)
   else if (current && manifest &&
       (current.manifest.revision !== manifest.revision || current.manifest.worker !== manifest.worker))
-    primary = await offer('Update', 'Update available', current.packs)
+    primary = offer('Update', 'Update available', current.packs)
   else if (current?.packs.length !== lessons.length)
-    primary = await offer('Download all', 'All published lessons', lessons)
-  const rows = await Promise.all(lessons.map(async id => {
+    primary = offer('Download all', 'All published lessons', lessons)
+  const rows = lessons.map(id => {
     const saved = current?.packs.includes(id)
     const paused = pending?.packs.includes(id)
     const damaged = missing.includes(id)
-    const download = !saved && primary?.action === 'Download all' ? await offer('Download', titles[id], [id]) : undefined
+    const download = !saved && primary?.action === 'Download all' ? offer('Download', titles[id]!, [id]) : undefined
     return {id, title:titles[id], download, removable:saved || paused, ready:saved && !damaged,
       status:damaged ? 'Needs repair' : saved ? 'Ready offline' : paused ? 'Paused' : 'Not downloaded'}
-  }))
-  return {available, primary, rows, installed:!!current, ready:rows.some(row => row.ready),
+  })
+  return {available, titles, primary, rows, installed:!!current, ready:rows.some(row => row.ready),
     damaged:!!missing.length, stored:state.stored, limited:primary?.tooLarge || rows.some(row => row.download?.tooLarge)}
 }
 
@@ -65,7 +67,6 @@ class TravelPanel implements OnDestroy {
   readonly error = signal('')
   readonly progress = signal<{title:string; done:number; total:number} | undefined>(undefined)
   readonly confirming = signal<Selection | undefined>(undefined)
-  readonly titles = titles
   private readonly injector = inject(Injector)
   private manifest?: Manifest
   private task?: AbortController
@@ -117,8 +118,8 @@ class TravelPanel implements OnDestroy {
     this.error.set('')
     this.notice.set('')
     this.busy.set('Preparing download…')
-    const title = offer.packs.length === lessons.length ? 'All published lessons' :
-      offer.packs.map(id => titles[id]).join(' and ')
+    const title = offer.packs.length === catalogue(this.manifest).length ? 'All published lessons' :
+      offer.packs.length === 1 ? this.library()!.titles[offer.packs[0]!]! : offer.packs.length+' lessons'
     try {
       await install(this.manifest, offer.packs, controller.signal, (done, total) => {
         if (controller.signal.aborted) return

@@ -1,0 +1,301 @@
+{
+  "id": "C04",
+  "topics": [
+    "names",
+    "questions"
+  ],
+  "way": "hello",
+  "title": "Catch the ending",
+  "summary": "Recognise the same greeting in two voices.",
+  "file": "04-listen.mp3",
+  "duration": 23.97,
+  "audioRevision": "47033d43a635",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "Listen to the very end of her greeting. Could you say the last sound back?",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 4.86,
+      "who": "Emi",
+      "text": "こんにちは。",
+      "reading": "Konnichiwa.",
+      "model": "emiHello",
+      "timings": {
+        "natural": [
+          [
+            85,
+            825
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            1320
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1710
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "こ"
+        ],
+        [
+          305,
+          "ん"
+        ],
+        [
+          620,
+          "に"
+        ],
+        [
+          1005,
+          "ち"
+        ],
+        [
+          1280,
+          "は"
+        ],
+        [
+          1630,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "who": "Your turn",
+      "text": "Echo the last sound.",
+      "id": "Q003",
+      "at": 6.13
+    },
+    {
+      "who": "Tom",
+      "text": "It sounds like wah. I remember seeing a different letter there.",
+      "id": "Q004",
+      "at": 8.43
+    },
+    {
+      "who": "Ellie",
+      "text": "In this greeting the last character is read that way. See if you can hear it in Ren’s voice too.",
+      "id": "Q005",
+      "at": 12.64
+    },
+    {
+      "at": 18.59,
+      "who": "Ren",
+      "text": "こんにちは。",
+      "reading": "Konnichiwa.",
+      "model": "renHello",
+      "timings": {
+        "natural": [
+          [
+            85,
+            665
+          ]
+        ],
+        "clear": [
+          [
+            85,
+            1040
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1670
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "こ"
+        ],
+        [
+          320,
+          "ん"
+        ],
+        [
+          645,
+          "に"
+        ],
+        [
+          1025,
+          "ち"
+        ],
+        [
+          1330,
+          "は"
+        ],
+        [
+          1590,
+          null
+        ]
+      ],
+      "id": "Q006"
+    },
+    {
+      "at": 19.7,
+      "who": "Emi",
+      "text": "こんにちは。",
+      "reading": "Konnichiwa.",
+      "model": "emiHello",
+      "timings": {
+        "natural": [
+          [
+            85,
+            825
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            1320
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1710
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "こ"
+        ],
+        [
+          305,
+          "ん"
+        ],
+        [
+          620,
+          "に"
+        ],
+        [
+          1005,
+          "ち"
+        ],
+        [
+          1280,
+          "は"
+        ],
+        [
+          1630,
+          null
+        ]
+      ],
+      "id": "Q007"
+    },
+    {
+      "who": "Your turn",
+      "text": "Greet Emi back.",
+      "id": "Q008",
+      "at": 20.97
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.ellie",
+      "at": 0,
+      "alt": "Ellie holds up two fingers as she counts the beats of Ren’s name."
+    },
+    {
+      "art": "station.emi",
+      "at": 4.86,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.turn",
+      "at": 6.13,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.tom",
+      "at": 8.43,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.studio",
+      "at": 12.64,
+      "alt": "Ellie and Tom at their microphones, overlooking the station in Aobane."
+    },
+    {
+      "art": "station.ren",
+      "at": 18.59,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.coffee",
+      "at": 19.7,
+      "alt": "Emi greets you as she sets down a tray with two cups of coffee."
+    },
+    {
+      "art": "station.turn",
+      "at": 20.97,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "04-listen-clear.mp3",
+      "duration": 25.65,
+      "audioRevision": "0d1a39b49166",
+      "at": [
+        0.16,
+        4.86,
+        6.73,
+        9.03,
+        13.24,
+        19.19,
+        20.78,
+        22.65
+      ]
+    },
+    "practice": {
+      "file": "04-listen-practice.mp3",
+      "duration": 27.66,
+      "audioRevision": "8846abf1a9ed",
+      "at": [
+        0.16,
+        4.86,
+        7.32,
+        9.62,
+        13.83,
+        19.78,
+        22.2,
+        24.66
+      ]
+    },
+    "guided": {
+      "file": "04-listen-guided.mp3",
+      "duration": 25.88,
+      "audioRevision": "ab1815e1984d",
+      "at": [
+        0.16,
+        4.86,
+        6.73,
+        9.03,
+        13.24,
+        19.19,
+        21.61,
+        22.88
+      ],
+      "takes": [
+        "clear",
+        "practice",
+        "natural"
+      ]
+    }
+  }
+}

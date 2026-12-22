@@ -1,0 +1,387 @@
+{
+  "id": "C06",
+  "topics": [
+    "requests",
+    "questions"
+  ],
+  "way": "B01-3",
+  "title": "Recognise a yes",
+  "summary": "Listen for the familiar confirmation from a different speaker.",
+  "file": "06-speak.mp3",
+  "duration": 20.319,
+  "audioRevision": "24ef6f5b29df",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "You heard this reply at the welcome desk. The speaker is about to change. Does the answer change?",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 6.01,
+      "model": "intro-15",
+      "who": "Ren",
+      "text": "はい、そうです。",
+      "reading": "Hai, sō desu.",
+      "timings": {
+        "natural": [
+          [
+            100,
+            435
+          ],
+          [
+            545,
+            782
+          ],
+          [
+            782,
+            1155
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            445
+          ],
+          [
+            705,
+            1015
+          ],
+          [
+            1015,
+            1340
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            520
+          ],
+          [
+            900,
+            1305
+          ],
+          [
+            1305,
+            1660
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "は"
+        ],
+        [
+          260,
+          "い"
+        ],
+        [
+          440,
+          null
+        ],
+        [
+          820,
+          "そ"
+        ],
+        [
+          1105,
+          "う"
+        ],
+        [
+          1225,
+          "で"
+        ],
+        [
+          1340,
+          "す"
+        ],
+        [
+          1580,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "at": 7.54,
+      "who": "Second driver",
+      "text": "はい、そうです。",
+      "reading": "Hai, sō desu.",
+      "model": "bus-yes",
+      "timings": {
+        "natural": [
+          [
+            110,
+            478
+          ],
+          [
+            628,
+            910
+          ],
+          [
+            910,
+            1249
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            591
+          ],
+          [
+            863,
+            1274
+          ],
+          [
+            1274,
+            1684
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            597
+          ],
+          [
+            966,
+            1443
+          ],
+          [
+            1443,
+            1868
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "は"
+        ],
+        [
+          401,
+          "い"
+        ],
+        [
+          517,
+          null
+        ],
+        [
+          886,
+          "そ"
+        ],
+        [
+          1188,
+          "う"
+        ],
+        [
+          1363,
+          "で"
+        ],
+        [
+          1530,
+          "す"
+        ],
+        [
+          1788,
+          null
+        ]
+      ],
+      "id": "Q003"
+    },
+    {
+      "who": "Your turn",
+      "text": "Are the two answers the same?",
+      "id": "Q004",
+      "at": 9.209
+    },
+    {
+      "who": "Tom",
+      "text": "Both mean yes. My turn to thank the driver.",
+      "id": "Q005",
+      "at": 11.909
+    },
+    {
+      "at": 15.059,
+      "who": "Ren",
+      "text": "ありがとうございます。",
+      "reading": "Arigatō gozaimasu.",
+      "model": "thanks",
+      "timings": {
+        "natural": [
+          [
+            100,
+            625
+          ],
+          [
+            625,
+            1315
+          ]
+        ],
+        "clear": [
+          [
+            85,
+            865
+          ],
+          [
+            865,
+            1640
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1030
+          ],
+          [
+            1270,
+            2080
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "あ"
+        ],
+        [
+          145,
+          "り"
+        ],
+        [
+          285,
+          "が"
+        ],
+        [
+          530,
+          "と"
+        ],
+        [
+          745,
+          "う"
+        ],
+        [
+          950,
+          null
+        ],
+        [
+          1190,
+          "ご"
+        ],
+        [
+          1305,
+          "ざ"
+        ],
+        [
+          1480,
+          "い"
+        ],
+        [
+          1570,
+          "ま"
+        ],
+        [
+          1750,
+          "す"
+        ],
+        [
+          2000,
+          null
+        ]
+      ],
+      "id": "Q006"
+    },
+    {
+      "who": "Your turn",
+      "text": "Thank the driver.",
+      "id": "Q007",
+      "at": 16.819
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.print",
+      "at": 0,
+      "alt": "The handwritten list reads れん and えみ beside matching printed badges レン and エミ."
+    },
+    {
+      "art": "station.ren",
+      "at": 6.01,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.station",
+      "at": 7.54,
+      "alt": "A red and cream train pulls in beneath the snow-capped Japanese Alps."
+    },
+    {
+      "art": "station.turn",
+      "at": 9.209,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.tom",
+      "at": 11.909,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.ren",
+      "at": 15.059,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.turn",
+      "at": 16.819,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "06-speak-clear.mp3",
+      "duration": 21.619,
+      "audioRevision": "250dbe81f7e2",
+      "at": [
+        0.16,
+        6.01,
+        7.87,
+        10.079,
+        12.779,
+        15.929,
+        18.119
+      ]
+    },
+    "practice": {
+      "file": "06-speak-practice.mp3",
+      "duration": 23.163,
+      "audioRevision": "305ae7d46fbf",
+      "at": [
+        0.16,
+        6.01,
+        8.39,
+        10.983,
+        13.683,
+        16.833,
+        19.663
+      ]
+    },
+    "guided": {
+      "file": "06-speak-guided.mp3",
+      "duration": 21.929,
+      "audioRevision": "4810a4d7c3f6",
+      "at": [
+        0.16,
+        6.01,
+        7.54,
+        9.749,
+        12.449,
+        15.599,
+        18.429
+      ],
+      "takes": [
+        "natural",
+        "clear",
+        "practice"
+      ]
+    }
+  }
+}

@@ -5,6 +5,7 @@ import {WordLine, WordSettings, type WordParts} from '../shared/words.ts'
 const marks = {
   ...paths,
   check:'m4 12 5 5L20 6',
+  bus:'M6 3h12a2 2 0 0 1 2 2v13H4V5a2 2 0 0 1 2-2ZM4 6h16M4 13h16M7 16h1m8 0h1M6 18v3m12-3v3',
   train:'M5 11h14M5 6h14M9 18l-4 4m10-4 4 4M8 21h8M12 6v5M9 14h.4m5.2 0h.4',
   mic:'M5 10v2a7 7 0 0 0 14 0v-2M12 19v3'
 }

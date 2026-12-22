@@ -1,0 +1,51 @@
+{
+  "id": "C01",
+  "topics": [
+    "questions",
+    "desu",
+    "aizuchi"
+  ],
+  "way": "name",
+  "title": "Behind the counter",
+  "summary": "Tell an open question from a name check.",
+  "file": "01-opening.mp3",
+  "duration": 14.15,
+  "audioRevision": "75ecf1bd5830",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "Step round to Ren’s side of the desk. Emi will play the visitor for us.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "who": "Tom",
+      "text": "One moment. Am I asking for her name, or checking a name I already have?",
+      "id": "Q002",
+      "at": 4.55
+    },
+    {
+      "who": "Ellie",
+      "text": "Listen to both questions. Which one could you answer with a simple yes?",
+      "id": "Q003",
+      "at": 9.46
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.visitor",
+      "at": 0,
+      "alt": "From behind the desk, you see Emi waiting for your question, with three badges in front of you."
+    },
+    {
+      "art": "station.tom",
+      "at": 4.55,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.desk",
+      "at": 9.46,
+      "alt": "Three name badges on the desk read ミキ, エミ and ユキ from left to right."
+    }
+  ]
+}

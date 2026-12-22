@@ -35,18 +35,20 @@ test('activity aliases keep the learner in practice, including the original bus 
     assert.equal(result.kind,'arrival')
     assert.equal(result.index,index)
     assert.equal(result.packageId,arrival.kind === 'sequence' ? arrival.sessionId : undefined)
+    if (!players.has(arrival.id)) assert.deepEqual(link(arrival.sessionId),result)
   }
   for (const [index,scene] of content.scenes.entries()) {
     if (scene.ref === scene.sessionId && players.has(scene.ref)) continue
     assert.deepEqual(link(scene.ref),{kind:'pilot',index,reference:undefined})
+    if (!players.has(scene.ref)) assert.deepEqual(link(scene.sessionId),link(scene.ref))
   }
   assert.equal(link('B01-01').packageId,undefined)
   assert.equal(link('B01-09').packageId,'B01-E01-S009')
-  assert.deepEqual(link('B01-E03-S001'),link('B01'))
+  assert.equal(link('B01').kind,'pilot')
   assert.deepEqual(link('B01-E01-S002'),link('five-vowels'))
   assert.equal(link('five-vowels').packageId,'B01-E01-S002')
   assert.equal(link('B01-02').packageId,undefined)
-  assert.deepEqual(link('B01-E01-S003'),link('B01-03'))
+  assert.equal(link('B01-03').kind,'arrival')
   assert.deepEqual(link('FB02-E02-S001'),link('FB02'))
 })
 

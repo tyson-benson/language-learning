@@ -2,5 +2,28 @@
   "id": "B01-E03-S001",
   "legacyKey": "B01",
   "kind": "scene",
-  "title": "The bus to Aobane"
+  "title": "The bus to Aobane",
+  "audio": {
+    "id": "right-bus",
+    "track": "core",
+    "title": "Is this the right bus?",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/right-bus/",
+    "invitation": "When is it safe to step aboard?",
+    "finish": "Check a display, hear the driver and decide what to do.",
+    "cast": "Ren and the second driver",
+    "guidance": "Follow Ellie and Tom’s cues",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "station.bus"
+  }
 }

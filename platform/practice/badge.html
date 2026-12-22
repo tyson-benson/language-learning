@@ -32,7 +32,7 @@
       <p>{{screen.prompt}}</p>
       @if (screen.kind === 'question' && screen.slip) {
         <div class="bd-file"><div class="bd-paper">
-          <div class="bd-stamp"><svg practiceIcon="mic"></svg> {{screen.stamp}}</div>
+          <div class="bd-stamp"><svg [practiceIcon]="screen.stampIcon"></svg> {{screen.stamp}}</div>
           <dl>
             @for (position of [0,2]; track position) {
               <div><dt>{{screen.slip[position]}}</dt><dd lang="ja">{{screen.slip[position+1]}}</dd></div>

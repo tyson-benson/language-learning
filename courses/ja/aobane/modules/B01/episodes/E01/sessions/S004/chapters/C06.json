@@ -1,0 +1,330 @@
+{
+  "id": "C06",
+  "topics": [
+    "names",
+    "questions"
+  ],
+  "way": "hello",
+  "title": "Make it yours",
+  "summary": "Replace the name and keep the rest.",
+  "file": "06-speak.mp3",
+  "duration": 28.61,
+  "audioRevision": "ea19693244ca",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "Ren will give you the whole pattern. Keep the greeting and the ending. Put your own name in the middle.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 6.08,
+      "model": "intro-0",
+      "timings": {
+        "clear": [
+          [
+            120,
+            916
+          ],
+          [
+            1292,
+            1551
+          ],
+          [
+            1551,
+            1895
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            1095
+          ],
+          [
+            1590,
+            1980
+          ],
+          [
+            1980,
+            2390
+          ]
+        ],
+        "natural": [
+          [
+            22,
+            555
+          ],
+          [
+            835,
+            1040
+          ],
+          [
+            1040,
+            1380
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "こ"
+        ],
+        [
+          235,
+          "ん"
+        ],
+        [
+          430,
+          "に"
+        ],
+        [
+          625,
+          "ち"
+        ],
+        [
+          820,
+          "は"
+        ],
+        [
+          1015,
+          null
+        ],
+        [
+          1510,
+          "レ"
+        ],
+        [
+          1705,
+          "ン"
+        ],
+        [
+          1900,
+          "で"
+        ],
+        [
+          2105,
+          "す"
+        ],
+        [
+          2310,
+          null
+        ]
+      ],
+      "who": "Ren",
+      "text": "こんにちは。レンです。",
+      "reading": "Konnichiwa. Ren desu.",
+      "id": "Q002"
+    },
+    {
+      "who": "Your turn",
+      "text": "Greet the visitors and introduce yourself.",
+      "id": "Q003",
+      "at": 7.905
+    },
+    {
+      "who": "Tom",
+      "text": "My name goes before the ending, with no title after it. Let’s hear Emi do that at her own pace.",
+      "id": "Q004",
+      "at": 12.905
+    },
+    {
+      "at": 19.255,
+      "model": "intro-9",
+      "who": "Emi",
+      "text": "こんにちは。えみです。",
+      "reading": "Konnichiwa. Emi desu.",
+      "timings": {
+        "natural": [
+          [
+            55,
+            708
+          ],
+          [
+            912,
+            1150
+          ],
+          [
+            1150,
+            1530
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            1320
+          ],
+          [
+            1650,
+            2060
+          ],
+          [
+            2060,
+            2555
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1710
+          ],
+          [
+            2040,
+            2640
+          ],
+          [
+            2975,
+            3520
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "こ"
+        ],
+        [
+          305,
+          "ん"
+        ],
+        [
+          620,
+          "に"
+        ],
+        [
+          1005,
+          "ち"
+        ],
+        [
+          1280,
+          "は"
+        ],
+        [
+          1630,
+          null
+        ],
+        [
+          1960,
+          "え"
+        ],
+        [
+          2145,
+          "み"
+        ],
+        [
+          2560,
+          null
+        ],
+        [
+          2895,
+          "で"
+        ],
+        [
+          3090,
+          "す"
+        ],
+        [
+          3440,
+          null
+        ]
+      ],
+      "id": "Q005"
+    },
+    {
+      "who": "Ellie",
+      "text": "Now say yours without waiting for a model.",
+      "id": "Q006",
+      "at": 21.21
+    },
+    {
+      "who": "Your turn",
+      "text": "Say your whole introduction again.",
+      "id": "Q007",
+      "at": 23.91
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.ellie",
+      "at": 0,
+      "alt": "Ellie holds up two fingers as she counts the beats of Ren’s name."
+    },
+    {
+      "art": "station.ren",
+      "at": 6.08,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.turn",
+      "at": 7.905,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.tom",
+      "at": 12.905,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.emi",
+      "at": 19.255,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.desk",
+      "at": 21.21,
+      "alt": "Three name badges on the desk read ミキ, エミ and ユキ from left to right."
+    },
+    {
+      "art": "station.turn",
+      "at": 23.91,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "06-speak-clear.mp3",
+      "duration": 30.38,
+      "audioRevision": "c6f21de41bde",
+      "at": [
+        0.16,
+        6.08,
+        8.525,
+        13.525,
+        19.875,
+        22.98,
+        25.68
+      ]
+    },
+    "practice": {
+      "file": "06-speak-practice.mp3",
+      "duration": 32.25,
+      "audioRevision": "323502c2852e",
+      "at": [
+        0.16,
+        6.08,
+        9.22,
+        14.22,
+        20.57,
+        24.85,
+        27.55
+      ]
+    },
+    "guided": {
+      "file": "06-speak-guided.mp3",
+      "duration": 29.925,
+      "audioRevision": "ee0800452ddd",
+      "at": [
+        0.16,
+        6.08,
+        9.22,
+        14.22,
+        20.57,
+        22.525,
+        25.225
+      ],
+      "takes": [
+        "practice",
+        "natural"
+      ]
+    }
+  }
+}

@@ -1,0 +1,248 @@
+{
+  "id": "C04",
+  "topics": [
+    "beats",
+    "katakana"
+  ],
+  "way": "ren",
+  "title": "Two taps for Emi",
+  "summary": "Stop tapping before the ending.",
+  "file": "04-listen.mp3",
+  "duration": 22.96,
+  "audioRevision": "3f9e9cc39a97",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "Remember the fourth sound on the ticket? That’s how Emi’s name begins. Tap just her name. Stop tapping before the ending.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 8.05,
+      "who": "Emi",
+      "text": "えみです。",
+      "reading": "Emi desu.",
+      "model": "emiName",
+      "timings": {
+        "natural": [
+          [
+            85,
+            345
+          ],
+          [
+            345,
+            670
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            490
+          ],
+          [
+            490,
+            985
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            680
+          ],
+          [
+            1015,
+            1560
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "え"
+        ],
+        [
+          185,
+          "み"
+        ],
+        [
+          600,
+          null
+        ],
+        [
+          935,
+          "で"
+        ],
+        [
+          1130,
+          "す"
+        ],
+        [
+          1480,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "who": "Tom",
+      "text": "I got two taps. One as she opens her mouth, and another as her lips meet and open again.",
+      "id": "Q003",
+      "at": 9.165
+    },
+    {
+      "who": "Ellie",
+      "text": "Try it with her. Then say just the name on your own.",
+      "id": "Q004",
+      "at": 15.365
+    },
+    {
+      "at": 18.845,
+      "who": "Emi",
+      "text": "えみです。",
+      "reading": "Emi desu.",
+      "model": "emiName",
+      "timings": {
+        "natural": [
+          [
+            85,
+            345
+          ],
+          [
+            345,
+            670
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            490
+          ],
+          [
+            490,
+            985
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            680
+          ],
+          [
+            1015,
+            1560
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "え"
+        ],
+        [
+          185,
+          "み"
+        ],
+        [
+          600,
+          null
+        ],
+        [
+          935,
+          "で"
+        ],
+        [
+          1130,
+          "す"
+        ],
+        [
+          1480,
+          null
+        ]
+      ],
+      "id": "Q005"
+    },
+    {
+      "who": "Your turn",
+      "text": "Say just Emi’s name in two beats.",
+      "id": "Q006",
+      "at": 19.96
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.ticket",
+      "at": 0,
+      "alt": "Ren points to a ticket on the wooden counter. The five handwritten hiragana read あ い う え お from left to right."
+    },
+    {
+      "art": "station.emi",
+      "at": 8.05,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.tom",
+      "at": 9.165,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.studio",
+      "at": 15.365,
+      "alt": "Ellie and Tom at their microphones, overlooking the station in Aobane."
+    },
+    {
+      "art": "station.emi",
+      "at": 18.845,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.turn",
+      "at": 19.96,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "04-listen-clear.mp3",
+      "duration": 23.8,
+      "audioRevision": "3c41915aa637",
+      "at": [
+        0.16,
+        8.05,
+        9.585,
+        15.785,
+        19.265,
+        20.8
+      ]
+    },
+    "practice": {
+      "file": "04-listen-practice.mp3",
+      "duration": 25.37,
+      "audioRevision": "49a23c8fdcb2",
+      "at": [
+        0.16,
+        8.05,
+        10.37,
+        16.57,
+        20.05,
+        22.37
+      ]
+    },
+    "guided": {
+      "file": "04-listen-guided.mp3",
+      "duration": 23.38,
+      "audioRevision": "275dc8c90834",
+      "at": [
+        0.16,
+        8.05,
+        9.585,
+        15.785,
+        19.265,
+        20.38
+      ],
+      "takes": [
+        "clear",
+        "natural"
+      ]
+    }
+  }
+}

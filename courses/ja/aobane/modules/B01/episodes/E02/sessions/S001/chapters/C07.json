@@ -1,0 +1,171 @@
+{
+  "id": "C07",
+  "topics": [
+    "signs",
+    "beats",
+    "scripts"
+  ],
+  "way": "B01-2",
+  "title": "Choose before you move",
+  "summary": "Decide what to check on the display.",
+  "file": "07-your-turn.mp3",
+  "duration": 23.482,
+  "audioRevision": "ab03c7b1c498",
+  "cues": [
+    {
+      "who": "Tom",
+      "text": "I can make out the ending on the nearer bus. Is that enough to step aboard?",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "who": "Your turn",
+      "text": "What else do you need to read?",
+      "id": "Q002",
+      "at": 4.47
+    },
+    {
+      "who": "Ellie",
+      "text": "Check the name before it. Tell Ren what you want the entire sign to say.",
+      "id": "Q003",
+      "at": 7.97
+    },
+    {
+      "who": "Your turn",
+      "text": "Say the whole destination.",
+      "id": "Q004",
+      "at": 12.57
+    },
+    {
+      "at": 16.57,
+      "who": "Ren",
+      "text": "青羽行き。",
+      "reading": "Aobane-yuki.",
+      "model": "bus-bound",
+      "timings": {
+        "natural": [
+          [
+            110,
+            534
+          ],
+          [
+            534,
+            882
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            774
+          ],
+          [
+            774,
+            1338
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            819
+          ],
+          [
+            819,
+            1341
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "あ"
+        ],
+        [
+          208,
+          "お"
+        ],
+        [
+          462,
+          "ば"
+        ],
+        [
+          591,
+          "ね"
+        ],
+        [
+          739,
+          "ゆ"
+        ],
+        [
+          1036,
+          "き"
+        ],
+        [
+          1261,
+          null
+        ]
+      ],
+      "id": "Q005"
+    },
+    {
+      "who": "Ellie",
+      "text": "There’s the match. Before you board, we’ll turn those six beats into a question for the driver.",
+      "id": "Q006",
+      "at": 17.872
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.station",
+      "at": 0,
+      "alt": "A red and cream train pulls in beneath the snow-capped Japanese Alps."
+    },
+    {
+      "art": "station.turn",
+      "at": 4.47,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.desk",
+      "at": 7.97,
+      "alt": "Three name badges on the desk read ミキ, エミ and ユキ from left to right."
+    },
+    {
+      "art": "station.turn",
+      "at": 12.57,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.sign",
+      "at": 16.57,
+      "alt": "Ren holds the route map and gestures towards a bus with 青羽行き above its windscreen."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "07-your-turn-clear.mp3",
+      "duration": 24.043,
+      "audioRevision": "49d225ad26cc",
+      "at": [
+        0.16,
+        4.47,
+        7.97,
+        12.57,
+        16.57,
+        18.433
+      ]
+    },
+    "practice": {
+      "file": "07-your-turn-practice.mp3",
+      "duration": 24.246,
+      "audioRevision": "ffbcfe23c871",
+      "at": [
+        0.16,
+        4.47,
+        7.97,
+        12.57,
+        16.57,
+        18.636
+      ]
+    }
+  }
+}

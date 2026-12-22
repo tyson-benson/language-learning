@@ -1,0 +1,385 @@
+{
+  "id": "C08",
+  "topics": [
+    "clarification",
+    "requests",
+    "fillers"
+  ],
+  "way": "repeat",
+  "title": "Just the voices",
+  "summary": "Follow the greeting, request and shorter reply.",
+  "file": "08-voices.mp3",
+  "duration": 6.736,
+  "audioRevision": "d525a4624bea",
+  "cues": [
+    {
+      "at": 0.16,
+      "model": "intro-0",
+      "timings": {
+        "clear": [
+          [
+            120,
+            916
+          ],
+          [
+            1292,
+            1551
+          ],
+          [
+            1551,
+            1895
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            1095
+          ],
+          [
+            1590,
+            1980
+          ],
+          [
+            1980,
+            2390
+          ]
+        ],
+        "natural": [
+          [
+            22,
+            555
+          ],
+          [
+            835,
+            1040
+          ],
+          [
+            1040,
+            1380
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "こ"
+        ],
+        [
+          235,
+          "ん"
+        ],
+        [
+          430,
+          "に"
+        ],
+        [
+          625,
+          "ち"
+        ],
+        [
+          820,
+          "は"
+        ],
+        [
+          1015,
+          null
+        ],
+        [
+          1510,
+          "レ"
+        ],
+        [
+          1705,
+          "ン"
+        ],
+        [
+          1900,
+          "で"
+        ],
+        [
+          2105,
+          "す"
+        ],
+        [
+          2310,
+          null
+        ]
+      ],
+      "who": "Ren",
+      "text": "こんにちは。レンです。",
+      "reading": "Konnichiwa. Ren desu.",
+      "id": "Q001"
+    },
+    {
+      "at": 1.985,
+      "model": "intro-12",
+      "who": "Emi",
+      "text": "すみません。もう一度お願いします。",
+      "reading": "Sumimasen. Mō ichido onegai shimasu.",
+      "timings": {
+        "natural": [
+          [
+            100,
+            1192
+          ],
+          [
+            1272,
+            1477
+          ],
+          [
+            1477,
+            1807
+          ],
+          [
+            1807,
+            2737
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            1368
+          ],
+          [
+            1814,
+            2049
+          ],
+          [
+            2049,
+            2757
+          ],
+          [
+            2914,
+            3884
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            1240
+          ],
+          [
+            1910,
+            2140
+          ],
+          [
+            2140,
+            2875
+          ],
+          [
+            3170,
+            4260
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "す"
+        ],
+        [
+          260,
+          "み"
+        ],
+        [
+          460,
+          "ま"
+        ],
+        [
+          640,
+          "せ"
+        ],
+        [
+          910,
+          "ん"
+        ],
+        [
+          1160,
+          null
+        ],
+        [
+          1830,
+          "も"
+        ],
+        [
+          1950,
+          "う"
+        ],
+        [
+          2060,
+          "い"
+        ],
+        [
+          2320,
+          "ち"
+        ],
+        [
+          2500,
+          "ど"
+        ],
+        [
+          2795,
+          null
+        ],
+        [
+          3090,
+          "お"
+        ],
+        [
+          3190,
+          "ね"
+        ],
+        [
+          3370,
+          "が"
+        ],
+        [
+          3490,
+          "い"
+        ],
+        [
+          3580,
+          "し"
+        ],
+        [
+          3720,
+          "ま"
+        ],
+        [
+          3930,
+          "す"
+        ],
+        [
+          4180,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "at": 5.112,
+      "model": "intro-13",
+      "who": "Ren",
+      "text": "はい、レンです。",
+      "reading": "Hai, Ren desu.",
+      "timings": {
+        "natural": [
+          [
+            100,
+            321
+          ],
+          [
+            641,
+            863
+          ],
+          [
+            863,
+            1235
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            480
+          ],
+          [
+            1165,
+            1493
+          ],
+          [
+            1493,
+            1860
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            495
+          ],
+          [
+            1120,
+            1556
+          ],
+          [
+            1556,
+            1945
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "は"
+        ],
+        [
+          255,
+          "い"
+        ],
+        [
+          415,
+          null
+        ],
+        [
+          1040,
+          "レ"
+        ],
+        [
+          1280,
+          "ン"
+        ],
+        [
+          1476,
+          "で"
+        ],
+        [
+          1600,
+          "す"
+        ],
+        [
+          1865,
+          null
+        ]
+      ],
+      "id": "Q003"
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.noise",
+      "at": 0,
+      "alt": "Emi cups her ear as Ren speaks and a red and cream bus pulls up behind them."
+    },
+    {
+      "art": "station.emi",
+      "at": 1.985,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.ren",
+      "at": 5.112,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "08-voices-clear.mp3",
+      "duration": 9.389,
+      "audioRevision": "67ff04872a33",
+      "at": [
+        0.16,
+        2.605,
+        7.009
+      ]
+    },
+    "practice": {
+      "file": "08-voices-practice.mp3",
+      "duration": 10.945,
+      "audioRevision": "4dfb17703024",
+      "at": [
+        0.16,
+        3.3,
+        8.28
+      ]
+    }
+  }
+}

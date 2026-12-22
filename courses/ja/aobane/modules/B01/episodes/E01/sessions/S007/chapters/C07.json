@@ -1,0 +1,278 @@
+{
+  "id": "C07",
+  "topics": [
+    "questions",
+    "desu",
+    "aizuchi"
+  ],
+  "way": "name",
+  "title": "No script on the desk",
+  "summary": "Choose the question from the information you have.",
+  "file": "07-your-turn.mp3",
+  "duration": 28.775,
+  "audioRevision": "f3ae135678a9",
+  "cues": [
+    {
+      "who": "Tom",
+      "text": "Back behind the counter. The list is closed. You don’t know the visitor’s name.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "who": "Your turn",
+      "text": "Ask for a name.",
+      "id": "Q002",
+      "at": 4.76
+    },
+    {
+      "at": 8.56,
+      "who": "Emi",
+      "text": "えみです。",
+      "reading": "Emi desu.",
+      "model": "emiName",
+      "timings": {
+        "natural": [
+          [
+            85,
+            345
+          ],
+          [
+            345,
+            670
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            490
+          ],
+          [
+            490,
+            985
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            680
+          ],
+          [
+            1015,
+            1560
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "え"
+        ],
+        [
+          185,
+          "み"
+        ],
+        [
+          600,
+          null
+        ],
+        [
+          935,
+          "で"
+        ],
+        [
+          1130,
+          "す"
+        ],
+        [
+          1480,
+          null
+        ]
+      ],
+      "id": "Q003"
+    },
+    {
+      "who": "Ellie",
+      "text": "Now hold up the badge marked Ren. Ask the man by the map if it’s his.",
+      "id": "Q004",
+      "at": 9.675
+    },
+    {
+      "who": "Your turn",
+      "text": "Check the name.",
+      "id": "Q005",
+      "at": 14.395
+    },
+    {
+      "at": 18.895,
+      "model": "intro-15",
+      "who": "Ren",
+      "text": "はい、そうです。",
+      "reading": "Hai, sō desu.",
+      "timings": {
+        "natural": [
+          [
+            100,
+            435
+          ],
+          [
+            545,
+            782
+          ],
+          [
+            782,
+            1155
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            445
+          ],
+          [
+            705,
+            1015
+          ],
+          [
+            1015,
+            1340
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            520
+          ],
+          [
+            900,
+            1305
+          ],
+          [
+            1305,
+            1660
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "は"
+        ],
+        [
+          260,
+          "い"
+        ],
+        [
+          440,
+          null
+        ],
+        [
+          820,
+          "そ"
+        ],
+        [
+          1105,
+          "う"
+        ],
+        [
+          1225,
+          "で"
+        ],
+        [
+          1340,
+          "す"
+        ],
+        [
+          1580,
+          null
+        ]
+      ],
+      "id": "Q006"
+    },
+    {
+      "who": "Tom",
+      "text": "Someone carrying a microphone is walking over. This might be our first real test.",
+      "id": "Q007",
+      "at": 20.425
+    },
+    {
+      "who": "Ellie",
+      "text": "Keep those two questions apart as we listen again.",
+      "id": "Q008",
+      "at": 25.815
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.desk",
+      "at": 0,
+      "alt": "Three name badges on the desk read ミキ, エミ and ユキ from left to right."
+    },
+    {
+      "art": "station.turn",
+      "at": 4.76,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.visitor",
+      "at": 8.56,
+      "alt": "From behind the desk, you see Emi waiting for your question, with three badges in front of you."
+    },
+    {
+      "art": "station.print",
+      "at": 9.675,
+      "alt": "The handwritten list reads れん and えみ beside matching printed badges レン and エミ."
+    },
+    {
+      "art": "station.turn",
+      "at": 14.395,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.ren",
+      "at": 18.895,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.station",
+      "at": 20.425,
+      "alt": "A red and cream train pulls in beneath the snow-capped Japanese Alps."
+    },
+    {
+      "art": "station.ellie",
+      "at": 25.815,
+      "alt": "Ellie holds up two fingers as she counts the beats of Ren’s name."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "07-your-turn-clear.mp3",
+      "duration": 29.525,
+      "audioRevision": "739e1ea35961",
+      "at": [
+        0.16,
+        4.76,
+        8.56,
+        10.095,
+        14.815,
+        19.315,
+        21.175,
+        26.565
+      ]
+    },
+    "practice": {
+      "file": "07-your-turn-practice.mp3",
+      "duration": 30.83,
+      "audioRevision": "7823f85b3e24",
+      "at": [
+        0.16,
+        4.76,
+        8.56,
+        10.88,
+        15.6,
+        20.1,
+        22.48,
+        27.87
+      ]
+    }
+  }
+}

@@ -1,0 +1,405 @@
+{
+  "id": "C03",
+  "topics": [
+    "signs",
+    "beats",
+    "scripts"
+  ],
+  "way": "B01-2",
+  "title": "From a place to a destination",
+  "summary": "Hear what the extra word means.",
+  "file": "03-bilingual.mp3",
+  "duration": 21.079,
+  "audioRevision": "cb6d41b0ef06",
+  "cues": [
+    {
+      "who": "Tom",
+      "text": "I recognised Emi’s request. That bought me time to listen again.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 4.23,
+      "who": "Ren",
+      "text": "青羽。",
+      "reading": "Aobane.",
+      "model": "bus-town",
+      "timings": {
+        "natural": [
+          [
+            110,
+            739
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            1025
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            1010
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "あ"
+        ],
+        [
+          202,
+          "お"
+        ],
+        [
+          458,
+          "ば"
+        ],
+        [
+          608,
+          "ね"
+        ],
+        [
+          930,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "at": 5.329,
+      "who": "Ellie",
+      "text": "Aobane.",
+      "translation": "bus-town",
+      "timings": {
+        "english": [
+          [
+            110,
+            960
+          ]
+        ]
+      },
+      "id": "Q003"
+    },
+    {
+      "at": 6.824,
+      "model": "intro-12",
+      "who": "Emi",
+      "text": "すみません。もう一度お願いします。",
+      "reading": "Sumimasen. Mō ichido onegai shimasu.",
+      "timings": {
+        "natural": [
+          [
+            100,
+            1192
+          ],
+          [
+            1272,
+            1477
+          ],
+          [
+            1477,
+            1807
+          ],
+          [
+            1807,
+            2737
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            1368
+          ],
+          [
+            1814,
+            2049
+          ],
+          [
+            2049,
+            2757
+          ],
+          [
+            2914,
+            3884
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            1240
+          ],
+          [
+            1910,
+            2140
+          ],
+          [
+            2140,
+            2875
+          ],
+          [
+            3170,
+            4260
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "す"
+        ],
+        [
+          260,
+          "み"
+        ],
+        [
+          460,
+          "ま"
+        ],
+        [
+          640,
+          "せ"
+        ],
+        [
+          910,
+          "ん"
+        ],
+        [
+          1160,
+          null
+        ],
+        [
+          1830,
+          "も"
+        ],
+        [
+          1950,
+          "う"
+        ],
+        [
+          2060,
+          "い"
+        ],
+        [
+          2320,
+          "ち"
+        ],
+        [
+          2500,
+          "ど"
+        ],
+        [
+          2795,
+          null
+        ],
+        [
+          3090,
+          "お"
+        ],
+        [
+          3190,
+          "ね"
+        ],
+        [
+          3370,
+          "が"
+        ],
+        [
+          3490,
+          "い"
+        ],
+        [
+          3580,
+          "し"
+        ],
+        [
+          3720,
+          "ま"
+        ],
+        [
+          3930,
+          "す"
+        ],
+        [
+          4180,
+          null
+        ]
+      ],
+      "id": "Q004"
+    },
+    {
+      "at": 9.891,
+      "translation": "intro-12",
+      "who": "Ellie",
+      "text": "Sorry. Could you say that again, please?",
+      "timings": {
+        "english": [
+          [
+            110,
+            644
+          ],
+          [
+            1490,
+            1847
+          ],
+          [
+            1857,
+            2346
+          ]
+        ]
+      },
+      "id": "Q005"
+    },
+    {
+      "at": 12.767,
+      "who": "Ren",
+      "text": "青羽行き。",
+      "reading": "Aobane-yuki.",
+      "model": "bus-bound",
+      "timings": {
+        "natural": [
+          [
+            110,
+            534
+          ],
+          [
+            534,
+            882
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            774
+          ],
+          [
+            774,
+            1338
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            819
+          ],
+          [
+            819,
+            1341
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "あ"
+        ],
+        [
+          208,
+          "お"
+        ],
+        [
+          462,
+          "ば"
+        ],
+        [
+          591,
+          "ね"
+        ],
+        [
+          739,
+          "ゆ"
+        ],
+        [
+          1036,
+          "き"
+        ],
+        [
+          1261,
+          null
+        ]
+      ],
+      "id": "Q006"
+    },
+    {
+      "at": 14.009,
+      "who": "Ellie",
+      "text": "Bound for Aobane.",
+      "translation": "bus-bound",
+      "timings": {
+        "english": [
+          [
+            110,
+            725
+          ],
+          [
+            725,
+            1565
+          ]
+        ]
+      },
+      "id": "Q007"
+    },
+    {
+      "who": "Ellie",
+      "text": "The place comes first. The little ending tells us that’s where the bus is going.",
+      "id": "Q008",
+      "at": 16.109
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.tom",
+      "at": 0,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.ren",
+      "at": 4.23,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.emi",
+      "at": 6.824,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.sign",
+      "at": 12.767,
+      "alt": "Ren holds the route map and gestures towards a bus with 青羽行き above its windscreen."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "03-bilingual-clear.mp3",
+      "duration": 23.308,
+      "audioRevision": "53ce51fb57af",
+      "at": [
+        0.16,
+        4.23,
+        5.72,
+        7.215,
+        11.559,
+        14.435,
+        16.238,
+        18.338
+      ]
+    },
+    "practice": {
+      "file": "03-bilingual-practice.mp3",
+      "duration": 24.272,
+      "audioRevision": "1151a10b8fda",
+      "at": [
+        0.16,
+        4.23,
+        5.905,
+        7.4,
+        12.32,
+        15.196,
+        17.202,
+        19.302
+      ]
+    }
+  }
+}

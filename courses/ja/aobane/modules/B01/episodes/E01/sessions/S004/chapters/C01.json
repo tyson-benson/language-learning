@@ -1,0 +1,50 @@
+{
+  "id": "C01",
+  "topics": [
+    "names",
+    "questions"
+  ],
+  "way": "hello",
+  "title": "One tray, two visitors",
+  "summary": "Listen for a greeting that stops short.",
+  "file": "01-opening.mp3",
+  "duration": 15.82,
+  "audioRevision": "2f2f4d19409a",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "There’s the clink of those cups again. Emi is back at the map. She spots you first, then two new visitors.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "who": "Tom",
+      "text": "I’m going to count the hellos. You count how many times someone gives a name.",
+      "id": "Q002",
+      "at": 7.05
+    },
+    {
+      "who": "Ellie",
+      "text": "Ready? A voice can change while the words stay the same.",
+      "id": "Q003",
+      "at": 11.69
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.coffee",
+      "at": 0,
+      "alt": "Emi greets you as she sets down a tray with two cups of coffee."
+    },
+    {
+      "art": "station.tom",
+      "at": 7.05,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.meet",
+      "at": 11.69,
+      "alt": "Emi bows slightly and Ren smiles in greeting beside the bus map."
+    }
+  ]
+}

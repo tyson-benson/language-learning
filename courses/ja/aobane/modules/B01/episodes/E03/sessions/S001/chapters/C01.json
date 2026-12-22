@@ -1,0 +1,50 @@
+{
+  "id": "C01",
+  "topics": [
+    "requests",
+    "questions"
+  ],
+  "way": "B01-3",
+  "title": "One foot on the kerb",
+  "summary": "Wait for a reply before moving.",
+  "file": "01-opening.mp3",
+  "duration": 16.56,
+  "audioRevision": "c197c5573b20",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "The map is folded and you’ve found the name on the bus. Stay on the kerb a moment. Ren will show you how to check with a driver.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "who": "Tom",
+      "text": "My instinct is to say thank you straight away. How do I know the answer is yes?",
+      "id": "Q002",
+      "at": 7.39
+    },
+    {
+      "who": "Ellie",
+      "text": "Wait for the driver’s first word. Then decide whether to board.",
+      "id": "Q003",
+      "at": 12.41
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.sign",
+      "at": 0,
+      "alt": "Ren holds the route map and gestures towards a bus with 青羽行き above its windscreen."
+    },
+    {
+      "art": "station.tom",
+      "at": 7.39,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.station",
+      "at": 12.41,
+      "alt": "A red and cream train pulls in beneath the snow-capped Japanese Alps."
+    }
+  ]
+}

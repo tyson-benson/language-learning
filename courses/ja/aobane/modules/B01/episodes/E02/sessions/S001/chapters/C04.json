@@ -1,0 +1,271 @@
+{
+  "id": "C04",
+  "topics": [
+    "signs",
+    "beats",
+    "scripts"
+  ],
+  "way": "B01-2",
+  "title": "Four taps",
+  "summary": "Listen for the two vowels at the beginning.",
+  "file": "04-listen.mp3",
+  "duration": 21.997,
+  "audioRevision": "cbd4957dd682",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "Remember the first and last sounds on the ticket? Listen for them side by side at the start of the town’s name.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 6.61,
+      "who": "Ren",
+      "text": "青羽。",
+      "reading": "Aobane.",
+      "model": "bus-town",
+      "timings": {
+        "natural": [
+          [
+            110,
+            739
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            1025
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            1010
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "あ"
+        ],
+        [
+          202,
+          "お"
+        ],
+        [
+          458,
+          "ば"
+        ],
+        [
+          608,
+          "ね"
+        ],
+        [
+          930,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "who": "Tom",
+      "text": "I nearly joined those first two sounds together. Can we count all four?",
+      "id": "Q003",
+      "at": 7.769
+    },
+    {
+      "at": 12.219,
+      "who": "Ren",
+      "text": "青羽。",
+      "reading": "Aobane.",
+      "model": "bus-town",
+      "timings": {
+        "natural": [
+          [
+            110,
+            739
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            1025
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            1010
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "あ"
+        ],
+        [
+          202,
+          "お"
+        ],
+        [
+          458,
+          "ば"
+        ],
+        [
+          608,
+          "ね"
+        ],
+        [
+          930,
+          null
+        ]
+      ],
+      "id": "Q004"
+    },
+    {
+      "who": "Your turn",
+      "text": "Tap and say all four beats.",
+      "id": "Q005",
+      "at": 13.378
+    },
+    {
+      "at": 17.378,
+      "who": "Ren",
+      "text": "青羽。",
+      "reading": "Aobane.",
+      "model": "bus-town",
+      "timings": {
+        "natural": [
+          [
+            110,
+            739
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            1025
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            1010
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "あ"
+        ],
+        [
+          202,
+          "お"
+        ],
+        [
+          458,
+          "ば"
+        ],
+        [
+          608,
+          "ね"
+        ],
+        [
+          930,
+          null
+        ]
+      ],
+      "id": "Q006"
+    },
+    {
+      "who": "Ellie",
+      "text": "Two characters on the map, four beats when you say them.",
+      "id": "Q007",
+      "at": 18.537
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.ticket",
+      "at": 0,
+      "alt": "Ren points to a ticket on the wooden counter. The five handwritten hiragana read あ い う え お from left to right."
+    },
+    {
+      "art": "station.sign",
+      "at": 6.61,
+      "alt": "Ren holds the route map and gestures towards a bus with 青羽行き above its windscreen."
+    },
+    {
+      "art": "station.tom",
+      "at": 7.769,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.ren",
+      "at": 12.219,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.turn",
+      "at": 13.378,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.sign",
+      "at": 17.378,
+      "alt": "Ren holds the route map and gestures towards a bus with 青羽行き above its windscreen."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "04-listen-clear.mp3",
+      "duration": 23.17,
+      "audioRevision": "443999f4d63b",
+      "at": [
+        0.16,
+        6.61,
+        8.16,
+        12.61,
+        14.16,
+        18.16,
+        19.71
+      ]
+    },
+    "practice": {
+      "file": "04-listen-practice.mp3",
+      "duration": 23.725,
+      "audioRevision": "0ee2b86d9bb7",
+      "at": [
+        0.16,
+        6.61,
+        8.345,
+        12.795,
+        14.53,
+        18.53,
+        20.265
+      ]
+    },
+    "guided": {
+      "file": "04-listen-guided.mp3",
+      "duration": 22.964,
+      "audioRevision": "b9d79525d9ad",
+      "at": [
+        0.16,
+        6.61,
+        8.16,
+        12.61,
+        14.345,
+        18.345,
+        19.504
+      ],
+      "takes": [
+        "clear",
+        "practice",
+        "natural"
+      ]
+    }
+  }
+}

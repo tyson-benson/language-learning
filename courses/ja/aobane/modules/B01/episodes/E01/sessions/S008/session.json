@@ -8,5 +8,28 @@
     "names",
     "vowels"
   ],
-  "way": "who"
+  "way": "who",
+  "audio": {
+    "id": "arrivals-desk",
+    "track": "core",
+    "title": "Arrivals desk",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/arrivals-desk/",
+    "invitation": "Who does the radio producer need?",
+    "finish": "Welcome Haru and introduce the guest he needs.",
+    "cast": "Haru, Emi and Ren",
+    "guidance": "Follow Ellie and Tom’s cues",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "station.haru"
+  }
 }

@@ -1,0 +1,557 @@
+{
+  "id": "C07",
+  "topics": [
+    "directions",
+    "clarification",
+    "requests"
+  ],
+  "way": "B01-4",
+  "title": "From one door to the other",
+  "summary": "Take both turns and thank the right driver.",
+  "file": "07-your-turn.mp3",
+  "duration": 42.604,
+  "audioRevision": "523201957aea",
+  "cues": [
+    {
+      "who": "Tom",
+      "text": "Start at the nearer bus. Check where it’s going.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "who": "Your turn",
+      "text": "Ask about your destination.",
+      "id": "Q002",
+      "at": 3.18
+    },
+    {
+      "at": 8.68,
+      "who": "Bus driver",
+      "text": "いいえ。青羽行きはあちらです。",
+      "reading": "Iie. Aobane-yuki wa achira desu.",
+      "model": "bus-no",
+      "timings": {
+        "natural": [
+          [
+            110,
+            638
+          ],
+          [
+            1267,
+            1754
+          ],
+          [
+            1754,
+            2009
+          ],
+          [
+            2009,
+            2242
+          ],
+          [
+            2319,
+            2644
+          ],
+          [
+            2644,
+            2945
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            715
+          ],
+          [
+            1460,
+            1961
+          ],
+          [
+            1961,
+            2373
+          ],
+          [
+            2373,
+            2598
+          ],
+          [
+            2840,
+            3292
+          ],
+          [
+            3292,
+            3632
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            752
+          ],
+          [
+            1444,
+            1960
+          ],
+          [
+            1960,
+            2282
+          ],
+          [
+            2282,
+            2543
+          ],
+          [
+            2742,
+            3170
+          ],
+          [
+            3170,
+            3545
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "い"
+        ],
+        [
+          177,
+          "い"
+        ],
+        [
+          381,
+          "え"
+        ],
+        [
+          672,
+          null
+        ],
+        [
+          1364,
+          "あ"
+        ],
+        [
+          1486,
+          "お"
+        ],
+        [
+          1650,
+          "ば"
+        ],
+        [
+          1773,
+          "ね"
+        ],
+        [
+          1880,
+          "ゆ"
+        ],
+        [
+          2056,
+          "き"
+        ],
+        [
+          2202,
+          "は"
+        ],
+        [
+          2463,
+          null
+        ],
+        [
+          2662,
+          "あ"
+        ],
+        [
+          2803,
+          "ち"
+        ],
+        [
+          2969,
+          "ら"
+        ],
+        [
+          3090,
+          "で"
+        ],
+        [
+          3224,
+          "す"
+        ],
+        [
+          3465,
+          null
+        ]
+      ],
+      "id": "Q003"
+    },
+    {
+      "who": "Your turn",
+      "text": "Ask the driver to repeat the direction.",
+      "id": "Q004",
+      "at": 12.045
+    },
+    {
+      "at": 17.645,
+      "who": "Bus driver",
+      "text": "あちらです。",
+      "reading": "Achira desu.",
+      "model": "bus-there",
+      "timings": {
+        "natural": [
+          [
+            110,
+            510
+          ],
+          [
+            510,
+            850
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            579
+          ],
+          [
+            579,
+            1002
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            620
+          ],
+          [
+            620,
+            1012
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "あ"
+        ],
+        [
+          188,
+          "ち"
+        ],
+        [
+          365,
+          "ら"
+        ],
+        [
+          540,
+          "で"
+        ],
+        [
+          664,
+          "す"
+        ],
+        [
+          932,
+          null
+        ]
+      ],
+      "id": "Q005"
+    },
+    {
+      "who": "Ellie",
+      "text": "You’ve crossed to the other door. Ask again.",
+      "id": "Q006",
+      "at": 18.915
+    },
+    {
+      "who": "Your turn",
+      "text": "Confirm the destination at the second bus.",
+      "id": "Q007",
+      "at": 21.645
+    },
+    {
+      "at": 26.645,
+      "who": "Second driver",
+      "text": "はい、そうです。",
+      "reading": "Hai, sō desu.",
+      "model": "bus-yes",
+      "timings": {
+        "natural": [
+          [
+            110,
+            478
+          ],
+          [
+            628,
+            910
+          ],
+          [
+            910,
+            1249
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            591
+          ],
+          [
+            863,
+            1274
+          ],
+          [
+            1274,
+            1684
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            597
+          ],
+          [
+            966,
+            1443
+          ],
+          [
+            1443,
+            1868
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "は"
+        ],
+        [
+          401,
+          "い"
+        ],
+        [
+          517,
+          null
+        ],
+        [
+          886,
+          "そ"
+        ],
+        [
+          1188,
+          "う"
+        ],
+        [
+          1363,
+          "で"
+        ],
+        [
+          1530,
+          "す"
+        ],
+        [
+          1788,
+          null
+        ]
+      ],
+      "id": "Q008"
+    },
+    {
+      "who": "Your turn",
+      "text": "Close the exchange.",
+      "id": "Q009",
+      "at": 28.314
+    },
+    {
+      "at": 31.814,
+      "who": "Ren",
+      "text": "ありがとうございます。",
+      "reading": "Arigatō gozaimasu.",
+      "model": "thanks",
+      "timings": {
+        "natural": [
+          [
+            100,
+            625
+          ],
+          [
+            625,
+            1315
+          ]
+        ],
+        "clear": [
+          [
+            85,
+            865
+          ],
+          [
+            865,
+            1640
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1030
+          ],
+          [
+            1270,
+            2080
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "あ"
+        ],
+        [
+          145,
+          "り"
+        ],
+        [
+          285,
+          "が"
+        ],
+        [
+          530,
+          "と"
+        ],
+        [
+          745,
+          "う"
+        ],
+        [
+          950,
+          null
+        ],
+        [
+          1190,
+          "ご"
+        ],
+        [
+          1305,
+          "ざ"
+        ],
+        [
+          1480,
+          "い"
+        ],
+        [
+          1570,
+          "ま"
+        ],
+        [
+          1750,
+          "す"
+        ],
+        [
+          2000,
+          null
+        ]
+      ],
+      "id": "Q010"
+    },
+    {
+      "who": "Ellie",
+      "text": "You’ve found your bus. On the ride, Ren has one more challenge for you. Two unfamiliar places, with no one beside you to prompt the question.",
+      "id": "Q011",
+      "at": 33.574
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.bus",
+      "at": 0,
+      "alt": "An older driver in a navy cap looks at you from the open bus door."
+    },
+    {
+      "art": "station.turn",
+      "at": 3.18,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.bus",
+      "at": 8.68,
+      "alt": "An older driver in a navy cap looks at you from the open bus door."
+    },
+    {
+      "art": "station.turn",
+      "at": 12.045,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.point",
+      "at": 17.645,
+      "alt": "The driver gestures with an open hand towards another bus across the forecourt."
+    },
+    {
+      "art": "station.station",
+      "at": 18.915,
+      "alt": "A red and cream train pulls in beneath the snow-capped Japanese Alps."
+    },
+    {
+      "art": "station.turn",
+      "at": 21.645,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.station",
+      "at": 26.645,
+      "alt": "A red and cream train pulls in beneath the snow-capped Japanese Alps."
+    },
+    {
+      "art": "station.turn",
+      "at": 28.314,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.ren",
+      "at": 31.814,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.sign",
+      "at": 33.574,
+      "alt": "Ren holds the route map and gestures towards a bus with 青羽行き above its windscreen."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "07-your-turn-clear.mp3",
+      "duration": 44.623,
+      "audioRevision": "c52be1bc21c3",
+      "at": [
+        0.16,
+        3.18,
+        8.68,
+        12.837,
+        18.437,
+        19.964,
+        22.694,
+        27.694,
+        29.903,
+        33.403,
+        35.593
+      ]
+    },
+    "practice": {
+      "file": "07-your-turn-practice.mp3",
+      "duration": 45.97,
+      "audioRevision": "6b78c3f6a4cf",
+      "at": [
+        0.16,
+        3.18,
+        8.68,
+        12.95,
+        18.55,
+        20.287,
+        23.017,
+        28.017,
+        30.61,
+        34.11,
+        36.94
+      ]
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import {referenceLearn,checkRecordingControls} from './check-course-fixtures.mjs'
 import assert from 'node:assert/strict'
 import {mkdir, writeFile} from 'node:fs/promises'
 import {settledCapture} from './visual-comparison.mjs'
@@ -21,29 +22,8 @@ export async function checkLearn(browser,engine,base,reference,staged) {
       assert.equal(await switcher.count(),i ? 0 : 1)
       if (!i) {
         await switcher.evaluate(button=>button.remove())
-        // The independent design predates this recording. Use its own card,
-        // plus the approved artwork and timings, to check the entire new row.
-        await page.route('**/lessons/five-vowels/ticket.webp',route=>route.fulfill({
-          path:'web/courses/ja/aobane/lessons/five-vowels/ticket.webp',contentType:'image/webp'
-        }))
-        await page.locator('.episodes article').filter({hasText:'Meet Ren'}).evaluate(first=>{
-          const card = first.cloneNode(true)
-          card.querySelector('b').textContent='Five vowels'
-          card.querySelector('.duration').textContent='Play audio · 3:16'
-          card.querySelector('img').src='courses/ja/aobane/lessons/five-vowels/ticket.webp'
-          card.querySelector('.practise').setAttribute('aria-label','Start practice · Five vowels')
-          first.after(card)
-        })
-        await page.locator('.session').filter({hasText:'Five vowels'}).locator('small').evaluate(el=>{
-          if (el.textContent!=='Beginner · 5 min') throw Error('Unexpected reference session')
-          el.textContent='Beginner · 8 min'
-        })
-      } else {
-        const vowels = page.locator('.recording[data-session="B01-E01-S002"]')
-        assert.equal(await vowels.locator('b').innerText(),'Five vowels')
-        assert.equal(await vowels.locator('.duration').innerText(),'Play audio · 3:16')
-        await page.getByRole('button',{name:'Start practice · Five vowels',exact:true}).waitFor()
-      }
+        await referenceLearn(page)
+      } else await checkRecordingControls(page)
       await page.addStyleTag({content:'* {animation:none!important;transition:none!important;scroll-behavior:auto!important}'})
       await page.evaluate(()=>Promise.all([...document.images].map(img=>img.decode())))
     }))

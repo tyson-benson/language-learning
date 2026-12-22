@@ -1,19 +1,22 @@
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import test from 'node:test'
-import {cacheName, currentKey, fileKey, lessons, pendingKey} from '../platform/travel/contract.ts'
+import {cacheName, currentKey, fileKey, pendingKey} from '../platform/travel/contract.ts'
 import {estimate, install, loadManifest, readTravel, remove, validateManifest} from '../platform/travel/store.ts'
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const origin = 'https://learn.example'
 const worker = '/travel-worker-0123456789abcdef.js'
 const course = 'courses/ja/aobane/'
+const lessons = ['meet-ren','five-vowels','badge-mix-up']
 const [ren, vowels, badge] = lessons
+const recordings = lessons.map(id=>({id,title:'Lesson '+id,path:'lessons/'+id+'/'}))
 function asset(path, data, group = 'shared') {
   return {path, url:path, bytes:Buffer.byteLength(data), sha256:sha(data), group}
 }
-function release(assets) {
-  return {version:1, course:'ja-aobane', worker:worker.slice(1), revision:sha(JSON.stringify(assets)), assets}
+function release(assets, catalogue = recordings) {
+  return {version:2, course:'ja-aobane', worker:worker.slice(1), lessons:catalogue,
+    revision:sha(JSON.stringify([catalogue,assets])), assets}
 }
 const home = asset('index.html', 'home')
 const script = asset('catalog.js', 'app')
@@ -107,7 +110,8 @@ test('check size before opting in, download each distinct file once and store de
 test('a saved two-lesson edition stays usable while Five vowels is added', async () => {
   const {calls, files} = fixture()
   const packs = [ren, badge]
-  const previous = release([...shared, first, second, copy])
+  const assets = [...shared, first, second, copy]
+  const previous = {version:1,course:'ja-aobane',worker:worker.slice(1),revision:sha(JSON.stringify(assets)),assets}
   await assert.rejects(validateManifest(previous), {name:'DataError'})
   await save(packs)
   files.set(currentKey, Response.json({manifest:previous, packs}))
@@ -124,6 +128,31 @@ test('a saved two-lesson edition stays usable while Five vowels is added', async
   assert.equal(files.has(fileKey(vowel)), false)
   files.set(currentKey, Response.json({manifest:previous, packs:lessons}))
   assert.equal((await readTravel()).current, null)
+})
+
+test('the recording catalogue can grow without changing the installer or redownloading saved audio',async()=>{
+  const {data,calls}=fixture()
+  await save()
+  const story={id:'new-stop',title:'A new stop',path:'lessons/new-stop/'}
+  const fresh=asset(course+story.path+'welcome.mp3','駅',story.id)
+  data.set('/'+fresh.path,'駅')
+  const updated=release([...manifest.assets,fresh],[...recordings,story])
+  calls.length=0
+  await save([story.id],updated)
+  assert.deepEqual(calls,['/'+fresh.path])
+  assert.deepEqual((await readTravel(true)).current.packs,[...lessons,story.id])
+  await remove(story.id)
+  assert.deepEqual((await readTravel(true)).current.packs,lessons)
+})
+
+test('a revised catalogue must identify actual lesson folders and uniquely named recordings',async()=>{
+  fixture()
+  const appended = row=>release(manifest.assets,[...recordings,{...recordings[0],id:'new-stop',...row}])
+  for (const change of [{title:''},{id:'all'},{id:'shared'},{id:ren},{id:'bad?id'},{path:'../lessons/'},{path:'lessons/no-audio/'}]) {
+    await assert.rejects(validateManifest(appended(change)),{name:'DataError'})
+  }
+  await assert.rejects(validateManifest({...manifest,lessons:recordings.slice().reverse()}),{name:'DataError'})
+  await assert.rejects(save(['unknown']),{name:'DataError'})
 })
 
 test('paused downloads never become current, survive a new read and resume from verified files only', async () => {

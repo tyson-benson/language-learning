@@ -1,0 +1,272 @@
+{
+  "lines": [
+    {
+      "speaker": "ren",
+      "ja": "桜台行きですか。",
+      "reading": "さくらだいゆきですか？",
+      "en": "Is this bus for Sakuradai?",
+      "roman": "Sakuradai-yuki desu ka?",
+      "clip": "bus-sakura"
+    },
+    {
+      "speaker": "ren",
+      "ja": "星川行きですか。",
+      "reading": "ほしかわゆきですか？",
+      "en": "Is this bus for Hoshikawa?",
+      "roman": "Hoshikawa-yuki desu ka?",
+      "clip": "bus-hoshi"
+    },
+    {
+      "speaker": "ren",
+      "ja": "これ、桜台行き？",
+      "reading": "これ、さくらだいゆき？",
+      "en": "This one for Sakuradai?",
+      "roman": "Kore, Sakuradai-yuki?",
+      "clip": "bus-casual"
+    },
+    {
+      "speaker": "dispatcher",
+      "ja": "いいえ。星川行きはあちらです。",
+      "reading": "いいえ。ほしかわゆきはあちらです。",
+      "en": "No. The bus for Hoshikawa is over there.",
+      "roman": "Iie. Hoshikawa-yuki wa achira desu.",
+      "clip": "bus-other"
+    },
+    {
+      "speaker": "dispatcher",
+      "ja": "はい、桜台行きです。",
+      "reading": "はい、さくらだいゆきです。",
+      "en": "Yes, this bus is for Sakuradai.",
+      "roman": "Hai, Sakuradai-yuki desu.",
+      "clip": "bus-confirm"
+    },
+    {
+      "speaker": "driver",
+      "ja": "あちらです。",
+      "reading": "あちらです。",
+      "en": "Over there.",
+      "roman": "Achira desu.",
+      "clip": "bus-there"
+    },
+    {
+      "speaker": "emi",
+      "ja": "すみません。もう一度お願いします。",
+      "reading": "すみません。もういちどおねがいします。",
+      "en": "Sorry. Could you say that again, please?",
+      "roman": "Sumimasen. Mō ichido onegai shimasu.",
+      "clip": "intro-12"
+    },
+    {
+      "speaker": "ren",
+      "ja": "すみません。青羽行きですか。",
+      "reading": "すみません。あおばねゆきですか？",
+      "en": "Excuse me. Is this bus for Aobane?",
+      "roman": "Sumimasen. Aobane-yuki desu ka?",
+      "clip": "bus-check"
+    },
+    {
+      "speaker": "ren",
+      "ja": "ありがとうございます。",
+      "reading": "ありがとうございます。",
+      "en": "Thank you.",
+      "roman": "Arigatō gozaimasu.",
+      "clip": "B01-last"
+    },
+    {
+      "speaker": "emi",
+      "ja": "こんにちは。",
+      "reading": "こんにちは。",
+      "en": "Hello.",
+      "roman": "Konnichiwa.",
+      "clip": "intro-10"
+    }
+  ],
+  "stamp": "Route check",
+  "finishTitle": "At the guesthouse",
+  "finishTopics": [
+    "names",
+    "directions"
+  ],
+  "ending": "The bus arrives in Aobane. At the guesthouse there are two keys beside two similar names. Which key is yours?",
+  "steps": [
+    {
+      "id": "A001",
+      "title": "A different station",
+      "prompt": "Use your route card to choose the display to check first.",
+      "slip": [
+        "Route card",
+        "桜台",
+        "Reading",
+        "さくらだい"
+      ],
+      "options": [
+        "桜川行き",
+        "桜台行き",
+        "青羽行き"
+      ],
+      "answer": 1,
+      "hints": [
+        "Compare the last character with the card.",
+        "",
+        "Your old destination is on this bus. Read today’s card."
+      ],
+      "feedback": "桜台 matches the whole card. The last character 台 matters.",
+      "way": "B01-5"
+    },
+    {
+      "id": "A002",
+      "title": "The bays have changed",
+      "prompt": "The second card has a different destination. Find its bus on the new board.",
+      "slip": [
+        "Route card",
+        "星川",
+        "Reading",
+        "ほしかわ"
+      ],
+      "options": [
+        "桜台行き",
+        "星野行き",
+        "星川行き"
+      ],
+      "answer": 2,
+      "hints": [
+        "That was the first journey.",
+        "Look at the character after 星.",
+        ""
+      ],
+      "feedback": "星川 is Hoshikawa. Both characters come before 行き.",
+      "way": "B01-5"
+    },
+    {
+      "id": "A003",
+      "title": "Your first answer",
+      "prompt": "You need 星川. Listen to the reply and decide what to do.",
+      "clips": [
+        "bus-other"
+      ],
+      "options": [
+        "Stay off and follow the direction.",
+        "Board this bus.",
+        "Wait for a name check."
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "Listen again to the very first word.",
+        "The dispatcher is talking about a bus."
+      ],
+      "feedback": "The speaker says いいえ, then points out the 星川 bus elsewhere. Ask again if you cannot see where.",
+      "way": "B01-4"
+    },
+    {
+      "id": "A004",
+      "title": "A fresh departure",
+      "prompt": "Now you are travelling to 桜台. Listen to the person at the door. How do you respond?",
+      "clips": [
+        "bus-confirm"
+      ],
+      "options": [
+        "Leave for another bay.",
+        "Thank them and board.",
+        "Offer them a name badge."
+      ],
+      "answer": 1,
+      "hints": [
+        "Listen for a confirmation.",
+        "",
+        "The question was about your destination."
+      ],
+      "feedback": "はい confirms the request. You can thank the speaker and board for 桜台.",
+      "way": "B01-5"
+    },
+    {
+      "id": "A005",
+      "title": "A request at the door",
+      "role": "Passenger",
+      "clips": [
+        "intro-10",
+        "bus-confirm"
+      ],
+      "prompts": [
+        "A member of staff greets you. Ask whether this bus goes to 桜台 (さくらだい).",
+        "Listen and respond before boarding."
+      ],
+      "models": [
+        "bus-sakura",
+        "B01-last"
+      ],
+      "feedback": "Did you ask about 桜台 politely and thank the dispatcher only after hearing the confirmation?",
+      "way": "B01-5"
+    },
+    {
+      "id": "A006",
+      "title": "A blocked view",
+      "role": "Passenger",
+      "clips": [
+        "bus-other",
+        "bus-there"
+      ],
+      "prompts": [
+        "You cannot see the gesture. Listen, then ask politely for another try.",
+        "You can see the other bus now. Move to it and ask the new driver about 星川 (ほしかわ)."
+      ],
+      "models": [
+        "intro-12",
+        "bus-hoshi"
+      ],
+      "feedback": "Did you ask for a repeat? After the direction, move to the other bus and check 星川 again.",
+      "way": "B01-4"
+    },
+    {
+      "id": "A007",
+      "title": "Two people, one destination",
+      "role": "Traveller",
+      "clips": [
+        "bus-sakura",
+        "bus-casual"
+      ],
+      "prompts": [
+        "You hear a traveller ask the driver. Check the same bus with your sibling beside you.",
+        "Now put the question to the driver politely."
+      ],
+      "models": [
+        "bus-casual",
+        "bus-sakura"
+      ],
+      "feedback": "Listen for the rising ending with your sibling. The driver gets a polite question ending in ですか.",
+      "way": "B01-5"
+    },
+    {
+      "id": "A008",
+      "title": "No prompt from Ren",
+      "prompt": "The driver is waiting. Ask if this bus is for 星川 (ほしかわ).",
+      "models": [
+        "bus-hoshi"
+      ],
+      "feedback": "Say ほしかわ in four beats, then ゆき in two before the polite ending.",
+      "way": "B01-5"
+    },
+    {
+      "id": "A009",
+      "title": "When the gesture disappears",
+      "prompt": "The reply is a correction. Ask for another try, then give the question you would ask the next driver for 桜台.",
+      "models": [
+        "intro-12",
+        "bus-sakura"
+      ],
+      "feedback": "Did you request another try with もう一度 before checking again at the second door?",
+      "way": "B01-4"
+    },
+    {
+      "id": "A010",
+      "title": "Home route",
+      "prompt": "Recall the original four-beat town. Get the driver’s attention, ask your full question and thank the driver after a yes.",
+      "models": [
+        "bus-check",
+        "B01-last"
+      ],
+      "feedback": "Did you include the destination before 行き and close the exchange with thanks?",
+      "way": "B01-3"
+    }
+  ]
+}

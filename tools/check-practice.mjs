@@ -1,3 +1,4 @@
+import {referenceTimes,referencePractice} from './check-course-fixtures.mjs'
 import assert from 'node:assert/strict'
 import {mkdir, writeFile} from 'node:fs/promises'
 
@@ -54,6 +55,7 @@ export async function checkPractice(browser,engine,base,serveMedia, classicBase 
   }
   async function compare(step,widths=[390,1280]) {
     await both(rendered)
+    if (!reference && family==='arrival' && step!=='menu') await referencePractice(pages[0].page)
     for (const width of widths) {
       const name = 'practice-'+family+'-'+step+'-'+width
       const [classic,angular] = await both(async (page,view)=>{
@@ -196,12 +198,9 @@ export async function checkPractice(browser,engine,base,serveMedia, classicBase 
     })
 
     // Visit the session menu and launch the next package through its audio lesson.
+    if (!reference) await referenceTimes(pages[0].page)
     await button('All sessions')
     await both(async page=>assert.match(await page.locator('.ar-route .ar-finished').innerText(),/Swap roles/))
-    // The approved menu predates the Five vowels recording.
-    if (!reference) await pages[0].page.locator('.ar-stopname').filter({hasText:'Five vowels'}).locator('span').evaluate(el=>{
-      el.textContent=el.textContent.replace('About 5 min','About 8 min')
-    })
     await compare('menu')
     await both(page=>page.route('**/packages/B01-E01-S009.js*',route=>route.abort(),{times:1}))
     await click('.ar-route button:has-text("The badge mix-up")')

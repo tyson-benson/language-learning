@@ -1,0 +1,154 @@
+{
+  "id": "C07",
+  "topics": [
+    "names",
+    "questions"
+  ],
+  "way": "hello",
+  "title": "Coffee for you",
+  "summary": "Decide whether to greet back or introduce yourself.",
+  "file": "07-your-turn.mp3",
+  "duration": 26.37,
+  "audioRevision": "9ba882e7573e",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "Emi hands you a coffee. You’ve already met, so a simple hello will do.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 4.67,
+      "who": "Emi",
+      "text": "こんにちは。",
+      "reading": "Konnichiwa.",
+      "model": "emiHello",
+      "timings": {
+        "natural": [
+          [
+            85,
+            825
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            1320
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1710
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "こ"
+        ],
+        [
+          305,
+          "ん"
+        ],
+        [
+          620,
+          "に"
+        ],
+        [
+          1005,
+          "ち"
+        ],
+        [
+          1280,
+          "は"
+        ],
+        [
+          1630,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "who": "Your turn",
+      "text": "Return the greeting.",
+      "id": "Q003",
+      "at": 5.94
+    },
+    {
+      "who": "Tom",
+      "text": "The person beside you is new. Turn to them and give your name as well.",
+      "id": "Q004",
+      "at": 8.74
+    },
+    {
+      "who": "Your turn",
+      "text": "Greet the new visitor and give your name.",
+      "id": "Q005",
+      "at": 12.85
+    },
+    {
+      "who": "Ellie",
+      "text": "Nice. There’s a slip under the tray. Two handwritten names, and a pair of printed badges. Keep those names in mind as we listen again.",
+      "id": "Q006",
+      "at": 17.85
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.coffee",
+      "at": 0,
+      "alt": "Emi greets you as she sets down a tray with two cups of coffee."
+    },
+    {
+      "art": "station.turn",
+      "at": 5.94,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.tom",
+      "at": 8.74,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.turn",
+      "at": 12.85,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.desk",
+      "at": 17.85,
+      "alt": "Three name badges on the desk read ミキ, エミ and ユキ from left to right."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "07-your-turn-clear.mp3",
+      "duration": 26.97,
+      "audioRevision": "55dccfe030e5",
+      "at": [
+        0.16,
+        4.67,
+        6.54,
+        9.34,
+        13.45,
+        18.45
+      ]
+    },
+    "practice": {
+      "file": "07-your-turn-practice.mp3",
+      "duration": 27.56,
+      "audioRevision": "28d3be04419c",
+      "at": [
+        0.16,
+        4.67,
+        7.13,
+        9.93,
+        14.04,
+        19.04
+      ]
+    }
+  }
+}

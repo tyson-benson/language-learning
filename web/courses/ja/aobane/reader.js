@@ -14,7 +14,7 @@ const SessionPackages = (() => {
     const {sequence,chapters} = payload
     const owner = CourseReader.sessions.get(id)
     const lesson = stationAudio.find(row=>row.sessionId===id)
-    if ((arrivals[owner.index].kind==='sequence')!==!!sequence?.steps?.length ||
+    if ((owner.kind==='arrival' && arrivals[owner.index].kind==='sequence')!==!!sequence?.steps?.length ||
         chapters?.length!==lesson?.summary.length)
       throw Error('Incomplete lesson package '+id)
     if (sequence) {
@@ -200,14 +200,14 @@ const CourseReader = (() => {
   for (const [alias,owner] of Object.entries(courseMap.aliases))
     if (alias.startsWith('lesson:') && !withAudio.has(owner))
       throw Error('Unresolved lesson alias '+alias)
-  for (const id of Object.keys(sessionRevisions)) {
-    const owner = sessions.get(id)
-    if (owner?.kind!=='arrival' || (!withAudio.has(id) && arrivals[owner.index].kind!=='sequence'))
-      throw Error('Orphaned lesson package '+id)
-  }
-  for (const row of arrivals)
-    if ((row.kind==='sequence' || withAudio.has(row.sessionId)) && !sessions.get(row.sessionId).packageId)
-      throw Error('Missing lesson package '+row.sessionId)
+  // A recorded scene keeps the pilot's native practice. Only full audio
+  // lessons and sequences have lazy packages, never the short dialogues.
+  const packaged = new Set(stationAudio.map(lesson=>lesson.sessionId))
+  for (const row of arrivals) if (row.kind==='sequence') packaged.add(row.sessionId)
+  for (const id of Object.keys(sessionRevisions))
+    if (!packaged.has(id)) throw Error('Orphaned lesson package '+id)
+  for (const id of packaged)
+    if (!sessions.get(id)?.packageId) throw Error('Missing lesson package '+id)
 
   function delivery(track,{scene,examples}) {
     return track.versions?.guided ? examples : track.versions ? scene : 'natural'

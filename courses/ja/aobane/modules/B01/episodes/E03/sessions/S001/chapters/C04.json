@@ -1,0 +1,505 @@
+{
+  "id": "C04",
+  "topics": [
+    "requests",
+    "questions"
+  ],
+  "way": "B01-3",
+  "title": "Get the driver’s attention",
+  "summary": "Reuse a familiar opening in a new setting.",
+  "file": "04-listen.mp3",
+  "duration": 23.09,
+  "audioRevision": "35f94f529b9a",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "When Emi needed a name repeated, she started with a little apology. Listen for the same opening here.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 6.3,
+      "model": "intro-12",
+      "who": "Emi",
+      "text": "すみません。もう一度お願いします。",
+      "reading": "Sumimasen. Mō ichido onegai shimasu.",
+      "timings": {
+        "natural": [
+          [
+            100,
+            1192
+          ],
+          [
+            1272,
+            1477
+          ],
+          [
+            1477,
+            1807
+          ],
+          [
+            1807,
+            2737
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            1368
+          ],
+          [
+            1814,
+            2049
+          ],
+          [
+            2049,
+            2757
+          ],
+          [
+            2914,
+            3884
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            1240
+          ],
+          [
+            1910,
+            2140
+          ],
+          [
+            2140,
+            2875
+          ],
+          [
+            3170,
+            4260
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "す"
+        ],
+        [
+          260,
+          "み"
+        ],
+        [
+          460,
+          "ま"
+        ],
+        [
+          640,
+          "せ"
+        ],
+        [
+          910,
+          "ん"
+        ],
+        [
+          1160,
+          null
+        ],
+        [
+          1830,
+          "も"
+        ],
+        [
+          1950,
+          "う"
+        ],
+        [
+          2060,
+          "い"
+        ],
+        [
+          2320,
+          "ち"
+        ],
+        [
+          2500,
+          "ど"
+        ],
+        [
+          2795,
+          null
+        ],
+        [
+          3090,
+          "お"
+        ],
+        [
+          3190,
+          "ね"
+        ],
+        [
+          3370,
+          "が"
+        ],
+        [
+          3490,
+          "い"
+        ],
+        [
+          3580,
+          "し"
+        ],
+        [
+          3720,
+          "ま"
+        ],
+        [
+          3930,
+          "す"
+        ],
+        [
+          4180,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "at": 9.427,
+      "who": "Ren",
+      "text": "すみません。青羽行きですか。",
+      "reading": "Sumimasen. Aobane-yuki desu ka?",
+      "model": "bus-check",
+      "timings": {
+        "natural": [
+          [
+            110,
+            699
+          ],
+          [
+            1225,
+            1633
+          ],
+          [
+            1633,
+            1829
+          ],
+          [
+            1829,
+            1996
+          ],
+          [
+            2013,
+            2217
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            843
+          ],
+          [
+            1469,
+            1873
+          ],
+          [
+            1873,
+            2125
+          ],
+          [
+            2125,
+            2280
+          ],
+          [
+            2311,
+            2535
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            784
+          ],
+          [
+            1400,
+            1829
+          ],
+          [
+            1829,
+            2066
+          ],
+          [
+            2066,
+            2213
+          ],
+          [
+            2228,
+            2444
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "す"
+        ],
+        [
+          186,
+          "み"
+        ],
+        [
+          298,
+          "ま"
+        ],
+        [
+          432,
+          "せ"
+        ],
+        [
+          556,
+          "ん"
+        ],
+        [
+          704,
+          null
+        ],
+        [
+          1320,
+          "あ"
+        ],
+        [
+          1427,
+          "お"
+        ],
+        [
+          1552,
+          "ば"
+        ],
+        [
+          1648,
+          "ね"
+        ],
+        [
+          1749,
+          "ゆ"
+        ],
+        [
+          1902,
+          "き"
+        ],
+        [
+          1986,
+          "で"
+        ],
+        [
+          2072,
+          "す"
+        ],
+        [
+          2148,
+          "か"
+        ],
+        [
+          2364,
+          null
+        ]
+      ],
+      "id": "Q003"
+    },
+    {
+      "who": "Tom",
+      "text": "This time Ren is getting someone’s attention. What if the driver is already looking at me?",
+      "id": "Q004",
+      "at": 12.064
+    },
+    {
+      "at": 17.144,
+      "who": "Ren",
+      "text": "青羽行きですか。",
+      "reading": "Aobane-yuki desu ka?",
+      "model": "bus-short",
+      "timings": {
+        "natural": [
+          [
+            110,
+            517
+          ],
+          [
+            517,
+            723
+          ],
+          [
+            723,
+            882
+          ],
+          [
+            907,
+            1126
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            652
+          ],
+          [
+            652,
+            965
+          ],
+          [
+            965,
+            1182
+          ],
+          [
+            1218,
+            1436
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            722
+          ],
+          [
+            722,
+            1020
+          ],
+          [
+            1020,
+            1223
+          ],
+          [
+            1247,
+            1469
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "あ"
+        ],
+        [
+          195,
+          "お"
+        ],
+        [
+          412,
+          "ば"
+        ],
+        [
+          533,
+          "ね"
+        ],
+        [
+          642,
+          "ゆ"
+        ],
+        [
+          840,
+          "き"
+        ],
+        [
+          940,
+          "で"
+        ],
+        [
+          1064,
+          "す"
+        ],
+        [
+          1167,
+          "か"
+        ],
+        [
+          1389,
+          null
+        ]
+      ],
+      "id": "Q005"
+    },
+    {
+      "who": "Your turn",
+      "text": "Ask the shorter question.",
+      "id": "Q006",
+      "at": 18.69
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.noise",
+      "at": 0,
+      "alt": "Emi cups her ear as Ren speaks and a red and cream bus pulls up behind them."
+    },
+    {
+      "art": "station.emi",
+      "at": 6.3,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.sign",
+      "at": 9.427,
+      "alt": "Ren holds the route map and gestures towards a bus with 青羽行き above its windscreen."
+    },
+    {
+      "art": "station.tom",
+      "at": 12.064,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.ren",
+      "at": 17.144,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.turn",
+      "at": 18.69,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "04-listen-clear.mp3",
+      "duration": 25.205,
+      "audioRevision": "345f5d45d63b",
+      "at": [
+        0.16,
+        6.3,
+        10.704,
+        13.764,
+        18.844,
+        20.805
+      ]
+    },
+    "practice": {
+      "file": "04-listen-practice.mp3",
+      "duration": 26.123,
+      "audioRevision": "b64cfb51cd1d",
+      "at": [
+        0.16,
+        6.3,
+        11.28,
+        14.449,
+        19.529,
+        21.723
+      ]
+    },
+    "guided": {
+      "file": "04-listen-guided.mp3",
+      "duration": 25.438,
+      "audioRevision": "1f9112f4ad9c",
+      "at": [
+        0.16,
+        6.3,
+        10.704,
+        13.764,
+        18.844,
+        21.038
+      ],
+      "takes": [
+        "clear",
+        "clear",
+        "practice"
+      ]
+    }
+  }
+}

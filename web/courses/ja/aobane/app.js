@@ -345,16 +345,19 @@ function pilotActivity(s,d,phrase,reply) {
     reply:step===2?reply:undefined}
  }
  if(step===3)return {kind:'speaking',prompt:s.speak,model:slotId(idx,'answer')}
- return {kind:'complete',summary:pilotSummary(d),checkpoint:courseMap.byId.get(s.moduleId).module.checkpoint}
+ return {kind:'complete',summary:pilotSummary(d),checkpoint:courseMap.byId.get(s.moduleId).module.checkpoint,
+  next:followingActivity(s)}
 }
 function lesson(){
  const s=scenes[idx],d=db.sessions[idx]
  const {phrase,listen:reply}=lessonAudio[s.ref]
+ const audio=[...audioLessons.values()].find(lesson=>lesson.practice===s.ref && !lesson.short)
  if(step===0)lessonPlayer.warm([phrase])
  if(step===2)lessonPlayer.warm([slotId(idx,'listen')])
  if(step===3)lessonPlayer.warm(['reply','answer','last'].map(slot=>slotId(idx,slot)))
  renderPractice('pilot',{
   level:levels[sceneLevel(idx)],ref:s.moduleId,context:s.audioRef ?? s.ref,episode:s.ep,title:s.title,subtitle:s.title2,step,
+  audio:audio ? {label:lessonLabel(audio.id),open:()=>openLesson(true,audio.id)} : undefined,
   links:practiceReferences(pilotTopics[s.ref]),activity:pilotActivity(s,d,phrase,reply),
   leave:()=>go('learn'),review:()=>go('review'),move,play:speakSlot,listen,markTranscript,
   choose:gradeChoice,record:recordClip,markModel,turn:pilotTurn,rate:rateSpeech

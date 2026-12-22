@@ -1,0 +1,574 @@
+{
+  "id": "C06",
+  "topics": [
+    "beats",
+    "katakana"
+  ],
+  "way": "ren",
+  "title": "Point out Ren",
+  "summary": "Hear what Emi adds after Ren’s name.",
+  "file": "06-speak.mp3",
+  "duration": 27.165,
+  "audioRevision": "de0dbaba6e66",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "Now listen for the two extra beats Emi puts after Ren’s name when she introduces him.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 5.29,
+      "model": "intro-8",
+      "timings": {
+        "clear": [
+          [
+            120,
+            830
+          ],
+          [
+            830,
+            1095
+          ],
+          [
+            1346,
+            1750
+          ],
+          [
+            1750,
+            2040
+          ],
+          [
+            2040,
+            2485
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            882
+          ],
+          [
+            882,
+            1142
+          ],
+          [
+            1635,
+            2232
+          ],
+          [
+            2232,
+            2602
+          ],
+          [
+            2602,
+            3052
+          ]
+        ],
+        "natural": [
+          [
+            35,
+            451
+          ],
+          [
+            451,
+            700
+          ],
+          [
+            745,
+            985
+          ],
+          [
+            985,
+            1280
+          ],
+          [
+            1280,
+            1605
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "こ"
+        ],
+        [
+          294,
+          "ち"
+        ],
+        [
+          548,
+          "ら"
+        ],
+        [
+          802,
+          "は"
+        ],
+        [
+          1062,
+          null
+        ],
+        [
+          1555,
+          "レ"
+        ],
+        [
+          1854,
+          "ン"
+        ],
+        [
+          2152,
+          "さ"
+        ],
+        [
+          2337,
+          "ん"
+        ],
+        [
+          2522,
+          "で"
+        ],
+        [
+          2747,
+          "す"
+        ],
+        [
+          2972,
+          null
+        ]
+      ],
+      "who": "Emi",
+      "text": "こちらはレンさんです。",
+      "reading": "Kochira wa Ren-san desu.",
+      "id": "Q002"
+    },
+    {
+      "who": "Tom",
+      "text": "And when he speaks for himself?",
+      "id": "Q003",
+      "at": 7.34
+    },
+    {
+      "at": 9.24,
+      "who": "Ren",
+      "text": "レンです。",
+      "reading": "Ren desu.",
+      "model": "renName",
+      "timings": {
+        "natural": [
+          [
+            85,
+            280
+          ],
+          [
+            280,
+            610
+          ]
+        ],
+        "clear": [
+          [
+            85,
+            510
+          ],
+          [
+            510,
+            845
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            620
+          ],
+          [
+            620,
+            1040
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "レ"
+        ],
+        [
+          255,
+          "ン"
+        ],
+        [
+          540,
+          "で"
+        ],
+        [
+          670,
+          "す"
+        ],
+        [
+          960,
+          null
+        ]
+      ],
+      "id": "Q004"
+    },
+    {
+      "who": "Ellie",
+      "text": "Emi adds a polite title after his name. Ren leaves it off his own. Follow her gesture and say the whole introduction after her.",
+      "id": "Q005",
+      "at": 10.295
+    },
+    {
+      "at": 18.065,
+      "model": "intro-8",
+      "timings": {
+        "clear": [
+          [
+            120,
+            830
+          ],
+          [
+            830,
+            1095
+          ],
+          [
+            1346,
+            1750
+          ],
+          [
+            1750,
+            2040
+          ],
+          [
+            2040,
+            2485
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            882
+          ],
+          [
+            882,
+            1142
+          ],
+          [
+            1635,
+            2232
+          ],
+          [
+            2232,
+            2602
+          ],
+          [
+            2602,
+            3052
+          ]
+        ],
+        "natural": [
+          [
+            35,
+            451
+          ],
+          [
+            451,
+            700
+          ],
+          [
+            745,
+            985
+          ],
+          [
+            985,
+            1280
+          ],
+          [
+            1280,
+            1605
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "こ"
+        ],
+        [
+          294,
+          "ち"
+        ],
+        [
+          548,
+          "ら"
+        ],
+        [
+          802,
+          "は"
+        ],
+        [
+          1062,
+          null
+        ],
+        [
+          1555,
+          "レ"
+        ],
+        [
+          1854,
+          "ン"
+        ],
+        [
+          2152,
+          "さ"
+        ],
+        [
+          2337,
+          "ん"
+        ],
+        [
+          2522,
+          "で"
+        ],
+        [
+          2747,
+          "す"
+        ],
+        [
+          2972,
+          null
+        ]
+      ],
+      "who": "Emi",
+      "text": "こちらはレンさんです。",
+      "reading": "Kochira wa Ren-san desu.",
+      "id": "Q006"
+    },
+    {
+      "who": "Your turn",
+      "text": "Introduce Ren to the visitor.",
+      "id": "Q007",
+      "at": 20.115
+    },
+    {
+      "at": 25.115,
+      "model": "intro-8",
+      "timings": {
+        "clear": [
+          [
+            120,
+            830
+          ],
+          [
+            830,
+            1095
+          ],
+          [
+            1346,
+            1750
+          ],
+          [
+            1750,
+            2040
+          ],
+          [
+            2040,
+            2485
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            882
+          ],
+          [
+            882,
+            1142
+          ],
+          [
+            1635,
+            2232
+          ],
+          [
+            2232,
+            2602
+          ],
+          [
+            2602,
+            3052
+          ]
+        ],
+        "natural": [
+          [
+            35,
+            451
+          ],
+          [
+            451,
+            700
+          ],
+          [
+            745,
+            985
+          ],
+          [
+            985,
+            1280
+          ],
+          [
+            1280,
+            1605
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "こ"
+        ],
+        [
+          294,
+          "ち"
+        ],
+        [
+          548,
+          "ら"
+        ],
+        [
+          802,
+          "は"
+        ],
+        [
+          1062,
+          null
+        ],
+        [
+          1555,
+          "レ"
+        ],
+        [
+          1854,
+          "ン"
+        ],
+        [
+          2152,
+          "さ"
+        ],
+        [
+          2337,
+          "ん"
+        ],
+        [
+          2522,
+          "で"
+        ],
+        [
+          2747,
+          "す"
+        ],
+        [
+          2972,
+          null
+        ]
+      ],
+      "who": "Emi",
+      "text": "こちらはレンさんです。",
+      "reading": "Kochira wa Ren-san desu.",
+      "id": "Q008"
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.meet",
+      "at": 0,
+      "alt": "Emi bows slightly and Ren smiles in greeting beside the bus map."
+    },
+    {
+      "art": "station.emi",
+      "at": 5.29,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.tom",
+      "at": 7.34,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.ren",
+      "at": 9.24,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.ellie",
+      "at": 10.295,
+      "alt": "Ellie holds up two fingers as she counts the beats of Ren’s name."
+    },
+    {
+      "art": "station.meet",
+      "at": 18.065,
+      "alt": "Emi bows slightly and Ren smiles in greeting beside the bus map."
+    },
+    {
+      "art": "station.turn",
+      "at": 20.115,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.meet",
+      "at": 25.115,
+      "alt": "Emi bows slightly and Ren smiles in greeting beside the bus map."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "06-speak-clear.mp3",
+      "duration": 30.46,
+      "audioRevision": "6fdf0d3e916e",
+      "at": [
+        0.16,
+        5.29,
+        8.325,
+        10.225,
+        11.62,
+        19.39,
+        22.425,
+        27.425
+      ]
+    },
+    "practice": {
+      "file": "06-speak-practice.mp3",
+      "duration": 33.156,
+      "audioRevision": "f96c9fb83397",
+      "at": [
+        0.16,
+        5.29,
+        9.092,
+        10.992,
+        12.782,
+        20.552,
+        24.354,
+        29.354
+      ]
+    },
+    "guided": {
+      "file": "06-speak-guided.mp3",
+      "duration": 29.902,
+      "audioRevision": "68f7418486c9",
+      "at": [
+        0.16,
+        5.29,
+        8.325,
+        10.225,
+        11.28,
+        19.05,
+        22.852,
+        27.852
+      ],
+      "takes": [
+        "clear",
+        "natural",
+        "practice",
+        "natural"
+      ]
+    }
+  }
+}
