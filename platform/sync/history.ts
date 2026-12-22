@@ -5,6 +5,7 @@ import {activityStore, pendingDevices} from './activity-store.ts'
 import type {Schedule} from './device.ts'
 import {deviceKey} from './device-key.ts'
 import {accountSync} from './http.ts'
+import {studyFiles} from './study-files.ts'
 import {additionalDue} from './study-snapshot.ts'
 import {studyWindow, type Study} from './study-window.ts'
 import {project} from './projection.ts'
@@ -75,7 +76,8 @@ export async function showHistory(host:HTMLElement, identity:Identity, learnerId
   preview.dataset.historyPreview = ''
   const actions = document.createElement('div')
   actions.className = 'tools'
-  host.replaceChildren(state,summary,status,preview,actions)
+  const files = document.createElement('div')
+  host.replaceChildren(state,summary,status,preview,actions,files)
 
   const scope = {learnerId,language:course.language,courseId:course.courseId}
   let connection:AbortController | undefined
@@ -119,11 +121,13 @@ export async function showHistory(host:HTMLElement, identity:Identity, learnerId
     preview.hidden = !proposed || !account
     if (!proposed) preview.textContent = ''
     actions.replaceChildren()
+    files.replaceChildren()
     if (account && proposed) {
       button('Copy guest activity',()=>void run('Copying guest activity…',copy),true)
       button('Cancel',()=>{ proposed = undefined; render() })
     } else if (account) {
-      if (study) {
+      if (study && client) {
+        files.append(studyFiles(study,client,Learning.nextReview))
         button('Study with account',()=>void run('Opening lesson…',()=>start(study,false)),true)
         button('Review account cards',()=>void run('Opening reviews…',()=>start(study,true)),true)
       }

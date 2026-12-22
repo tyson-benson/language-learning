@@ -1,11 +1,11 @@
 import {observations, type Action, type Snapshot} from '../guest-events.ts'
-import type {Language} from '../profile/model.ts'
+import type {Language, Profile} from '../profile/model.ts'
 import type {openActivity} from './activity.ts'
 import {SyncError} from './protocol.ts'
 import {studySnapshot, type StudyContext} from './study-snapshot.ts'
 
 type Client = Awaited<ReturnType<typeof openActivity>>
-export type Study = {context:StudyContext; settings():Language | undefined}
+export type Study = {context:StudyContext; settings():Language | undefined; profile():Profile | undefined}
 
 // The dialog retains the authenticated transport. The course gets only a
 // disposable projection and an evidence sink, never the token or guest store.

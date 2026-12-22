@@ -358,3 +358,27 @@ test('an earlier acknowledgement cannot send or discard a second batch awaiting 
   assert.deepEqual(store.read().value.receiptIds,[reader+':1',reader+':2'])
   assert.equal(store.read().value.queue.size,0)
 })
+
+test('only a synced open session can expose a detached copy of the baseline and confirmed journal',async t=>{
+  const {open} = fixture(t)
+  const {client,login} = await open()
+  assert.throws(()=>client.studySource())
+  await client.sync()
+  assert.deepEqual(client.studySource().events,[])
+  const imported = source('12-34',review)
+  imported.baseline.reviewCount = 2
+  await client.setOnline(false)
+  await client.copy(imported)
+  assert.throws(()=>client.studySource())
+  await client.setOnline(true)
+  const file = client.studySource()
+  assert.deepEqual(file.scope,scope)
+  assert.deepEqual(file.baseline,{...scope,completed:[],cards:[card],reviewCount:2})
+  assert.equal(file.events.length,1)
+  file.events[0].grade = 0
+  file.baseline.cards.length = 0
+  assert.equal(client.studySource().events[0].grade,2)
+  assert.deepEqual(client.studySource().baseline.cards,[card])
+  login.abort()
+  assert.throws(()=>client.studySource())
+})

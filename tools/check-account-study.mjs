@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
+import Learning from '../web/shared/platform.js'
+import {readStudy} from '../platform/sync/portable.ts'
 import {Replica} from '../platform/sync/replica.ts'
 import {studyPage} from './account-page.mjs'
 
@@ -143,6 +146,28 @@ export async function checkAccountStudy({browser,phone,serve,html,webOrigin,apiO
         await page.evaluate(()=>window.dispatchEvent(new Event('online')))
         await rated
         await back()
+        await totals.filter({hasText:recovered}).waitFor()
+        const panel = page.locator('details').filter({has:page.getByText('Study files',{exact:true})})
+        await press(panel.locator('summary'))
+        const [download] = await Promise.all([page.waitForEvent('download'),click('Download account study')])
+        const buffer = await readFile(await download.path())
+        const text = buffer.toString('utf8')
+        assert.doesNotMatch(text,/reader-|guest:|"learnerId"|"receiptIds"|"ticket"|"authorization"/i)
+        const archive = readStudy(text,Learning.nextReview)
+        assert.equal(archive.courses.length,1)
+        assert.equal(archive.profile.enrolments.length,3)
+        const [course] = archive.courses
+        assert.equal(course.courseId,scope.courseId)
+        assert.equal(course.progress.reviewCount,reviews)
+        assert.equal(course.progress.practice.get(sessionId).turnId,'T002')
+        assert.equal(course.progress.due.length,0)
+        const inspect = data=>panel.locator('input[type=file]').setInputFiles({
+          buffer:data,name:'study.json',mimeType:'application/json'})
+        await inspect(buffer)
+        await panel.getByRole('status').filter({hasText:'Reviews '+reviews}).waitFor()
+        await inspect(Buffer.from('{"version":1}'))
+        await panel.getByText(/Could not read this study file/).waitFor()
+        assert.deepEqual(await guest(),before)
         await totals.filter({hasText:recovered}).waitFor()
         await click('Sign out')
       } else {
