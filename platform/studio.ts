@@ -24,7 +24,20 @@ export interface CourseReader {
   tracks: readonly Track[]
   sessions(track: string): readonly Session[]
 }
+export type StudyTool = 'plan' | 'dictionary' | 'conversation' | 'insights'
 export interface ProgressService {
+  downloadJson?(name: string, json: string): void
+  openTool?(tool: StudyTool): void
+  preferences?(): import('./evidence.ts').StudyPreferences
+  evidence?(): Promise<import('./evidence.ts').StudyEvidence | undefined>
+  wordAudio?(): {
+    play(model: string, slot: number, done: (error: boolean) => void, slow?: boolean): void
+    close(): void
+  }
+  conversationClip?(id: string): string | undefined
+  conversationMic?(render: (take: {
+    phase: 'idle' | 'requesting' | 'recording' | 'stopping'; url: string; message: string
+  }) => void): {toggle(): Promise<void>; clear(): void}
   currentTrack(): string
   lastSession(track: string): string | undefined
   hasReadingProgress?(track: string): boolean

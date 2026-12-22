@@ -1,3 +1,4 @@
+import {observePractice} from './practice-clock.ts'
 import {baseline, capture, validateEvent, type Action, type Course, type Snapshot, type Stamp} from './guest-events.ts'
 import {replayLearning, type LearningEvent, type LegacySummary} from './learning-events.ts'
 
@@ -208,6 +209,7 @@ export async function openGuestStore(store: Store, course: Course): Promise<Wrap
   const undoKey = key + '.before-restore'
   const migrationKey = key + '.before-journal'
   const link = await connect(key)
+  const clock = observePractice()
   let mirrored = link?.raw
   let hasBaseline = link?.hasBaseline ?? false
   let confirmed = 0
@@ -312,8 +314,11 @@ export async function openGuestStore(store: Store, course: Course): Promise<Wrap
           (!link || (hasBaseline && mirrored===expected)) &&
           JSON.stringify(withoutStamp(previous))===JSON.stringify(withoutStamp(snapshot))) return true
       stamp.revision++
-      if (reset) stamp.resetAt = stamp.revision
-      const events = capture(reset ? undefined : previous,snapshot,stamp,course,actions)
+      if (reset) {
+        stamp.resetAt = stamp.revision
+        clock?.reset()
+      }
+      const events = capture(reset ? undefined : previous,snapshot,stamp,course,actions,clock?.measure)
       const work = appendPending(reset ? {events:[]} : batch,events,confirmed)
       if (!hasBaseline || (stamp.resetAt ?? 0)>committedReset) {
         const initial = !reset && previous?.progressIds ? previous : snapshot
@@ -478,6 +483,7 @@ export async function openGuestStore(store: Store, course: Course): Promise<Wrap
           } else replace()
           // Old pagehide handlers must not save the obsolete in-memory lesson.
           state = 'closed'
+          clock?.close()
           link?.db.close()
         } catch (error) {
           if (staged) rollback()
@@ -513,7 +519,12 @@ export async function openGuestStore(store: Store, course: Course): Promise<Wrap
     save: (value,actions) => commit(value,false,actions),
     reset: value => commit(value, true),
     flush: () => pending,
-    async close() { await pending; state = 'closed'; link?.db.close() },
+    async close() {
+      await pending
+      state = 'closed'
+      clock?.close()
+      link?.db.close()
+    },
     async backup() {
       await pending
       if (!current() || !previous) throw Error('No verified local progress to export')

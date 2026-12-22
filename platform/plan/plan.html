@@ -1,0 +1,63 @@
+@if (revision(); as scene) {
+  <studio-conversation [studio]="studio()" [revision]="scene" (dismiss)="revision.set(undefined)" />
+} @else if (model(); as data) {
+  @let selection = edits();
+  <p>{{data.track.title}} · {{data.goal}} min goal
+    @if (data.goal !== data.daily) { of {{data.daily}} min shared }
+  </p>
+  @if (data.active) {
+    <p>{{data.active}} min of active practice logged in this course today.</p>
+  }
+  <div role="group" aria-label="Time available">
+    <button [attr.aria-pressed]="selection.mode === 'short'" (click)="change({mode:'short'})">5 min</button>
+    <button [attr.aria-pressed]="selection.mode === 'goal'" (click)="change({mode:'goal'})">{{data.active ? data.remaining + ' min left' : 'Goal · ' + data.goal + ' min'}}</button>
+    <button [attr.aria-pressed]="selection.mode === 'custom'" (click)="change({mode:'custom'})">Custom</button>
+  </div>
+  @if (selection.mode === 'custom') {
+    <label>Minutes available
+      <input #amount type="number" min="1" max="120" inputmode="numeric"
+        [value]="selection.custom || ''" (input)="change({custom:amount.valueAsNumber})">
+    </label>
+  }
+  <div class="overview">
+    <strong role="status">
+      @if (!minutes()) {
+        @if (selection.mode === 'custom') { Enter 1 to 120 whole minutes. }
+        @else if (data.goal) { Today’s goal reached. }
+        @else { Choose extra time for this language. }
+      } @else if (plan().steps.length) {
+        About {{plan().planned}} min · {{plan().steps.length}} {{plan().steps.length === 1 ? 'step' : 'steps'}}
+      } @else { No steps left in this plan. }
+    </strong>
+    <button (click)="reset()">Reset plan</button>
+  </div>
+  <ol>
+    @for (step of plan().steps; track $index; let i = $index) {
+      <li [attr.data-kind]="step.kind">
+        <div class="heading">
+          <span aria-hidden="true">{{i+1}}</span>
+          <h3>{{step.kind === 'audio' ? 'Listen · ' : ''}}{{step.title}}</h3>
+          <b>{{step.minutes}} min</b>
+        </div>
+        <p>{{step.reason}}</p>
+        <div class="edit">
+          <button class="launch" [attr.aria-label]="step.session ? step.action + ' · ' + step.title : null"
+            (click)="launch(step.kind,step.session)">{{step.action}}</button>
+          @if (options().length > 1) {
+            <button [attr.aria-label]="'Swap step ' + (i+1)" (click)="swap(i)">Swap</button>
+          }
+          <button [attr.aria-label]="'Skip step ' + (i+1)" (click)="skip(step)">Skip</button>
+        </div>
+        @if (step.revision && step.minutes >= 2) {
+          <button class="continue" (click)="revision.set(step.revision)">Revise as a conversation · 2 min</button>
+        }
+      </li>
+    }
+  </ol>
+  @if (data.next; as next) {
+    <button class="continue" (click)="launch('practice',next.id)">Continue course · {{next.title}}</button>
+  }
+  <p>Plan up to four steps at a time. Times are estimates. Reopen after each step for fresh suggestions. Edits last in this tab today.</p>
+} @else {
+  <p role="status">Checking your course progress…</p>
+}

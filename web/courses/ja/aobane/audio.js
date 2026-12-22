@@ -84,7 +84,7 @@ function setStationNoise(on) {
 
 // A recording owns its permission request, stream
 // and callbacks. Only the current take can replace the last playable result.
-const microphone = (() => {
+function createMicrophone(renderRecording) {
   const unavailable = 'Microphone unavailable. Say your answer aloud, then compare it with the model.'
   let current, url = ''
 
@@ -182,7 +182,9 @@ const microphone = (() => {
     url = ''
   }
   return {toggle, stop, clear}
-})()
+}
+// The course entry script supplies renderRecording after audio.js has loaded.
+const microphone = createMicrophone(take => renderRecording(take))
 
 function interruptRecording() {
   microphone.stop()

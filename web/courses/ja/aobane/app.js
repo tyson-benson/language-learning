@@ -194,6 +194,17 @@ const studioView = LearningShell.connect({
  clock:lessonClock, mediaURL:Learning.mediaURL, warmLesson, openLesson, openArrival, start,
  chooseTrack:index=>chooseTrack(index,false), go, read:()=>openChapter(nextChapter()),
  status(){const state=saveState();return state==='protected'?'temporary':state},
+ guestTools:progressStore.study ? undefined : {
+   async evidence(){
+     try {
+       const {events,baseline}=await progressStore.syncSource()
+       return {events,baseline}
+     }catch{return undefined}
+   },
+   wordAudio:WordGuide.wordAudio,
+   conversationClip:id=>Object.hasOwn(recordings,id) ? Learning.mediaURL(course.root+'audio/'+id+'.mp3') : undefined,
+   conversationMic:createMicrophone
+ },
  backup:progressStore.backup?.bind(progressStore),
  manage:progressStore.recovery && manageLearner,
  changeCourse(id){
@@ -255,6 +266,7 @@ function lessonLink(id) {
  } catch {}
 }
 function go(v,band=sceneLevel(db.current),reviewTrack=-1){
+ pausedReviews=new Set()
  cleanup();page=v;activeCard=null;revealed=false;level=band;filter=reviewTrack;nav()
  if (v!=='curriculum') lessonLink()
  if(v==='curriculum')map()
@@ -425,9 +437,12 @@ function cardContent(id){
 const gaps=Learning.intervals
 function cardsFor(t=-1){return Object.keys(db.cards).filter(k=>t<0||cardContent(k).track===t)}
 function due(t=-1){return cardsFor(t).filter(k=>db.cards[k].at<=Date.now()).sort((a,b)=>db.cards[a].at-db.cards[b].at)}
+// Temporary queue choices live only while Review is open. A paused card is
+// still due and still counted in every view, with its original schedule intact.
+let pausedReviews=new Set()
 function reviewSnapshot(){
  // Resolve each due card once so all six counts share a clock, even on a large deck.
- const now=Date.now(), list=[]
+ const now=Date.now(), list=[], held=[]
  const filters=['All tracks','Aobane','Anime & gaming','Snow partners','Love','Foundations']
    .map((label,i)=>({id:i-1,label,due:0}))
  let total=0,first=Infinity
@@ -438,28 +453,48 @@ function reviewSnapshot(){
    if(entry.at>now)continue
    filters[0].due++
    filters[owner+1].due++
-   if(included)list.push(id)
+   if(included){
+     if(pausedReviews.has(id))held.push(id)
+     else list.push(id)
+   }
  }
  list.sort((a,b)=>db.cards[a].at-db.cards[b].at)
  let card
- if(!list.length)lessonPlayer.clear()
+ if(!list.length){activeCard=null;revealed=false;lessonPlayer.clear()}
  else{
    activeCard=list.includes(activeCard)?activeCard:list[0]
    const c=cardContent(activeCard)
    const stage=Math.max(0,Math.min(gaps.length-1,db.cards[activeCard].stage|0))
    card={...c,id:activeCard,track:c.track===4?'Foundations':tracks[c.track].title,
-     due:list.length,interval:gaps[stage]}
+     due:list.length+held.length,interval:gaps[stage]}
    lessonPlayer.warm([c.clip])
  }
  const next=total && !card?new Date(first).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):''
- return {filter,filters,total,foundations:filter===4,card,next,revealed}
+ const queue=progressStore.study ? undefined : {
+   held,
+   draw(excluded,id=null){
+     stopAudio()
+     pausedReviews=new Set(excluded)
+     activeCard=id;revealed=false
+     review()
+   },
+   // Interleave lessons where possible without changing which cards are due.
+   rate(value){
+     if(!card || activeCard!==card.id || !revealed)return
+     const other=list.find(id=>id!==card.id && cardContent(id).ref!==card.ref)
+     grade(value,other)
+   },
+   replay(id){if(Object.hasOwn(db.cards,id))playCard(cardContent(id))},
+   stop:stopAudio
+ }
+ return {filter,filters,total,foundations:filter===4,card,next,revealed,queue}
 }
 function review(){showStudio()}
-function grade(g) {
+function grade(g,next=null) {
  if (!revealed || !activeCard) return
  stopAudio()
  const slot=activeCard
- revealed=false;activeCard=null
+ revealed=false;activeCard=next
  sessionProgress.grade(slot,g)
  nav();review()
 }

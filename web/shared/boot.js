@@ -28,7 +28,7 @@ async function bootCourse() {
   for (const href of course.styles) {
     const sheet = document.createElement('link')
     sheet.rel = 'stylesheet'
-    sheet.href = course.root + href + '?v=17'
+    sheet.href = course.root + href + '?v=18'
     document.head.append(sheet)
   }
   // Fetch course files in parallel, preserving catalogue execution order.
@@ -39,7 +39,7 @@ async function bootCourse() {
     const timer = setTimeout(() => reject(Error('Course download timed out')), 15000)
     script.onload = () => { clearTimeout(timer); resolve() }
     script.onerror = () => { clearTimeout(timer); reject(Error('Course download failed')) }
-    script.src = course.root + file + '?v=27'
+    script.src = course.root + file + '?v=28'
     document.head.append(script)
   })
   const scripts = course.scripts

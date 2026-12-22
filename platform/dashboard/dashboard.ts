@@ -17,17 +17,11 @@ export class LearnerDashboard {
   }
 
   async download() {
-    const {backup} = this.studio.progress
-    if (!backup) return
+    const {backup, downloadJson} = this.studio.progress
+    if (!backup || !downloadJson) return
     this.message.set('Preparing backup…')
     try {
-      const json = await backup()
-      const url = URL.createObjectURL(new Blob([json], {type:'application/json'}))
-      const link = document.createElement('a')
-      link.href = url
-      link.download = this.studio.reader.course.id + '-progress-' + new Date().toISOString().slice(0,10) + '.json'
-      link.click()
-      setTimeout(() => URL.revokeObjectURL(url), 30000)
+      downloadJson(this.studio.reader.course.id + '-progress', await backup())
       this.message.set('Backup prepared. Keep the downloaded file somewhere safe.')
     } catch {
       this.message.set('Backup unavailable. Check that your progress is saved on this device.')

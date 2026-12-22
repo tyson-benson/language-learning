@@ -1,4 +1,5 @@
 import {ChangeDetectorRef, Component, DestroyRef, inject, Renderer2, signal, type OnDestroy} from '@angular/core'
+import {capture} from '../dictionary/capture.ts'
 import {StudioIcon} from './icon.ts'
 import type {ClipHighlights} from './words.ts'
 import type {Entry, GuideAdapter, GuideFrame, Preferences} from './word-guide.ts'
@@ -19,6 +20,11 @@ type Anchor = {button: HTMLElement; model: string; slot: number; matches: HTMLEl
     @if (entry(); as word) {
       <div class="wg-setting">
         <span class="wg-class" [attr.data-role]="word.role">{{word.label}}</span>
+        @if (adapter.dictionary) {
+          <button type="button" data-wg="save" (click)="saveWord()" [attr.aria-disabled]="saved()">
+            <svg studioIcon="book"></svg>{{saved() ? 'Saved' : 'Save word'}}
+          </button>
+        }
         <button type="button" data-wg="close" aria-label="Close word guide" (click)="hideAndReturn()"><svg studioIcon="close"></svg></button>
       </div>
       <div class="wg-head">
@@ -35,7 +41,10 @@ type Anchor = {button: HTMLElement; model: string; slot: number; matches: HTMLEl
           <svg studioIcon="play"></svg> {{adapter.transport.practice ? 'Resume line' : 'Resume lesson'}}
         </button>
       </div>
-      <span role="status" id="wg-status">{{warning()}}</span>
+      <span role="status" id="wg-status">
+        @if (warning()) { {{warning()}} }
+        @else if (saved()) {<span style="color:var(--teal)">Saved to My words in this browser.</span>}
+      </span>
     }
   `
 })
@@ -60,6 +69,7 @@ export class WordCard implements OnDestroy {
   readonly listening = signal<string | undefined>(undefined)
   readonly canResume = signal(false)
   readonly warning = signal('')
+  readonly saved = signal(false)
 
   connect(root: HTMLElement, card: HTMLElement, clips: ClipHighlights, adapter: GuideAdapter) {
     this.root = root
@@ -164,6 +174,24 @@ export class WordCard implements OnDestroy {
     })
   }
 
+  saveWord() {
+    const {dictionary} = this.adapter
+    const current = this.active
+    const word = this.entry()
+    if (!dictionary || !current || !word || this.saved()) return
+    this.show(current.button,true)
+    try {
+      const source = dictionary.source(current.model,current.slot)
+      capture(localStorage,dictionary.language,{word,source,savedAt:Date.now()})
+      this.saved.set(true)
+      this.warning.set('')
+    } catch {
+      this.warning.set('Could not save this word. Check browser storage and try again.')
+    }
+    this.changes.detectChanges()
+    this.place()
+  }
+
   private clear() {
     window.clearTimeout(this.dismiss)
     if (!this.active) return
@@ -188,6 +216,7 @@ export class WordCard implements OnDestroy {
       this.active = {button,model,slot,matches}
       for (const match of matches) match.classList.add('wg-match')
       this.entry.set(this.adapter.entry(model,slot))
+      this.saved.set(false)
       this.warning.set('')
       this.card.hidden = false
       this.card.scrollTop = 0

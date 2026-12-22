@@ -121,7 +121,14 @@ export async function checkPlayer(browser, engine, base, serveMedia, classicBase
             box.top>=0 && box.bottom<=innerHeight && (box.top>=anchor.bottom || box.bottom<=anchor.top)
         }),'Keyboard dictionary must have focus and leave its word visible')
       }
-      const png = await card.screenshot({animations:'disabled'})
+      // Verify the new save control at its actual size and position before
+      // comparing the rest of the popover with the original dictionary.
+      if (view==='dashboard') {
+        const save = card.locator('[data-wg="save"]')
+        await save.waitFor()
+        assert.ok(await save.evaluate(el=>el.clientWidth>=44 && el.scrollWidth<=el.clientWidth+1))
+      }
+      const png = await card.screenshot({animations:'disabled',style:'#wg-card [data-wg="save"]{display:none!important}'})
       await page.keyboard.press('Escape')
       await card.waitFor({state:'hidden'})
       if (!reference || view==='dashboard')

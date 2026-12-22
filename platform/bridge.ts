@@ -8,7 +8,10 @@ import {aobane, type AobaneController} from './aobane/adapter.ts'
 import type {PlayerPage} from './player/model.ts'
 import type * as Player from './player/player.ts'
 import type {Page} from './pages.ts'
-import type {DashboardView} from './studio.ts'
+import type {DashboardView, StudyTool} from './studio.ts'
+import {capture} from './dictionary/capture.ts'
+import type {Encounter} from './dictionary/contract.ts'
+import {studyPreferences} from './evidence.ts'
 import type * as Dashboard from './shell.ts'
 import type {DialogModel} from './controls.ts'
 import type {Navigation, Status} from './frame.ts'
@@ -18,6 +21,7 @@ import type * as Shelf from './shelf/shelf.ts'
 import type * as Reader from './reader/mount.ts'
 import type {ReaderApi} from './reader/reader.ts'
 
+declare const LearningTools: typeof import('./tools.ts')
 declare const LearningGuide: typeof Guide
 declare const LearningShelf: typeof Shelf
 declare const LearningLearner: typeof Learner
@@ -31,7 +35,7 @@ declare const LearningStudy: typeof Study
 
 type Shell = Awaited<ReturnType<typeof Dashboard.start>>
 type Screen = 'dashboard' | 'player' | 'study' | 'practice' | 'reader'
-type Bundle = Screen | 'guide' | 'shelf' | 'learner' | 'verification' | 'identity'
+type Bundle = Screen | 'tools' | 'guide' | 'shelf' | 'learner' | 'verification' | 'identity'
 const tag = document.currentScript as HTMLScriptElement
 export const revision = tag.dataset['revision']
 const scripts = new Map<Bundle, Promise<void>>()
@@ -46,6 +50,7 @@ function available(name: Bundle) {
     case 'reader': return typeof LearningReader !== 'undefined' && typeof LearningReader.mount === 'function'
     case 'player': return typeof LearningPlayer !== 'undefined' && typeof LearningPlayer.mount === 'function'
     case 'practice': return typeof LearningPractice !== 'undefined' && typeof LearningPractice.mount === 'function'
+    case 'tools': return typeof LearningTools !== 'undefined' && typeof LearningTools.mount === 'function'
     case 'guide': return typeof LearningGuide !== 'undefined' && typeof LearningGuide.mount === 'function'
     case 'shelf': return typeof LearningShelf !== 'undefined' && typeof LearningShelf.mount === 'function'
     case 'learner': return typeof LearningLearner !== 'undefined' && typeof LearningLearner.mount === 'function'
@@ -93,10 +98,26 @@ export async function prepare() {
   return async () => { live = await LearningDashboard.start() }
 }
 
+function downloadJson(name: string, json: string) {
+  const url = URL.createObjectURL(new Blob([json], {type:'application/json'}))
+  try {
+    const link = document.createElement('a')
+    link.href = url
+    link.download = name + '-' + new Date().toISOString().slice(0,10) + '.json'
+    link.click()
+  } finally { setTimeout(() => URL.revokeObjectURL(url), 30000) }
+}
+
 export function connect(controller: AobaneController, currentPage: () => Page) {
   if (!live) throw Error('Missing Angular root')
   const root = live
-  root.connect(controller, aobane(controller))
+  const studio = aobane(controller)
+  if (controller.guestTools) {
+    studio.progress.downloadJson = downloadJson
+    studio.progress.preferences = () => studyPreferences(studio.reader.course.language)
+    studio.progress.openTool = openTool
+  }
+  root.connect(controller, studio)
   let timer: number | undefined
   let player: ReturnType<typeof Player.mount> | undefined
   let generation = 0
@@ -122,10 +143,25 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     return LearningDashboard.mountShelfDialog(root.app, model)
   }
 
-  async function openLearner(panel: Learner.Panel, context: Learner.Context) {
+  function openTool(tool: StudyTool) {
+    const title = {plan:'Today’s plan', dictionary:'My words', conversation:'Conversations', insights:'Study insights'}[tool]
+    void showPanel('tools', title, dialog => LearningTools.mount(root.app, dialog, studio, tool, title))
+  }
+
+  function openLearner(panel: Learner.Panel, context: Learner.Context) {
+    return showPanel('learner', panel === 'profile' ? 'Learner profile' : 'Restore progress', dialog => {
+      const authenticate = panel === 'profile' && tag.dataset['identity'] && location.protocol === 'https:'
+        ? async () => { await load('identity'); return LearningIdentity.prepare() } : undefined
+      const verify = async () => { await load('verification'); return LearningVerification }
+      return LearningLearner.mount(root.app, dialog, panel, context, verify, authenticate)
+    })
+  }
+
+  async function showPanel(bundle: 'learner' | 'tools', title: string, mount: (dialog: HTMLDialogElement) => () => void) {
     const dialog = document.createElement('dialog')
     dialog.className = 'learner-dialog'
-    dialog.setAttribute('aria-label', panel === 'profile' ? 'Learner profile' : 'Restore progress')
+    if (bundle === 'tools') dialog.classList.add('study-dialog')
+    dialog.setAttribute('aria-label', title)
     dialog.textContent = 'Loading…'
     document.body.append(dialog)
     dialog.showModal()
@@ -139,12 +175,9 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     dialog.addEventListener('close', close)
     window.addEventListener('pagehide', close)
     try {
-      await load('learner')
+      await load(bundle)
       if (!dialog.isConnected || !dialog.open) return
-      const authenticate = panel === 'profile' && tag.dataset['identity'] && location.protocol === 'https:'
-        ? async () => { await load('identity'); return LearningIdentity.prepare() } : undefined
-      const verify = async () => { await load('verification'); return LearningVerification }
-      destroy = LearningLearner.mount(root.app, dialog, panel, context, verify, authenticate)
+      destroy = mount(dialog)
     } catch {
       if (!dialog.isConnected || !dialog.open) return
       const button = document.createElement('button')
@@ -301,6 +334,7 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
   return {
     show, showPlayer, warmPlayer, showPractice, showReader, showNavigation, showStatus,
     showLoading, showFailure, openDialog, openWordGuide, openShelfDialog, openShelf, openLearner, hide, refresh,
+    saveWord: controller.guestTools ? (language: string, entry: Encounter) => capture(localStorage, language, entry) : undefined,
     get renderRecording() { return practice?.renderRecording },
     get reading() { return screen === 'reader' },
     get visible() { return screen === 'dashboard' || screen === 'study' }

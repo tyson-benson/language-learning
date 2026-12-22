@@ -27,6 +27,10 @@ export async function checkBundled(browser,engine,base,site) {
       await page.goto(entry)
       const learn = page.locator('studio-learn')
       await learn.locator('#session-title').waitFor()
+      await learn.getByRole('button',{name:'Today’s plan'}).click()
+      await page.locator('studio-plan').waitFor({state:'attached'})
+      await page.keyboard.press('Escape')
+      await page.locator('.study-dialog').waitFor({state:'detached'})
       await learn.locator('.recording').filter({hasText:'Meet Ren'}).click()
 
       const player = page.locator('studio-player .pod')

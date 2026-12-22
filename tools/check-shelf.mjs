@@ -75,7 +75,10 @@ export async function checkShelf(browser,engine,base,serveMedia, classicBase = b
           return issues
         },atBottom)
         if (updated(view)) assert.deepEqual(defects,[],name+' '+view+' layout')
-        return dialog(page).screenshot({animations:'disabled'})
+        // The pinned shelf predates the notebook. Check the new actions in
+        // checkReferenceSave and compare every legacy word and review control.
+        return dialog(page).screenshot({animations:'disabled',
+          style:'#fd-body [data-word-save]{display:none!important}'})
       })
       const match = classic.equals(angular)
       if (!match) {

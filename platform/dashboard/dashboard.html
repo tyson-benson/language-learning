@@ -35,6 +35,15 @@
   </button>
 </div>
 
+@if (studio.progress.openTool; as open) {
+  <div class="study-shortcuts" role="group" aria-label="Study tools">
+    <button aria-haspopup="dialog" (click)="open('plan')">Today’s plan</button>
+    <button aria-haspopup="dialog" (click)="open('dictionary')">My words</button>
+    <button aria-haspopup="dialog" (click)="open('conversation')">Conversations</button>
+    <button aria-haspopup="dialog" (click)="open('insights')">Study insights</button>
+  </div>
+}
+
 @if (data.audio.length) {
   <section aria-labelledby="audio-title">
     <div class="section-head"><h2 id="audio-title">Audio lessons</h2></div>

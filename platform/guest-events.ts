@@ -1,5 +1,6 @@
 // Convert observed actions and progress changes into the same portable records used by replay.
 import { validateEvent, type Delivery, type Evidence, type LearningEvent, type LegacySummary } from './learning-events.ts'
+import type {Measure} from './practice-clock.ts'
 
 export { validateEvent }
 export type Course = { id: string; language: string; revision?: string; legacyKey?: string }
@@ -134,9 +135,11 @@ export function observations(before: Snapshot | undefined, after: Snapshot, acti
 }
 
 export function capture(before: Snapshot | undefined, after: Snapshot, stamp: Stamp, course: Course,
-  actions: readonly Action[] = []): LearningEvent[] {
+  actions: readonly Action[] = [], measure?: Measure): LearningEvent[] {
   const observedNow = observations(before,after,actions)
   if (!observedNow.length) return []
+  const interval = measure?.(observedNow)
+  if (interval) observedNow.push(interval)
   const common = {...scope(stamp,course), version:1 as const, occurredAt:Date.now(),
     deviceId:stamp.id, revision:course.revision ?? 'unknown'}
   let sequence = stamp.sequence

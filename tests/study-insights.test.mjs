@@ -1,0 +1,103 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {studyInsights} from '../platform/insights/model.ts'
+
+const day = 86_400_000
+const now = Date.UTC(2026, 11, 22, 17)
+const sessions = [{id:'B01-E01-S009'}, {id:'FB02-E01-S001'}]
+const sessionId = sessions[0].id
+const scope = {learnerId:'guest:example', courseId:'ja-aobane', language:'ja'}
+const baseline = {...scope, completed:[sessionId], reviewCount:71,
+  cards:[{sessionId, cardId:'A', stage:2, dueAt:now-day}]}
+function event(sequence, ageDays, fields) {
+  return {...scope, sequence, eventId:'e'+sequence, version:1, deviceId:'tablet', sessionId,
+    occurredAt:now - ageDays * day, revision:'v1', ...fields}
+}
+function report(events, days=30, zone='UTC') {
+  return studyInsights({events, baseline}, sessions, now, days, zone, true)
+}
+
+test('insights ignore legacy totals, future activity, other learners, courses and languages', () => {
+  const result = report([
+    event(1, 1, {type:'complete', learnerId:'guest:other'}),
+    event(2, 3, {type:'active', durationMs:500, courseId:'ja-other'}),
+    event(3, 1, {type:'complete', language:'de'}),
+    event(4, -1, {type:'complete'}),
+    event(5, 0, {type:'practice', activityId:'A'})
+  ])
+  assert.equal(result.sessions,0)
+  assert.equal(result.current.count,0)
+  assert.equal(result.studyDays,0)
+  assert.equal(result.activeMs,null)
+  assert.equal(result.next,undefined)
+})
+
+test('delayed card ratings use actual elapsed gaps and a separate preceding period', () => {
+  const review = (seq,days,grade,id=sessionId) => event(seq,days,{type:'review', sessionId:id,
+    grade, cardId:'A', stage:0, dueAt:now})
+  const events = [review(1,185,2),review(2,100,2),review(3,40,1),review(4,30,0),
+    review(5,29.5,2), review(6,29,2),review(7,28,2),review(8,21,0,sessions[1].id)]
+  const result = report([...events.reverse(), ...events])
+  assert.deepEqual(result.current,{good:1, hard:0, again:1, count:2})
+  assert.deepEqual(result.previous,{good:0, hard:1, again:0, count:1})
+  assert.equal(report(events,90).current.count,3)
+  assert.equal(report(events,180).current.count,4)
+  assert.deepEqual(report(events,30,'Australia/Sydney').current, result.current)
+})
+
+test('an immediate retry cannot erase a miss or manufacture an independent success', () => {
+  const attempt = (seq,days,outcome,extra={}) => event(seq,days,
+    {type:'attempt', activityId:'A1', skillId:'listen', outcome, ...extra})
+  const events = [attempt(1,3,'miss'),attempt(2,3,'supported'),attempt(3,3,'independent'),
+    attempt(4,3,'ungraded',{skillId:'speak'}),attempt(5,2,'independent',{turnId:'T002'}),
+    attempt(6,2,'supported',{skillId:'read',sessionId:sessions[1].id}),
+    event(7,2,{type:'help',activityId:'A1',source:'transcript'})]
+  const result = report(events)
+  assert.equal(result.help.transcript,1)
+  assert.deepEqual(result.skills,[
+    {label:'Reading', total:1, independent:0, supported:1, missed:0},
+    {label:'Listening', total:2, independent:1, supported:0, missed:1}
+  ])
+  assert.equal(result.next.session.id,sessions[1].id)
+  const narrow = studyInsights({baseline,events}, sessions.slice(0,1), now,30,'UTC',false)
+  assert.equal(narrow.next.session.id,sessionId)
+  events.push(attempt(8,0,'independent'),attempt(9,0,'independent',{skillId:'read',sessionId:sessions[1].id}))
+  assert.equal(report(events).next,undefined)
+})
+
+test('time zone regroups days without changing durations, chapters or unique lessons', () => {
+  const bookmark = {type:'checkpoint',chapterId:'C1',offsetMs:300,delivery:'natural'}
+  const events = [
+    event(1,0.5,{type:'complete'}),event(2,0,{type:'complete'}),
+    event(3,0,{type:'active',durationMs:87_000}),event(4,0,bookmark),
+    event(5,0,{...bookmark,offsetMs:1000}),event(6,0,{...bookmark,delivery:'practice'}),
+    event(7,0,{type:'listen',chapterId:'C1',delivery:'natural',replay:true})
+  ]
+  const result = report([...events,...events])
+  assert.equal(result.activeMs,87_000)
+  assert.equal(result.sessions,1)
+  assert.equal(result.studyDays,1)
+  assert.deepEqual([...result.completedToday],[sessionId])
+  assert.equal(result.activeToday,87_000)
+  assert.deepEqual(result.audio,{natural:1,clear:0,practice:1,guided:0})
+  const away = report(events,30,'Australia/Sydney')
+  assert.equal(away.studyDays,2)
+  assert.equal(away.activeMs,result.activeMs)
+  assert.equal(away.sessions,result.sessions)
+  const early = [event(9,0.5,{type:'active',durationMs:23_000}),event(10,0.5,{type:'complete'})]
+  assert.equal(report(early).activeToday,23_000)
+  assert.equal(report(early,30,'Australia/Sydney').activeToday,0)
+  assert.equal(report(early,30,'Australia/Sydney').completedToday.size,0)
+})
+
+test('showing the model keeps that first self-check out of unaided successes', () => {
+  const prompt = {activityId:'speak',turnId:'T001'}
+  const help = event(1,1,{type:'help',source:'example',...prompt})
+  const response = event(2,1,{type:'attempt',skillId:'speak',outcome:'independent',...prompt})
+  const result = report([response,help])
+  assert.equal(result.skills[0].supported,1)
+  assert.equal(result.skills[0].independent,0)
+  assert.equal(result.next.session.id,sessionId)
+  const older = report([{...help, occurredAt:now-2*day},response])
+  assert.equal(older.skills[0].independent,1)
+})

@@ -48,6 +48,7 @@
   @case ('sheet') {
     <div class="fd-opts">
       <span>{{page.rows.length}} entries</span>
+      @if (page.dictionary) {<span data-word-save><svg shelfIcon="book"></svg> My words</span>}
       <button type="button" data-fd="roman" [attr.aria-pressed]="page.roman">Rōmaji</button>
     </div>
     <div class="fd-rows">
@@ -59,7 +60,15 @@
             <div><span style="display:contents" [shelfReading]="row"></span></div>
             <p>{{row.meaning}}</p>
           </div>
-          <button [shelfSave]="row"></button>
+          @if (page.dictionary) {
+            <span style="display:flex;align-items:center;gap:4px">
+              <button type="button" data-word-save data-fd="save-word" [attr.data-row]="row.index"
+                      [attr.aria-label]="'Save to My words · ' + row.jp" title="Save to My words">
+                <svg shelfIcon="book"></svg>
+              </button>
+              <button [shelfSave]="row"></button>
+            </span>
+          } @else {<button [shelfSave]="row"></button>}
         </div>
       }
     </div>

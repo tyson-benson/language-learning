@@ -104,13 +104,13 @@ const WordGuide = (() => {
         current = null
       }
     }
-    async function play(model,slot,done,highlight) {
+    async function play(model,slot,done,highlight,rate=1) {
       stop()
       const id = seq
       const [file,start,end] = clip(model,slot)
       const url = Learning.mediaURL(course.root + file)
       function followSample(clock) {
-        if (slot !== -1) return
+        if (slot !== -1 || !highlight) return
         let previous = -1
         function update() {
           if (seq !== id) return
@@ -129,7 +129,8 @@ const WordGuide = (() => {
       }
       try {
         const AudioContext = window.AudioContext || window.webkitAudioContext
-        if (AudioContext && !url.startsWith('file:') && !(location.protocol === 'file:' && course.root)) {
+        // The native player keeps the speaker’s pitch at reduced speed.
+        if (rate===1 && AudioContext && !url.startsWith('file:') && !(location.protocol === 'file:' && course.root)) {
           context ??= new AudioContext()
           await context.resume()
           if (!files.has(url)) files.set(url, fetch(url).then(r => {
@@ -154,13 +155,14 @@ const WordGuide = (() => {
         }
         // Extracted offline copies can load relative MP3s even when fetch is blocked.
         const audio = current = new Audio(url)
+        audio.playbackRate = rate
         audio.onloadedmetadata = () => { if (seq === id) audio.currentTime = start }
         audio.onplaying = () => {
           if (seq !== id) return
           clearTimeout(timer)
           if (frame) cancelAnimationFrame(frame)
-          followSample(()=>audio.currentTime)
-          timer = setTimeout(()=>finish(),Math.max(0,end-audio.currentTime)*1000)
+          followSample(()=>audio.currentTime-start)
+          timer = setTimeout(()=>finish(),Math.max(0,end-audio.currentTime)*1000/rate)
         }
         audio.onended = () => finish()
         audio.onerror = () => finish(true)
@@ -173,6 +175,38 @@ const WordGuide = (() => {
     return {play, stop, close(){stop(); context?.close(); files.clear()}}
   }
 
+  function wordAudio() {
+    const sound = pronunciation()
+    return {
+      play(model,slot,done,slow=false) {
+        const line = lines.get(model)
+        if (!line?.audio || (slot!==-1 && !line.ja[slot])) return done(true)
+        sound.play(model,slot,done,null,slow ? .75 : 1)
+      },
+      close:sound.close
+    }
+  }
+
+  function dictionary(transport) {
+    if (!db.lastSession || progressStore.study) return
+    const track = tracks[selected]
+    const session = CourseReader.sessions.get(db.lastSession?.[track.id])
+    if (!session) return
+    return {
+      language:course.language,
+      source(model,slot) {
+        const line = lines.get(model)
+        return {
+          course:course.id, track:track.title, title:session.title, session:session.id,
+          lesson:transport.practice ? session.key : session.id,
+          kind:transport.practice ? 'practice' : 'transcript',
+          model, slot, example:line.text,
+          translation:line.en.map(item=>typeof item==='string' ? item : item[0]).join('')
+        }
+      }
+    }
+  }
+
   function mount(root,transport) {
     const prefs = db.wordGuide = {
       colours:['always','off'].includes(db.wordGuide?.colours) ? db.wordGuide.colours : 'inspect',
@@ -180,7 +214,7 @@ const WordGuide = (() => {
       english:db.wordGuide?.english === true
     }
     return studioView.openWordGuide(root,{
-      preferences:prefs, transport, sound:pronunciation(),
+      preferences:prefs, transport, sound:pronunciation(), dictionary:dictionary(transport),
       save(value) { db.wordGuide = value; save() },
       entry(model,slot) {
         const word = lines.get(model).ja[slot]
@@ -201,5 +235,5 @@ const WordGuide = (() => {
       resume(){lessonPlayer.resume()}
     })
   }
-  return {mount, timed, practice, clip, roles, parts}
+  return {mount, timed, practice, clip, roles, parts, wordAudio}
 })()

@@ -16,6 +16,7 @@ type Guide = {
 }
 type Sheet = {
   screen: 'sheet'
+  dictionary: boolean
   rows: readonly (Word & {colour?: string})[]
 }
 type Skills = {
@@ -49,6 +50,11 @@ export type LessonPage = {
   selector:'studio-topic',
   imports:[ShelfHear, ShelfIcon, ShelfLinks, ShelfReading, ShelfSave],
   host:{style:'display:contents'},
+  styles:[`
+    [data-word-save]{display:inline-flex;align-items:center;justify-content:center;gap:5px;color:var(--teal)}
+    button[data-word-save]{width:40px;height:40px;border-radius:50%;background:var(--tint)}
+    button[data-word-save]:hover{background:#cde9dd}
+  `],
   templateUrl:'./lesson.html'
 })
 export class LessonComponent {

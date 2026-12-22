@@ -1,29 +1,145 @@
-import {Component, ElementRef, Injector, afterNextRender, inject, input, viewChild} from '@angular/core'
+import {Component, ElementRef, Injector, afterNextRender, inject, input, signal, viewChild} from '@angular/core'
+import {STUDIO} from '../dashboard/dashboard.ts'
 import {StudioIcon} from '../shared/icon.ts'
-import type {Rating, ReviewApi} from './model.ts'
+import type {Rating, ReviewApi, ReviewCard} from './model.ts'
+import {ReviewRun, limits} from './run.ts'
 
 @Component({
   selector: 'studio-review',
   imports: [StudioIcon],
   host: {style: 'display:contents'},
-  templateUrl: './review.html'
+  templateUrl: './review.html',
+  styles: [`
+    .pace{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:0 0 14px}
+    .pace label,.pace .link{display:inline-flex;align-items:center;gap:7px;min-height:42px;font-size:15px}
+    .pace select{font:inherit;color:var(--ink);padding:8px;background:white;border:1px solid var(--line);border-radius:9px}
+    .pace input{accent-color:var(--teal);width:18px;height:18px;margin:0}
+    .pace .small{flex-basis:100%}
+    .pause{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;align-items:center}
+    .pause .link{min-height:44px}
+    .held{padding:10px 14px;background:var(--tint);border-radius:12px;margin-bottom:14px}
+  `]
 })
 export class ReviewComponent {
   readonly api = input.required<ReviewApi>()
   private readonly injector = inject(Injector)
   private readonly nextAction = viewChild<ElementRef<HTMLButtonElement>>('nextAction')
+  private readonly studio = inject(STUDIO)
+  private readonly confirmRating = viewChild<ElementRef<HTMLButtonElement>>('confirmRating')
+  private readonly firstRating = viewChild<ElementRef<HTMLButtonElement>>('firstRating')
+  private readonly progress = this.studio.progress
+  private readonly key = 'language-learning.' + this.studio.reader.course.id + '.guest.review-limit'
+  readonly run = new ReviewRun(this.progress.preferences?.().timeZone)
+  readonly limits = limits
+  readonly loading = signal(false)
+  private loaded = false
+  localOnly = false
+  temporary = false
+  confirm = false
+  pending?: Rating
+  retry?: ReviewCard
+  retryShown = false
+  readonly names = ['Again','Hard','Good']
+
+  constructor() {
+    if (!this.progress.openTool) return
+    try { this.run.setLimit(localStorage.getItem(this.key)) } catch { this.temporary = true }
+    if (this.run.limit) void this.countToday()
+  }
+
+  private async countToday() {
+    if (this.loaded || this.loading()) return
+    this.loading.set(true)
+    try {
+      const history = await this.progress.evidence?.()
+      if (history) this.run.load(history.events)
+      else this.localOnly = true
+    } catch { this.localOnly = true }
+    this.loaded = true
+    this.loading.set(false)
+  }
+
+  setLimit(value: string) {
+    if (!this.progress.openTool) return
+    this.run.setLimit(value)
+    this.pending = undefined
+    if (this.run.limit) void this.countToday()
+    try {
+      if (this.run.limit) localStorage.setItem(this.key, String(this.run.limit))
+      else localStorage.removeItem(this.key)
+      this.temporary = false
+    } catch { this.temporary = true }
+  }
+
+  extend(event: MouseEvent) {
+    this.focusNext(event)
+    this.run.extend()
+  }
+
+  undo(event: MouseEvent) {
+    this.pending = undefined
+    this.focusNext(event, this.firstRating)
+  }
+
+  select(id: number) {
+    this.retry = undefined
+    this.pending = undefined
+    this.api().selectFilter(id)
+  }
+
+  pause(event: MouseEvent, id: string) {
+    this.focusNext(event)
+    this.run.paused.push(id)
+    this.api().queue?.draw(this.run.paused)
+  }
+
+  restore(event: MouseEvent, all: boolean) {
+    const queue = this.api().queue
+    if (!queue) return
+    this.focusNext(event)
+    this.pending = undefined
+    const id = this.run.restore(queue.held, all)
+    queue.draw(this.run.paused, id)
+  }
+
+  startRetry(event: MouseEvent) {
+    this.focusNext(event)
+    this.api().queue?.stop()
+    this.retryShown = false
+    this.retry = this.run.missed.values().next().value
+  }
+
+  endRetry(event: MouseEvent, finished: boolean) {
+    if (finished && this.retry) this.run.missed.delete(this.retry.id)
+    this.startRetry(event)
+    if (!finished) this.retry = undefined
+  }
 
   // Saving the first card replaces the Explore button while the shelf is
   // still open. Resolve the current action when the learner returns.
   readonly returnTarget = () => this.nextAction()?.nativeElement
 
-  advance(event: MouseEvent, rating?: Rating) {
-    // Reveal and grade remove the activated button. Keep keyboard users at
-    // the next action, and leave the scroll position alone on a touch reveal.
+  private focusNext(event: MouseEvent, action = this.nextAction) {
     if (event.detail === 0) {
-      afterNextRender(() => this.nextAction()?.nativeElement.focus(), {injector: this.injector})
+      afterNextRender(() => action()?.nativeElement.focus(), {injector: this.injector})
     }
-    if (rating === undefined) this.api().reveal()
-    else this.api().grade(rating)
+  }
+
+  advance(event: MouseEvent, rating?: Rating) {
+    const deck = this.api()
+    if (rating !== undefined && deck.queue && this.confirm && this.pending === undefined) {
+      this.pending = rating
+      this.focusNext(event, this.confirmRating)
+      return
+    }
+    this.focusNext(event)
+    if (this.retry) { this.retryShown = true; return }
+    if (rating === undefined) deck.reveal()
+    else if (!deck.queue) deck.grade(rating)
+    else if (deck.card && deck.revealed) {
+      this.pending = undefined
+      this.run.record(deck.card, rating === 0)
+      deck.queue.rate(rating)
+    }
   }
 }

@@ -233,11 +233,33 @@ const Shelf = (() => {
     }
     if (mode==='practice') return {...page,screen:'skills',skills:topicSkills()}
     if (mode==='sheet') return {
-      ...page,screen:'sheet',rows:s.rows.map(row=>({...word(row),colour:swatchColour(row)}))
+      ...page,screen:'sheet',dictionary:canSaveWord(),rows:s.rows.map(row=>({...word(row),colour:swatchColour(row)}))
     }
     return {
       ...page,screen:'guide',intro:s.intro,point:s.point,example:word(s.example),tip:s.tip,
       cue:topicCue(),count:s.rows.length,related:links(relatedTopics())
+    }
+  }
+
+  function canSaveWord() {
+    return !progressStore.study && !!studioView.saveWord && mode==='sheet' && !drill && !chart()
+  }
+  function saveWord(index) {
+    if (!canSaveWord()) return
+    const s = sheet()
+    const row = s?.rows[index]
+    if (!row) return
+    const [text,kana,meaning] = row
+    try {
+      studioView.saveWord(course.language,{
+        word:{text,kana,meaning,roman:F.roman(row),role:'reference',label:s.title,usage:s.point,note:s.tip},
+        source:{kind:'reference',course:course.id,reference:s.id,track:'Foundations',title:s.title,
+          example:s.example[0],translation:s.example[2]},
+        savedAt:Date.now()
+      })
+      message(text+' saved to My words in this browser.')
+    } catch {
+      message('Could not save this word. Check browser storage and try again.')
     }
   }
 
@@ -364,6 +386,7 @@ const Shelf = (() => {
       case 'kana':
         selectKana(Number(row))
         return speak(at(tile))
+      case 'save-word': return saveWord(Number(row))
       case 'save':
         F.addCard(topic,at(Number(row)))
         reviewChanged=true

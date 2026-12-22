@@ -1,0 +1,78 @@
+<p>These {{studio().reader.course.languageName}} words and notes stay in this browser. Anyone using this browser profile can see them.</p>
+@if (words().length) {
+  <div class="filters">
+    <button type="button" [attr.aria-pressed]="!archived()" (click)="filter(false)">Saved · {{savedCount()}}</button>
+    <button type="button" [attr.aria-pressed]="archived()" (click)="filter(true)">Archived · {{words().length - savedCount()}}</button>
+  </div>
+  <label>Search my words
+    <input type="search" placeholder="Word, reading, meaning, tag or note" #search
+           (input)="stop(); query.set(search.value); notice.set('')">
+  </label>
+}
+@if (error()) {<p role="alert">{{error()}}</p>}
+<div role="status">{{notice()}}</div>
+
+@for (item of matches(); track item.senseId) {
+  @let word = item.word;
+  <details>
+    <summary>
+      <span>
+        <strong [lang]="studio().reader.course.language">{{word.text}}</strong>
+        <small>@if (word.kana !== word.text) { {{word.kana}} · }{{word.roman}}</small>
+        <span class="meaning">{{word.meaning}}</span>
+        @for (tag of item.personal.tags; track tag) {<span class="tag">{{tag}}</span>}
+      </span>
+      <svg studioIcon="chev"></svg>
+    </summary>
+    <div class="entry">
+      <p><b>{{word.label}}</b> · {{word.usage}}</p>
+      <p>{{word.note}}</p>
+      @for (encounter of item.encounters; track $index) {
+        @let source = encounter.source;
+        <div class="example">
+          <small>{{source.track}} · {{source.title}}@if (source.kind==='reference') { · Topic example}</small>
+          <p [lang]="studio().reader.course.language">{{source.example}}</p>
+          <p>{{source.translation}}</p>
+          @if (available(source)) {
+            <div class="buttons">
+              @if (source.kind!=='reference' && studio().progress.wordAudio && source.course===studio().reader.course.id) {
+                @let active = playing()?.source===source ? playing()?.action : '';
+                <button type="button" (click)="play(source,'word')" [attr.aria-pressed]="active==='word'">
+                  <svg studioIcon="audio"></svg>{{active==='word' ? 'Stop' : 'Hear word'}}
+                </button>
+                @if (source.example!==word.text) {
+                  <button type="button" (click)="play(source,'line')" [attr.aria-pressed]="active==='line'">{{active==='line' ? 'Stop' : 'Hear line'}}</button>
+                  <button type="button" (click)="play(source,'slow')" [attr.aria-pressed]="active==='slow'">{{active==='slow' ? 'Stop' : 'Slow'}}</button>
+                }
+              }
+              <a class="link" [href]="sourceLink(source)" (click)="open($event,source)">Open {{source.kind==='reference' ? 'topic' : source.kind==='practice' ? 'practice' : 'lesson'}}</a>
+            </div>
+          } @else {<small>This source is no longer available.</small>}
+        </div>
+      }
+      <label>My notes<textarea #notes rows="2" [value]="item.personal.notes"></textarea></label>
+      <label>Tags <small>Separate with commas</small><input #tags [value]="item.personal.tags.join(', ')"></label>
+      <div class="buttons">
+        <button type="button" class="btn" (click)="save(item,notes.value,tags.value)">Save changes</button>
+        <button type="button" class="link" (click)="save(item,notes.value,tags.value,true)">{{archived() ? 'Restore' : 'Archive'}}</button>
+      </div>
+    </div>
+  </details>
+} @empty {
+  @if (!words().length && !error()) {
+    <div class="empty">
+      <svg studioIcon="book"></svg>
+      <h3>Save a word in context</h3>
+      <p>Choose an underlined word in a lesson transcript or practice line, then select <b>Save word</b>. Save it in another line to keep both examples together.</p>
+      <p>On a Foundations cheat sheet, select the book icon beside an entry to save it here.</p>
+    </div>
+  } @else if (words().length) {
+    <p>{{query().trim() ? 'No matches in this list.' : archived() ? 'No archived words yet.' : 'Your saved words are in the archive.'}}</p>
+  }
+}
+@if (words().length) {
+  <div class="export">
+    <button type="button" class="link" (click)="download()">Export all words as JSON</button>
+    <small>Includes your saved notes, tags and archived words. This is separate from your progress download.</small>
+  </div>
+}

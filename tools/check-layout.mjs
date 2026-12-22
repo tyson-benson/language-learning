@@ -153,12 +153,17 @@ export async function checkLayout(browser, engine, base, serveMedia, classicBase
       }
     }
     await navigate(2,'review','.flash')
+    // The release reference has no session controls. checkReviewTools checks
+    // the expanded controls and their layout in both engines.
+    await pages[1].locator('studio-review [data-review-controls]').first().waitFor()
+    const controls = await pages[1].addStyleTag({content:'studio-review [data-review-controls]{display:none!important}'})
     await compare('question',[390,1280])
     await Promise.all(pages.map(async p=>{
       await p.getByRole('button',{name:'Reveal answer'}).click()
       await p.locator('.rating').waitFor()
     }))
     await compare('answer',widths)
+    await controls.evaluate(el=>el.remove())
     await navigate(1,'curriculum','.plan-module')
     await compare('curriculum',widths)
     await Promise.all(pages.map(async p=>{
