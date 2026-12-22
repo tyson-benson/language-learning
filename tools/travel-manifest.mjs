@@ -42,10 +42,9 @@ function checkCourse(files, read) {
       for (const slide of chapter.slides) use((lesson.artPath ?? lesson.path)+slide.file, group)
     }
   }
-  for (const id of lessons) {
-    if (!audioLessons.has(id) || ![...files.values()].some(asset => asset.group === id))
-      throw Error('Missing travel lesson '+id)
-  }
+  // Another published activity may reuse every recording from one lesson.
+  // In that case its dependencies are all shared and it has no private files.
+  for (const id of lessons) if (!audioLessons.has(id)) throw Error('Missing travel lesson '+id)
 }
 
 export async function writeTravelManifest(output = 'dist/site') {

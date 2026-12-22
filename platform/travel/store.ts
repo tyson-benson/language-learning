@@ -32,7 +32,8 @@ export async function validateManifest(manifest: Manifest) {
     hashes.set(file.sha256, file)
   }
   if (paths.get('index.html')?.group !== 'shared' ||
-      !lessons.every(pack => manifest.assets.some(file => file.group === pack)) ||
+      !lessons.every(pack => manifest.assets.some(file => (file.group === pack || file.group === 'shared') &&
+        file.path.startsWith('courses/ja/aobane/lessons/' + pack + '/') && file.path.endsWith('.mp3'))) ||
       await hash(new TextEncoder().encode(JSON.stringify(manifest.assets)).buffer) !== manifest.revision) throw damaged()
 }
 
@@ -114,16 +115,17 @@ function ours(registration: ServiceWorkerRegistration) {
 }
 
 export async function readTravel(verify = false) {
-  const [current, pending, space, stored] = await Promise.all([
-    read(currentKey), read(pendingKey), available(), caches.has(cacheName)
+  const [current, pending, space, hasCache, registration] = await Promise.all([
+    read(currentKey), read(pendingKey), available(), caches.has(cacheName), navigator.serviceWorker.getRegistration('/')
   ])
+  const hasWorker = !!registration && ours(registration)
+  const stored = hasCache || hasWorker
   let invalid = new Set<string>()
   let missing: Lesson[] = []
   if (current) {
-    const registration = await navigator.serviceWorker.getRegistration('/')
     const {manifest, packs} = current
     invalid = await invalidFiles(unique(manifest, packs), verify)
-    missing = !registration?.active || !ours(registration) ? packs :
+    missing = !hasWorker || !registration.active ? packs :
       packs.filter(pack => filesFor(manifest, [pack]).some(file => invalid.has(fileKey(file))))
   }
   return {current, pending, missing, invalid, stored, available:space}
@@ -144,7 +146,7 @@ async function register(path: string, signal: AbortSignal) {
   if (existing && !ours(existing)) throw Error('Cannot register travel worker')
   const registration = await service.register('/' + path, {scope:'/', updateViaCache:'none'})
   const worker = registration.installing ?? registration.waiting ?? registration.active
-  if (!worker || !ours(registration)) throw Error('Travel worker unavailable')
+  if (worker?.scriptURL !== location.origin + '/' + path || !ours(registration)) throw Error('Travel worker unavailable')
   await new Promise<void>((resolve, reject) => {
     function check() {
       if (signal.aborted) reject(signal.reason)
@@ -179,8 +181,11 @@ async function prune(cache: Cache, ...states: (Installed | null)[]) {
 // Limit simultaneous recordings in memory. On error, stop the other requests
 // and drain any in-flight writes before releasing the cross-tab lock.
 async function transfer(cache: Cache, files: Asset[], signal: AbortSignal, saved: (bytes: number) => void) {
-  const failure = new AbortController()
-  const stop = AbortSignal.any([signal, failure.signal])
+  signal.throwIfAborted()
+  const controller = new AbortController()
+  const stop = controller.signal
+  const pause = () => controller.abort(signal.reason)
+  signal.addEventListener('abort', pause)
   const queue = files.values()
   async function run() {
     for (const file of queue) {
@@ -200,9 +205,11 @@ async function transfer(cache: Cache, files: Asset[], signal: AbortSignal, saved
   const tasks = Array.from({length:Math.min(4, files.length)}, run)
   try { await Promise.all(tasks) }
   catch (error) {
-    failure.abort()
+    controller.abort()
     await Promise.allSettled(tasks)
     throw error
+  } finally {
+    signal.removeEventListener('abort', pause)
   }
 }
 
@@ -216,14 +223,17 @@ export function install(manifest: Manifest, packs: Lesson[], signal: AbortSignal
     if (!selected.length) throw damaged()
     const target = {manifest, packs:selected}
     const files = unique(manifest, selected)
+    const space = await available()
+    const keys = await present()
+    const quota = () => new DOMException('Not enough space', 'QuotaExceededError')
+    if (space !== null && size(files.filter(file => !keys.has(fileKey(file)))) > space) throw quota()
+    const cache = await caches.open(cacheName)
+    await cache.put(pendingKey, Response.json(target))
     const invalid = await invalidFiles(files, true, signal)
     const needed = files.filter(file => invalid.has(fileKey(file)))
     const total = size(needed)
-    const space = await available()
-    if (space !== null && total > space) throw new DOMException('Not enough space', 'QuotaExceededError')
+    if (space !== null && total > space) throw quota()
     signal.throwIfAborted()
-    const cache = await caches.open(cacheName)
-    await cache.put(pendingKey, Response.json(target))
     await register(manifest.worker, signal)
     let done = 0
     progress(done, total)
@@ -251,7 +261,7 @@ export function remove(pack?: Lesson) {
     }
     // Cancelling a partially downloaded addition leaves the original packs intact.
     if (current && pending && current.manifest.revision === pending.manifest.revision &&
-        pending.packs.every(item => current.packs.includes(item))) pending = null
+        current.manifest.worker === pending.manifest.worker && pending.packs.every(item => current.packs.includes(item))) pending = null
     const cache = await caches.open(cacheName)
     if (pending?.packs.length) await cache.put(pendingKey, Response.json(pending))
     else await cache.delete(pendingKey)

@@ -120,7 +120,9 @@ async function run() {
   if (!release && !mobileOnly) await checkBundled(browser,engine,base,site)
   if (bundledOnly) {
     travelTest = true
-    await checkTravel(browser,engine,base,offline=>{ disconnected = offline })
+    const disconnect = offline => { disconnected = offline }
+    await checkTravel(browser,engine,base,disconnect)
+    if (engine === 'chromium') await checkTravel(browser,engine,base,disconnect,true)
     return
   }
   const classicBase = pinned ? await startReference() : process.env.PROTOTYPE_ORIGIN

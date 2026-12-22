@@ -5,6 +5,7 @@ import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:
 import {tmpdir} from 'node:os'
 import {dirname, join} from 'node:path'
 import {buildSite} from '../infra/build-site.cjs'
+import {validateManifest} from '../platform/travel/store.ts'
 import {filesFor} from '../platform/travel/contract.ts'
 import {writeTravelManifest} from '../tools/travel-manifest.mjs'
 
@@ -79,6 +80,20 @@ test('travel revision pins final bytes, shared dependencies and each lesson’s 
   assert.deepEqual(await writeTravelManifest(site),manifest)
   writeFileSync(join(site,'index.html'),readFileSync(join(site,'index.html'),'utf8')+'<title>Updated shell</title>')
   assert.notEqual((await writeTravelManifest(site)).revision,revision)
+})
+
+test('a newly published activity can reuse an entire lesson without duplicating its files', async t => {
+  const {site} = fixture(t)
+  const reader = join(site,root+'reader.js')
+  writeFileSync(reader,readFileSync(reader,'utf8')+
+    "\nCourseReader.audioLessons.set('rehearsal', {...lessons[1], id:'rehearsal'})")
+  const release = await writeTravelManifest(site)
+  await validateManifest(release)
+  assert.equal(release.assets.some(a=>a.group==='badge-mix-up'),false)
+  for (const pack of ['meet-ren','badge-mix-up']) {
+    const paths = filesFor(release,[pack]).map(a=>a.path)
+    assert.equal(paths.filter(p=>p===badge+'badge.mp3').length,1)
+  }
 })
 
 test('split travel packs match the generated Blob index and reject missing or mismatched uploads', async t => {

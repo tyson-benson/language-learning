@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 
 const button = (host,name)=>host.getByRole('button',{name,exact:true})
-const downloadTimeout = 300_000
 
 async function downloads(page) {
   await button(page.locator('studio-learn'),'Downloads').click()
@@ -14,6 +13,8 @@ async function install(page,setServerOffline) {
   const packs = await downloads(page)
   const all = button(packs,'Download all')
   await all.waitFor()
+  assert.equal(await page.evaluate(async()=>!!await navigator.serviceWorker.getRegistration('/')),false,
+    'Downloads must wait for the learner to opt in')
   const viewport = page.viewportSize()
   for (const width of [320,390,768,1280]) {
     await page.setViewportSize({width,height:740})
@@ -39,9 +40,13 @@ async function install(page,setServerOffline) {
     await downloads(page)
     await button(packs,'Resume').click()
   } else await all.click()
-  await packs.getByText('Ready offline',{exact:true}).nth(1).waitFor({timeout:downloadTimeout})
+  const ready = packs.getByText('Ready offline',{exact:true})
+  const failure = packs.getByRole('alert')
+  await ready.or(failure).first().waitFor({timeout:setServerOffline ? 60_000 : 300_000})
+  assert.deepEqual(await failure.allTextContents(),[],'Download all failed')
+  assert.equal(await ready.count(),2)
   await button(packs,'Verify downloads').click()
-  await packs.getByText('Downloads verified.',{exact:true}).waitFor({timeout:downloadTimeout})
+  await packs.getByText('Downloads verified.',{exact:true}).waitFor({timeout:60_000})
   const shortcut = await packs.getByRole('link',{name:'Open offline library'}).getAttribute('href')
   assert.equal(shortcut,'/?travel=1')
   await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated')
@@ -117,8 +122,7 @@ async function journal(page) {
 
 // Never intercept requests here. Closing the installing tab discards its media
 // buffers. The loopback server also cuts off requests made by the worker itself.
-export async function checkTravel(browser,engine,base,setServerOffline) {
-  const mobile = engine==='webkit'
+export async function checkTravel(browser,engine,base,setServerOffline,mobile = engine==='webkit') {
   const context = await browser.newContext({serviceWorkers:'allow',reducedMotion:'reduce',
     viewport:mobile?{width:390,height:844}:{width:1220,height:900},hasTouch:mobile,isMobile:mobile})
   context.setDefaultTimeout(15_000)
@@ -136,6 +140,7 @@ export async function checkTravel(browser,engine,base,setServerOffline) {
     const landing = await page.goto(shortcut)
     if (engine==='chromium') assert.ok(landing.fromServiceWorker(),'Offline launch bypassed the worker')
     await page.locator('studio-learn #session-title').waitFor()
+    await page.evaluate(()=>progressStore.flush())
     const lesson = await page.goto(setServerOffline ? base+'?lesson=meet-ren' : shortcut+'&lesson=meet-ren')
     if (engine==='chromium') assert.ok(lesson.fromServiceWorker(),'Deep link bypassed the worker')
     await playOffline(page)
@@ -146,6 +151,8 @@ export async function checkTravel(browser,engine,base,setServerOffline) {
     assert.equal(saved.meetRen.chapterId,'C02')
     assert.equal(saved.meetRen.delivery,'practice')
     assert.equal(saved.history,1)
+    assert.deepEqual(saved.events.filter(event=>event.type==='attempt').map(event=>event.skillId),
+      ['read','listen','speak'])
     assert.equal(saved.events.filter(event=>event.type==='complete').length,1)
     const grades = saved.events.filter(event=>event.type==='review')
     assert.deepEqual(grades.map(event=>[event.sessionId,event.cardId,event.grade]),[['B01-E01-S001','R001',2]])
@@ -183,6 +190,7 @@ export async function checkTravel(browser,engine,base,setServerOffline) {
     assert.ok(await player.locator('#pod-error').isHidden())
     if (setServerOffline) {
       // The transcript is shared, but a removed recording must not appear to play.
+      await remaining.evaluate(()=>progressStore.flush())
       await remaining.goto(shortcut+'&lesson=meet-ren')
       await player.locator('[data-control="toggle"][aria-label="Play"]').click()
       await player.locator('#pod-error').filter({hasText:'Recording unavailable offline'}).waitFor()
@@ -190,7 +198,7 @@ export async function checkTravel(browser,engine,base,setServerOffline) {
       await player.locator('#pod-lines [data-cue="2"]').waitFor()
     }
     assert.deepEqual(errors,[])
-    console.log(engine,'Travel download, offline launch, audio, practice, review, reconnect and removal passed')
+    console.log(engine,mobile ? 'mobile' : 'desktop','Travel download, offline launch, audio, practice, review, reconnect and removal passed')
   } finally {
     setServerOffline?.(false)
     await context.close()

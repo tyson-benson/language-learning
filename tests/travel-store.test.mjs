@@ -47,7 +47,7 @@ function fixture() {
   const serviceWorker = {
     getRegistration:async scope => { assert.equal(scope, '/'); return registration },
     register:async (path, options) => {
-      assert.equal(path, worker)
+      assert.match(path, /^\/travel-worker-[a-f0-9]{16}\.js$/)
       assert.equal(options.scope, '/')
       const active = Object.assign(new EventTarget(), {scriptURL:origin+path, state:'activated'})
       return registration = {scope:origin+'/', active, unregister:async () => { registration = undefined }}
@@ -107,8 +107,13 @@ test('paused downloads never become current, survive a new read and resume from 
   const {calls, files} = fixture()
   const controller = new AbortController()
   const fetch = globalThis.fetch
-  globalThis.fetch = (url, options) => url === '/' ? fetch(url, options) : new Promise((resolve, reject) =>
-    options.signal.addEventListener('abort', () => reject(options.signal.reason), {once:true}))
+  const waiting = []
+  globalThis.fetch = (url, options) => {
+    if (url === '/') return fetch(url, options)
+    waiting.push(options.signal)
+    return new Promise((resolve, reject) =>
+      options.signal.addEventListener('abort', () => reject(options.signal.reason), {once:true}))
+  }
   await assert.rejects(save(lessons, manifest, controller, done => { if (done === home.bytes) controller.abort() }),
     {name:'AbortError'})
   const {current, pending} = await readTravel()
@@ -116,6 +121,8 @@ test('paused downloads never become current, survive a new read and resume from 
   assert.deepEqual(pending, {manifest, packs:lessons})
   assert.equal(await estimate(manifest, pending.packs), total-home.bytes)
   assert.deepEqual(calls, ['/'])
+  assert.equal(waiting.length, 3)
+  assert.ok(waiting.every(signal => signal.aborted))
   globalThis.fetch = fetch
   await save(pending.packs)
   assert.equal(calls.filter(url => url === '/').length, 1)
@@ -127,14 +134,15 @@ test('integrity failure during an update preserves the prior release and selecti
   const {calls, files, data} = fixture()
   await save()
   const fetch = globalThis.fetch
+  const homeSaved = Promise.withResolvers()
   globalThis.fetch = async (url, options) => {
-    if (url === '/catalog.js') await new Promise(resolve => setTimeout(resolve, 10))
+    if (url === '/catalog.js') await homeSaved.promise
     return fetch(url, options)
   }
   const updated = release([asset(home.path,'new!'), asset(script.path,'app2'), style, font, first, second, copy])
   data.set('/', 'new!')
   data.set('/catalog.js', 'bad!')
-  await assert.rejects(save([ren], updated), {name:'DataError'})
+  await assert.rejects(save([ren], updated, undefined, done => { if (done) homeSaved.resolve() }), {name:'DataError'})
   const {current, pending, missing} = await readTravel(true)
   assert.deepEqual(current, {manifest, packs:lessons})
   assert.deepEqual(pending, {manifest:updated, packs:lessons})
@@ -212,6 +220,7 @@ test('removal prunes only unused files and unregisters only the travel worker', 
 test('reject untrusted or inconsistent manifests and paths even when the index was rehashed', async () => {
   const {calls} = fixture()
   await assert.rejects(validateManifest({...manifest, revision:sha('wrong')}), {name:'DataError'})
+  await assert.rejects(save([ren], {...manifest, worker:'other-worker.js'}), {name:'DataError'})
   const badPaths = ['/api/account', 'account-study.html', 'shared/../boot.js', 'courses/ja/aobane/%2e%2e/a.js',
     'travel-worker-0123456789abcdef.js', 'identity-0123456789abcdef.js', 'catalog.js?token=x']
   for (const file of [
@@ -231,4 +240,31 @@ test('a competing tab cannot remove the cache during a write', async () => {
   await assert.rejects(remove(), {name:'InvalidStateError'})
   await writer
   assert.deepEqual((await readTravel()).current.packs, lessons)
+})
+
+test('the updated manifest controls the registered worker even from a previously saved shell', async () => {
+  const {serviceWorker, calls} = fixture()
+  await save()
+  assert.equal((await serviceWorker.getRegistration('/')).active.scriptURL, origin+worker)
+  calls.length = 0
+  const updated = {...manifest, worker:'travel-worker-1234567890abcdef.js'}
+  await save([ren], updated)
+  assert.deepEqual(calls, [])
+  assert.equal((await serviceWorker.getRegistration('/')).active.scriptURL, origin+'/'+updated.worker)
+  assert.deepEqual((await readTravel()).current, {manifest:updated, packs:lessons})
+})
+
+test('eviction during a download cannot publish an incomplete release, and orphaned files stay removable', async () => {
+  const {files} = fixture()
+  await assert.rejects(save(lessons, manifest, undefined, done => {
+    if (done === total) files.delete(fileKey(home))
+  }), {name:'DataError'})
+  assert.equal((await readTravel()).current, null)
+  assert.equal(await estimate(manifest, lessons), home.bytes)
+  files.set(pendingKey, new Response('{'))
+  const {pending, stored} = await readTravel()
+  assert.equal(pending, null)
+  assert.equal(stored, true)
+  await remove()
+  assert.equal((await readTravel()).stored, false)
 })
