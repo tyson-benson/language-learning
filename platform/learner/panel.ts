@@ -1,4 +1,4 @@
-import {Component, computed, inject, signal, type ApplicationRef, type OnDestroy} from '@angular/core'
+import {Component, afterRenderEffect, computed, inject, signal, viewChild, type ElementRef, type ApplicationRef, type OnDestroy} from '@angular/core'
 import {attachFeature} from '../shared/feature.ts'
 import {LearnerDashboard} from '../dashboard/dashboard.ts'
 import type {AobaneReader} from '../aobane/adapter.ts'
@@ -142,19 +142,22 @@ class LearnerPanel implements OnDestroy {
     return this.identity()?.history?.enrolled() && this.context.profile.courseId === 'ja-aobane'
   }
 
-  // On a reload, wait for the verified profile editor to render. A local
-  // navigation preference alone cannot authorise study or restore a draft.
-  ngAfterViewChecked() {
-    if (!this.dialog.hasAttribute('data-auto-study') || !this.identity() ||
-        !this.dialog.querySelector('[data-guest-preview]')) return
-    this.dialog.removeAttribute('data-auto-study')
-    if (this.canStudy()) this.close()
+  // Only a freshly verified, enrolled profile instantiates this embedded
+  // view. Watch the actual host so a late response can resume study even
+  // when the enclosing panel has already finished its first change check.
+  private readonly historyPanel = viewChild<ElementRef<HTMLElement>>('historyPanel')
+  constructor() {
+    afterRenderEffect(() => {
+      if (!this.historyPanel() || !this.dialog.hasAttribute('data-auto-study')) return
+      this.dialog.removeAttribute('data-auto-study')
+      if (this.canStudy()) this.close()
+    })
   }
 
   close() {
     if (this.applying) return
     const account = this.identity()
-    const host = this.dialog.querySelector<HTMLElement>('[data-account-host]')
+    const host = this.historyPanel()?.nativeElement
     if (!host || !account?.history || !this.canStudy()) return this.dialog.close()
     account.useAccountDashboard?.(true)
     host.focus()
