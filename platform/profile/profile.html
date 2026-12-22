@@ -1,9 +1,10 @@
 @if (draft(); as profile) {
+  @let localStudy = !context().identity || context().identity?.demo;
   <p class="scope">
     @if (context().identity?.demo; as name) {
       <b>{{name}} · Demo profile</b> · Reloading or leaving this page clears profile edits and enrolments. Guest lessons stay in this browser.
     } @else if (context().identity?.history) {
-      <b>Signed in</b> · {{saved(current.id) ? 'Use Account dashboard to study and sync.' : 'Enrol in Aobane and save your profile to sync.'}} Guest lessons stay separate.
+      <b>{{current.title}}</b> · {{saved(current.id) ? 'Lessons and reviews sync across devices.' : 'Enrol to sync your progress.'}}
     } @else if (context().identity) {
       <b>Test account</b> · Profile settings sync. Lessons and reviews stay in this browser.
     } @else {
@@ -88,8 +89,8 @@
               @let resume = resumeLink(course, entry);
               @if (!saved(course.id)) {
                 <small>Save to enrol</small>
-              } @else if (course.id !== current.id && !dirty() && !busy() && !resume) {
-                <a class="link" [href]="link(course.id)" (click)="context().identity?.useAccountDashboard?.(false)">Open {{course.title}}{{context().identity ? ' as guest' : ''}}</a>
+              } @else if (localStudy && course.id !== current.id && !dirty() && !busy() && !resume) {
+                <a class="link" [href]="link(course.id)">Open {{course.title}}{{context().identity ? ' as guest' : ''}}</a>
               } @else {
                 <span class="tag">Enrolled</span>
               }
@@ -105,11 +106,11 @@
                     }
                   </select>
                 </label>
-                @if (resume && !dirty() && !busy()) {
+                @if (localStudy && resume && !dirty() && !busy()) {
                   @if (context().identity) {
-                    <small>Opening this lesson closes your profile. Study activity goes into this browser’s shared guest history.</small>
+                    <small>This lesson opens in the shared guest dashboard.</small>
                   }
-                  <a class="link" [href]="resume" (click)="context().identity?.useAccountDashboard?.(false)">{{context().identity ? 'Open as guest' : 'Resume lesson'}}</a>
+                  <a class="link" [href]="resume">{{context().identity ? 'Open as guest' : 'Resume lesson'}}</a>
                 }
               }
             }
@@ -124,7 +125,7 @@
       <span role="status">{{message() || (dirty() && !error() ? 'Unsaved changes' : '')}}</span>
       <details #backup (toggle)="backup.open || cancelImport()">
         <summary>Profile backup</summary>
-        <p>Includes your saved preferences, enrolments and lesson links. Use the separate progress backup for study history.</p>
+        <p>Includes preferences, enrolments and lesson links. Study history has its own backup.</p>
         @if (dirty()) {
           <p>Save your edits first or reopen the profile to discard them.</p>
         } @else {
@@ -145,7 +146,7 @@
                   <p role="alert">Unavailable courses or lessons prevent this import.</p>
                   <ul>@for (item of view.unknown; track $index) { <li>{{item}}</li> }</ul>
                 } @else {
-                  <p>This replaces the profile {{context().identity?.demo ? 'in this demo' : context().identity ? 'on your test account' : 'in this browser'}}. Course progress stays here.</p>
+                  <p>This replaces the profile {{context().identity?.demo ? 'in this demo' : context().identity ? 'on your test account' : 'in this browser'}}. Course progress is unchanged.</p>
                 }
               }
               <div class="actions">

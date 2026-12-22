@@ -121,10 +121,13 @@ export async function checkAccountStudy({browser,phone,serve,html,webOrigin,apiO
       } else await click('Check account progress')
       const recovered = new RegExp('Reviews '+reviews+' .*Cards due 0')
       await totals.filter({hasText:first ? /Reviews 1 .*Cards due 1/ : recovered}).waitFor()
+      const profilePanel = page.getByRole('dialog',{name:'Learner profile',exact:true})
+      assert.doesNotMatch(await profilePanel.innerText(),/\bguest\b/i)
+      assert.equal(await profilePanel.getByRole('button',{name:'Preview import from this device'}).count(),1)
       if (mobile) {
         // This time explicitly approve the original guest record before
         // resuming signed-in study. Other runs must never copy it.
-        await click('Preview guest activity')
+        await click('Preview import from this device')
         await page.locator('[data-history-preview]').filter({hasText:'Reviews '+legacy.history}).waitFor()
         allowCopy = true
         await click('Copy guest activity')
@@ -213,7 +216,7 @@ export async function checkAccountStudy({browser,phone,serve,html,webOrigin,apiO
             launch:sessionStorage.getItem('aobane.study.active')==='1',
             dialogs:[...document.querySelectorAll('dialog')].map(d=>d.getAttribute('aria-label')),
             messages:[...document.querySelectorAll('[role=alert],[data-history-state]')].map(n=>n.textContent),
-            verified:!!document.querySelector('[data-guest-preview]'),
+            verified:!!document.querySelector('[data-account-verified]'),
             auto:!!document.querySelector('[data-auto-study]')
           })),errors)
           throw error
@@ -239,7 +242,7 @@ export async function checkAccountStudy({browser,phone,serve,html,webOrigin,apiO
       assert.equal(await page.locator(frame).count(),0)
       assert.deepEqual(await guest(),before,'Account study changed guest progress')
       await click('Sign in')
-      await page.locator('[data-guest-preview]').waitFor()
+      await page.locator('[data-account-verified]').waitFor()
       assert.equal(await page.getByLabel('Display name').inputValue(),'Fern')
       assert.equal(await page.getByRole('button',{name:'Study with account'}).count(),0)
       assert.equal(await totals.count(),0)

@@ -149,7 +149,7 @@ class LearnerPanel implements OnDestroy {
     if (!dialog.hasAttribute('data-auto-study')) return undefined
     const observer = new MutationObserver(() => {
       if (!dialog.hasAttribute('data-auto-study') || !dialog.open) { observer.disconnect(); return }
-      if (!dialog.querySelector('[data-guest-preview]')) return
+      if (!dialog.querySelector('[data-account-verified]')) return
       observer.disconnect()
       dialog.removeAttribute('data-auto-study')
       if (this.canStudy()) this.close()

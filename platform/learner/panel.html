@@ -19,7 +19,7 @@
             <button class="link" [disabled]="busy()" (click)="account.expire()">Expire session</button>
           </div>
         } @else {
-          <p class="hint">Anyone using this browser can try either profile and see its saved sample reviews. Use sample details only.</p>
+          <p class="hint">Demo reviews are shared in this browser. Use sample details only.</p>
           <div class="choices">
             @for (name of names; track name) {
               <button class="btn outline" [disabled]="busy()" (click)="signIn(client,'login',name)">Try {{name}}</button>
@@ -29,20 +29,17 @@
       </section>
     } @else {
       @if (identity(); as account) {
-        <div class="choices">
+        <div class="links hint">
+          <span>Signed in for this tab</span>
           <button class="link" [disabled]="busy()" (click)="signOut(client)">Sign out</button>
-          @if (canStudy()) {
-            <button class="link" (click)="account.useAccountDashboard?.(false); dialog.close()">Use guest dashboard</button>
-          }
         </div>
-        <p class="hint">Sign-in lasts in this tab. On shared devices, sign out before leaving.</p>
       } @else if (waitingForAccount()) {
         <p role="status">Continue in the Microsoft window. If you closed it, cancel here to try again.</p>
         <button class="link" (click)="cancelSignIn()">Cancel and return to guest</button>
       } @else {
         <section class="accounts" aria-label="Learner accounts">
           <strong>New to Aobane?</strong>
-          <p class="hint">Use an email you can verify. If Microsoft opens an existing profile, sign out first to create a different account.</p>
+          <p class="hint">Use an email you can verify. Sign out before creating a different account.</p>
           <div class="choices">
             <button class="btn outline" [disabled]="busy()" (click)="signIn(client,'create')">Create learner account</button>
             <button class="link" [disabled]="busy()" (click)="signIn(client)">Sign in</button>
@@ -58,7 +55,7 @@
       @if (account.history && editor.saved(profile().courseId) && profile().courseId === 'ja-aobane') {
         <section aria-label="Account history">
           <h3>Account history</h3>
-          <p class="hint">Check your synced progress here to preview and copy guest activity. Account history stays on this device after sign-out.</p>
+          <p class="hint">A local copy stays on this device after sign-out.</p>
           <button type="button" class="btn outline" (click)="account.history.open(historyPanel, context)">Check account progress</button>
           <div #historyPanel data-account-host tabindex="-1" aria-live="polite"></div>
         </section>
@@ -132,54 +129,68 @@
           }
         </section>
       }
-      <section data-guest-preview>
-        <button type="button" class="link" [disabled]="copying()" [attr.aria-expanded]="!!guest()" aria-controls="guest-preview"
-          (click)="toggleGuest(account)">{{guest() ? 'Hide guest progress' : 'Preview guest progress'}}</button>
-        <div id="guest-preview" aria-live="polite">
-          @if (guest(); as view) {
-            @switch (view.status) {
-              @case ('loading') { <p role="status">Checking the guest save…</p> }
-              @case ('empty') { <p role="status">No guest progress is saved for this course in this browser.</p> }
-              @case ('conflict') { <p role="alert">Guest progress needs checking. Close this window and use Restore progress to review the browser copies.</p> }
-              @case ('unavailable') { <p role="alert">Couldn’t verify this guest save. Check that the course and browser storage are available, then try again.</p> }
-              @case ('ready') {
-                <p class="hint"><strong>{{dashboard.studio.reader.course.title}}</strong> · These totals include anyone who studied as a guest in this browser. Saving your profile leaves this progress on this device.</p>
-                <table aria-label="Guest progress on this device">
-                  <tbody>
-                    @for (item of metrics; track item[0]) {
-                      <tr><th scope="row">{{item[1]}}</th><td>{{view.counts[item[0]]}}</td></tr>
-                    }
-                  </tbody>
-                </table>
-                @if (view.lesson; as lesson) {
-                  @if (editor.saved(profile().courseId) && editor.draft(); as draft) {
-                    @let entry = editor.enrolment(draft,profile().courseId);
-                    @if (entry && entry.language === editor.current.language) {
-                      <p class="hint">Last lesson in this track · <strong>{{lesson.title}}</strong></p>
-                      @if (entry.resume !== lesson.id) {
-                        <button type="button" class="btn outline" [disabled]="editor.busy() || !!editor.importing()"
-                          (click)="editor.useLesson(lesson.id)">Use this lesson link</button>
-                        <p class="hint">Only the lesson link changes when you save your profile.</p>
-                      } @else {
-                        <p role="status">{{editor.dirty() ? 'Link selected. Choose Save profile to keep it.' : 'This lesson is already saved.'}}</p>
+      <div data-account-verified>
+        <details #device data-guest-preview [open]="!!account.demo" (toggle)="!device.open && guest() && toggleGuest(account)">
+          <summary>{{account.demo ? 'Guest progress' : 'On this device'}}</summary>
+          @if (!account.demo && device.open) {
+            <p class="hint">Guest progress is shared in this browser.</p>
+            <div class="links">
+              @if (canStudy()) {
+                <button type="button" class="link" (click)="account.useAccountDashboard?.(false); dialog.close()">Use guest dashboard</button>
+              }
+              @for (item of editor.deviceLinks(); track item.href) {
+                <a class="link" [href]="item.href" (click)="account.useAccountDashboard?.(false)">Open {{item.title}} as guest</a>
+              }
+            </div>
+          }
+          <button type="button" class="link" [disabled]="copying()" [attr.aria-expanded]="!!guest()" aria-controls="guest-preview"
+            (click)="toggleGuest(account)">{{guest() ? 'Hide guest progress' : 'Preview guest progress'}}</button>
+          <div id="guest-preview" aria-live="polite">
+            @if (guest(); as view) {
+              @switch (view.status) {
+                @case ('loading') { <p role="status">Checking progress…</p> }
+                @case ('empty') { <p role="status">No guest progress for this course.</p> }
+                @case ('conflict') { <p role="alert">Guest saves disagree. Use Restore progress to compare them.</p> }
+                @case ('unavailable') { <p role="alert">Couldn’t verify this guest save. Check browser storage and try again.</p> }
+                @case ('ready') {
+                  <p class="hint"><strong>{{dashboard.studio.reader.course.title}}</strong> · These totals include everyone who used this browser as a guest.</p>
+                  <table aria-label="Guest progress on this device">
+                    <tbody>
+                      @for (item of metrics; track item[0]) {
+                        <tr><th scope="row">{{item[1]}}</th><td>{{view.counts[item[0]]}}</td></tr>
+                      }
+                    </tbody>
+                  </table>
+                  @if (view.lesson; as lesson) {
+                    @if (editor.saved(profile().courseId) && editor.draft(); as draft) {
+                      @let entry = editor.enrolment(draft,profile().courseId);
+                      @if (entry && entry.language === editor.current.language) {
+                        <p class="hint">Last lesson in this track · <strong>{{lesson.title}}</strong></p>
+                        @if (entry.resume !== lesson.id) {
+                          <button type="button" class="btn outline" [disabled]="editor.busy() || !!editor.importing()"
+                            (click)="editor.useLesson(lesson.id)">Use this lesson link</button>
+                          <p class="hint">Save to keep just the lesson link.</p>
+                        } @else {
+                          <p role="status">{{editor.dirty() ? 'Link selected. Choose Save profile to keep it.' : 'This lesson is already saved.'}}</p>
+                        }
                       }
                     }
                   }
-                }
-                @if (trial && !trial.saved && account.demo) {
-                  @if (source) {
-                    <p class="hint">Copy the starting summary and {{source.events.length}} activity records to {{account.demo}} for this tab. Your guest save stays here. No recordings or notes are included.</p>
-                    <button type="button" class="btn outline" [disabled]="copying()" (click)="copyGuest(account)">Copy to {{account.demo}} demo</button>
-                  } @else if (!copyStatus()) {
-                    <p class="hint">A verified local journal is needed to copy progress. Save a lesson and preview again.</p>
+                  @if (trial && !trial.saved && account.demo) {
+                    @if (source) {
+                      <p class="hint">Copy the starting summary and {{source.events.length}} activity records to {{account.demo}} for this tab. Your guest save stays here. No recordings or notes are included.</p>
+                      <button type="button" class="btn outline" [disabled]="copying()" (click)="copyGuest(account)">Copy to {{account.demo}} demo</button>
+                    } @else if (!copyStatus()) {
+                      <p class="hint">A verified local journal is needed to copy progress. Save a lesson and preview again.</p>
+                    }
+                    <p role="status">{{copyStatus()}}</p>
                   }
-                  <p role="status">{{copyStatus()}}</p>
                 }
               }
             }
-          }
-        </div>
-      </section>
+          </div>
+        </details>
+      </div>
     }
   }
 } @else {
