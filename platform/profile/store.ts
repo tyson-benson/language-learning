@@ -68,28 +68,34 @@ export function accountProfiles(identity: Identity, send = fetch): ProfileStore 
     throw new SessionError()
   }
 
-  // A paused database can take about a minute to resume. Only the initial
+  // The staging database has taken over 90s to resume. Only the initial
   // read can retry. A timed-out PUT might already have committed.
   async function firstRead(options: RequestInit, onRetry?: () => void) {
-    const deadline = AbortSignal.any([session, AbortSignal.timeout(90_000)])
-    for (const delay of [0, 3000, 7000, 10000, 15000, 15000, 15000]) {
+    const deadline = AbortSignal.any([session, AbortSignal.timeout(150_000)])
+    let reference = ''
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const delay = [0, 3000, 7000, 10000][attempt] ?? 15000
       if (delay) {
         onRetry?.()
         await pause(delay, deadline)
       }
       if (session.aborted) throw new SessionError()
-      deadline.throwIfAborted()
+      if (deadline.aborted) break
       try {
         const signal = AbortSignal.any([deadline, AbortSignal.timeout(10000)])
         const response = await send(endpoint, {...options, signal})
-        if (![502,503,504].includes(response.status)) return response
+        if (response.status < 500) return response
+        const id = response.headers.get('X-Request-Id')
+        if (id && /^[0-9a-f]{32}$/i.test(id)) reference = ' Request ID ' + id
         void response.body?.cancel().catch(() => {})
+        if (![502,503,504].includes(response.status)) break
       } catch (error) {
         if (session.aborted) throw new SessionError()
-        if (deadline.aborted || !(error instanceof DOMException && error.name === 'TimeoutError')) throw error
+        if (deadline.aborted) break
+        if (!(error instanceof DOMException && error.name === 'TimeoutError')) throw error
       }
     }
-    throw Error('Profile request failed')
+    throw new ProfileError('Could not load your account.' + reference)
   }
 
   async function request(profile?: Profile, onRetry?: () => void) {

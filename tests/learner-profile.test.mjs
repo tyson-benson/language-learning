@@ -201,20 +201,68 @@ test('a cold first read retries with the same identity and only saves on request
   assert.equal(requests[1].headers.get('If-Match'),'"learner-a-0"')
 })
 
-test('a persistent profile outage stops after a bounded number of reads', async t => {
-  t.mock.timers.enable({apis:['setTimeout']})
-  let reads = 0
-  const store = accountProfiles(identity(),async () => {
-    reads++
-    return new Response(null,{status:503})
+test('the initial read survives a 99-second database resume without another sign-in or a write', async t => {
+  t.mock.timers.enable({apis:['setTimeout','Date'],now:0})
+  const {send} = fixture()
+  const attempts = []
+  const account = identity()
+  const token = t.mock.method(account,'token')
+  const store = accountProfiles(account,async (url,request) => {
+    assert.equal(request.method,'GET')
+    attempts.push(Date.now())
+    if (Date.now() < 99_000) return new Response(null,{status:503})
+    return send(url,request)
   })
-  const failed = assert.rejects(store.load(),/Profile request failed/)
-  for (const delay of [3000,7000,10000,15000,15000,15000]) {
+  const loading = store.load()
+  for (let i = 0; i < 110; i++) {
+    await settle()
+    t.mock.timers.tick(1000)
+  }
+  assert.equal((await loading).version,1)
+  assert.equal(token.mock.callCount(),1)
+  assert.equal(attempts.at(-1),110_000)
+})
+
+test('a persistent profile outage stops and only a manual retry starts another read', async t => {
+  t.mock.timers.enable({apis:['setTimeout']})
+  const {send} = fixture()
+  let reads = 0
+  const id = '0123456789abcdef0123456789abcdef'
+  const store = accountProfiles(identity(),async (url,request) => {
+    if (++reads > 12) return send(url,request)
+    return new Response(null,{status:503,headers:{'X-Request-Id':id}})
+  })
+  const failed = assert.rejects(store.load(),{name:'Error',message:'Could not load your account. Request ID '+id})
+  for (const delay of [3000,7000,10000,...Array(8).fill(15000)]) {
     await settle()
     t.mock.timers.tick(delay)
   }
   await failed
-  assert.equal(reads,7)
+  assert.equal(reads,12)
+  assert.equal((await store.load()).version,1)
+  assert.equal(reads,13)
+})
+
+test('slow connections stop at the overall deadline and do not expose untrusted error details', async t => {
+  t.mock.timers.enable({apis:['setTimeout','Date'],now:0})
+  t.mock.method(AbortSignal,'timeout',ms => {
+    const controller = new AbortController()
+    setTimeout(() => controller.abort(new DOMException('Timed out','TimeoutError')),ms)
+    return controller.signal
+  })
+  let reads = 0
+  const store = accountProfiles(identity(),async () => {
+    reads++
+    await new Promise(resolve => setTimeout(resolve,8000))
+    return new Response('private',{status:503,headers:{'X-Request-Id':'untrusted'}})
+  })
+  const failed = assert.rejects(store.load(),{message:'Could not load your account.'})
+  for (let i = 0; i < 150; i++) {
+    await settle()
+    t.mock.timers.tick(1000)
+  }
+  await failed
+  assert.equal(reads,8)
 })
 
 test('ending the session cancels a pending wake-up without another read', async t => {
@@ -229,7 +277,7 @@ test('ending the session cancels a pending wake-up without another read', async 
   await settle()
   await account.expire()
   await assert.rejects(loading,SessionError)
-  t.mock.timers.tick(90_000)
+  t.mock.timers.tick(150_000)
   assert.equal(reads,1)
 })
 
