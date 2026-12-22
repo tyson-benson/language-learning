@@ -68,6 +68,24 @@ test('typed reader uses story order, resolves all manifest sessions and routes t
   assert.throws(()=>studio.media.play('invalid'))
 })
 
+test('after Meet Ren the dashboard offers Five vowels with separate audio and practice controls',()=>{
+  const {studio, db, model, actions, mark, content} = fixture()
+  db.arrivals['B01-01'] = {done:true}
+  const {next, audio} = model()
+  assert.equal(next.id,'B01-E01-S002')
+  assert.equal(next.audio.title,'Five vowels')
+  assert.equal(next.audio.image,'classes/lessons/five-vowels/ticket.webp')
+  assert.deepEqual(Array.from(audio.slice(0,2),s=>s.id),['B01-E01-S001',next.id])
+  studio.media.prepare(next.id)
+  studio.media.play(next.id)
+  mark['five-vowels']={index:3,position:14}
+  assert.equal(model().next.audio.position,'Chapter 4 · 0:14')
+  studio.practice(next.id)
+  assert.deepEqual(actions,[['warm','five-vowels'],['play','five-vowels',true],
+    ['arrival',content.sessions.get(next.id).index]])
+  assert.equal(model().done,1)
+})
+
 test('practice and audio bookmarks stay independent while due counts and session completion stay live',()=>{
   const {db,mark,studio,model} = fixture()
   db.arrivals['B01-01']={done:true}

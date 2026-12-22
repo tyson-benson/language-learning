@@ -1,0 +1,191 @@
+{
+  "id": "C02",
+  "topics": [
+    "names",
+    "vowels"
+  ],
+  "way": "name",
+  "title": "Back at the desk",
+  "summary": "Did the two voices start with the same sound?",
+  "file": "02-memory.mp3",
+  "duration": 4.52,
+  "audioRevision": "e69d326a5d3f",
+  "cues": [
+    {
+      "at": 1.57,
+      "who": "Ren",
+      "text": "お名前は？",
+      "reading": "Onamae wa?",
+      "model": "question",
+      "timings": {
+        "natural": [
+          [
+            85,
+            145
+          ],
+          [
+            145,
+            505
+          ],
+          [
+            505,
+            700
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            200
+          ],
+          [
+            200,
+            720
+          ],
+          [
+            720,
+            980
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            235
+          ],
+          [
+            235,
+            860
+          ],
+          [
+            860,
+            1270
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "お"
+        ],
+        [
+          155,
+          "な"
+        ],
+        [
+          380,
+          "ま"
+        ],
+        [
+          615,
+          "え"
+        ],
+        [
+          780,
+          "は"
+        ],
+        [
+          1190,
+          null
+        ]
+      ],
+      "id": "Q001"
+    },
+    {
+      "at": 2.8,
+      "who": "Emi",
+      "text": "えみです。",
+      "reading": "Emi desu.",
+      "model": "emiName",
+      "timings": {
+        "natural": [
+          [
+            85,
+            345
+          ],
+          [
+            345,
+            670
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            490
+          ],
+          [
+            490,
+            985
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            680
+          ],
+          [
+            1015,
+            1560
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "え"
+        ],
+        [
+          185,
+          "み"
+        ],
+        [
+          600,
+          null
+        ],
+        [
+          935,
+          "で"
+        ],
+        [
+          1130,
+          "す"
+        ],
+        [
+          1480,
+          null
+        ]
+      ],
+      "id": "Q002"
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.ren",
+      "at": 0,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.emi",
+      "at": 2.8,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "02-memory-clear.mp3",
+      "duration": 5.115,
+      "audioRevision": "f3cffbc45ef2",
+      "at": [
+        1.57,
+        3.08
+      ]
+    },
+    "practice": {
+      "file": "02-memory-practice.mp3",
+      "duration": 5.99,
+      "audioRevision": "1d06a75208ff",
+      "at": [
+        1.57,
+        3.37
+      ]
+    }
+  }
+}

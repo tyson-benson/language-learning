@@ -325,6 +325,7 @@ const courseMap = (function assemble(index,curriculum,tracks,levels,chapters,mod
     "session:B01-01":"B01-E01-S001",
     "lesson:meet-ren":"B01-E01-S001",
     "session:B01-02":"B01-E01-S002",
+    "lesson:five-vowels":"B01-E01-S002",
     "session:B01-03":"B01-E01-S003",
     "session:B01-04":"B01-E01-S004",
     "session:B01-05":"B01-E01-S005",

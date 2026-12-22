@@ -506,6 +506,50 @@ test('Meet Ren opens with the audio lesson, remembers a chapter and returns to t
   assert.equal(first.arrivalStats().done,0)
 })
 
+test('Meet Ren hands off to Five vowels audio, then resumes the exact practice step independently',()=>{
+  const storage = new Map()
+  const app = openCourse(storage,'','?lesson=B01-01')
+  const {ui,station,db,run} = app
+  station('next')
+  station('choose',run('arrivals[0].read.answer'))
+  station('next')
+  station('text')
+  station('choose',run('arrivals[0].listen.answer'))
+  station('next')
+  station('independent')
+  assert.equal(ui.practice.api.activity.next,'Listen · Five vowels')
+  station('continue')
+  assert.equal(ui.player.api.title,'Five vowels')
+  assert.ok(app.player.playing)
+  assert.equal(db.arrivals['B01-02'],undefined)
+  ui.player.api.jump(1)
+  ui.player.api.take('clear')
+  ui.player.api.control('practice')
+  assert.equal(ui.practice.api.id,'B01-02')
+  station('next')
+  const again = openCourse(storage)
+  const next = again.run('nextActivity(arrivals[0])')
+  assert.equal(next.label,'Resume · Five vowels')
+  next.open()
+  assert.equal(again.ui.practice.api.step,1)
+  again.ui.practice.api.listen()
+  assert.equal(again.ui.player.state.index,1)
+  assert.equal(again.ui.player.state.mode,'clear')
+  assert.equal(again.ui.player.api.practiceLabel,'Resume practice')
+  assert.equal(again.arrivalStats().done,1)
+})
+
+test('a finished recording without a practice attempt leads directly to the associated activity',()=>{
+  const app = openCourse()
+  app.db.audioLessons={'five-vowels':{finished:true}}
+  const next = app.run('nextActivity(arrivals[0])')
+  assert.equal(next.label,'Practise · Five vowels')
+  next.open()
+  assert.equal(app.ui.practice.api.id,'B01-02')
+  assert.equal(app.ui.practice.api.step,0)
+  assert.equal(app.arrivalStats().done,0)
+})
+
 test('following a topic and related links preserves the exact podcast, loop and recording', () => {
   const studio = openCourse()
   const {run, ui, db} = studio
@@ -1234,7 +1278,20 @@ test('canonical links open audio, a standalone exercise and a station session',a
   scripts[0].onload()
   await new Promise(setImmediate)
   assert.match(app.player.src,/01-guest-list/)
-  assert.match(openCourse(new Map(),'','?lesson=B01-E01-S002',[]).ui.practice.api.title,/Five vowels/)
+  for (const link of ['five-vowels','B01-E01-S002']) {
+    const requests=[]
+    const vowels=openCourse(new Map(),'','?lesson='+link,requests)
+    assert.equal(requests.length,1)
+    assert.match(requests[0].src,/packages\/B01-E01-S002\.js\?v=[a-f0-9]{12}$/)
+    vowels.load(requests[0].src.split('?')[0])
+    requests[0].onload()
+    await new Promise(setImmediate)
+    assert.equal(vowels.ui.player.api.title,'Five vowels')
+    assert.equal(vowels.ui.player.api.chapters.length,8)
+    assert.equal(vowels.db.arrivals['B01-02'],undefined)
+  }
+  assert.equal(openCourse(new Map(),'','?lesson=B01-02',[]).ui.practice.api.title,'Five vowels')
+  assert.equal(openCourse(new Map(),'','?lesson=B01-E01-S003',[]).ui.practice.api.title,'Two beats')
   assert.match(openCourse(new Map(),'','?lesson=B01-E03-S001',[]).ui.practice.api.subtitle,/Find the right bus/)
 })
 

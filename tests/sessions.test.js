@@ -22,12 +22,13 @@ function fixture(t) {
   return {dir,edit}
 }
 
-test('the checked-in packages and their route match B01 and keep the original study times',()=>{
+test('the checked-in packages and their route match the measured B01 sessions',()=>{
   sync()
   const course=build()
   const baseline=Array.from({length:9},(_,i)=>course.sessionsById.get('B01-E01-S00'+(i+1)))
   baseline.push(course.sessionsById.get('B01-E03-S001'))
-  assert.equal(Math.round(baseline.reduce((n,s)=>n+s.ms,0)/1000),3364)
+  const published = require('./public-sessions.cjs')
+  for (const session of baseline) assert.deepEqual([session.id, session.ms],published[session.canonicalId])
   assert.equal(baseline[8].id,'B01-09')
 })
 

@@ -1,9 +1,9 @@
 # Studying Aobane offline
 
 On the public HTTPS site, select **Learn → Downloads** before leaving Wi-Fi.
-Save **Meet Ren**, **The badge mix-up** or **All published lessons**. Each
+Save **Meet Ren**, **Five vowels**, **The badge mix-up** or **All published lessons**. Each
 choice includes the shared lessons, review audio, dictionary, reference
-material, fonts, artwork and player. The two full recordings include all
+material, fonts, artwork and player. The three full recordings include all
 published takes and timed transcripts. The size shown is the estimated
 additional transfer. The storage figure is a browser estimate. Both can
 differ from the actual space used.

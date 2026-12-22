@@ -8,5 +8,28 @@
     "vowels",
     "hiragana"
   ],
-  "way": "ren"
+  "way": "ren",
+  "audio": {
+    "id": "five-vowels",
+    "track": "core",
+    "title": "Five vowels",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/five-vowels/",
+    "invitation": "Can you hear them out of order?",
+    "finish": "Fill the gap on the ticket, then listen to Ren.",
+    "cast": "Ren and Emi",
+    "guidance": "Follow Ellie and Tom’s cues",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "station.ticket"
+  }
 }

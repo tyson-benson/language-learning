@@ -2,7 +2,7 @@
 const studyTimes = {
   "sessions": {
     "B01-01": "7 min",
-    "B01-02": "5 min",
+    "B01-02": "8 min",
     "B01-03": "3 min",
     "B01-04": "3 min",
     "B01-05": "3 min",
@@ -28,7 +28,7 @@ const studyTimes = {
   },
   "episodes": {
     "B01-E01": {
-      "time": "50 min",
+      "time": "55 min",
       "complete": false
     },
     "B01-E03": {
@@ -94,7 +94,7 @@ const studyTimes = {
   },
   "modules": {
     "B01": {
-      "time": "55 min",
+      "time": "1 h",
       "complete": false
     },
     "I05": {
@@ -174,7 +174,7 @@ const studyTimes = {
   },
   "levels": {
     "core-Beginner": {
-      "time": "55 min",
+      "time": "1 h",
       "complete": false
     },
     "core-Intermediate": {

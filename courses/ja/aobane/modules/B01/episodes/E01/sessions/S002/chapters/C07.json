@@ -1,0 +1,578 @@
+{
+  "id": "C07",
+  "topics": [
+    "vowels",
+    "names"
+  ],
+  "way": "name",
+  "title": "The missing sound",
+  "summary": "Take Emi’s part, then supply a missing vowel by ear.",
+  "file": "07-your-turn.mp3",
+  "duration": 49.535,
+  "audioRevision": "1f7fa78b70e2",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "Time to turn the ticket over. You’re at the desk. Ren asks your name. First, echo just the opening sound of his question.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 7.974,
+      "who": "Ren",
+      "text": "お名前は？",
+      "reading": "Onamae wa?",
+      "model": "question",
+      "timings": {
+        "natural": [
+          [
+            85,
+            145
+          ],
+          [
+            145,
+            505
+          ],
+          [
+            505,
+            700
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            200
+          ],
+          [
+            200,
+            720
+          ],
+          [
+            720,
+            980
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            235
+          ],
+          [
+            235,
+            860
+          ],
+          [
+            860,
+            1270
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "お"
+        ],
+        [
+          155,
+          "な"
+        ],
+        [
+          380,
+          "ま"
+        ],
+        [
+          615,
+          "え"
+        ],
+        [
+          780,
+          "は"
+        ],
+        [
+          1190,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "who": "Your turn",
+      "text": "Echo just the opening sound.",
+      "id": "Q003",
+      "at": 9.004
+    },
+    {
+      "at": 11.604,
+      "model": "intro-vowel-4",
+      "who": "Ren",
+      "text": "お",
+      "reading": "o",
+      "timings": {
+        "natural": [
+          [
+            100,
+            297
+          ]
+        ],
+        "clear": [
+          [
+            100,
+            297
+          ]
+        ],
+        "practice": [
+          [
+            100,
+            297
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          20,
+          "お"
+        ],
+        [
+          217,
+          null
+        ]
+      ],
+      "id": "Q004"
+    },
+    {
+      "who": "Tom",
+      "text": "Now you’re Emi. Give only the first sound of your name, then say the whole reply.",
+      "id": "Q005",
+      "at": 12.439
+    },
+    {
+      "who": "Your turn",
+      "text": "Give the first sound, then answer as Emi.",
+      "id": "Q006",
+      "at": 17.754
+    },
+    {
+      "who": "Ellie",
+      "text": "Let’s check. Listen to the first sound, then the reply.",
+      "id": "Q007",
+      "at": 22.604
+    },
+    {
+      "at": 26.253,
+      "model": "intro-vowel-3",
+      "who": "Ren",
+      "text": "え",
+      "reading": "e",
+      "timings": {
+        "natural": [
+          [
+            100,
+            310
+          ]
+        ],
+        "clear": [
+          [
+            100,
+            310
+          ]
+        ],
+        "practice": [
+          [
+            100,
+            310
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          20,
+          "え"
+        ],
+        [
+          230,
+          null
+        ]
+      ],
+      "id": "Q008"
+    },
+    {
+      "at": 27.148,
+      "who": "Emi",
+      "text": "えみです。",
+      "reading": "Emi desu.",
+      "model": "emiName",
+      "timings": {
+        "natural": [
+          [
+            85,
+            345
+          ],
+          [
+            345,
+            670
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            490
+          ],
+          [
+            490,
+            985
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            680
+          ],
+          [
+            1015,
+            1560
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "え"
+        ],
+        [
+          185,
+          "み"
+        ],
+        [
+          600,
+          null
+        ],
+        [
+          935,
+          "で"
+        ],
+        [
+          1130,
+          "す"
+        ],
+        [
+          1480,
+          null
+        ]
+      ],
+      "id": "Q009"
+    },
+    {
+      "who": "Tom",
+      "text": "One last test. Ren left a gap in the row. Can you fill it before he does?",
+      "id": "Q010",
+      "at": 28.348
+    },
+    {
+      "at": 33.187,
+      "model": "intro-vowel-0",
+      "who": "Ren",
+      "text": "あ",
+      "reading": "a",
+      "timings": {
+        "natural": [
+          [
+            100,
+            510
+          ]
+        ],
+        "clear": [
+          [
+            100,
+            510
+          ]
+        ],
+        "practice": [
+          [
+            100,
+            510
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          20,
+          "あ"
+        ],
+        [
+          430,
+          null
+        ]
+      ],
+      "id": "Q011"
+    },
+    {
+      "at": 33.842,
+      "model": "intro-vowel-1",
+      "who": "Ren",
+      "text": "い",
+      "reading": "i",
+      "timings": {
+        "natural": [
+          [
+            100,
+            319
+          ]
+        ],
+        "clear": [
+          [
+            100,
+            319
+          ]
+        ],
+        "practice": [
+          [
+            100,
+            319
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          20,
+          "い"
+        ],
+        [
+          239,
+          null
+        ]
+      ],
+      "id": "Q012"
+    },
+    {
+      "who": "Your turn",
+      "text": "Supply the missing sound.",
+      "id": "Q013",
+      "at": 34.497
+    },
+    {
+      "at": 36.447,
+      "model": "intro-vowel-3",
+      "who": "Ren",
+      "text": "え",
+      "reading": "e",
+      "timings": {
+        "natural": [
+          [
+            100,
+            310
+          ]
+        ],
+        "clear": [
+          [
+            100,
+            310
+          ]
+        ],
+        "practice": [
+          [
+            100,
+            310
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          20,
+          "え"
+        ],
+        [
+          230,
+          null
+        ]
+      ],
+      "id": "Q014"
+    },
+    {
+      "at": 37.102,
+      "model": "intro-vowel-4",
+      "who": "Ren",
+      "text": "お",
+      "reading": "o",
+      "timings": {
+        "natural": [
+          [
+            100,
+            297
+          ]
+        ],
+        "clear": [
+          [
+            100,
+            297
+          ]
+        ],
+        "practice": [
+          [
+            100,
+            297
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          20,
+          "お"
+        ],
+        [
+          217,
+          null
+        ]
+      ],
+      "id": "Q015"
+    },
+    {
+      "who": "Your turn",
+      "text": "Which sound went in the gap?",
+      "id": "Q016",
+      "at": 37.827
+    },
+    {
+      "at": 40.177,
+      "model": "intro-vowel-2",
+      "who": "Ren",
+      "text": "う",
+      "reading": "u",
+      "timings": {
+        "natural": [
+          [
+            100,
+            309
+          ]
+        ],
+        "clear": [
+          [
+            100,
+            309
+          ]
+        ],
+        "practice": [
+          [
+            100,
+            309
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          20,
+          "う"
+        ],
+        [
+          229,
+          null
+        ]
+      ],
+      "id": "Q017"
+    },
+    {
+      "who": "Ellie",
+      "text": "There it is. Next time, we’ll tap out both names. For now, listen to the question and answer once more. Then try the ticket yourself.",
+      "id": "Q018",
+      "at": 41.102
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.turn",
+      "at": 0,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.emi",
+      "at": 12.439,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.turn",
+      "at": 17.754,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.studio",
+      "at": 22.604,
+      "alt": "Ellie and Tom at their microphones, overlooking the station in Aobane."
+    },
+    {
+      "art": "station.emi",
+      "at": 26.253,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.tom",
+      "at": 28.348,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.turn",
+      "at": 33.187,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.ticket",
+      "at": 40.177,
+      "alt": "Ren points to a ticket on the wooden counter. The five handwritten hiragana read あ い う え お from left to right."
+    },
+    {
+      "art": "station.studio",
+      "at": 41.102,
+      "alt": "Ellie and Tom at their microphones, overlooking the station in Aobane."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "07-your-turn-clear.mp3",
+      "duration": 51.705,
+      "audioRevision": "10ef6518d56f",
+      "at": [
+        0.16,
+        7.974,
+        9.284,
+        11.884,
+        12.944,
+        18.259,
+        23.109,
+        26.758,
+        27.878,
+        29.393,
+        34.232,
+        35.112,
+        35.992,
+        37.942,
+        38.822,
+        39.772,
+        42.122,
+        43.272
+      ]
+    },
+    "practice": {
+      "file": "07-your-turn-practice.mp3",
+      "duration": 54.12,
+      "audioRevision": "21962cb74dbd",
+      "at": [
+        0.16,
+        7.974,
+        9.574,
+        12.174,
+        13.454,
+        18.769,
+        23.619,
+        27.268,
+        28.608,
+        30.708,
+        35.547,
+        36.647,
+        37.747,
+        39.697,
+        40.797,
+        41.967,
+        44.317,
+        45.687
+      ]
+    }
+  }
+}

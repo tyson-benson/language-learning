@@ -3,7 +3,9 @@ import {attachFeature} from '../shared/feature.ts'
 import {lessons, type Lesson, type Manifest} from './contract.ts'
 import {estimate, install, loadManifest, readTravel, remove} from './store.ts'
 
-const titles: Record<Lesson,string> = {'meet-ren':'Meet Ren', 'badge-mix-up':'The badge mix-up'}
+const titles: Record<Lesson,string> = {
+  'meet-ren':'Meet Ren', 'five-vowels':'Five vowels', 'badge-mix-up':'The badge mix-up'
+}
 type Selection = Lesson | 'all'
 type Action = 'Download' | 'Download all' | 'Update' | 'Resume' | 'Repair'
 type Offer = {action: Action; title: string; packs: Lesson[]; bytes: number; tooLarge: boolean}
@@ -115,7 +117,8 @@ class TravelPanel implements OnDestroy {
     this.error.set('')
     this.notice.set('')
     this.busy.set('Preparing download…')
-    const title = offer.packs.length === lessons.length ? 'All published lessons' : titles[offer.packs[0]!]
+    const title = offer.packs.length === lessons.length ? 'All published lessons' :
+      offer.packs.map(id => titles[id]).join(' and ')
     try {
       await install(this.manifest, offer.packs, controller.signal, (done, total) => {
         if (controller.signal.aborted) return

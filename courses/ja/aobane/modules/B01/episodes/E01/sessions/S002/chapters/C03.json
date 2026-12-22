@@ -1,0 +1,263 @@
+{
+  "id": "C03",
+  "topics": [
+    "names",
+    "politeness"
+  ],
+  "way": "name",
+  "title": "The question and the answer",
+  "summary": "Hear each line with its English meaning.",
+  "file": "03-meaning.mp3",
+  "duration": 13.021,
+  "audioRevision": "1344f3be9977",
+  "cues": [
+    {
+      "who": "Tom",
+      "text": "Two voices, two different beginnings. What were they saying?",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "who": "Ellie",
+      "text": "This time, listen for the vowel that starts each line.",
+      "id": "Q002",
+      "at": 4.345
+    },
+    {
+      "at": 7.886,
+      "who": "Ren",
+      "text": "お名前は？",
+      "reading": "Onamae wa?",
+      "model": "question",
+      "timings": {
+        "natural": [
+          [
+            85,
+            145
+          ],
+          [
+            145,
+            505
+          ],
+          [
+            505,
+            700
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            200
+          ],
+          [
+            200,
+            720
+          ],
+          [
+            720,
+            980
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            235
+          ],
+          [
+            235,
+            860
+          ],
+          [
+            860,
+            1270
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "お"
+        ],
+        [
+          155,
+          "な"
+        ],
+        [
+          380,
+          "ま"
+        ],
+        [
+          615,
+          "え"
+        ],
+        [
+          780,
+          "は"
+        ],
+        [
+          1190,
+          null
+        ]
+      ],
+      "id": "Q003"
+    },
+    {
+      "at": 9.016,
+      "who": "Tom",
+      "text": "And your name?",
+      "translation": "question",
+      "timings": {
+        "english": [
+          [
+            95,
+            380
+          ],
+          [
+            380,
+            575
+          ],
+          [
+            575,
+            945
+          ]
+        ]
+      },
+      "id": "Q004"
+    },
+    {
+      "at": 10.531,
+      "who": "Emi",
+      "text": "えみです。",
+      "reading": "Emi desu.",
+      "model": "emiName",
+      "timings": {
+        "natural": [
+          [
+            85,
+            345
+          ],
+          [
+            345,
+            670
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            490
+          ],
+          [
+            490,
+            985
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            680
+          ],
+          [
+            1015,
+            1560
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "え"
+        ],
+        [
+          185,
+          "み"
+        ],
+        [
+          600,
+          null
+        ],
+        [
+          935,
+          "で"
+        ],
+        [
+          1130,
+          "す"
+        ],
+        [
+          1480,
+          null
+        ]
+      ],
+      "id": "Q005"
+    },
+    {
+      "at": 11.631,
+      "who": "Ellie",
+      "text": "I'm Emi.",
+      "translation": "emiName",
+      "timings": {
+        "english": [
+          [
+            90,
+            380
+          ],
+          [
+            380,
+            780
+          ]
+        ]
+      },
+      "id": "Q006"
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.studio",
+      "at": 0,
+      "alt": "Ellie and Tom at their microphones, overlooking the station in Aobane."
+    },
+    {
+      "art": "station.meet",
+      "at": 4.345,
+      "alt": "Emi bows slightly and Ren smiles in greeting beside the bus map."
+    },
+    {
+      "art": "station.ren",
+      "at": 7.886,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.emi",
+      "at": 10.531,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "03-meaning-clear.mp3",
+      "duration": 13.616,
+      "audioRevision": "963bb42acad6",
+      "at": [
+        0.16,
+        4.345,
+        7.886,
+        9.296,
+        10.811,
+        12.226
+      ]
+    },
+    "practice": {
+      "file": "03-meaning-practice.mp3",
+      "duration": 14.491,
+      "audioRevision": "f50b007a99ef",
+      "at": [
+        0.16,
+        4.345,
+        7.886,
+        9.586,
+        11.101,
+        13.101
+      ]
+    }
+  }
+}

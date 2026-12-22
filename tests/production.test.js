@@ -142,11 +142,23 @@ test('Meet Ren counts exactly the default mix, one separate Clear replay, and di
   assert.equal(c.speak,model.seconds.speak*1000)
   assert.equal(c.listen,model.seconds.listen*1000)
   assert.equal(session.display,'7 min')
-  assert.equal(plan.sessions.get('B01-02').components.mcq,6*model.seconds.mcq*1000)
   for (const id of ['FB01','SB01','LB01']) {
     assert.ok(plan.sessions.get(id).components.audio>0)
     assert.equal(plan.sessions.get(id).components.clear,undefined)
   }
+})
+
+test('Five vowels counts one guided route, the Clear replay and all five listening prompts',()=>{
+  const session = plan.sessions.get('B01-02')
+  const c = session.components
+  assert.equal(session.episode,'B01-E01')
+  assert.equal(session.display,'8 min')
+  assert.equal(session.activities.filter(a=>a.kind==='audio').length,8)
+  assert.equal(c.audio,195785)
+  assert.equal(c.clear,3275)
+  assert.equal(c.clip,6220)
+  for (const [kind,count] of Object.entries({mcq:6,listen:5,recall:3,reflect:1}))
+    assert.equal(c[kind],count*model.seconds[kind]*1000,kind)
 })
 
 test('the guest list counts one route through eight chapters and fifteen activities',()=>{

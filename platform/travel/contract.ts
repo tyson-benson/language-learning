@@ -1,5 +1,5 @@
-export type Lesson = 'meet-ren' | 'badge-mix-up'
-export const lessons: Lesson[] = ['meet-ren', 'badge-mix-up']
+export type Lesson = 'meet-ren' | 'five-vowels' | 'badge-mix-up'
+export const lessons: Lesson[] = ['meet-ren', 'five-vowels', 'badge-mix-up']
 export interface Asset {
   path: string
   url: string

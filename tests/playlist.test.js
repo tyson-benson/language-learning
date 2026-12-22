@@ -321,28 +321,26 @@ test('errors can be retried and leaving the lesson cancels late media events', a
   assert.ok(!audio.file && audio.paused)
 })
 
-test('the station interview has matching cast, bilingual replay, media and guided examples',()=>{
-  const lesson = audioLessons.get('badge-mix-up')
+function stationMixes(id,cast,byteRate) {
+  const lesson = audioLessons.get(id)
   const folder = path.join(dir,lesson.path)
   const series = mixes({scene:'natural',examples:'guided'},lesson)
   const order = t=>Array.from(t.cues.filter(c=>c.model),c=>c.model)
   assert.equal(series.length,8)
-  assert.deepEqual(Array.from(series[1].cues,c=>c.who),['Haru','Haru','Emi','Ren'])
+  assert.deepEqual(Array.from(series[1].cues,c=>c.who),cast)
+  assert.deepEqual(Array.from(series[lesson.replay].cues,c=>c.who),cast)
   assert.deepEqual(order(series[1]),order(series[lesson.replay]))
   assert.deepEqual(order(series[1]),order(series[2]))
   assert.deepEqual(Array.from(series[2].cues.filter(c=>c.translation),c=>c.translation),order(series[1]))
   assert.equal(series.flatMap(t=>t.cues).filter(c=>c.who==='Your turn').length,8)
-  const takes = i=>Array.from(series[i].cues,c=>c.take).filter(Boolean)
-  assert.deepEqual(takes(3),['clear','natural','clear'])
-  assert.deepEqual(takes(4),['practice','natural','natural'])
-  assert.deepEqual(takes(5),['practice','clear','clear','natural'])
   const files = new Set()
   for (const t of lesson.chapters) {
-    for (const {file,duration} of [t,...Object.values(t.versions||{})]) {
+    for (const {file,duration,audioRevision} of [t,...Object.values(t.versions||{})]) {
       files.add(file)
       const data = readFileSync(path.join(folder,file))
       assert.equal(data.toString('ascii',0,3),'ID3')
-      assert.ok(Math.abs(data.length/10000-duration)<.18,file)
+      assert.equal(audioRevision,createHash('sha256').update(data).digest('hex').slice(0,12),file)
+      assert.ok(Math.abs(data.length/byteRate-duration)<.18,file)
     }
     for (const shot of t.slides) {
       if (!shot.file.startsWith('../')) files.add(shot.file)
@@ -351,5 +349,30 @@ test('the station interview has matching cast, bilingual replay, media and guide
     }
     for (const cue of t.cues) assert.doesNotMatch(cue.text,/\[.*?\]/)
   }
+  assert.equal([...files].filter(file=>file.endsWith('.mp3')).length,25)
   assert.deepEqual([...files].sort(),readdirSync(folder).sort())
+  return series
+}
+
+test('Five vowels pairs the opening sounds with the ticket, a bilingual scene and a clean replay',()=>{
+  const series = stationMixes('five-vowels',['Ren','Emi'],12000)
+  assert.equal(series[0].slides[0].file,'ticket.webp')
+  assert.deepEqual(Array.from(series[1].cues,c=>c.model),['question','emiName'])
+  const row = series[3].cues.filter(c=>c.model).slice(0,5)
+  assert.deepEqual(Array.from(row,c=>c.text),['あ','い','う','え','お'])
+  assert.ok(row.every(c=>c.take==='clear'))
+  const soundItOut = mixes({scene:'practice',examples:'practice'},audioLessons.get('five-vowels'))
+  const practiceRow = soundItOut[3].cues.filter(c=>c.model).slice(0,5)
+  assert.deepEqual(Array.from(practiceRow,c=>c.text),['あ','い','う','え','お'])
+  assert.ok(practiceRow.every(c=>c.take==='practice'))
+  assert.ok(series[3].cues.some(c=>c.text==='お' && c.take==='practice'))
+  assert.ok(series[4].cues.some(c=>c.text==='え' && c.take==='practice'))
+})
+
+test('the station interview has matching cast, bilingual replay, media and guided examples',()=>{
+  const series = stationMixes('badge-mix-up',['Haru','Haru','Emi','Ren'],10000)
+  const takes = i=>Array.from(series[i].cues,c=>c.take).filter(Boolean)
+  assert.deepEqual(takes(3),['clear','natural','clear'])
+  assert.deepEqual(takes(4),['practice','natural','natural'])
+  assert.deepEqual(takes(5),['practice','clear','clear','natural'])
 })

@@ -89,7 +89,7 @@ const curriculum =
   {
     "id": "B03",
     "title": "Breakfast at Emi’s",
-    "story": "Ren introduces you to Emi, who runs a café beside the bus stop. Her handwritten menu changes every morning.",
+    "story": "Ren takes you to the café beside the bus stop. You recognise Emi from the station. Her handwritten menu changes every morning.",
     "reading": "Read a short menu with pictures, quantities, prices and a sold-out label.",
     "listening": "Hear the choice of size, number of items and total price.",
     "speaking": "Order, express a preference and choose a replacement when an item runs out.",
@@ -175,7 +175,7 @@ const curriculum =
   {
     "id": "B05",
     "title": "A free afternoon",
-    "story": "At the café you meet Haru, a community radio producer. Everyone wants to see a local band, but Haru works late.",
+    "story": "Haru, the radio producer from the station, joins you at Emi’s café. Everyone wants to see a local band, but Haru works late.",
     "reading": "Compare a poster, calendar and short chat messages to find an opening.",
     "listening": "Catch invitations, softened refusals and a suggested alternative in short voice messages.",
     "speaking": "Describe a routine, invite someone, decline gently and agree on another time.",

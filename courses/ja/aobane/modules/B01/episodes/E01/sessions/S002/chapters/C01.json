@@ -1,0 +1,50 @@
+{
+  "id": "C01",
+  "topics": [
+    "names",
+    "vowels"
+  ],
+  "way": "ren",
+  "title": "A spare ticket",
+  "summary": "Listen for the first sounds in two familiar lines.",
+  "file": "01-ticket.mp3",
+  "duration": 21.194,
+  "audioRevision": "496760ab54e2",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "Emi has her badge. Now Ren flips over a spare ticket. On the back, he’s written five little shapes.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "who": "Tom",
+      "text": "I recognise one of those sounds. I think I heard it when Ren asked her name.",
+      "id": "Q002",
+      "at": 7.484
+    },
+    {
+      "who": "Ellie",
+      "text": "Let’s wind back a few seconds. Listen to the very start of his question, then the very start of her answer. Do they open with the same sound?",
+      "id": "Q003",
+      "at": 12.34
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.ticket",
+      "at": 0,
+      "alt": "Ren points to a ticket on the wooden counter. The five handwritten hiragana read あ い う え お from left to right."
+    },
+    {
+      "art": "station.tom",
+      "at": 7.484,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.meet",
+      "at": 12.34,
+      "alt": "Emi bows slightly and Ren smiles in greeting beside the bus map."
+    }
+  ]
+}

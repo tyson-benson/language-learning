@@ -10,7 +10,7 @@ One module and five episode briefs. Each checklist is a starting point for its o
 
 Module 1 · Transport
 
-Target **20 h** · Partial at planning · about 55 min
+Target **20 h** · Partial at planning · about 1 h
 
 Estimate at issue creation. Recalculate when the route changes. Count only the standard learner route. Keep optional study separate.
 
@@ -24,7 +24,7 @@ At the station you meet Ren, a transport worker. Two buses are leaving and only 
 
 ### Episodes
 
-- B01-E01 · A voice at the station · 4 h target · about 50 min
+- B01-E01 · A voice at the station · 4 h target · about 55 min
 - B01-E02 · The name on the sign · 4 h target · No timed material yet
 - B01-E03 · Is this the right bus? · 4 h target · about 4 min
 - B01-E04 · When the answer is no · 4 h target · No timed material yet
@@ -98,7 +98,7 @@ Record the reviewer, change link, time breakdown, target variance, live URL and 
 
 Parent module **B01 · The bus to Aobane**
 
-Target **4 h** · Partial at planning · about 50 min
+Target **4 h** · Partial at planning · about 55 min
 
 Estimate at issue creation. Recalculate when the route changes. Count only the standard learner route. Keep optional study separate.
 
@@ -126,7 +126,7 @@ Model for teaching or debrief · こんにちは。れんです。 — Hello. I�
 ### Playable sessions
 
 - B01-01 · Meet Ren · 7 min
-- B01-02 · Five vowels · 5 min
+- B01-02 · Five vowels · 8 min
 - B01-03 · Two beats · 3 min
 - B01-04 · A second voice · 3 min
 - B01-05 · Names in print · 3 min

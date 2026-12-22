@@ -6,13 +6,14 @@ import {tmpdir} from 'node:os'
 import {dirname, join} from 'node:path'
 import {buildSite} from '../infra/build-site.cjs'
 import {validateManifest} from '../platform/travel/store.ts'
-import {filesFor} from '../platform/travel/contract.ts'
+import {filesFor, lessons} from '../platform/travel/contract.ts'
 import {writeTravelManifest} from '../tools/travel-manifest.mjs'
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const base = 'https://lessonstore.blob.core.windows.net/media'
 const root = 'courses/ja/aobane/'
 const ren = root+'lessons/meet-ren/'
+const vowels = root+'lessons/five-vowels/'
 const badge = root+'lessons/badge-mix-up/'
 
 function fixture(t, mediaBase) {
@@ -32,6 +33,9 @@ function fixture(t, mediaBase) {
                    slides:[{file:'ren.webp'},{file:'desk.webp'}]}]},
       {id:'badge-mix-up', path:'lessons/badge-mix-up/', cover:'lessons/badge-mix-up/clue.webp',
         chapters:[{file:'badge.mp3', slides:[{file:'../meet-ren/ren.webp'},{file:'interview.webp'}]}]},
+      {id:'five-vowels', path:'lessons/five-vowels/', cover:'lessons/five-vowels/ticket.webp',
+        chapters:[{file:'vowels.mp3', versions:{clear:{file:'vowels-clear.mp3'}},
+                   slides:[{file:'ticket.webp'},{file:'../meet-ren/ren.webp'}]}]},
       {id:'club-chat', path:'audio/', artPath:'', chapters:[{file:'chat.mp3', slides:[{file:'cafe.webp'}]}]}
     ]
     const CourseReader = {
@@ -45,6 +49,7 @@ function fixture(t, mediaBase) {
     root+'License.txt', root+'font.woff', root+'packages/B01-E01-S009.js', root+'cafe.webp',
     root+'audio/intro.mp3', root+'audio/pronunciation.mp3', root+'audio/chat.mp3',
     ren+'welcome.mp3', ren+'clear.mp3', ren+'practice.mp3', ren+'meet.webp', ren+'ren.webp', ren+'desk.webp',
+    vowels+'vowels.mp3', vowels+'vowels-clear.mp3', vowels+'ticket.webp',
     badge+'badge.mp3', badge+'clue.webp', badge+'interview.webp'
   ]) put(file)
   put(root+'style.css','@font-face{src:url(font.woff)}')
@@ -73,9 +78,10 @@ test('travel revision pins final bytes, shared dependencies and each lesson’s 
   const shared = ['index.html','catalog.js','studio-0123456789abcdef.js',root+'reader.js',root+'style.css',
     root+'font.woff',root+'packages/B01-E01-S009.js',root+'cafe.webp',root+'audio/intro.mp3',
     root+'audio/pronunciation.mp3',root+'audio/chat.mp3',ren+'meet.webp',badge+'clue.webp',
-    ren+'ren.webp',ren+'practice.mp3']
+    ren+'ren.webp',ren+'practice.mp3',vowels+'ticket.webp']
   const forLesson = id => filesFor(manifest,[id]).map(a=>a.path)
   assert.deepEqual(forLesson('meet-ren'),[...shared,ren+'welcome.mp3',ren+'clear.mp3',ren+'desk.webp'].sort())
+  assert.deepEqual(forLesson('five-vowels'),[...shared,vowels+'vowels.mp3',vowels+'vowels-clear.mp3'].sort())
   assert.deepEqual(forLesson('badge-mix-up'),[...shared,badge+'badge.mp3',badge+'interview.webp'].sort())
   assert.deepEqual(await writeTravelManifest(site),manifest)
   writeFileSync(join(site,'index.html'),readFileSync(join(site,'index.html'),'utf8')+'<title>Updated shell</title>')
@@ -90,7 +96,7 @@ test('a newly published activity can reuse an entire lesson without duplicating 
   const release = await writeTravelManifest(site)
   await validateManifest(release)
   assert.equal(release.assets.some(a=>a.group==='badge-mix-up'),false)
-  for (const pack of ['meet-ren','badge-mix-up']) {
+  for (const pack of lessons) {
     const paths = filesFor(release,[pack]).map(a=>a.path)
     assert.equal(paths.filter(p=>p===badge+'badge.mp3').length,1)
   }
@@ -116,7 +122,8 @@ test('split travel packs match the generated Blob index and reject missing or mi
 
 test('missing lesson media, shared slides, short dialogue, dictionary audio or fonts block a travel build', async t => {
   const {site} = fixture(t)
-  for (const path of [ren+'clear.mp3',ren+'ren.webp',root+'audio/chat.mp3',root+'audio/pronunciation.mp3',root+'font.woff']) {
+  for (const path of [ren+'clear.mp3',ren+'ren.webp',vowels+'ticket.webp',vowels+'vowels-clear.mp3',
+    root+'audio/chat.mp3',root+'audio/pronunciation.mp3',root+'font.woff']) {
     rmSync(join(site,path))
     await assert.rejects(writeTravelManifest(site),{message:'Missing travel asset '+path})
     writeFileSync(join(site,path),path)

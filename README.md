@@ -51,9 +51,11 @@ Every track has five episodes per module. Intermediate and advanced episodes all
 
 Open [Meet Ren](https://purple-stone-0a8e48d00.3.azurestaticapps.net/?lesson=meet-ren) or choose the audio lesson on the Aobane home screen. Ellie and Tom introduce the station scene before Emi and Ren speak. Eleven illustrations follow the eight chapters from the radio studio to the welcome desk. Tap a chapter or a transcript line to jump there, loop a phrase or replay the dialogue without the station sounds.
 
+In **Five vowels** (session 2), Ren writes あ い う え お on a spare ticket. Open `/?lesson=five-vowels` and listen for the first sound of his question and Emi’s answer. In chapter 7 fill the gap by ear. Choose **Practice** to try a different gap, recognise the five sounds in a shuffled order and say them yourself.
+
 In **The badge mix-up** (session 9), Haru’s guest list says れん. The badge beside his microphone says エミ. Find the right guest and introduce him on air. Select **Listen** on the home page or open `/?lesson=badge-mix-up`. **Practice** takes you straight to the radio desk. The player and the 15 practice steps save your place separately.
 
-Choose how the Japanese cast speak in the station scene, the bilingual replay, the role-play and the final dialogue. Each option uses its own recording. Ellie and Tom always speak at their usual pace.
+Choose how the Japanese cast speak in the station scene, the bilingual replay, the role-play and the final dialogue. The dialogue has separate performances. For the five isolated vowels, the player gives you extra space between the same short sounds. Ellie and Tom always speak at their usual pace.
 
 - **Natural** lets you hear the exchange as it happens at the desk.
 - **Clear** gives you more time to catch each word and speak along.

@@ -15,7 +15,7 @@ async function hash(bytes: ArrayBuffer) {
   return Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('')
 }
 
-export async function validateManifest(manifest: Manifest) {
+export async function validateManifest(manifest: Manifest, required: readonly Lesson[] = lessons) {
   if (manifest?.version !== 1 || manifest.course !== 'ja-aobane' ||
       typeof manifest.worker !== 'string' || !workerName.test(manifest.worker) || !Array.isArray(manifest.assets)) throw damaged()
   const paths = new Map<string, Asset>()
@@ -32,7 +32,7 @@ export async function validateManifest(manifest: Manifest) {
     hashes.set(file.sha256, file)
   }
   if (paths.get('index.html')?.group !== 'shared' ||
-      !lessons.every(pack => manifest.assets.some(file => (file.group === pack || file.group === 'shared') &&
+      !required.every(pack => manifest.assets.some(file => (file.group === pack || file.group === 'shared') &&
         file.path.startsWith('courses/ja/aobane/lessons/' + pack + '/') && file.path.endsWith('.mp3'))) ||
       await hash(new TextEncoder().encode(JSON.stringify(manifest.assets)).buffer) !== manifest.revision) throw damaged()
 }
@@ -57,7 +57,9 @@ export async function read(key: string): Promise<Installed | null> {
   try {
     const saved: Installed = await response.json()
     if (!Array.isArray(saved?.packs) || !saved.packs.length || !saved.packs.every(pack => lessons.includes(pack))) return null
-    await validateManifest(saved.manifest)
+    // A verified older edition predates newly added packs. Keep it playable
+    // while downloading its replacement, which must cover the full catalogue.
+    await validateManifest(saved.manifest, saved.packs)
     return saved
   } catch (error) {
     // Unusable metadata must not block a fresh download or removal.

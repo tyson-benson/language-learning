@@ -54,7 +54,7 @@
     "why": "She asks レンさんですか. レン and れん are two ways of writing the same name."
   },
   "speak": {
-    "prompt": "Someone has left a badge behind. Ask the man by the map whether he is Ren. If he says はい、そうです, hand it over.",
+    "prompt": "Someone left a spare badge behind. Ask the man by the map whether he is Ren. If he says はい、そうです, hand it over.",
     "model": 0,
     "check": "Did you include さん after the name and finish with ですか so the listener could answer?"
   }

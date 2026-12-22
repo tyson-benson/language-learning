@@ -93,12 +93,14 @@ async function discover(browser,files,track,{id,title,slug}) {
     assert.deepEqual(packages,[id,id])
 
     if (track==='core') {
-      // A station without a recording must still open directly from Learn.
+      // Five vowels offers audio and direct practice. An unvoiced station
+      // must still open from Learn without requesting a lesson package.
       await showAll()
-      assert.equal(await learn.locator('.recording[data-session="B01-E01-S002"]').count(),0)
-      await learn.locator('.session[data-session="B01-E01-S002"]').click()
-      const station = page.locator('studio-arrival [data-session="B01-02"]')
-      assert.equal(await station.locator('h1').innerText(),'Five vowels')
+      assert.equal(await learn.locator('.recording[data-session="B01-E01-S002"] b').innerText(),'Five vowels')
+      assert.equal(await learn.locator('.recording[data-session="B01-E01-S003"]').count(),0)
+      await learn.locator('.session[data-session="B01-E01-S003"]').click()
+      const station = page.locator('studio-arrival [data-session="B01-03"]')
+      assert.equal(await station.locator('h1').innerText(),'Two beats')
       assert.equal(await station.locator('.pod-return').count(),0)
       assert.deepEqual(packages,[id,id])
 

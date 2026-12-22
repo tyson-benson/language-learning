@@ -8,7 +8,7 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const origin = 'https://learn.example'
 const worker = '/travel-worker-0123456789abcdef.js'
 const course = 'courses/ja/aobane/'
-const [ren, badge] = lessons
+const [ren, vowels, badge] = lessons
 function asset(path, data, group = 'shared') {
   return {path, url:path, bytes:Buffer.byteLength(data), sha256:sha(data), group}
 }
@@ -23,14 +23,15 @@ const first = asset(course+'lessons/meet-ren/a.mp3', 'あ', ren)
 const second = asset(course+'lessons/badge-mix-up/b.mp3', 'bye', badge)
 second.url = 'https://lessonstore.blob.core.windows.net/media/'+second.path.replace('.mp3', '.'+second.sha256+'.mp3')
 const copy = asset(course+'lessons/badge-mix-up/a.mp3', 'あ', badge)
+const vowel = asset(course+'lessons/five-vowels/i.mp3', 'い', vowels)
 const shared = [home, script, style, font]
-const manifest = release([...shared, first, second, copy])
-const total = 20 // home, app, css, font, あ and bye. The second copy of あ is free.
+const manifest = release([...shared, first, second, copy, vowel])
+const total = 23 // home, app, css, font, あ, bye and い. The second copy of あ is free.
 
 function fixture() {
   const files = new Map(), calls = []
   const data = new Map([['/','home'], ['/catalog.js','app'], ['/'+style.path,'css'],
-    ['/'+font.path,'font'], ['/'+first.path,'あ'], [second.url,'bye']])
+    ['/'+font.path,'font'], ['/'+first.path,'あ'], [second.url,'bye'], ['/'+vowel.path,'い']])
   let created = false, registration, busy = false
   const cache = {
     keys:async () => [...files.keys()].map(key => new Request(origin+key)),
@@ -85,13 +86,13 @@ test('check size before opting in, download each distinct file once and store de
   assert.deepEqual(await loadManifest(), manifest)
   assert.equal((await readTravel()).available, 1000)
   assert.equal(await estimate(manifest, lessons), total)
-  assert.equal(await estimate(manifest, [ren]), total-second.bytes)
+  assert.equal(await estimate(manifest, [ren]), total-second.bytes-vowel.bytes)
   assert.equal(await caches.has(cacheName), false)
   assert.equal(await serviceWorker.getRegistration('/'), undefined)
   const progress = []
   await save(lessons, manifest, undefined, (done, size) => progress.push([done, size]))
   assert.deepEqual(progress.at(-1), [total, total])
-  assert.deepEqual(calls, ['/travel.json', '/', '/catalog.js', '/'+style.path, '/'+font.path, '/'+first.path, second.url])
+  assert.deepEqual(calls, ['/travel.json', '/', '/catalog.js', '/'+style.path, '/'+font.path, '/'+first.path, second.url, '/'+vowel.path])
   assert.deepEqual((await readTravel(true)).missing, [])
   assert.equal(await estimate(manifest, lessons), 0)
   assert.ok(files.has(currentKey) && !files.has(pendingKey))
@@ -101,6 +102,28 @@ test('check size before opting in, download each distinct file once and store de
     assert.equal(headers.get('Content-Type').split(';')[0], type)
     assert.equal(headers.get('Content-Encoding'), null)
   }
+})
+
+test('a saved two-lesson edition stays usable while Five vowels is added', async () => {
+  const {calls, files} = fixture()
+  const packs = [ren, badge]
+  const previous = release([...shared, first, second, copy])
+  await assert.rejects(validateManifest(previous), {name:'DataError'})
+  await save(packs)
+  files.set(currentKey, Response.json({manifest:previous, packs}))
+  const state = await readTravel(true)
+  assert.deepEqual(state.current, {manifest:previous, packs})
+  assert.deepEqual(state.missing, [])
+  assert.equal(await estimate(manifest, [vowels]), vowel.bytes)
+  calls.length = 0
+  await save([vowels])
+  assert.deepEqual(calls, ['/'+vowel.path])
+  assert.deepEqual((await readTravel()).current, {manifest, packs:lessons})
+  await remove(vowels)
+  assert.deepEqual((await readTravel()).current.packs, packs)
+  assert.equal(files.has(fileKey(vowel)), false)
+  files.set(currentKey, Response.json({manifest:previous, packs:lessons}))
+  assert.equal((await readTravel()).current, null)
 })
 
 test('paused downloads never become current, survive a new read and resume from verified files only', async () => {
@@ -139,7 +162,7 @@ test('integrity failure during an update preserves the prior release and selecti
     if (url === '/catalog.js') await homeSaved.promise
     return fetch(url, options)
   }
-  const updated = release([asset(home.path,'new!'), asset(script.path,'app2'), style, font, first, second, copy])
+  const updated = release([asset(home.path,'new!'), asset(script.path,'app2'), style, font, first, second, copy, vowel])
   data.set('/', 'new!')
   data.set('/catalog.js', 'bad!')
   await assert.rejects(save([ren], updated, undefined, done => { if (done) homeSaved.resolve() }), {name:'DataError'})
@@ -191,7 +214,7 @@ test('quota failures during preflight and commit leave the prior download usable
   }
   await assert.rejects(save([badge]), {name:'QuotaExceededError'})
   assert.deepEqual((await readTravel(true)).current.packs, [ren])
-  assert.deepEqual((await readTravel()).pending.packs, lessons)
+  assert.deepEqual((await readTravel()).pending.packs, [ren, badge])
   cache.put = put
   await remove(badge)
   assert.equal((await readTravel()).pending, null)
@@ -203,6 +226,8 @@ test('removal prunes only unused files and unregisters only the travel worker', 
   const {files, serviceWorker} = fixture()
   await save()
   await remove(ren)
+  assert.deepEqual((await readTravel(true)).current.packs, [vowels, badge])
+  await remove(vowels)
   assert.deepEqual((await readTravel(true)).current.packs, [badge])
   assert.ok(files.has(fileKey(home)) && files.has(fileKey(first))) // used by the copy
   await remove(badge)
@@ -230,7 +255,7 @@ test('reject untrusted or inconsistent manifests and paths even when the index w
     {...second, url:second.url.replace(second.sha256, home.sha256)},
     {...second, url:second.url.replace('windows.net/', 'windows.net.example/')},
     {...second, url:second.url.replace('badge-mix-up','meet-ren')}, home
-  ]) await assert.rejects(save(lessons, release([...shared, first, file, copy])), {name:'DataError'})
+  ]) await assert.rejects(save(lessons, release([...shared, first, file, copy, vowel])), {name:'DataError'})
   assert.deepEqual(calls, [])
 })
 

@@ -18,6 +18,17 @@ function nextActivity(session, compact = false) {
   const ids = module.episodes.flatMap(episode => episode.sessions)
   const next = CourseReader.sessions.get(ids[ids.indexOf(session.sessionId) + 1])
   if (!next) return {label:'All lessons', open:()=>go('learn')}
+  // Continue the story through the recording. A learner who already heard
+  // it or started the exercise can pick up practice without another replay.
+  const audio = next.kind === 'arrival' && stationLesson(next.index)
+  if (audio) {
+    const progress = db.arrivals?.[next.key]
+    if (progress?.inProgress || (savedLesson(audio.id)?.finished && !progress?.done)) {
+      const action = progress?.inProgress ? 'Resume' : 'Practise'
+      return {label:action+' · '+next.title, open:()=>openArrival(next.index)}
+    }
+    return {label:'Listen · '+next.title, open:()=>startStation(next.index)}
+  }
   const label = next.key === 'B01' ? 'Try the bus scene' : compact ? 'Next session' : 'Next · ' + next.title
   return {label, open:()=>openActivity(next)}
 }

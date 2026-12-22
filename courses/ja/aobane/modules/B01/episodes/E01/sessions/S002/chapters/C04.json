@@ -1,0 +1,557 @@
+{
+  "id": "C04",
+  "topics": [
+    "vowels",
+    "hiragana"
+  ],
+  "way": "ren",
+  "title": "Five sounds on paper",
+  "summary": "Tap the row, then find the start of Ren’s question.",
+  "file": "04-row.mp3",
+  "duration": 31.602,
+  "audioRevision": "b3fc9b0a758e",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "Here are the five sounds on the ticket, from left to right. Tap once for each one.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 5.519,
+      "model": "intro-vowel-0",
+      "who": "Ren",
+      "text": "あ",
+      "reading": "a",
+      "timings": {
+        "natural": [
+          [
+            100,
+            510
+          ]
+        ],
+        "clear": [
+          [
+            100,
+            510
+          ]
+        ],
+        "practice": [
+          [
+            100,
+            510
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          20,
+          "あ"
+        ],
+        [
+          430,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "at": 6.174,
+      "model": "intro-vowel-1",
+      "who": "Ren",
+      "text": "い",
+      "reading": "i",
+      "timings": {
+        "natural": [
+          [
+            100,
+            319
+          ]
+        ],
+        "clear": [
+          [
+            100,
+            319
+          ]
+        ],
+        "practice": [
+          [
+            100,
+            319
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          20,
+          "い"
+        ],
+        [
+          239,
+          null
+        ]
+      ],
+      "id": "Q003"
+    },
+    {
+      "at": 6.829,
+      "model": "intro-vowel-2",
+      "who": "Ren",
+      "text": "う",
+      "reading": "u",
+      "timings": {
+        "natural": [
+          [
+            100,
+            309
+          ]
+        ],
+        "clear": [
+          [
+            100,
+            309
+          ]
+        ],
+        "practice": [
+          [
+            100,
+            309
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          20,
+          "う"
+        ],
+        [
+          229,
+          null
+        ]
+      ],
+      "id": "Q004"
+    },
+    {
+      "at": 7.484,
+      "model": "intro-vowel-3",
+      "who": "Ren",
+      "text": "え",
+      "reading": "e",
+      "timings": {
+        "natural": [
+          [
+            100,
+            310
+          ]
+        ],
+        "clear": [
+          [
+            100,
+            310
+          ]
+        ],
+        "practice": [
+          [
+            100,
+            310
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          20,
+          "え"
+        ],
+        [
+          230,
+          null
+        ]
+      ],
+      "id": "Q005"
+    },
+    {
+      "at": 8.139,
+      "model": "intro-vowel-4",
+      "who": "Ren",
+      "text": "お",
+      "reading": "o",
+      "timings": {
+        "natural": [
+          [
+            100,
+            297
+          ]
+        ],
+        "clear": [
+          [
+            100,
+            297
+          ]
+        ],
+        "practice": [
+          [
+            100,
+            297
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          20,
+          "お"
+        ],
+        [
+          217,
+          null
+        ]
+      ],
+      "id": "Q006"
+    },
+    {
+      "who": "Tom",
+      "text": "I can do that in order. But if you cover the ticket, I’m less sure.",
+      "id": "Q007",
+      "at": 9.164
+    },
+    {
+      "who": "Ellie",
+      "text": "Then let’s try it by ear. Here’s the start of Ren’s question again.",
+      "id": "Q008",
+      "at": 13.677
+    },
+    {
+      "at": 17.754,
+      "who": "Ren",
+      "text": "お名前は？",
+      "reading": "Onamae wa?",
+      "model": "question",
+      "timings": {
+        "natural": [
+          [
+            85,
+            145
+          ],
+          [
+            145,
+            505
+          ],
+          [
+            505,
+            700
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            200
+          ],
+          [
+            200,
+            720
+          ],
+          [
+            720,
+            980
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            235
+          ],
+          [
+            235,
+            860
+          ],
+          [
+            860,
+            1270
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "お"
+        ],
+        [
+          155,
+          "な"
+        ],
+        [
+          380,
+          "ま"
+        ],
+        [
+          615,
+          "え"
+        ],
+        [
+          780,
+          "は"
+        ],
+        [
+          1190,
+          null
+        ]
+      ],
+      "id": "Q009"
+    },
+    {
+      "who": "Ellie",
+      "text": "Which end of the row did that sound come from? Say it on its own.",
+      "id": "Q010",
+      "at": 18.864
+    },
+    {
+      "who": "Your turn",
+      "text": "Say the first sound in Ren’s question.",
+      "id": "Q011",
+      "at": 22.782
+    },
+    {
+      "at": 25.432,
+      "model": "intro-vowel-4",
+      "who": "Ren",
+      "text": "お",
+      "reading": "o",
+      "timings": {
+        "natural": [
+          [
+            100,
+            297
+          ]
+        ],
+        "clear": [
+          [
+            100,
+            297
+          ]
+        ],
+        "practice": [
+          [
+            100,
+            297
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          20,
+          "お"
+        ],
+        [
+          217,
+          null
+        ]
+      ],
+      "id": "Q012"
+    },
+    {
+      "who": "Tom",
+      "text": "The last one! The question starts with that little round sound.",
+      "id": "Q013",
+      "at": 26.187
+    },
+    {
+      "at": 30.302,
+      "who": "Ren",
+      "text": "お名前は？",
+      "reading": "Onamae wa?",
+      "model": "question",
+      "timings": {
+        "natural": [
+          [
+            85,
+            145
+          ],
+          [
+            145,
+            505
+          ],
+          [
+            505,
+            700
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            200
+          ],
+          [
+            200,
+            720
+          ],
+          [
+            720,
+            980
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            235
+          ],
+          [
+            235,
+            860
+          ],
+          [
+            860,
+            1270
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "お"
+        ],
+        [
+          155,
+          "な"
+        ],
+        [
+          380,
+          "ま"
+        ],
+        [
+          615,
+          "え"
+        ],
+        [
+          780,
+          "は"
+        ],
+        [
+          1190,
+          null
+        ]
+      ],
+      "id": "Q014"
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.ticket",
+      "at": 0,
+      "alt": "Ren points to a ticket on the wooden counter. The five handwritten hiragana read あ い う え お from left to right."
+    },
+    {
+      "art": "station.tom",
+      "at": 9.164,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.turn",
+      "at": 13.677,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.ren",
+      "at": 17.754,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.ticket",
+      "at": 18.864,
+      "alt": "Ren points to a ticket on the wooden counter. The five handwritten hiragana read あ い う え お from left to right."
+    },
+    {
+      "art": "station.ren",
+      "at": 22.782,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.ticket",
+      "at": 25.432,
+      "alt": "Ren points to a ticket on the wooden counter. The five handwritten hiragana read あ い う え お from left to right."
+    },
+    {
+      "art": "station.tom",
+      "at": 26.187,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.ren",
+      "at": 30.302,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "04-row-clear.mp3",
+      "duration": 33.512,
+      "audioRevision": "b1e923fa05a6",
+      "at": [
+        0.16,
+        5.519,
+        6.399,
+        7.279,
+        8.159,
+        9.039,
+        10.289,
+        14.802,
+        18.879,
+        20.269,
+        24.187,
+        26.837,
+        27.817,
+        31.932
+      ]
+    },
+    "practice": {
+      "file": "04-row-practice.mp3",
+      "duration": 35.412,
+      "audioRevision": "38a59ebfe770",
+      "at": [
+        0.16,
+        5.519,
+        6.619,
+        7.719,
+        8.819,
+        9.919,
+        11.389,
+        15.902,
+        19.979,
+        21.659,
+        25.577,
+        28.227,
+        29.427,
+        33.542
+      ]
+    },
+    "guided": {
+      "file": "04-row-guided.mp3",
+      "duration": 33.742,
+      "audioRevision": "ee42829d7cb9",
+      "at": [
+        0.16,
+        5.519,
+        6.399,
+        7.279,
+        8.159,
+        9.039,
+        10.289,
+        14.802,
+        18.879,
+        19.989,
+        23.907,
+        26.557,
+        27.757,
+        31.872
+      ],
+      "takes": [
+        "clear",
+        "clear",
+        "clear",
+        "clear",
+        "clear",
+        "natural",
+        "practice",
+        "practice"
+      ]
+    }
+  }
+}

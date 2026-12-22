@@ -58,7 +58,8 @@ test('Episode order never determines card, performance, pilot, or comparison ide
   assert.equal(last.label,'Everyday polite')
   const arrivals = content.arrivals.filter(item=>item.episodeId===last.id)
   assert.equal(last.stationCount,arrivals.length===last.sessions.length ? arrivals.length : 0)
-  assert.deepEqual(last.audio.map(a=>a.id).filter(id=>['meet-ren','badge-mix-up'].includes(id)),['meet-ren','badge-mix-up'])
+  const recordings = ['meet-ren','five-vowels','badge-mix-up']
+  assert.deepEqual(last.audio.map(a=>a.id).filter(id=>recordings.includes(id)),recordings)
   const bus = result.episodes.find(e=>e.id==='B01-E03')
   assert.ok(bus.activities.some(a=>a.id==='B01-E03-S001' && a.key==='B01'))
 })
