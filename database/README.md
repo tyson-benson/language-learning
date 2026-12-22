@@ -31,6 +31,34 @@ studio's [shared projection](../platform/sync/projection.ts) and
 [review scheduler](../web/shared/platform.js). On other operating systems the LocalDB tests are skipped.
 The comparison is skipped if the fixture variable is missing.
 
+## Enable the staging journal
+
+The Azure SQL portal editor accepts one batch. The [staging generator](staging-journal.mjs)
+checks the six migration files against reviewed hashes and preserves the SQL
+batch boundaries inside one transaction. It opens no database connection.
+Keep journal clients and the journal Function switch off until the worker,
+course catalogue and delegated permission are ready.
+
+1. Verify the target is the staging server and database. Confirm the Function's
+   existing external database user has only the profile procedure grant and
+   optional database CONNECT. Use its exact name for `WORKER` below.
+2. Run `node database/staging-journal.mjs WORKER`. Review and execute the
+   resulting SQL on a fresh connection. Expect **Preview rolled back** and
+   one active migration. This preview executes and rolls back both the DDL
+   and the proposed role membership.
+3. Run `node database/staging-journal.mjs WORKER --apply` and execute that
+   batch once. Expect **Applied** and six active migrations (001, 002, 004–007).
+   Migration 004 retires 003. The sole new role membership is
+   `LearnerJournalRuntime` for the existing worker. No profile is copied,
+   reset or enrolled by this step.
+4. If the connection drops, check `dbo.LearnerMigration` and the role
+   membership before taking any further action. The batch refuses partial
+   upgrades and repeats. To stop uploads, disable the journal switch. Keep
+   the profile grant and existing study data intact.
+
+The Windows rehearsal rejects non-staging targets, then runs preview, apply
+and repeat checks with a loginless worker on a disposable LocalDB database.
+
 ## Profile contract
 
 Only a trusted API should execute `dbo.LearnerProfileV1`. Take the exact

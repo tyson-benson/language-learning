@@ -10,7 +10,7 @@ export type Study = {context:StudyContext; settings():Language | undefined; prof
 // The dialog retains the authenticated transport. The course gets only a
 // disposable projection and an evidence sink, never the token or guest store.
 export async function studyWindow(study:Study, client:Client, session:AbortSignal,
-  review:boolean, onChange:(render:()=>void)=>void, expire:()=>void) {
+  review:boolean, onChange:(render:()=>void)=>void, expire:()=>void, dashboard = false) {
   const settings = study.settings()
   const revision = document.getElementById('learning-shell')?.dataset['revision']
   if (!settings || !revision || client.status!=='synced') throw new SyncError(client.issue ?? 'invalid')
@@ -30,7 +30,7 @@ export async function studyWindow(study:Study, client:Client, session:AbortSigna
   status.setAttribute('role','status')
   const back = document.createElement('button')
   back.type = 'button'
-  back.textContent = 'Back to profile'
+  back.textContent = dashboard ? 'Learner profile' : 'Back to profile'
   back.className = 'link'
   back.style.cssText = 'min-height:44px;color:inherit;white-space:nowrap'
   const frame = document.createElement('iframe')
@@ -53,7 +53,7 @@ export async function studyWindow(study:Study, client:Client, session:AbortSigna
   }
   function fail() { failed = true; render() }
   const store = {
-    study:true,revision,review,resume,settings:{...settings},active,
+    study:true,revision,review,resume:dashboard ? undefined : resume,settings:{...settings},active,
     ready(stop:()=>void) {
       if (!active() || cleanup) throw new SyncError('invalid')
       cleanup = stop

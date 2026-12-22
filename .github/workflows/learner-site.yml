@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Choose guest to remove the staging sign-in build
+        description: Choose journal for account study, identity for profiles only or guest to remove sign-in
         type: choice
-        options: [guest, demo, identity]
+        options: [guest, demo, identity, journal]
         default: guest
         required: true
 
@@ -57,8 +57,9 @@ jobs:
           node infra/api/check-site.mjs demo --local
           node infra/api/check-demo.mjs
       - name: Check the optional identity build
-        if: github.event_name == 'pull_request' || inputs.mode == 'identity'
+        if: github.event_name == 'pull_request' || inputs.mode == 'identity' || inputs.mode == 'journal'
         env:
+          MODE: ${{ inputs.mode }}
           LEARNER_WEB_ORIGIN: https://victorious-pond-040e23300.6.azurestaticapps.net
           LEARNER_API_ORIGIN: https://learn-stage-3mlwzpgyj3hei.azurewebsites.net
           LEARNER_TENANT: ${{ vars.LEARNER_EXTERNAL_SUBDOMAIN }}
@@ -72,13 +73,15 @@ jobs:
             export LEARNER_CLIENT_ID=11111111-1111-4111-8111-111111111111
             export LEARNER_API_ID=22222222-2222-4222-8222-222222222222
           else
-            node infra/api/smoke.mjs "$LEARNER_API_ORIGIN" "$LEARNER_WEB_ORIGIN" identity
+            node infra/api/smoke.mjs "$LEARNER_API_ORIGIN" "$LEARNER_WEB_ORIGIN" "$MODE"
           fi
-          npm run build
-          node infra/api/check-site.mjs identity --local
-          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-            LEARNER_JOURNAL=1 npm run build
+          if [[ "$MODE" != journal ]]; then
+            npm run build
             node infra/api/check-site.mjs identity --local
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == pull_request || "$MODE" == journal ]]; then
+            LEARNER_JOURNAL=1 npm run build
+            node infra/api/check-site.mjs journal --local
           fi
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: github.event_name == 'workflow_dispatch'
@@ -90,7 +93,7 @@ jobs:
 
   publish:
     needs: package
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && (inputs.mode == 'guest' || inputs.mode == 'demo' || inputs.mode == 'identity')
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && (inputs.mode == 'guest' || inputs.mode == 'demo' || inputs.mode == 'identity' || inputs.mode == 'journal')
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:

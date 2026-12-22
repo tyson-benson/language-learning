@@ -28,7 +28,11 @@ function fixture(mode='test', alter=()=>{}) {
         'content-type':'application/json; charset=utf-8','cache-control':'no-store'
       })
       if (url.endsWith('/health')) response.body = {version:1,status:'ok',profiles:mode}
-      else if (headers.authorization) {
+      else if (url.endsWith('/sync/status')) {
+        response.status = 401
+        response.headers['www-authenticate'] = 'Bearer'
+        response.body = {issue:'expired'}
+      } else if (headers.authorization) {
         response.headers.etag = '"'+id+'"'
         response.body = {learnerId:'private-learner',profile:{version:1,displayName:'private-name'}}
       } else {
@@ -167,5 +171,27 @@ test('signed-in errors, network failures and token input failures produce only c
     assert.equal(result.failure.code,'token')
     assert.equal(stub.requests.length,15)
     assert.doesNotMatch(JSON.stringify(result),/private/)
+  }
+})
+
+test('journal mode requires SQL and the ticket preflight, never submits progress and rejects an offline worker',async()=>{
+  const args = [api,site,'journal']
+  const stub = fixture('sql')
+  assert.equal((await smoke(args,stub)).ok,true)
+  assert.deepEqual(stub.requests.slice(-3).map(r=>r.method),['OPTIONS','OPTIONS','POST'])
+  assert.equal(stub.reads,0)
+  assert.ok(stub.requests.every(r=>!r.body && !r.headers.authorization))
+  assert.equal((await smoke(args,fixture('test'))).failure.code,'health')
+  for (const [code,change] of [
+    ['headers',(res,req)=>{if (req.headers['access-control-request-method']==='POST')
+      res.headers['access-control-allow-headers']='authorization,content-type'}],
+    ['challenge',res=>{res.status=503}],
+    ['journal-contract',res=>{res.body.ticket='sensitive'}]
+  ]) {
+    const result = await smoke(args,fixture('sql',(res,req)=>{
+      if (req.method==='POST' || code==='headers') change(res,req)
+    }))
+    assert.equal(result.failure?.code,code)
+    assert.doesNotMatch(JSON.stringify(result),/sensitive/)
   }
 })

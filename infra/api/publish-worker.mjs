@@ -1,5 +1,5 @@
-// App-scoped Flex OneDeploy. The operator verifies the budget, disabled
-// profile setting and both staging origins before authorizing this job.
+// App-scoped Flex OneDeploy. The operator verifies the budget, expected
+// access policy and both staging origins before authorizing this job.
 import {randomUUID} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 import {setTimeout as sleep} from 'node:timers/promises'
@@ -49,11 +49,13 @@ async function waitForDeployment(scm,headers,id,request,pause) {
 
 export async function publishWorker(args,{az=cli,subscription=process.env.AZURE_SUBSCRIPTION_ID,
   request=fetch,pause=sleep,check=smoke,load=dir=>readFileSync(packagePath(dir))}={}) {
-  const [directory,api,site] = args
+  const [directory,api,site,mode='disabled'] = args
   let phase = 'arguments', published = false
   try {
-    if (args.length!==3 || !directory || !guid.test(subscription) || !functionApp.test(api) ||
+    if (![3,4].includes(args.length) || !['disabled','sql','journal'].includes(mode) || !directory || !guid.test(subscription) || !functionApp.test(api) ||
         !staticSite.test(site) || new URL(api).origin!==api || new URL(site).origin!==site) throw Error()
+    if (mode!=='disabled' && (api!=='https://learn-stage-3mlwzpgyj3hei.azurewebsites.net' ||
+        site!=='https://victorious-pond-040e23300.6.azurestaticapps.net')) throw Error()
     phase = 'package'
     const body = load(directory)
     phase = 'target'
@@ -84,7 +86,7 @@ export async function publishWorker(args,{az=cli,subscription=process.env.AZURE_
     // Allow HTTP triggers to become available after OneDeploy. Never retry
     // a bad profile mode, a CORS failure or any profile request.
     for (let n=0;n<7;n++) {
-      const report = await check([api,site,'disabled'])
+      const report = await check([api,site,mode])
       if (report.ok || n===6 || report.failure?.phase!=='first-health' ||
           ![404,502,503,504].includes(report.checks[0]?.status))
         return {ok:report.ok,published,report}

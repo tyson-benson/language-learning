@@ -15,8 +15,9 @@ it against an existing app. A full redeployment can replace those settings.
 A normal code release uses the worker workflow.
 
 1. Keep the existing CORS and identity settings, system-assigned identity and
-   subnet integration. Disable both store flags before a worker release.
-   The publisher verifies disabled mode after uploading the code.
+   subnet integration. Match the workflow's expected mode to the target.
+   The default **disabled** mode requires both store flags off. For existing
+   SQL staging use **sql** or **journal** to preserve signed-in access.
 2. Confirm migration 001 and procedure execution for the Function identity.
    Set `LearnerSqlConnection` to
    `Server=tcp:<server>.database.windows.net,1433;Initial Catalog=learner-stage;Authentication=Active Directory Managed Identity;Encrypt=True;TrustServerCertificate=False;`.
@@ -26,6 +27,29 @@ A normal code release uses the worker workflow.
    authenticated save and reload. Health alone never opens a SQL connection.
 4. For rollback, turn both flags off. Preserve the database and revision history.
    Switching to the temporary store would allocate unrelated identities.
+
+## Enable study history on staging
+
+1. Keep the staging SQL store and managed identity. With the journal switch
+   off, verify the existing migration and profile grant before adding the
+   [journal role](../../database/README.md#007--journal-worker-role). Apply
+   migrations 002 through 007 in order. Only the existing Function principal
+   needs membership in `LearnerJournalRuntime`. Keep the SQL firewall narrow.
+2. Expose the delegated `journal.sync` scope beside `profile.readwrite`
+   on the existing staging API and authorise the staging SPA for that scope.
+   No Graph, directory role or application permission is required.
+3. Set a fresh GUID for `LearnerJournalDeploymentId` shared by the workers
+   and set `LearnerEnableJournal=true` on the staging Function. Publish
+   **Check learner API** from main with **journal**, the exact staging origins
+   and the publish option. Verify SQL health, the sync preflight and anonymous
+   401 challenge. An anonymous probe never opens the database.
+4. Run **Publish the staging studio** with **journal**. It checks the worker
+   before building and compares the deployed account frame and bootstrap
+   with the release files. Verify an [authenticated two-browser journey](../../docs/identity.md#optional-study-history-build).
+5. To suspend sync, turn off `LearnerEnableJournal` and republish the staging
+   site in **identity** mode. Preserve the schema, queues and SQL profiles.
+   For a new deployment boundary, rotate the deployment GUID after draining
+   the old worker sessions.
 
 ## Hosting and cost
 
@@ -102,7 +126,7 @@ For an operator without local Azure CLI access, the [portal template](portal.bic
 
 Opt in to `enableMainPublisher` only for this repository. The operator needs permission to create the managed identity, its federation, the scoped custom role and its assignment. The role grants only site read and [SCM publication](https://learn.microsoft.com/azure/app-service/resources-kudu) on this one staging app. The trust is bound to `tyson-benson/language-learning` on `refs/heads/main` and excludes pull requests. Treat changes to workflows on main as privileged. Published code runs with the app’s host storage identity. Never use this staging app or storage account for live learner information. To revoke access, remove the assignment and the federated credential. Incremental deployment with the flag off cannot revoke them.
 
-Store `publisherClientId`, tenant ID and subscription ID in the repository’s Actions secrets as `LEARNER_STAGE_CLIENT_ID`, `LEARNER_STAGE_TENANT_ID` and `LEARNER_STAGE_SUBSCRIPTION_ID`. No client secret or publish profile is needed. The publisher cannot inspect budget contacts or app settings. Before each manual release, verify the unfiltered group budget and alert, the exact CORS origin and both store flags (`LearnerEnableTestStore` and `LearnerEnableSqlStore`) absent or false in Azure. In **Check learner API**, run the workflow on main with both deployment origins and the publish option selected. The job uses the checked package from that run. A push or pull request never triggers staging publication.
+Store `publisherClientId`, tenant ID and subscription ID in the repository’s Actions secrets as `LEARNER_STAGE_CLIENT_ID`, `LEARNER_STAGE_TENANT_ID` and `LEARNER_STAGE_SUBSCRIPTION_ID`. No client secret or publish profile is needed. The publisher cannot inspect budget contacts or app settings. Before each manual release, verify the unfiltered group budget and alert, the exact CORS origin and expected store flags. In **Check learner API**, run the workflow on main with both deployment origins and the publish option selected. The job uses the checked package from that run. A push or pull request never triggers staging publication.
 
 ## Publish the separate staging website
 

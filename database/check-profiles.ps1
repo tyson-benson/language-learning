@@ -94,6 +94,36 @@ function Assert-LearnerFailure([int]$number, [scriptblock]$action) {
     throw "Expected SQL error $number."
 }
 
+function Test-StagingJournal {
+    $tool = Join-Path $PSScriptRoot 'staging-journal.mjs'
+    node --test "$PSScriptRoot/staging-journal.test.mjs"
+    Assert-LearnerCheck ($LASTEXITCODE -eq 0) 'Portal batch generation failed.'
+    $preview = node $tool Worker | Out-String
+    Assert-LearnerCheck ($LASTEXITCODE -eq 0) 'Unable to generate the journal preview.'
+    $apply = node $tool Worker --apply | Out-String
+    Assert-LearnerCheck ($LASTEXITCODE -eq 0) 'Unable to generate the journal migration.'
+    Assert-LearnerFailure 51030 { Get-LearnerCount $apply }
+
+    # Replace just the Azure admission checks for this random LocalDB fixture.
+    # Neither the generator nor this script accepts a connection or database.
+    function LocalBatch([string]$batch) {
+        $guard = "IF ISNULL(CONVERT(int, SERVERPROPERTY('IsLocalDB')),0) <> 1 OR DB_NAME() <> N'$database' "
+        $local = $batch -replace '(?s)IF NOT \(ISNULL\(.*?(?=    THROW 51030,)', $guard
+        return $local.Replace("AND type = 'E'", "AND type = 'S'")
+    }
+
+    $preview = LocalBatch $preview
+    $apply = LocalBatch $apply
+    [void](Get-LearnerCount 'CREATE USER Worker WITHOUT LOGIN;')
+    Assert-LearnerFailure 51032 { Get-LearnerCount $apply }
+    [void](Get-LearnerCount 'GRANT EXECUTE ON OBJECT::dbo.LearnerProfileV1 TO Worker;')
+    Assert-LearnerCheck ((Get-LearnerCount $preview) -ceq 'Preview rolled back') 'Preview failed.'
+    Assert-LearnerCheck ((Get-LearnerCount 'SELECT COUNT(*) FROM dbo.LearnerMigration') -eq 1) 'Preview changed schema.'
+    Assert-LearnerCheck ((Get-LearnerCount $apply) -ceq 'Applied') 'Journal was not applied.'
+    Assert-LearnerFailure 51031 { Get-LearnerCount $apply }
+    Assert-LearnerCheck ((Get-LearnerCount "SELECT IS_ROLEMEMBER('LearnerJournalRuntime','Worker')") -eq 1) 'Missing journal grant.'
+}
+
 function Test-LearnerRace([string]$document) {
     # Keep two independent sessions open and start both commands before
     # collecting either result. A repeated first visit must get one identity.
@@ -199,6 +229,9 @@ try {
     Assert-LearnerCheck ($profile.enrolments[0].course -eq 'ja-other' -and $profile.enrolments[0].resume -ceq 'B01-E01-S002' -and
         $profile.enrolments[1].course -eq 'ja-aobane' -and $profile.enrolments[1].resume -ceq 'B01-E01-S009' -and
         $profile.enrolments[2].course -eq 'zh-market' -and $null -eq $profile.enrolments[2].resume) 'Lost independent course positions.'
+    Test-StagingJournal
+    $after = Invoke-LearnerProfile 'Alice'
+    Assert-LearnerCheck ($after.Id -eq $first.Id -and $after.Tag -ceq $renamed.Tag) 'Journal migration changed a profile.'
     Write-Output 'LocalDB profile migration, identity isolation, concurrent and conditional writes, resume and rollback passed.'
 } finally {
     try {

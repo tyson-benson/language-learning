@@ -17,7 +17,7 @@ Production remains guest-only.
 
 The [journal Function](../api/Learner.Api/JournalFunction.cs) handles POST
 requests under `/api/v1/sync/{operation}`. It returns 503 unless all of
-the following are configured. The current staging release is profile-only.
+the following are configured. The profile-only release leaves study history disabled.
 
 - Working SQL profile configuration, `LearnerEnableJournal=true` and
   `LearnerJournalDeploymentId` set to the same nonzero GUID on each worker.

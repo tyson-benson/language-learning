@@ -52,7 +52,7 @@ function totals(progress:ReturnType<typeof project>, study?:Study) {
 // The profile verified this learner for the current session and enrolment.
 // Never overlay these results on a shared browser's guest dashboard.
 export async function showHistory(host:HTMLElement, identity:Identity, learnerId:string,
-  store:Pick<WrappedStore,'syncSource'>, study?:Study) {
+  store:Pick<WrappedStore,'syncSource'>, study?:Study, dashboard = false) {
   if (!host.isConnected || identity.session.aborted) return
   views.get(host)?.abort()
   const lifetime = new AbortController()
@@ -107,6 +107,10 @@ export async function showHistory(host:HTMLElement, identity:Identity, learnerId
   function render(message = '', error?:Issue) {
     if (session.aborted) return
     let issue = error ?? client?.issue
+    if (issue==='expired') {
+      void identity.expire()
+      return
+    }
     let account = ''
     if (!busy && !issue && client?.status==='synced') {
       try { account = 'Account · '+totals(client.progress(),study) }
@@ -133,8 +137,8 @@ export async function showHistory(host:HTMLElement, identity:Identity, learnerId
       }
       button('Preview guest activity',()=>void run('Checking guest activity…',inspect),!study)
       button('Refresh',()=>void run('Refreshing account activity…',sync))
-    } else if (!busy && issue!=='deleted' && issue!=='expired') {
-      button('Refresh',()=>void showHistory(host,identity,learnerId,store,study))
+    } else if (!busy && issue!=='deleted') {
+      button('Refresh',()=>void showHistory(host,identity,learnerId,store,study,dashboard))
     }
     button('Disconnect',disconnect)
   }
@@ -180,11 +184,12 @@ export async function showHistory(host:HTMLElement, identity:Identity, learnerId
     return 'Account activity checked. Your guest save is separate.'
   }
 
-  async function start(target:Study, review:boolean) {
+  async function start(target:Study, review:boolean, home = false) {
     // A guest mirror keeps allocating its numeric IDs outside the session.
     // Account study always uses a separate, stable per-learner device.
     await connect(await readerId(learnerId))
-    try { await studyWindow(target,client!,session,review,render=>updateStudy=render,()=>void identity.expire()) }
+    identity.useAccountDashboard?.(true)
+    try { await studyWindow(target,client!,session,review,render=>updateStudy=render,()=>void identity.expire(),home) }
     finally { updateStudy = undefined }
     return sync()
   }
@@ -229,14 +234,14 @@ export async function showHistory(host:HTMLElement, identity:Identity, learnerId
   }
 
   await run('Checking account activity…',async ()=>{
-    const source = await store.syncSource().catch(()=>undefined)
-    session.throwIfAborted()
     const pending = await pendingDevices(scope)
     // A guest copy and a signed-in lesson can both be interrupted in
     // different tabs. Drain each committed queue under its original device.
-    if (pending.length) {
-      for (const id of pending) await connect(id)
-    } else await connect(source ? sourceDevice(source) : await readerId(learnerId))
+    for (const id of pending) await connect(id)
+    // Do not register a guest device or read its journal until the learner
+    // explicitly previews and approves a copy.
+    if (study && dashboard) return start(study,false,true)
+    if (!pending.length) await connect(await readerId(learnerId))
     return 'Account activity checked. Your guest save is separate.'
   })
 }

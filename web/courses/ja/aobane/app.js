@@ -215,7 +215,7 @@ const studioView = LearningShell.connect({
    location.assign(next)
  }
 }, currentStudioPage)
-function manageLearner(panel) {
+function manageLearner(panel,autoStudy=false) {
  studioView.openLearner(panel,{
    profile:{courseId:course.id,catalog,slow:db.slow,
      readingAid:db.hideRoman ? (guestSettings?.readingAid==='none'?'none':'kana') : 'romaji',
@@ -232,7 +232,7 @@ function manageLearner(panel) {
    },
    store:progressStore, content:CourseReader, progressIds, fresh, cardText:slot=>cardContent(slot).text,
    loadSession:id=>SessionPackages.load(id)
- })
+ }, autoStudy)
 }
 function cleanup({retainClips=false}={}){
  microphone.clear()
@@ -521,8 +521,18 @@ window.addEventListener('pagehide',()=>{
  restoreStudio=studioView.visible
  cleanup()
 })
+// The hint never selects a learner or authorizes a write. The profile
+// must verify the active identity and enrolment before account study starts.
+function returnToAccount() {
+ if(progressStore.study || !$('learning-shell')?.dataset.accountPage || location.protocol!=='https:')return false
+ try { if(sessionStorage.getItem('aobane.study.active')!=='1')return false }
+ catch { return false }
+ go('learn')
+ manageLearner('profile',true)
+ return true
+}
 window.addEventListener('pageshow',e=>{
- if(!e.persisted)return
+ if(!e.persisted || returnToAccount())return
  refreshStatus()
  if(restorePackage)return restorePackage()
  if(restoreReader)return renderReader()
@@ -559,6 +569,7 @@ const startLearningCourse=()=>{
    }
    return go('learn')
  }
+ if(returnToAccount())return
  save()
  openCourseLink()
 }

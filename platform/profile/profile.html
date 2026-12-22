@@ -3,14 +3,17 @@
     @if (context().identity?.demo; as name) {
       <b>{{name}} · Demo profile</b> · Reloading or leaving this page clears profile edits and enrolments. Guest lessons stay in this browser.
     } @else if (context().identity?.history) {
-      <b>Test account</b> · Use Account history to study and sync. Guest lessons stay separate.
+      <b>Signed in</b> · {{saved(current.id) ? 'Use Account dashboard to study and sync.' : 'Enrol in Aobane and save your profile to sync.'}} Guest lessons stay separate.
     } @else if (context().identity) {
-      <b>Test account</b> · Use sample details only. Guest lessons and reviews stay in this browser.
+      <b>Test account</b> · Profile settings sync. Lessons and reviews stay in this browser.
     } @else {
       <b>This browser only</b> · Anyone using this browser profile can see your settings and lessons.
     }
   </p>
   <form #editor (submit)="$event.preventDefault(); save(profile)" autocomplete="off">
+    @if (context().identity && !context().identity?.demo && current.id === 'ja-aobane' && !saved(current.id) && !dirty() && !importing()) {
+      <button type="button" class="btn" [disabled]="busy()" (click)="add(profile,current); editor.requestSubmit()">Enrol and save</button>
+    }
     <fieldset [disabled]="busy() || !!importing()">
       <legend>Across all courses</legend>
       <div class="fields">
@@ -86,7 +89,7 @@
               @if (!saved(course.id)) {
                 <small>Save to enrol</small>
               } @else if (course.id !== current.id && !dirty() && !busy() && !resume) {
-                <a class="link" [href]="link(course.id)">Open {{course.title}}{{context().identity ? ' as guest' : ''}}</a>
+                <a class="link" [href]="link(course.id)" (click)="context().identity?.useAccountDashboard?.(false)">Open {{course.title}}{{context().identity ? ' as guest' : ''}}</a>
               } @else {
                 <span class="tag">Enrolled</span>
               }
@@ -106,7 +109,7 @@
                   @if (context().identity) {
                     <small>Opening this lesson closes your profile. Study activity goes into this browser’s shared guest history.</small>
                   }
-                  <a class="link" [href]="resume">{{context().identity ? 'Open as guest' : 'Resume lesson'}}</a>
+                  <a class="link" [href]="resume" (click)="context().identity?.useAccountDashboard?.(false)">{{context().identity ? 'Open as guest' : 'Resume lesson'}}</a>
                 }
               }
             }

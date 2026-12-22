@@ -10,9 +10,15 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish this main build after verifying the staging budget and disabled profiles
+        description: Publish this main build to the approved staging worker
         type: boolean
         default: false
+      mode:
+        description: Expected staging configuration after publication
+        type: choice
+        options: [disabled, sql, journal]
+        default: disabled
+        required: true
       api_origin:
         description: Staging apiOrigin from the approved Azure deployment
         type: string
@@ -129,9 +135,10 @@ jobs:
           client-id: ${{ secrets.LEARNER_STAGE_CLIENT_ID }}
           tenant-id: ${{ secrets.LEARNER_STAGE_TENANT_ID }}
           subscription-id: ${{ secrets.LEARNER_STAGE_SUBSCRIPTION_ID }}
-      - name: Publish the verified worker once and check disabled profiles
+      - name: Publish the verified worker once and verify the configured access policy
         env:
           AZURE_SUBSCRIPTION_ID: ${{ secrets.LEARNER_STAGE_SUBSCRIPTION_ID }}
+          MODE: ${{ inputs.mode }}
           API: ${{ inputs.api_origin }}
           SITE: ${{ inputs.site_origin }}
-        run: node infra/api/publish-worker.mjs "$RUNNER_TEMP/release" "$API" "$SITE"
+        run: node infra/api/publish-worker.mjs "$RUNNER_TEMP/release" "$API" "$SITE" "$MODE"

@@ -45,10 +45,20 @@ function localAssets(mode,read,list) {
   script(tag,'data-dashboard','dashboard')
   script(tag,'data-learner','learner')
   script(tag,'data-verification','verification')
-  if (mode==='identity') {
+  const journal = mode==='journal'
+  if (journal!==tag.includes('data-account-page="account-study.html"')) throw Error()
+  if (mode==='identity' || journal) {
     // The opt-in build injects both bare origins into PROFILE_AUTH.
     const settings = 'webOrigin:"'+stage+'",apiOrigin:"'+api+'"'
-    if (!script(tag,'data-identity','identity').includes(settings)) throw Error()
+    const identity = script(tag,'data-identity','identity')
+    if (!identity.includes(settings) || identity.includes('/journal.sync')!==journal) throw Error()
+    if (journal) {
+      const study = add('account-study.html')
+      if (!study.includes('data-account-study') || /data-(identity|account-page)=/.test(study)) throw Error()
+      const boots = study.match(/<script\b[^>]* src="account-boot-[^"]+"[^>]*>/g)
+      if (boots?.length!==1) throw Error()
+      script(boots[0],'src','account-boot')
+    }
     const page = add(callback)
     const scripts = page.match(/<script\b[^>]*>/gi)
     if (scripts?.length!==1 || !page.includes('<meta name="referrer" content="no-referrer">') ||
@@ -74,7 +84,7 @@ function localAssets(mode,read,list) {
     } else if (/data-identity/i.test(index)) throw Error()
     assets.set(callback,null) // Azure must also have removed the previous callback.
   }
-  if (list().some(file=>/^(demo-|identity-|profile-redirect|msal[.-])/i.test(file) && !assets.get(file))) throw Error()
+  if (list().some(file=>/^(demo-|identity-|profile-redirect|account-study[.]html|account-boot-|msal[.-])/i.test(file) && !assets.get(file))) throw Error()
   return assets
 }
 
@@ -102,7 +112,7 @@ async function verify(file,expected,request) {
 export async function checkSite(args,{request=fetch,pause=sleep,
   read=file=>readFileSync(join(root,file)),list=()=>readdirSync(root)}={}) {
   const [mode,option] = args
-  if (!['guest','demo','identity'].includes(mode) || !(args.length===1 || (args.length===2 && option==='--local')))
+  if (!['guest','demo','identity','journal'].includes(mode) || !(args.length===1 || (args.length===2 && option==='--local')))
     return {ok:false,failure:{code:'arguments'}}
   let assets
   try { assets = localAssets(mode,read,list) }

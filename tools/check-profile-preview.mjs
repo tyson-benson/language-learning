@@ -25,15 +25,23 @@ const {outputFiles:[identity]} = await build({
   plugins:[{name:'offline-identity',setup(builder) {
     builder.onResolve({filter:/^@azure\/msal-browser$/},()=>({path:'provider',namespace:'mock'}))
     builder.onLoad({filter:/.*/,namespace:'mock'},()=>({contents:`
-      export const BrowserCacheLocation = {MemoryStorage:'memory'}
+      export const BrowserCacheLocation = {MemoryStorage:'memory',SessionStorage:'session'}
       export const CacheLookupPolicy = {AccessTokenAndRefreshToken:'silent'}
-      let logins = 0
+      let logins = window.studyFixture ? Number(sessionStorage.getItem('fixtureLogins'))
+        : sessionStorage.getItem('fixtureAccount') ? 1 : 0
       window.testPrompts = []
       export class PublicClientApplication {
         constructor(config) {
+          this.calls = 0
+          if (config.cache.cacheLocation !== 'session') throw Error('Tab session required')
           if (config.system.popupBridgeTimeout !== 300000) throw Error('Registration timeout')
         }
         async initialize() {}
+        getActiveAccount() { return JSON.parse(sessionStorage.getItem('fixtureAccount')) }
+        setActiveAccount(account) {
+          if (account) sessionStorage.setItem('fixtureAccount',JSON.stringify(account))
+          else sessionStorage.removeItem('fixtureAccount')
+        }
         async loginPopup({prompt,scopes}) {
           if (scopes.join(' ')!=='api://profile/profile.readwrite api://profile/journal.sync') throw Error('Unexpected scopes')
           window.testPrompts.push(prompt)
@@ -43,6 +51,7 @@ const {outputFiles:[identity]} = await build({
             }), {once:true})
           })
           const id = ++logins===2 ? 'second' : 'first'
+          if (window.studyFixture) sessionStorage.setItem('fixtureLogins',String(logins))
           this.calls = 0
           return {account:{homeAccountId:id,localAccountId:id,tenantId:'example'}}
         }
@@ -52,7 +61,7 @@ const {outputFiles:[identity]} = await build({
           return {account,accessToken:account.homeAccountId}
         }
         async logoutPopup() {}
-        async clearCache() {}
+        async clearCache() { this.setActiveAccount(null) }
       }`}))
   }}]
 })
@@ -313,28 +322,33 @@ try {
   await click('Save profile')
   await dialog.getByText('Profile saved to your test account.').waitFor()
   assert.deepEqual(profiles.first,saved)
-  await click('Close')
+  const previousPrompts = await page.evaluate(()=>window.testPrompts)
+  await click('Use guest dashboard')
   await dialog.waitFor({state:'detached'})
   await click('Learner profile')
-  await guest()
-  assert.deepEqual(reads,['first','second','first','first'])
+  await history.waitFor()
+  assert.equal(await dialog.getByLabel('Display name').inputValue(),'River')
+  assert.deepEqual(await page.evaluate(()=>window.testPrompts),previousPrompts)
+  assert.deepEqual(reads,['first','second','first','first','first'])
   assert.ok(isDeepStrictEqual(await storage(),original),'Profile access changed browser storage')
 
   // A split local/IndexedDB history must not expose either copy as authoritative.
-  await click('Close')
+  await click('Use guest dashboard')
   await dialog.waitFor({state:'detached'})
   await page.evaluate(key=>{
     localStorage.setItem(key,JSON.stringify({...JSON.parse(localStorage.getItem(key)),history:23}))
   },progressKey)
   await page.reload()
   await click('Learner profile')
-  await login('River')
+  await history.waitFor()
+  assert.equal(await dialog.getByLabel('Display name').inputValue(),'River')
+  assert.deepEqual(await page.evaluate(()=>window.testPrompts),[])
   const conflict = await storage()
   await click('Preview guest progress')
   await preview.getByRole('alert').filter({hasText:/Restore progress/}).waitFor()
   assert.equal(await table.count(),0)
   assert.ok(isDeepStrictEqual(await storage(),conflict),'Preview resolved a conflict')
-  assert.deepEqual(reads,['first','second','first','first','first'])
+  assert.deepEqual(reads,['first','second','first','first','first','first'])
   assert.equal(writes.length,4)
   assert.deepEqual(errors,[])
 
