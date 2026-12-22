@@ -1,5 +1,5 @@
 // Shared test data for both renderers. No browser storage, recordings or live courses.
-import type {Studio} from '../platform/studio.ts'
+import {dashboard, type Studio} from '../platform/studio.ts'
 
 export const actions: string[] = []
 const catalog = [
@@ -8,6 +8,7 @@ const catalog = [
 ]
 const art = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='
 export const studio: Studio = {
+  overview(now) { return dashboard(this, now) },
   reader:{
     course:catalog[1]!, catalog,
     tracks:[{id:'core', title:'Core', icon:'book', art, reader:false}],

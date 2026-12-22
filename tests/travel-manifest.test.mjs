@@ -1,0 +1,137 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {createHash} from 'node:crypto'
+import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {dirname, join} from 'node:path'
+import {buildSite} from '../infra/build-site.cjs'
+import {validateManifest} from '../platform/travel/store.ts'
+import {filesFor} from '../platform/travel/contract.ts'
+import {writeTravelManifest} from '../tools/travel-manifest.mjs'
+
+const sha = bytes => createHash('sha256').update(bytes).digest('hex')
+const base = 'https://lessonstore.blob.core.windows.net/media'
+const root = 'courses/ja/aobane/'
+const ren = root+'lessons/meet-ren/'
+const badge = root+'lessons/badge-mix-up/'
+
+function fixture(t, mediaBase) {
+  const dir = mkdtempSync(join(tmpdir(), 'travel-'))
+  t.after(() => rmSync(dir, {recursive:true, force:true}))
+  const source = join(dir, 'web'), out = join(dir, 'dist'), site = join(out, 'site')
+  function put(file, bytes = file) {
+    mkdirSync(dirname(join(source,file)), {recursive:true})
+    writeFileSync(join(source,file),bytes)
+  }
+  put('index.html','<script src="catalog.js?v=7"></script><script src="studio-0123456789abcdef.js" data-worker="travel-worker-0123456789abcdef.js"></script>')
+  put('catalog.js',`const catalog = [{id:'ja-aobane', root:'${root}', content:['reader.js']}]`)
+  put(root+'reader.js',`
+    const lessons = [
+      {id:'meet-ren', path:'lessons/meet-ren/', cover:'lessons/meet-ren/meet.webp',
+        chapters:[{file:'welcome.mp3', versions:{clear:{file:'clear.mp3'},practice:{file:'practice.mp3'}},
+                   slides:[{file:'ren.webp'},{file:'desk.webp'}]}]},
+      {id:'badge-mix-up', path:'lessons/badge-mix-up/', cover:'lessons/badge-mix-up/clue.webp',
+        chapters:[{file:'badge.mp3', slides:[{file:'../meet-ren/ren.webp'},{file:'interview.webp'}]}]},
+      {id:'club-chat', path:'audio/', artPath:'', chapters:[{file:'chat.mp3', slides:[{file:'cafe.webp'}]}]}
+    ]
+    const CourseReader = {
+      recordings:{intro:{}}, audioLessons:new Map(lessons.map(lesson=>[lesson.id,lesson])),
+      GuideData:{lines:new Map([['word',{audio:{file:'lessons/meet-ren/practice.mp3?v=2'},
+        pronunciations:{0:['audio/pronunciation.mp3',0,1]}}]])}
+    }
+  `)
+  for (const file of [
+    'studio-0123456789abcdef.js', 'travel-worker-0123456789abcdef.js', 'staticwebapp.config.json',
+    root+'License.txt', root+'font.woff', root+'packages/B01-E01-S009.js', root+'cafe.webp',
+    root+'audio/intro.mp3', root+'audio/pronunciation.mp3', root+'audio/chat.mp3',
+    ren+'welcome.mp3', ren+'clear.mp3', ren+'practice.mp3', ren+'meet.webp', ren+'ren.webp', ren+'desk.webp',
+    badge+'badge.mp3', badge+'clue.webp', badge+'interview.webp'
+  ]) put(file)
+  put(root+'style.css','@font-face{src:url(font.woff)}')
+  const {files} = buildSite({source,out,mediaBase})
+  return {site,out,files}
+}
+
+test('travel revision pins final bytes, shared dependencies and each lesson’s private tracks and slides', async t => {
+  const {site} = fixture(t)
+  await writeTravelManifest(site)
+  const manifest = JSON.parse(readFileSync(join(site,'travel.json'),'utf8'))
+  const {course,version,revision,assets} = manifest
+  assert.equal(course,'ja-aobane')
+  assert.equal(manifest.worker,'travel-worker-0123456789abcdef.js')
+  assert.equal(version,1)
+  assert.equal(revision,sha(JSON.stringify(assets)))
+  const paths = assets.map(a=>a.path)
+  assert.deepEqual(paths,[...new Set(paths)].sort())
+  assert.ok(!paths.some(p=>/\.txt$|\.json$|^travel-worker-/.test(p)))
+  for (const asset of assets) {
+    const data = readFileSync(join(site,asset.path))
+    assert.equal(asset.url,asset.path)
+    assert.equal(asset.bytes,data.length)
+    assert.equal(asset.sha256,sha(data))
+  }
+  const shared = ['index.html','catalog.js','studio-0123456789abcdef.js',root+'reader.js',root+'style.css',
+    root+'font.woff',root+'packages/B01-E01-S009.js',root+'cafe.webp',root+'audio/intro.mp3',
+    root+'audio/pronunciation.mp3',root+'audio/chat.mp3',ren+'meet.webp',badge+'clue.webp',
+    ren+'ren.webp',ren+'practice.mp3']
+  const forLesson = id => filesFor(manifest,[id]).map(a=>a.path)
+  assert.deepEqual(forLesson('meet-ren'),[...shared,ren+'welcome.mp3',ren+'clear.mp3',ren+'desk.webp'].sort())
+  assert.deepEqual(forLesson('badge-mix-up'),[...shared,badge+'badge.mp3',badge+'interview.webp'].sort())
+  assert.deepEqual(await writeTravelManifest(site),manifest)
+  writeFileSync(join(site,'index.html'),readFileSync(join(site,'index.html'),'utf8')+'<title>Updated shell</title>')
+  assert.notEqual((await writeTravelManifest(site)).revision,revision)
+})
+
+test('a newly published activity can reuse an entire lesson without duplicating its files', async t => {
+  const {site} = fixture(t)
+  const reader = join(site,root+'reader.js')
+  writeFileSync(reader,readFileSync(reader,'utf8')+
+    "\nCourseReader.audioLessons.set('rehearsal', {...lessons[1], id:'rehearsal'})")
+  const release = await writeTravelManifest(site)
+  await validateManifest(release)
+  assert.equal(release.assets.some(a=>a.group==='badge-mix-up'),false)
+  for (const pack of ['meet-ren','badge-mix-up']) {
+    const paths = filesFor(release,[pack]).map(a=>a.path)
+    assert.equal(paths.filter(p=>p===badge+'badge.mp3').length,1)
+  }
+})
+
+test('split travel packs match the generated Blob index and reject missing or mismatched uploads', async t => {
+  const {site,out,files} = fixture(t,base)
+  const {assets} = await writeTravelManifest(site)
+  assert.ok(assets.some(a=>/^media-[a-f0-9]{16}\.js$/.test(a.path)))
+  assert.equal(assets.find(a=>a.path===root+'cafe.webp').url,root+'cafe.webp')
+  for (const file of files) {
+    const asset = assets.find(a=>a.path===file.path)
+    assert.equal(asset.url,base+'/'+file.blob)
+    assert.equal(asset.bytes,file.bytes)
+    assert.equal(asset.sha256,file.sha256)
+  }
+  const blob = join(out,'media',files[0].blob)
+  writeFileSync(blob,'bad upload')
+  await assert.rejects(writeTravelManifest(site),/Travel media mismatch/)
+  rmSync(blob)
+  await assert.rejects(writeTravelManifest(site),/ENOENT/)
+})
+
+test('missing lesson media, shared slides, short dialogue, dictionary audio or fonts block a travel build', async t => {
+  const {site} = fixture(t)
+  for (const path of [ren+'clear.mp3',ren+'ren.webp',root+'audio/chat.mp3',root+'audio/pronunciation.mp3',root+'font.woff']) {
+    rmSync(join(site,path))
+    await assert.rejects(writeTravelManifest(site),{message:'Missing travel asset '+path})
+    writeFileSync(join(site,path),path)
+  }
+})
+
+test('travel refuses an account shell or a file outside the guest worker’s public paths', async t => {
+  const {site} = fixture(t)
+  const index = join(site,'index.html')
+  const html = readFileSync(index,'utf8')
+  writeFileSync(index,html+'<script data-identity="identity-0123456789abcdef.js"></script>')
+  await assert.rejects(writeTravelManifest(site),/guest build/)
+  writeFileSync(index,html.replace('travel-worker-', 'account-boot-'))
+  await assert.rejects(writeTravelManifest(site),/Missing travel worker/)
+  writeFileSync(index,html)
+  writeFileSync(join(site,'account-study.html'),'<title>Account</title>')
+  await assert.rejects(writeTravelManifest(site),/Unexpected travel asset account-study.html/)
+})

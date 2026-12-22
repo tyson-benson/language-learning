@@ -5,6 +5,7 @@ import {checkCutover} from './check-cutover.mjs'
 import {checkInteractions} from './check-interactions.mjs'
 import {checkLearn} from './check-learn.mjs'
 import {checkBadgeJourney} from './check-badge-journey.mjs'
+import {checkTravel} from './check-travel.mjs'
 import {checkBundled} from './check-bundled.mjs'
 import {execFileSync} from 'node:child_process'
 import {checkMobile,checkNativeRecording} from './check-mobile.mjs'
@@ -33,11 +34,20 @@ const site = resolve('dist/site')
 const release = existsSync('dist/media-manifest.json')
   ? JSON.parse(await readFile('dist/media-manifest.json','utf8')) : undefined
 const media = new Map(release?.files.map(file=>[release.base + '/' + file.blob, file]))
-const types = {'.html':'text/html; charset=UTF-8','.css':'text/css','.js':'text/javascript',
+const types = {'.html':'text/html; charset=UTF-8','.json':'application/json','.woff2':'font/woff2','.css':'text/css','.js':'text/javascript',
   '.webp':'image/webp','.svg':'image/svg+xml','.woff':'font/woff','.mp3':'audio/mpeg'}
-let waitForShell, delayedBundle
+let waitForShell, delayedBundle, travelTest = false, disconnected = false
 function serve(root) {
   return createServer(async(req,res)=>{
+    // Cut off service worker requests too, independent of browser emulation.
+    if (disconnected === true) return req.socket.destroy()
+    // A pause must win even on a fast loopback connection. The installer aborts
+    // in-flight requests, so the server never needs to finish this response.
+    if (disconnected === 'pause' && req.url.endsWith('.mp3')) {
+      res.setTimeout(15000, () => req.socket.destroy())
+      return
+    }
+    if (travelTest) res.setHeader('Cache-Control','no-store')
     const path = new URL(req.url,'http://localhost').pathname
     if (root===site && waitForShell && path.startsWith('/'+delayedBundle+'-')) await waitForShell
     const file = resolve(root,path==='/'?'index.html':'.'+path)
@@ -108,7 +118,13 @@ async function run() {
   }
   if (bundledOnly) assert.ok(!release,'Build the bundled site for --bundled-only')
   if (!release && !mobileOnly) await checkBundled(browser,engine,base,site)
-  if (bundledOnly) return
+  if (bundledOnly) {
+    travelTest = true
+    const disconnect = offline => { disconnected = offline }
+    await checkTravel(browser,engine,base,disconnect)
+    if (engine === 'chromium') await checkTravel(browser,engine,base,disconnect,true)
+    return
+  }
   const classicBase = pinned ? await startReference() : process.env.PROTOTYPE_ORIGIN
   if (classicBase) {
     assert.ok(['localhost','127.0.0.1'].includes(new URL(classicBase).hostname),'Use an independent local reference')

@@ -57,7 +57,7 @@
             }
           </div>
         </div>
-        <p id="pod-error" role="status" [hidden]="!current.error">{{current.error}}</p>
+        <p id="pod-error" role="status" [hidden]="!current.error">{{recordingError(current.error)}}</p>
         <div id="pod-guide" [studioGuide]="data.script.roles" [samples]="data.script.samples"></div>
       </div>
       <div id="pod-topics">

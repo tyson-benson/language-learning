@@ -11,6 +11,7 @@ import {transformAsync} from '@babel/core'
 import linker from '@angular/compiler-cli/linker/babel'
 import {courseRevision} from './course-revision.mjs'
 import {studyPage} from './account-page.mjs'
+import {writeTravelManifest} from './travel-manifest.mjs'
 import {buildIdentity} from './build-identity.mjs'
 
 const output = 'dist/site'
@@ -54,13 +55,16 @@ async function save(name, bytes, budget) {
 // Split after linking. Repackage the ES entries as classic scripts so the
 // preview also runs without an HTTP server. Export only the shared symbols
 // requested by the splitter, keeping a single instance of Angular and its DI.
+const identity = await buildIdentity()
+const guest = !identity.identity
 const split = await build({
   ...options, format:'esm', splitting:true, outdir:'dist/chunks',
   entryPoints:{
     dashboard:'dist/shell/shell.js', player:'dist/shell/player/player.js',
     guide:'dist/shell/shared/word-guide.js', study:'dist/shell/study.js', practice:'dist/shell/practice/practice.js',
     shelf:'dist/shell/shelf/shelf.js', reader:'dist/shell/reader/mount.js',
-    learner:'dist/shell/learner/panel.js', tools:'dist/shell/tools.js'
+    learner:'dist/shell/learner/panel.js', tools:'dist/shell/tools.js',
+    ...guest && {travel:'dist/shell/travel/panel.js'}
   }
 })
 const modules = new Map(split.outputFiles.map(file=>[basename(file.path), file.text]))
@@ -100,7 +104,15 @@ const verification = await save('verification',verifier.outputFiles[0].contents,
 const service = await build({...options, entryPoints:['dist/shell/bridge.js'],format:'iife',globalName:'LearningShell'})
 const bridge = await save('studio',service.outputFiles[0].contents,16000)
 const revision = await courseRevision()
-const attributes = Object.entries({dashboard, player, guide, study, practice, shelf, reader, learner, tools, verification, revision, ...await buildIdentity()})
+// Only the public guest release has downloadable files. Even the staging
+// guest screen shares an origin with identity callbacks and account study.
+const downloads = {}
+if (guest) {
+  downloads.travel = await save('travel', await classic('Travel',modules.get('travel.js')),11000)
+  const serviceWorker = await build({...options, entryPoints:['dist/shell/travel/worker.js'],format:'iife'})
+  downloads.worker = await save('travel-worker',serviceWorker.outputFiles[0].contents,5000)
+}
+const attributes = Object.entries({dashboard, player, guide, study, practice, shelf, reader, learner, tools, verification, revision, ...identity, ...downloads})
   .map(([name,value])=>`data-${name}="${value}"`).join(' ')
 let site = html.replace(marker, `<script id="learning-shell" src="${bridge}" ${attributes} defer></script>`)
 if (process.env.LEARNER_JOURNAL==='1') {
@@ -110,3 +122,4 @@ if (process.env.LEARNER_JOURNAL==='1') {
   site = site.replace('id="learning-shell"','id="learning-shell" data-account-page="account-study.html"')
 }
 await writeFile(index,site)
+if (guest) await writeTravelManifest(output)

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
+import {checkTravel} from './check-travel.mjs'
 import {checkBadgeJourney} from './check-badge-journey.mjs'
 import {checkRecovery} from './check-recovery.mjs'
 
@@ -27,6 +28,7 @@ try {
   console.log('Azure Angular home and bookmarked lesson with reference passed')
   await checkBadgeJourney(browser,'chromium',base)
   await checkRecovery(browser,base)
+  await checkTravel(browser,'chromium',base)
 } finally {
   await browser.close()
 }

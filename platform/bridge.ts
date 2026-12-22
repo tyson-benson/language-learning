@@ -21,6 +21,7 @@ import type * as Shelf from './shelf/shelf.ts'
 import type * as Reader from './reader/mount.ts'
 import type {ReaderApi} from './reader/reader.ts'
 
+declare const LearningTravel: typeof import('./travel/panel.ts')
 declare const LearningTools: typeof import('./tools.ts')
 declare const LearningGuide: typeof Guide
 declare const LearningShelf: typeof Shelf
@@ -35,7 +36,7 @@ declare const LearningStudy: typeof Study
 
 type Shell = Awaited<ReturnType<typeof Dashboard.start>>
 type Screen = 'dashboard' | 'player' | 'study' | 'practice' | 'reader'
-type Bundle = Screen | 'tools' | 'guide' | 'shelf' | 'learner' | 'verification' | 'identity'
+type Bundle = Screen | 'travel' | 'tools' | 'guide' | 'shelf' | 'learner' | 'verification' | 'identity'
 const tag = document.currentScript as HTMLScriptElement
 export const revision = tag.dataset['revision']
 const scripts = new Map<Bundle, Promise<void>>()
@@ -50,6 +51,7 @@ function available(name: Bundle) {
     case 'reader': return typeof LearningReader !== 'undefined' && typeof LearningReader.mount === 'function'
     case 'player': return typeof LearningPlayer !== 'undefined' && typeof LearningPlayer.mount === 'function'
     case 'practice': return typeof LearningPractice !== 'undefined' && typeof LearningPractice.mount === 'function'
+    case 'travel': return typeof LearningTravel !== 'undefined' && typeof LearningTravel.mount === 'function'
     case 'tools': return typeof LearningTools !== 'undefined' && typeof LearningTools.mount === 'function'
     case 'guide': return typeof LearningGuide !== 'undefined' && typeof LearningGuide.mount === 'function'
     case 'shelf': return typeof LearningShelf !== 'undefined' && typeof LearningShelf.mount === 'function'
@@ -116,6 +118,11 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     studio.progress.downloadJson = downloadJson
     studio.progress.preferences = () => studyPreferences(studio.reader.course.language)
     studio.progress.openTool = openTool
+    if (tag.dataset['worker'] && !tag.dataset['identity'] && !tag.hasAttribute('data-account-study') &&
+        location.protocol !== 'file:' && window.isSecureContext) {
+      studio.progress.downloads = () => void showPanel('travel', 'Downloads',
+        dialog => LearningTravel.mount(root.app, dialog))
+    }
   }
   root.connect(controller, studio)
   let timer: number | undefined
@@ -157,10 +164,11 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     })
   }
 
-  async function showPanel(bundle: 'learner' | 'tools', title: string, mount: (dialog: HTMLDialogElement) => () => void) {
+  async function showPanel(bundle: 'learner' | 'tools' | 'travel', title: string, mount: (dialog: HTMLDialogElement) => () => void) {
     const dialog = document.createElement('dialog')
     dialog.className = 'learner-dialog'
     if (bundle === 'tools') dialog.classList.add('study-dialog')
+    if (bundle === 'travel') dialog.classList.add('travel-dialog')
     dialog.setAttribute('aria-label', title)
     dialog.textContent = 'Loading…'
     document.body.append(dialog)

@@ -41,6 +41,9 @@
     <button aria-haspopup="dialog" (click)="open('dictionary')">My words</button>
     <button aria-haspopup="dialog" (click)="open('conversation')">Conversations</button>
     <button aria-haspopup="dialog" (click)="open('insights')">Study insights</button>
+    @if (studio.progress.downloads; as downloads) {
+      <button aria-haspopup="dialog" (click)="downloads()">Downloads</button>
+    }
   </div>
 }
 
