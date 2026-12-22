@@ -30,7 +30,7 @@ export async function checkAccountStudy({browser,phone,serve,html,webOrigin,apiO
   const sync = apiOrigin+'/api/v1/sync/'
   const headers = {'access-control-allow-origin':webOrigin,'access-control-allow-methods':'POST',
     'access-control-allow-headers':'authorization, content-type, x-learner-device-ticket'}
-  let disconnected = false, allowCopy = false, rejectLogin = false
+  let disconnected = false, allowCopy = false, rejectLogin = false, rejectResume = false
   const reviews = (phone ? legacy.history : 0)+2
   async function exchange(route) {
     const request = route.request()
@@ -43,6 +43,7 @@ export async function checkAccountStudy({browser,phone,serve,html,webOrigin,apiO
     const respond = json=>route.fulfill({headers,json})
     const registration = {...partition,learnerId,deviceId:body.deviceId}
     if (operation==='status') return respond({...partition,learnerId})
+    if (operation==='challenge' && rejectResume) return route.fulfill({status:401,headers})
     if (operation==='challenge') return respond({...registration,challenge:'A'.repeat(64)})
     if (operation==='register') {
       const ticket = String(tickets.size+1).padStart(64,'0')
@@ -106,8 +107,18 @@ export async function checkAccountStudy({browser,phone,serve,html,webOrigin,apiO
       const before = await guest()
       if (first) assert.equal(before.source.baseline.reviewCount,legacy.history)
       await click('Sign in')
-      await click('Check account progress')
+      const lesson = page.frameLocator(frame)
       const totals = page.locator('[data-account-progress]')
+      const dashboard = page.getByRole('dialog',{name:'Account study',exact:true})
+      const recording = lesson.locator('button.recording[data-session="B01-E01-S001"]')
+      if (!first) {
+        // A replacement device loads the signed-in dashboard directly after
+        // sign-in, without checking history or importing a guest file.
+        await click('Account dashboard')
+        await recording.filter({hasText:'Resume audio'}).waitFor()
+        await press(dashboard.getByRole('button',{name:'Learner profile',exact:true}))
+        await page.locator(frame).waitFor({state:'detached'})
+      } else await click('Check account progress')
       const recovered = new RegExp('Reviews '+reviews+' .*Cards due 0')
       await totals.filter({hasText:first ? /Reviews 1 .*Cards due 1/ : recovered}).waitFor()
       if (mobile) {
@@ -120,8 +131,13 @@ export async function checkAccountStudy({browser,phone,serve,html,webOrigin,apiO
         await totals.filter({hasText:'Sessions complete 1 · Reviews '+(reviews-1)}).waitFor()
         allowCopy = false
       }
-      await click('Study with account')
-      const lesson = page.frameLocator(frame)
+      if (first) await click('Study with account')
+      else {
+        // The newest bookmark is now audio. The independent practice
+        // checkpoint must also be available through the normal dashboard.
+        await click('Account dashboard')
+        await press(lesson.locator('article:has(.recording[data-session="B01-E01-S009"]) .practise'))
+      }
       const badge = lesson.locator('studio-badge')
       const turn = n=>badge.locator('.lesson > .label').filter({hasText:'Turn '+n+'/2'}).waitFor()
       await turn(first ? 1 : 2)
@@ -171,6 +187,42 @@ export async function checkAccountStudy({browser,phone,serve,html,webOrigin,apiO
         await panel.getByText(/Could not read this study file/).waitFor()
         assert.deepEqual(await guest(),before)
         await totals.filter({hasText:recovered}).waitFor()
+
+        // Follow the ordinary dashboard audio route. A seek must generate
+        // a real account checkpoint before returning to the profile.
+        await click('Account dashboard')
+        await press(recording)
+        const slider = lesson.locator('#pod-seek')
+        await slider.waitFor()
+        const checkpoint = pushed(e=>e.type==='checkpoint' && e.sessionId==='B01-E01-S001' && e.offsetMs>0)
+        await slider.fill('7.25')
+        await checkpoint
+        await press(lesson.locator('[data-control="back"]'))
+        await recording.filter({hasText:'Resume audio'}).waitFor()
+        await dashboard.getByRole('status').filter({hasText:'Account study · Synced'}).waitFor()
+        assert.ok(await page.evaluate(()=>sessionStorage.getItem('aobane.study.active')==='1'))
+        await page.reload()
+        try {
+          await dashboard.waitFor()
+          await recording.waitFor()
+          await recording.filter({hasText:'Resume audio'}).waitFor()
+        } catch (error) {
+          // This test runs exclusively against fixture data on example.test.
+          console.error('Account reload',await page.evaluate(()=>({
+            selected:!!sessionStorage.getItem('fixtureAccount'),
+            launch:sessionStorage.getItem('aobane.study.active')==='1',
+            dialogs:[...document.querySelectorAll('dialog')].map(d=>d.getAttribute('aria-label')),
+            messages:[...document.querySelectorAll('[role=alert],[data-history-state]')].map(n=>n.textContent),
+            verified:!!document.querySelector('[data-guest-preview]'),
+            auto:!!document.querySelector('[data-auto-study]')
+          })),errors)
+          throw error
+        }
+        assert.deepEqual(await page.evaluate(()=>window.testPrompts),[],'Reload opened a new sign-in prompt')
+        await press(dashboard.getByRole('button',{name:'Learner profile',exact:true}))
+        await page.locator(frame).waitFor({state:'detached'})
+        await totals.filter({hasText:'Audio bookmarks 1'}).waitFor()
+        assert.deepEqual(await guest(),before,'Account playback changed the guest journal')
         await click('Sign out')
       } else {
         // Expiry during a study write must close the player. Its queued
@@ -193,18 +245,28 @@ export async function checkAccountStudy({browser,phone,serve,html,webOrigin,apiO
       assert.equal(await totals.count(),0)
       await click('Check account progress')
       await totals.filter({hasText:/Sessions complete 0 · Reviews 0 · Attempts 0 · Audio bookmarks 0 · Cards due 0/}).waitFor()
-      await click('Sign out')
+      if (first) {
+        // A cached account must never bypass fresh API authorization.
+        rejectResume = true
+        await click('Account dashboard')
+        await page.getByText(/Session ended/).waitFor()
+        await page.getByRole('button',{name:'Sign in',exact:true}).waitFor()
+        assert.equal(await page.locator(frame).count(),0)
+        assert.equal(await totals.count(),0)
+        rejectResume = false
+      } else await click('Sign out')
     } finally { await context.close() }
   }
 
   const {events,seed} = await original.pull({...partition,after:2,limit:64})
   if (phone) assert.equal(seed.reviewCount,legacy.history)
   else assert.equal(seed,undefined)
-  assert.ok(events.every(e=>e.sessionId===sessionId && !/^[0-9-]+$/.test(e.deviceId)))
+  assert.ok(events.every(e=>(e.sessionId===sessionId || e.sessionId==='B01-E01-S001') && !/^[0-9-]+$/.test(e.deviceId)))
+  assert.ok(events.some(e=>e.type==='checkpoint' && e.sessionId==='B01-E01-S001' && e.offsetMs>0))
   assert.equal(new Set(events.map(e=>e.deviceId)).size,1)
   assert.ok(events.some(e=>e.type==='help' && e.source==='transcript' && e.turnId==='T001'))
   assert.ok(events.some(e=>e.type==='practice' && e.activityId==='A008' && e.turnId==='T002'))
   assert.deepEqual(events.filter(e=>e.type==='review').map(e=>[e.cardId,e.grade,e.stage]),[['R001',2,2]])
   assert.deepEqual(errors,[])
-  console.log(phone ? 'Mobile WebKit to Chromium.' : 'Chromium to Chromium.', 'Account study passed. A fresh browser recovered the new practice turn and review schedule. Guest progress stayed separate.')
+  console.log(phone ? 'Mobile WebKit to Chromium.' : 'Chromium to Chromium.', 'Account study passed. A fresh browser recovered the audio bookmark, practice turn and review schedule. Guest progress stayed separate.')
 }

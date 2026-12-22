@@ -229,3 +229,98 @@ test('a late login cannot reopen a closed profile', async () => {
   await assert.rejects(pending)
   await assert.rejects(signin.login())
 })
+
+function tabClient(journalScope, overrides) {
+  const hints = new Map(), prompts = []
+  const tab = {setItem:(key,value)=>hints.set(key,value),removeItem:key=>hints.delete(key)}
+  let selected = null
+  const open = () => signIn({
+    async loginPopup(request) { prompts.push(request); return {account} },
+    async acquireTokenSilent(request) { return {account:request.account,accessToken:'active-token'} },
+    getActiveAccount() { return selected },
+    setActiveAccount(value) { selected = value },
+    async logoutPopup() {},
+    async clearCache() { selected = null },
+    ...overrides
+  }, environment.LEARNER_API_ORIGIN,scope,journalScope,tab)
+  return {open,hints,prompts}
+}
+
+test('reopening or reloading the tab restores only the selected account and keeps guest mode separate', async () => {
+  for (const journal of [undefined, 'api://profile/journal.sync']) {
+    const {open,hints,prompts} = tabClient(journal)
+    const first = open()
+    hints.set('aobane.study.active','1')
+    assert.equal(first.resume(),undefined,'A dashboard hint alone cannot sign in')
+    assert.equal(hints.size,0)
+    const identity = await first.login()
+    const dashboard = journal ? [['aobane.study.active','1']] : []
+    assert.deepEqual([...hints],dashboard)
+    first.dispose()
+    assert.equal(identity.session.aborted,true)
+    assert.equal(await identity.token(),null)
+    const reopened = open()
+    const current = reopened.resume()
+    assert.equal(await current.token(),'active-token')
+    assert.equal(reopened.resume(),undefined)
+    assert.deepEqual(prompts,[{scopes:journal ? [scope,journal] : [scope],prompt:'login'}])
+    current.useAccountDashboard(false)
+    assert.equal(hints.size,0)
+    reopened.dispose()
+    const reloaded = open()
+    const restored = reloaded.resume()
+    assert.equal(await restored.token(),'active-token')
+    restored.useAccountDashboard(true)
+    assert.deepEqual([...hints],dashboard)
+    await reloaded.logout()
+    assert.equal(hints.size,0)
+    assert.equal(restored.session.aborted,true)
+    assert.equal(open().resume(),undefined)
+  }
+})
+
+test('a restored account cannot survive token mismatch, API rejection or a failed sign-out popup', async () => {
+  for (const reason of ['mismatch','reject','logout']) {
+    const {open,hints} = tabClient('journal',{
+      async acquireTokenSilent() {
+        return {account:reason==='mismatch' ? {...account,tenantId:'another'} : account,accessToken:'token'}
+      },
+      async logoutPopup() { throw Error('popup blocked') }
+    })
+    const first = open()
+    await first.login()
+    first.dispose()
+    const resumed = open()
+    const identity = resumed.resume()
+    if (reason==='logout') await assert.rejects(resumed.logout(),/popup blocked/)
+    else {
+      let reads = 0
+      const store = accountProfiles(identity, async () => {
+        reads++
+        return new Response(null,{status:401})
+      })
+      await assert.rejects(store.load(),SessionError)
+      assert.equal(reads,reason==='reject' ? 1 : 0)
+    }
+    assert.equal(identity.session.aborted,true)
+    assert.equal(hints.size,0)
+    assert.equal(open().resume(),undefined)
+  }
+})
+
+test('a cancelled popup cannot replace or clear a later sign-in in the same tab', async () => {
+  const late = Promise.withResolvers()
+  let attempts = 0
+  const {open} = tabClient('journal',{async loginPopup() {
+    return ++attempts===1 ? late.promise : {account}
+  }})
+  const cancelled = open()
+  const signingIn = cancelled.login()
+  cancelled.dispose()
+  const next = open()
+  await next.login()
+  late.resolve({account:{...account,localAccountId:'other'}})
+  await assert.rejects(signingIn)
+  next.dispose()
+  assert.equal(await open().resume().token(),'active-token')
+})

@@ -26,9 +26,9 @@ covers VS Code, a single-address rule and a read-only summary query.
 
 The [staging worker](https://github.com/tyson-benson/language-learning/actions/runs/50780654682)
 uses its system-assigned identity. [Migration 001](../database/001-profiles.up.sql)
-is the only hosted schema. The identity has `EXECUTE` on `dbo.LearnerProfileV1`.
+was the initial hosted schema. The identity has `EXECUTE` on `dbo.LearnerProfileV1`.
 A permission check confirmed no direct identity-table read, database ownership
-or data-writer membership. Journal and sync endpoints remain off.
+or data-writer membership. That release left journal endpoints off.
 
 An authenticated save with no enrolments exposed a missing JSON array after
 the transaction had already committed. We confirmed the row before retrying
@@ -129,8 +129,8 @@ Azure latency, contention across a large cohort and hosting costs unmeasured.
 The [SQL profile adapter](learner-api.md#exercise-the-sql-adapter) is off by
 default. Windows CI exercises profile persistence across worker instances,
 competing writes, an outage and a lost save response with simulated identities.
-Keep journal uploads off until [#1292](https://github.com/tyson-benson/language-learning/issues/1292)
-has covered hosted device enrolment and recovery. The loopback host
+The [journal deployment](../infra/api/README.md#enable-study-history-on-staging)
+adds device enrolment and recovery to staging. Keep the public site guest-only. The loopback host
 [verifies a browser key](device-sync.md#recover-through-the-local-sql-api)
 with simulated sign-in and [checks course membership](device-sync.md#check-uploaded-content-against-the-course)
 before writing a batch. The [LocalDB restore rehearsal](../database/README.md#restore-a-disposable-copy)

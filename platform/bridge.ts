@@ -160,8 +160,9 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
       insights ? LearningInsights.mount : undefined), insights ? 'insights' : undefined)
   }
 
-  function openLearner(panel: Learner.Panel, context: Learner.Context) {
+  function openLearner(panel: Learner.Panel, context: Learner.Context, autoStudy = false) {
     return showPanel('learner', panel === 'profile' ? 'Learner profile' : 'Restore progress', dialog => {
+      if (autoStudy) dialog.dataset['autoStudy'] = ''
       const authenticate = panel === 'profile' && tag.dataset['identity'] && location.protocol === 'https:'
         ? async () => { await load('identity'); return LearningIdentity.prepare() } : undefined
       const verify = async () => { await load('verification'); return LearningVerification }

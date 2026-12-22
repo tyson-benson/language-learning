@@ -71,6 +71,7 @@ class LearnerPanel implements OnDestroy {
   private disposed = false
   private authenticate?: Authenticate
   readonly waitingForAccount = signal(false)
+  readonly checking = signal(false)
 
   formatted(ms: number) { return new Date(ms).toLocaleString() }
 
@@ -78,11 +79,16 @@ class LearnerPanel implements OnDestroy {
     if (this.panel === 'profile') {
       if (!authenticate) return
       this.authenticate = authenticate
+      this.checking.set(true)
       try {
         const client = await authenticate()
-        if (this.disposed) client.dispose()
-        else this.provider.set(client)
+        if (this.disposed) return client.dispose()
+        this.provider.set(client)
+        const identity = !client.demoNames && client.resume?.()
+        if (identity) this.select(identity)
+        else this.dialog.removeAttribute('data-auto-study')
       } catch { this.error.set('Sign-in is unavailable. You can still edit this device’s profile.') }
+      finally { this.checking.set(false) }
       return
     }
     this.dashboard.message.set('')
@@ -114,6 +120,55 @@ class LearnerPanel implements OnDestroy {
     } finally { this.busy.set(false) }
   }
 
+  private select(identity: ProfileIdentity) {
+    this.identity.set(identity)
+    identity.session.addEventListener('abort', () => {
+      this.dialog.removeAttribute('data-auto-study')
+      this.guest.set(undefined)
+      this.trial = undefined
+      this.source = undefined
+      this.devices.set([])
+      this.syncAction.set('idle')
+      this.syncError.set('')
+      this.copyStatus.set('')
+      this.copying.set(false)
+      this.identity.set(undefined)
+      if (!this.busy()) this.error.set(identity.demo ? 'Demo session ended. Choose a profile to try again.'
+        : 'Session ended. Sign in again to reopen your test profile.')
+    }, {once:true})
+  }
+
+  canStudy() {
+    return this.identity()?.history?.enrolled() && this.context.profile.courseId === 'ja-aobane'
+  }
+
+  // A verified profile is rendered asynchronously in a nested Angular view.
+  // Observe this dialog only until the account check completes or it closes.
+  resumeStudy() {
+    const dialog = this.dialog
+    if (!dialog.hasAttribute('data-auto-study')) return undefined
+    const observer = new MutationObserver(() => {
+      if (!dialog.hasAttribute('data-auto-study') || !dialog.open) { observer.disconnect(); return }
+      if (!dialog.querySelector('[data-guest-preview]')) return
+      observer.disconnect()
+      dialog.removeAttribute('data-auto-study')
+      if (this.canStudy()) this.close()
+    })
+    observer.observe(dialog,{childList:true,subtree:true})
+    return observer
+  }
+
+  close() {
+    if (this.applying) return
+    const account = this.identity()
+    const host = this.dialog.querySelector<HTMLElement>('[data-account-host]')
+    if (!host || !account?.history || !this.canStudy()) return this.dialog.close()
+    account.useAccountDashboard?.(true)
+    host.focus()
+    host.scrollIntoView({block:'center'})
+    void account.history.open(host,this.context,true)
+  }
+
   async signIn(client: ProfileProvider, prompt: 'login' | 'create' = 'login', demoName?: string) {
     if (this.busy() || this.identity() || this.provider() !== client) return
     this.busy.set(true)
@@ -122,20 +177,7 @@ class LearnerPanel implements OnDestroy {
     try {
       const identity = client.demoNames ? await client.login(demoName) : await client.login(prompt)
       if (this.disposed || this.provider() !== client) return
-      this.identity.set(identity)
-      identity.session.addEventListener('abort', () => {
-        this.guest.set(undefined)
-        this.trial = undefined
-        this.source = undefined
-        this.devices.set([])
-        this.syncAction.set('idle')
-        this.syncError.set('')
-        this.copyStatus.set('')
-        this.copying.set(false)
-        this.identity.set(undefined)
-        if (!this.busy()) this.error.set(identity.demo ? 'Demo session ended. Choose a profile to try again.'
-          : 'Session ended. Sign in again to reopen your test profile.')
-      }, {once:true})
+      this.select(identity)
     } catch {
       if (!this.disposed && this.provider() === client)
         this.error.set('Sign-in did not finish. Your guest profile is still available.')
@@ -320,9 +362,10 @@ export function mount(app: ApplicationRef, dialog: HTMLDialogElement, panel: Pan
   const view = attachFeature(app,host,LearnerPanel)
   const instance = view.instance
   Object.assign(instance,{dialog,panel,context,verify})
-  dialog.oncancel = event => { if (instance.applying) event.preventDefault() }
+  dialog.oncancel = event => { event.preventDefault(); instance.close() }
+  const resume = instance.resumeStudy()
   void instance.start(authenticate)
   view.changeDetectorRef.detectChanges()
   dialog.querySelector('button')?.focus()
-  return () => view.destroy()
+  return () => { resume?.disconnect(); view.destroy() }
 }

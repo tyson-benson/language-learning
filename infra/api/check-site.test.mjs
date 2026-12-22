@@ -20,8 +20,14 @@ function fixture(mode='guest',alter=()=>{},host=stage,backend=api,demoSource='')
   let auth = ''
   if (mode==='demo') {
     auth = ' data-identity="'+script('demo','location.origin==="'+host+'";'+demoSource)+'"'
-  } else if (mode==='identity') {
-    auth = ' data-identity="'+script('identity','{webOrigin:"'+host+'",apiOrigin:"'+backend+'"}')+'"'
+  } else if (mode==='identity' || mode==='journal') {
+    const scope = mode==='journal' ? ',journalScope:"api://profile/journal.sync"' : ''
+    if (scope) {
+      const boot = script('account-boot')
+      files['account-study.html'] = Buffer.from('<script src="'+boot+'"></script>'+tag+' data-account-study></script>')
+    }
+    auth = ' data-identity="'+script('identity','{webOrigin:"'+host+'",apiOrigin:"'+backend+'"'+scope+'}')+'"'
+    if (scope) auth+=' data-account-page="account-study.html"'
     files[callback] = Buffer.from('<meta name="referrer" content="no-referrer"><script src="'+
       script('profile-redirect')+'"></script>')
   }
@@ -42,7 +48,7 @@ function fixture(mode='guest',alter=()=>{},host=stage,backend=api,demoSource='')
 }
 
 test('local checks verify each build mode without making a request',async()=>{
-  for (const mode of ['guest','demo','identity']) {
+  for (const mode of ['guest','demo','identity','journal']) {
     const {options,requests} = fixture(mode)
     assert.deepEqual(await checkSite([mode,'--local'],options),{ok:true,mode,local:true})
     assert.equal(requests.length,0)
@@ -50,13 +56,13 @@ test('local checks verify each build mode without making a request',async()=>{
 })
 
 test('checks exact bytes on the fixed stage and requires a missing callback in guest and demo',async()=>{
-  for (const mode of ['guest','demo','identity']) {
+  for (const mode of ['guest','demo','identity','journal']) {
     const {options,requests,files} = fixture(mode)
-    const checks = {guest:6,demo:7,identity:8}[mode]
+    const checks = {guest:6,demo:7,identity:8,journal:10}[mode]
     assert.deepEqual(await checkSite([mode],options),{ok:true,mode,stage,attempts:1,checks})
     assert.equal(requests.length,checks)
     assert.deepEqual(requests.map(r=>r.url).sort(),
-      [stage+'/',stage+'/'+callback,...Object.keys(files).filter(f=>f.endsWith('.js')).map(f=>stage+'/'+f)].sort())
+      [stage+'/',stage+'/'+callback,...Object.keys(files).filter(f=>f.endsWith('.js') || f==='account-study.html').map(f=>stage+'/'+f)].sort())
     for (const call of requests) {
       assert.equal(call.redirect,'error')
       assert.equal(call.credentials,'omit')
@@ -74,6 +80,9 @@ test('rejects wrong modes, foreign targets and stale or tampered local bundles b
     assert.equal(requests.length,0)
   }
   for (const [mode,build,alter] of [
+    ['journal',fixture('identity')],['identity',fixture('journal')],
+    ['journal',fixture('journal'),files=>{delete files['account-study.html']}],
+    ['journal',fixture('journal'),files=>{files[Object.keys(files).find(f=>f.startsWith('account-boot-'))]=Buffer.from('stale')}],
     ['guest',fixture('identity')],['identity',fixture('guest')],
     ['demo',fixture('identity')],['demo',fixture('guest')],
     ['guest',fixture('demo')],['identity',fixture('demo')],

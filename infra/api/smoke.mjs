@@ -25,7 +25,7 @@ export async function smoke(args, {request=fetch, readToken=stdin, now=()=>perfo
 
   // Only report known labels, numeric measurements and validated request IDs.
   // Transport errors, response headers, JSON and parser messages can contain secrets.
-  async function probe(name, path, headers, verify) {
+  async function probe(name, path, headers, verify, method='GET') {
     phase = name
     const check = {name}
     report.checks.push(check)
@@ -33,7 +33,7 @@ export async function smoke(args, {request=fetch, readToken=stdin, now=()=>perfo
     const preflight = !!headers['access-control-request-method']
     try {
       const res = await request(api+'/api/v1/'+path, {
-        method:preflight ? 'OPTIONS' : 'GET', headers:{origin:site,...headers},
+        method:preflight ? 'OPTIONS' : method, headers:{origin:site,...headers},
         redirect:'error', credentials:'omit', signal:AbortSignal.timeout(30000)
       })
       check.status = res.status
@@ -69,12 +69,12 @@ export async function smoke(args, {request=fetch, readToken=stdin, now=()=>perfo
   try {
     requireCheck(functionApp.test(api) && new URL(api).origin===api,'api-origin')
     requireCheck(staticSite.test(site) && new URL(site).origin===site,'site-origin')
-    requireCheck(['disabled','test','identity'].includes(mode),'mode')
+    requireCheck(['disabled','test','identity','sql','journal'].includes(mode),'mode')
     requireCheck(args.length===3 || (args.length===4 && mode==='test' && option==='--signed-in'),'arguments')
 
     // Website identity releases support either authenticated store. Pin the
     // first result so a mixed deployment fails even if both stores require login.
-    let store = mode
+    let store = mode==='journal' ? 'sql' : mode
     const health = (res,body) => {
       if (store==='identity') {
         requireCheck(body?.profiles==='test' || body?.profiles==='sql','health')
@@ -109,6 +109,21 @@ export async function smoke(args, {request=fetch, readToken=stdin, now=()=>perfo
         body.error.code===(enabled ? 'unauthorized' : 'unavailable') && !res.headers.has('etag') &&
         !('learnerId' in body) && !('profile' in body),'error-contract')
     })
+
+    if (mode==='journal') {
+      const fields = ['authorization','content-type','x-learner-device-ticket']
+      const preflight = {'access-control-request-method':'POST','access-control-request-headers':fields.join(', ')}
+      await probe('allow-sync','sync/status',preflight,res=>{
+        requireCheck(res.ok && contains(res,'access-control-allow-methods','post'),'method')
+        for (const field of fields) requireCheck(contains(res,'access-control-allow-headers',field),'headers')
+      })
+      await probe('deny-sync-origin','sync/status',{...preflight,origin:'https://untrusted.invalid'},()=>{})
+      // An enabled journal challenges before reading SQL or a request body.
+      await probe('anonymous-sync','sync/status',{},(res,body)=>{
+        requireCheck(res.status===401 && contains(res,'www-authenticate','bearer'),'challenge')
+        requireCheck(body?.issue==='expired' && Object.keys(body).length===1,'journal-contract')
+      },'POST')
+    }
 
     if (option==='--signed-in') {
       phase = 'stdin'

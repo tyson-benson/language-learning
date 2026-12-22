@@ -98,7 +98,7 @@ const shelf = await save('shelf', await classic('Shelf',modules.get('shelf.js'))
 const reader = await save('reader', await classic('Reader',modules.get('reader.js')),6000)
 const tools = await save('tools', await classic('Tools',modules.get('tools.js')),24000)
 const insights = await save('insights', await classic('Insights',modules.get('insights.js')),12000)
-const learner = await save('learner', await classic('Learner',modules.get('learner.js')),18000)
+const learner = await save('learner', await classic('Learner',modules.get('learner.js')),19000)
 // The course verifier has no Angular dependencies and stays out of profile editing.
 const verifier = await build({...options, entryPoints:['dist/shell/learner/verification.js'],format:'iife',globalName:'LearningVerification'})
 const verification = await save('verification',verifier.outputFiles[0].contents,4000)

@@ -115,3 +115,19 @@ test('retries an unavailable first health request only and keeps confirmed publi
   assert.equal(reports.length,1)
   assert.equal(requests.length,2)
 })
+
+test('SQL and journal checks are limited to the deployed staging pair',async()=>{
+  for (const mode of ['sql','journal']) {
+    const {options,calls,checks,target} = fixture()
+    assert.equal((await publishWorker([...args,mode],options)).failure,'arguments')
+    assert.equal(calls.length,0)
+    const app = 'learn-stage-3mlwzpgyj3hei'
+    const host = app+'.azurewebsites.net'
+    target.id = id.slice(0,id.lastIndexOf('/')+1)+app
+    target.host = host
+    target.ssl[1].name = host.replace('.','.scm.')
+    const probe = ['https://'+host,'https://victorious-pond-040e23300.6.azurestaticapps.net',mode]
+    assert.equal((await publishWorker(['/release',...probe],options)).ok,true)
+    assert.deepEqual(checks,[probe])
+  }
+})

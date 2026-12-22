@@ -3,10 +3,12 @@
     <div class="label">{{panel === 'profile' ? 'Learning studio' : dashboard.studio.reader.course.title}}</div>
     <h2>{{panel === 'profile' ? 'Learner profile' : 'Restore progress'}}</h2>
   </div>
-  <button class="link" [disabled]="applying" (click)="dialog.close()">Close</button>
+  <button class="link" [disabled]="applying" (click)="close()">{{canStudy() ? 'Account dashboard' : 'Close'}}</button>
 </div>
 @if (error()) { <p role="alert">{{error()}}</p> }
-@if (panel === 'profile') {
+@if (checking()) {
+  <p role="status">Checking sign-in…</p>
+} @else if (panel === 'profile') {
   @if (provider(); as client) {
     @if (client.demoNames; as names) {
       <section class="demo" aria-label="Demo profiles">
@@ -26,9 +28,14 @@
         }
       </section>
     } @else {
-      @if (identity()) {
-        <button class="link" [disabled]="busy()" (click)="signOut(client)">Sign out</button>
-        <p class="hint">Save edits before switching. On a shared device, sign out before closing this window.</p>
+      @if (identity(); as account) {
+        <div class="choices">
+          <button class="link" [disabled]="busy()" (click)="signOut(client)">Sign out</button>
+          @if (canStudy()) {
+            <button class="link" (click)="account.useAccountDashboard?.(false); dialog.close()">Use guest dashboard</button>
+          }
+        </div>
+        <p class="hint">Sign-in lasts in this tab. On shared devices, sign out before leaving.</p>
       } @else if (waitingForAccount()) {
         <p role="status">Continue in the Microsoft window. If you closed it, cancel here to try again.</p>
         <button class="link" (click)="cancelSignIn()">Cancel and return to guest</button>
@@ -51,9 +58,9 @@
       @if (account.history && editor.saved(profile().courseId) && profile().courseId === 'ja-aobane') {
         <section aria-label="Account history">
           <h3>Account history</h3>
-          <p class="hint">Connect to study and retry queued activity. Account history stays on this device after sign-out. Use a private browser profile.</p>
+          <p class="hint">Check your synced progress here to preview and copy guest activity. Account history stays on this device after sign-out.</p>
           <button type="button" class="btn outline" (click)="account.history.open(historyPanel, context)">Check account progress</button>
-          <div #historyPanel aria-live="polite"></div>
+          <div #historyPanel data-account-host tabindex="-1" aria-live="polite"></div>
         </section>
       }
       @if (account.demo && editor.saved(profile().courseId) && profile().courseId === 'ja-aobane') {

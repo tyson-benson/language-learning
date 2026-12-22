@@ -3,8 +3,7 @@
 The normal build is guest-only. It emits no identity bundle or redirect page.
 The optional staging build gives a test learner access to the [profile API](learner-api.md).
 Staging uses [Azure SQL for profiles](learner-storage.md#deployment-decision).
-The optional in-memory test store loses profiles on restart. Course saves, review
-cards, backups and recordings stay on the device. Signing in does not transfer
+The optional in-memory test store loses profiles on restart. Guest saves, backups and recordings stay on the device. Signing in does not transfer
 guest work or make a shared browser's guest data private.
 
 ## Create a staging learner
@@ -17,8 +16,9 @@ Use a separate email from the tenant creator to [preserve direct administrator a
 
 On a shared computer Microsoft can reuse a previous session even when you
 choose **Create learner account**. Use **Sign out** before switching users.
-Closing the profile clears Aobane's in-memory session, but Microsoft may still
-recognise the browser. If a learner and a directory administrator already share
+The selected account survives closing the profile and reloading the same
+tab. The client checks the account again before opening private data. On
+shared devices, use **Sign out** before leaving. If a learner and a directory administrator already share
 an email, open the [Entra admin centre](https://entra.microsoft.com/) with
 the workforce account and switch directories to administer External ID.
 
@@ -30,14 +30,23 @@ Entra keeps the account independently of the profile database.
 
 Setting `LEARNER_JOURNAL=1` alongside a complete staging identity build
 adds the same API's delegated `journal.sync` scope to interactive sign-in and
-silent renewal. Guest, demo and default staging builds exclude the HTTPS
-journal client. Neither the current hosted configuration nor a normal
-identity deployment enables this option. The
-[separate server switch](learner-api.md#study-history) is also required.
+silent renewal. Choose **journal** in the staging release workflow after
+[enabling the worker](learner-api.md#study-history). Guest, demo and
+profile-only identity releases exclude the HTTPS journal client.
 
-Use a private browser profile with a disposable learner. Save an Aobane
-enrolment and choose **Check account progress**. This registers the browser,
-recovers the account's activity and retries queued work.
+1. Use a private browser profile with a test learner. Sign in and, if needed,
+   choose **Enrol and save** for Aobane. Account study requires an enrolment.
+2. Choose **Account dashboard** to load this learner's progress and study.
+   Opening the dashboard registers the browser and retries queued work.
+   The top bar shows **Account study** and the sync state. Play a lesson,
+   seek, pause and wait for **Synced**. Reload the tab to reopen the dashboard.
+3. On another device sign in to the same account, open **Account dashboard**
+   and check the audio position, practice checkpoint and review queue.
+   Reopen the dashboard to refresh an older snapshot on an idle device.
+4. **Use guest dashboard** keeps this tab signed in while switching back to
+   local lessons. Return through **Learner profile** to study with the account.
+
+To bring in earlier work, choose **Check account progress** on the original device.
 The panel shows completions, reviews, attempts, audio bookmarks and due cards.
 It shows the last successful sync, queued records and connection errors.
 Choose **Preview guest activity** to check this browser's records. **Cancel**
@@ -49,7 +58,7 @@ bookmark. With no active checkpoint, the course dashboard opens.
 **Review account cards** opens the recovered review queue. Check the
 status bar for queued work. Choose **Back to profile** to return to the
 summary. Sign in on another device and repeat these steps after sync.
-Only lessons launched from Account history use this journal. Course
+The account dashboard and lessons launched from Account history use this journal. Course
 links labelled **Open as guest** still use the shared browser save.
 
 **Disconnect** closes this view. Signing out clears the view and stops
@@ -153,11 +162,10 @@ without all six variables removes the feature.
 - Open the learner profile and sign in using the popup. Save a distinctive
   preference, sign out and repeat with another test account. Confirm neither
   the other account nor the guest profile receives that preference.
-- Test a cancelled popup and an expired session. MSAL keeps tokens in memory
-  and renews only for the selected account. Failed renewal requires a fresh
-  login. Closing the dialog drops the local session. Use **Sign out** before
-  closing to also request sign-out at the provider. An upstream provider may
-  retain its own session.
+- Test a cancelled popup and an expired session. MSAL uses tab session storage
+  when available and renews only for the selected account. A new tab or failed
+  renewal can require a fresh login. Use **Sign out** to clear the selection
+  and ask the provider to sign out. An upstream provider may retain its own session.
 - Disable the API and confirm guest study still works. Check errors and request
   IDs without copying token values or learner data into reports.
 - Run `node --test tests/learner-identity.test.mjs` for local build and session
