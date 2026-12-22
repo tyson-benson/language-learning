@@ -525,7 +525,7 @@ window.addEventListener('pagehide',()=>{
 // must verify the active identity and enrolment before account study starts.
 function returnToAccount() {
  if(progressStore.study || !$('learning-shell')?.dataset?.accountPage || location.protocol!=='https:')return false
- try { if(sessionStorage.getItem('aobane.study.active')!=='1')return false }
+ try { if(sessionStorage.getItem('aobane.study.active')!=='1' && localStorage.getItem('aobane.study.active')!=='1')return false }
  catch { return false }
  go('learn')
  manageLearner('profile',true)

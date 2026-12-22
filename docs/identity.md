@@ -16,15 +16,45 @@ Use a separate email from the tenant creator to [preserve direct administrator a
 
 On a shared computer Microsoft can reuse a previous session even when you
 choose **Create learner account**. Use **Sign out** before switching users.
-The selected account survives closing the profile and reloading the same
-tab. The client checks the account again before opening private data. On
-shared devices, use **Sign out** before leaving. If a learner and a directory administrator already share
+By default the selected account survives closing the profile and reloading the
+same tab. On shared devices leave **Remember me on this device** unchecked
+and **Sign out** before leaving. If a learner and a directory administrator already share
 an email, open the [Entra admin centre](https://entra.microsoft.com/) with
 the workforce account and switch directories to administer External ID.
 
 Use **Sign in** for an existing learner. The app waits up to five minutes for a
 response. After closing the popup, choose **Cancel and return to guest** to retry.
 Entra keeps the account independently of the profile database.
+
+## Remember a private device and study offline
+
+1. In the signed-in study build, select **Remember me on this device** before
+   signing in. If already signed in for one tab, wait for **Synced**, sign out
+   and sign in again with this option selected. Anyone using this browser
+   profile can open the local study copy for up to 30 days. Use a private device.
+2. Open **Account dashboard** and wait for **Synced**. Choose **Downloads**,
+   save a lesson and verify it. Reopen the usual studio address in the same
+   browser profile while offline and check for **Account study · Offline**.
+   A downloaded file alone does not establish an account or enrolment.
+3. Listen or practise. The status shows queued activity once saved on the device.
+   Reconnect with the app open. Wait for **Synced** before switching devices.
+   A locally reopened profile is read-only. Reopen the profile online to edit it.
+4. **Sign out** removes local access across remembered tabs. Downloads are
+   public course material. Removing them leaves progress and queued work alone.
+   If access expires, sign in again as the same learner to send pending work.
+   For a password reset, choose **Sign in**, enter your email and follow
+   **Forgot password?** in Microsoft’s window. Only Microsoft handles the code.
+
+The remembered selection contains a random identifier, expiry and account
+comparison digest. A separate offline record holds the associated learner ID
+and Japanese settings. Study history stays in the existing partitioned IndexedDB
+journal. The service worker excludes the redirect page and all API traffic.
+MSAL manages its own credential cache. If Microsoft offers **Stay signed in**,
+accept it only on a private device. If silent renewal cannot verify the original
+account, the learner must sign in again. No local record authorises an upload.
+A cold offline launch needs an existing, successfully synced reader. Before
+uploading, the client checks the live profile and enrolment, then proves the
+original device key for the stored generation.
 
 ## Optional study history build
 
@@ -162,9 +192,9 @@ without all six variables removes the feature.
 - Open the learner profile and sign in using the popup. Save a distinctive
   preference, sign out and repeat with another test account. Confirm neither
   the other account nor the guest profile receives that preference.
-- Test a cancelled popup and an expired session. MSAL uses tab session storage
-  when available and renews only for the selected account. A new tab or failed
-  renewal can require a fresh login. Use **Sign out** to clear the selection
+- Test a cancelled popup and an expired session. MSAL uses tab storage
+  by default and its local cache on a remembered device. Failed renewal can
+  require a fresh login. Use **Sign out** to clear the selection
   and ask the provider to sign out. An upstream provider may retain its own session.
 - Disable the API and confirm guest study still works. Check errors and request
   IDs without copying token values or learner data into reports.

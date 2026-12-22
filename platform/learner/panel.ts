@@ -70,6 +70,7 @@ class LearnerPanel implements OnDestroy {
   applying = false
   private disposed = false
   private authenticate?: Authenticate
+  remember = false
   readonly waitingForAccount = signal(false)
   readonly checking = signal(false)
 
@@ -134,7 +135,7 @@ class LearnerPanel implements OnDestroy {
       this.copying.set(false)
       this.identity.set(undefined)
       if (!this.busy()) this.error.set(identity.demo ? 'Demo session ended. Choose a profile to try again.'
-        : 'Session ended. Sign in again to reopen your test profile.')
+        : 'Session ended. Sign in with the same account to sync saved work.')
     }, {once:true})
   }
 
@@ -175,8 +176,9 @@ class LearnerPanel implements OnDestroy {
     this.waitingForAccount.set(!client.demoNames)
     this.error.set('')
     try {
-      const identity = client.demoNames ? await client.login(demoName) : await client.login(prompt)
+      const identity = client.demoNames ? await client.login(demoName) : await client.login(prompt, this.remember)
       if (this.disposed || this.provider() !== client) return
+      this.remember = false
       this.select(identity)
     } catch {
       if (!this.disposed && this.provider() === client)
@@ -194,6 +196,7 @@ class LearnerPanel implements OnDestroy {
   cancelSignIn() {
     const client = this.provider()
     if (!client || !this.waitingForAccount()) return
+    this.remember = false
     this.provider.set(undefined)
     client.dispose()
     this.waitingForAccount.set(false)

@@ -22,15 +22,34 @@ lesson in Downloads retains your progress, words, review history and files
 needed by other saved lessons. Clearing site data in browser settings can
 erase both progress and downloads.
 
+## Signed-in study on staging
+
+From **Account dashboard → Learn → Downloads**, download the lessons you
+want, then choose **Verify downloads**. **Open** launches the recording
+inside account study and preserves the account’s own bookmark. A missing
+download opens the download list before the saved position changes.
+
+Keep the dashboard open while offline. To reopen after closing the browser,
+select **Remember me on this device** on a private device while online.
+Use the same site and browser profile, and try it in airplane mode before
+leaving. Check that the account banner appears before studying. Reconnect
+and wait for **Synced** before moving to a different device.
+
+Only the published study files are shared across learners. The signed-in
+build adds the static account frame, its bootstrap and the public client
+script to the download. The worker never caches sign-in redirects or API
+responses. Removing a download does not clear unsent activity or sign out
+the learner.
+
 ## Scope and verification
 
-This feature covers the published Japanese guest course. It does not offer
-downloads on the sign-in or demo builds. Guest study stays in the existing
+Downloads cover the public Japanese course and journal-enabled staging.
+Demo and profile-only builds omit downloads. Guest study stays in the existing
 local journal. Reconnecting does not upload a guest's work to an account.
 The separate portable build still works by opening its extracted
 `index.html` directly. It does not register a worker.
 
-* The build creates `travel.json` from the final guest files and any split
+* The build creates `travel.json` from the final public files and any split
   media release. Content hashes identify files across lessons and versions.
   Browser-managed worker updates use the worker name from the new release.
 * The first download registers a same-origin worker. Downloads use a

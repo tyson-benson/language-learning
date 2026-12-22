@@ -1,4 +1,7 @@
 @if (draft(); as profile) {
+  @if (offline()) {
+    <p class="scope">Offline copy · Study now and sync when connected. Reopen your profile online to edit settings.</p>
+  } @else {
   @let localStudy = !context().identity || context().identity?.demo;
   <p class="scope">
     @if (context().identity?.demo; as name) {
@@ -164,6 +167,7 @@
       </details>
     </div>
   </form>
+  }
 } @else if (busy()) {
   <p role="status">{{retrying() ? 'The profile service may be starting up. We’ll keep trying for up to 2½ minutes. Close to cancel.' : 'Loading profile…'}}</p>
 }

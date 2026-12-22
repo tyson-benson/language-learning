@@ -4,7 +4,7 @@ import type {Course} from '../studio.ts'
 import {courseLink} from '../navigation.ts'
 import {enrol, languageSettings, resumeLink, type Language, type Profile, type ProfileCourse} from './model.ts'
 import {exportProfile, maxProfileBytes, previewProfile, type ProfilePreview} from './portable.ts'
-import {accountProfiles, guestProfiles, ProfileError, SessionError, type ProfileStore} from './store.ts'
+import {guestProfiles, profileError, SessionError, type ProfileStore} from './store.ts'
 
 export type ProfileContext = {
   catalog: readonly ProfileCourse[]
@@ -73,6 +73,8 @@ export class LearnerProfile implements OnChanges, OnDestroy {
     void this.open()
   }
 
+  offline() { return this.store?.offline }
+
   canRetry() {
     return this.store && this.session && !this.session.aborted && !this.draft() && !this.busy()
   }
@@ -92,7 +94,7 @@ export class LearnerProfile implements OnChanges, OnDestroy {
       if (this.session?.aborted) return this.expire()
       this.session?.addEventListener('abort', this.expire, {once:true})
       store = this.store ??= !identity ? guestProfiles()
-        : identity.demo !== undefined ? identity.store : accountProfiles(identity)
+        : identity.demo !== undefined ? identity.store : identity.profiles!()
       const profile = await store.load(() => {
         if (store === this.store) this.retrying.set(true)
       })
@@ -105,8 +107,8 @@ export class LearnerProfile implements OnChanges, OnDestroy {
       this.verifiedSession.set(identity?.session)
     } catch (error) {
       if (store !== this.store) return
-      if (error instanceof SessionError) return this.expire()
-      this.error.set(error instanceof ProfileError ? error.message : identity ? 'Could not load your account.'
+      if (this.session?.aborted || (profileError(error) && error.name==='SessionError')) return this.expire()
+      this.error.set(profileError(error) ? error.message : identity ? 'Could not load your account.'
         : 'Could not read this profile. Check browser storage. Your existing data is unchanged.')
     } finally {
       if (store === this.store) this.busy.set(false)
@@ -232,8 +234,8 @@ export class LearnerProfile implements OnChanges, OnDestroy {
       if (!identity) onSaved?.({...languageSettings(profile, this.current.language)})
     } catch (error) {
       if (store !== this.store) return
-      if (error instanceof SessionError) return this.expire()
-      this.error.set(error instanceof ProfileError ? error.message : this.context().identity
+      if (this.session?.aborted || (profileError(error) && error.name==='SessionError')) return this.expire()
+      this.error.set(profileError(error) ? error.message : this.context().identity
         ? 'Could not confirm the save. Check your connection and reopen your profile.'
         : 'Could not save the profile. Check browser storage and available space.')
     } finally {

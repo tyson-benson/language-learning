@@ -1,6 +1,6 @@
 import {cacheName, currentKey, fileKey, filesFor, lessons, pendingKey,
   type Asset, type Installed, type Lesson, type Manifest} from './contract.ts'
-import {localFile, publicBlob} from './public.ts'
+import {accountFile, journalTravel, localFile, publicBlob} from './public.ts'
 
 const workerName = /^travel-worker-[a-f0-9]{16}\.js$/
 const mime: Record<string, string> = {
@@ -15,13 +15,13 @@ async function hash(bytes: ArrayBuffer) {
   return Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('')
 }
 
-export async function validateManifest(manifest: Manifest) {
+export async function validateManifest(manifest: Manifest, journal = journalTravel) {
   if (manifest?.version !== 1 || manifest.course !== 'ja-aobane' ||
       typeof manifest.worker !== 'string' || !workerName.test(manifest.worker) || !Array.isArray(manifest.assets)) throw damaged()
   const paths = new Map<string, Asset>()
   const hashes = new Map<string, Asset>()
   for (const file of manifest.assets) {
-    if (typeof file?.path !== 'string' || !localFile(file.path) || paths.has(file.path) ||
+    if (typeof file?.path !== 'string' || !localFile(file.path, journal) || paths.has(file.path) ||
         typeof file.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(file.sha256) ||
         typeof file.url !== 'string' || file.url !== file.path && !publicBlob(file.url, file.path, file.sha256) ||
         !Number.isSafeInteger(file.bytes) || file.bytes <= 0 ||
@@ -30,6 +30,12 @@ export async function validateManifest(manifest: Manifest) {
     if (other && (file.bytes !== other.bytes || contentType(file) !== contentType(other))) throw damaged()
     paths.set(file.path, file)
     hashes.set(file.sha256, file)
+  }
+  if (journal) {
+    const shell = manifest.assets.filter(file => accountFile(file.path))
+    if (shell.length !== 3 || !paths.has('account-study.html') ||
+        !['identity-', 'account-boot-'].every(prefix => shell.some(file => file.path === prefix + file.sha256.slice(0,16) + '.js')) ||
+        shell.some(file => file.group !== 'shared' || file.path !== file.url)) throw damaged()
   }
   if (paths.get('index.html')?.group !== 'shared' ||
       !lessons.every(pack => manifest.assets.some(file => (file.group === pack || file.group === 'shared') &&

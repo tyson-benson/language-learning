@@ -5,7 +5,18 @@ import {SyncError} from './protocol.ts'
 import {studySnapshot, type StudyContext} from './study-snapshot.ts'
 
 type Client = Awaited<ReturnType<typeof openActivity>>
-export type Study = {context:StudyContext; settings():Language | undefined; profile():Profile | undefined}
+export type Study = {
+  context:StudyContext
+  settings():Language | undefined
+  profile():Profile | undefined
+  travel?:{verify():Promise<void>; local():boolean}
+}
+
+// A blank or retired device can never start a new account journal offline.
+export function canStudy(client:Client) {
+  return client.status==='synced' || (client.lastSync!==undefined &&
+    (client.offline || client.issue==='offline') && (!client.issue || client.issue==='offline'))
+}
 
 // The dialog retains the authenticated transport. The course gets only a
 // disposable projection and an evidence sink, never the token or guest store.
@@ -13,7 +24,7 @@ export async function studyWindow(study:Study, client:Client, session:AbortSigna
   review:boolean, onChange:(render:()=>void)=>void, expire:()=>void, dashboard = false) {
   const settings = study.settings()
   const revision = document.getElementById('learning-shell')?.dataset['revision']
-  if (!settings || !revision || client.status!=='synced') throw new SyncError(client.issue ?? 'invalid')
+  if (!settings || !revision || !canStudy(client)) throw new SyncError(client.issue ?? 'invalid')
   const {context} = study
   const {snapshot,resume} = await studySnapshot(client.progress(),{
     ...context, fresh:()=>({...context.fresh(),slow:settings.speechSpeed==='slow',hideRoman:settings.readingAid!=='romaji'})
@@ -48,7 +59,7 @@ export async function studyWindow(study:Study, client:Client, session:AbortSigna
     if (client.issue==='expired' || client.issue==='deleted') return expire()
     const label = failed ? 'Save failed. Some changes may be lost.' :
       saving ? 'Saving on this device…' :
-      client.issue ? 'Sync paused' : client.status==='synced' ? 'Synced' : 'Syncing…'
+      client.offline ? 'Offline' : client.issue ? 'Sync paused' : client.status==='synced' ? 'Synced' : 'Syncing…'
     status.textContent = 'Account study · '+label+(client.pending ? ' · '+client.pending+' queued' : '')
   }
   function fail() { failed = true; render() }
@@ -81,7 +92,7 @@ export async function studyWindow(study:Study, client:Client, session:AbortSigna
     }
   }
   Object.assign(frame,{aobaneStudy:store})
-  frame.src = 'account-study.html'
+  frame.src = 'account-study.html'+(new URLSearchParams(location.search).get('travel')==='1' ? '?travel=1' : '')
   status.textContent = 'Account study · Opening lesson…'
   onChange(render)
   return new Promise<void>((resolve,reject)=>{

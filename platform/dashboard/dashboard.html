@@ -35,12 +35,14 @@
   </button>
 </div>
 
-@if (studio.progress.openTool; as open) {
+@if (studio.progress.openTool || studio.progress.downloads) {
   <div class="study-shortcuts" role="group" aria-label="Study tools">
-    <button aria-haspopup="dialog" (click)="open('plan')">Today’s plan</button>
-    <button aria-haspopup="dialog" (click)="open('dictionary')">My words</button>
-    <button aria-haspopup="dialog" (click)="open('conversation')">Conversations</button>
-    <button aria-haspopup="dialog" (click)="open('insights')">Study insights</button>
+    @if (studio.progress.openTool; as open) {
+      <button aria-haspopup="dialog" (click)="open('plan')">Today’s plan</button>
+      <button aria-haspopup="dialog" (click)="open('dictionary')">My words</button>
+      <button aria-haspopup="dialog" (click)="open('conversation')">Conversations</button>
+      <button aria-haspopup="dialog" (click)="open('insights')">Study insights</button>
+    }
     @if (studio.progress.downloads; as downloads) {
       <button aria-haspopup="dialog" (click)="downloads()">Downloads</button>
     }

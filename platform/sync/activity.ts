@@ -14,6 +14,7 @@ type Options = {
   transport:Transport
   schedule:Schedule
   store?:ReturnType<typeof activityStore>
+  followNetwork?:boolean
   onResume?:()=>void
   onSyncing?:()=>void
 }
@@ -85,6 +86,7 @@ export async function openActivity(options:Options) {
   let failure:Issue | undefined
   let saving = false
   const resume = () => {
+    if (options.followNetwork && !client.online) return
     void sync().catch(()=>{}).then(()=>{ if (!session.aborted) options.onResume?.() })
   }
   const client = new Device(state,transport,session,undefined,Date.now,resume)
@@ -174,11 +176,20 @@ export async function openActivity(options:Options) {
   }
   const sync = () => send(exchange)
   if (typeof window!=='undefined') {
-    window.addEventListener('online',resume,{signal:session})
+    if (options.followNetwork) {
+      const offline = () => {
+        void client.setOnline(false)
+        options.onResume?.()
+      }
+      window.addEventListener('offline',offline,{signal:session})
+      window.addEventListener('online',()=>{ client.online = true; resume() },{signal:session})
+      if (navigator.onLine===false) void client.setOnline(false)
+    } else window.addEventListener('online',resume,{signal:session})
     document.addEventListener('visibilitychange',()=>{ if (!document.hidden) resume() },{signal:session})
   }
 
   return {
+    get offline() { return !client.online },
     get pending() { return client.pending+staged.size },
     get lastSync() { return state.lastSync },
     get issue() { return failure ?? client.issue },
