@@ -118,12 +118,9 @@ export class DictionaryComponent implements OnInit, OnDestroy {
     if (!this.words().length) return
     try {
       const json = wordExport(this.words(),this.language,new URL(location.href))
-      const url = URL.createObjectURL(new Blob([json],{type:'application/json'}))
-      const link = document.createElement('a')
-      link.href = url
-      link.download = 'my-words-' + this.language + '-' + new Date().toISOString().slice(0,10) + '.json'
-      link.click()
-      setTimeout(()=>URL.revokeObjectURL(url),30000)
+      const {downloadJson} = this.studio().progress
+      if (!downloadJson) throw Error('Unavailable')
+      downloadJson('my-words-' + this.language, json)
       this.notice.set('Export prepared. Keep your downloaded notes private.')
     } catch {
       this.error.set('Could not export your words. Try again.')

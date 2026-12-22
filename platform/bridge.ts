@@ -9,6 +9,8 @@ import type {PlayerPage} from './player/model.ts'
 import type * as Player from './player/player.ts'
 import type {Page} from './pages.ts'
 import type {DashboardView, StudyTool} from './studio.ts'
+import {capture} from './dictionary/capture.ts'
+import type {Encounter} from './dictionary/contract.ts'
 import {studyPreferences} from './evidence.ts'
 import type * as Dashboard from './shell.ts'
 import type {DialogModel} from './controls.ts'
@@ -96,11 +98,22 @@ export async function prepare() {
   return async () => { live = await LearningDashboard.start() }
 }
 
+function downloadJson(name: string, json: string) {
+  const url = URL.createObjectURL(new Blob([json], {type:'application/json'}))
+  try {
+    const link = document.createElement('a')
+    link.href = url
+    link.download = name + '-' + new Date().toISOString().slice(0,10) + '.json'
+    link.click()
+  } finally { setTimeout(() => URL.revokeObjectURL(url), 30000) }
+}
+
 export function connect(controller: AobaneController, currentPage: () => Page) {
   if (!live) throw Error('Missing Angular root')
   const root = live
   const studio = aobane(controller)
   if (controller.guestTools) {
+    studio.progress.downloadJson = downloadJson
     studio.progress.preferences = () => studyPreferences(studio.reader.course.language)
     studio.progress.openTool = openTool
   }
@@ -321,6 +334,7 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
   return {
     show, showPlayer, warmPlayer, showPractice, showReader, showNavigation, showStatus,
     showLoading, showFailure, openDialog, openWordGuide, openShelfDialog, openShelf, openLearner, hide, refresh,
+    saveWord: controller.guestTools ? (language: string, entry: Encounter) => capture(localStorage, language, entry) : undefined,
     get renderRecording() { return practice?.renderRecording },
     get reading() { return screen === 'reader' },
     get visible() { return screen === 'dashboard' || screen === 'study' }

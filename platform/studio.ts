@@ -26,6 +26,7 @@ export interface CourseReader {
 }
 export type StudyTool = 'plan' | 'dictionary' | 'conversation' | 'insights'
 export interface ProgressService {
+  downloadJson?(name: string, json: string): void
   openTool?(tool: StudyTool): void
   preferences?(): import('./evidence.ts').StudyPreferences
   evidence?(): Promise<import('./evidence.ts').StudyEvidence | undefined>
