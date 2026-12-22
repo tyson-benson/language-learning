@@ -2,6 +2,7 @@ import type {GuestSyncSource} from '../guest-store.ts'
 import {validateEvent, type Evidence, type LearningEvent, type LearningScope} from '../learning-events.ts'
 import {activityStore} from './activity-store.ts'
 import {Device, journal, progress, type LocalJournal, type Schedule} from './device.ts'
+import type {StudySource} from './portable.ts'
 import {queueGuest} from './guest-copy.ts'
 import {checkSeed, fingerprint, same, SyncError, type Issue, type Transport} from './protocol.ts'
 
@@ -189,6 +190,15 @@ export async function openActivity(options:Options) {
       return staged.size && (status==='synced'||status==='device') ? 'queued' : status
     },
     progress() { guard(); return structuredClone(progress(local(),Date.now(),schedule)) },
+    // A portable file describes confirmed work at one successful sync. The
+    // queue, transport and device registration never belong in a backup.
+    studySource():StudySource {
+      guard()
+      check(!saving && !staged.size && client.status==='synced')
+      const seed = state.seed
+      const baseline = seed && {...scope,completed:seed.completed,cards:seed.cards,reviewCount:seed.reviewCount}
+      return structuredClone({scope,baseline,events:[...state.confirmed.values()]})
+    },
     // Wait only for local commits before closing an account session.
     flush() { return write(guard) },
     async record(contentRevision:string,items:readonly Item[]) {

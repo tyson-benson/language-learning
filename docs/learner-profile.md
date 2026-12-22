@@ -33,6 +33,10 @@ Open **Learner profile → Profile backup**. Save or discard unsaved edits first
 
 Existing guest lesson settings stay with the course save. The backup excludes practice attempts, saved cards, recordings, account identifiers, session credentials and device keys. Use [course backup and restore](guest-store.md) separately for guest study progress.
 
+The optional account study build also supports [study files](study-files.md).
+They include the saved profile and one course's confirmed journal. Check them
+in **Account history → Study files**. Profile backup accepts only profile files.
+
 ### Profile file version 1
 
 The [reader and writer](../platform/profile/portable.ts) use UTF-8 JSON up to 256 KiB. The four envelope fields are required. The nested [profile schema](../platform/profile/model.ts) rejects unknown fields, duplicate languages and course IDs, and enrolments without a matching language.
