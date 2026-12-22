@@ -80,9 +80,14 @@ still required to verify recovery time and reconciliation of later work.
   [Microsoft's guidance](https://learn.microsoft.com/azure/azure-sql/database/serverless-tier-auto-pause-resume?view=azuresql)
   puts typical resume time near a minute. A first connection can return
   40613. The browser gives each initial profile request ten seconds.
-  It retries 502, 503, 504 and request timeouts for up to seven attempts or
-  90 seconds. Closing the dialog cancels the wait. A failed save keeps the
-  draft open. A save that may have reached the server is never replayed.
+  On 22 December 2026, the staging activity log showed 99 seconds between
+  the start of a resume and the successful database update. The old 90-second
+  window could end before the service recovered.
+  The initial GET retries 502, 503, 504 and request timeouts for up to
+  12 attempts or 150 seconds, whichever comes first. **Try again** repeats
+  the read in the same signed-in session. For support, share just the
+  request ID shown for a failed server response. Closing the dialog cancels
+  the wait. A failed save keeps the draft open and is never replayed.
 - Measure cold and warm reads separately, including a connection failure
   during a conditional save. Reopen using the same verified principal and
   inspect the revision before resolving an ambiguous result. Verify the

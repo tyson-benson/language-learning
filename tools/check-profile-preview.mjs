@@ -81,6 +81,7 @@ try {
     ]}]}
   })
   const errors = [], reads = [], writes = []
+  let failedReadId
   const profiles = {first:profile('River'),second:profile('Fern')}
   profiles.second.languages.push({language:'ja',level:'beginner',dailyMinutes:15,readingAid:'kana',speechSpeed:'natural'})
   // This saved ID exists only in Aobane. Harbour cannot use it to produce a lesson link.
@@ -95,12 +96,13 @@ try {
     const url = new URL(request.url())
     const method = request.method()
     if (request.url()===apiOrigin+'/api/v1/profile') {
-      const headers = {'access-control-allow-origin':webOrigin,'access-control-expose-headers':'ETag',
+      const headers = {'access-control-allow-origin':webOrigin,'access-control-expose-headers':'ETag, X-Request-Id',
         'access-control-allow-methods':'GET, PUT','access-control-allow-headers':'authorization, content-type, if-match'}
       if (method==='OPTIONS') return route.fulfill({status:204,headers})
       const id = /^Bearer (first|second)$/.exec(await request.headerValue('authorization'))?.[1]
       if (method==='GET' && id && !request.postData()) {
         reads.push(id)
+        if (failedReadId) return route.fulfill({status:500,headers:{...headers,'X-Request-Id':failedReadId},json:{issue:'unavailable'}})
         return route.fulfill({headers:{...headers,etag:etag(id)},json:{learnerId:id,profile:profiles[id]}})
       }
       if (method==='PUT' && id==='first') {
@@ -133,6 +135,7 @@ try {
   const dialog = page.getByRole('dialog',{name:'Learner profile'})
   const click = name=>page.getByRole('button',{name,exact:true}).click()
   const history = dialog.getByRole('button',{name:'Check account progress',exact:true})
+  const retry = dialog.locator('learner-profile').getByRole('button',{name:'Try again',exact:true})
   const preview = dialog.locator('[data-guest-preview]')
   const table = preview.getByRole('table',{name:'Guest progress on this device'})
   const course = title=>dialog.locator('.course').filter({has:page.getByText(title,{exact:true})})
@@ -233,6 +236,7 @@ try {
   assert.equal(await dialog.locator('.course a[href]').count(),0)
   await click('Save profile')
   await dialog.getByText(/The profile changed/).waitFor()
+  assert.equal(await retry.count(),0)
   assert.equal(writes.length,2)
   assert.equal(writes[1].tag,'"first-2"')
   assert.deepEqual(Object.fromEntries(writes[1].body.enrolments.map(row=>[row.course,row.resume])),
@@ -251,6 +255,7 @@ try {
   // Silent renewal fails before a PUT. Guest settings and saves must stay intact.
   await click('Save profile')
   await dialog.getByText(/Session ended/).waitFor()
+  assert.equal(await retry.count(),0)
   await login('River')
   await verifyResume('Aobane','ja-aobane')
   await verifyResume('Harbour','ja-harbour')
@@ -449,6 +454,34 @@ try {
   console.log('Portable profile passed. Three course positions, stale import, account isolation, repeat and undo.')
   console.log('Independent course positions, conditional saves, profile preview and account isolation passed')
   profiles.first = saved
+
+  // Use a terminal GET failure here. The store tests cover the timed 503 retries.
+  const prompts = await page.evaluate(()=>window.testPrompts)
+  const beforeRetry = {reads:reads.length,writes:writes.length}
+  failedReadId = '0123456789abcdef0123456789abcdef'
+  await click('Sign in')
+  await retry.waitFor()
+  const reference = editor.getByText(failedReadId)
+  await reference.waitFor()
+  await fit()
+  assert.equal(await history.count(),0)
+  assert.equal(await preview.count(),0)
+  assert.equal(await editor.getByLabel('Display name').count(),0)
+  assert.deepEqual(reads.slice(beforeRetry.reads),['first'])
+  failedReadId = undefined
+  await retry.click()
+  await history.waitFor()
+  await preview.waitFor()
+  assert.equal(await retry.count(),0)
+  assert.equal(await reference.count(),0)
+  assert.equal(await editor.getByLabel('Display name').inputValue(),saved.displayName)
+  assert.deepEqual(await page.evaluate(()=>window.testPrompts),[...prompts,'login'])
+  assert.deepEqual(reads.slice(beforeRetry.reads),['first','first'])
+  assert.equal(writes.length,beforeRetry.writes)
+  await click('Sign out')
+  await guest()
+  assert.ok(isDeepStrictEqual(await storage(),conflict),'Profile retry changed guest data')
+
   profiles.second.enrolments.push({language:'ja',course:'ja-aobane',resume:null})
   const fixture = {browser,serve,html,webOrigin,apiOrigin,legacy}
   await checkAccountStudy(fixture)

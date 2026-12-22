@@ -67,23 +67,31 @@ export class LearnerProfile implements OnChanges, OnDestroy {
   ngOnDestroy() { this.detach() }
   ngOnChanges() {
     this.detach()
-    this.retrying.set(false)
     this.draft.set(undefined)
-    this.error.set('')
     this.message.set('')
     this.dirty.set(false)
     void this.open()
   }
 
+  canRetry() {
+    return this.store && this.session && !this.session.aborted && !this.draft() && !this.busy()
+  }
+
+  retryLoad() {
+    if (this.canRetry()) void this.open()
+  }
+
   private async open() {
     const {catalog, courseId, identity, slow, readingAid} = this.context()
+    this.retrying.set(false)
+    this.error.set('')
     this.busy.set(true)
     let store: ProfileStore | undefined
     try {
       this.session = identity?.session
       if (this.session?.aborted) return this.expire()
       this.session?.addEventListener('abort', this.expire, {once:true})
-      store = this.store = !identity ? guestProfiles()
+      store = this.store ??= !identity ? guestProfiles()
         : identity.demo !== undefined ? identity.store : accountProfiles(identity)
       const profile = await store.load(() => {
         if (store === this.store) this.retrying.set(true)
@@ -98,7 +106,7 @@ export class LearnerProfile implements OnChanges, OnDestroy {
     } catch (error) {
       if (store !== this.store) return
       if (error instanceof SessionError) return this.expire()
-      this.error.set(identity ? 'Could not load your account. Reopen your profile to try again.'
+      this.error.set(error instanceof ProfileError ? error.message : identity ? 'Could not load your account.'
         : 'Could not read this profile. Check browser storage. Your existing data is unchanged.')
     } finally {
       if (store === this.store) this.busy.set(false)

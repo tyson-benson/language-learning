@@ -161,6 +161,11 @@
     </div>
   </form>
 } @else if (busy()) {
-  <p role="status">{{retrying() ? 'The profile service may be starting up. We’ll retry for up to 90 seconds. Close this window to cancel.' : 'Loading profile…'}}</p>
+  <p role="status">{{retrying() ? 'The profile service may be starting up. We’ll keep trying for up to 2½ minutes. Close to cancel.' : 'Loading profile…'}}</p>
 }
-@if (error()) { <p role="alert">{{error()}}</p> }
+@if (error()) {
+  <p role="alert">{{error()}}</p>
+  @if (canRetry()) {
+    <button type="button" class="btn" (click)="retryLoad()">Try again</button>
+  }
+}
