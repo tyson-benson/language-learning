@@ -1,19 +1,19 @@
 import {Component, ElementRef, Injectable, InjectionToken, computed, effect, inject, signal} from '@angular/core'
 import {TrackSwitcherComponent, type TrackPicker} from '../shared/track-switcher.ts'
-import {dashboard, type Session, type Studio} from '../studio.ts'
+import type {Session, Studio} from '../studio.ts'
 
 export const STUDIO = new InjectionToken<Studio>('Learning studio')
 
 @Injectable()
 export class LearnerDashboard {
   readonly studio = inject(STUDIO)
-  readonly model = signal(dashboard(this.studio, Date.now()))
+  readonly model = signal(this.studio.overview(Date.now()))
   readonly online = signal(navigator.onLine)
   readonly message = signal('')
 
   refresh() {
     this.online.set(navigator.onLine)
-    this.model.set(dashboard(this.studio, Date.now()))
+    this.model.set(this.studio.overview(Date.now()))
   }
 
   async download() {

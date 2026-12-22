@@ -39,7 +39,7 @@ export async function checkLearn(browser,engine,base,reference,staged) {
         let added
         if (page===pages[1]) {
           const tools = page.getByRole('group',{name:'Study tools'})
-          assert.deepEqual(await tools.locator('button').allTextContents(),['Today’s plan','My words','Conversations','Study insights'])
+          assert.deepEqual(await tools.locator('button').allTextContents(),['Today’s plan','My words','Conversations','Study insights','Downloads'])
           assert.ok(await tools.locator('button').evaluateAll(items=>items.every(el=>
             el.offsetHeight>=44 && el.scrollWidth<=el.clientWidth+1 && el.getBoundingClientRect().right<=innerWidth)))
           // The original dashboard predates this row. Isolate just that addition

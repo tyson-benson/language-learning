@@ -27,6 +27,7 @@ export interface CourseReader {
 export type StudyTool = 'plan' | 'dictionary' | 'conversation' | 'insights'
 export interface ProgressService {
   downloadJson?(name: string, json: string): void
+  downloads?(): void
   openTool?(tool: StudyTool): void
   preferences?(): import('./evidence.ts').StudyPreferences
   evidence?(): Promise<import('./evidence.ts').StudyEvidence | undefined>
@@ -56,6 +57,7 @@ export interface MediaPlayer {
   play(session: string): void
 }
 export interface Studio {
+  overview(now: number): Dashboard
   reader: CourseReader
   progress: ProgressService
   reviews: ReviewScheduler

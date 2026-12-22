@@ -1,0 +1,93 @@
+<div class="heading">
+  <div>
+    <div class="label">Aobane · Japanese</div>
+    <h2>Downloads</h2>
+  </div>
+  <button class="link" (click)="dialog.close()">Close</button>
+</div>
+@if (!supported) {
+  <p role="alert">This browser cannot save lessons offline. Open the HTTPS site in an up-to-date browser with site storage enabled.</p>
+} @else if (confirming(); as selection) {
+  <section class="confirm" aria-labelledby="remove-title">
+    <h3 id="remove-title">Remove {{selection === 'all' ? 'all downloads' : titles[selection]}} from this browser?</h3>
+    <p>This removes the selected lesson files, including any partial download. Your progress, bookmarks and review cards stay on this device.</p>
+    <div class="controls">
+      <button class="link" data-cancel (click)="confirm()">Cancel</button>
+      <button class="btn danger" (click)="remove(selection)">Confirm removal</button>
+    </div>
+  </section>
+} @else {
+  <p class="intro">Save one audio lesson or the whole course with timed words, art and references. Both options include shared audio, short lessons and review.</p>
+  <div class="status" role="status">{{busy() || notice()}}</div>
+  @if (progress(); as transfer) {
+    <section class="summary">
+      <div class="controls">
+        <div>
+          <h3>{{transfer.title}}</h3>
+          @if (transfer.total) { <p>{{size(transfer.done)}} of {{size(transfer.total)}}</p> }
+        </div>
+        <button class="btn" data-pause (click)="pause()">Pause</button>
+      </div>
+      <progress aria-label="Download progress" [attr.value]="transfer.total ? transfer.done : null" [max]="transfer.total || 1"></progress>
+      <p>Keep this window open. Closing it pauses the download.</p>
+    </section>
+  } @else if (!busy()) {
+    @if (error()) {
+      <div class="controls">
+        <p role="alert">{{error()}}</p>
+        <button class="link" (click)="refresh()">Check again</button>
+      </div>
+    }
+    @if (library(); as data) {
+      <p class="space">{{data.available === null ? 'Storage estimate unavailable' : size(data.available) + ' available in this browser'}}</p>
+      @if (data.limited) { <p role="alert">Not enough storage. Free up space and check again.</p> }
+      @if (data.primary; as offer) {
+        <section class="summary controls">
+          <div>
+            <h3>{{offer.title}}</h3>
+            <p [title]="offer.bytes.toLocaleString() + ' bytes'">{{offer.bytes ? size(offer.bytes) + ' to download' : 'No additional lesson data'}}</p>
+          </div>
+          <button class="btn" [disabled]="offer.tooLarge" (click)="download(offer)">{{offer.action}}</button>
+        </section>
+      }
+      <ul aria-label="Audio lessons">
+        @for (row of data.rows; track row.id) {
+          <li class="controls">
+            <div>
+              <h3>{{row.title}}</h3>
+              @if (row.download; as offer) {
+                <p [title]="offer.bytes.toLocaleString() + ' bytes'">{{offer.bytes ? size(offer.bytes) + ' to download' : 'No additional lesson data'}}</p>
+              } @else {
+                <p [class.ready]="row.ready">{{row.status}}</p>
+              }
+            </div>
+            @if (row.download; as offer) {
+              <button class="get" [attr.aria-label]="'Download ' + row.title" [disabled]="offer.tooLarge" (click)="download(offer)">Download</button>
+            } @else if (row.removable) {
+              <div class="controls">
+                @if (row.ready) {
+                  <a class="link" [href]="'/?travel=1&lesson=' + row.id" [attr.aria-label]="'Open ' + row.title">Open</a>
+                }
+                <button class="link" [attr.data-remove]="row.id" [attr.aria-label]="'Remove ' + row.title" (click)="confirm(row.id)">Remove</button>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+      @if (data.stored) {
+        <div class="controls">
+          @if (data.installed) { <button class="link" (click)="refresh(true)">Verify downloads</button> }
+          <button class="link" data-remove="all" (click)="confirm('all')">Remove all</button>
+        </div>
+      }
+      @if (data.ready) {
+        <div class="shortcut">
+          <a class="link" href="/?travel=1">Open offline library</a>
+          <p>Bookmark this link in this browser before you travel.</p>
+        </div>
+      }
+      @if (data.limited && !error()) { <button class="link" (click)="refresh()">Check storage again</button> }
+    }
+    <p class="note">Use Wi-Fi to avoid mobile data charges. Your browser may clear offline files when space runs low. Removing downloads keeps your progress on this device.</p>
+  }
+}

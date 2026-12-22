@@ -1,0 +1,234 @@
+import assert from 'node:assert/strict'
+import {createHash} from 'node:crypto'
+import test from 'node:test'
+import {cacheName, currentKey, fileKey, lessons, pendingKey} from '../platform/travel/contract.ts'
+import {estimate, install, loadManifest, readTravel, remove, validateManifest} from '../platform/travel/store.ts'
+
+const sha = bytes => createHash('sha256').update(bytes).digest('hex')
+const origin = 'https://learn.example'
+const worker = '/travel-worker-0123456789abcdef.js'
+const course = 'courses/ja/aobane/'
+const [ren, badge] = lessons
+function asset(path, data, group = 'shared') {
+  return {path, url:path, bytes:Buffer.byteLength(data), sha256:sha(data), group}
+}
+function release(assets) {
+  return {version:1, course:'ja-aobane', worker:worker.slice(1), revision:sha(JSON.stringify(assets)), assets}
+}
+const home = asset('index.html', 'home')
+const script = asset('catalog.js', 'app')
+const style = asset(course+'style.css', 'css')
+const font = asset(course+'font.woff', 'font')
+const first = asset(course+'lessons/meet-ren/a.mp3', 'あ', ren)
+const second = asset(course+'lessons/badge-mix-up/b.mp3', 'bye', badge)
+second.url = 'https://lessonstore.blob.core.windows.net/media/'+second.path.replace('.mp3', '.'+second.sha256+'.mp3')
+const copy = asset(course+'lessons/badge-mix-up/a.mp3', 'あ', badge)
+const shared = [home, script, style, font]
+const manifest = release([...shared, first, second, copy])
+const total = 20 // home, app, css, font, あ and bye. The second copy of あ is free.
+
+function fixture() {
+  const files = new Map(), calls = []
+  const data = new Map([['/','home'], ['/catalog.js','app'], ['/'+style.path,'css'],
+    ['/'+font.path,'font'], ['/'+first.path,'あ'], [second.url,'bye']])
+  let created = false, registration, busy = false
+  const cache = {
+    keys:async () => [...files.keys()].map(key => new Request(origin+key)),
+    put:async (key, response) => files.set(key, response),
+    delete:async key => files.delete(typeof key === 'string' ? key : new URL(key.url).pathname)
+  }
+  globalThis.caches = {
+    has:async name => created && name === cacheName,
+    open:async name => { assert.equal(name, cacheName); created = true; return cache },
+    match:async (key, options) => { assert.equal(options.cacheName, cacheName); return files.get(key)?.clone() },
+    delete:async name => { assert.equal(name, cacheName); created = false; files.clear() }
+  }
+  globalThis.location = {origin}
+  const serviceWorker = {
+    getRegistration:async scope => { assert.equal(scope, '/'); return registration },
+    register:async (path, options) => {
+      assert.equal(path, worker)
+      assert.equal(options.scope, '/')
+      const active = Object.assign(new EventTarget(), {scriptURL:origin+path, state:'activated'})
+      return registration = {scope:origin+'/', active, unregister:async () => { registration = undefined }}
+    }
+  }
+  const locks = {
+    async request(name, options, action) {
+      assert.equal(name, cacheName)
+      if (busy) return action(null)
+      busy = true
+      try { return await action({name}) } finally { busy = false }
+    }
+  }
+  const storage = {estimate:async () => ({quota:1100, usage:100})}
+  Object.defineProperty(globalThis, 'navigator', {configurable:true, value:{serviceWorker, storage, locks}})
+  globalThis.fetch = async (url, options) => {
+    assert.equal(options.cache, 'no-store')
+    assert.equal(options.redirect, 'error')
+    assert.equal(options.credentials, 'omit')
+    options.signal?.throwIfAborted()
+    calls.push(url)
+    if (url === '/travel.json') return Response.json(manifest)
+    assert.ok(data.has(url), 'Unexpected download '+url)
+    return new Response(data.get(url), {headers:{
+      'Content-Type':'application/octet-stream', 'Content-Encoding':'gzip', 'Content-Length':'99'
+    }})
+  }
+  return {cache, files, calls, data, storage, serviceWorker}
+}
+const save = (packs = lessons, version = manifest, controller = new AbortController(), progress = () => {}) =>
+  install(version, packs, controller.signal, progress)
+
+test('check size before opting in, download each distinct file once and store decoded public bytes', async () => {
+  const {calls, files, serviceWorker} = fixture()
+  assert.deepEqual(await loadManifest(), manifest)
+  assert.equal((await readTravel()).available, 1000)
+  assert.equal(await estimate(manifest, lessons), total)
+  assert.equal(await estimate(manifest, [ren]), total-second.bytes)
+  assert.equal(await caches.has(cacheName), false)
+  assert.equal(await serviceWorker.getRegistration('/'), undefined)
+  const progress = []
+  await save(lessons, manifest, undefined, (done, size) => progress.push([done, size]))
+  assert.deepEqual(progress.at(-1), [total, total])
+  assert.deepEqual(calls, ['/travel.json', '/', '/catalog.js', '/'+style.path, '/'+font.path, '/'+first.path, second.url])
+  assert.deepEqual((await readTravel(true)).missing, [])
+  assert.equal(await estimate(manifest, lessons), 0)
+  assert.ok(files.has(currentKey) && !files.has(pendingKey))
+  for (const [file, type] of [[home,'text/html'], [script,'text/javascript'], [style,'text/css'], [font,'font/woff'], [first,'audio/mpeg']]) {
+    const {headers} = files.get(fileKey(file))
+    assert.equal(headers.get('Content-Length'), String(file.bytes))
+    assert.equal(headers.get('Content-Type').split(';')[0], type)
+    assert.equal(headers.get('Content-Encoding'), null)
+  }
+})
+
+test('paused downloads never become current, survive a new read and resume from verified files only', async () => {
+  const {calls, files} = fixture()
+  const controller = new AbortController()
+  const fetch = globalThis.fetch
+  globalThis.fetch = (url, options) => url === '/' ? fetch(url, options) : new Promise((resolve, reject) =>
+    options.signal.addEventListener('abort', () => reject(options.signal.reason), {once:true}))
+  await assert.rejects(save(lessons, manifest, controller, done => { if (done === home.bytes) controller.abort() }),
+    {name:'AbortError'})
+  const {current, pending} = await readTravel()
+  assert.equal(current, null)
+  assert.deepEqual(pending, {manifest, packs:lessons})
+  assert.equal(await estimate(manifest, pending.packs), total-home.bytes)
+  assert.deepEqual(calls, ['/'])
+  globalThis.fetch = fetch
+  await save(pending.packs)
+  assert.equal(calls.filter(url => url === '/').length, 1)
+  assert.equal(files.has(pendingKey), false)
+  assert.deepEqual((await readTravel(true)).current, pending)
+})
+
+test('integrity failure during an update preserves the prior release and selections until a verified retry', async () => {
+  const {calls, files, data} = fixture()
+  await save()
+  const fetch = globalThis.fetch
+  globalThis.fetch = async (url, options) => {
+    if (url === '/catalog.js') await new Promise(resolve => setTimeout(resolve, 10))
+    return fetch(url, options)
+  }
+  const updated = release([asset(home.path,'new!'), asset(script.path,'app2'), style, font, first, second, copy])
+  data.set('/', 'new!')
+  data.set('/catalog.js', 'bad!')
+  await assert.rejects(save([ren], updated), {name:'DataError'})
+  const {current, pending, missing} = await readTravel(true)
+  assert.deepEqual(current, {manifest, packs:lessons})
+  assert.deepEqual(pending, {manifest:updated, packs:lessons})
+  assert.deepEqual(missing, [])
+  assert.ok(files.has(fileKey(home)) && !files.has(fileKey(updated.assets[1])))
+  assert.equal(await estimate(updated, [ren]), 4)
+  calls.length = 0
+  data.set('/catalog.js', 'app2')
+  await save([ren], updated)
+  assert.deepEqual(calls, ['/catalog.js'])
+  assert.deepEqual((await readTravel()).current, pending)
+  assert.equal(files.has(fileKey(home)), false)
+})
+
+test('repair distinguishes missing and damaged bytes, detects missing worker and skips intact files', async () => {
+  const {calls, files, serviceWorker} = fixture()
+  await save()
+  calls.length = 0
+  files.delete(fileKey(second))
+  const key = fileKey(home)
+  files.set(key, new Response('oops', {headers:files.get(key).headers}))
+  assert.deepEqual((await readTravel()).missing, [badge])
+  const {missing, invalid} = await readTravel(true)
+  assert.deepEqual(missing, lessons)
+  assert.equal(await estimate(manifest, lessons, invalid), home.bytes + second.bytes)
+  await save([badge])
+  assert.deepEqual(calls, ['/', second.url])
+  assert.deepEqual((await readTravel(true)).missing, [])
+  await (await serviceWorker.getRegistration('/')).unregister()
+  assert.deepEqual((await readTravel()).missing, lessons)
+})
+
+test('quota failures during preflight and commit leave the prior download usable', async () => {
+  const {files, storage, cache, calls} = fixture()
+  storage.estimate = async () => ({usage:99, quota:100})
+  await assert.rejects(save(), {name:'QuotaExceededError'})
+  assert.equal(files.size, 0)
+  assert.equal(calls.length, 0)
+  storage.estimate = async () => { throw Error('No estimate') }
+  assert.equal((await readTravel()).available, null)
+  await save([ren])
+  const put = cache.put
+  cache.put = async (key, body) => {
+    if (key === currentKey) throw new DOMException('Quota reached', 'QuotaExceededError')
+    return put(key, body)
+  }
+  await assert.rejects(save([badge]), {name:'QuotaExceededError'})
+  assert.deepEqual((await readTravel(true)).current.packs, [ren])
+  assert.deepEqual((await readTravel()).pending.packs, lessons)
+  cache.put = put
+  await remove(badge)
+  assert.equal((await readTravel()).pending, null)
+  assert.equal(files.has(fileKey(second)), false)
+  assert.equal(files.has(fileKey(first)), true)
+})
+
+test('removal prunes only unused files and unregisters only the travel worker', async () => {
+  const {files, serviceWorker} = fixture()
+  await save()
+  await remove(ren)
+  assert.deepEqual((await readTravel(true)).current.packs, [badge])
+  assert.ok(files.has(fileKey(home)) && files.has(fileKey(first))) // used by the copy
+  await remove(badge)
+  assert.equal(await caches.has(cacheName), false)
+  assert.equal(await serviceWorker.getRegistration('/'), undefined)
+  await save([ren])
+  const other = await serviceWorker.getRegistration('/')
+  other.active.scriptURL = origin+'/other-worker.js'
+  await assert.rejects(save(), /Cannot register/)
+  await remove()
+  assert.equal(await caches.has(cacheName), false)
+  assert.equal(await serviceWorker.getRegistration('/'), other)
+})
+
+test('reject untrusted or inconsistent manifests and paths even when the index was rehashed', async () => {
+  const {calls} = fixture()
+  await assert.rejects(validateManifest({...manifest, revision:sha('wrong')}), {name:'DataError'})
+  const badPaths = ['/api/account', 'account-study.html', 'shared/../boot.js', 'courses/ja/aobane/%2e%2e/a.js',
+    'travel-worker-0123456789abcdef.js', 'identity-0123456789abcdef.js', 'catalog.js?token=x']
+  for (const file of [
+    ...badPaths.map(path => asset(path, 'x')),
+    {...second, bytes:-1}, {...second, group:'unknown'}, {...second, url:first.path},
+    {...second, url:second.url+'?sig=private'}, {...second, url:second.url.replace('https:', 'http:')},
+    {...second, url:second.url.replace(second.sha256, home.sha256)},
+    {...second, url:second.url.replace('windows.net/', 'windows.net.example/')},
+    {...second, url:second.url.replace('badge-mix-up','meet-ren')}, home
+  ]) await assert.rejects(save(lessons, release([...shared, first, file, copy])), {name:'DataError'})
+  assert.deepEqual(calls, [])
+})
+
+test('a competing tab cannot remove the cache during a write', async () => {
+  fixture()
+  const writer = save()
+  await assert.rejects(remove(), {name:'InvalidStateError'})
+  await writer
+  assert.deepEqual((await readTravel()).current.packs, lessons)
+})

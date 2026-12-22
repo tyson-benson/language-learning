@@ -1,5 +1,5 @@
 import type { FrameActions } from '../frame.ts'
-import type { Course, Session, Studio, Track } from '../studio.ts'
+import { dashboard, type Course, type Session, type Studio, type Track } from '../studio.ts'
 
 type Practice = { step?: number; inProgress?: boolean; done?: boolean }
 type Bookmark = { index?: number; position?: number; finished?: boolean }
@@ -110,6 +110,7 @@ export function aobane(controller: AobaneController): Studio {
     return audio.id
   }
   return {
+    overview(now) { return dashboard(this, now) },
     reader: {course, catalog, tracks, sessions},
     progress: {
       currentTrack: () => tracks[controller.selected()]!.id,

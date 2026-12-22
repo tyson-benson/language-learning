@@ -27,6 +27,7 @@ export async function checkBundled(browser,engine,base,site) {
       await page.goto(entry)
       const learn = page.locator('studio-learn')
       await learn.locator('#session-title').waitFor()
+      assert.equal(await learn.getByRole('button',{name:'Downloads',exact:true}).count(),direct ? 0 : 1)
       await learn.getByRole('button',{name:'Today’s plan'}).click()
       await page.locator('studio-plan').waitFor({state:'attached'})
       await page.keyboard.press('Escape')
