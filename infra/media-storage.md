@@ -51,3 +51,19 @@ After the media-aware workflow reaches main, copy each nonempty deployment outpu
 Run the [studio workflow](https://github.com/tyson-benson/language-learning/actions/workflows/azure-static-web-apps.yml) manually on main. Check the upload, verification and site deployment steps. Open `/?lesson=badge-mix-up` at the studio origin, jump to a line, choose **Clear**, and use **Hear word**. Confirm that images and audio come from Blob Storage and the word guide can fetch a recording across origins.
 
 If login fails, compare the federated credential's subject and audience with the main branch job. For an upload permission error check the container role and allow time for Azure role propagation. For browser failures check the full **Origin** and [CORS rule](https://learn.microsoft.com/rest/api/storageservices/cross-origin-resource-sharing--cors--support-for-the-azure-storage-services). Keep the last working site and versioned media available until verification passes. While the complete site still fits the app's limits, clearing `MEDIA_BASE_URL` and running the workflow on main restores bundled delivery. For larger releases republish the last working split release.
+
+## Monitor a split release
+
+The studio workflow reports the SWA size and file count separately from the current manifest’s audio and artwork bytes. The upload step reports new files and bytes only. Repeating a release should add zero bytes. Older hashes still occupy storage, so compare the manifest with the account’s used capacity when reviewing growth.
+
+- The site check warns at 200 MB or 12,000 files and fails above 250 MB or 15,000 files. The combined size warning signals when a bundled rollback may become impractical. Build the actual fallback to check it before relying on it.
+- Review [Blob Storage cost drivers](https://learn.microsoft.com/en-us/azure/storage/blobs/blob-storage-estimate-costs) for Australia East, Standard Hot LRS. Count stored bytes across all retained versions, list and upload transactions, reads including range requests, and outbound transfers including verification, streaming and offline downloads. A repeat release still verifies every active file.
+- In [Cost Management](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets), filter the resource group budget to the media account. Use the owner’s monthly allowance in the subscription billing currency and notify the owner at 80% and 100% of actual spend. Check transaction and egress trends if an alert fires. Alerts do not cap usage. This template creates no budget or notification recipients.
+
+## Verify and roll back
+
+Before the site changes, the publisher checks every file for its digest, content type, exact browser origin and one-year public immutable cache policy. Each MP3 must also return the expected first byte on a range request. After publication, open the app with a clean browser, then reopen a downloaded lesson offline. Check the artwork, pace changes, seeking, the word guide and saved progress after reconnecting.
+
+If the live checks fail, restore the last tested site using the workflow above. For a bundled fallback, remove only the MEDIA_BASE_URL variable and run main again. Leave the container, publisher and existing URLs intact. Confirm the app uses local media and a saved bookmark resumes. To switch back, restore the container URL from deployment outputs and rerun the checks. The rollback fixture in [media.test.js](../tests/media.test.js) exercises two revisions, bundled fallback and return to split delivery against retained media.
+
+Never expire files based on age alone. Keep hashes referenced by supported releases, rollback builds and offline packs. Before any cleanup, compare an inventory with those manifests, investigate unrecognized paths and review an explicit list of unreferenced files. Retain any file whose use by an older client is uncertain. The workflow performs no deletion.
