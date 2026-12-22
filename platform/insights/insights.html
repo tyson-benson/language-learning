@@ -1,0 +1,84 @@
+@let report = result();
+@if (report) {
+  <p>{{course().course.title}} · This browser</p>
+  <div class="period" role="group" aria-label="Time range">
+    @for (period of periods; track period) {
+      <button [attr.aria-pressed]="days() === period" (click)="days.set(period)">{{period}} days</button>
+    }
+  </div>
+  <div class="scopes">
+    <select #tracks aria-label="Track" [value]="track()" (change)="track.set(tracks.value); episode.set('')">
+      <option value="">All tracks</option>
+      @for (t of course().tracks; track t.id) { <option [value]="t.id">{{t.title}}</option> }
+    </select>
+    @if (track()) {
+      <select #episodesList aria-label="Episode" [value]="episode()" (change)="episode.set(episodesList.value)">
+        <option value="">All episodes</option>
+        @for (title of episodes(); track title) { <option [value]="title">{{title}}</option> }
+      </select>
+    }
+  </div>
+  <div class="totals" role="status">
+    <span><b>{{report.studyDays}}</b>Study days</span>
+    <span><b>{{report.sessions}}</b>Lessons finished</span>
+    <span><b>{{report.activeMs === null ? '—' : wholeMinutes(report.activeMs)}}</b>Active min</span>
+  </div>
+  <p class="fine">Days use {{zone()}}. Minutes count time between practice actions up to a minute apart. Audio and older summaries add no time.</p>
+
+  @if (report.next; as next) {
+    <div class="suggestion">
+      <div class="label">{{next.skill}} · Try again</div>
+      <h3>{{next.session.title}}</h3>
+      <p>You needed help or missed a first try here. {{tip.get(next.skill) ?? 'Try this exercise again without hints.'}}</p>
+      <button class="btn" (click)="practise(next.session.id)">Practise this lesson</button>
+    </div>
+  }
+  <section>
+    <h3>First tries</h3>
+    @if (report.skills.length) {
+      @for (row of report.skills; track row.label) {
+        <div class="skill">
+          <div><strong>{{row.label}}</strong> <span>{{row.independent}} of {{row.total}} independent</span></div>
+          <div class="bar" aria-hidden="true"><i [style.width.%]="100 * row.independent / row.total"></i></div>
+          <p class="fine">{{row.supported}} with help · {{row.missed}} missed</p>
+        </div>
+      }
+      <p class="fine">Includes self-checks. Ungraded replies and retries within 24 hours of the last graded try are excluded.</p>
+    } @else {
+      <p>Complete a graded exercise to see which skills need practice.</p>
+      @if (start(); as first) {
+        <button class="link" (click)="practise(first.id)">Practise {{first.title}}</button>
+      }
+    }
+    @if (report.help.transcript || report.help.hint || report.help.example) {
+      <p>Transcripts {{report.help.transcript}} · Hints {{report.help.hint}} · Examples {{report.help.example}}</p>
+    }
+    @if (report.bookmarked) {
+      <p><b>Chapter bookmarks by pace</b></p>
+      <p>Natural {{report.audio.natural}} · Clear {{report.audio.clear}} · Sound it out {{report.audio.practice}} · Guided {{report.audio.guided}}</p>
+      <p class="fine">Each chapter counts once per pace. A bookmark can come from a seek or a replay.</p>
+    }
+  </section>
+  <section>
+    <h3>Delayed recall</h3>
+    @let current = report.current;
+    @let previous = report.previous;
+    @if (current.count) {
+      <p><strong>{{current.good + current.hard}} of {{current.count}} recalled</strong> in the last {{days()}} days</p>
+      <p>Good {{current.good}} · Hard {{current.hard}} · Again {{current.again}}</p>
+    } @else {
+      <p>No delayed checks in the last {{days()}} days. Rate a card again after at least 24 hours.</p>
+    }
+    @if (previous.count) {
+      <p>Previous {{days()}} days · {{previous.good + previous.hard}} of {{previous.count}} recalled</p>
+    }
+    <p class="fine">Only self-ratings at least 24 hours after the previous rating of the same card count. Good and Hard mean you recalled it.</p>
+    @if (due()) {
+      <button class="link" (click)="review()">Review due cards across all tracks ({{due()}})</button>
+    }
+  </section>
+} @else if (report === null) {
+  <p role="status">No detailed history available. After practising, reopen insights in this browser with site storage enabled.</p>
+} @else {
+  <p role="status">Reading your practice history…</p>
+}

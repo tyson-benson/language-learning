@@ -1,0 +1,31 @@
+:host{display:block;overflow-wrap:anywhere;color:var(--ink)}
+p{font-size:14px;line-height:1.5}
+p+p{margin-top:4px}
+button{min-height:44px;color:var(--teal);padding:5px;border-radius:10px;font-size:15px}
+button:hover{background:var(--tint)}
+[role=group]{display:flex;gap:4px;padding:4px;background:#e6edef;border-radius:14px;margin:14px 0 4px}
+[role=group] button{flex:1 0 auto;color:var(--ink);line-height:1.3}
+[role=group] [aria-pressed=true]{color:white;background:var(--ink)}
+label,.overview,.heading,.edit{display:flex;align-items:center;gap:10px}
+label,.overview{justify-content:space-between}
+label{margin:12px 0;font-weight:700}
+input{min-height:44px;border:1px solid #abc2bf;border-radius:10px;padding:8px;width:6em}
+.overview{margin:4px 0;font-size:15px}
+.overview button,.heading b{flex-shrink:0}
+ol{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+li{border:1px solid var(--line);padding:14px;border-radius:16px}
+li p{margin:7px 0 10px}
+.heading span{display:grid;place-items:center;flex-shrink:0;background:var(--tint);color:var(--teal);font-weight:700;width:28px;height:28px;border-radius:50%}
+.heading b{margin-left:auto;color:var(--teal);font-size:14px}
+h3{font:700 19px/1.24 Lora,Georgia,serif;letter-spacing:-.025em}
+.edit{gap:6px;flex-wrap:wrap}
+.launch{background:var(--teal);color:white;margin-right:auto;padding:7px 14px}
+.launch:hover{background:#00564d;color:white}
+.continue{margin:6px 0;text-align:left;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:390px){
+  li{padding:11px}
+  .edit{gap:4px}
+  button{font-size:14px}
+  .launch{padding:6px 8px}
+  [role=group] button{flex:1 1 0}
+}

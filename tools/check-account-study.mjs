@@ -62,7 +62,7 @@ export async function checkAccountStudy({browser,phone,serve,html,webOrigin,apiO
   }
 
   const errors = []
-  const study = studyPage(html,'shared/boot.js?v=25')
+  const study = studyPage(html,'shared/boot.js?v=26')
   const frame = 'iframe[title="Account lesson"]'
   for (const first of [true,false]) {
     const mobile = !!phone && first

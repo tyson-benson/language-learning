@@ -1,5 +1,6 @@
 // End-to-end checks use only the assembled files. Intercept split Blob URLs
 // from the staged release so PRs never need Azure credentials or live media.
+import {checkStudyTools} from './check-study-tools.mjs'
 import {checkCutover} from './check-cutover.mjs'
 import {checkInteractions} from './check-interactions.mjs'
 import {checkLearn} from './check-learn.mjs'
@@ -122,6 +123,7 @@ async function run() {
     await route.fulfill(result)
   }
   const staged = release && {url:release.base+'/**',handle:serveMedia}
+  if (!mobileOnly) await checkStudyTools(browser,engine,base,staged)
   await checkMobile(browser,engine,base,staged)
   await checkNativeRecording(browser,engine,base,staged)
   if (mobileOnly) {

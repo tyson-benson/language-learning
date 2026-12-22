@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict'
+
+export async function checkReviewTools(page,base) {
+  const cards = {'intro-8-0':{stage:0,at:0},'intro-8-1':{stage:0,at:1},'0-0':{stage:0,at:2}}
+  await page.addInitScript(cards=>{
+    if (!localStorage.getItem('aobane.story.v1')) {
+      localStorage.setItem('aobane.story.v1',JSON.stringify({current:0,sessions:[{}],cards,history:7}))
+    }
+  },cards)
+  await page.goto(base)
+  const review = page.locator('studio-review')
+  const open = async () => {
+    await page.locator('studio-learn #session-title').waitFor()
+    await page.locator('#nav [data-page="review"]').click()
+    await review.locator('[data-review-controls]').first().waitFor()
+  }
+  const read = () => page.evaluate(async () => {
+    await progressStore.flush()
+    const {events} = await progressStore.syncSource()
+    const {history,cards} = JSON.parse(localStorage.getItem(progressStore.key))
+    return {history,cards,grades:events.filter(e=>e.type==='review').map(e=>e.grade)}
+  })
+  const click = name=>review.getByRole('button',{name,exact:typeof name==='string'}).click()
+  const prompt = ()=>review.locator('#review-prompt').innerText()
+  const cap = review.getByRole('combobox',{name:'Daily limit'})
+  const checkSize = async width => {
+    await page.setViewportSize({width,height:780})
+    const errors = await review.evaluate(async node=>{
+      await document.fonts.ready
+      const controls = [...node.querySelectorAll('[data-review-controls] button, [data-review-controls] select, [data-review-controls] label')]
+      return [
+        ...document.documentElement.scrollWidth>innerWidth+1 ? ['page overflow'] : [],
+        ...controls.filter(el=>el.scrollWidth>el.clientWidth+1 || el.offsetHeight<36).map(el=>el.innerText)
+      ]
+    })
+    assert.deepEqual(errors,[], 'Review controls overflow at '+width)
+  }
+  await open()
+  for (const width of [1280,768,390,320]) await checkSize(width)
+  await cap.selectOption('1')
+  await review.getByText(/0 of 1 ratings today/).waitFor()
+  const first = await prompt()
+  await click('Pause card')
+  const second = await prompt()
+  assert.notEqual(second,first)
+  await click('Pause card')
+  const otherLesson = await prompt()
+  await checkSize(320)
+  await click('Pause card')
+  await review.getByText('Remaining cards paused').waitFor()
+  await click('Undo pause')
+  assert.equal(await prompt(),otherLesson)
+  await click('Undo pause')
+  assert.equal(await prompt(),second)
+  await click('Undo pause')
+  assert.equal(await prompt(),first)
+  await review.getByRole('checkbox',{name:'Confirm ratings'}).check()
+  await click('Reveal answer')
+  await click(/^Good/)
+  await click('Undo rating')
+  assert.deepEqual(await read(),{history:7,cards,grades:[]})
+  await click(/^Again/)
+  await click('Save rating · Again')
+  await review.getByText('Review limit reached').waitFor()
+  const scheduled = await read()
+  assert.deepEqual(scheduled.grades,[0])
+  assert.equal(scheduled.history,8)
+  assert.deepEqual(scheduled.cards['intro-8-1'],cards['intro-8-1'])
+  await checkSize(320)
+  await click('Retry missed (1)')
+  assert.equal(await prompt(),first)
+  await click('Reveal answer')
+  assert.equal(await review.locator('.rating').count(),0)
+  await click('Finish retry')
+  assert.deepEqual(await read(),scheduled)
+  await click(/^Catch up/)
+  assert.equal(await prompt(),otherLesson,'The next card should come from a different lesson when possible')
+  await page.reload()
+  await open()
+  await review.getByText('Review limit reached').waitFor()
+  assert.equal(await cap.inputValue(),'1')
+  await cap.selectOption('0')
+  assert.equal(await prompt(),second)
+  assert.deepEqual(await read(),scheduled)
+}

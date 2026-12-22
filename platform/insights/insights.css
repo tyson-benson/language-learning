@@ -1,0 +1,21 @@
+:host{display:block;overflow-wrap:anywhere}
+p{margin:6px 0;color:var(--muted);line-height:1.45}
+.period,.scopes,.totals,.skill>div{display:flex;align-items:center;gap:8px}
+.period{padding:4px;margin:16px 0 10px;border-radius:14px;background:var(--paper);gap:3px}
+.period button{flex:1;border-radius:10px;min-height:44px;font-size:15px}
+.period button[aria-pressed=true]{background:var(--teal);color:white}
+.scopes{flex-wrap:wrap}
+select{min-width:0;max-width:100%;flex:1 1 170px;border:1px solid var(--line);border-radius:10px;padding:8px;background:white;min-height:44px}
+.totals{align-items:flex-start;margin:18px 0 10px;text-align:center;font-size:14px}
+.totals span{flex:1;line-height:1.25}
+.totals b{display:block;margin-bottom:4px;font:700 27px Lora,Georgia,serif}
+.fine{font-size:14px}
+.suggestion{padding:16px;margin-top:16px;background:var(--tint);border-radius:16px}
+h3{font:700 21px/1.25 Lora,Georgia,serif;margin:4px 0}
+section{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.skill{margin:14px 0}
+.skill>div{justify-content:space-between;flex-wrap:wrap;gap:0 10px}
+.skill span,.bar{font-size:15px;color:var(--teal)}
+.bar{border-radius:6px;background:#e7edef;margin-top:5px}
+.bar i{height:8px;background:var(--teal);border-radius:inherit}
+.btn,.link{margin-top:6px;min-height:44px;white-space:normal}

@@ -60,7 +60,7 @@ const split = await build({
     dashboard:'dist/shell/shell.js', player:'dist/shell/player/player.js',
     guide:'dist/shell/shared/word-guide.js', study:'dist/shell/study.js', practice:'dist/shell/practice/practice.js',
     shelf:'dist/shell/shelf/shelf.js', reader:'dist/shell/reader/mount.js',
-    learner:'dist/shell/learner/panel.js'
+    learner:'dist/shell/learner/panel.js', tools:'dist/shell/tools.js'
   }
 })
 const modules = new Map(split.outputFiles.map(file=>[basename(file.path), file.text]))
@@ -92,6 +92,7 @@ const study = await save('study', await classic('Study',modules.get('study.js'))
 const practice = await save('practice', await classic('Practice',modules.get('practice.js')),16000)
 const shelf = await save('shelf', await classic('Shelf',modules.get('shelf.js')),14000)
 const reader = await save('reader', await classic('Reader',modules.get('reader.js')),6000)
+const tools = await save('tools', await classic('Tools',modules.get('tools.js')),24000)
 const learner = await save('learner', await classic('Learner',modules.get('learner.js')),18000)
 // The course verifier has no Angular dependencies and stays out of profile editing.
 const verifier = await build({...options, entryPoints:['dist/shell/learner/verification.js'],format:'iife',globalName:'LearningVerification'})
@@ -99,7 +100,7 @@ const verification = await save('verification',verifier.outputFiles[0].contents,
 const service = await build({...options, entryPoints:['dist/shell/bridge.js'],format:'iife',globalName:'LearningShell'})
 const bridge = await save('studio',service.outputFiles[0].contents,16000)
 const revision = await courseRevision()
-const attributes = Object.entries({dashboard, player, guide, study, practice, shelf, reader, learner, verification, revision, ...await buildIdentity()})
+const attributes = Object.entries({dashboard, player, guide, study, practice, shelf, reader, learner, tools, verification, revision, ...await buildIdentity()})
   .map(([name,value])=>`data-${name}="${value}"`).join(' ')
 let site = html.replace(marker, `<script id="learning-shell" src="${bridge}" ${attributes} defer></script>`)
 if (process.env.LEARNER_JOURNAL==='1') {

@@ -1,0 +1,119 @@
+<h3 #heading tabindex="-1">{{run?.scene?.title ?? 'Choose a scene'}}</h3>
+@if (temporary) {
+  <p class="notice" role="status">Storage unavailable. Keep this window open to continue your practice.</p>
+}
+@if (run; as current) {
+  @let turn = current.turn;
+  @let takeNow = take();
+  <div class="meta">
+    <span>{{current.scene.register}}</span>
+    <span>{{turn.replies ? 'Turn ' + (current.history.length + 1) : 'Finished'}}</span>
+  </div>
+  @if (current.last; as last) {
+    <p class="line"><b>You</b> <span lang="ja">{{last.ja}}</span></p>
+    @if (last.repair) { <p class="notice">{{last.repair}}</p> }
+  } @else {
+    <p>{{current.scene.context}}</p>
+  }
+  @if (turn.partner; as partner) {
+    <div class="partner">
+      <b>{{partner.name}}</b>
+      <p lang="ja">{{partner.ja}}</p>
+      @if (showMeaning) {
+        <p class="gloss"><span lang="ja">{{partner.reading}}</span>{{partner.en}}</p>
+      }
+      <div class="actions">
+        <button (click)="listen(partner.clip)" [disabled]="takeNow.phase !== 'idle'">
+          <svg studioIcon="audio"></svg> {{playing() ? 'Stop playback' : 'Listen'}}
+        </button>
+        <button (click)="aid('meaning')" [attr.aria-expanded]="showMeaning">{{showMeaning ? 'Hide' : 'Show'}} meaning</button>
+      </div>
+      @if (missing()) { <p role="status">Audio unavailable. Use the text above to continue.</p> }
+    </div>
+  }
+  @if (turn.replies; as choices) {
+    <p class="prompt">{{turn.prompt}}</p>
+    <div class="modes" role="group" aria-label="How to reply">
+      @for (name of modes; track name) {
+        <button [attr.aria-pressed]="mode === name" (click)="mode !== name && change(name)">{{labels[name]}}</button>
+      }
+    </div>
+    @if (mode === 'type') {
+      <div class="compose">
+        <input #text lang="ja" aria-label="Reply in Japanese" placeholder="日本語で…" autocomplete="off" maxlength="120"
+          [value]="draft" (input)="draft = text.value; compare = false"
+          (keydown.enter)="!$any($event).isComposing && submit()">
+        <button class="primary" (click)="submit()" [disabled]="!draft.trim()">Reply</button>
+      </div>
+      @if (compare) {
+        <p role="status" class="notice">I don’t recognise that wording. Edit it or pick the closest meaning below.</p>
+      }
+    }
+    @if (mode === 'speak') {
+      <p class="gloss">Speak aloud or record up to 45 seconds. Only you assess your reply. Audio stays on this device and is discarded when you move on.</p>
+      <div class="actions">
+        <button class="primary" (click)="record()" [disabled]="takeNow.phase === 'requesting' || takeNow.phase === 'stopping'">
+          @switch (takeNow.phase) {
+            @case ('requesting') { Waiting for microphone… }
+            @case ('recording') { Stop recording }
+            @case ('stopping') { Finishing… }
+            @default { {{takeNow.url ? 'Record again' : 'Record reply'}} }
+          }
+        </button>
+        @if (!compare) {
+          <button (click)="aid('compare')" [disabled]="takeNow.phase !== 'idle'">Compare my reply</button>
+        }
+      </div>
+      @if (takeNow.message) { <p role="status">{{takeNow.message}}</p> }
+      @if (takeNow.url && takeNow.phase === 'idle') {
+        <audio #recorded controls aria-label="My reply" [src]="takeNow.url" (play)="stopPartner()"></audio>
+      }
+      @if (compare) { <p>Choose the closest match to what you said, or try again.</p> }
+    }
+    <button class="help" (click)="aid('hint')" [attr.aria-expanded]="showHint">{{showHint ? 'Hide hint' : 'Show hint'}}</button>
+    @if (showHint) { <p class="gloss">{{turn.hint}}</p> }
+    @if (mode === 'choose' || compare) {
+      <div class="choices">
+        @for (choice of choices; track choice.id) {
+          <button (click)="respond(choice)" [disabled]="takeNow.phase !== 'idle'">
+            <span lang="ja">{{choice.ja}}</span>
+            @if (showHint || compare) {
+              <span class="gloss"><span lang="ja">{{choice.reading}}</span>{{choice.en}}</span>
+            }
+          </button>
+        }
+      </div>
+    }
+  } @else {
+    <div class="partner">
+      <strong>{{turn.prompt}}</strong>
+      <p>{{current.history.length}} replies · Practice only. Your review schedule stays the same.</p>
+    </div>
+    <p class="prompt">Try this next</p>
+    <p>{{coach(current)}}</p>
+  }
+  <div class="actions foot">
+    <button (click)="select()">All scenes</button>
+    <button (click)="restart(current)">{{turn.replies ? 'Start over' : 'Try again'}}</button>
+    <button (click)="dismiss.emit()">Exit</button>
+  </div>
+} @else if (runs.size) {
+  <p>Practise a short exchange. Choose a line, type in Japanese or say your reply aloud.</p>
+  <div class="choices">
+    @for (scene of scenes; track scene.id) {
+      @if (runs.get(scene); as saved) {
+        <button class="scene" (click)="select(saved)">
+          <span class="overline">{{scene.register}}</span>
+          <strong>{{scene.title}}</strong>
+          <span class="desc">{{scene.context}}</span>
+          <span class="cta">{{!saved.turn.replies ? 'See outcome' : saved.history.length ? 'Resume' : 'Start'}} <svg studioIcon="play"></svg></span>
+        </button>
+      }
+    }
+  </div>
+  @if (!temporary) {
+    <p class="gloss">Only the latest choices and help used in each scene are saved in this browser. Start over to clear a scene.</p>
+  }
+} @else {
+  <p>These conversations are available in the Aobane guest course.</p>
+}

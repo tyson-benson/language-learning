@@ -1,4 +1,7 @@
 @let deck = api();
+@let queue = deck.queue;
+@let progress = run.progress();
+@let shown = retry ? retryShown : deck.revealed;
 <section class="narrow">
   <div class="intro">
     <div class="label">Spaced repetition</div>
@@ -8,19 +11,55 @@
   <div class="tabs filters" role="group" aria-label="Review by track">
     @for (option of deck.filters; track option.id) {
       <button [class.on]="deck.filter === option.id" [attr.aria-pressed]="deck.filter === option.id"
-              (click)="deck.selectFilter(option.id)">{{option.label}} · {{option.due}}</button>
+              (click)="select(option.id)">{{option.label}} · {{option.due}}</button>
     }
   </div>
+  @if (queue && !retry && deck.total) {
+    <div data-review-controls class="pace">
+      <label>Daily limit
+        <select #cap [value]="run.limit" (change)="setLimit(cap.value)">
+          <option value="0">No limit</option>
+          @for (n of limits; track n) { <option [value]="n">{{n}}</option> }
+        </select>
+      </label>
+      <label><input #check type="checkbox" [checked]="confirm" (change)="confirm = check.checked; pending = undefined">Confirm ratings</label>
+      @if (run.missed.size && pending === undefined) {
+        <button class="link" (click)="startRetry($event)">Retry missed ({{run.missed.size}})</button>
+      }
+      @if (run.limit && !loading()) {
+        <span class="small" role="status">{{progress.done}} of {{progress.target}} ratings {{localOnly ? 'this visit · Daily history unavailable' : 'today'}} across all tracks.</span>
+      }
+      @if (temporary) { <span class="small">Limit changes last for this visit only.</span> }
+    </div>
+    @if (queue.held.length) {
+      <div data-review-controls class="pause held">
+        <span>{{queue.held.length}} paused here until you leave Review.</span>
+        <button class="link" (click)="restore($event, false)">Undo pause</button>
+        @if (queue.held.length > 1) {
+          <button class="link" (click)="restore($event, true)">Restore all</button>
+        }
+      </div>
+    }
+  }
   <div class="box">
-    @if (deck.card; as card) {
+    @if (queue && loading()) {
+      <p role="status">Checking today’s reviews…</p>
+    } @else if (!retry && queue && deck.card && progress.full) {
+      <h2>Review limit reached</h2>
+      <p class="gap">You can stop here. Your remaining cards keep their due dates.</p>
+      <button #nextAction class="btn stack" (click)="run.extend()">Catch up · up to 5 more</button>
+    } @else if (retry || deck.card; as card) {
       <div class="between">
         <span class="tag">{{card.track}} · {{card.ref}}</span>
-        <b>{{card.due}} due</b>
+        @if (retry) { <b>Practice only</b> } @else { <b>{{card.due}} due</b> }
       </div>
+      @if (retry) {
+        <p class="gap">Your original rating stands. This retry won’t change your next review.</p>
+      }
       <div class="flash">
         <div class="label center">{{card.level}} · {{card.title}}</div>
         <p id="review-prompt">{{card.prompt}}</p>
-        @if (deck.revealed) {
+        @if (shown) {
           <div id="review-answer" class="jp gap" lang="ja">{{card.text}}</div>
           @if (card.style) {
             <b class="small">{{card.style}}</b><br>
@@ -28,7 +67,7 @@
           @if (card.reading && card.reading !== card.text) {
             <span lang="ja">{{card.reading}}</span><br>
           }
-          <button #nextAction class="link gap" aria-describedby="review-answer" (click)="deck.listen()"><svg studioIcon="audio"></svg>&ngsp;Listen</button>
+          <button #nextAction class="link gap" aria-describedby="review-answer" (click)="retry ? queue?.replay(card.id) : deck.listen()"><svg studioIcon="audio"></svg>&ngsp;Listen</button>
           @if (card.note) {
             <p class="small gap">{{card.note}}</p>
           }
@@ -36,7 +75,19 @@
           <button #nextAction class="btn stack" aria-describedby="review-prompt" (click)="advance($event)">Reveal answer</button>
         }
       </div>
-      @if (deck.revealed) {
+      @if (retry) {
+        <div class="pause">
+          <button class="link" (click)="endRetry($event, false)">Back to reviews</button>
+          @if (shown) {
+            <button class="btn" (click)="endRetry($event, true)">{{run.missed.size > 1 ? 'Next retry' : 'Finish retry'}}</button>
+          }
+        </div>
+      } @else if (shown && pending !== undefined) {
+        <div class="pause">
+          <button class="link" (click)="pending = undefined">Undo rating</button>
+          <button class="btn" (click)="advance($event, pending)">Save rating · {{names[pending]}}</button>
+        </div>
+      } @else if (shown) {
         <p id="review-question" class="center">How easily did you recall it?</p>
         <div class="rating" role="group" aria-labelledby="review-question">
           <button class="btn outline" (click)="advance($event, 0)">Again<small>10 min</small></button>
@@ -44,6 +95,15 @@
           <button class="btn" (click)="advance($event, 2)">Good<small>{{card.interval}} day{{card.interval > 1 ? 's' : ''}}</small></button>
         </div>
       }
+      @if (queue && !retry && pending === undefined) {
+        <div data-review-controls class="pause">
+          <button class="link" (click)="pause($event, card.id)">Pause card</button>
+        </div>
+      }
+    } @else if (queue && queue.held.length) {
+      <h2>Remaining cards paused</h2>
+      <p class="gap">Resume here or come back later. Your due dates haven’t changed.</p>
+      <button #nextAction class="btn stack" (click)="restore($event, true)">Resume reviews</button>
     } @else {
       <h2 id="review-status">{{deck.total ? 'All caught up' : deck.foundations ? 'Build a Foundations deck' : 'Build your first deck'}}</h2>
       <p class="gap">@if (deck.total) {

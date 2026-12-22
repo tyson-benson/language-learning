@@ -1,5 +1,6 @@
 import type {ApplicationRef} from '@angular/core'
 import {attachFeature} from './feature.ts'
+import type {Source} from '../dictionary/contract.ts'
 import {WordCard} from './word-card.ts'
 import type {ClipHighlights} from './words.ts'
 
@@ -26,6 +27,7 @@ export interface GuideAdapter {
   preferences: Preferences
   save(value: Preferences): void
   entry(model: string, slot: number): Entry
+  dictionary?: {language: string; source(model: string, slot: number): Source}
   cuts(id: string): readonly (readonly [number, number])[] | undefined
   unavailable(): void
   transport: {
