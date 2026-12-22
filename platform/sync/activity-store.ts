@@ -33,7 +33,7 @@ function openDatabase(factory:IDBFactory) {
 
 // A guest restore, conflict or unavailable mirror must not strand a copy
 // the learner previously approved. Read only this account/course's heads.
-export async function pendingDevice(scope:LearningScope, factory:IDBFactory = indexedDB) {
+export async function pendingDevices(scope:LearningScope, factory:IDBFactory = indexedDB) {
   const prefix = JSON.stringify([scope.learnerId,scope.language,scope.courseId]).slice(0,-1)+','
   const db = await openDatabase(factory)
   const tx = db.transaction('heads','readonly')
@@ -46,16 +46,13 @@ export async function pendingDevice(scope:LearningScope, factory:IDBFactory = in
     tx.oncomplete = ()=>resolve()
     tx.onabort = ()=>reject(tx.error ?? new SyncError('invalid'))
   })
-  let device:string|undefined
+  const devices:string[] = []
   for (const [i,{value}] of (values.result as Head[]).entries()) {
     check(keys.result[i]===partition(scope,value.device) && keys.result[i]===partition(value.scope,value.device))
     check(value.queue instanceof Map && typeof value.device==='string' && !!value.device)
-    if (value.queue.size || value.pendingSeed) {
-      if (device) throw new SyncError('conflict')
-      device = value.device
-    }
+    if (value.queue.size || value.pendingSeed) devices.push(value.device)
   }
-  return device
+  return devices
 }
 
 // The head owns the outbox and cursor. Receipt positions are immutable, so

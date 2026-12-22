@@ -126,10 +126,16 @@ function changes(before: Snapshot, after: Snapshot): Observation[] {
   return events
 }
 
-export function capture(before: Snapshot | undefined, after: Snapshot, stamp: Stamp, course: Course,
-  actions: readonly Action[] = []): LearningEvent[] {
+// Both stores use the same evidence. Each allocates its own envelope and sequence.
+export function observations(before: Snapshot | undefined, after: Snapshot, actions: readonly Action[]) {
   const observedNow = actions.map(action => observed(action, after))
   if (before?.progressIds && after.progressIds) observedNow.push(...changes(before, after))
+  return observedNow
+}
+
+export function capture(before: Snapshot | undefined, after: Snapshot, stamp: Stamp, course: Course,
+  actions: readonly Action[] = []): LearningEvent[] {
+  const observedNow = observations(before,after,actions)
   if (!observedNow.length) return []
   const common = {...scope(stamp,course), version:1 as const, occurredAt:Date.now(),
     deviceId:stamp.id, revision:course.revision ?? 'unknown'}

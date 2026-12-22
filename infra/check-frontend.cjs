@@ -56,6 +56,13 @@ function checkFrontend(dir,{platform,compiled=false}={}) {
     if (shells[0].includes('data-identity=') && !/\bdata-identity="demo-[a-f0-9]{16}\.js"/.test(shells[0])) {
       assets.add('profile-redirect.html')
       includeScripts(read('profile-redirect.html'))
+      if (shells[0].includes('data-account-page="account-study.html"')) {
+        const account = read('account-study.html')
+        if (account.includes('data-identity=') || !account.includes('id="learning-shell" data-account-study') ||
+            !/src="account-boot-[a-f0-9]{16}\.js"/.test(account)) throw Error('Unsafe account entry point')
+        assets.add('account-study.html')
+        includeScripts(account)
+      }
     }
   }
   // The same trusted metadata as the course reader, including lazy lesson packages.

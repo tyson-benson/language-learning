@@ -3,8 +3,8 @@ import type {DemoSession} from '../sync/demo.ts'
 import type {ProfileStore} from '../profile/store.ts'
 
 export type History = {
-  verified(learnerId:string):void
-  open(host:HTMLElement, store:Pick<import('../guest-store.ts').WrappedStore,'syncSource'>):Promise<void>
+  verified(learnerId:string, profile:import('../profile/model.ts').Profile):void
+  open(host:HTMLElement, context:import('../learner/panel.ts').Context):Promise<void>
 }
 export type Identity = {
   history?: History

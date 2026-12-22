@@ -10,6 +10,7 @@ import {build} from 'esbuild'
 import {transformAsync} from '@babel/core'
 import linker from '@angular/compiler-cli/linker/babel'
 import {courseRevision} from './course-revision.mjs'
+import {studyPage} from './account-page.mjs'
 import {buildIdentity} from './build-identity.mjs'
 
 const output = 'dist/site'
@@ -100,4 +101,11 @@ const bridge = await save('studio',service.outputFiles[0].contents,16000)
 const revision = await courseRevision()
 const attributes = Object.entries({dashboard, player, guide, study, practice, shelf, reader, learner, verification, revision, ...await buildIdentity()})
   .map(([name,value])=>`data-${name}="${value}"`).join(' ')
-await writeFile(index, html.replace(marker, `<script id="learning-shell" src="${bridge}" ${attributes} defer></script>`))
+let site = html.replace(marker, `<script id="learning-shell" src="${bridge}" ${attributes} defer></script>`)
+if (process.env.LEARNER_JOURNAL==='1') {
+  // A cached guest-only bootstrap must never run inside account study.
+  const boot = await save('account-boot',await readFile(join(output,'shared/boot.js')),2500)
+  await writeFile(join(output,'account-study.html'),studyPage(site,boot))
+  site = site.replace('id="learning-shell"','id="learning-shell" data-account-page="account-study.html"')
+}
+await writeFile(index,site)

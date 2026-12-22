@@ -204,3 +204,157 @@ test('background refresh reports committed progress and retirement only to the a
   await settle()
   assert.equal(observed.length,2)
 })
+
+const reader = 'reader-12-34'
+const grade = {sessionId,...review}
+const bookmark = {sessionId,type:'checkpoint',chapterId:'C02',delivery:'practice',offsetMs:750}
+
+test('record account study offline, reopen, and resume without reusing guest, pending or confirmed IDs',async t=>{
+  const {device,open,store} = fixture(t)
+  const guest = await open({device,store:memory()})
+  await guest.client.copy(source(device,review))
+  const {client,login} = await open({device:reader})
+  await client.sync()
+  await client.setOnline(false)
+  const events = [{...bookmark,cueId:undefined},{sessionId,type:'practice',activityId:'A001',turnId:undefined}]
+  const first = client.record('first',events)
+  events[0].offsetMs = 0
+  await Promise.all([first,client.record('second',[grade,{sessionId,type:'active',durationMs:1000}])])
+  assert.equal(client.pending,4)
+  assert.equal(client.status,'queued')
+  const local = client.progress()
+  assert.equal(local.reviewCount,2)
+  assert.equal(local.activeMs,1000)
+  assert.equal(local.audio.get(sessionId).offsetMs,750)
+  assert.equal(local.practice.get(sessionId).activityId,'A001')
+  assert.equal(local.history[0].eventId,device+':1')
+  assert.deepEqual(local.history.slice(1).map(e=>e.revision),['first','first','second','second'])
+  assert.equal([...local.cards.values()][0].stage,2)
+  login.abort()
+  const {client:back,login:logout} = await open({device:reader},remote=>({...remote,
+    push:batch=>remote.push(JSON.parse(JSON.stringify(batch)))}))
+  assert.deepEqual(back.progress(),local)
+  await back.record('second',[{sessionId,type:'complete'}])
+  assert.equal(back.status,'synced')
+  assert.equal(back.pending,0)
+  assert.equal(back.progress().practice.size,0)
+  assert.ok(back.progress().completed.has(sessionId))
+  assert.deepEqual(store.record.value.receiptIds,[device+':1',...Array.from({length:5},(_,i)=>reader+':'+(i+1))])
+  logout.abort()
+  const {client:restored} = await open({device:reader,store:memory()})
+  await restored.sync()
+  await restored.record('second',[grade])
+  assert.equal(restored.progress().history.at(-1).eventId,reader+':6')
+  assert.equal(restored.progress().reviewCount,3)
+  const {client:peer} = await open({device:'reader-other',store:memory()})
+  await peer.sync()
+  assert.deepEqual(peer.progress(),restored.progress())
+})
+
+test('flush new study to storage during a slow upload and retry both after sign-out loses the receipt',async t=>{
+  const {store,open} = fixture(t)
+  const started = Promise.withResolvers()
+  const resume = Promise.withResolvers()
+  const {client,login} = await open({device:reader},remote=>({...remote,async push(batch) {
+    const saved = store.read().value.queue
+    const ack = await remote.push(batch)
+    started.resolve({saved,batch})
+    await resume.promise
+    return ack
+  }}))
+  const first = client.record('first',[grade])
+  const {saved,batch} = await started.promise
+  assert.equal(saved.size,1)
+  assert.equal(batch.events.length,1)
+  assert.equal('learnerId' in batch.events[0],false)
+  assert.equal(batch.events[0].eventId,[...saved.keys()][0])
+  const second = client.record('second',[bookmark])
+  const settled = Promise.allSettled([first,second])
+  await client.flush()
+  assert.deepEqual([...store.read().value.queue.keys()],[reader+':1',reader+':2'])
+  assert.equal(client.pending,2)
+  assert.equal(client.progress().audio.get(sessionId).offsetMs,750)
+  login.abort()
+  resume.resolve()
+  await settled
+  assert.throws(()=>client.progress())
+  await assert.rejects(client.record('third',[grade]),{name:'AbortError'})
+  const retry = await open({device:reader})
+  await retry.client.sync()
+  assert.equal(retry.client.pending,0)
+  assert.equal(retry.client.progress().reviewCount,1)
+  assert.equal(retry.client.progress().history.length,2)
+  assert.deepEqual(store.read().value.receiptIds,[reader+':1',reader+':2'])
+})
+
+test('reject an invalid account batch atomically and never send a stale or failed local write',async t=>{
+  const {store,open} = fixture(t)
+  let sent = 0
+  const track = remote=>({...remote,push(batch) { sent++; return remote.push(batch) }})
+  const {client:guest} = await open({},track)
+  await assert.rejects(guest.record('first',[grade]),{issue:'invalid'})
+  const {client} = await open({device:reader},track)
+  for (const extra of [{learnerId:'other'},{sequence:2},{grade:3},{note:'private'},
+    {type:'save-word',sessionId,senseId:'S1'}]) {
+    const invalid = extra.type ? extra : {...grade,...extra}
+    await assert.rejects(client.record('first',[grade,invalid]),{issue:'invalid'})
+  }
+  await assert.rejects(client.record('',[grade]),{issue:'invalid'})
+  assert.equal(client.pending,0)
+  assert.equal(client.progress().history.length,0)
+  assert.equal(store.read(),undefined)
+  const {client:stale} = await open({device:reader},track)
+  await client.setOnline(false)
+  await client.record('first',[grade])
+  assert.deepEqual([...store.read().value.queue.keys()],[reader+':1'])
+  await assert.rejects(stale.record('first',[bookmark]),{issue:'conflict'})
+  await assert.rejects(stale.flush(),{issue:'conflict'})
+  await assert.rejects(stale.sync(),{issue:'conflict'})
+  const full = {...memory(),async write() { throw Error('full') }}
+  const {client:failed} = await open({device:reader,store:full},track)
+  const attempt = failed.record('first',[grade])
+  await assert.rejects(failed.flush(),{issue:'invalid'})
+  await assert.rejects(attempt,{issue:'invalid'})
+  assert.equal(sent,0)
+})
+
+test('an earlier acknowledgement cannot send or discard a second batch awaiting its local commit',async t=>{
+  const {store,open} = fixture(t)
+  const sent = []
+  const delivered = Promise.withResolvers()
+  const acknowledge = Promise.withResolvers()
+  const writing = Promise.withResolvers()
+  const commit = Promise.withResolvers()
+  const persist = store.write.bind(store)
+  store.write = async (revision,value)=>{
+    if (revision===1) {
+      writing.resolve(value)
+      await commit.promise
+    }
+    await persist(revision,value)
+  }
+  const {client} = await open({device:reader},remote=>({...remote,async push(batch) {
+    sent.push(batch.events.map(e=>e.eventId))
+    const result = await remote.push(batch)
+    delivered.resolve()
+    await acknowledge.promise
+    return result
+  }}))
+  const first = client.record('first',[grade])
+  await delivered.promise
+  const second = client.record('second',[bookmark])
+  const draft = await writing.promise
+  acknowledge.resolve()
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.deepEqual(sent,[[reader+':1']])
+  assert.equal(store.read().value.queue.size,1)
+  assert.equal(draft.confirmed.size,0)
+  assert.equal(draft.receiptIds.length,0)
+  assert.equal(draft.queue.size,2)
+  commit.resolve()
+  await Promise.all([first,second])
+  assert.equal(client.status,'synced')
+  assert.deepEqual(sent,[[reader+':1'],[reader+':2']])
+  assert.deepEqual(store.read().value.receiptIds,[reader+':1',reader+':2'])
+  assert.equal(store.read().value.queue.size,0)
+})

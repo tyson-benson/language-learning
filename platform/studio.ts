@@ -17,7 +17,7 @@ export type Session = Readonly<{
   started: boolean
   done: boolean
 }>
-export type SaveState = 'local' | 'saving' | 'device' | 'conflict' | 'temporary'
+export type SaveState = 'account' | 'local' | 'saving' | 'device' | 'conflict' | 'temporary'
 export interface CourseReader {
   course: Course
   catalog: readonly Course[]

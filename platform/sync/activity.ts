@@ -1,5 +1,5 @@
 import type {GuestSyncSource} from '../guest-store.ts'
-import {validateEvent, type LearningScope} from '../learning-events.ts'
+import {validateEvent, type Evidence, type LearningEvent, type LearningScope} from '../learning-events.ts'
 import {activityStore} from './activity-store.ts'
 import {Device, journal, progress, type LocalJournal, type Schedule} from './device.ts'
 import {queueGuest} from './guest-copy.ts'
@@ -50,6 +50,15 @@ function verify(state:LocalJournal, scope:LearningScope, device:string) {
   }
 }
 
+function lane() {
+  let tail = Promise.resolve()
+  return (work:()=>void | Promise<void>)=>{
+    const task = tail.then(work)
+    tail = task.catch(()=>{})
+    return task
+  }
+}
+
 // The caller supplies a session-bound transport for one verified enrolment.
 export async function openActivity(options:Options) {
   const {session,device,generation,transport,schedule} = options
@@ -73,7 +82,6 @@ export async function openActivity(options:Options) {
   progress(state,Date.now(),schedule)
 
   let failure:Issue | undefined
-  let tail = Promise.resolve()
   let saving = false
   const resume = () => {
     void sync().catch(()=>{}).then(()=>{ if (!session.aborted) options.onResume?.() })
@@ -85,17 +93,57 @@ export async function openActivity(options:Options) {
     if (state.retired) throw new SyncError('deleted')
   }
 
-  // Foreground, manual and backoff attempts all use this lane. If a save
-  // fails, stop this writer until the last committed journal is reopened.
-  function run(work:()=>Promise<void>) {
-    const task = tail.then(() => { guard(); return work() })
-    tail = task.catch(()=>{})
-    return task
+  // One durable writer, one network exchange. Events recorded while an
+  // older batch is in flight must reach IndexedDB without waiting for HTTP.
+  // Only move them to the sender at the start of a subsequent exchange.
+  const write = lane()
+  const send = lane()
+  const staged = new Map<string,LearningEvent>()
+  const local = ():LocalJournal => staged.size
+    ? {...state,queue:new Map([...state.queue,...staged])} : state
+
+  // New receipts may include our own records after an interrupted upload
+  // or a local restore. Process each receipt once, regardless of arrival order.
+  let scanned = 0, sequence = 0
+  for (const event of state.queue.values()) sequence = Math.max(sequence,event.sequence)
+  type Item = Evidence & {sessionId:string}
+  function stage(contentRevision:string,items:readonly Item[],occurredAt:number) {
+    // Numeric guest devices keep allocating IDs in their original store.
+    check(!/^[0-9-]+$/.test(device) && Array.isArray(items) && items.length>0)
+    while (scanned<state.receiptIds.length) {
+      const event = state.confirmed.get(state.receiptIds[scanned++]!)!
+      if (event.deviceId===device) sequence = Math.max(sequence,event.sequence)
+    }
+    let next = sequence
+    const batch:LearningEvent[] = []
+    for (const item of items) {
+      const envelope = {...scope,version:1 as const,deviceId:device,revision:contentRevision,
+        occurredAt,sequence:++next,eventId:device+':'+next}
+      // Until the server has a word sense registry, do not queue word saves.
+      check(!!item && item.type!=='save-word' && !Object.keys(item).some(k=>Object.hasOwn(envelope,k)))
+      const event = {...item,...envelope}
+      try { validateEvent(event) } catch { throw new SyncError('invalid') }
+      // JSON omits undefined fields. Match that shape when comparing receipts.
+      if ('turnId' in event && event.turnId===undefined) delete event.turnId
+      if ('cueId' in event && event.cueId===undefined) delete event.cueId
+      check(!state.confirmed.has(event.eventId) && !state.queue.has(event.eventId))
+      batch.push(event)
+    }
+    sequence = next
+    for (const event of batch) staged.set(event.eventId,event)
   }
+
   async function save() {
+    if (failure) throw new SyncError(failure)
     saving = true
     try {
-      await store.write(revision,state)
+      const snapshot = local()
+      // A pending pull can append receipts or retire this device while
+      // IndexedDB opens. Hold a stable view until the transaction commits.
+      await store.write(revision,client.status==='syncing' ? {
+        ...snapshot,confirmed:new Map(snapshot.confirmed),receiptIds:snapshot.receiptIds.slice(),
+        queue:new Map(snapshot.queue)
+      } : snapshot)
       ++revision
     } catch (e) {
       failure = e instanceof SyncError ? e.issue : 'invalid'
@@ -103,26 +151,59 @@ export async function openActivity(options:Options) {
     } finally { saving = false }
   }
   async function exchange() {
-    guard()
-    if (!client.online) return
-    options.onSyncing?.()
-    await client.sync()
+    let delivery:Promise<void> | undefined
+    await write(()=>{
+      guard()
+      if (!client.online) return
+      if (staged.size) {
+        client.queue([...staged.values()])
+        staged.clear()
+      }
+      options.onSyncing?.()
+      delivery = client.sync()
+    })
+    if (!delivery) return
+    await delivery
     // If sign-out interrupted the exchange, leave the committed queue for
     // the next session. Idempotent retry also covers a crash before save.
-    if (!session.aborted || state.retired) await save()
+    await write(async()=>{
+      if (state.retired) staged.clear()
+      if (!session.aborted || state.retired) await save()
+    })
   }
-  const sync = () => run(exchange)
+  const sync = () => send(exchange)
   if (typeof window!=='undefined') {
     window.addEventListener('online',resume,{signal:session})
     document.addEventListener('visibilitychange',()=>{ if (!document.hidden) resume() },{signal:session})
   }
 
   return {
-    get pending() { return client.pending },
+    get pending() { return client.pending+staged.size },
     get lastSync() { return state.lastSync },
     get issue() { return failure ?? client.issue },
-    get status() { return session.aborted ? 'expired' : failure ?? (saving ? 'saving' : client.status) },
-    progress() { guard(); return structuredClone(progress(state,Date.now(),schedule)) },
+    get status() {
+      if (session.aborted) return 'expired'
+      if (failure) return failure
+      if (saving) return 'saving'
+      const status = client.status
+      return staged.size && (status==='synced'||status==='device') ? 'queued' : status
+    },
+    progress() { guard(); return structuredClone(progress(local(),Date.now(),schedule)) },
+    // Wait only for local commits before closing an account session.
+    flush() { return write(guard) },
+    async record(contentRevision:string,items:readonly Item[]) {
+      const occurredAt = Date.now()
+      const snapshot = structuredClone(items)
+      await write(async()=>{
+        guard()
+        stage(contentRevision,snapshot,occurredAt)
+        await save()
+      })
+      await send(async()=>{
+        guard()
+        if (staged.size) await exchange()
+      })
+    },
     sync,
     setOnline(value:boolean) {
       guard()
@@ -132,9 +213,12 @@ export async function openActivity(options:Options) {
     },
     copy(source:GuestSyncSource) {
       const snapshot = structuredClone(source)
-      return run(async () => {
-        queueGuest(client,scope,device,snapshot,schedule)
-        await save()
+      return send(async () => {
+        await write(async()=>{
+          guard()
+          queueGuest(client,scope,device,snapshot,schedule)
+          await save()
+        })
         await exchange()
       })
     }

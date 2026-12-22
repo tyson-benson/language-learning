@@ -77,5 +77,7 @@
     <button class="link" aria-haspopup="dialog" (click)="manage('profile')">Learner profile</button>
     <button class="link" aria-haspopup="dialog" (click)="manage('recovery')">Restore progress</button>
   }
-  <button class="link" aria-haspopup="dialog" (click)="data.confirmReset()">Reset {{data.languageName}} progress</button>
+  @if (data.confirmReset; as reset) {
+    <button class="link" aria-haspopup="dialog" (click)="reset()">Reset {{data.languageName}} progress</button>
+  }
 </div>

@@ -5,7 +5,8 @@ import {readFile,realpath} from 'node:fs/promises'
 import {join} from 'node:path'
 import {isDeepStrictEqual} from 'node:util'
 import {build} from 'esbuild'
-import {chromium} from 'playwright'
+import {chromium,webkit} from 'playwright'
+import {checkAccountStudy} from './check-account-study.mjs'
 import {bundledFiles,origin} from './serve-bundled.mjs'
 
 const webOrigin = 'https://studio.example.test'
@@ -13,7 +14,7 @@ const apiOrigin = 'https://api.example.test'
 const root = await realpath('dist/site')
 const html = await readFile(join(root,'index.html'),'utf8')
 assert.ok(!html.includes('data-identity='),'Use the public guest build')
-const staged = html.replace('id="learning-shell"','id="learning-shell" data-identity="identity-test.js"')
+const staged = html.replace('id="learning-shell"','id="learning-shell" data-account-page="account-study.html" data-identity="identity-test.js"')
 assert.ok(html!==staged)
 
 // Bundle the real origin check, session lifecycle and token handling.
@@ -47,7 +48,7 @@ const {outputFiles:[identity]} = await build({
         }
         async acquireTokenSilent({account,scopes}) {
           if (scopes.join(' ')!=='api://profile/profile.readwrite api://profile/journal.sync') throw Error('Unexpected renewal scopes')
-          if (account.homeAccountId==='second' && ++this.calls>1) throw Error('Expired')
+          if (window.expireStudySession || (account.homeAccountId==='second' && !window.studyFixture && ++this.calls>1)) throw Error('Expired')
           return {account,accessToken:account.homeAccountId}
         }
         async logoutPopup() {}
@@ -447,4 +448,14 @@ try {
   assert.deepEqual(errors,[])
   console.log('Portable profile passed. Three course positions, stale import, account isolation, repeat and undo.')
   console.log('Independent course positions, conditional saves, profile preview and account isolation passed')
+  profiles.first = saved
+  profiles.second.enrolments.push({language:'ja',course:'ja-aobane',resume:null})
+  const fixture = {browser,serve,html,webOrigin,apiOrigin,legacy}
+  await checkAccountStudy(fixture)
+  if (process.argv.includes('--mobile')) {
+    const phone = await webkit.launch({executablePath:process.env.WEBKIT_PATH})
+    try { await checkAccountStudy({...fixture,phone,legacy:{...legacy,cards:{'0-0':{stage:3,at:4102444800000}}}}) }
+    finally { await phone.close() }
+  }
+  assert.deepEqual(errors,[])
 } finally { await browser.close() }
