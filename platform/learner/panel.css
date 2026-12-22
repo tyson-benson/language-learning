@@ -5,8 +5,12 @@
 .heading h2{font-size:24px;line-height:1.2;margin:3px 0 0}
 .link{min-height:44px}
 .hint,.download{font-size:14px;color:var(--muted)}
-.download,[data-guest-preview]{margin-top:20px;padding-top:8px;border-top:1px solid var(--line)}
-[data-guest-preview] p{margin-top:4px}
+.download,details{margin-top:20px;border:0;border-top:1px solid var(--line);padding:8px 0 0;border-radius:0}
+summary{min-height:44px;color:var(--teal);font-size:15px;gap:6px}
+summary::after{content:'+'}
+details[open] summary::after{content:'−'}
+details p{margin:4px 0}
+.links a{display:inline-flex;align-items:center}
 [role=alert]{color:#97351e}
 table{width:100%;font-size:15px;margin-top:14px;border-collapse:collapse}
 td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
@@ -25,6 +29,7 @@ td:last-child{background:var(--tint);color:var(--teal);font-weight:700}
 .devices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-top:14px}
 .devices>div>.btn{width:100%;white-space:normal;line-height:1.25}
 [data-device]{padding:14px;border:1px solid var(--line);border-radius:14px;min-width:0;font-size:15px;font-variant-numeric:tabular-nums}
+.links{flex-wrap:wrap}
 .device-name,.links{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 8px}
 .device-name span,[data-device] label{font-size:14px;color:var(--muted)}
 [data-status]{font-weight:700;color:var(--teal);margin:4px 0}

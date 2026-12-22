@@ -132,6 +132,17 @@ export class LearnerProfile implements OnChanges, OnDestroy {
     enrol(profile, course)
     this.changed()
   }
+  // Account bookmarks are editable here. Opening a local course is an
+  // explicit choice under device options, never a route into account study.
+  deviceLinks() {
+    if (this.busy() || this.dirty() || this.importing()) return []
+    return this.courses.flatMap(course => {
+      const entry = this.snapshot && this.enrolment(this.snapshot,course.id)
+      if (!entry || entry.language.toLowerCase() !== course.language.toLowerCase()) return []
+      const href = resumeLink(course,entry) ?? (course.id !== this.current.id && this.link(course.id))
+      return href ? [{title:course.title,href}] : []
+    })
+  }
   link(id: string) { return courseLink(this.context().catalog, id) }
   changed() {
     this.dirty.set(true)

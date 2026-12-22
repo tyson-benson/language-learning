@@ -146,6 +146,17 @@ try {
   const history = dialog.getByRole('button',{name:'Check account progress',exact:true})
   const retry = dialog.locator('learner-profile').getByRole('button',{name:'Try again',exact:true})
   const preview = dialog.locator('[data-guest-preview]')
+  async function openDeviceOptions(scope = dialog) {
+    const details = scope.locator('[data-guest-preview]')
+    if (!await details.evaluate(el=>el.open)) await details.locator('summary').click()
+  }
+  async function accountFirst(scope = dialog) {
+    await scope.locator('[data-account-verified]').waitFor()
+    assert.equal(await scope.locator('[data-guest-preview]').evaluate(el=>el.open),false)
+    assert.equal(await scope.getByRole('button',{name:/guest/i}).count(),0)
+    assert.equal(await scope.getByRole('link',{name:/guest/i}).count(),0)
+    assert.doesNotMatch(await scope.innerText(),/\bguest\b/i)
+  }
   const table = preview.getByRole('table',{name:'Guest progress on this device'})
   const course = title=>dialog.locator('.course').filter({has:page.getByText(title,{exact:true})})
   const lesson = title=>dialog.getByRole('combobox',{name:'Saved lesson for '+title,exact:true})
@@ -157,7 +168,9 @@ try {
   }
   async function verifyResume(title,id) {
     assert.equal(await lesson(title).inputValue(),positions[id])
-    const link = course(title).getByRole('link',{name:'Open as guest',exact:true})
+    assert.equal(await course(title).locator('a[href]').count(),0)
+    await openDeviceOptions()
+    const link = preview.getByRole('link',{name:'Open '+title+' as guest',exact:true})
     await link.waitFor()
     const href = new URL(await link.getAttribute('href'),webOrigin)
     assert.equal(href.href,webOrigin+'/?course='+id+'&lesson='+positions[id])
@@ -172,12 +185,13 @@ try {
   async function login(name,action='Sign in') {
     await guest()
     await click(action)
-    await preview.waitFor()
+    await accountFirst()
     assert.equal(await page.evaluate(()=>window.testPrompts.at(-1)),action==='Sign in' ? 'login' : 'create')
     assert.equal(await dialog.getByLabel('Display name').inputValue(),name)
     assert.equal(await table.count(),0)
   }
   async function show() {
+    await openDeviceOptions()
     await click('Preview guest progress')
     await table.waitFor()
     await preview.getByText('Aobane',{exact:true}).waitFor()
@@ -209,8 +223,9 @@ try {
   await show()
   assert.equal(verifications,1)
   assert.equal(await preview.getByRole('button',{name:'Use this lesson link'}).count(),0)
-  await click('Hide guest progress')
+  await preview.locator('summary').click()
   await table.waitFor({state:'detached'})
+  await accountFirst()
   await show()
   assert.deepEqual(reads,['first'])
   assert.equal(writes.length,0)
@@ -220,7 +235,7 @@ try {
   await enrol('Harbour','ja-harbour')
   await language('zh')
   await enrol('Lantern','zh-lantern')
-  assert.equal(await dialog.locator('.course a[href]').count(),0)
+  assert.equal(await dialog.locator('.course a[href], [data-guest-preview] a[href]').count(),0)
   await click('Save profile')
   await dialog.getByText('Profile saved to your test account.').waitFor()
   await history.waitFor()
@@ -242,7 +257,7 @@ try {
   version++
   await lesson('Harbour').selectOption('')
   await dialog.getByText('Unsaved changes',{exact:true}).waitFor()
-  assert.equal(await dialog.locator('.course a[href]').count(),0)
+  assert.equal(await dialog.locator('.course a[href], [data-guest-preview] a[href]').count(),0)
   await click('Save profile')
   await dialog.getByText(/The profile changed/).waitFor()
   assert.equal(await retry.count(),0)
@@ -250,7 +265,7 @@ try {
   assert.equal(writes[1].tag,'"first-2"')
   assert.deepEqual(Object.fromEntries(writes[1].body.enrolments.map(row=>[row.course,row.resume])),
     {...positions,'ja-harbour':null})
-  assert.equal(await dialog.locator('.course a[href]').count(),0)
+  assert.equal(await dialog.locator('.course a[href], [data-guest-preview] a[href]').count(),0)
   await click('Sign out')
   await login('Fern')
   assert.equal(await history.count(),0)
@@ -305,8 +320,10 @@ try {
     await device.goto(webOrigin+'/')
     await device.getByRole('button',{name:'Learner profile',exact:true}).click()
     await device.getByRole('button',{name:'Sign in',exact:true}).click()
-    const link = device.locator('learner-profile .course').filter({hasText:'Aobane'})
-      .getByRole('link',{name:'Open as guest',exact:true})
+    const fresh = device.getByRole('dialog',{name:'Learner profile'})
+    await accountFirst(fresh)
+    await openDeviceOptions(fresh)
+    const link = fresh.getByRole('link',{name:'Open Aobane as guest',exact:true})
     await link.waitFor()
     assert.equal(await link.getAttribute('href'),'?course=ja-aobane&lesson=B01-E01-S001')
     assert.equal(await device.evaluate(()=>localStorage.getItem('aobane.story.v1')),null)
@@ -323,6 +340,7 @@ try {
   await dialog.getByText('Profile saved to your test account.').waitFor()
   assert.deepEqual(profiles.first,saved)
   const previousPrompts = await page.evaluate(()=>window.testPrompts)
+  await openDeviceOptions()
   await click('Use guest dashboard')
   await dialog.waitFor({state:'detached'})
   await click('Learner profile')
@@ -333,6 +351,7 @@ try {
   assert.ok(isDeepStrictEqual(await storage(),original),'Profile access changed browser storage')
 
   // A split local/IndexedDB history must not expose either copy as authoritative.
+  await openDeviceOptions()
   await click('Use guest dashboard')
   await dialog.waitFor({state:'detached'})
   await page.evaluate(key=>{
@@ -344,6 +363,8 @@ try {
   assert.equal(await dialog.getByLabel('Display name').inputValue(),'River')
   assert.deepEqual(await page.evaluate(()=>window.testPrompts),[])
   const conflict = await storage()
+  await accountFirst()
+  await openDeviceOptions()
   await click('Preview guest progress')
   await preview.getByRole('alert').filter({hasText:/Restore progress/}).waitFor()
   assert.equal(await table.count(),0)
@@ -485,7 +506,7 @@ try {
   failedReadId = undefined
   await retry.click()
   await history.waitFor()
-  await preview.waitFor()
+  await accountFirst()
   assert.equal(await retry.count(),0)
   assert.equal(await reference.count(),0)
   assert.equal(await editor.getByLabel('Display name').inputValue(),saved.displayName)

@@ -43,13 +43,13 @@ profile-only identity releases exclude the HTTPS journal client.
 3. On another device sign in to the same account, open **Account dashboard**
    and check the audio position, practice checkpoint and review queue.
    Reopen the dashboard to refresh an older snapshot on an idle device.
-4. **Use guest dashboard** keeps this tab signed in while switching back to
-   local lessons. Return through **Learner profile** to study with the account.
+4. To study locally, expand **On this device** and choose **Use guest dashboard**.
+   Your account stays signed in. Reopen **Learner profile** to return to account study.
 
 To bring in earlier work, choose **Check account progress** on the original device.
 The panel shows completions, reviews, attempts, audio bookmarks and due cards.
 It shows the last successful sync, queued records and connection errors.
-Choose **Preview guest activity** to check this browser's records. **Cancel**
+Choose **Preview import from this device** to review this browser's records. **Cancel**
 leaves them here. **Copy guest activity** rechecks the preview before queuing
 the copy and leaves the source untouched. A changed save requires a new preview.
 
@@ -59,7 +59,7 @@ bookmark. With no active checkpoint, the course dashboard opens.
 status bar for queued work. Choose **Back to profile** to return to the
 summary. Sign in on another device and repeat these steps after sync.
 The account dashboard and lessons launched from Account history use this journal. Course
-links labelled **Open as guest** still use the shared browser save.
+links under **On this device** use the shared browser save.
 
 **Disconnect** closes this view. Signing out clears the view and stops
 requests. Neither action erases the IndexedDB copy or revokes the device.
@@ -180,14 +180,15 @@ or editing other settings leaves it alone. Choose **No saved lesson** and save
 to clear it. Lessons missing from this edition stay saved until you replace
 or clear them. Only a lesson listed for that course and language can open.
 
-**Resume lesson** opens a guest bookmark. **Open as guest** from a test account
-closes the profile and opens the selected lesson in the shared guest player.
+**Resume lesson** opens a guest bookmark. For a signed-in account, expand
+**On this device** and choose **Open Aobane as guest** to open the saved
+lesson in the shared guest player. This closes the profile.
 Only the course and lesson appear in the link. The browser may remember the
 lesson in its history and guest save. Playback time, practice and reviews
 stay on the device. A failed save leaves the draft open without a resume link.
 
 ## Preview guest progress
 
-After the API accepts a signed-in test account, choose **Preview guest progress** in the profile. The current course summary counts completed sessions, saved cards, reviews and audio bookmarks for everyone who studied as a guest in this browser. Opening the preview makes no account changes. When the active track has a recognised last lesson and the course is enrolled, **Use this lesson link** selects that lesson in the profile editor. Choose **Save profile** to keep the link. This sends the usual profile fields. It leaves grades, attempts and playback time on the guest device. If local copies disagree, review them separately in Restore progress. Hiding the preview, closing the dialog, switching accounts or ending the session discards it.
+After the API accepts a signed-in test account, expand **On this device** and choose **Preview guest progress** in the profile. The current course summary counts completed sessions, saved cards, reviews and audio bookmarks for everyone who studied as a guest in this browser. Opening the preview makes no account changes. When the active track has a recognised last lesson and the course is enrolled, **Use this lesson link** selects that lesson in the profile editor. Choose **Save profile** to keep the link. This sends the usual profile fields. It leaves grades, attempts and playback time on the guest device. If local copies disagree, review them separately in Restore progress. Hiding the preview, closing the dialog, switching accounts or ending the session discards it.
 
 After a bundled guest build, run `node tools/check-profile-preview.mjs` with Chromium installed. The test supplies a simulated sign-in provider and profile responses only inside Playwright. It checks a narrow viewport, a second browser with an empty history, two accounts, session expiry, profile backups, stale writes, undo and isolation of guest storage. A real tenant is still needed for consent, sign-in, sign-out and recovery verification.

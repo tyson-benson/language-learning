@@ -17,7 +17,7 @@ const views = new WeakMap<HTMLElement,AbortController>()
 const errors:Record<Issue,string> = {
   offline:'Couldn’t reach your account. Check your connection and refresh.',
   expired:'Sign in again to check your account activity.',
-  deleted:'This browser’s connection has been retired. Your guest save is separate.',
+  deleted:'This browser’s connection has been retired.',
   stale:'Activity changed on another device. Refresh to see the latest totals.',
   conflict:'Couldn’t combine these records. Close other tabs and reopen your account history.',
   invalid:'Couldn’t verify this activity. Check your enrolment and browser storage, then try again.'
@@ -135,7 +135,7 @@ export async function showHistory(host:HTMLElement, identity:Identity, learnerId
         button('Study with account',()=>void run('Opening lesson…',()=>start(study,false)),true)
         button('Review account cards',()=>void run('Opening reviews…',()=>start(study,true)),true)
       }
-      button('Preview guest activity',()=>void run('Checking guest activity…',inspect),!study)
+      button(study ? 'Preview import from this device' : 'Preview guest activity',()=>void run('Checking guest activity…',inspect),!study)
       button('Refresh',()=>void run('Refreshing account activity…',sync))
     } else if (!busy && issue!=='deleted') {
       button('Refresh',()=>void showHistory(host,identity,learnerId,store,study,dashboard))
@@ -181,7 +181,7 @@ export async function showHistory(host:HTMLElement, identity:Identity, learnerId
   }
   async function sync() {
     await client!.sync()
-    return 'Account activity checked. Your guest save is separate.'
+    return ''
   }
 
   async function start(target:Study, review:boolean, home = false) {
@@ -242,6 +242,6 @@ export async function showHistory(host:HTMLElement, identity:Identity, learnerId
     // explicitly previews and approves a copy.
     if (study && dashboard) return start(study,false,true)
     if (!pending.length) await connect(await readerId(learnerId))
-    return 'Account activity checked. Your guest save is separate.'
+    return ''
   })
 }
