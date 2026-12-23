@@ -50,13 +50,23 @@ export async function checkAppShell(page,mode) {
   assert.deepEqual(details,{id:'/',start_url:'/',scope:'/',display:'standalone',
     sizes:[[192,192,'any'],[512,512,'any'],[512,512,'maskable'],[180,180,'any']],type:'application/manifest+json'})
   const cacheName = 'aobane-shell-v1-'+mode
-  await page.waitForFunction(async name=>navigator.serviceWorker.controller?.state==='activated' &&
-    !!await caches.match('/.aobane-shell/current',{cacheName:name}),cacheName,{timeout:100_000})
-  const assets = await page.evaluate(async name=>
-    (await caches.match('/.aobane-shell/current',{cacheName:name})).json(),cacheName)
+  // The worker can claim the page before the final verified cache write.
+  // Await the actual response instead of polling a promise as a boolean.
+  const assets = await page.evaluate(async cacheName=>{
+    const limit = Date.now()+90_000
+    while (Date.now()<limit) {
+      const saved = await caches.match('/.aobane-shell/current',{cacheName})
+      if (saved && navigator.serviceWorker.controller?.state==='activated') return saved.json()
+      await new Promise(resolve=>setTimeout(resolve,100))
+    }
+    throw Error('Startup cache incomplete. Worker '+navigator.serviceWorker.controller?.state+
+      ', cached files '+(await (await caches.open(cacheName)).keys()).length)
+  },cacheName)
   assert.equal(assets.some(file=>file.path==='account-study.html'),mode==='account')
   assert.ok(assets.some(file=>file.path==='index.html'))
-  assert.ok(!assets.some(file=>file.url!==file.path || /\.(mp3|webp)$|packages\/|profile-redirect|api\//.test(file.path)))
+  assert.ok(assets.some(file=>file.path.endsWith('/packages/B01-E01-S001.js')))
+  console.log(mode,'startup cache',assets.length,'files,',assets.reduce((size,file)=>size+file.bytes,0),'bytes')
+  assert.ok(!assets.some(file=>file.url!==file.path || /\.(mp3|webp)$|profile-redirect|api\//.test(file.path)))
   assert.equal(await page.evaluate(()=>caches.has('aobane-travel-v1')),false)
 }
 

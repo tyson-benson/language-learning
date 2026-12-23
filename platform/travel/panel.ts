@@ -96,7 +96,7 @@ class TravelPanel implements OnDestroy {
     try { return await loadManifest(controller.signal) }
     catch (error) {
       this.error.set(failure(error, (!navigator.onLine || window.frameElement?.hasAttribute('data-offline'))
-        ? 'Offline. Open a ready lesson below or reconnect to download another.'
+        ? 'Offline. You can open saved lessons. Reconnect to download more.'
         : 'Reconnect to check for downloads and updates.'))
       return undefined
     } finally { clearTimeout(timeout) }

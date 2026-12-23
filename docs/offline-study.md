@@ -10,9 +10,13 @@ there if needed and verify downloads there, since the app and your browser
 can have different storage. Installation is optional for offline study.
 
 The first online visit saves the interface in the background. It can reopen
-offline once saved, including after removing all lessons. Audio, lesson
-artwork and practice packages need a download. To prepare for a trip, finish
+offline once saved, including after removing all lessons. Audio and lesson
+artwork need a download. To prepare for a trip, finish
 the steps below in the app or browser you will use while travelling.
+
+If you previously bookmarked **Open offline library**, open the normal site
+address while online for this upgrade. Choose **Learn → Downloads → Update**
+if offered. Your saved bookmark will then use the updated edition.
 
 ## Save lessons
 
@@ -107,8 +111,9 @@ The separate portable build still works by opening its extracted
   Browser-managed worker updates use the worker name from the new release.
 * An online visit registers a single same-origin worker. The app checks
   `shell.json` and saves verified public app files in a separate cache
-  from lesson downloads. No recordings, lesson packages, slide artwork,
-  login responses or API data are included in this automatic cache.
+  from lesson downloads. This includes the session definitions required
+  to restore bookmarks, and excludes recordings, slide artwork, sign-in
+  responses and API data.
   Downloads use a
   dedicated Cache Storage namespace, separate from the disposable playback
   buffer. A single pointer selects verified content. An interrupted transfer
