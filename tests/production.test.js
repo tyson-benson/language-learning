@@ -1,6 +1,6 @@
 const {test} = require('node:test')
 const assert = require('node:assert/strict')
-const {build,buildFrom,brief,wave,sync} = require('../production/ja-aobane/plan.cjs')
+const {build,buildFrom,brief,wave,progress,sync} = require('../production/ja-aobane/plan.cjs')
 const pilots = require('../production/ja-aobane/pilots.cjs')
 const {estimate,minute,hour,model,label,reconcile} = require('../production/ja-aobane/timing.cjs')
 const {readCourse} = require('../tools/course-reader.cjs')
@@ -132,6 +132,41 @@ test('every module can preview complete issue drafts for itself and its episodes
   assert.equal(seen.size,plan.modules.size+plan.episodes.size)
   assert.throws(()=>brief(plan,'B01-01'),/Unknown/)
   assert.throws(()=>wave(plan,'B01-E01'),/module/)
+})
+
+test('progress reports follow the course order and leave checklists to the live issues',()=>{
+  const minutes = ms=>Number((ms/minute).toFixed(2))
+  for (const m of plan.modules.values()) {
+    const summary = progress(plan,m.key)
+    assert.ok(summary.includes('Estimated first pass **'+minutes(m.ms)+' min**'))
+    assert.deepEqual(summary.split('\n').filter(s=>s.startsWith('| '+m.key+'-E')).map(s=>s.split(' ')[1]),
+      m.episodes.map(e=>e.key))
+    for (const e of m.episodes) {
+      const detail = progress(plan,e.key)
+      assert.ok(detail.includes('Playable sessions **'+e.sessions.length+'**'))
+      assert.equal(detail.includes('| Session |'),e.sessions.length>0)
+      for (const s of e.sessions) assert.ok(detail.includes('| '+s.canonicalId+' · '+s.title+' | '+minutes(s.ms)+' |'))
+      assert.doesNotMatch(detail,/\[[ x]\]|undefined|NaN/)
+    }
+  }
+  assert.throws(()=>progress(plan,'B01-E01-S001'),/module or episode/)
+})
+
+test('progress separates playable time, optional activities and recorded sign-off',()=>{
+  const extra = {episode:'B01-E01',title:'New | practice',id:'bonus',activities:[
+    {id:'practice',kind:'timed',ms:4*hour,source:'timed task'},
+    {id:'replay',kind:'audio',ms:hour,source:'bonus replay',optional:true}
+  ]}
+  const episodes = {'B01-E01':{review:'review link',release:'release link'}}
+  const expanded = build({...emptyLedger,episodes,sessions:[extra]})
+  const after = progress(expanded,'B01-E01')
+  const before = progress(plan,'B01-E01')
+  assert.ok(before.includes('Episode signed off **No**'))
+  assert.ok(after.includes('Episode signed off **Yes**'))
+  assert.ok(after.includes('min above target'))
+  assert.ok(after.includes('New \\| practice | 240 |'))
+  assert.equal(before.match(/Default audio [\d.]+ min/)[0],after.match(/Default audio [\d.]+ min/)[0])
+  assert.ok(progress(expanded,'B01').includes('Episodes signed off **1 / 5**'))
 })
 
 test('Meet Ren counts exactly the default mix, one separate Clear replay, and distinct practice work',()=>{
