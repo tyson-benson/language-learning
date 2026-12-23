@@ -181,9 +181,17 @@ const WordGuide = (() => {
   function wordAudio() {
     const sound = pronunciation()
     return {
-      play(model,slot,done,slow=false) {
+      play(model,slot,done,slow=false,expected) {
         const line = lines.get(model)
         if (!line?.audio || (slot!==-1 && !line.ja[slot])) return done(true)
+        // A saved model can outlive a recording or a change in token order.
+        // Do not play a replacement line or another word under the old label.
+        if (expected) {
+          const {source,word} = expected
+          const token = line.ja[source.slot]
+          if (source.model!==model || (slot!==-1 && source.slot!==slot) || line.text!==source.example ||
+            token?.text!==word.text || token.kana!==word.kana) return done(true)
+        }
         sound.play(model,slot,done,null,slow ? .75 : 1)
       },
       close:sound.close

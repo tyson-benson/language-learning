@@ -1,7 +1,7 @@
 import {Component, computed, EventEmitter, input, Output, signal, type OnDestroy, type OnInit} from '@angular/core'
 import type {Studio} from '../studio.ts'
 import {StudioIcon} from '../shared/icon.ts'
-import type {Book, Source} from './contract.ts'
+import type {Book, Encounter, Source} from './contract.ts'
 import {annotate, conflicts, includesWord, readWords, sourceLink, wordExport, type SavedWord} from './notebook.ts'
 
 @Component({
@@ -23,7 +23,7 @@ export class DictionaryComponent implements OnInit, OnDestroy {
   readonly archived = signal(false)
   readonly savedCount = computed(()=>this.words().filter(item=>!item.archived).length)
   readonly matches = computed(()=>this.words().filter(item=>
-    (this.drafts().get(item.senseId)?.archived ?? item.archived)===this.archived() && includesWord(item,this.query())))
+    (this.drafts().get(item.annotationId)?.archived ?? item.archived)===this.archived() && includesWord(item,this.query())))
   readonly error = signal('')
   readonly notice = signal('')
   readonly playing = signal<{source: Source; action: string} | undefined>(undefined)
@@ -86,9 +86,9 @@ export class DictionaryComponent implements OnInit, OnDestroy {
   edit(item: SavedWord, notes:string, tags:string) {
     if (!this.account()) return
     const edits = new Map(this.drafts())
-    const current = edits.get(item.senseId)
-    if (notes===item.personal.notes && tags===item.personal.tags.join(', ')) edits.delete(item.senseId)
-    else edits.set(item.senseId,{notes,tags,base:current ? current.base : item.personal.revision,
+    const current = edits.get(item.annotationId)
+    if (notes===item.personal.notes && tags===item.personal.tags.join(', ')) edits.delete(item.annotationId)
+    else edits.set(item.annotationId,{notes,tags,base:current ? current.base : item.personal.revision,
       archived:current?.archived ?? item.archived})
     this.drafts.set(edits)
     this.notice.set('')
@@ -96,13 +96,13 @@ export class DictionaryComponent implements OnInit, OnDestroy {
 
   discard(item: SavedWord) {
     const edits = new Map(this.drafts())
-    if (edits.delete(item.senseId)) this.drafts.set(edits)
+    if (edits.delete(item.annotationId)) this.drafts.set(edits)
   }
 
   save(item: SavedWord, notes: string, tags: string, move = false) {
     if (!this.store) return
     this.notice.set('')
-    if (this.collisions().some(c=>c.id===item.senseId)) {
+    if (this.collisions().some(c=>c.id===item.annotationId)) {
       this.error.set('Choose which version of your notes to keep first.')
       return
     }
@@ -145,7 +145,8 @@ export class DictionaryComponent implements OnInit, OnDestroy {
     else studio.media.play(source.session)
   }
 
-  play(source: Source, action: 'word' | 'line' | 'slow') {
+  play(encounter: Encounter, action: 'word' | 'line' | 'slow') {
+    const {source} = encounter
     if (source.kind==='reference' || !this.available(source)) return
     const current = this.playing()
     this.stop()
@@ -160,7 +161,7 @@ export class DictionaryComponent implements OnInit, OnDestroy {
         if (this.player!==player) return
         this.stop()
         if (error) this.notice.set('This recording is unavailable. Your saved text is still here.')
-      },action==='slow')
+      },action==='slow',encounter)
     } catch {
       this.stop()
       this.notice.set('This recording is unavailable. Your saved text is still here.')

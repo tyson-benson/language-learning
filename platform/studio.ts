@@ -35,7 +35,8 @@ export interface ProgressService {
   preferences?(): import('./evidence.ts').StudyPreferences
   evidence?(): Promise<import('./evidence.ts').StudyEvidence | undefined>
   wordAudio?(): {
-    play(model: string, slot: number, done: (error: boolean) => void, slow?: boolean): void
+    play(model: string, slot: number, done: (error: boolean) => void, slow?: boolean,
+         expected?: import('./dictionary/contract.ts').Encounter): void
     close(): void
   }
   conversationClip?(id: string): string | undefined
