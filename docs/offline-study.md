@@ -1,6 +1,22 @@
 # Studying Aobane offline
 
-Before leaving Wi-Fi, open **Learn → Downloads** on the public HTTPS site.
+## Install the app
+
+Open Aobane online and go to **Learn → Downloads**. Choose **Install Aobane**
+if offered, or expand **How to install Aobane** for browser instructions.
+On iPhone or iPad, use Safari’s **Share → Add to Home Screen** and enable
+**Open as Web App** if shown. Launch the new icon while still online. Sign in
+there if needed and verify downloads there, since the app and your browser
+can have different storage. Installation is optional for offline study.
+
+The first online visit saves the interface in the background. It can reopen
+offline once saved, including after removing all lessons. Audio, lesson
+artwork and practice packages need a download. To prepare for a trip, finish
+the steps below in the app or browser you will use while travelling.
+
+## Save lessons
+
+Before leaving Wi-Fi, open **Learn → Downloads**.
 
 * Choose **Download** next to an individual audio lesson.
 * For a trip, choose an episode, module or story arc from **All published
@@ -56,7 +72,7 @@ the learner.
 
 ## Check before a flight on a phone
 
-1. On your own phone in a regular browser tab, sign in on staging with
+1. On your phone, open the installed staging app or a regular tab and sign in with
    **Remember me on this device**. Check for **Account study · Synced**.
    Choose **Learn → Downloads**. If needed, update the existing edition
    first. Save **Episode · B01-E01** and verify the download. Already
@@ -89,7 +105,11 @@ The separate portable build still works by opening its extracted
 * The build creates `travel.json` from the final public files and any split
   media release. Content hashes identify files across lessons and versions.
   Browser-managed worker updates use the worker name from the new release.
-* The first download registers a same-origin worker. Downloads use a
+* An online visit registers a single same-origin worker. The app checks
+  `shell.json` and saves verified public app files in a separate cache
+  from lesson downloads. No recordings, lesson packages, slide artwork,
+  login responses or API data are included in this automatic cache.
+  Downloads use a
   dedicated Cache Storage namespace, separate from the disposable playback
   buffer. A single pointer selects verified content. An interrupted transfer
   keeps its own resumable record and leaves the last complete edition active.
@@ -110,6 +130,6 @@ The separate portable build still works by opening its extracted
   graded review, two offline browser restarts, one upload per queued
   event, restoration in a desktop browser and another disconnect and reconnect.
   These browser simulations do not measure storage pressure on a physical phone.
-* **Remove all** deletes only the offline cache and unregisters its worker.
+* **Remove all** deletes the lesson cache and keeps the app shell and worker.
   The normal guest URL remains the online entry point. If the saved library
   is unavailable, reconnect and open the normal URL to repair the download.

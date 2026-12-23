@@ -20,3 +20,6 @@ web/courses/ja/aobane/course-map.js text eol=lf
 courses/ja/aobane/shared/word-recordings.json text eol=lf
 database/sync-releases/approved.txt text eol=lf
 database/sync-releases/*.br binary
+
+# These small launcher icons ship with the app shell.
+web/pwa/*.png -filter -diff -merge -text

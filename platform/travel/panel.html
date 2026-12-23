@@ -23,6 +23,23 @@
   </section>
 } @else {
   <p class="intro">Save a lesson or choose a set of published recordings. Each download includes timed words, art, references, short lessons and review.</p>
+  @if (app; as installer) {
+    @switch (installer.mode()) {
+      @case ('ready')
+      @case ('asking') {
+        <button class="link" [disabled]="installer.mode() === 'asking'" (click)="installer.install()">Install Aobane</button>
+      }
+      @case ('help') {
+        <details [open]="installer.failed()">
+          <summary>How to install Aobane</summary>
+          <p>{{installer.instructions}} Open Aobane from its icon and check your downloads before going offline.</p>
+        </details>
+      }
+      @case ('installed') {
+        <p role="status">Aobane installed. Open it from its icon and check your downloads before going offline.</p>
+      }
+    }
+  }
   <div class="status" role="status">{{busy() || notice()}}</div>
   @if (progress(); as transfer) {
     <section class="summary">

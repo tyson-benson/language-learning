@@ -15,7 +15,7 @@ const html = await readFile(resolve(root,'index.html'),'utf8')
 assert.match(html,/id="learning-shell"/,'Run npm run build first')
 assert.doesNotMatch(html,/name="learning-media" content="blob"/,'Use npm run build for the bundled timing check')
 const types = {'.css':'text/css','.html':'text/html; charset=utf-8','.mp3':'audio/mpeg',
-  '.js':'text/javascript','.woff':'font/woff','.svg':'image/svg+xml','.webp':'image/webp'}
+  '.js':'text/javascript','.woff':'font/woff','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.png':'image/png','.webp':'image/webp'}
 const delay = 100
 let requests = []
 const server = createServer(async (req,res)=>{

@@ -21,6 +21,45 @@ async function checkLibrary(page,dialog,removed) {
   assert.equal(await dialog.getByText('Ready offline',{exact:true}).count(),expected.length)
 }
 
+export async function checkInstallPrompt(page,dialog) {
+  // Only the outer document gets the event, including during account study.
+  await page.evaluate(()=>{
+    const event = new Event('beforeinstallprompt',{cancelable:true})
+    event.prompt = async()=>window.dispatchEvent(new Event('appinstalled'))
+    window.dispatchEvent(event)
+  })
+  await button(dialog,'Install Aobane').click()
+  await dialog.getByText(/Aobane installed/).waitFor()
+  assert.equal(await button(dialog,'Install Aobane').count(),0)
+}
+
+export async function checkAppShell(page,mode) {
+  const link = page.locator('link[rel=manifest]')
+  assert.equal(await link.getAttribute('href'),'pwa/manifest.webmanifest')
+  const details = await page.evaluate(async()=>{
+    const response = await fetch(document.querySelector('link[rel=manifest]').href)
+    const {id,start_url,scope,display,icons} = await response.json()
+    const sizes = await Promise.all([...icons,{src:'apple-touch-icon.png'}].map(async icon=>{
+      const image = new Image()
+      image.src = new URL(icon.src,response.url).href
+      await image.decode()
+      return [image.naturalWidth,image.naturalHeight,icon.purpose || 'any']
+    }))
+    return {id,start_url,scope,display,sizes,type:response.headers.get('Content-Type').split(';')[0]}
+  })
+  assert.deepEqual(details,{id:'/',start_url:'/',scope:'/',display:'standalone',
+    sizes:[[192,192,'any'],[512,512,'any'],[512,512,'maskable'],[180,180,'any']],type:'application/manifest+json'})
+  const cacheName = 'aobane-shell-v1-'+mode
+  await page.waitForFunction(async name=>navigator.serviceWorker.controller?.state==='activated' &&
+    !!await caches.match('/.aobane-shell/current',{cacheName:name}),cacheName,{timeout:100_000})
+  const assets = await page.evaluate(async name=>
+    (await caches.match('/.aobane-shell/current',{cacheName:name})).json(),cacheName)
+  assert.equal(assets.some(file=>file.path==='account-study.html'),mode==='account')
+  assert.ok(assets.some(file=>file.path==='index.html'))
+  assert.ok(!assets.some(file=>file.url!==file.path || /\.(mp3|webp)$|packages\/|profile-redirect|api\//.test(file.path)))
+  assert.equal(await page.evaluate(()=>caches.has('aobane-travel-v1')),false)
+}
+
 async function install(page,setServerOffline) {
   // Only the isolated, local browser simulates a nearly full device.
   if (setServerOffline) await page.evaluate(()=>{
@@ -37,8 +76,9 @@ async function install(page,setServerOffline) {
     await button(packs,'Check storage again').click()
     await packs.locator('.summary button:enabled').waitFor()
   }
-  assert.equal(await page.evaluate(async()=>!!await navigator.serviceWorker.getRegistration('/')),false,
-    'Downloads must wait for the learner to opt in')
+  assert.equal(await page.evaluate(()=>caches.has('aobane-travel-v1')),false,
+    'Lesson downloads must wait for the learner to opt in')
+  if (setServerOffline) await checkInstallPrompt(page,packs)
   const viewport = page.viewportSize()
   for (const width of [320,390,768,1280]) {
     await page.setViewportSize({width,height:740})
@@ -242,6 +282,24 @@ export async function checkTravel(browser,engine,base,setServerOffline,mobile = 
   try {
     const online = context.pages()[0] ?? await context.newPage()
     await online.goto(base)
+    await checkAppShell(online,'guest')
+    if (setServerOffline) {
+      const cold = await context.newPage()
+      setServerOffline(true)
+      try {
+        const response = await cold.goto(base)
+        assert.ok(response.ok())
+        if (engine==='chromium') assert.ok(response.fromServiceWorker())
+        await cold.locator('studio-learn #session-title').waitFor()
+        const dialog = await downloads(cold)
+        await dialog.getByRole('alert').waitFor()
+        assert.equal(await button(dialog,'Remove all').count(),0)
+        assert.equal(await dialog.getByText('Ready offline',{exact:true}).count(),0)
+      } finally {
+        setServerOffline(false)
+        await cold.close()
+      }
+    }
     const shortcut = await install(online,setServerOffline)
     // The WebKit network override can reject the navigation itself. Kill
     // the loopback connection for both the page and worker, even when

@@ -10,7 +10,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {chromium} from 'playwright'
 import {journalFixture} from './check-account-study.mjs'
-import {practiseAndReview} from './check-travel.mjs'
+import {checkAppShell, checkInstallPrompt, practiseAndReview} from './check-travel.mjs'
 import {fixtureIdentity} from './fixture-identity.mjs'
 import {bundledFiles,origin} from './serve-bundled.mjs'
 import {writeTravelManifest} from './travel-manifest.mjs'
@@ -211,8 +211,10 @@ try {
   await visit('personal',false,async ({page,lesson,status})=>{
     await signIn(page,true)
     await status.filter({hasText:'Account study · Synced'}).waitFor()
+    await checkAppShell(page,'account')
     await button(lesson.locator('studio-learn'),'Downloads').click()
     const packs = lesson.getByRole('dialog',{name:'Downloads',exact:true})
+    await checkInstallPrompt(page,packs)
     await packs.getByRole('combobox',{name:'Download selection'}).selectOption({label:'Episode · '+episode[0].groups[0]})
     await packs.getByText(episode.length+' lessons to add',{exact:true}).waitFor()
     await button(packs,'Download set').click()

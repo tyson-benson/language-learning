@@ -1,4 +1,5 @@
 import {Component, Injector, afterNextRender, inject, signal, type ApplicationRef, type OnDestroy} from '@angular/core'
+import {appInstallation} from './install.ts'
 import {attachFeature} from '../shared/feature.ts'
 import {catalogue, retiredLessons, selections, type Lesson, type Manifest, type Recording} from './contract.ts'
 import {estimates, install, loadManifest, readTravel, remove} from './store.ts'
@@ -69,6 +70,7 @@ class TravelPanel implements OnDestroy {
   play?: (id: Lesson) => void
   readonly supported = 'serviceWorker' in navigator && 'caches' in globalThis && !!globalThis.crypto?.subtle &&
     typeof globalThis.Response?.json === 'function' && typeof globalThis.AbortSignal?.prototype.throwIfAborted === 'function'
+  readonly app = appInstallation(window)
   readonly library = signal<Awaited<ReturnType<typeof choices>> | undefined>(undefined)
   readonly pick = signal(0)
   readonly busy = signal('')
@@ -181,6 +183,7 @@ class TravelPanel implements OnDestroy {
   }
 
   ngOnDestroy() {
+    this.app?.destroy()
     this.closed = true
     this.task?.abort()
   }

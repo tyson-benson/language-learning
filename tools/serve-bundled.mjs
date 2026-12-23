@@ -2,7 +2,7 @@ import {readFile} from 'node:fs/promises'
 import {extname, resolve, sep} from 'node:path'
 
 const types = {'.html':'text/html; charset=UTF-8','.css':'text/css','.js':'text/javascript',
-  '.webp':'image/webp','.svg':'image/svg+xml','.woff':'font/woff','.mp3':'audio/mpeg'}
+  '.webmanifest':'application/manifest+json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff':'font/woff','.mp3':'audio/mpeg'}
 export const origin = 'http://127.0.0.1'
 
 // Serve a local build, including the ranges requested by the media element.

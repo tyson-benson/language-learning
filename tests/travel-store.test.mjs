@@ -289,7 +289,7 @@ test('quota failures during preflight and commit leave the prior download usable
   assert.equal(files.has(fileKey(first)), true)
 })
 
-test('removal prunes only unused files and unregisters only the travel worker', async () => {
+test('removal prunes lesson files and leaves the app worker available', async () => {
   const {files, serviceWorker} = fixture()
   await save()
   await remove(ren)
@@ -299,7 +299,8 @@ test('removal prunes only unused files and unregisters only the travel worker', 
   assert.ok(files.has(fileKey(home)) && files.has(fileKey(first))) // used by the copy
   await remove(badge)
   assert.equal(await caches.has(cacheName), false)
-  assert.equal(await serviceWorker.getRegistration('/'), undefined)
+  assert.ok((await serviceWorker.getRegistration('/')).active)
+  assert.equal((await readTravel()).stored, false)
   await save([ren])
   const other = await serviceWorker.getRegistration('/')
   other.active.scriptURL = origin+'/other-worker.js'
