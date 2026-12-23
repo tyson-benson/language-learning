@@ -1,6 +1,6 @@
 @let report = result();
 @if (report) {
-  <p>{{course().course.title}} · This browser</p>
+  <p>{{course().course.title}} · {{studio().progress.accountKey || studio().sync.status() === 'account' ? 'Account history' : 'This browser'}}</p>
   <div class="period" role="group" aria-label="Time range">
     @for (period of periods; track period) {
       <button [attr.aria-pressed]="days() === period" (click)="days.set(period)">{{period}} days</button>
@@ -134,7 +134,11 @@
     }
   </section>
 } @else if (report === null) {
-  <p role="status">No detailed history available. After practising, reopen insights in this browser with site storage enabled.</p>
+  @if (studio().progress.accountKey || studio().sync.status() === 'account') {
+    <p role="status">Couldn’t load your study history. Check sync in your learner profile and reopen Study insights.</p>
+  } @else {
+    <p role="status">No detailed history available. After practising, reopen insights in this browser with site storage enabled.</p>
+  }
 } @else {
   <p role="status">Reading your practice history…</p>
 }

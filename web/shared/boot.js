@@ -39,7 +39,7 @@ async function bootCourse() {
     const timer = setTimeout(() => reject(Error('Course download timed out')), 15000)
     script.onload = () => { clearTimeout(timer); resolve() }
     script.onerror = () => { clearTimeout(timer); reject(Error('Course download failed')) }
-    script.src = course.root + file + '?v=29'
+    script.src = course.root + file + '?v=30'
     document.head.append(script)
   })
   const scripts = course.scripts

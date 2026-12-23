@@ -27,7 +27,7 @@ export interface GuideAdapter {
   preferences: Preferences
   save(value: Preferences): void
   entry(model: string, slot: number): Entry
-  dictionary?: {language: string; source(model: string, slot: number): Source}
+  dictionary?: {language: string; account:boolean; save(language:string,entry:import('../dictionary/contract.ts').Encounter):void; source(model: string, slot: number): Source}
   cuts(id: string): readonly (readonly [number, number])[] | undefined
   unavailable(): void
   transport: {

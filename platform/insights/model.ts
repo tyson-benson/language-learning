@@ -24,7 +24,11 @@ export function studyInsights(source: StudyEvidence, sessions: readonly Session[
   const calendar = new Intl.DateTimeFormat('en-CA', {timeZone, year:'numeric', month:'2-digit', day:'2-digit'})
   const today = calendar.format(now)
   const completedToday = new Set<string>()
-  let activeToday = 0
+  let activeToday = 0, ratedToday = 0
+  // A device can finish a lesson and add the last timed interaction in the
+  // same save. Track elapsed activity for each run through that instant.
+  const runs = new Map<string,{elapsed:number; completed?:number}>()
+  const measured = new Map<string,number>()
   const studied = new Set<string>()
   const finished = new Set<string>()
   const completedAt = new Map<string, number>()
@@ -110,6 +114,16 @@ export function studyInsights(source: StudyEvidence, sessions: readonly Session[
     if (['active','complete','review','attempt','help','listen'].includes(event.type)) {
       const date = calendar.format(at)
       studied.add(date)
+      if (event.type === 'review' && date === today) ratedToday++
+      if (known.has(sessionId) && (event.type === 'active' || event.type === 'complete')) {
+        const key = JSON.stringify([sessionId,event.deviceId,date])
+        const prior = runs.get(key)
+        const run = prior && (prior.completed === undefined || prior.completed === at) ? prior : {elapsed:0}
+        if (event.type === 'complete') run.completed = at
+        else if (event.durationMs <= 60_000) run.elapsed += event.durationMs
+        runs.set(key,run)
+        if (run.completed !== undefined && run.elapsed >= 30_000) measured.set(sessionId,run.elapsed)
+      }
       if (event.type === 'active') {
         activeMs = (activeMs ?? 0) + event.durationMs
         if (date === today) activeToday += event.durationMs
@@ -134,5 +148,5 @@ export function studyInsights(source: StudyEvidence, sessions: readonly Session[
   const independent = successes.filter(e => e.occurredAt <= (completedAt.get(e.sessionId) ?? -1))
   return {current, previous, earlier, skills:rows, next, help, audio, bookmarked:chapters.size > 0,
     independent, finished, listening,
-    activeMs, activeToday, completedToday, studyDays:studied.size, sessions:finished.size}
+    activeMs, activeToday, ratedToday, measured, completedToday, studyDays:studied.size, sessions:finished.size}
 }

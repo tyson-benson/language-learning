@@ -7,6 +7,7 @@ import {deviceKey} from './device-key.ts'
 
 type Course = Omit<Partition,'generation'>
 export type Connection = Transport & {
+  words(request:import('./words.ts').WordRequest):Promise<import('./words.ts').WordResponse>
   status(request:Course):Promise<number>
   register(request:Partition, activeJournal?:boolean):Promise<void>
   retire(request:Partition):Promise<void>
@@ -91,7 +92,7 @@ export function deviceConnection(learnerId:string, deviceId:string, session:Abor
     if (session.aborted) throw new SyncError('expired')
     if (!reply.ok) {
       if (reply.status===403 && data?.issue==='expired') {
-        if (operation==='push' || operation==='pull') throw new ExpiredTicket()
+        if (operation==='push' || operation==='pull' || operation==='words') throw new ExpiredTicket()
         throw new SyncError('expired')
       }
       if (reply.status===409 && (data?.issue==='stale' || data?.issue==='conflict')) throw new SyncError(data.issue)
@@ -137,7 +138,7 @@ export function deviceConnection(learnerId:string, deviceId:string, session:Abor
   // A rejected device ticket can be renewed once under the same live
   // sign-in. Never retry a bearer failure, infer a new generation or
   // re-issue a retirement. Keep the original request for idempotent retry.
-  async function exchange<T extends Partition>(operation:'push'|'pull',request:Partition):Promise<T> {
+  async function exchange<T extends Partition>(operation:'push'|'pull'|'words',request:Partition):Promise<T> {
     const current = registered
     const message = structuredClone(request)
     try { return await send<T>(operation,message) }
@@ -166,6 +167,7 @@ export function deviceConnection(learnerId:string, deviceId:string, session:Abor
       registered = await prove(request,activeJournal)
     },
     async retire(message) { await send('retire',message) },
+    words:message=>exchange<import('./words.ts').WordResponse>('words',message),
     push:message=>exchange<Ack>('push',message),
     pull:message=>exchange<Page>('pull',message)
   }

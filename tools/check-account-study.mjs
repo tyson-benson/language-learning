@@ -13,6 +13,31 @@ const day = 86400000
 export function journalFixture(webOrigin,apiOrigin) {
   const account = new Replica()
   const tickets = new Map()
+  const notebooks = new Map()
+  let revision = 0
+  function words(learnerId,body) {
+    const {after,changes,...course} = body
+    assert.deepEqual(course,partition)
+    assert.ok(Number.isSafeInteger(after) && after>=0 && after<=revision)
+    assert.ok(Array.isArray(changes))
+    const owner = learnerId+':'+course.language
+    if (!notebooks.has(owner)) notebooks.set(owner,new Map())
+    const rows = notebooks.get(owner)
+    const conflicts = []
+    for (const {key,value,base} of changes) {
+      assert.equal(learnerId,'first','A second account tried to upload the first notebook')
+      assert.equal(typeof key,'string')
+      assert.equal(typeof value,'string')
+      const prior = rows.get(key)
+      if (prior?.value===value) continue
+      if ((prior?.revision ?? 0)!==base) {
+        assert.ok(prior)
+        conflicts.push(prior)
+      } else rows.set(key,{key,value,revision:++revision})
+    }
+    const items = [...rows.values()].filter(row=>row.revision>after).sort((a,b)=>a.revision-b.revision)
+    return {...partition,after,next:items.at(-1)?.revision ?? after,more:false,items,conflicts}
+  }
   const connect = (id,learnerId=scope.learnerId)=>account.connect({...scope,learnerId},id,new AbortController().signal)
 
   // Exercise the real bearer and ticket transport. Only the simulated
@@ -42,6 +67,7 @@ export function journalFixture(webOrigin,apiOrigin) {
     const server = tickets.get(await request.headerValue('x-learner-device-ticket'))
     assert.ok(server,'Missing registration')
     assert.equal(server.learnerId,learnerId)
+    if (operation==='words') return respond(words(learnerId,body))
     if (operation==='pull') return respond(await server.pull(body))
     assert.equal(operation,'push')
     if (faults.rejectLogin) return route.fulfill({status:401,headers})
@@ -50,7 +76,7 @@ export function journalFixture(webOrigin,apiOrigin) {
     if (body.seed) assert.ok(faults.allowCopy,'Study copied a guest baseline without permission')
     return respond(await server.push(body))
   }
-  return {connect,sync,exchange,faults}
+  return {connect,sync,exchange,faults,notebooks}
 }
 
 // Share only the simulated account. The two browsers never share cookies,
@@ -109,6 +135,8 @@ export async function checkAccountStudy({browser,phone,serve,html,webOrigin,apiO
         assert.deepEqual(await page.evaluate(()=>({...localStorage})),{'aobane.story.v1':JSON.stringify(legacy)})
       }
       await page.goto(webOrigin+'/')
+      // A returning guest may already have a daily cap on this browser.
+      await page.evaluate(()=>localStorage.setItem('language-learning.ja-aobane.guest.review-limit','50'))
       await click('Learner profile')
       const before = await guest()
       if (first) assert.equal(before.source.baseline.reviewCount,legacy.history)
@@ -117,11 +145,35 @@ export async function checkAccountStudy({browser,phone,serve,html,webOrigin,apiO
       const totals = page.locator('[data-account-progress]')
       const dashboard = page.getByRole('dialog',{name:'Account study',exact:true})
       const recording = lesson.locator('button.recording[data-session="B01-E01-S001"]')
+      const button = (host,name)=>host.getByRole('button',{name,exact:true})
+      async function checkTools() {
+        await dashboard.getByRole('status').filter({hasText:'Account study · Synced'}).waitFor()
+        const learn = lesson.locator('studio-learn')
+        await button(learn,'My words').waitFor()
+        assert.equal(await button(learn,'Conversations').count(),0)
+        await press(button(learn,'Today’s plan'))
+        const plan = lesson.getByRole('dialog',{name:'Today’s plan'})
+        await press(button(plan,'5 min'))
+        await plan.getByRole('status').filter({hasText:/About [1-5] min/}).waitFor()
+        assert.equal(await plan.locator('[data-kind="review"]').count(),0,'The graded card is no longer due')
+        assert.doesNotMatch(await plan.innerText(),/\bguest\b/i)
+        await press(button(plan,'Close'))
+        await press(button(learn,'Study insights'))
+        const insights = lesson.getByRole('dialog',{name:'Study insights'})
+        // The prior grade came from a different device two days earlier.
+        // A local-only report or a report built from guest history fails here.
+        await insights.getByText('1 of 1 recalled',{exact:true}).waitFor()
+        await insights.getByText(/Transcripts 1 · Hints 0/).waitFor()
+        await press(button(insights,'90 days'))
+        await insights.getByText(/in the last 90 days/).first().waitFor()
+        await press(button(insights,'Close'))
+      }
       if (!first) {
         // A replacement device loads the signed-in dashboard directly after
         // sign-in, without checking history or importing a guest file.
         await click('Account dashboard')
         await recording.filter({hasText:'Resume audio'}).waitFor()
+        await checkTools()
         await press(dashboard.getByRole('button',{name:'Learner profile',exact:true}))
         await page.locator(frame).waitFor({state:'detached'})
       } else await click('Check account progress')
@@ -161,11 +213,23 @@ export async function checkAccountStudy({browser,phone,serve,html,webOrigin,apiO
         await click('Review account cards')
         const review = lesson.locator('studio-review')
         await review.getByRole('button',{name:'Reveal answer'}).waitFor()
-        assert.equal(await review.locator('[data-review-controls]').count(),0,'Guest review settings leaked into account study')
-        await press(review.getByRole('button',{name:'Reveal answer'}))
-        faults.disconnected = true
+        const cap = review.getByRole('combobox',{name:'Daily limit'})
+        assert.equal(await cap.inputValue(),'0','The guest cap must not leak into account study')
+        await cap.selectOption('1')
+        await review.getByText(/0 of 1 ratings today/).waitFor()
+        await press(button(review,'Pause card'))
+        await review.getByText('Remaining cards paused').waitFor()
+        await press(button(review,'Undo pause'))
+        await review.getByRole('checkbox',{name:'Confirm ratings'}).check()
+        await press(button(review,'Reveal answer'))
+        await press(review.getByRole('button',{name:/^Again/}))
+        await press(button(review,'Undo rating'))
         await press(review.getByRole('button',{name:/^Good/}))
+        faults.disconnected = true
+        await press(button(review,'Save rating · Good'))
         await review.getByText('All caught up',{exact:true}).waitFor()
+        await review.getByText(/1 of 1 ratings today/).waitFor()
+        await cap.selectOption('0')
         await page.getByRole('dialog',{name:'Account study'}).getByRole('status')
           .filter({hasText:/Sync paused · 1 queued/}).waitFor()
         const rated = pushed(e=>e.type==='review')
@@ -200,6 +264,7 @@ export async function checkAccountStudy({browser,phone,serve,html,webOrigin,apiO
         // Follow the ordinary dashboard audio route. A seek must generate
         // a real account checkpoint before returning to the profile.
         await click('Account dashboard')
+        await checkTools()
         await press(recording)
         const slider = lesson.locator('#pod-seek')
         await slider.waitFor()

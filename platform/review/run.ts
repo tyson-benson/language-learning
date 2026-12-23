@@ -1,10 +1,7 @@
 import type {LearningEvent} from '../learning-events.ts'
 import type {ReviewCard} from './model.ts'
-
-export const limits = [1, 5, 10, 20, 30, 50]
-export function reviewLimit(value: string | null) {
-  return limits.includes(Number(value)) ? Number(value) : 0
-}
+import {reviewLimit} from './preference.ts'
+export {reviewLimit, limits} from './preference.ts'
 
 // Rebuild today's total from real rating events only. Legacy summaries have
 // no day, and revealing, pausing and retrying are never rating events.

@@ -2,7 +2,8 @@ import {Component, ElementRef, Injector, afterNextRender, inject, input, signal,
 import {STUDIO} from '../dashboard/dashboard.ts'
 import {StudioIcon} from '../shared/icon.ts'
 import type {Rating, ReviewApi, ReviewCard} from './model.ts'
-import {ReviewRun, limits} from './run.ts'
+import {ReviewRun} from './run.ts'
+import {limits, reviewLimitKey} from './preference.ts'
 
 @Component({
   selector: 'studio-review',
@@ -28,7 +29,8 @@ export class ReviewComponent {
   private readonly confirmRating = viewChild<ElementRef<HTMLButtonElement>>('confirmRating')
   private readonly firstRating = viewChild<ElementRef<HTMLButtonElement>>('firstRating')
   private readonly progress = this.studio.progress
-  private readonly key = 'language-learning.' + this.studio.reader.course.id + '.guest.review-limit'
+  private readonly key = reviewLimitKey(this.studio)
+  readonly account = !!this.progress.accountKey
   readonly run = new ReviewRun(this.progress.preferences?.().timeZone)
   readonly limits = limits
   readonly loading = signal(false)
@@ -43,6 +45,7 @@ export class ReviewComponent {
 
   constructor() {
     if (!this.progress.openTool) return
+    if (!this.key) { this.temporary = true; return }
     try { this.run.setLimit(localStorage.getItem(this.key)) } catch { this.temporary = true }
     if (this.run.limit) void this.countToday()
   }
@@ -64,6 +67,7 @@ export class ReviewComponent {
     this.run.setLimit(value)
     this.pending = undefined
     if (this.run.limit) void this.countToday()
+    if (!this.key) return
     try {
       if (this.run.limit) localStorage.setItem(this.key, String(this.run.limit))
       else localStorage.removeItem(this.key)

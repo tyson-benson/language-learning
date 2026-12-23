@@ -242,7 +242,7 @@ const Shelf = (() => {
   }
 
   function canSaveWord() {
-    return !progressStore.study && !!studioView.saveWord && mode==='sheet' && !drill && !chart()
+    return !!studioView.saveWord && mode==='sheet' && !drill && !chart()
   }
   function saveWord(index) {
     if (!canSaveWord()) return
@@ -257,7 +257,7 @@ const Shelf = (() => {
           example:s.example[0],translation:s.example[2]},
         savedAt:Date.now()
       })
-      message(text+' saved to My words in this browser.')
+      message(text+(progressStore.study?' added to My words.':' saved to My words in this browser.'))
     } catch {
       message('Could not save this word. Check browser storage and try again.')
     }

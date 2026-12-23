@@ -50,7 +50,7 @@ export async function pendingDevices(scope:LearningScope, factory:IDBFactory = i
   for (const [i,{value}] of (values.result as Head[]).entries()) {
     check(keys.result[i]===partition(scope,value.device) && keys.result[i]===partition(value.scope,value.device))
     check(value.queue instanceof Map && typeof value.device==='string' && !!value.device)
-    if (value.queue.size || value.pendingSeed) devices.push(value.device)
+    if (value.queue.size || value.pendingSeed || value.words?.changes.size) devices.push(value.device)
   }
   return devices
 }

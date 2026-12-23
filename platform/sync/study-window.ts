@@ -61,15 +61,24 @@ export async function studyWindow(study:Study, client:Client, session:AbortSigna
     frame.toggleAttribute('data-offline',offline)
     const label = failed ? 'Save failed. Some changes may be lost.' :
       saving ? 'Saving on this device…' :
-      offline ? 'Offline' : client.issue ? 'Sync paused' : client.status==='synced' ? 'Synced' : 'Syncing…'
+      offline ? 'Offline' : client.issue ? 'Sync paused' : client.status==='synced' ? (client.wordStatus || 'Synced') : 'Syncing…'
     status.textContent = 'Account study · '+label+(client.pending ? ' · '+client.pending+' queued' : '')
   }
   function fail() { failed = true; render() }
+  let measure:import('../practice-clock.ts').Measure | undefined
   const store = {
+    accountKey:client.accountKey,words:client.words,evidence:client.evidence,
+    preferences() {
+      const profile = study.profile()
+      return {dailyMinutes:profile?.dailyMinutes ?? settings!.dailyMinutes,
+        timeZone:profile?.timeZone ?? 'UTC',languageMinutes:study.settings()?.dailyMinutes ?? settings!.dailyMinutes,
+        languageGoals:profile?.languages.map(({language,dailyMinutes})=>({language,dailyMinutes}))}
+    },
     study:true,revision,review,resume:dashboard ? undefined : resume,settings:{...settings},active,
-    ready(stop:()=>void) {
+    ready(stop:()=>void, clock?:import('../practice-clock.ts').Measure) {
       if (!active() || cleanup) throw new SyncError('invalid')
       cleanup = stop
+      measure = clock
       render()
     },
     load() {
@@ -82,6 +91,8 @@ export async function studyWindow(study:Study, client:Client, session:AbortSigna
       try {
         const next = structuredClone(value)
         const items = observations(previous,next,structuredClone(actions))
+        const interval = items.length ? measure?.(items) : undefined
+        if (interval) items.push(interval)
         previous = next
         if (items.length) {
           ++saving

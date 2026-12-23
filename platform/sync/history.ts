@@ -121,7 +121,7 @@ export async function showHistory(host:HTMLElement, identity:Identity, learnerId
       catch { issue = 'invalid' }
     }
     if (issue==='deleted') { savedPending = 0; savedSync = undefined }
-    indicate(offline ? 'Offline' : issue ? 'Sync paused' : account ? 'Synced' : busy ? 'Checking account' : 'Device only')
+    indicate(offline ? 'Offline' : issue ? 'Sync paused' : account ? (client?.wordStatus || 'Synced') : busy ? 'Checking account' : 'Device only')
     summary.hidden = !account
     summary.textContent = account
     status.setAttribute('role',issue && !(offline && account) ? 'alert' : 'status')
@@ -219,7 +219,7 @@ export async function showHistory(host:HTMLElement, identity:Identity, learnerId
     signal.throwIfAborted()
     if (saved?.value.retired) throw new SyncError('deleted')
     if (saved) {
-      savedPending = saved.value.queue.size + (saved.value.pendingSeed ? 1 : 0)
+      savedPending = (saved.value.words?.changes.size ?? 0) + saved.value.queue.size + (saved.value.pendingSeed ? 1 : 0)
       savedSync = saved.value.lastSync
       indicate('Connecting…')
     }
@@ -234,6 +234,7 @@ export async function showHistory(host:HTMLElement, identity:Identity, learnerId
       : remote
     if (!reader) await remote.register(original)
     client = await openActivity({scope,device,generation,transport,session:signal,schedule:Learning.nextReview,
+      words:study && id.startsWith('reader-') ? remote.words : undefined,
       followNetwork:!!study,
       onSyncing() { updateStudy?.(); indicate('Syncing…') },
       onResume() {

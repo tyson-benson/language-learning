@@ -58,17 +58,17 @@ try {
   for (const file of ['account-study.html',name]) assert.ok(manifest.assets.some(asset=>asset.path===file))
   assert.ok(!manifest.assets.some(asset=>/profile-redirect|^api\//.test(asset.path)))
 
-  const {connect,exchange,sync} = journalFixture(webOrigin,apiOrigin)
+  const {connect,exchange,sync,notebooks} = journalFixture(webOrigin,apiOrigin)
   const observer = connect('observer')
   const events = async()=> (await observer.pull({
     version:1,language:'ja',courseId:'ja-aobane',generation:1,after:0,limit:64
   })).events
-  const profile = {version:1,displayName:'River',timeZone:'UTC',dailyMinutes:15,
-    languages:[{language:'ja',level:'beginner',dailyMinutes:15,readingAid:'kana',speechSpeed:'natural'}],
+  const profile = {version:1,displayName:'River',timeZone:'Asia/Tokyo',dailyMinutes:23,
+    languages:[{language:'ja',level:'beginner',dailyMinutes:31,readingAid:'kana',speechSpeed:'natural'}],
     enrolments:[{language:'ja',course:'ja-aobane',resume:null}]}
   let reads = 0
   const uploads = []
-  async function api(route) {
+  async function api(route,learnerId) {
     if (offline) return route.abort('internetdisconnected')
     const request = route.request()
     if (request.url().startsWith(sync)) {
@@ -81,13 +81,13 @@ try {
       'access-control-allow-methods':'GET','access-control-allow-headers':'authorization, content-type'}
     if (request.method()==='OPTIONS') return route.fulfill({status:204,headers})
     assert.equal(request.method(),'GET')
-    assert.equal(await request.headerValue('authorization'),'Bearer first')
+    assert.equal(await request.headerValue('authorization'),'Bearer '+learnerId)
     ++reads
-    return route.fulfill({headers:{...headers,etag:'"first-1"'},json:{learnerId:'first',profile}})
+    return route.fulfill({headers:{...headers,etag:'"'+learnerId+'-1"'},json:{learnerId,profile}})
   }
 
   const button = (host,name)=>host.getByRole('button',{name,exact:true})
-  async function visit(device,disconnected,exercise) {
+  async function visit(device,disconnected,exercise,learnerId='first') {
     offline = disconnected
     const context = await chromium.launchPersistentContext(join(root,device),{
       executablePath:process.env.CHROMIUM_PATH,args:['--ignore-certificate-errors-spki-list='+pin],
@@ -100,14 +100,15 @@ try {
     page.on('requestfailed',r=>failed.add(new URL(r.url()).pathname))
     page.on('response',r=>{ if (!r.ok()) failed.add(new URL(r.url()).pathname+' '+r.status()) })
     try {
-      await context.route(apiOrigin+'/**',api)
+      await context.route(apiOrigin+'/**',route=>api(route,learnerId))
       // A browser can report online with no internet route. Block the
       // provider too, even if navigator.onLine stays true after a restart.
-      await context.addInitScript(blocked=>{
+      await context.addInitScript(({blocked,second})=>{
         window.studyFixture = true
         window.simulateSSO = true
         window.providerOffline = blocked
-      },offline)
+        if (second) sessionStorage.setItem('fixtureLogins','1')
+      },{blocked:offline,second:learnerId==='second'})
       if (offline) await context.setOffline(true)
       const response = await page.goto(webOrigin+'/')
       if (offline) assert.ok(response.fromServiceWorker() && response.ok(),'Offline launch must use the downloaded release')
@@ -143,6 +144,51 @@ try {
     assert.equal(await dashboard.count(),0)
     assert.equal(await page.locator('[data-account-verified]').count(),0)
     assert.equal(reads,before)
+  }
+
+  const note = 'Say this in the afternoon'
+  async function notebook(lesson,edit=false) {
+    await button(lesson.locator('studio-learn'),'My words').click()
+    const dialog = lesson.getByRole('dialog',{name:'My words',exact:true})
+    const book = dialog.locator('studio-dictionary')
+    const row = book.locator('details')
+    await row.locator('summary').filter({hasText:'こんにちは'}).click()
+    assert.equal(await row.count(),1)
+    assert.equal(await row.locator('.example').count(),1)
+    assert.match(await row.locator('.example').innerText(),/Meet Ren/)
+    await button(row,'Hear word').waitFor()
+    await button(row,'Open lesson').waitFor()
+    if (edit) {
+      await row.locator('textarea').fill(note)
+      await row.getByLabel(/Tags/).fill('travel, station')
+      await button(row,'Save changes').click()
+      await book.getByRole('status').filter({hasText:/updated/}).waitFor()
+    } else {
+      assert.equal(await row.locator('textarea').inputValue(),note)
+      assert.equal(await row.getByLabel(/Tags/).inputValue(),'travel, station')
+      await book.getByRole('searchbox').fill('station afternoon')
+      await row.locator('summary').waitFor()
+    }
+    assert.ok(await book.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Narrow notebook overflow')
+    await button(dialog,'Close').click()
+  }
+
+  async function tools(lesson) {
+    const learn = lesson.locator('studio-learn')
+    await button(learn,'Today’s plan').click()
+    const plan = lesson.getByRole('dialog',{name:'Today’s plan'})
+    // The daily cap, language allocation and zone come from the account.
+    await plan.getByText(/23 min goal/).waitFor()
+    await button(plan,'5 min').click()
+    await plan.getByRole('status').filter({hasText:/About [1-5] min/}).waitFor()
+    const first = await plan.locator('li h3').first().innerText()
+    await button(plan,'Close').click()
+    await button(learn,'Study insights').click()
+    const report = lesson.getByRole('dialog',{name:'Study insights'})
+    await report.getByText(/Days use Asia\/Tokyo/).waitFor()
+    await report.locator('.listening .pace').filter({hasText:/Natural [1-9]/}).waitFor()
+    await button(report,'Close').click()
+    return first
   }
 
   await visit('personal',false,async ({page,lesson,status})=>{
@@ -188,20 +234,33 @@ try {
     const player = lesson.locator('studio-player .pod')
     await player.locator('[data-chapter="1"]').click()
     const slider = player.locator('#pod-seek')
-    const frame = page.frame({url:/\/account-study\.html/})
-    await frame.waitForFunction(()=>Number(document.querySelector('#pod-seek')?.value)>.2)
+    await player.locator('#pod-lines [data-cue][aria-current="true"]:not([data-cue="0"])').waitFor({state:'attached'})
     await player.locator('[data-control="toggle"][aria-label="Pause"]').click()
     assert.ok(await player.locator('#pod-error').isHidden())
+    await player.locator('.pod-transcript summary').click()
+    const word = player.locator('#pod-lines .wg-ja [data-model="emiHello"]').first()
+    await word.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}))
+    await word.press('Enter')
+    const guide = player.locator('#wg-card')
+    await guide.locator('[data-wg="save"]').press('Enter')
+    await guide.locator('[data-wg="save"][aria-disabled="true"]').waitFor()
+    await guide.locator('[data-wg="close"]').press('Enter')
     await slider.fill('7.25')
     await lesson.locator('[data-control="back"]').click()
     await resume.waitFor()
+    await notebook(lesson,true)
     await status.filter({hasText:/Offline · [1-9]\d* queued/}).waitFor()
+    assert.ok(!await page.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('learning.guest.words.'))))
   })
 
-  await visit('personal',true,async ({page,context,dashboard,status,resume})=>{
+  let firstStep
+  await visit('personal',true,async ({page,context,dashboard,status,resume,lesson})=>{
     await resume.waitFor()
     await status.filter({hasText:/Offline · [1-9]\d* queued/}).waitFor()
+    await notebook(lesson)
+    firstStep = await tools(lesson)
     assert.equal(reads,before)
+    assert.equal(notebooks.get('first:ja')?.size ?? 0,0)
     assert.deepEqual(await events(),[])
     offline = false
     await page.evaluate(()=>{ window.providerOffline = false })
@@ -212,6 +271,9 @@ try {
     assert.deepEqual(await page.evaluate(()=>window.testPrompts),[])
     const saved = await events()
     assert.ok(saved.some(e=>e.type==='checkpoint' && e.sessionId==='B01-E01-S001' && e.offsetMs>0))
+    assert.ok(saved.some(e=>e.type==='listen' && e.sessionId==='B01-E01-S001' && e.cueId==='Q001'))
+    assert.ok(!JSON.stringify(saved).includes(note),'Private notes must not enter the activity journal')
+    assert.equal(notebooks.get('first:ja')?.size,2,'One saved encounter and one annotation')
     assert.ok(!saved.some(e=>e.type==='checkpoint' && e.sessionId==='B01-E01-S009'))
     assert.deepEqual(uploads,saved.map(e=>e.eventId),'Each queued event must be sent once')
     await button(dashboard,'Learner profile').click()
@@ -220,15 +282,37 @@ try {
   })
 
   await visit('personal',true,signedOut)
-  await visit('personal',false,signedOut)
-  await visit('replacement',false,async ({page,resume})=>{
+  await visit('personal',false,async state=>{
+    await signedOut(state)
+    const {page,lesson,status} = state
+    await button(page.getByRole('dialog',{name:'Learner profile'}),'Close').click()
+    async function emptyNotebook(host) {
+      await button(host.locator('studio-learn'),'My words').click()
+      const book = host.getByRole('dialog',{name:'My words'})
+      await book.getByText('Save a word in context',{exact:true}).waitFor()
+      assert.equal(await book.locator('details').count(),0)
+      await button(book,'Close').click()
+    }
+    // The old private journal is still on this device, but neither the guest
+    // nor a different enrolled learner may see its words or listening history.
+    await emptyNotebook(page)
+    await signIn(page,false)
+    await status.filter({hasText:'Account study · Synced'}).waitFor()
+    await emptyNotebook(lesson)
+    await button(lesson.locator('studio-learn'),'Study insights').click()
+    await lesson.locator('studio-insights .listening').filter({hasText:/Play a Japanese line/}).waitFor()
+  },'second')
+  await visit('replacement',false,async ({page,resume,lesson,status})=>{
     await signIn(page,false)
     await resume.waitFor()
+    await status.filter({hasText:'Account study · Synced'}).waitFor()
+    await notebook(lesson)
+    assert.equal(await tools(lesson),firstStep,'Both browsers should recommend the same first step')
   })
   await visit('replacement',false,signedOut)
   assert.deepEqual(uploads,(await events()).map(e=>e.eventId))
   assert.deepEqual(errors,[])
-  console.log('Remembered sign-in survived two offline Chromium restarts. Downloaded audio played, a queued bookmark synced once and another device resumed. Sign-out and shared-device isolation passed.')
+  console.log('Remembered sign-in survived two offline Chromium restarts. Downloaded audio, My words, tags, notes, the daily plan and listening insights were restored on another device. Queued progress synced once. Sign-out and shared-device isolation passed.')
 } finally {
   server?.close()
   server?.closeAllConnections()

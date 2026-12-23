@@ -5,8 +5,13 @@
   <p>{{data.track.title}} · {{data.goal}} min goal
     @if (data.goal !== data.daily) { of {{data.daily}} min shared }
   </p>
-  @if (data.active) {
+  @if (data.unavailable) {
+    <p>Using lesson checkpoints while detailed history is unavailable. Check sync in your learner profile, then reopen the plan.</p>
+  } @else if (data.active) {
     <p>{{data.active}} min of active practice logged in this course today.</p>
+  }
+  @if (data.limited) {
+    <p>You’ve reached your daily review limit. Your remaining cards keep their due dates.</p>
   }
   <div role="group" aria-label="Time available">
     <button [attr.aria-pressed]="selection.mode === 'short'" (click)="change({mode:'short'})">5 min</button>

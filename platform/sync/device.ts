@@ -19,6 +19,7 @@ export type LocalJournal = {
   receiptIds: string[]
   queue: Map<string, LearningEvent>
   seed?: Seed
+  words?: import('./words.ts').WordState
   pendingSeed?: Seed
   lastSync?: number
   retired?: boolean
@@ -228,6 +229,7 @@ export class Device {
         this.state.queue.clear()
         this.state.confirmed.clear()
         this.state.receiptIds.length = 0
+        delete this.state.words
         delete this.state.lastSync
         delete this.state.seed
         delete this.state.pendingSeed

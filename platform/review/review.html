@@ -30,6 +30,7 @@
         <span class="small" role="status">{{progress.done}} of {{progress.target}} ratings {{localOnly ? 'this visit · Daily history unavailable' : 'today'}} across all tracks.</span>
       }
       @if (temporary) { <span class="small">Limit changes last for this visit only.</span> }
+      @else if (account && run.limit) { <span class="small">This limit applies to your account in this browser.</span> }
     </div>
     @if (queue.held.length) {
       <div data-review-controls class="pause held">

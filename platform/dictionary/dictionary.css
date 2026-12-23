@@ -31,3 +31,7 @@ summary strong{font-size:21px;line-height:1.5;margin-right:10px}
 .export{border-top:1px solid var(--line);margin-top:16px;padding-top:6px}
 .export small{display:block}
 @media(max-width:380px){.entry,summary{padding-inline:12px}.example{padding-inline:10px}.btn{padding:10px 12px}}
+.conflict{margin:12px 0;border:1px solid var(--line);border-radius:12px;padding:14px}
+.conflict div{padding-top:12px;border-top:1px solid var(--line);margin-top:12px}
+.conflict div p{white-space:pre-wrap}
+.conflict button{display:block}

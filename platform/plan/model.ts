@@ -42,8 +42,9 @@ function allocation(language: string, prefs: StudyPreferences, day: number) {
 function recent(history: StudyEvidence | undefined, sessions: readonly Session[], now: number, zone: string) {
   if (!history) return
   try {
-    const {activeToday, completedToday, next} = studyInsights(history, sessions, now, 30, zone, true)
-    return {active:Math.floor(activeToday / 60_000), focus:next && !completedToday.has(next.session.id) ? next : undefined}
+    const {activeToday, ratedToday, measured, completedToday, next} = studyInsights(history, sessions, now, 30, zone, true)
+    return {active:Math.floor(activeToday / 60_000), ratedToday, measured,
+      focus:next && !completedToday.has(next.session.id) ? next : undefined}
   } catch { return undefined }
 }
 
@@ -58,7 +59,8 @@ function durations(session: Session) {
   return {audio:Math.max(1,playback), practice:Math.max(1,total - playback)}
 }
 
-export function dailyPlan(studio: Studio, now: number, evidence?: StudyEvidence) {
+export function dailyPlan(studio: Studio, now: number, evidence?: StudyEvidence, limit = 0) {
+  const account = !!studio.progress.accountKey || studio.sync.status() === 'account'
   const {next, track, reviews, sessions} = dashboard(studio,now)
   const {course} = studio.reader
   const prefs: StudyPreferences = studio.progress.preferences?.() ?? {dailyMinutes:15,languageMinutes:15,timeZone:'UTC'}
@@ -73,21 +75,28 @@ export function dailyPlan(studio: Studio, now: number, evidence?: StudyEvidence)
   const items: Suggestion[] = []
   // The course timing model estimates 12 seconds per card. Bound catch-up
   // even after a long absence. Opening Review never changes its schedule.
-  if (reviews.due) items.push({
+  const due = account && limit ? Math.min(reviews.due, Math.max(0,limit - (history?.ratedToday ?? 0))) : reviews.due
+  if (due) items.push({
     id:'review', kind:'review', action:'Open review', title:'Quick review',
-    reason:reviews.due + (reviews.due === 1 ? ' card is' : ' cards are') + ' due across all tracks.',
-    minutes:Math.min(3, Math.ceil(reviews.due / 5))
+    reason:due < reviews.due ? 'Review ' + due + ' of ' + reviews.due + ' due cards within your daily limit.'
+      : due + (due === 1 ? ' card is' : ' cards are') + ' due across all tracks.',
+    minutes:Math.min(3, Math.ceil(due / 5))
   })
   function practice(s: Session, fallback: string) {
     const skill = s === weak ? history?.focus?.skill.toLowerCase() : undefined
     // An attempted but unfinished episode must not disclose the rest of its story.
-    const revision = skill && s.done && course.id === 'ja-aobane'
+    const revision = !account && skill && s.done && course.id === 'ja-aobane'
       ? s.id === 'B01-E03-S001' ? bus : s.id === 'SB02-E03-S001' ? lodge : undefined
       : undefined
+    const estimate = durations(s).practice
+    const elapsed = account && history?.measured.get(s.id)
+    // Blend in the learner's latest completed run. A few quick actions
+    // should not reduce a long practice step to a fraction of a minute.
+    const minutes = elapsed ? Math.ceil((estimate + Math.min(estimate * 2, elapsed / 60_000)) / 2) : estimate
+    const reason = skill ? 'Try ' + skill + ' again. A recent answer needed another try or a hint.' : fallback
     items.push({revision, id:'practice:' + s.id, session:s.id, kind:'practice', title:s.title,
       action:s.started ? 'Resume practice' : s.done ? 'Practise again' : 'Start practice',
-      reason:skill ? 'Try ' + skill + ' again. A recent answer needed another try or a hint.' : fallback,
-      minutes:durations(s).practice})
+      reason:minutes === estimate ? reason : reason + ' Time adjusted to your recent pace.', minutes})
   }
   function audio(s: Session) {
     if (!s.audio) return
@@ -111,7 +120,8 @@ export function dailyPlan(studio: Studio, now: number, evidence?: StudyEvidence)
     if (items.length >= 6) break
   }
   if (next && (next.started || next.audio?.finished)) audio(next)
-  return {items, track, next, today, active, goal, daily:prefs.dailyMinutes, remaining:Math.max(0,goal - active)}
+  return {items, track, next, today, active, goal, daily:prefs.dailyMinutes, remaining:Math.max(0,goal - active),
+    unavailable:account && !history, limited:reviews.due > 0 && due === 0}
 }
 
 export function fitPlan(items: readonly Suggestion[], minutes: number) {

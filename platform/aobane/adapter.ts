@@ -54,6 +54,7 @@ export interface AobaneController extends FrameActions {
   chooseTrack(index: number): void
   read(): void
   status: Studio['sync']['status']
+  accountTools?: Required<Pick<Studio['progress'], 'accountKey' | 'preferences' | 'evidence' | 'words' | 'wordAudio' | 'openReference'>>
   guestTools?: Pick<Studio['progress'], 'evidence' | 'wordAudio' | 'conversationClip' | 'conversationMic'>
   backup?: () => Promise<string>
   manage?: Studio['progress']['manage']
@@ -116,7 +117,7 @@ export function aobane(controller: AobaneController): Studio {
       currentTrack: () => tracks[controller.selected()]!.id,
       lastSession: track => controller.progress().lastSession?.[track],
       hasReadingProgress: track => track === 'love' && controller.progress().lastChapter != null,
-      ...controller.guestTools,
+      ...controller.guestTools, ...controller.accountTools,
       backup: controller.backup, manage: controller.manage
     },
     media: {

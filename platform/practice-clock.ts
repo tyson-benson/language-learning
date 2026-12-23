@@ -26,7 +26,7 @@ export function practiceClock() {
   return {sample,reset}
 }
 
-// Only the guest studio attaches this observer. A genuine button activation
+// Attach in the active player document, including the signed-in frame. A genuine button activation
 // (including keyboard activation) must synchronously produce lesson evidence.
 // An intervening click such as replaying audio breaks the interval.
 export function observePractice() {

@@ -26,6 +26,9 @@ export interface CourseReader {
 }
 export type StudyTool = 'plan' | 'dictionary' | 'conversation' | 'insights'
 export interface ProgressService {
+  accountKey?: string
+  words?: import('./dictionary/contract.ts').Book
+  openReference?(topic:string):boolean
   downloadJson?(name: string, json: string): void
   downloads?(): void
   openTool?(tool: StudyTool): void
