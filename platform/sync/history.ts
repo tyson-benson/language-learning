@@ -113,8 +113,10 @@ export async function showHistory(host:HTMLElement, identity:Identity, learnerId
       return
     }
     let account = ''
-    const offline = client?.offline || issue==='offline'
-    if (!busy && client && canStudy(client) && (!issue || issue==='offline')) {
+    // A rejected or unreachable sync endpoint alone does not put the
+    // account into offline study. Preserve the paused queue and retry UI.
+    const offline = client?.offline || study?.travel?.local()
+    if (!busy && client && canStudy(client) && (!issue || (offline && issue==='offline'))) {
       try { account = 'Account · '+totals(client.progress(),study) }
       catch { issue = 'invalid' }
     }
