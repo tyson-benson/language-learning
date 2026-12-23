@@ -1,12 +1,21 @@
 import {checkedProfile, guestProfileKey, newProfile, type Profile} from './model.ts'
 import type {Identity} from '../identity/session.ts'
 
+// HOSTED_IDENTITY is defined only for the shipped identity entry. Local
+// development can still run a loopback server without an identity build.
+declare const HOSTED_IDENTITY: boolean
+
 export type ProfileStore = {
+  readonly offline?:boolean
   load(onRetry?: () => void): Promise<Profile>
   save(profile: Profile): Promise<void>
 }
 
-export class ProfileError extends Error {}
+// The optional identity bundle has its own copy of these error classes.
+export class ProfileError extends Error { readonly profileError = true }
+export function profileError(error:unknown):error is ProfileError {
+  return error instanceof Error && 'profileError' in error && error.profileError===true
+}
 
 export function guestProfiles(storage: Pick<Storage, 'getItem' | 'setItem'> = localStorage): ProfileStore {
   let previous: string | null | undefined
@@ -35,7 +44,10 @@ export function guestProfiles(storage: Pick<Storage, 'getItem' | 'setItem'> = lo
   }
 }
 
+export class NetworkError extends Error {}
+
 export class SessionError extends ProfileError {
+  override name = 'SessionError'
   constructor() { super('Your account is unavailable. Sign in again to edit your profile.') }
 }
 
@@ -57,7 +69,7 @@ function pause(delay: number, signal: AbortSignal) {
 export function accountProfiles(identity: Identity, send = fetch): ProfileStore {
   const endpoint = new URL('/api/v1/profile', identity.apiOrigin)
   if (endpoint.username || endpoint.password ||
-      endpoint.protocol !== 'https:' && !(endpoint.protocol === 'http:' &&
+      endpoint.protocol !== 'https:' && !(typeof HOSTED_IDENTITY === 'undefined' && endpoint.protocol === 'http:' &&
         ['localhost','127.0.0.1','[::1]'].includes(endpoint.hostname))) throw Error('Invalid API origin')
   const session = identity.session
   let learner: string | undefined
@@ -92,6 +104,7 @@ export function accountProfiles(identity: Identity, send = fetch): ProfileStore 
       } catch (error) {
         if (session.aborted) throw new SessionError()
         if (deadline.aborted) break
+        if (error instanceof TypeError) throw new NetworkError()
         if (!(error instanceof DOMException && error.name === 'TimeoutError')) throw error
       }
     }
@@ -100,7 +113,10 @@ export function accountProfiles(identity: Identity, send = fetch): ProfileStore 
 
   async function request(profile?: Profile, onRetry?: () => void) {
     if (session.aborted) throw new SessionError()
-    const token = await identity.token().catch(() => null)
+    const token = await identity.token().catch(error => {
+      if (!session.aborted && error instanceof NetworkError) throw error
+      return null
+    })
     if (session.aborted || !token) return expired()
     const headers = new Headers({Authorization:'Bearer ' + token})
     if (profile) {

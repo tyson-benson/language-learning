@@ -7,7 +7,8 @@ import {deviceKey} from './device-key.ts'
 import {accountSync} from './http.ts'
 import {studyFiles} from './study-files.ts'
 import {additionalDue} from './study-snapshot.ts'
-import {studyWindow, type Study} from './study-window.ts'
+import {readerTransport} from './travel.ts'
+import {canStudy, studyWindow, type Study} from './study-window.ts'
 import {project} from './projection.ts'
 import {SyncError, type Issue} from './protocol.ts'
 
@@ -112,21 +113,27 @@ export async function showHistory(host:HTMLElement, identity:Identity, learnerId
       return
     }
     let account = ''
-    if (!busy && !issue && client?.status==='synced') {
+    // A rejected or unreachable sync endpoint alone does not put the
+    // account into offline study. Preserve the paused queue and retry UI.
+    const offline = client?.offline || study?.travel?.local()
+    if (!busy && client && canStudy(client) && (!issue || (offline && issue==='offline'))) {
       try { account = 'Account · '+totals(client.progress(),study) }
       catch { issue = 'invalid' }
     }
     if (issue==='deleted') { savedPending = 0; savedSync = undefined }
-    indicate(issue ? 'Sync paused' : account ? 'Synced' : busy ? 'Checking account' : 'Device only')
+    indicate(offline ? 'Offline' : issue ? 'Sync paused' : account ? 'Synced' : busy ? 'Checking account' : 'Device only')
     summary.hidden = !account
     summary.textContent = account
-    status.setAttribute('role',issue ? 'alert' : 'status')
-    status.textContent = issue ? errors[issue]+(client?.pending ? ' Some activity is still unconfirmed.' : '') : message
+    status.setAttribute('role',issue && !(offline && account) ? 'alert' : 'status')
+    status.textContent = offline && account ? 'Saved here. Sync resumes when connected.' : issue ? errors[issue]+(client?.pending ? ' Some activity is still unconfirmed.' : '') : message
     preview.hidden = !proposed || !account
     if (!proposed) preview.textContent = ''
     actions.replaceChildren()
     files.replaceChildren()
-    if (account && proposed) {
+    if (offline && account && study && client) {
+      button('Study offline',()=>void run('Opening lesson…',()=>start(study,false,true)),true)
+      button('Retry sync',()=>void run('Checking connection…',sync))
+    } else if (account && proposed) {
       button('Copy guest activity',()=>void run('Copying guest activity…',copy),true)
       button('Cancel',()=>{ proposed = undefined; render() })
     } else if (account) {
@@ -197,7 +204,7 @@ export async function showHistory(host:HTMLElement, identity:Identity, learnerId
   async function connect(id:string) {
     session.throwIfAborted()
     if (device===id && client) {
-      if (client.status!=='synced') throw new SyncError(client.issue ?? 'stale')
+      if (!canStudy(client)) throw new SyncError(client.issue ?? 'stale')
       return
     }
     if (client && client.status!=='synced') throw new SyncError(client.issue ?? 'stale')
@@ -216,11 +223,18 @@ export async function showHistory(host:HTMLElement, identity:Identity, learnerId
       savedSync = saved.value.lastSync
       indicate('Connecting…')
     }
-    const transport = accountSync({apiOrigin:identity.apiOrigin,token:identity.token.bind(identity),session:signal},learnerId,device)
+    const remote = accountSync({apiOrigin:identity.apiOrigin,token:identity.token.bind(identity),session:signal},learnerId,device)
     // Never advance a returning browser or its queue across a study reset.
-    const generation = saved ? saved.value.generation : await transport.status(course)
-    await transport.register({...course,generation})
+    const reader = !!study && id.startsWith('reader-') && saved?.value.lastSync!==undefined
+    if (!reader && (study?.travel?.local() || navigator.onLine===false)) throw new SyncError('offline')
+    const generation = saved ? saved.value.generation : await remote.status(course)
+    const original = {...course,generation}
+    const transport = reader
+      ? readerTransport(remote,original,async()=>{ await study?.travel?.verify() },signal)
+      : remote
+    if (!reader) await remote.register(original)
     client = await openActivity({scope,device,generation,transport,session:signal,schedule:Learning.nextReview,
+      followNetwork:!!study,
       onSyncing() { updateStudy?.(); indicate('Syncing…') },
       onResume() {
         updateStudy?.()
@@ -230,11 +244,11 @@ export async function showHistory(host:HTMLElement, identity:Identity, learnerId
         }
       }})
     await client.sync()
-    if (client.status!=='synced') throw new SyncError(client.issue ?? 'offline')
+    if (!canStudy(client)) throw new SyncError(client.issue ?? 'offline')
   }
 
   await run('Checking account activity…',async ()=>{
-    const pending = await pendingDevices(scope)
+    const pending = study?.travel?.local() || navigator.onLine===false ? [] : await pendingDevices(scope)
     // A guest copy and a signed-in lesson can both be interrupted in
     // different tabs. Drain each committed queue under its original device.
     for (const id of pending) await connect(id)

@@ -121,11 +121,14 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     studio.progress.downloadJson = downloadJson
     studio.progress.preferences = () => studyPreferences(studio.reader.course.language)
     studio.progress.openTool = openTool
-    if (tag.dataset['worker'] && !tag.dataset['identity'] && !tag.hasAttribute('data-account-study') &&
-        location.protocol !== 'file:' && window.isSecureContext) {
-      studio.progress.downloads = () => void showPanel('travel', 'Downloads',
-        dialog => LearningTravel.mount(root.app, dialog))
-    }
+  }
+  // A saved account lesson stays inside its authenticated frame. Never
+  // follow a local guest link or give the account a guest store.
+  const account = tag.hasAttribute('data-account-study')
+  if (tag.dataset['worker'] && !tag.dataset['identity'] && (account || controller.guestTools) &&
+      location.protocol !== 'file:' && window.isSecureContext) {
+    studio.progress.downloads = () => void showPanel('travel', 'Downloads',
+      dialog => LearningTravel.mount(root.app, dialog, account ? id => controller.openLesson(false,id) : undefined))
   }
   root.connect(controller, studio)
   let timer: number | undefined
@@ -334,6 +337,20 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
       ready(practice.activation())
     })
   }
+  function checkDownload(id: string, open: () => void) {
+    if (!account || !studio.progress.downloads ||
+        (navigator.onLine && !window.frameElement?.hasAttribute('data-offline'))) return false
+    const request = generation
+    void load('travel').then(() => LearningTravel.available(id)).catch(() => false).then(ready => {
+      if (generation !== request || !window.frameElement?.isConnected) return
+      if (ready) open()
+      else {
+        controller.go('learn')
+        studio.progress.downloads?.()
+      }
+    })
+    return true
+  }
   function warmPlayer() {
     void Promise.all(dependencies('player').map(load)).catch(() => {})
   }
@@ -346,7 +363,7 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     })
   }
   return {
-    show, showPlayer, warmPlayer, showPractice, showReader, showNavigation, showStatus,
+    show, showPlayer, warmPlayer, checkDownload, showPractice, showReader, showNavigation, showStatus,
     showLoading, showFailure, openDialog, openWordGuide, openShelfDialog, openShelf, openLearner, hide, refresh,
     observeLesson: controller.guestTools ? observeLesson : undefined,
     saveWord: controller.guestTools ? (language: string, entry: Encounter) => capture(localStorage, language, entry) : undefined,

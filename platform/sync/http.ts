@@ -1,3 +1,4 @@
+import {NetworkError} from '../profile/store.ts'
 import type {Identity} from '../identity/session.ts'
 import {activityStore} from './activity-store.ts'
 import {journal} from './device.ts'
@@ -7,7 +8,7 @@ import {deviceKey} from './device-key.ts'
 type Course = Omit<Partition,'generation'>
 export type Connection = Transport & {
   status(request:Course):Promise<number>
-  register(request:Partition):Promise<void>
+  register(request:Partition, activeJournal?:boolean):Promise<void>
   retire(request:Partition):Promise<void>
 }
 class ExpiredTicket extends SyncError {
@@ -34,7 +35,8 @@ export function accountSync(identity:Pick<Identity,'session'|'token'|'apiOrigin'
     // The account-bound provider may refresh an access token asynchronously.
     // Sign-out during that wait must prevent the request from leaving the tab.
     let token:string|null
-    try { token = await tokenFor() } catch { throw new SyncError('expired') }
+    try { token = await tokenFor() }
+    catch (error) { throw new SyncError(!session.aborted && error instanceof NetworkError ? 'offline' : 'expired') }
     if (session.aborted || typeof token!=='string' || !/^[A-Za-z0-9._~+/-]+=*$/.test(token))
       throw new SyncError('expired')
     return fetch(apiOrigin+'/api/v1/sync/'+operation,{
@@ -159,9 +161,9 @@ export function deviceConnection(learnerId:string, deviceId:string, session:Abor
     async status({version,language,courseId}) {
       return (await send<Partition>('status',{version,language,courseId})).generation
     },
-    async register(request) {
+    async register(request, activeJournal = false) {
       registered = undefined
-      registered = await prove(request,false)
+      registered = await prove(request,activeJournal)
     },
     async retire(message) { await send('retire',message) },
     push:message=>exchange<Ack>('push',message),

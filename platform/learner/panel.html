@@ -30,7 +30,7 @@
     } @else {
       @if (identity(); as account) {
         <div class="links hint">
-          <span>Signed in for this tab</span>
+          <span>{{account.remembered ? 'Remembered on this device' : 'Signed in for this tab'}}</span>
           <button class="link" [disabled]="busy()" (click)="signOut(client)">Sign out</button>
         </div>
       } @else if (waitingForAccount()) {
@@ -38,13 +38,16 @@
         <button class="link" (click)="cancelSignIn()">Cancel and return to guest</button>
       } @else {
         <section class="accounts" aria-label="Learner accounts">
-          <strong>New to Aobane?</strong>
-          <p class="hint">Use an email you can verify. Sign out before creating a different account.</p>
+          <strong>Sign in to Aobane</strong>
+          @if (client.canRemember) {
+            <label><input #keep type="checkbox" [checked]="remember" (change)="remember = keep.checked"> Remember me on this device</label>
+            <p class="hint">For private devices only. Anyone using this browser can open downloaded study for up to 30 days. Microsoft may ask you to sign in again.</p>
+          }
           <div class="choices">
-            <button class="btn outline" [disabled]="busy()" (click)="signIn(client,'create')">Create learner account</button>
-            <button class="link" [disabled]="busy()" (click)="signIn(client)">Sign in</button>
+            <button class="btn" [disabled]="busy()" (click)="signIn(client)">Sign in</button>
+            <button class="link" [disabled]="busy()" (click)="signIn(client,'create')">Create learner account</button>
           </div>
-          <p class="hint">Use a test profile for this preview. Save guest edits before switching.</p>
+          <p class="hint">On the Microsoft screen, use “Create one” to register or “Forgot password?” to recover access. Use sample details.</p>
         </section>
       }
     }

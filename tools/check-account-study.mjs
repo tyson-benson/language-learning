@@ -10,28 +10,17 @@ const partition = {version:1,language:scope.language,courseId:scope.courseId,gen
 const sessionId = 'B01-E01-S009'
 const day = 86400000
 
-// Share only the simulated account. The two browsers never share cookies,
-// IndexedDB, course snapshots or injected player state.
-export async function checkAccountStudy({browser,phone,serve,html,webOrigin,apiOrigin,legacy}) {
+export function journalFixture(webOrigin,apiOrigin) {
   const account = new Replica()
   const tickets = new Map()
   const connect = (id,learnerId=scope.learnerId)=>account.connect({...scope,learnerId},id,new AbortController().signal)
-  const original = connect('previous')
-  const occurredAt = Date.now()-2*day
-  const common = {version:1,language:scope.language,courseId:scope.courseId,revision:'previous',
-    sessionId,deviceId:'previous',occurredAt}
-  await original.push({...partition,after:0,events:[
-    {...common,sequence:1,eventId:'previous:1',type:'review',cardId:'R001',grade:2,stage:1,dueAt:occurredAt+day},
-    {...common,sequence:2,eventId:'previous:2',type:'practice',activityId:'A008',turnId:'T001'}
-  ]})
 
   // Exercise the real bearer and ticket transport. Only the simulated
   // authorization service and the remote journal are test doubles.
   const sync = apiOrigin+'/api/v1/sync/'
   const headers = {'access-control-allow-origin':webOrigin,'access-control-allow-methods':'POST',
     'access-control-allow-headers':'authorization, content-type, x-learner-device-ticket'}
-  let disconnected = false, allowCopy = false, rejectLogin = false, rejectResume = false
-  const reviews = (phone ? legacy.history : 0)+2
+  const faults = {}
   async function exchange(route) {
     const request = route.request()
     if (request.method()==='OPTIONS') return route.fulfill({status:204,headers})
@@ -43,7 +32,7 @@ export async function checkAccountStudy({browser,phone,serve,html,webOrigin,apiO
     const respond = json=>route.fulfill({headers,json})
     const registration = {...partition,learnerId,deviceId:body.deviceId}
     if (operation==='status') return respond({...partition,learnerId})
-    if (operation==='challenge' && rejectResume) return route.fulfill({status:401,headers})
+    if (operation==='challenge' && faults.rejectResume) return route.fulfill({status:401,headers})
     if (operation==='challenge') return respond({...registration,challenge:'A'.repeat(64)})
     if (operation==='register') {
       const ticket = String(tickets.size+1).padStart(64,'0')
@@ -55,12 +44,29 @@ export async function checkAccountStudy({browser,phone,serve,html,webOrigin,apiO
     assert.equal(server.learnerId,learnerId)
     if (operation==='pull') return respond(await server.pull(body))
     assert.equal(operation,'push')
-    if (rejectLogin) return route.fulfill({status:401,headers})
-    if (disconnected) return route.fulfill({status:503,headers})
+    if (faults.rejectLogin) return route.fulfill({status:401,headers})
+    if (faults.disconnected) return route.fulfill({status:503,headers})
     assert.equal(learnerId,'first')
-    if (body.seed) assert.ok(allowCopy,'Study copied a guest baseline without permission')
+    if (body.seed) assert.ok(faults.allowCopy,'Study copied a guest baseline without permission')
     return respond(await server.push(body))
   }
+  return {connect,sync,exchange,faults}
+}
+
+// Share only the simulated account. The two browsers never share cookies,
+// IndexedDB, course snapshots or injected player state.
+export async function checkAccountStudy({browser,phone,serve,html,webOrigin,apiOrigin,legacy}) {
+  const {connect,exchange,sync,faults} = journalFixture(webOrigin,apiOrigin)
+  const original = connect('previous')
+  const occurredAt = Date.now()-2*day
+  const common = {version:1,language:scope.language,courseId:scope.courseId,revision:'previous',
+    sessionId,deviceId:'previous',occurredAt}
+  await original.push({...partition,after:0,events:[
+    {...common,sequence:1,eventId:'previous:1',type:'review',cardId:'R001',grade:2,stage:1,dueAt:occurredAt+day},
+    {...common,sequence:2,eventId:'previous:2',type:'practice',activityId:'A008',turnId:'T001'}
+  ]})
+
+  const reviews = (phone ? legacy.history : 0)+2
 
   const errors = []
   const study = studyPage(html,'shared/boot.js?v=28')
@@ -129,10 +135,10 @@ export async function checkAccountStudy({browser,phone,serve,html,webOrigin,apiO
         // resuming signed-in study. Other runs must never copy it.
         await click('Preview import from this device')
         await page.locator('[data-history-preview]').filter({hasText:'Reviews '+legacy.history}).waitFor()
-        allowCopy = true
+        faults.allowCopy = true
         await click('Copy guest activity')
         await totals.filter({hasText:'Sessions complete 1 · Reviews '+(reviews-1)}).waitFor()
-        allowCopy = false
+        faults.allowCopy = false
       }
       if (first) await click('Study with account')
       else {
@@ -157,13 +163,13 @@ export async function checkAccountStudy({browser,phone,serve,html,webOrigin,apiO
         await review.getByRole('button',{name:'Reveal answer'}).waitFor()
         assert.equal(await review.locator('[data-review-controls]').count(),0,'Guest review settings leaked into account study')
         await press(review.getByRole('button',{name:'Reveal answer'}))
-        disconnected = true
+        faults.disconnected = true
         await press(review.getByRole('button',{name:/^Good/}))
         await review.getByText('All caught up',{exact:true}).waitFor()
         await page.getByRole('dialog',{name:'Account study'}).getByRole('status')
           .filter({hasText:/Sync paused · 1 queued/}).waitFor()
         const rated = pushed(e=>e.type==='review')
-        disconnected = false
+        faults.disconnected = false
         await page.evaluate(()=>window.dispatchEvent(new Event('online')))
         await rated
         await back()
@@ -230,11 +236,11 @@ export async function checkAccountStudy({browser,phone,serve,html,webOrigin,apiO
       } else {
         // Expiry during a study write must close the player. Its queued
         // evidence belongs only to this login and cannot reach another user.
-        if (phone) rejectLogin = true
+        if (phone) faults.rejectLogin = true
         else await page.evaluate(()=>{ window.expireStudySession = true })
         await badge.locator('[data-bd="text"]').click()
         await page.getByText(/Session ended/).waitFor()
-        rejectLogin = false
+        faults.rejectLogin = false
         await page.evaluate(()=>{ window.expireStudySession = false })
       }
       await page.getByText('This browser only',{exact:true}).waitFor()
@@ -250,13 +256,13 @@ export async function checkAccountStudy({browser,phone,serve,html,webOrigin,apiO
       await totals.filter({hasText:/Sessions complete 0 · Reviews 0 · Attempts 0 · Audio bookmarks 0 · Cards due 0/}).waitFor()
       if (first) {
         // A cached account must never bypass fresh API authorization.
-        rejectResume = true
+        faults.rejectResume = true
         await click('Account dashboard')
         await page.getByText(/Session ended/).waitFor()
         await page.getByRole('button',{name:'Sign in',exact:true}).waitFor()
         assert.equal(await page.locator(frame).count(),0)
         assert.equal(await totals.count(),0)
-        rejectResume = false
+        faults.rejectResume = false
       } else await click('Sign out')
     } finally { await context.close() }
   }

@@ -4,7 +4,7 @@ import {dirname, join, posix, relative, resolve, sep} from 'node:path'
 import {sha256} from '../infra/build-site.cjs'
 import {readRelease} from '../infra/verify-media.cjs'
 import {lessons} from '../platform/travel/contract.ts'
-import {localFile} from '../platform/travel/public.ts'
+import {accountFile, localFile} from '../platform/travel/public.ts'
 import {readCourse} from './course-reader.cjs'
 
 const course = 'ja-aobane'
@@ -47,13 +47,13 @@ function checkCourse(files, read) {
   for (const id of lessons) if (!audioLessons.has(id)) throw Error('Missing travel lesson '+id)
 }
 
-export async function writeTravelManifest(output = 'dist/site') {
+export async function writeTravelManifest(output = 'dist/site', {journal = false} = {}) {
   const site = resolve(output)
   const out = dirname(site)
   const read = path => readFileSync(join(site, path), 'utf8')
   const files = new Map()
   function add(path, url, data) {
-    if (!localFile(path)) throw Error('Unexpected travel asset '+path)
+    if (!localFile(path,journal)) throw Error('Unexpected travel asset '+path)
     if (!data.length || files.has(path)) throw Error('Empty or duplicate travel asset '+path)
     const group = lessons.find(id => path.startsWith(root+'lessons/'+id+'/') && /\.(mp3|webp)$/.test(path)) ?? 'shared'
     const asset = {path, url, bytes:data.length, sha256:sha256(data), group}
@@ -66,10 +66,21 @@ export async function writeTravelManifest(output = 'dist/site') {
     const path = relative(site, file).split(sep).join('/')
     if (path === 'travel.json' || path === 'staticwebapp.config.json' || path.endsWith('.txt') ||
         /^travel-worker-[a-f0-9]{16}\.js$/.test(path)) continue
+    // OAuth response documents must always come directly from the host.
+    if (journal && /^profile-redirect(?:\.html|-[a-f0-9]{16}\.js)$/.test(path)) continue
     add(path, path, readFileSync(file))
   }
   const html = read('index.html')
-  if (/\bdata-(?:identity|account-page)=/.test(html)) throw Error('Travel requires a guest build')
+  if (journal) {
+    const account = read('account-study.html')
+    const identity = html.match(/\bdata-identity="(identity-[a-f0-9]{16}\.js)"/)?.[1]
+    const boot = account.match(/\bsrc="(account-boot-[a-f0-9]{16}\.js)"/)?.[1]
+    if (!html.includes('data-account-page="account-study.html"') || !account.includes('data-account-study') ||
+        /\bdata-(?:identity|account-page)=/.test(account) || !identity || !boot ||
+        [...files.keys()].filter(accountFile).length !== 3 ||
+        ![identity,boot].every(name => files.get(name)?.sha256.startsWith(name.slice(-19,-3))))
+      throw Error('Unexpected journal travel shell')
+  } else if (/\bdata-(?:identity|account-page)=/.test(html)) throw Error('Travel requires a guest build')
   // An update may start from a saved page that references a retired worker.
   // Use the worker belonging to this release, already pinned by the index hash.
   const worker = html.match(/\bdata-worker="(travel-worker-[a-f0-9]{16}\.js)"/)?.[1]

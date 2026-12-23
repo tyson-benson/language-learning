@@ -3,7 +3,7 @@ name: Publish the staging studio
 on:
   pull_request:
     branches: [main]
-    paths: ['.github/workflows/learner-site.yml', 'infra/api/*site*', 'infra/api/check-demo.mjs', 'infra/api/check-activity.mjs', 'platform/learner/**', 'platform/profile/**', 'platform/identity/**', 'platform/sync/**', 'platform/guest-store.ts', 'tests/learner-sync-*.test.mjs', 'tests/guest-sync-source.test.mjs', 'tools/build-identity.mjs', 'tools/account-page.mjs', 'tools/check-account-study.mjs', 'tools/check-profile-preview.mjs']
+    paths: ['.github/workflows/learner-site.yml', 'infra/api/*site*', 'infra/api/check-demo.mjs', 'infra/api/check-activity.mjs', 'platform/learner/**', 'platform/profile/**', 'platform/identity/**', 'platform/sync/**', 'platform/guest-store.ts', 'tests/learner-sync-*.test.mjs', 'tests/guest-sync-source.test.mjs', 'tools/build-identity.mjs', 'tools/account-page.mjs', 'tools/check-account-study.mjs', 'tools/check-account-travel.mjs', 'tools/fixture-identity.mjs', 'platform/travel/**', 'tools/travel-manifest.mjs', 'tools/build-shell.mjs', 'web/courses/ja/aobane/app.js', 'tools/check-profile-preview.mjs']
   workflow_dispatch:
     inputs:
       mode:
@@ -82,6 +82,7 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == pull_request || "$MODE" == journal ]]; then
             LEARNER_JOURNAL=1 npm run build
             node infra/api/check-site.mjs journal --local
+            node tools/check-account-travel.mjs
           fi
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: github.event_name == 'workflow_dispatch'

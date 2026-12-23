@@ -140,9 +140,10 @@ function lessonSlides(tracks, base, resolve, paint) {
 }
 
 // Preserve the requested lesson and reference if the player needs a retry.
-function openLesson(autoplay = false, id=CourseReader.renLesson.id, onReady) {
+function openLesson(autoplay = false, id=CourseReader.renLesson.id, onReady, checked=false) {
   const lesson = audioLessons.get(id)
   if (!lesson) return go('learn')
+  if (!checked && studioView.checkDownload?.(id,()=>openLesson(autoplay,id,onReady,true))) return
   if (lesson.sessionId && !SessionPackages.has(lesson.sessionId))
     return loadSession(lesson.sessionId,()=>openLesson(autoplay,id,onReady),()=>openLesson(false,id,onReady))
   const prepared = lessonHint?.lesson === lesson ? lessonHint.cache : undefined

@@ -6,10 +6,13 @@ import {fileURLToPath} from 'node:url'
 import {build} from 'esbuild'
 import {cacheName, currentKey, pendingKey, fileKey} from '../platform/travel/contract.ts'
 
-const script = (await build({
+const compile = async journal => (await build({
+  define:{JOURNAL_TRAVEL:String(journal)},
   entryPoints:[fileURLToPath(new URL('../platform/travel/worker.ts', import.meta.url))],
   bundle:true, format:'iife', write:false
 })).outputFiles[0].text
+const script = await compile(false)
+const accountScript = await compile(true)
 const origin = 'https://learn.example'
 const absolute = path => new URL(path, origin).href
 const course = 'courses/ja/aobane/'
@@ -23,12 +26,12 @@ const assets = [home, boot, recording, split]
 const revision = createHash('sha256').update(JSON.stringify(assets)).digest('hex')
 const manifest = {version:1, course:'ja-aobane', worker:'travel-worker-0123456789abcdef.js', revision, assets}
 
-function worker() {
+function worker(code = script, edition = manifest) {
   const listeners = {}, files = new Map(), requests = [], reads = [], lifecycle = []
-  const commit = (...packs) => files.set(currentKey, Response.json({manifest, packs}))
+  const commit = (...packs) => files.set(currentKey, Response.json({manifest:edition, packs}))
   commit('meet-ren')
   files.set(pendingKey, Response.json({manifest, packs:['badge-mix-up']}))
-  for (const item of manifest.assets) files.set(fileKey(item), new Response('0123456789', {
+  for (const item of edition.assets) files.set(fileKey(item), new Response('0123456789', {
     headers:{'Content-Type':item.path.endsWith('.mp3') ? 'audio/mpeg' : 'text/plain', 'Content-Length':'10'}
   }))
   const client = {url:origin+'/'}
@@ -53,7 +56,7 @@ function worker() {
       }
     }
   }
-  runInNewContext(script, context)
+  runInNewContext(code, context)
   function visit(path, {page = false, destination, ...init} = {}) {
     const request = new Request(absolute(path), init)
     if (page) Object.defineProperty(request, 'mode', {value:'navigate'})
@@ -187,4 +190,38 @@ test('native players can probe and seek in saved local and split recordings', as
       assert.equal(await response.text(), '')
     }
   }
+})
+
+test('journal worker serves the pinned account frame in its iframe and ignores API, callbacks and signed requests', async () => {
+  const account = asset('account-study.html','5')
+  const entry = asset('identity-'+'6'.repeat(16)+'.js','6')
+  const startup = asset('account-boot-'+'7'.repeat(16)+'.js','7')
+  const files = [...assets,account,entry,startup]
+  const edition = {...manifest,assets:files,revision:createHash('sha256').update(JSON.stringify(files)).digest('hex')}
+  const {visit, client, reads, requests} = worker(accountScript,edition)
+  const frame = {page:true,destination:'iframe'}
+  assert.equal(visit(account.path,{page:true,destination:'document'}),undefined)
+  assert.equal(visit(account.path),undefined)
+  assert.equal(visit(account.path+'?code=secret',frame),undefined)
+  for (const path of ['/api/v1/profile','/api/v1/journal','/profile-redirect.html',
+    '/profile-redirect-0123456789abcdef.js','/?code=secret','/.auth/me']) {
+    assert.equal(visit(path),undefined)
+    assert.equal(visit(path,frame),undefined)
+  }
+  assert.equal(visit(entry.path,{headers:{Authorization:'Bearer x'}}),undefined)
+  assert.deepEqual([reads,requests],[[],[]])
+  assert.equal((await visit('/',{page:true})).status,200)
+  assert.equal((await visit(entry.path)).status,200)
+  for (const path of [account.path,account.path+'?travel=1']) {
+    assert.equal((await visit(path,frame)).status,200)
+    client.url = absolute(path)
+    assert.equal((await visit(startup.path)).status,200)
+    assert.equal((await visit(recording.path,{headers:{Range:'bytes=0-2'}})).status,206)
+    assert.equal((await visit(split.url)).status,503)
+  }
+  client.url = absolute('/account-study.html?lesson=meet-ren#core')
+  assert.equal(visit(client.url,frame),undefined)
+  assert.equal((await visit(recording.path+'?v=1')).status,200)
+  client.url = absolute('/profile-redirect.html')
+  await assert.rejects(visit(entry.path),/offline/)
 })

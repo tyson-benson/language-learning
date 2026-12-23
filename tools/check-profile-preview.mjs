@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {readFile,realpath} from 'node:fs/promises'
 import {join} from 'node:path'
 import {isDeepStrictEqual} from 'node:util'
-import {build} from 'esbuild'
+import {fixtureIdentity} from './fixture-identity.mjs'
 import {chromium,webkit} from 'playwright'
 import {checkAccountStudy} from './check-account-study.mjs'
 import {bundledFiles,origin} from './serve-bundled.mjs'
@@ -17,54 +17,7 @@ assert.ok(!html.includes('data-identity='),'Use the public guest build')
 const staged = html.replace('id="learning-shell"','id="learning-shell" data-account-page="account-study.html" data-identity="identity-test.js"')
 assert.ok(html!==staged)
 
-// Bundle the real origin check, session lifecycle and token handling.
-// Only the popup provider is a fixture. The second account expires on save.
-const {outputFiles:[identity]} = await build({
-  entryPoints:['platform/identity/history-browser.ts'],bundle:true,write:false,format:'iife',globalName:'LearningIdentity',
-  define:{PROFILE_AUTH:JSON.stringify({webOrigin,apiOrigin,authority:'https://example.ciamlogin.com/33333333-3333-4333-8333-333333333333/',clientId:'studio',apiId:'profile',journalScope:'api://profile/journal.sync'})},
-  plugins:[{name:'offline-identity',setup(builder) {
-    builder.onResolve({filter:/^@azure\/msal-browser$/},()=>({path:'provider',namespace:'mock'}))
-    builder.onLoad({filter:/.*/,namespace:'mock'},()=>({contents:`
-      export const BrowserCacheLocation = {MemoryStorage:'memory',SessionStorage:'session'}
-      export const CacheLookupPolicy = {AccessTokenAndRefreshToken:'silent'}
-      let logins = window.studyFixture ? Number(sessionStorage.getItem('fixtureLogins'))
-        : sessionStorage.getItem('fixtureAccount') ? 1 : 0
-      window.testPrompts = []
-      export class PublicClientApplication {
-        constructor(config) {
-          this.calls = 0
-          if (config.cache.cacheLocation !== 'session') throw Error('Tab session required')
-          if (config.system.popupBridgeTimeout !== 300000) throw Error('Registration timeout')
-        }
-        async initialize() {}
-        getActiveAccount() { return JSON.parse(sessionStorage.getItem('fixtureAccount')) }
-        setActiveAccount(account) {
-          if (account) sessionStorage.setItem('fixtureAccount',JSON.stringify(account))
-          else sessionStorage.removeItem('fixtureAccount')
-        }
-        async loginPopup({prompt,scopes}) {
-          if (scopes.join(' ')!=='api://profile/profile.readwrite api://profile/journal.sync') throw Error('Unexpected scopes')
-          window.testPrompts.push(prompt)
-          if (prompt === 'create' && window.testPrompts.length === 1) return new Promise(resolve => {
-            window.addEventListener('finish-cancelled-registration', () => resolve({
-              account:{homeAccountId:'stale',localAccountId:'stale',tenantId:'example'}
-            }), {once:true})
-          })
-          const id = ++logins===2 ? 'second' : 'first'
-          if (window.studyFixture) sessionStorage.setItem('fixtureLogins',String(logins))
-          this.calls = 0
-          return {account:{homeAccountId:id,localAccountId:id,tenantId:'example'}}
-        }
-        async acquireTokenSilent({account,scopes}) {
-          if (scopes.join(' ')!=='api://profile/profile.readwrite api://profile/journal.sync') throw Error('Unexpected renewal scopes')
-          if (window.expireStudySession || (account.homeAccountId==='second' && !window.studyFixture && ++this.calls>1)) throw Error('Expired')
-          return {account,accessToken:account.homeAccountId}
-        }
-        async logoutPopup() {}
-        async clearCache() { this.setActiveAccount(null) }
-      }`}))
-  }}]
-})
+const identity = await fixtureIdentity(webOrigin,apiOrigin)
 
 // Course IDs, not a shared language or session ID, own the resume positions.
 // Only the staging page sees these extra courses. The guest page uses the unmodified catalogue.
@@ -130,7 +83,7 @@ try {
     }
     if (url.pathname==='/') return route.fulfill({contentType:'text/html',body:staged})
     if (url.pathname==='/catalog.js') return route.fulfill({contentType:'text/javascript',body:catalog})
-    if (url.pathname==='/identity-test.js') return route.fulfill({contentType:'text/javascript',body:identity.text})
+    if (url.pathname==='/identity-test.js') return route.fulfill({contentType:'text/javascript',body:identity})
     // Reuse the bundled file server's path and range checks under a synthetic HTTPS origin.
     return files.handle({
       request:()=>({url:()=>origin+url.pathname,headers:()=>request.headers()}),
@@ -210,6 +163,8 @@ try {
   assert.deepEqual(reads,[])
 
   await fit()
+  const remember = dialog.getByRole('checkbox',{name:/Remember me on this device/i})
+  assert.equal(await remember.isChecked(),false,'Shared devices must default to a tab-only session')
   await click('Create learner account')
   await click('Cancel and return to guest')
   assert.deepEqual(await page.evaluate(()=>window.testPrompts),['create'])
