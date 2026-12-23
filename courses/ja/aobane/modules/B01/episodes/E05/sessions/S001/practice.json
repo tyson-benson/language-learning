@@ -188,7 +188,7 @@
         "bus-confirm"
       ],
       "prompts": [
-        "A member of staff greets you. Ask whether this bus goes to 桜台 (さくらだい).",
+        "Emi greets you at the bus stop. Ask the dispatcher whether this bus goes to 桜台 (さくらだい).",
         "Listen and respond before boarding."
       ],
       "models": [
@@ -207,8 +207,8 @@
         "bus-there"
       ],
       "prompts": [
-        "You cannot see the gesture. Listen, then ask politely for another try.",
-        "You can see the other bus now. Move to it and ask the new driver about 星川 (ほしかわ)."
+        "You miss the dispatcher’s gesture. Ask the driver to repeat the direction.",
+        "The driver points across the bay. Walk over and ask the next driver about 星川 (ほしかわ)."
       ],
       "models": [
         "intro-12",
@@ -226,8 +226,8 @@
         "bus-casual"
       ],
       "prompts": [
-        "You hear a traveller ask the driver. Check the same bus with your sibling beside you.",
-        "Now put the question to the driver politely."
+        "Ren asks the driver. Check the same bus with your sibling while Ren listens.",
+        "Ren models the casual version. Ask the driver politely."
       ],
       "models": [
         "bus-casual",
