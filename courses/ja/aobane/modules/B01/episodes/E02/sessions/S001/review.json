@@ -1,0 +1,12 @@
+[
+  {
+    "id": "R001",
+    "prompt": "Read 青羽 on the route map.",
+    "line": 0
+  },
+  {
+    "id": "R002",
+    "prompt": "Say “bound for Aobane” as it appears on the bus.",
+    "line": 1
+  }
+]

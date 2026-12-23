@@ -2,6 +2,7 @@
   "session:B01-01": "B01-E01-S001",
   "lesson:meet-ren": "B01-E01-S001",
   "session:B01-02": "B01-E01-S002",
+  "lesson:five-vowels": "B01-E01-S002",
   "session:B01-03": "B01-E01-S003",
   "session:B01-04": "B01-E01-S004",
   "session:B01-05": "B01-E01-S005",
@@ -27,5 +28,15 @@
   "lesson:window-seat": "LB01-E01-S001",
   "session:LB04": "LB04-E02-S001",
   "session:LI05": "LI05-E03-S001",
-  "session:LA07": "LA07-E03-S001"
+  "session:LA07": "LA07-E03-S001",
+  "lesson:two-beats": "B01-E01-S003",
+  "lesson:a-second-voice": "B01-E01-S004",
+  "lesson:names-in-print": "B01-E01-S005",
+  "lesson:listen-across-noise": "B01-E01-S006",
+  "lesson:swap-roles": "B01-E01-S007",
+  "lesson:arrivals-desk": "B01-E01-S008",
+  "lesson:name-on-the-sign": "B01-E02-S001",
+  "lesson:right-bus": "B01-E03-S001",
+  "lesson:when-the-answer-is-no": "B01-E04-S001",
+  "lesson:different-destination": "B01-E05-S001"
 }

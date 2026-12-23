@@ -20,6 +20,10 @@ The 47 arcs span 12 track and level combinations. Each of the current modules ha
 
 ## Production order
 
+**Current writing queue · Everyday Aobane Beginner.** Follow B01 through B05 in *A first week in Aobane*, then B06 through B10 in *From guest to host*. Within a module follow E01 through E05 and the session order in the course map. Existing pilots are reference points. Fill the earlier gaps before continuing past them. The cross-track checks below can use the existing pilots while the story team stays with the beginner sequence.
+
+Begin each session with the audio story. Give the learner a reason to listen, time to answer, and a clean replay. Then use the same language in a changed reading, listening or speaking task. Keep direct practice and resume links for returning learners. At each handoff record what the learner heard, who has met whom, which props are visible and what the next scene must resolve.
+
 | Phase | Work | Evidence to proceed |
 | --- | --- | --- |
 | 1 · Establish the format | Start with [B01-E01](https://github.com/tyson-benson/language-learning/issues/7). Review the ninth session, [The badge mix-up](B01.md), then finish the episode and E02–E05. | A beginner reads unfamiliar signs, checks the destination, acts correctly on both answers and can return later for recall. Estimate, actual study time, production effort, recording cost and delivery size are recorded separately. |
@@ -59,7 +63,7 @@ Use one successful pass through the assigned route, including its finite later r
 
 English starts a little below the 238 wpm adult silent non-fiction mean reported by [Brysbaert (2019)](https://doi.org/10.1016/j.jml.2019.104047). Japanese rates and response allowances are initial design assumptions. [The timing model](timing.cjs) keeps them in one place. The pilot audit excludes optional reader visits, Foundations, dictionary use, alternate branches, unassigned replays, device narration, navigation and time away. For simultaneous work record a single interval covering the longer activity. If a passage becomes required later, charge for that one independent reading.
 
-**Meet Ren** has 239.730 s of chapters, a 10.719 s Clear replay, 5.280 s of practice clips, 126 English words, 39 Japanese characters and 95 s of response time. That is 424.09 s, or **about 7 min**. The nine station sessions total 52 min 21 s, displayed as **about 50 min**. The current five-episode module also contains a bus practice session. Only its available portion contributes to playable time.
+**Meet Ren** has 239.730 s of chapters, a 10.719 s Clear replay, 5.280 s of practice clips, 126 English words, 39 Japanese characters and 95 s of response time. That is 424.09 s, or **about 7 min**. The [Five vowels](B01.md#b01-02--five-vowels) session adds 195.785 s of audio and a 3.275 s Clear replay to its existing practice. The nine station sessions total **1 h 12 min 13 s**. The four bus lessons carry the same story through E02–E05. All 13 sessions together contribute **1 h 45 min 32 s** including additional Clear dialogue and practice. See the [module breakdown](B01.md) for the remaining work.
 
 Round only after summing each session, episode, module, level or track independently. Use the nearest minute under 10 minutes, five minutes under one hour, 15 minutes under four hours, then 30 minutes. A positive session shows at least one minute. Keep full precision for differences. An outline has a target, a partial lesson has an available estimate and a completed lesson shows its own estimated time.
 

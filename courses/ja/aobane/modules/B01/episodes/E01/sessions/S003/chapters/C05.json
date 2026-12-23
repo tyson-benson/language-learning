@@ -1,0 +1,320 @@
+{
+  "id": "C05",
+  "topics": [
+    "beats",
+    "katakana"
+  ],
+  "way": "ren",
+  "title": "Where does the second tap go?",
+  "summary": "Give the nasal sound its own beat.",
+  "file": "05-notice.mp3",
+  "duration": 26.685,
+  "audioRevision": "8cf3aa1f4292",
+  "cues": [
+    {
+      "who": "Tom",
+      "text": "I can only hear one vowel in Ren. Does he get a single tap?",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 4.29,
+      "who": "Ren",
+      "text": "レンです。",
+      "reading": "Ren desu.",
+      "model": "renName",
+      "timings": {
+        "natural": [
+          [
+            85,
+            280
+          ],
+          [
+            280,
+            610
+          ]
+        ],
+        "clear": [
+          [
+            85,
+            510
+          ],
+          [
+            510,
+            845
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            620
+          ],
+          [
+            620,
+            1040
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "レ"
+        ],
+        [
+          255,
+          "ン"
+        ],
+        [
+          540,
+          "で"
+        ],
+        [
+          670,
+          "す"
+        ],
+        [
+          960,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "who": "Ellie",
+      "text": "Listen again. Tap as the name starts. Give the sound through your nose the second tap. There’s no need to add a vowel at the end.",
+      "id": "Q003",
+      "at": 5.345
+    },
+    {
+      "at": 13.605,
+      "who": "Ren",
+      "text": "レンです。",
+      "reading": "Ren desu.",
+      "model": "renName",
+      "timings": {
+        "natural": [
+          [
+            85,
+            280
+          ],
+          [
+            280,
+            610
+          ]
+        ],
+        "clear": [
+          [
+            85,
+            510
+          ],
+          [
+            510,
+            845
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            620
+          ],
+          [
+            620,
+            1040
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "レ"
+        ],
+        [
+          255,
+          "ン"
+        ],
+        [
+          540,
+          "で"
+        ],
+        [
+          670,
+          "す"
+        ],
+        [
+          960,
+          null
+        ]
+      ],
+      "id": "Q004"
+    },
+    {
+      "who": "Ellie",
+      "text": "Now you try. Just his name, two taps.",
+      "id": "Q005",
+      "at": 14.66
+    },
+    {
+      "who": "Your turn",
+      "text": "Give Ren’s name two taps.",
+      "id": "Q006",
+      "at": 18.09
+    },
+    {
+      "at": 21.09,
+      "who": "Ren",
+      "text": "レンです。",
+      "reading": "Ren desu.",
+      "model": "renName",
+      "timings": {
+        "natural": [
+          [
+            85,
+            280
+          ],
+          [
+            280,
+            610
+          ]
+        ],
+        "clear": [
+          [
+            85,
+            510
+          ],
+          [
+            510,
+            845
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            620
+          ],
+          [
+            620,
+            1040
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "レ"
+        ],
+        [
+          255,
+          "ン"
+        ],
+        [
+          540,
+          "で"
+        ],
+        [
+          670,
+          "す"
+        ],
+        [
+          960,
+          null
+        ]
+      ],
+      "id": "Q007"
+    },
+    {
+      "who": "Tom",
+      "text": "Two taps for each name. I nearly squeezed the second one out of his.",
+      "id": "Q008",
+      "at": 22.145
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.tom",
+      "at": 0,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.ren",
+      "at": 4.29,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.beats",
+      "at": 5.345,
+      "alt": "Ren points to a card with one dot under れ and one under ん."
+    },
+    {
+      "art": "station.ellie",
+      "at": 14.66,
+      "alt": "Ellie holds up two fingers as she counts the beats of Ren’s name."
+    },
+    {
+      "art": "station.turn",
+      "at": 18.09,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.beats",
+      "at": 21.09,
+      "alt": "Ren points to a card with one dot under れ and one under ん."
+    },
+    {
+      "art": "station.tom",
+      "at": 22.145,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "05-notice-clear.mp3",
+      "duration": 27.705,
+      "audioRevision": "0261cdd62c6b",
+      "at": [
+        0.16,
+        4.29,
+        5.685,
+        13.945,
+        15.34,
+        18.77,
+        21.77,
+        23.165
+      ]
+    },
+    "practice": {
+      "file": "05-notice-practice.mp3",
+      "duration": 28.89,
+      "audioRevision": "146eb4faf6ed",
+      "at": [
+        0.16,
+        4.29,
+        6.08,
+        14.34,
+        16.13,
+        19.56,
+        22.56,
+        24.35
+      ]
+    },
+    "guided": {
+      "file": "05-notice-guided.mp3",
+      "duration": 27.76,
+      "audioRevision": "b5c63748d1b2",
+      "at": [
+        0.16,
+        4.29,
+        5.345,
+        13.605,
+        15.395,
+        18.825,
+        21.825,
+        23.22
+      ],
+      "takes": [
+        "natural",
+        "practice",
+        "clear"
+      ]
+    }
+  }
+}

@@ -36,6 +36,10 @@ export async function checkStatus(browser, engine, base, serveMedia, classicBase
     page.setDefaultTimeout(9000)
     page.on('pageerror',error=>errors.push(error.message))
     if (serveMedia) await page.route(serveMedia.url,serveMedia.handle)
+    // The longer B01 estimate wraps differently on the curriculum page.
+    // Render the same published times before either footer is measured.
+    if (view==='classic') await page.route('**/courses/ja/aobane/study-times.js*',
+      route=>route.fulfill({path:'web/courses/ja/aobane/study-times.js',contentType:'application/javascript'}))
     await page.clock.install()
     await page.goto((view==='classic'?classicBase:base)+'?view='+view+'#core/beginner')
     await page.locator('.plan-module summary').first().waitFor()

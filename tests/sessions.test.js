@@ -22,12 +22,13 @@ function fixture(t) {
   return {dir,edit}
 }
 
-test('the checked-in packages and their route match B01 and keep the original study times',()=>{
+test('the checked-in packages and their route match the measured B01 sessions',()=>{
   sync()
   const course=build()
   const baseline=Array.from({length:9},(_,i)=>course.sessionsById.get('B01-E01-S00'+(i+1)))
   baseline.push(course.sessionsById.get('B01-E03-S001'))
-  assert.equal(Math.round(baseline.reduce((n,s)=>n+s.ms,0)/1000),3364)
+  const published = require('./public-sessions.cjs')
+  for (const session of baseline) assert.deepEqual([session.id, session.ms],published[session.canonicalId])
   assert.equal(baseline[8].id,'B01-09')
 })
 
@@ -65,7 +66,9 @@ test('a short station in another episode gets its permanent route without a less
   edit(station+'/session.json',s=>{
     s.id=id
     delete s.legacyKey
+    delete s.audio
   })
+  fs.rmSync(join(dir,station,'chapters'),{recursive:true,force:true})
   const files=compile(dir)
   const rows=vm.runInNewContext(files.get('session-index.js')+';arrivals')
   const entry=rows.find(s=>s.sessionId===id)
@@ -91,6 +94,9 @@ test('promoted sessions reject misplaced metadata, ambiguous links and incomplet
     [station+'session.json',s=>delete s.goal,/Missing station metadata/],
     [station+'practice.json',p=>p.sessionId='B01-E01-S009',/Reserved practice field/],
     [station+'practice.json',p=>p.listen.line=99,/Incomplete practice/],
+    [station+'practice.json',p=>p.patternLine=99,/Incomplete practice/],
+    [station+'practice.json',p=>p.speak.models=[p.speak.model,99],/Incomplete practice/],
+    [station+'practice.json',p=>p.speak.models=[p.speak.model,p.speak.model],/Incomplete practice/],
     [station+'review.json',r=>r[0].line=99,/Missing review line/],
     [sequence+'session.json',s=>s.audio.track='fandom',/Invalid lesson/],
     [sequence+'practice.json',p=>delete p.steps[0].prompt,/Incomplete step/],

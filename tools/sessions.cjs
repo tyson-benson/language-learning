@@ -51,11 +51,14 @@ function checkScene(id,practice,cards) {
   check(cards.every(c=>strings(c.fields) && c.fields.length>=2),'Missing scene review text '+id)
 }
 function checkStation(id,practice) {
-  const {read,listen,speak,lines,coach,pattern}=practice
+  const {read,listen,speak,lines,coach,pattern,patternLine}=practice
+  const hasLine=i=>Number.isInteger(i) && !!lines[i]
   check(text(coach) && strings(pattern) &&
     [read,listen].every(q=>q && strings([q.prompt,q.why]) && choice(q.options,q.answer)) &&
-    Number.isInteger(listen.line) && lines[listen.line] && speak &&
-    Number.isInteger(speak.model) && lines[speak.model] && strings([speak.prompt,speak.check]),
+    (patternLine===undefined || hasLine(patternLine)) &&
+    hasLine(listen.line) && speak && hasLine(speak.model) && strings([speak.prompt,speak.check]) &&
+    (speak.models===undefined || (Array.isArray(speak.models) && speak.models.includes(speak.model) &&
+      speak.models.every(hasLine) && new Set(speak.models).size===speak.models.length)),
     'Incomplete practice '+id)
 }
 function validStep(q) {
@@ -103,33 +106,33 @@ function compile(root=source) {
         const cards=read(dir,'review.json')
         ids(cards.map(c=>c.id),/^R\d{3,}$/,id+' cards')
         const route=legacy.keys.has(id) ? {} : {moduleId,episodeId}
+        const data={}
         if (kind==='scene') {
-          check(!audio && !steps && practice.ep===episode.sourceSlot &&
+          check(!steps && practice.ep===episode.sourceSlot &&
             (audioRef===undefined || text(audioRef)) && (topics===undefined || strings(topics)) &&
             (way===undefined || text(way)),'Invalid scene '+id)
           checkScene(id,practice,cards)
           scenes.push({ref:key,sessionId,title,...route,audioRef,topics,way,...practice,
             cards:cards.map(c=>c.fields),cardIds:cards.map(c=>c.id)})
-          continue
-        }
-        check(['station','sequence'].includes(kind) && audioRef===undefined,'Unsupported session type '+id)
-        check(Array.isArray(practice.lines) && practice.lines.every(l=>strings([l.speaker,l.ja,l.reading,l.en,l.roman,l.clip])),
-          'Missing practice lines '+id)
-        check(cards.every(c=>text(c.prompt) && Number.isInteger(c.line) && practice.lines[c.line]),'Missing review line '+id)
-        const data={}
-        check(text(goal) && strings(topics) && text(way),'Missing station metadata '+id)
-        if (kind==='sequence') {
-          check(audio && steps?.length && strings([stamp,ending,finishTitle]) && strings(finishTopics),'Missing exercise '+id)
-          ids(steps.map(q=>q.id),/^A\d{3,}$/,id+' activity IDs')
-          for (const q of steps) {
-            check(validStep(q) && (!q.alternate || validStep({...q,...q.alternate})),'Incomplete step '+id+'/'+q.id)
-          }
-          data.sequence={steps,stamp,finishTitle,finishTopics,ending}
         } else {
-          check(!steps,'Unexpected sequence '+id)
-          checkStation(id,practice)
+          check(['station','sequence'].includes(kind) && audioRef===undefined,'Unsupported session type '+id)
+          check(Array.isArray(practice.lines) && practice.lines.every(l=>strings([l.speaker,l.ja,l.reading,l.en,l.roman,l.clip])),
+            'Missing practice lines '+id)
+          check(cards.every(c=>text(c.prompt) && Number.isInteger(c.line) && practice.lines[c.line]),'Missing review line '+id)
+          check(text(goal) && strings(topics) && text(way),'Missing station metadata '+id)
+          if (kind==='sequence') {
+            check(audio && steps?.length && strings([stamp,ending,finishTitle]) && strings(finishTopics),'Missing exercise '+id)
+            ids(steps.map(q=>q.id),/^A\d{3,}$/,id+' activity IDs')
+            for (const q of steps) {
+              check(validStep(q) && (!q.alternate || validStep({...q,...q.alternate})),'Incomplete step '+id+'/'+q.id)
+            }
+            data.sequence={steps,stamp,finishTitle,finishTopics,ending}
+          } else {
+            check(!steps,'Unexpected sequence '+id)
+            checkStation(id,practice)
+          }
+          arrivals.push({id:key,sessionId,kind,title,goal,topics,way,...route,...practice,cards})
         }
-        arrivals.push({id:key,sessionId,kind,title,goal,topics,way,...route,...practice,cards})
         if (audio) {
           const {chapterIds,replay,cover,...meta}=audio
           check(Object.hasOwn(art,cover) && fs.existsSync(join(web,art[cover])),'Unknown cover '+id)

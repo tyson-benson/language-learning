@@ -1,0 +1,191 @@
+{
+  "id": "C07",
+  "topics": [
+    "scripts",
+    "katakana"
+  ],
+  "way": "confirm",
+  "title": "The badge in your hand",
+  "summary": "Verify the name before you pass it across.",
+  "file": "07-your-turn.mp3",
+  "duration": 25.44,
+  "audioRevision": "3e6d31c4b088",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "The spare badge in your hand is Ren’s. You’re at the desk. Check before you pass it over.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "who": "Your turn",
+      "text": "Ask the visitor if he is Ren.",
+      "id": "Q002",
+      "at": 5.53
+    },
+    {
+      "at": 10.03,
+      "model": "intro-15",
+      "who": "Ren",
+      "text": "はい、そうです。",
+      "reading": "Hai, sō desu.",
+      "timings": {
+        "natural": [
+          [
+            100,
+            435
+          ],
+          [
+            545,
+            782
+          ],
+          [
+            782,
+            1155
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            445
+          ],
+          [
+            705,
+            1015
+          ],
+          [
+            1015,
+            1340
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            520
+          ],
+          [
+            900,
+            1305
+          ],
+          [
+            1305,
+            1660
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "は"
+        ],
+        [
+          260,
+          "い"
+        ],
+        [
+          440,
+          null
+        ],
+        [
+          820,
+          "そ"
+        ],
+        [
+          1105,
+          "う"
+        ],
+        [
+          1225,
+          "で"
+        ],
+        [
+          1340,
+          "す"
+        ],
+        [
+          1580,
+          null
+        ]
+      ],
+      "id": "Q003"
+    },
+    {
+      "who": "Tom",
+      "text": "That’s our cue to hand it over. What if we only heard his reply?",
+      "id": "Q004",
+      "at": 11.56
+    },
+    {
+      "who": "Your turn",
+      "text": "Could you identify him from that answer alone?",
+      "id": "Q005",
+      "at": 15.52
+    },
+    {
+      "who": "Ellie",
+      "text": "We’d need the question as well. Outside, the first bus is pulling in. Let’s hear both lines before it gets noisy.",
+      "id": "Q006",
+      "at": 18.52
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.print",
+      "at": 0,
+      "alt": "The handwritten list reads れん and えみ beside matching printed badges レン and エミ."
+    },
+    {
+      "art": "station.turn",
+      "at": 5.53,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.ren",
+      "at": 10.03,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.tom",
+      "at": 11.56,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.turn",
+      "at": 15.52,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.station",
+      "at": 18.52,
+      "alt": "A red and cream train pulls in beneath the snow-capped Japanese Alps."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "07-your-turn-clear.mp3",
+      "duration": 25.77,
+      "audioRevision": "8a787947b80d",
+      "at": [
+        0.16,
+        5.53,
+        10.03,
+        11.89,
+        15.85,
+        18.85
+      ]
+    },
+    "practice": {
+      "file": "07-your-turn-practice.mp3",
+      "duration": 26.29,
+      "audioRevision": "035bbb291654",
+      "at": [
+        0.16,
+        5.53,
+        10.03,
+        12.41,
+        16.37,
+        19.37
+      ]
+    }
+  }
+}

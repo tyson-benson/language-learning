@@ -70,12 +70,15 @@ const WordGuide = (() => {
     const parts = []
     let pos = 0
     for (const id of mentions) {
-      const word = lines.get(id).ja[0].text
+      const {text:word,kana} = lines.get(id).ja[0]
       const at = text.indexOf(word,pos)
       if (at<0) throw Error('Missing Japanese term '+id+' in '+text)
       if (at > pos) parts.push(text.slice(pos,at))
-      parts.push(token(id,0))
-      pos = at + word.length
+      // Keep a printed reading in the same tap target as its dictionary entry.
+      const annotated = word+'（'+kana+'）'
+      const surface = text.startsWith(annotated,at) ? annotated : word
+      parts.push({...token(id,0),text:surface})
+      pos = at + surface.length
     }
     if (pos < text.length) parts.push(text.slice(pos))
     return parts

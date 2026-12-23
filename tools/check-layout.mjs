@@ -1,3 +1,4 @@
+import {referenceProgress,referenceTimes,referenceEpisodes} from './check-course-fixtures.mjs'
 import {mkdir, writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {settledCapture} from './visual-comparison.mjs'
@@ -127,6 +128,7 @@ export async function checkLayout(browser, engine, base, serveMedia, classicBase
   try {
     const widths = [320,390,768,1280]
     await navigate(3,'progress','.metric')
+    if (!reference) await referenceProgress(pages[0])
     await compare('progress',widths)
     // These dialogs postdate the historical prototype. Compare their built
     // entry points with the same guest and the same Progress page underneath.
@@ -164,12 +166,14 @@ export async function checkLayout(browser, engine, base, serveMedia, classicBase
     }))
     await compare('answer',widths)
     await controls.evaluate(el=>el.remove())
+    if (!reference) await referenceTimes(pages[0])
     await navigate(1,'curriculum','.plan-module')
     await compare('curriculum',widths)
     await Promise.all(pages.map(async p=>{
       await p.locator('.plan-module summary').first().click()
       await p.locator('[data-episode="B01-E01"]').waitFor()
     }))
+    if (!reference) await referenceEpisodes(pages[0])
     await compare('expanded',widths)
     console.log(engine, count-diffs.length+'/'+count, 'identical page captures',JSON.stringify(diffs))
     assert.deepEqual(errors,[])

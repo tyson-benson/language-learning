@@ -191,7 +191,11 @@ public partial class ProfileTests
         Assert.True(Accepts(bookmark));
         Assert.False(Accepts(bookmark.Replace("Q001", "Q999")));
         Assert.False(Accepts(bookmark.Replace("C02", "C01")));
-        Assert.False(Accepts(bookmark, "B01-E01-S002"));
+        Assert.True(Accepts(bookmark, "B01-E01-S002"));
+        // The badge interview has four cues in C02. Five vowels has only the two speakers.
+        var thirdCue = bookmark.Replace("Q001", "Q003");
+        Assert.True(Accepts(thirdCue));
+        Assert.False(Accepts(thirdCue, "B01-E01-S002"));
         Assert.True(Accepts("\"type\":\"listen\",\"chapterId\":\"C01\",\"delivery\":\"natural\",\"replay\":true"));
         Assert.False(Accepts("\"type\":\"save-word\",\"senseId\":\"unlisted\""));
         const string drill = """

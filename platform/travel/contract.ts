@@ -1,5 +1,9 @@
-export type Lesson = 'meet-ren' | 'badge-mix-up'
-export const lessons: Lesson[] = ['meet-ren', 'badge-mix-up']
+export type Lesson = string
+export interface Recording {
+  id: Lesson
+  title: string
+  path: string
+}
 export interface Asset {
   path: string
   url: string
@@ -7,12 +11,24 @@ export interface Asset {
   sha256: string
   group: 'shared' | Lesson
 }
-export interface Manifest {
-  version: 1
+export type Manifest = ({version: 1} | {version: 2; lessons: Recording[]}) & {
   revision: string
   worker: string
   course: 'ja-aobane'
   assets: Asset[]
+}
+// Existing devices store the two- or three-recording edition without titles.
+// Keep that format readable until a verified replacement becomes current.
+const original = [
+  {id:'meet-ren', title:'Meet Ren', path:'lessons/meet-ren/'},
+  {id:'five-vowels', title:'Five vowels', path:'lessons/five-vowels/'},
+  {id:'badge-mix-up', title:'The badge mix-up', path:'lessons/badge-mix-up/'}
+]
+export function catalogue(manifest: Manifest): Recording[] {
+  return manifest.version === 1 ? original : manifest.lessons
+}
+export function revisionData(manifest: Manifest): string {
+  return JSON.stringify(manifest.version === 1 ? manifest.assets : [manifest.lessons, manifest.assets])
 }
 export interface Installed {
   manifest: Manifest

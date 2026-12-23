@@ -1,0 +1,275 @@
+{
+  "id": "C07",
+  "topics": [
+    "requests",
+    "questions"
+  ],
+  "way": "B01-3",
+  "title": "Your turn to travel",
+  "summary": "Make the request and respond without a model.",
+  "file": "07-your-turn.mp3",
+  "duration": 28.379,
+  "audioRevision": "6c2e63af3ab1",
+  "cues": [
+    {
+      "who": "Tom",
+      "text": "You’re outside the door. The driver is busy. Get their attention, then check the destination.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "who": "Your turn",
+      "text": "Ask your full question.",
+      "id": "Q002",
+      "at": 5.81
+    },
+    {
+      "at": 12.01,
+      "who": "Second driver",
+      "text": "はい、そうです。",
+      "reading": "Hai, sō desu.",
+      "model": "bus-yes",
+      "timings": {
+        "natural": [
+          [
+            110,
+            478
+          ],
+          [
+            628,
+            910
+          ],
+          [
+            910,
+            1249
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            591
+          ],
+          [
+            863,
+            1274
+          ],
+          [
+            1274,
+            1684
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            597
+          ],
+          [
+            966,
+            1443
+          ],
+          [
+            1443,
+            1868
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "は"
+        ],
+        [
+          401,
+          "い"
+        ],
+        [
+          517,
+          null
+        ],
+        [
+          886,
+          "そ"
+        ],
+        [
+          1188,
+          "う"
+        ],
+        [
+          1363,
+          "で"
+        ],
+        [
+          1530,
+          "す"
+        ],
+        [
+          1788,
+          null
+        ]
+      ],
+      "id": "Q003"
+    },
+    {
+      "who": "Your turn",
+      "text": "Respond to the driver.",
+      "id": "Q004",
+      "at": 13.679
+    },
+    {
+      "at": 17.479,
+      "who": "Ren",
+      "text": "ありがとうございます。",
+      "reading": "Arigatō gozaimasu.",
+      "model": "thanks",
+      "timings": {
+        "natural": [
+          [
+            100,
+            625
+          ],
+          [
+            625,
+            1315
+          ]
+        ],
+        "clear": [
+          [
+            85,
+            865
+          ],
+          [
+            865,
+            1640
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1030
+          ],
+          [
+            1270,
+            2080
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "あ"
+        ],
+        [
+          145,
+          "り"
+        ],
+        [
+          285,
+          "が"
+        ],
+        [
+          530,
+          "と"
+        ],
+        [
+          745,
+          "う"
+        ],
+        [
+          950,
+          null
+        ],
+        [
+          1190,
+          "ご"
+        ],
+        [
+          1305,
+          "ざ"
+        ],
+        [
+          1480,
+          "い"
+        ],
+        [
+          1570,
+          "ま"
+        ],
+        [
+          1750,
+          "す"
+        ],
+        [
+          2000,
+          null
+        ]
+      ],
+      "id": "Q005"
+    },
+    {
+      "who": "Ellie",
+      "text": "That’s how the exchange ends at the right bus. But the nearer door has opened too. What if you reach that driver first? Listen closely in practice.",
+      "id": "Q006",
+      "at": 19.239
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.station",
+      "at": 0,
+      "alt": "A red and cream train pulls in beneath the snow-capped Japanese Alps."
+    },
+    {
+      "art": "station.turn",
+      "at": 5.81,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.station",
+      "at": 12.01,
+      "alt": "A red and cream train pulls in beneath the snow-capped Japanese Alps."
+    },
+    {
+      "art": "station.turn",
+      "at": 13.679,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.ren",
+      "at": 17.479,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.bus",
+      "at": 19.239,
+      "alt": "An older driver in a navy cap looks at you from the open bus door."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "07-your-turn-clear.mp3",
+      "duration": 29.349,
+      "audioRevision": "4fb3d939477f",
+      "at": [
+        0.16,
+        5.81,
+        12.01,
+        14.219,
+        18.019,
+        20.209
+      ]
+    },
+    "practice": {
+      "file": "07-your-turn-practice.mp3",
+      "duration": 30.373,
+      "audioRevision": "f781c7dd4cee",
+      "at": [
+        0.16,
+        5.81,
+        12.01,
+        14.603,
+        18.403,
+        21.233
+      ]
+    }
+  }
+}

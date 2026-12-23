@@ -1,0 +1,372 @@
+{
+  "id": "C08",
+  "topics": [
+    "requests",
+    "questions"
+  ],
+  "way": "B01-3",
+  "title": "A confirmed destination",
+  "summary": "Hear the complete exchange once more.",
+  "file": "08-voices.mp3",
+  "duration": 6.226,
+  "audioRevision": "5086f6f04f7d",
+  "cues": [
+    {
+      "at": 0.16,
+      "who": "Ren",
+      "text": "すみません。青羽行きですか。",
+      "reading": "Sumimasen. Aobane-yuki desu ka?",
+      "model": "bus-check",
+      "timings": {
+        "natural": [
+          [
+            110,
+            699
+          ],
+          [
+            1225,
+            1633
+          ],
+          [
+            1633,
+            1829
+          ],
+          [
+            1829,
+            1996
+          ],
+          [
+            2013,
+            2217
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            843
+          ],
+          [
+            1469,
+            1873
+          ],
+          [
+            1873,
+            2125
+          ],
+          [
+            2125,
+            2280
+          ],
+          [
+            2311,
+            2535
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            784
+          ],
+          [
+            1400,
+            1829
+          ],
+          [
+            1829,
+            2066
+          ],
+          [
+            2066,
+            2213
+          ],
+          [
+            2228,
+            2444
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "す"
+        ],
+        [
+          186,
+          "み"
+        ],
+        [
+          298,
+          "ま"
+        ],
+        [
+          432,
+          "せ"
+        ],
+        [
+          556,
+          "ん"
+        ],
+        [
+          704,
+          null
+        ],
+        [
+          1320,
+          "あ"
+        ],
+        [
+          1427,
+          "お"
+        ],
+        [
+          1552,
+          "ば"
+        ],
+        [
+          1648,
+          "ね"
+        ],
+        [
+          1749,
+          "ゆ"
+        ],
+        [
+          1902,
+          "き"
+        ],
+        [
+          1986,
+          "で"
+        ],
+        [
+          2072,
+          "す"
+        ],
+        [
+          2148,
+          "か"
+        ],
+        [
+          2364,
+          null
+        ]
+      ],
+      "id": "Q001"
+    },
+    {
+      "at": 2.797,
+      "who": "Second driver",
+      "text": "はい、そうです。",
+      "reading": "Hai, sō desu.",
+      "model": "bus-yes",
+      "timings": {
+        "natural": [
+          [
+            110,
+            478
+          ],
+          [
+            628,
+            910
+          ],
+          [
+            910,
+            1249
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            591
+          ],
+          [
+            863,
+            1274
+          ],
+          [
+            1274,
+            1684
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            597
+          ],
+          [
+            966,
+            1443
+          ],
+          [
+            1443,
+            1868
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "は"
+        ],
+        [
+          401,
+          "い"
+        ],
+        [
+          517,
+          null
+        ],
+        [
+          886,
+          "そ"
+        ],
+        [
+          1188,
+          "う"
+        ],
+        [
+          1363,
+          "で"
+        ],
+        [
+          1530,
+          "す"
+        ],
+        [
+          1788,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "at": 4.466,
+      "who": "Ren",
+      "text": "ありがとうございます。",
+      "reading": "Arigatō gozaimasu.",
+      "model": "thanks",
+      "timings": {
+        "natural": [
+          [
+            100,
+            625
+          ],
+          [
+            625,
+            1315
+          ]
+        ],
+        "clear": [
+          [
+            85,
+            865
+          ],
+          [
+            865,
+            1640
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1030
+          ],
+          [
+            1270,
+            2080
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "あ"
+        ],
+        [
+          145,
+          "り"
+        ],
+        [
+          285,
+          "が"
+        ],
+        [
+          530,
+          "と"
+        ],
+        [
+          745,
+          "う"
+        ],
+        [
+          950,
+          null
+        ],
+        [
+          1190,
+          "ご"
+        ],
+        [
+          1305,
+          "ざ"
+        ],
+        [
+          1480,
+          "い"
+        ],
+        [
+          1570,
+          "ま"
+        ],
+        [
+          1750,
+          "す"
+        ],
+        [
+          2000,
+          null
+        ]
+      ],
+      "id": "Q003"
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.sign",
+      "at": 0,
+      "alt": "Ren holds the route map and gestures towards a bus with 青羽行き above its windscreen."
+    },
+    {
+      "art": "station.station",
+      "at": 2.797,
+      "alt": "A red and cream train pulls in beneath the snow-capped Japanese Alps."
+    },
+    {
+      "art": "station.ren",
+      "at": 4.466,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "08-voices-clear.mp3",
+      "duration": 7.619,
+      "audioRevision": "799ad583d543",
+      "at": [
+        0.16,
+        3.22,
+        5.429
+      ]
+    },
+    "practice": {
+      "file": "08-voices-practice.mp3",
+      "duration": 8.752,
+      "audioRevision": "f3a69521371b",
+      "at": [
+        0.16,
+        3.329,
+        5.922
+      ]
+    }
+  }
+}

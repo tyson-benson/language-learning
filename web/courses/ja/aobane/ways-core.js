@@ -31,7 +31,7 @@ const coreWays = {
   B05: [
     ['pc','Haru interviewing you','Housemate planning breakfast','朝は七時に起きるよ。','A plain verb with よ lets a housemate in on your routine.','あさ は しちじ に おきる よ。','あさ は しちじ に おきます。'],
     ['pc','New band fan','Friend checking a calendar','ライブは十四日だよ。','だよ supplies the date to a friend. Keep the special reading じゅうよっか.','らいぶ は じゅうよっか だ よ。','らいぶ は じゅうよっか です。'],
-    ['pc','Emi after a first meeting','Close concert buddy','一緒に行かない？','行かない？ with a gentle rise invites someone along despite the negative form.','いっしょ に いかない？','いっしょ に いきません か。'],
+    ['pc','Emi at the café','Close concert buddy','一緒に行かない？','行かない？ with a gentle rise invites someone along despite the negative form.','いっしょ に いかない？','いっしょ に いきません か。'],
     ['pc','New acquaintance','Friend arranging a lift','六時はちょっと…。七時はどう？','ちょっと still signals a problem. Shorten the counteroffer to どう？ with a friend.','ろくじ は ちょっと…。しちじ は どう？','ろくじ は ちょっと…。しちじ は どう です か。'],
     ['pc','New museum companion','Friend making weekend plans','じゃあ、日曜の午後にしよう。','じゃあ and しよう frame a relaxed agreement once both people are happy.','じゃあ、にちよう の ごご に しよう。','で は、にちようび の ごご に しましょう。']
   ],

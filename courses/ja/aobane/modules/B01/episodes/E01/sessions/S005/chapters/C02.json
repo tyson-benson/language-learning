@@ -1,0 +1,248 @@
+{
+  "id": "C02",
+  "topics": [
+    "scripts",
+    "katakana"
+  ],
+  "way": "confirm",
+  "title": "One last check",
+  "summary": "Listen for a name and a reply.",
+  "file": "02-scene.mp3",
+  "duration": 7.48,
+  "audioRevision": "a64afc7f3a4f",
+  "cues": [
+    {
+      "at": 1.42,
+      "model": "intro-14",
+      "timings": {
+        "clear": [
+          [
+            120,
+            510
+          ],
+          [
+            510,
+            800
+          ],
+          [
+            800,
+            1120
+          ],
+          [
+            1120,
+            1365
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            657
+          ],
+          [
+            657,
+            1147
+          ],
+          [
+            1479,
+            1907
+          ],
+          [
+            1907,
+            2177
+          ]
+        ],
+        "natural": [
+          [
+            39,
+            268
+          ],
+          [
+            268,
+            538
+          ],
+          [
+            538,
+            745
+          ],
+          [
+            761,
+            1085
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "レ"
+        ],
+        [
+          308,
+          "ン"
+        ],
+        [
+          577,
+          "さ"
+        ],
+        [
+          822,
+          "ん"
+        ],
+        [
+          1067,
+          null
+        ],
+        [
+          1399,
+          "で"
+        ],
+        [
+          1613,
+          "す"
+        ],
+        [
+          1827,
+          "か"
+        ],
+        [
+          2097,
+          null
+        ]
+      ],
+      "who": "Emi",
+      "text": "レンさんですか。",
+      "reading": "Ren-san desu ka?",
+      "id": "Q001"
+    },
+    {
+      "at": 2.95,
+      "model": "intro-15",
+      "who": "Ren",
+      "text": "はい、そうです。",
+      "reading": "Hai, sō desu.",
+      "timings": {
+        "natural": [
+          [
+            100,
+            435
+          ],
+          [
+            545,
+            782
+          ],
+          [
+            782,
+            1155
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            445
+          ],
+          [
+            705,
+            1015
+          ],
+          [
+            1015,
+            1340
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            520
+          ],
+          [
+            900,
+            1305
+          ],
+          [
+            1305,
+            1660
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "は"
+        ],
+        [
+          260,
+          "い"
+        ],
+        [
+          440,
+          null
+        ],
+        [
+          820,
+          "そ"
+        ],
+        [
+          1105,
+          "う"
+        ],
+        [
+          1225,
+          "で"
+        ],
+        [
+          1340,
+          "す"
+        ],
+        [
+          1580,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "who": "Your turn",
+      "text": "Whose badge should you hand over?",
+      "id": "Q003",
+      "at": 4.48
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.emi",
+      "at": 0,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.ren",
+      "at": 2.95,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.turn",
+      "at": 4.48,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "02-scene-clear.mp3",
+      "duration": 8.195,
+      "audioRevision": "1570bda787db",
+      "at": [
+        1.42,
+        3.335,
+        5.195
+      ]
+    },
+    "practice": {
+      "file": "02-scene-practice.mp3",
+      "duration": 9.727,
+      "audioRevision": "ed668f826293",
+      "at": [
+        1.42,
+        4.347,
+        6.727
+      ]
+    }
+  }
+}

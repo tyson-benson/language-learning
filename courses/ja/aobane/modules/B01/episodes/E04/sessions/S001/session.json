@@ -1,0 +1,35 @@
+{
+  "id": "B01-E04-S001",
+  "kind": "station",
+  "title": "When the answer is no",
+  "goal": "Follow a correction, request a repeat and recheck the next bus.",
+  "topics": [
+    "directions",
+    "clarification",
+    "requests"
+  ],
+  "way": "B01-4",
+  "audio": {
+    "id": "when-the-answer-is-no",
+    "track": "core",
+    "title": "When the answer is no",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/when-the-answer-is-no/",
+    "invitation": "If the driver points away, what comes next?",
+    "finish": "Recover the correction and check the next bus.",
+    "cast": "Ren, Emi and the first driver",
+    "guidance": "Follow Ellie and Tom’s cues",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "station.point"
+  }
+}

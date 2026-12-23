@@ -9,6 +9,9 @@
       </div>
       <button class="iconbtn" aria-label="Exit lesson" (click)="data.leave()"><svg practiceIcon="close"></svg></button>
     </div>
+    @if (data.audio; as audio) {
+      <button class="link pod-return" (click)="audio.open()"><svg practiceIcon="audio"></svg> {{audio.label}}</button>
+    }
     <div class="steps">
       @for (i of [0,1,2,3]; track i) {
         <span [class.done]="i < data.step" [class.current]="i === data.step"></span>
@@ -134,6 +137,9 @@
         <div class="note stack"><b>Next time, change the situation</b>{{task.checkpoint}}</div>
         <p class="gap">Three expressions from this lesson are in your review deck.</p>
         <div class="actions">
+          @if (task.next; as next) {
+            <button class="btn" (click)="next.open()">{{next.label}}</button>
+          }
           <button class="link" (click)="data.leave()">All lessons</button>
           <button class="btn hot" (click)="data.review()">Review expressions</button>
         </div>

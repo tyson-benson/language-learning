@@ -4,6 +4,10 @@ function sequenceFor(session) {
   const audio=stationAudio.find(a=>a.sessionId===session.sessionId).id
   const {steps,stamp,finishTitle,finishTopics,ending}=CourseReader.sequence(session)
   const labels = ['Read', 'Listen', 'Speak', 'Recall']
+  const radio = session.sessionId==='B01-E01-S009'
+  const bus = session.episodeId==='B01-E05'
+  const transitions = radio ? ['Check the tapes','Take a role'] :
+    bus ? ['Listen at the bus stop','Speak to the driver'] : ['Try listening','Practise speaking']
   const ratings = {independent:'On my own', supported:'With help', later:'Saved for later'}
   let d, index, activity, active = false
   let reportAudio
@@ -31,7 +35,8 @@ function sequenceFor(session) {
     render()
   }
   function heard(exchange) {
-    reportAudio?.(exchange ? 'Exchange complete.' : 'Your turn.')
+    const reply = activity.current()?.task.clips?.length===1
+    reportAudio?.(!exchange ? 'Your turn.' : reply ? 'Reply complete.' : 'Exchange complete.')
   }
   const exampleData = clip => ({clip,speaker:cast[recordings[clip].speaker].name})
 
@@ -51,7 +56,7 @@ function sequenceFor(session) {
     if (q.clips) {
       const clips = q.options ? q.clips : [q.clips[r.turn]]
       info.audio = {
-        label:p.heard ? 'Replay' : q.options ? 'Play exchange' : 'Hear your cue',
+        label:p.heard ? 'Replay' : !q.options ? 'Hear your cue' : clips.length===1 ? 'Play reply' : 'Play exchange',
         status:ready ? '' : 'Listen or open the transcript to continue.',
         transcript:p.text || r.correct || r.checked ? clips.map(exampleData) : undefined
       }
@@ -60,17 +65,18 @@ function sequenceFor(session) {
       const options = q.options.map((text,i)=>{
         const wrong = r.misses.includes(i), right = r.correct && i===q.answer
         return {
-          text,japanese:/[ぁ-ヿ]/.test(text),
+          text,japanese:/[ぁ-ヿ一-鿿]/.test(text) && !/[a-z]/i.test(text),
           mark:right ? 'check' : wrong ? 'close' : null,
           disabled:!!(r.correct || wrong)
         }
       })
       const answer = r.correct ? {
         feedback:q.feedback,model:q.model ? exampleData(q.model) : undefined,
-        next:newStage ? stage===0 ? 'Check the tapes' : 'Take a role' : 'Continue'
+        next:newStage ? transitions[stage] : 'Continue'
       } : undefined
       return {
-        ...info,kind:'question',stamp,slip:q.slip,badges:!!q.badges,options,answer,locked:!!q.clips && !ready,
+        ...info,kind:'question',stamp,stampIcon:bus ? 'bus' : 'mic',slip:q.slip,
+        badges:!!q.badges,options,answer,locked:!!q.clips && !ready,
         hint:r.misses.length ? q.hints[r.misses.at(-1)] : undefined
       }
     }

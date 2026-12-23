@@ -1,0 +1,321 @@
+{
+  "id": "C08",
+  "topics": [
+    "signs",
+    "beats",
+    "scripts"
+  ],
+  "way": "B01-2",
+  "title": "One last look",
+  "summary": "Follow the station exchange without translation.",
+  "file": "08-voices.mp3",
+  "duration": 5.748,
+  "audioRevision": "ccc98dc55fac",
+  "cues": [
+    {
+      "at": 0.16,
+      "who": "Ren",
+      "text": "青羽。",
+      "reading": "Aobane.",
+      "model": "bus-town",
+      "timings": {
+        "natural": [
+          [
+            110,
+            739
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            1025
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            1010
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "あ"
+        ],
+        [
+          202,
+          "お"
+        ],
+        [
+          458,
+          "ば"
+        ],
+        [
+          608,
+          "ね"
+        ],
+        [
+          930,
+          null
+        ]
+      ],
+      "id": "Q001"
+    },
+    {
+      "at": 1.319,
+      "model": "intro-12",
+      "who": "Emi",
+      "text": "すみません。もう一度お願いします。",
+      "reading": "Sumimasen. Mō ichido onegai shimasu.",
+      "timings": {
+        "natural": [
+          [
+            100,
+            1192
+          ],
+          [
+            1272,
+            1477
+          ],
+          [
+            1477,
+            1807
+          ],
+          [
+            1807,
+            2737
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            1368
+          ],
+          [
+            1814,
+            2049
+          ],
+          [
+            2049,
+            2757
+          ],
+          [
+            2914,
+            3884
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            1240
+          ],
+          [
+            1910,
+            2140
+          ],
+          [
+            2140,
+            2875
+          ],
+          [
+            3170,
+            4260
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "す"
+        ],
+        [
+          260,
+          "み"
+        ],
+        [
+          460,
+          "ま"
+        ],
+        [
+          640,
+          "せ"
+        ],
+        [
+          910,
+          "ん"
+        ],
+        [
+          1160,
+          null
+        ],
+        [
+          1830,
+          "も"
+        ],
+        [
+          1950,
+          "う"
+        ],
+        [
+          2060,
+          "い"
+        ],
+        [
+          2320,
+          "ち"
+        ],
+        [
+          2500,
+          "ど"
+        ],
+        [
+          2795,
+          null
+        ],
+        [
+          3090,
+          "お"
+        ],
+        [
+          3190,
+          "ね"
+        ],
+        [
+          3370,
+          "が"
+        ],
+        [
+          3490,
+          "い"
+        ],
+        [
+          3580,
+          "し"
+        ],
+        [
+          3720,
+          "ま"
+        ],
+        [
+          3930,
+          "す"
+        ],
+        [
+          4180,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "at": 4.446,
+      "who": "Ren",
+      "text": "青羽行き。",
+      "reading": "Aobane-yuki.",
+      "model": "bus-bound",
+      "timings": {
+        "natural": [
+          [
+            110,
+            534
+          ],
+          [
+            534,
+            882
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            774
+          ],
+          [
+            774,
+            1338
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            819
+          ],
+          [
+            819,
+            1341
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "あ"
+        ],
+        [
+          208,
+          "お"
+        ],
+        [
+          462,
+          "ば"
+        ],
+        [
+          591,
+          "ね"
+        ],
+        [
+          739,
+          "ゆ"
+        ],
+        [
+          1036,
+          "き"
+        ],
+        [
+          1261,
+          null
+        ]
+      ],
+      "id": "Q003"
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.ren",
+      "at": 0,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.emi",
+      "at": 1.319,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.sign",
+      "at": 4.446,
+      "alt": "Ren holds the route map and gestures towards a bus with 青羽行き above its windscreen."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "08-voices-clear.mp3",
+      "duration": 7.977,
+      "audioRevision": "e12e75a0452d",
+      "at": [
+        0.16,
+        1.71,
+        6.114
+      ]
+    },
+    "practice": {
+      "file": "08-voices-practice.mp3",
+      "duration": 8.941,
+      "audioRevision": "81d83229d87d",
+      "at": [
+        0.16,
+        1.895,
+        6.875
+      ]
+    }
+  }
+}

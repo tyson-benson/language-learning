@@ -1,0 +1,191 @@
+{
+  "id": "C08",
+  "topics": [
+    "names",
+    "beats"
+  ],
+  "way": "name",
+  "title": "Just the voices",
+  "summary": "Ren asks for a name. Emi answers.",
+  "file": "08-replay.mp3",
+  "duration": 2.68,
+  "audioRevision": "6901d54b71ae",
+  "cues": [
+    {
+      "at": 0.16,
+      "who": "Ren",
+      "text": "お名前は？",
+      "reading": "Onamae wa?",
+      "model": "question",
+      "timings": {
+        "natural": [
+          [
+            85,
+            145
+          ],
+          [
+            145,
+            505
+          ],
+          [
+            505,
+            700
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            200
+          ],
+          [
+            200,
+            720
+          ],
+          [
+            720,
+            980
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            235
+          ],
+          [
+            235,
+            860
+          ],
+          [
+            860,
+            1270
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "お"
+        ],
+        [
+          155,
+          "な"
+        ],
+        [
+          380,
+          "ま"
+        ],
+        [
+          615,
+          "え"
+        ],
+        [
+          780,
+          "は"
+        ],
+        [
+          1190,
+          null
+        ]
+      ],
+      "id": "Q001"
+    },
+    {
+      "at": 1.34,
+      "who": "Emi",
+      "text": "えみです。",
+      "reading": "Emi desu.",
+      "model": "emiName",
+      "timings": {
+        "natural": [
+          [
+            85,
+            345
+          ],
+          [
+            345,
+            670
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            490
+          ],
+          [
+            490,
+            985
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            680
+          ],
+          [
+            1015,
+            1560
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "え"
+        ],
+        [
+          185,
+          "み"
+        ],
+        [
+          600,
+          null
+        ],
+        [
+          935,
+          "で"
+        ],
+        [
+          1130,
+          "す"
+        ],
+        [
+          1480,
+          null
+        ]
+      ],
+      "id": "Q002"
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.ren",
+      "at": 0,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.emi",
+      "at": 1.34,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "08-replay-clear.mp3",
+      "duration": 3.275,
+      "audioRevision": "ec71b25287b6",
+      "at": [
+        0.16,
+        1.62
+      ]
+    },
+    "practice": {
+      "file": "08-replay-practice.mp3",
+      "duration": 4.15,
+      "audioRevision": "a16c61261c2c",
+      "at": [
+        0.16,
+        1.91
+      ]
+    }
+  }
+}

@@ -11,5 +11,16 @@
   "station.handover": "lessons/meet-ren/handover.webp",
   "station.ellie": "lessons/meet-ren/ellie.webp",
   "station.clue": "lessons/badge-mix-up/clue.webp",
-  "station.interview": "lessons/badge-mix-up/interview.webp"
+  "station.interview": "lessons/badge-mix-up/interview.webp",
+  "station.ticket": "lessons/five-vowels/ticket.webp",
+  "station.beats": "lessons/two-beats/beats.webp",
+  "station.coffee": "lessons/a-second-voice/coffee.webp",
+  "station.print": "lessons/names-in-print/print.webp",
+  "station.noise": "lessons/listen-across-noise/noise.webp",
+  "station.visitor": "lessons/swap-roles/visitor.webp",
+  "station.haru": "lessons/arrivals-desk/haru.webp",
+  "station.sign": "lessons/name-on-the-sign/sign.webp",
+  "station.bus": "lessons/right-bus/bus.webp",
+  "station.point": "lessons/when-the-answer-is-no/point.webp",
+  "station.transfer": "lessons/different-destination/transfer.webp"
 }

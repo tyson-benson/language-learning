@@ -1,0 +1,51 @@
+{
+  "id": "C01",
+  "topics": [
+    "signs",
+    "beats",
+    "scripts"
+  ],
+  "way": "B01-2",
+  "title": "The map unfolds",
+  "summary": "Follow Ren’s finger from the map to the bus.",
+  "file": "01-opening.mp3",
+  "duration": 19.04,
+  "audioRevision": "711cb03d9d18",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "Haru lowers his microphone. The interview is over, and Ren has unfolded the bus map. He circles the town you’re heading for.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "who": "Tom",
+      "text": "Two buses outside. Both signs have the same ending. I could easily pick the wrong one.",
+      "id": "Q002",
+      "at": 7.74
+    },
+    {
+      "who": "Ellie",
+      "text": "Let’s start with the name Ren says. Listen for what he adds when he points to the bus.",
+      "id": "Q003",
+      "at": 13.72
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.interview",
+      "at": 0,
+      "alt": "Haru holds the microphone while Emi introduces Ren at the station."
+    },
+    {
+      "art": "station.station",
+      "at": 7.74,
+      "alt": "A red and cream train pulls in beneath the snow-capped Japanese Alps."
+    },
+    {
+      "art": "station.sign",
+      "at": 13.72,
+      "alt": "Ren holds the route map and gestures towards a bus with 青羽行き above its windscreen."
+    }
+  ]
+}

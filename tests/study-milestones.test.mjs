@@ -6,6 +6,8 @@ import {studyInsights} from '../platform/insights/model.ts'
 
 const course = readCourse('ja-aobane')
 const sessions = [...course.sessions.values()]
+const sequences = new Map(course.arrivals.filter(row=>row.kind==='sequence')
+  .map(row=>[row.sessionId,course.sequence(row).steps]))
 const now = Date.UTC(2026,11,22)
 const day = 86_400_000
 const guest = {learnerId:'guest:example', courseId:'ja-aobane', language:'ja'}
@@ -24,7 +26,7 @@ function report(actions, {sessionId=bus, selected=sessions, scope=guest, days=30
 test('each published short lesson describes the exact skill practised, including self-ratings', () => {
   const statements = new Set()
   for (const {id} of sessions) {
-    if (id === badge) continue
+    if (sequences.has(id)) continue
     const listening = id === vowels
       ? [3,1,4,5,2].map(n => attempt('listen',{turnId:'T00'+n})) : [attempt('listen')]
     const rows = report([attempt('read'),...listening,attempt('speak'),complete],{sessionId:id})
@@ -41,15 +43,20 @@ test('each published short lesson describes the exact skill practised, including
   assert.match(reading.statement,/destination sign/)
 })
 
-test('each badge task needs its own matching activity, skill and turn', () => {
-  const session = course.arrivals[course.sessions.get(badge).index]
-  for (const step of course.sequence(session).steps) {
+test('each sequence task needs its own matching session, activity, skill and turn', () => {
+  const statements = new Set()
+  for (const [sessionId,steps] of sequences) for (const step of steps) {
     const skill = step.options ? step.clips ? 'listen' : 'read' : step.clips ? 'speak' : 'recall'
     const action = attempt(skill,{activityId:step.id, ...(step.prompts ? {turnId:'T002'} : {})})
-    const [row] = report([action, complete],{sessionId:badge})
+    const [row] = report([action, complete],{sessionId})
+    assert.equal(row.session.id,sessionId)
+    assert.ok(!statements.has(row.statement),row.statement)
+    statements.add(row.statement)
     assert.equal(row.basis,step.options ? 'First try without help' : 'Self-rated without help',step.id)
-    if (step.id === 'A003') assert.match(row.statement,/checks a guest’s name/)
-    if (step.id === 'A013') assert.match(row.statement,/hear a name again/)
+    assert.deepEqual(report([{...action,turnId:'T001'},complete],{sessionId}),[])
+    if (sessionId===badge && step.id === 'A003') assert.match(row.statement,/checks a guest’s name/)
+    if (sessionId===badge && step.id === 'A013') assert.match(row.statement,/hear a name again/)
+    if (sessionId==='B01-E05-S001' && step.id==='A003') assert.match(row.statement,/Hoshikawa/)
   }
   const latest = report([
     attempt('read',{activityId:'A001'}), attempt('read',{activityId:'A003'}), complete

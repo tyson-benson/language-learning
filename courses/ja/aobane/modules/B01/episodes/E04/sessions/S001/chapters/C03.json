@@ -1,0 +1,711 @@
+{
+  "id": "C03",
+  "topics": [
+    "directions",
+    "clarification",
+    "requests"
+  ],
+  "way": "B01-4",
+  "title": "A useful correction",
+  "summary": "Match the driver’s words to the gesture.",
+  "file": "03-bilingual.mp3",
+  "duration": 32.32,
+  "audioRevision": "ce5a1f0847af",
+  "cues": [
+    {
+      "who": "Tom",
+      "text": "I heard the name of our town. For a moment I thought this was our bus.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 4.37,
+      "who": "Ren",
+      "text": "すみません。青羽行きですか。",
+      "reading": "Sumimasen. Aobane-yuki desu ka?",
+      "model": "bus-check",
+      "timings": {
+        "natural": [
+          [
+            110,
+            699
+          ],
+          [
+            1225,
+            1633
+          ],
+          [
+            1633,
+            1829
+          ],
+          [
+            1829,
+            1996
+          ],
+          [
+            2013,
+            2217
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            843
+          ],
+          [
+            1469,
+            1873
+          ],
+          [
+            1873,
+            2125
+          ],
+          [
+            2125,
+            2280
+          ],
+          [
+            2311,
+            2535
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            784
+          ],
+          [
+            1400,
+            1829
+          ],
+          [
+            1829,
+            2066
+          ],
+          [
+            2066,
+            2213
+          ],
+          [
+            2228,
+            2444
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "す"
+        ],
+        [
+          186,
+          "み"
+        ],
+        [
+          298,
+          "ま"
+        ],
+        [
+          432,
+          "せ"
+        ],
+        [
+          556,
+          "ん"
+        ],
+        [
+          704,
+          null
+        ],
+        [
+          1320,
+          "あ"
+        ],
+        [
+          1427,
+          "お"
+        ],
+        [
+          1552,
+          "ば"
+        ],
+        [
+          1648,
+          "ね"
+        ],
+        [
+          1749,
+          "ゆ"
+        ],
+        [
+          1902,
+          "き"
+        ],
+        [
+          1986,
+          "で"
+        ],
+        [
+          2072,
+          "す"
+        ],
+        [
+          2148,
+          "か"
+        ],
+        [
+          2364,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "at": 6.947,
+      "who": "Ellie",
+      "text": "Excuse me. Is this bus for Aobane?",
+      "translation": "bus-check",
+      "timings": {
+        "english": [
+          [
+            110,
+            850
+          ],
+          [
+            1085,
+            1215
+          ],
+          [
+            1230,
+            1690
+          ],
+          [
+            1690,
+            1930
+          ],
+          [
+            1930,
+            2745
+          ]
+        ]
+      },
+      "id": "Q003"
+    },
+    {
+      "at": 10.227,
+      "who": "Bus driver",
+      "text": "いいえ。青羽行きはあちらです。",
+      "reading": "Iie. Aobane-yuki wa achira desu.",
+      "model": "bus-no",
+      "timings": {
+        "natural": [
+          [
+            110,
+            638
+          ],
+          [
+            1267,
+            1754
+          ],
+          [
+            1754,
+            2009
+          ],
+          [
+            2009,
+            2242
+          ],
+          [
+            2319,
+            2644
+          ],
+          [
+            2644,
+            2945
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            715
+          ],
+          [
+            1460,
+            1961
+          ],
+          [
+            1961,
+            2373
+          ],
+          [
+            2373,
+            2598
+          ],
+          [
+            2840,
+            3292
+          ],
+          [
+            3292,
+            3632
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            752
+          ],
+          [
+            1444,
+            1960
+          ],
+          [
+            1960,
+            2282
+          ],
+          [
+            2282,
+            2543
+          ],
+          [
+            2742,
+            3170
+          ],
+          [
+            3170,
+            3545
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "い"
+        ],
+        [
+          177,
+          "い"
+        ],
+        [
+          381,
+          "え"
+        ],
+        [
+          672,
+          null
+        ],
+        [
+          1364,
+          "あ"
+        ],
+        [
+          1486,
+          "お"
+        ],
+        [
+          1650,
+          "ば"
+        ],
+        [
+          1773,
+          "ね"
+        ],
+        [
+          1880,
+          "ゆ"
+        ],
+        [
+          2056,
+          "き"
+        ],
+        [
+          2202,
+          "は"
+        ],
+        [
+          2463,
+          null
+        ],
+        [
+          2662,
+          "あ"
+        ],
+        [
+          2803,
+          "ち"
+        ],
+        [
+          2969,
+          "ら"
+        ],
+        [
+          3090,
+          "で"
+        ],
+        [
+          3224,
+          "す"
+        ],
+        [
+          3465,
+          null
+        ]
+      ],
+      "id": "Q004"
+    },
+    {
+      "at": 13.532,
+      "who": "Tom",
+      "text": "No. The bus for Aobane is over there.",
+      "translation": "bus-no",
+      "timings": {
+        "english": [
+          [
+            110,
+            545
+          ],
+          [
+            805,
+            1225
+          ],
+          [
+            1225,
+            1435
+          ],
+          [
+            1435,
+            2125
+          ],
+          [
+            2145,
+            2295
+          ],
+          [
+            2295,
+            2915
+          ]
+        ]
+      },
+      "id": "Q005"
+    },
+    {
+      "at": 16.982,
+      "model": "intro-12",
+      "who": "Emi",
+      "text": "すみません。もう一度お願いします。",
+      "reading": "Sumimasen. Mō ichido onegai shimasu.",
+      "timings": {
+        "natural": [
+          [
+            100,
+            1192
+          ],
+          [
+            1272,
+            1477
+          ],
+          [
+            1477,
+            1807
+          ],
+          [
+            1807,
+            2737
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            1368
+          ],
+          [
+            1814,
+            2049
+          ],
+          [
+            2049,
+            2757
+          ],
+          [
+            2914,
+            3884
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            1240
+          ],
+          [
+            1910,
+            2140
+          ],
+          [
+            2140,
+            2875
+          ],
+          [
+            3170,
+            4260
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "す"
+        ],
+        [
+          260,
+          "み"
+        ],
+        [
+          460,
+          "ま"
+        ],
+        [
+          640,
+          "せ"
+        ],
+        [
+          910,
+          "ん"
+        ],
+        [
+          1160,
+          null
+        ],
+        [
+          1830,
+          "も"
+        ],
+        [
+          1950,
+          "う"
+        ],
+        [
+          2060,
+          "い"
+        ],
+        [
+          2320,
+          "ち"
+        ],
+        [
+          2500,
+          "ど"
+        ],
+        [
+          2795,
+          null
+        ],
+        [
+          3090,
+          "お"
+        ],
+        [
+          3190,
+          "ね"
+        ],
+        [
+          3370,
+          "が"
+        ],
+        [
+          3490,
+          "い"
+        ],
+        [
+          3580,
+          "し"
+        ],
+        [
+          3720,
+          "ま"
+        ],
+        [
+          3930,
+          "す"
+        ],
+        [
+          4180,
+          null
+        ]
+      ],
+      "id": "Q006"
+    },
+    {
+      "at": 20.049,
+      "translation": "intro-12",
+      "who": "Ellie",
+      "text": "Sorry. Could you say that again, please?",
+      "timings": {
+        "english": [
+          [
+            110,
+            644
+          ],
+          [
+            1490,
+            1847
+          ],
+          [
+            1857,
+            2346
+          ]
+        ]
+      },
+      "id": "Q007"
+    },
+    {
+      "at": 22.925,
+      "who": "Bus driver",
+      "text": "あちらです。",
+      "reading": "Achira desu.",
+      "model": "bus-there",
+      "timings": {
+        "natural": [
+          [
+            110,
+            510
+          ],
+          [
+            510,
+            850
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            579
+          ],
+          [
+            579,
+            1002
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            620
+          ],
+          [
+            620,
+            1012
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "あ"
+        ],
+        [
+          188,
+          "ち"
+        ],
+        [
+          365,
+          "ら"
+        ],
+        [
+          540,
+          "で"
+        ],
+        [
+          664,
+          "す"
+        ],
+        [
+          932,
+          null
+        ]
+      ],
+      "id": "Q008"
+    },
+    {
+      "at": 24.135,
+      "who": "Tom",
+      "text": "Over there.",
+      "translation": "bus-there",
+      "timings": {
+        "english": [
+          [
+            110,
+            800
+          ]
+        ]
+      },
+      "id": "Q009"
+    },
+    {
+      "who": "Ellie",
+      "text": "The driver named the bus we want and pointed away from this one. Hearing the right name on its own can be misleading.",
+      "id": "Q010",
+      "at": 25.47
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.tom",
+      "at": 0,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.ren",
+      "at": 4.37,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.point",
+      "at": 10.227,
+      "alt": "The driver gestures with an open hand towards another bus across the forecourt."
+    },
+    {
+      "art": "station.emi",
+      "at": 16.982,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.point",
+      "at": 22.925,
+      "alt": "The driver gestures with an open hand towards another bus across the forecourt."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "03-bilingual-clear.mp3",
+      "duration": 35.069,
+      "audioRevision": "6d9bad85e6ab",
+      "at": [
+        0.16,
+        4.37,
+        7.37,
+        10.65,
+        14.747,
+        18.197,
+        22.541,
+        25.417,
+        26.884,
+        28.219
+      ]
+    },
+    "practice": {
+      "file": "03-bilingual-practice.mp3",
+      "duration": 36.077,
+      "audioRevision": "2bc17531a1d0",
+      "at": [
+        0.16,
+        4.37,
+        7.479,
+        10.759,
+        14.969,
+        18.419,
+        23.339,
+        26.215,
+        27.892,
+        29.227
+      ]
+    }
+  }
+}

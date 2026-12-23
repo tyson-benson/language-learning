@@ -1,0 +1,473 @@
+{
+  "id": "C03",
+  "topics": [
+    "signs",
+    "questions",
+    "directions"
+  ],
+  "way": "B01-5",
+  "title": "Check the first decision",
+  "summary": "Listen for the destination in the reply.",
+  "file": "03-bilingual.mp3",
+  "duration": 23.273,
+  "audioRevision": "a10ea8300b51",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "Let’s compare. Here’s Ren trying your first card, followed by the dispatcher’s reply.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 5.55,
+      "who": "Ren",
+      "text": "桜台行きですか。",
+      "reading": "Sakuradai-yuki desu ka?",
+      "model": "bus-sakura",
+      "timings": {
+        "natural": [
+          [
+            110,
+            696
+          ],
+          [
+            696,
+            938
+          ],
+          [
+            938,
+            1090
+          ],
+          [
+            1106,
+            1320
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            752
+          ],
+          [
+            752,
+            1063
+          ],
+          [
+            1063,
+            1241
+          ],
+          [
+            1270,
+            1503
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            834
+          ],
+          [
+            834,
+            1106
+          ],
+          [
+            1106,
+            1287
+          ],
+          [
+            1311,
+            1543
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "さ"
+        ],
+        [
+          302,
+          "く"
+        ],
+        [
+          418,
+          "ら"
+        ],
+        [
+          586,
+          "だ"
+        ],
+        [
+          678,
+          "い"
+        ],
+        [
+          754,
+          "ゆ"
+        ],
+        [
+          920,
+          "き"
+        ],
+        [
+          1026,
+          "で"
+        ],
+        [
+          1125,
+          "す"
+        ],
+        [
+          1231,
+          "か"
+        ],
+        [
+          1463,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "at": 7.23,
+      "who": "Ellie",
+      "text": "Is this bus for Sakuradai?",
+      "translation": "bus-sakura",
+      "timings": {
+        "english": [
+          [
+            110,
+            230
+          ],
+          [
+            230,
+            700
+          ],
+          [
+            700,
+            810
+          ],
+          [
+            810,
+            1650
+          ]
+        ]
+      },
+      "id": "Q003"
+    },
+    {
+      "at": 9.415,
+      "who": "Dispatcher",
+      "text": "はい、桜台行きです。",
+      "reading": "Hai, Sakuradai-yuki desu.",
+      "model": "bus-confirm",
+      "timings": {
+        "natural": [
+          [
+            110,
+            402
+          ],
+          [
+            734,
+            1318
+          ],
+          [
+            1318,
+            1609
+          ],
+          [
+            1609,
+            1923
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            422
+          ],
+          [
+            882,
+            1606
+          ],
+          [
+            1606,
+            2044
+          ],
+          [
+            2044,
+            2385
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            386
+          ],
+          [
+            872,
+            1657
+          ],
+          [
+            1657,
+            2058
+          ],
+          [
+            2058,
+            2466
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "は"
+        ],
+        [
+          189,
+          "い"
+        ],
+        [
+          306,
+          null
+        ],
+        [
+          792,
+          "さ"
+        ],
+        [
+          1083,
+          "く"
+        ],
+        [
+          1213,
+          "ら"
+        ],
+        [
+          1382,
+          "だ"
+        ],
+        [
+          1483,
+          "い"
+        ],
+        [
+          1577,
+          "ゆ"
+        ],
+        [
+          1870,
+          "き"
+        ],
+        [
+          1978,
+          "で"
+        ],
+        [
+          2111,
+          "す"
+        ],
+        [
+          2386,
+          null
+        ]
+      ],
+      "id": "Q004"
+    },
+    {
+      "at": 11.698,
+      "who": "Tom",
+      "text": "Yes, this bus is for Sakuradai.",
+      "translation": "bus-confirm",
+      "timings": {
+        "english": [
+          [
+            110,
+            570
+          ],
+          [
+            680,
+            1240
+          ],
+          [
+            1240,
+            1400
+          ],
+          [
+            1400,
+            1590
+          ],
+          [
+            1590,
+            2310
+          ]
+        ]
+      },
+      "id": "Q005"
+    },
+    {
+      "at": 14.543,
+      "who": "Ren",
+      "text": "ありがとうございます。",
+      "reading": "Arigatō gozaimasu.",
+      "model": "thanks",
+      "timings": {
+        "natural": [
+          [
+            100,
+            625
+          ],
+          [
+            625,
+            1315
+          ]
+        ],
+        "clear": [
+          [
+            85,
+            865
+          ],
+          [
+            865,
+            1640
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1030
+          ],
+          [
+            1270,
+            2080
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "あ"
+        ],
+        [
+          145,
+          "り"
+        ],
+        [
+          285,
+          "が"
+        ],
+        [
+          530,
+          "と"
+        ],
+        [
+          745,
+          "う"
+        ],
+        [
+          950,
+          null
+        ],
+        [
+          1190,
+          "ご"
+        ],
+        [
+          1305,
+          "ざ"
+        ],
+        [
+          1480,
+          "い"
+        ],
+        [
+          1570,
+          "ま"
+        ],
+        [
+          1750,
+          "す"
+        ],
+        [
+          2000,
+          null
+        ]
+      ],
+      "id": "Q006"
+    },
+    {
+      "at": 16.243,
+      "who": "Tom",
+      "text": "Thank you.",
+      "translation": "thanks",
+      "timings": {
+        "english": [
+          [
+            115,
+            620
+          ]
+        ]
+      },
+      "id": "Q007"
+    },
+    {
+      "who": "Tom",
+      "text": "He got the confirmation, thanked the dispatcher and boarded. The destination was repeated in the answer.",
+      "id": "Q008",
+      "at": 17.423
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.ellie",
+      "at": 0,
+      "alt": "Ellie holds up two fingers as she counts the beats of Ren’s name."
+    },
+    {
+      "art": "station.transfer",
+      "at": 5.55,
+      "alt": "At a different station, two similar buses wait in separate bays. Neither destination is visible from here."
+    },
+    {
+      "art": "station.ren",
+      "at": 14.543,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.transfer",
+      "at": 17.423,
+      "alt": "At a different station, two similar buses wait in separate bays. Neither destination is visible from here."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "03-bilingual-clear.mp3",
+      "duration": 24.558,
+      "audioRevision": "9cef7b197e36",
+      "at": [
+        0.16,
+        5.55,
+        7.518,
+        9.703,
+        12.553,
+        15.398,
+        17.528,
+        18.708
+      ]
+    },
+    "practice": {
+      "file": "03-bilingual-practice.mp3",
+      "duration": 25.719,
+      "audioRevision": "47a9d7628961",
+      "at": [
+        0.16,
+        5.55,
+        7.758,
+        9.943,
+        13.074,
+        15.919,
+        18.689,
+        19.869
+      ]
+    }
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "id": "C08",
+  "topics": [
+    "scripts",
+    "katakana"
+  ],
+  "way": "confirm",
+  "title": "One question, one answer",
+  "summary": "Hear how the answer depends on the name in the question.",
+  "file": "08-voices.mp3",
+  "duration": 3.22,
+  "audioRevision": "494658402ad7",
+  "cues": [
+    {
+      "at": 0.16,
+      "model": "intro-14",
+      "timings": {
+        "clear": [
+          [
+            120,
+            510
+          ],
+          [
+            510,
+            800
+          ],
+          [
+            800,
+            1120
+          ],
+          [
+            1120,
+            1365
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            657
+          ],
+          [
+            657,
+            1147
+          ],
+          [
+            1479,
+            1907
+          ],
+          [
+            1907,
+            2177
+          ]
+        ],
+        "natural": [
+          [
+            39,
+            268
+          ],
+          [
+            268,
+            538
+          ],
+          [
+            538,
+            745
+          ],
+          [
+            761,
+            1085
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "レ"
+        ],
+        [
+          308,
+          "ン"
+        ],
+        [
+          577,
+          "さ"
+        ],
+        [
+          822,
+          "ん"
+        ],
+        [
+          1067,
+          null
+        ],
+        [
+          1399,
+          "で"
+        ],
+        [
+          1613,
+          "す"
+        ],
+        [
+          1827,
+          "か"
+        ],
+        [
+          2097,
+          null
+        ]
+      ],
+      "who": "Emi",
+      "text": "レンさんですか。",
+      "reading": "Ren-san desu ka?",
+      "id": "Q001"
+    },
+    {
+      "at": 1.69,
+      "model": "intro-15",
+      "who": "Ren",
+      "text": "はい、そうです。",
+      "reading": "Hai, sō desu.",
+      "timings": {
+        "natural": [
+          [
+            100,
+            435
+          ],
+          [
+            545,
+            782
+          ],
+          [
+            782,
+            1155
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            445
+          ],
+          [
+            705,
+            1015
+          ],
+          [
+            1015,
+            1340
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            520
+          ],
+          [
+            900,
+            1305
+          ],
+          [
+            1305,
+            1660
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "は"
+        ],
+        [
+          260,
+          "い"
+        ],
+        [
+          440,
+          null
+        ],
+        [
+          820,
+          "そ"
+        ],
+        [
+          1105,
+          "う"
+        ],
+        [
+          1225,
+          "で"
+        ],
+        [
+          1340,
+          "す"
+        ],
+        [
+          1580,
+          null
+        ]
+      ],
+      "id": "Q002"
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.emi",
+      "at": 0,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.ren",
+      "at": 1.69,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "08-voices-clear.mp3",
+      "duration": 3.935,
+      "audioRevision": "a5005a45b823",
+      "at": [
+        0.16,
+        2.075
+      ]
+    },
+    "practice": {
+      "file": "08-voices-practice.mp3",
+      "duration": 5.467,
+      "audioRevision": "303da4739d56",
+      "at": [
+        0.16,
+        3.087
+      ]
+    }
+  }
+}

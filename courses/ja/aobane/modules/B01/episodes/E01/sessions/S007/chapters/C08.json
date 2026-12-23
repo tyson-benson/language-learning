@@ -1,0 +1,394 @@
+{
+  "id": "C08",
+  "topics": [
+    "questions",
+    "desu",
+    "aizuchi"
+  ],
+  "way": "name",
+  "title": "The exchange again",
+  "summary": "Hear each question with its answer.",
+  "file": "08-voices.mp3",
+  "duration": 5.48,
+  "audioRevision": "137e06a659eb",
+  "cues": [
+    {
+      "at": 0.16,
+      "who": "Ren",
+      "text": "お名前は？",
+      "reading": "Onamae wa?",
+      "model": "question",
+      "timings": {
+        "natural": [
+          [
+            85,
+            145
+          ],
+          [
+            145,
+            505
+          ],
+          [
+            505,
+            700
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            200
+          ],
+          [
+            200,
+            720
+          ],
+          [
+            720,
+            980
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            235
+          ],
+          [
+            235,
+            860
+          ],
+          [
+            860,
+            1270
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "お"
+        ],
+        [
+          155,
+          "な"
+        ],
+        [
+          380,
+          "ま"
+        ],
+        [
+          615,
+          "え"
+        ],
+        [
+          780,
+          "は"
+        ],
+        [
+          1190,
+          null
+        ]
+      ],
+      "id": "Q001"
+    },
+    {
+      "at": 1.305,
+      "who": "Emi",
+      "text": "えみです。",
+      "reading": "Emi desu.",
+      "model": "emiName",
+      "timings": {
+        "natural": [
+          [
+            85,
+            345
+          ],
+          [
+            345,
+            670
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            490
+          ],
+          [
+            490,
+            985
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            680
+          ],
+          [
+            1015,
+            1560
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "え"
+        ],
+        [
+          185,
+          "み"
+        ],
+        [
+          600,
+          null
+        ],
+        [
+          935,
+          "で"
+        ],
+        [
+          1130,
+          "す"
+        ],
+        [
+          1480,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "at": 2.42,
+      "model": "intro-14",
+      "timings": {
+        "clear": [
+          [
+            120,
+            510
+          ],
+          [
+            510,
+            800
+          ],
+          [
+            800,
+            1120
+          ],
+          [
+            1120,
+            1365
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            657
+          ],
+          [
+            657,
+            1147
+          ],
+          [
+            1479,
+            1907
+          ],
+          [
+            1907,
+            2177
+          ]
+        ],
+        "natural": [
+          [
+            39,
+            268
+          ],
+          [
+            268,
+            538
+          ],
+          [
+            538,
+            745
+          ],
+          [
+            761,
+            1085
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "レ"
+        ],
+        [
+          308,
+          "ン"
+        ],
+        [
+          577,
+          "さ"
+        ],
+        [
+          822,
+          "ん"
+        ],
+        [
+          1067,
+          null
+        ],
+        [
+          1399,
+          "で"
+        ],
+        [
+          1613,
+          "す"
+        ],
+        [
+          1827,
+          "か"
+        ],
+        [
+          2097,
+          null
+        ]
+      ],
+      "who": "Emi",
+      "text": "レンさんですか。",
+      "reading": "Ren-san desu ka?",
+      "id": "Q003"
+    },
+    {
+      "at": 3.95,
+      "model": "intro-15",
+      "who": "Ren",
+      "text": "はい、そうです。",
+      "reading": "Hai, sō desu.",
+      "timings": {
+        "natural": [
+          [
+            100,
+            435
+          ],
+          [
+            545,
+            782
+          ],
+          [
+            782,
+            1155
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            445
+          ],
+          [
+            705,
+            1015
+          ],
+          [
+            1015,
+            1340
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            520
+          ],
+          [
+            900,
+            1305
+          ],
+          [
+            1305,
+            1660
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "は"
+        ],
+        [
+          260,
+          "い"
+        ],
+        [
+          440,
+          null
+        ],
+        [
+          820,
+          "そ"
+        ],
+        [
+          1105,
+          "う"
+        ],
+        [
+          1225,
+          "で"
+        ],
+        [
+          1340,
+          "す"
+        ],
+        [
+          1580,
+          null
+        ]
+      ],
+      "id": "Q004"
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.ren",
+      "at": 0,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.visitor",
+      "at": 1.305,
+      "alt": "From behind the desk, you see Emi waiting for your question, with three badges in front of you."
+    },
+    {
+      "art": "station.emi",
+      "at": 2.42,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.ren",
+      "at": 3.95,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "08-voices-clear.mp3",
+      "duration": 7.0,
+      "audioRevision": "d2d6830b28e4",
+      "at": [
+        0.16,
+        1.69,
+        3.225,
+        5.14
+      ]
+    },
+    "practice": {
+      "file": "08-voices-practice.mp3",
+      "duration": 9.807,
+      "audioRevision": "953fb9a326e2",
+      "at": [
+        0.16,
+        2.18,
+        4.5,
+        7.427
+      ]
+    }
+  }
+}

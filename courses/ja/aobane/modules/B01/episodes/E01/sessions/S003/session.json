@@ -8,5 +8,28 @@
     "beats",
     "katakana"
   ],
-  "way": "ren"
+  "way": "ren",
+  "audio": {
+    "id": "two-beats",
+    "track": "core",
+    "title": "Two beats",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/two-beats/",
+    "invitation": "Which name do you hear twice?",
+    "finish": "Find the two names, then introduce Ren.",
+    "cast": "Emi and Ren",
+    "guidance": "Follow Ellie and Tom’s cues",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "station.beats"
+  }
 }

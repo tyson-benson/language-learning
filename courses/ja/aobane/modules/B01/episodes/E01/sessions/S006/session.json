@@ -9,5 +9,28 @@
     "requests",
     "fillers"
   ],
-  "way": "repeat"
+  "way": "repeat",
+  "audio": {
+    "id": "listen-across-noise",
+    "track": "core",
+    "title": "Listen across noise",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/listen-across-noise/",
+    "invitation": "What can you ask when a bus covers the name?",
+    "finish": "Ask for another try and pick the right badge.",
+    "cast": "Ren and Emi",
+    "guidance": "Follow Ellie and Tom’s cues",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "station.noise"
+  }
 }

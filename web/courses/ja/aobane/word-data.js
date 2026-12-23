@@ -185,6 +185,8 @@ const GuideData = (() => {
   mention('desu','renName',1)
   mention('donata','intro-17',3)
   mention('kochira','intro-8',0)
+  mention('sakuradai','bus-sakura',0)
+  mention('hoshikawa','bus-hoshi',0)
   function checkLine(id,clip,text) {
     const line = lines.get(clip)
     if (!line || (text!=null && line.text!==text)) throw Error('Invalid word guide '+clip+' for '+id)

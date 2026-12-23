@@ -44,7 +44,7 @@
   },
   "listen": {
     "line": 1,
-    "prompt": "A second person sets down a tray of coffee. Which badge belongs to the speaker?",
+    "prompt": "Someone sets down a tray of coffee. Which handwritten name on the list matches the voice?",
     "options": [
       "はる",
       "れん",

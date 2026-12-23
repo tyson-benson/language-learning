@@ -1,0 +1,430 @@
+{
+  "id": "C05",
+  "topics": [
+    "signs",
+    "questions",
+    "directions"
+  ],
+  "way": "B01-5",
+  "title": "A different audience",
+  "summary": "Turn to a sibling, then address a stranger.",
+  "file": "05-notice.mp3",
+  "duration": 21.403,
+  "audioRevision": "fbb84fb18280",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "You’re beside your sibling, pointing at the first bus. Hear how Ren checks the destination with someone close to him.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 6.78,
+      "who": "Ren",
+      "text": "これ、桜台行き？",
+      "reading": "Kore, Sakuradai-yuki?",
+      "model": "bus-casual",
+      "timings": {
+        "natural": [
+          [
+            110,
+            514
+          ],
+          [
+            716,
+            1358
+          ],
+          [
+            1358,
+            1733
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            531
+          ],
+          [
+            731,
+            1386
+          ],
+          [
+            1386,
+            1772
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            523
+          ],
+          [
+            721,
+            1417
+          ],
+          [
+            1417,
+            1774
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "こ"
+        ],
+        [
+          185,
+          "れ"
+        ],
+        [
+          443,
+          null
+        ],
+        [
+          641,
+          "さ"
+        ],
+        [
+          946,
+          "く"
+        ],
+        [
+          1056,
+          "ら"
+        ],
+        [
+          1192,
+          "だ"
+        ],
+        [
+          1260,
+          "い"
+        ],
+        [
+          1337,
+          "ゆ"
+        ],
+        [
+          1489,
+          "き"
+        ],
+        [
+          1694,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "who": "Tom",
+      "text": "That little rise at the end does a lot of work. How would he ask a stranger?",
+      "id": "Q003",
+      "at": 8.933
+    },
+    {
+      "at": 13.323,
+      "who": "Ren",
+      "text": "桜台行きですか。",
+      "reading": "Sakuradai-yuki desu ka?",
+      "model": "bus-sakura",
+      "timings": {
+        "natural": [
+          [
+            110,
+            696
+          ],
+          [
+            696,
+            938
+          ],
+          [
+            938,
+            1090
+          ],
+          [
+            1106,
+            1320
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            752
+          ],
+          [
+            752,
+            1063
+          ],
+          [
+            1063,
+            1241
+          ],
+          [
+            1270,
+            1503
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            834
+          ],
+          [
+            834,
+            1106
+          ],
+          [
+            1106,
+            1287
+          ],
+          [
+            1311,
+            1543
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "さ"
+        ],
+        [
+          302,
+          "く"
+        ],
+        [
+          418,
+          "ら"
+        ],
+        [
+          586,
+          "だ"
+        ],
+        [
+          678,
+          "い"
+        ],
+        [
+          754,
+          "ゆ"
+        ],
+        [
+          920,
+          "き"
+        ],
+        [
+          1026,
+          "で"
+        ],
+        [
+          1125,
+          "す"
+        ],
+        [
+          1231,
+          "か"
+        ],
+        [
+          1463,
+          null
+        ]
+      ],
+      "id": "Q004"
+    },
+    {
+      "who": "Your turn",
+      "text": "Ask the driver politely.",
+      "id": "Q005",
+      "at": 15.063
+    },
+    {
+      "at": 19.663,
+      "who": "Ren",
+      "text": "桜台行きですか。",
+      "reading": "Sakuradai-yuki desu ka?",
+      "model": "bus-sakura",
+      "timings": {
+        "natural": [
+          [
+            110,
+            696
+          ],
+          [
+            696,
+            938
+          ],
+          [
+            938,
+            1090
+          ],
+          [
+            1106,
+            1320
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            752
+          ],
+          [
+            752,
+            1063
+          ],
+          [
+            1063,
+            1241
+          ],
+          [
+            1270,
+            1503
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            834
+          ],
+          [
+            834,
+            1106
+          ],
+          [
+            1106,
+            1287
+          ],
+          [
+            1311,
+            1543
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "さ"
+        ],
+        [
+          302,
+          "く"
+        ],
+        [
+          418,
+          "ら"
+        ],
+        [
+          586,
+          "だ"
+        ],
+        [
+          678,
+          "い"
+        ],
+        [
+          754,
+          "ゆ"
+        ],
+        [
+          920,
+          "き"
+        ],
+        [
+          1026,
+          "で"
+        ],
+        [
+          1125,
+          "す"
+        ],
+        [
+          1231,
+          "か"
+        ],
+        [
+          1463,
+          null
+        ]
+      ],
+      "id": "Q006"
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.transfer",
+      "at": 0,
+      "alt": "At a different station, two similar buses wait in separate bays. Neither destination is visible from here."
+    },
+    {
+      "art": "station.ren",
+      "at": 6.78,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.tom",
+      "at": 8.933,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.ren",
+      "at": 13.323,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.turn",
+      "at": 15.063,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.transfer",
+      "at": 19.663,
+      "alt": "At a different station, two similar buses wait in separate bays. Neither destination is visible from here."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "05-notice-clear.mp3",
+      "duration": 22.123,
+      "audioRevision": "a6084355802c",
+      "at": [
+        0.16,
+        6.78,
+        9.077,
+        13.467,
+        15.495,
+        20.095
+      ]
+    },
+    "practice": {
+      "file": "05-notice-practice.mp3",
+      "duration": 22.805,
+      "audioRevision": "7e48cfea79e0",
+      "at": [
+        0.16,
+        6.78,
+        9.279,
+        13.669,
+        15.937,
+        20.537
+      ]
+    },
+    "guided": {
+      "file": "05-notice-guided.mp3",
+      "duration": 22.075,
+      "audioRevision": "ba344a197a6c",
+      "at": [
+        0.16,
+        6.78,
+        9.077,
+        13.467,
+        15.735,
+        20.335
+      ],
+      "takes": [
+        "clear",
+        "practice",
+        "natural"
+      ]
+    }
+  }
+}

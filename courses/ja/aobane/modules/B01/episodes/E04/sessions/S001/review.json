@@ -1,0 +1,12 @@
+[
+  {
+    "id": "R001",
+    "prompt": "You missed the direction. Ask for a repeat.",
+    "line": 1
+  },
+  {
+    "id": "R002",
+    "prompt": "Tell a passenger the Aobane bus is over there.",
+    "line": 0
+  }
+]

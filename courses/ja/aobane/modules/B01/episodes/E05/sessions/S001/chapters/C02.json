@@ -1,0 +1,358 @@
+{
+  "id": "C02",
+  "topics": [
+    "signs",
+    "questions",
+    "directions"
+  ],
+  "way": "B01-5",
+  "title": "The first door",
+  "summary": "Choose your next move, then try the other journey.",
+  "file": "02-scene.mp3",
+  "duration": 31.488,
+  "audioRevision": "db1ea3bafe04",
+  "cues": [
+    {
+      "at": 1.42,
+      "who": "Dispatcher",
+      "text": "はい、桜台行きです。",
+      "reading": "Hai, Sakuradai-yuki desu.",
+      "model": "bus-confirm",
+      "timings": {
+        "natural": [
+          [
+            110,
+            402
+          ],
+          [
+            734,
+            1318
+          ],
+          [
+            1318,
+            1609
+          ],
+          [
+            1609,
+            1923
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            422
+          ],
+          [
+            882,
+            1606
+          ],
+          [
+            1606,
+            2044
+          ],
+          [
+            2044,
+            2385
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            386
+          ],
+          [
+            872,
+            1657
+          ],
+          [
+            1657,
+            2058
+          ],
+          [
+            2058,
+            2466
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "は"
+        ],
+        [
+          189,
+          "い"
+        ],
+        [
+          306,
+          null
+        ],
+        [
+          792,
+          "さ"
+        ],
+        [
+          1083,
+          "く"
+        ],
+        [
+          1213,
+          "ら"
+        ],
+        [
+          1382,
+          "だ"
+        ],
+        [
+          1483,
+          "い"
+        ],
+        [
+          1577,
+          "ゆ"
+        ],
+        [
+          1870,
+          "き"
+        ],
+        [
+          1978,
+          "で"
+        ],
+        [
+          2111,
+          "す"
+        ],
+        [
+          2386,
+          null
+        ]
+      ],
+      "id": "Q001"
+    },
+    {
+      "who": "Your turn",
+      "text": "What will you do? Say it aloud.",
+      "id": "Q002",
+      "at": 3.763
+    },
+    {
+      "who": "Tom",
+      "text": "Second journey. You’re heading for Hoshikawa. Same station, different bus. Check before you move.",
+      "id": "Q003",
+      "at": 8.563
+    },
+    {
+      "who": "Your turn",
+      "text": "Ask about 星川（ほしかわ）.",
+      "mentions": [
+        "hoshikawa"
+      ],
+      "id": "Q004",
+      "at": 14.973
+    },
+    {
+      "at": 21.473,
+      "who": "Dispatcher",
+      "text": "いいえ。星川行きはあちらです。",
+      "reading": "Iie. Hoshikawa-yuki wa achira desu.",
+      "model": "bus-other",
+      "timings": {
+        "natural": [
+          [
+            110,
+            572
+          ],
+          [
+            1140,
+            1573
+          ],
+          [
+            1573,
+            1912
+          ],
+          [
+            1912,
+            2088
+          ],
+          [
+            2088,
+            2456
+          ],
+          [
+            2456,
+            2795
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            688
+          ],
+          [
+            1332,
+            1874
+          ],
+          [
+            1874,
+            2237
+          ],
+          [
+            2237,
+            2574
+          ],
+          [
+            2638,
+            2982
+          ],
+          [
+            2982,
+            3396
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            733
+          ],
+          [
+            1343,
+            1915
+          ],
+          [
+            1915,
+            2298
+          ],
+          [
+            2298,
+            2633
+          ],
+          [
+            2721,
+            3148
+          ],
+          [
+            3148,
+            3537
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "い"
+        ],
+        [
+          208,
+          "い"
+        ],
+        [
+          423,
+          "え"
+        ],
+        [
+          653,
+          null
+        ],
+        [
+          1263,
+          "ほ"
+        ],
+        [
+          1354,
+          "し"
+        ],
+        [
+          1545,
+          "か"
+        ],
+        [
+          1677,
+          "わ"
+        ],
+        [
+          1835,
+          "ゆ"
+        ],
+        [
+          2031,
+          "き"
+        ],
+        [
+          2218,
+          "は"
+        ],
+        [
+          2553,
+          null
+        ],
+        [
+          2641,
+          "あ"
+        ],
+        [
+          2785,
+          "ち"
+        ],
+        [
+          2951,
+          "ら"
+        ],
+        [
+          3068,
+          "で"
+        ],
+        [
+          3201,
+          "す"
+        ],
+        [
+          3457,
+          null
+        ]
+      ],
+      "id": "Q005"
+    },
+    {
+      "who": "Your turn",
+      "text": "Say what you do and what you ask next.",
+      "id": "Q006",
+      "at": 24.688
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.transfer",
+      "at": 0,
+      "alt": "At a different station, two similar buses wait in separate bays. Neither destination is visible from here."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "02-scene-clear.mp3",
+      "duration": 32.761,
+      "audioRevision": "8b8a47b2032e",
+      "at": [
+        1.42,
+        4.33,
+        9.13,
+        15.54,
+        22.04,
+        25.961
+      ]
+    },
+    "practice": {
+      "file": "02-scene-practice.mp3",
+      "duration": 33.383,
+      "audioRevision": "8ea0b203a0ba",
+      "at": [
+        1.42,
+        4.611,
+        9.411,
+        15.821,
+        22.321,
+        26.583
+      ]
+    }
+  }
+}

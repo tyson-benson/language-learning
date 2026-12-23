@@ -2,15 +2,18 @@
 const studyTimes = {
   "sessions": {
     "B01-01": "7 min",
-    "B01-02": "5 min",
-    "B01-03": "3 min",
-    "B01-04": "3 min",
-    "B01-05": "3 min",
-    "B01-06": "4 min",
-    "B01-07": "5 min",
-    "B01-08": "4 min",
+    "B01-02": "8 min",
+    "B01-03": "6 min",
+    "B01-04": "6 min",
+    "B01-05": "6 min",
+    "B01-06": "7 min",
+    "B01-07": "7 min",
+    "B01-08": "7 min",
     "B01-09": "20 min",
-    "B01": "4 min",
+    "B01-E02-S001": "6 min",
+    "B01-E04-S001": "7 min",
+    "B01-E05-S001": "15 min",
+    "B01": "7 min",
     "I05": "4 min",
     "A07": "4 min",
     "FB02": "4 min",
@@ -28,11 +31,23 @@ const studyTimes = {
   },
   "episodes": {
     "B01-E01": {
-      "time": "50 min",
+      "time": "1 h 15 min",
+      "complete": false
+    },
+    "B01-E02": {
+      "time": "6 min",
       "complete": false
     },
     "B01-E03": {
-      "time": "4 min",
+      "time": "7 min",
+      "complete": false
+    },
+    "B01-E04": {
+      "time": "7 min",
+      "complete": false
+    },
+    "B01-E05": {
+      "time": "15 min",
       "complete": false
     },
     "I05-E02": {
@@ -94,7 +109,7 @@ const studyTimes = {
   },
   "modules": {
     "B01": {
-      "time": "55 min",
+      "time": "1 h 45 min",
       "complete": false
     },
     "I05": {
@@ -156,7 +171,7 @@ const studyTimes = {
   },
   "tracks": {
     "core": {
-      "time": "1 h",
+      "time": "2 h",
       "complete": false
     },
     "fandom": {
@@ -174,7 +189,7 @@ const studyTimes = {
   },
   "levels": {
     "core-Beginner": {
-      "time": "55 min",
+      "time": "1 h 45 min",
       "complete": false
     },
     "core-Intermediate": {

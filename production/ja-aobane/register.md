@@ -4,13 +4,13 @@ Generated from the course map and timed activities. [Production guide](README.md
 
 **47 arcs · 212 modules · 1060 episodes · 3900 planned hours**
 
-24 playable sessions across 16 episodes. The standard route is 110.99 minutes. 0 minutes have full episode sign-off. Partial pilots still count towards playable time.
+27 playable sessions across 19 episodes. The standard route is 160.45 minutes. 0 minutes have full episode sign-off. Partial pilots still count towards playable time.
 
 ## Coverage by track and level
 
 | Track | Level | Arcs | Modules | Episodes | Target h | Playable min | Signed off min | Next action |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Aobane | Beginner | 2 | 10 | 50 | 200 | 56.07 | 0 | Finish planned work |
+| Aobane | Beginner | 2 | 10 | 50 | 200 | 105.53 | 0 | Finish planned work |
 | Aobane | Intermediate | 4 | 20 | 100 | 500 | 3.64 | 0 | Finish planned work |
 | Aobane | Advanced | 8 | 40 | 200 | 1000 | 4.11 | 0 | Finish planned work |
 | Anime & gaming | Beginner | 2 | 10 | 50 | 100 | 7.96 | 0 | Finish planned work |
@@ -30,15 +30,18 @@ The final column rounds only for display. The preceding columns use seconds. Act
 | Episode | Session | Audio lesson | Clear | Clips | Reading | Activities | Total | Learner guide |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | B01-E01 | Meet Ren | 239.7 | 10.7 | 5.3 | 73.4 | 95.0 | 424.1 | 7 min |
-| B01-E01 | Five vowels | 0.0 | 0.0 | 6.2 | 83.6 | 185.0 | 274.9 | 5 min |
-| B01-E01 | Two beats | 0.0 | 0.0 | 4.5 | 78.3 | 105.0 | 187.8 | 3 min |
-| B01-E01 | A second voice | 0.0 | 0.0 | 6.5 | 69.2 | 95.0 | 170.7 | 3 min |
-| B01-E01 | Names in print | 0.0 | 0.0 | 6.2 | 99.9 | 85.0 | 191.1 | 3 min |
-| B01-E01 | Listen across noise | 0.0 | 0.0 | 12.0 | 131.0 | 105.0 | 248.0 | 4 min |
-| B01-E01 | Swap roles | 0.0 | 0.0 | 7.8 | 113.1 | 150.0 | 270.9 | 5 min |
-| B01-E01 | Arrivals desk | 0.0 | 0.0 | 7.7 | 82.1 | 155.0 | 244.8 | 4 min |
+| B01-E01 | Five vowels | 195.8 | 3.3 | 6.2 | 83.6 | 185.0 | 473.9 | 8 min |
+| B01-E01 | Two beats | 163.9 | 7.2 | 4.5 | 78.5 | 105.0 | 359.1 | 6 min |
+| B01-E01 | A second voice | 154.5 | 7.6 | 6.5 | 69.2 | 95.0 | 332.7 | 6 min |
+| B01-E01 | Names in print | 137.6 | 3.9 | 6.2 | 99.9 | 85.0 | 332.6 | 6 min |
+| B01-E01 | Listen across noise | 166.2 | 9.4 | 12.0 | 131.0 | 105.0 | 423.6 | 7 min |
+| B01-E01 | Swap roles | 151.4 | 7.0 | 7.8 | 113.1 | 150.0 | 429.3 | 7 min |
+| B01-E01 | Arrivals desk | 173.7 | 10.0 | 7.7 | 82.1 | 155.0 | 428.5 | 7 min |
 | B01-E01 | The badge mix-up | 282.4 | 9.5 | 28.1 | 264.1 | 545.0 | 1129.0 | 20 min |
-| B01-E03 | The bus to Aobane | 0.0 | 0.0 | 8.8 | 99.4 | 115.0 | 223.2 | 4 min |
+| B01-E02 | The name on the sign | 151.9 | 8.0 | 7.0 | 89.5 | 95.0 | 351.3 | 6 min |
+| B01-E04 | When the answer is no | 191.9 | 13.3 | 13.1 | 108.5 | 95.0 | 421.8 | 7 min |
+| B01-E05 | A different destination | 218.4 | 19.6 | 16.0 | 201.5 | 380.0 | 835.4 | 15 min |
+| B01-E03 | The bus to Aobane | 159.9 | 7.6 | 8.8 | 99.4 | 115.0 | 390.7 | 7 min |
 | I05-E02 | A change of platform | 0.0 | 0.0 | 13.0 | 90.5 | 115.0 | 218.4 | 4 min |
 | A07-E04 | After the curtain falls | 0.0 | 0.0 | 22.1 | 109.3 | 115.0 | 246.4 | 4 min |
 | FB02-E02 | No spoilers, please | 0.0 | 0.0 | 6.6 | 115.7 | 115.0 | 237.4 | 4 min |
@@ -62,7 +65,7 @@ Each row refers to a module and all of its episodes. The CSV contains both level
 
 | Key | Story arc | Module | Target | Playable min | Episodes signed off |
 | --- | --- | --- | ---: | ---: | ---: |
-| B01 | A first week in Aobane | The bus to Aobane | 20 h | 56.07 | 0 / 5 |
+| B01 | A first week in Aobane | The bus to Aobane | 20 h | 105.53 | 0 / 5 |
 | B02 | A first week in Aobane | A key for the night | 20 h | 0 | 0 / 5 |
 | B03 | A first week in Aobane | Breakfast at Emi’s | 20 h | 0 | 0 / 5 |
 | B04 | A first week in Aobane | Across the bridge | 20 h | 0 | 0 / 5 |

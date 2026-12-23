@@ -1,0 +1,35 @@
+{
+  "id": "B01-E02-S001",
+  "kind": "station",
+  "title": "The name on the sign",
+  "goal": "Read 青羽行き and separate the town from the destination ending.",
+  "topics": [
+    "signs",
+    "beats",
+    "scripts"
+  ],
+  "way": "B01-2",
+  "audio": {
+    "id": "name-on-the-sign",
+    "track": "core",
+    "title": "The name on the sign",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/name-on-the-sign/",
+    "invitation": "Which part of the sign names the town?",
+    "finish": "Find the right display and say it in full.",
+    "cast": "Ren and Emi",
+    "guidance": "Follow Ellie and Tom’s cues",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "station.sign"
+  }
+}

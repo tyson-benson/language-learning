@@ -1,0 +1,512 @@
+{
+  "id": "C03",
+  "topics": [
+    "questions",
+    "desu",
+    "aizuchi"
+  ],
+  "way": "name",
+  "title": "Two kinds of question",
+  "summary": "Notice who supplies each name.",
+  "file": "03-bilingual.mp3",
+  "duration": 20.724,
+  "audioRevision": "088376bbf68d",
+  "cues": [
+    {
+      "who": "Tom",
+      "text": "First Ren is at the desk. Then Emi checks his badge.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 4.11,
+      "who": "Ren",
+      "text": "お名前は？",
+      "reading": "Onamae wa?",
+      "model": "question",
+      "timings": {
+        "natural": [
+          [
+            85,
+            145
+          ],
+          [
+            145,
+            505
+          ],
+          [
+            505,
+            700
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            200
+          ],
+          [
+            200,
+            720
+          ],
+          [
+            720,
+            980
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            235
+          ],
+          [
+            235,
+            860
+          ],
+          [
+            860,
+            1270
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "お"
+        ],
+        [
+          155,
+          "な"
+        ],
+        [
+          380,
+          "ま"
+        ],
+        [
+          615,
+          "え"
+        ],
+        [
+          780,
+          "は"
+        ],
+        [
+          1190,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "at": 5.195,
+      "who": "Tom",
+      "text": "And your name?",
+      "translation": "question",
+      "timings": {
+        "english": [
+          [
+            95,
+            380
+          ],
+          [
+            380,
+            575
+          ],
+          [
+            575,
+            945
+          ]
+        ]
+      },
+      "id": "Q003"
+    },
+    {
+      "at": 6.7,
+      "who": "Emi",
+      "text": "えみです。",
+      "reading": "Emi desu.",
+      "model": "emiName",
+      "timings": {
+        "natural": [
+          [
+            85,
+            345
+          ],
+          [
+            345,
+            670
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            490
+          ],
+          [
+            490,
+            985
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            680
+          ],
+          [
+            1015,
+            1560
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "え"
+        ],
+        [
+          185,
+          "み"
+        ],
+        [
+          600,
+          null
+        ],
+        [
+          935,
+          "で"
+        ],
+        [
+          1130,
+          "す"
+        ],
+        [
+          1480,
+          null
+        ]
+      ],
+      "id": "Q004"
+    },
+    {
+      "at": 7.755,
+      "who": "Ellie",
+      "text": "I'm Emi.",
+      "translation": "emiName",
+      "timings": {
+        "english": [
+          [
+            90,
+            380
+          ],
+          [
+            380,
+            780
+          ]
+        ]
+      },
+      "id": "Q005"
+    },
+    {
+      "at": 9.095,
+      "model": "intro-14",
+      "timings": {
+        "clear": [
+          [
+            120,
+            510
+          ],
+          [
+            510,
+            800
+          ],
+          [
+            800,
+            1120
+          ],
+          [
+            1120,
+            1365
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            657
+          ],
+          [
+            657,
+            1147
+          ],
+          [
+            1479,
+            1907
+          ],
+          [
+            1907,
+            2177
+          ]
+        ],
+        "natural": [
+          [
+            39,
+            268
+          ],
+          [
+            268,
+            538
+          ],
+          [
+            538,
+            745
+          ],
+          [
+            761,
+            1085
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "レ"
+        ],
+        [
+          308,
+          "ン"
+        ],
+        [
+          577,
+          "さ"
+        ],
+        [
+          822,
+          "ん"
+        ],
+        [
+          1067,
+          null
+        ],
+        [
+          1399,
+          "で"
+        ],
+        [
+          1613,
+          "す"
+        ],
+        [
+          1827,
+          "か"
+        ],
+        [
+          2097,
+          null
+        ]
+      ],
+      "who": "Emi",
+      "text": "レンさんですか。",
+      "reading": "Ren-san desu ka?",
+      "id": "Q006"
+    },
+    {
+      "at": 10.565,
+      "translation": "intro-14",
+      "who": "Ellie",
+      "text": "Are you Ren?",
+      "timings": {
+        "english": [
+          [
+            110,
+            242
+          ],
+          [
+            489,
+            918
+          ]
+        ]
+      },
+      "id": "Q007"
+    },
+    {
+      "at": 12.013,
+      "model": "intro-15",
+      "who": "Ren",
+      "text": "はい、そうです。",
+      "reading": "Hai, sō desu.",
+      "timings": {
+        "natural": [
+          [
+            100,
+            435
+          ],
+          [
+            545,
+            782
+          ],
+          [
+            782,
+            1155
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            445
+          ],
+          [
+            705,
+            1015
+          ],
+          [
+            1015,
+            1340
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            520
+          ],
+          [
+            900,
+            1305
+          ],
+          [
+            1305,
+            1660
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "は"
+        ],
+        [
+          260,
+          "い"
+        ],
+        [
+          440,
+          null
+        ],
+        [
+          820,
+          "そ"
+        ],
+        [
+          1105,
+          "う"
+        ],
+        [
+          1225,
+          "で"
+        ],
+        [
+          1340,
+          "す"
+        ],
+        [
+          1580,
+          null
+        ]
+      ],
+      "id": "Q008"
+    },
+    {
+      "at": 13.483,
+      "translation": "intro-15",
+      "who": "Tom",
+      "text": "Yes, that’s right.",
+      "timings": {
+        "english": [
+          [
+            110,
+            572
+          ],
+          [
+            897,
+            992
+          ],
+          [
+            992,
+            1361
+          ]
+        ]
+      },
+      "id": "Q009"
+    },
+    {
+      "who": "Ellie",
+      "text": "The second question offers a name. The first leaves room for the visitor to supply one.",
+      "id": "Q010",
+      "at": 15.374
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.tom",
+      "at": 0,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.ren",
+      "at": 4.11,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.visitor",
+      "at": 6.7,
+      "alt": "From behind the desk, you see Emi waiting for your question, with three badges in front of you."
+    },
+    {
+      "art": "station.emi",
+      "at": 9.095,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.ren",
+      "at": 12.013,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.visitor",
+      "at": 15.374,
+      "alt": "From behind the desk, you see Emi waiting for your question, with three badges in front of you."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "03-bilingual-clear.mp3",
+      "duration": 22.244,
+      "audioRevision": "275ae91e5a48",
+      "at": [
+        0.16,
+        4.11,
+        5.58,
+        7.085,
+        8.56,
+        9.9,
+        11.755,
+        13.203,
+        15.003,
+        16.894
+      ]
+    },
+    "practice": {
+      "file": "03-bilingual-practice.mp3",
+      "duration": 25.051,
+      "audioRevision": "cf585b7e586c",
+      "at": [
+        0.16,
+        4.11,
+        6.07,
+        7.575,
+        9.835,
+        11.175,
+        14.042,
+        15.49,
+        17.81,
+        19.701
+      ]
+    }
+  }
+}

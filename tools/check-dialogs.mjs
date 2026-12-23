@@ -1,3 +1,4 @@
+import {referenceProgress} from './check-course-fixtures.mjs'
 import assert from 'node:assert/strict'
 import {mkdir, writeFile} from 'node:fs/promises'
 
@@ -37,6 +38,7 @@ export async function checkDialogs(browser, engine, base, serveMedia, classicBas
     await page.addStyleTag({content:'* {animation:none!important;transition:none!important;scroll-behavior:auto!important}'})
     await page.locator('[data-page="progress"]').click()
     await page.locator(view==='classic'?'.metric':'studio-progress .metric').first().waitFor()
+    if (!reference && view==='classic') await referenceProgress(page)
   }
   async function sample(page,name,id) {
     const [response] = await Promise.all([

@@ -1,0 +1,83 @@
+{
+  "lines": [
+    {
+      "speaker": "driver",
+      "ja": "いいえ。青羽行きはあちらです。",
+      "reading": "いいえ。あおばねゆきはあちらです。",
+      "en": "No. The bus for Aobane is over there.",
+      "roman": "Iie. Aobane-yuki wa achira desu.",
+      "clip": "bus-no"
+    },
+    {
+      "speaker": "emi",
+      "ja": "すみません。もう一度お願いします。",
+      "reading": "すみません。もういちどおねがいします。",
+      "en": "Sorry. Could you say that again, please?",
+      "roman": "Sumimasen. Mō ichido onegai shimasu.",
+      "clip": "intro-12"
+    },
+    {
+      "speaker": "driver",
+      "ja": "あちらです。",
+      "reading": "あちらです。",
+      "en": "Over there.",
+      "roman": "Achira desu.",
+      "clip": "bus-there"
+    },
+    {
+      "speaker": "ren",
+      "ja": "青羽行きですか。",
+      "reading": "あおばねゆきですか？",
+      "en": "Is this bus for Aobane?",
+      "roman": "Aobane-yuki desu ka?",
+      "clip": "bus-short"
+    },
+    {
+      "speaker": "second-driver",
+      "ja": "はい、そうです。",
+      "reading": "はい、そうです。",
+      "en": "Yes, that’s right.",
+      "roman": "Hai, sō desu.",
+      "clip": "bus-yes"
+    }
+  ],
+  "coach": "Listen for いいえ before the destination. あちらです points away from the bus you are standing beside. If you miss the gesture, ask again. At the other door, check before boarding.",
+  "pattern": [
+    "あ",
+    "ち",
+    "ら",
+    "で",
+    "す"
+  ],
+  "read": {
+    "prompt": "The driver has said いいえ. Which written line would help if you missed what came next?",
+    "options": [
+      "はい、そうです。",
+      "すみません。もう一度お願いします。",
+      "ありがとうございます。"
+    ],
+    "answer": 1,
+    "why": "もう一度 means “one more time”. Thanking the driver is courteous, but you still need the direction."
+  },
+  "listen": {
+    "line": 0,
+    "prompt": "You hear the name of your town. What should you do next?",
+    "options": [
+      "Stay off and check the bus the driver points to.",
+      "Board here before the doors close.",
+      "Wait for the driver to ask your name."
+    ],
+    "answer": 0,
+    "why": "いいえ rules this bus out. The driver says the one for Aobane is over there. The gesture helps you find it."
+  },
+  "speak": {
+    "prompt": "You hear “no” but miss the gesture. Ask politely for a repeat. After あちらです, turn to the other driver and check the destination.",
+    "model": 1,
+    "check": "Did you ask for the repetition before moving? At the second bus, did you ask 青羽行きですか and wait for an answer?",
+    "models": [
+      1,
+      3
+    ]
+  },
+  "patternLine": 2
+}

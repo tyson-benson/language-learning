@@ -36,7 +36,9 @@ function fixture(mode='guest',alter=()=>{},host=stage,backend=api,demoSource='')
   if (worker) {
     const assets = Object.keys(files).filter(path=>path!==worker && !path.startsWith('profile-redirect'))
       .map(path=>({path,url:path,group:'shared',sha256:createHash('sha256').update(files[path]).digest('hex')}))
-    files['travel.json'] = Buffer.from(JSON.stringify({version:1,assets,worker}))
+    const lessons = [{id:'two-beats',title:'Two beats',path:'lessons/two-beats/'}]
+    const revision = createHash('sha256').update(JSON.stringify([lessons,assets])).digest('hex')
+    files['travel.json'] = Buffer.from(JSON.stringify({version:2,assets,worker,lessons,revision}))
   }
   files['staticwebapp.config.json'] = Buffer.from(JSON.stringify({globalHeaders:standard}))
   const options = {
@@ -91,7 +93,13 @@ test('rejects wrong modes, foreign targets and stale or tampered local bundles b
     ['journal',fixture('journal'),files=>{delete files['travel.json']}],
     ['journal',fixture('journal'),files=>{
       const pack = JSON.parse(files['travel.json'])
+      pack.lessons[0].id = 'replaced'
+      files['travel.json'] = Buffer.from(JSON.stringify(pack))
+    }],
+    ['journal',fixture('journal'),files=>{
+      const pack = JSON.parse(files['travel.json'])
       pack.assets.push({path:callback,url:callback})
+      pack.revision = createHash('sha256').update(JSON.stringify([pack.lessons,pack.assets])).digest('hex')
       files['travel.json'] = Buffer.from(JSON.stringify(pack))
     }],
     ['journal',fixture('journal'),files=>{files[Object.keys(files).find(f=>f.startsWith('account-boot-'))]=Buffer.from('stale')}],

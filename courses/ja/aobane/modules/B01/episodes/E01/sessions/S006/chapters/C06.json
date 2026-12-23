@@ -1,0 +1,551 @@
+{
+  "id": "C06",
+  "topics": [
+    "clarification",
+    "requests",
+    "fillers"
+  ],
+  "way": "repeat",
+  "title": "Wait for the reply",
+  "summary": "Leave space for the answer before moving a badge.",
+  "file": "06-speak.mp3",
+  "duration": 26.37,
+  "audioRevision": "8edff13ddcbd",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "Take Emi’s place. You’ve missed the name. What do you say?",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 4.05,
+      "model": "intro-0",
+      "timings": {
+        "clear": [
+          [
+            120,
+            916
+          ],
+          [
+            1292,
+            1551
+          ],
+          [
+            1551,
+            1895
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            1095
+          ],
+          [
+            1590,
+            1980
+          ],
+          [
+            1980,
+            2390
+          ]
+        ],
+        "natural": [
+          [
+            22,
+            555
+          ],
+          [
+            835,
+            1040
+          ],
+          [
+            1040,
+            1380
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "こ"
+        ],
+        [
+          235,
+          "ん"
+        ],
+        [
+          430,
+          "に"
+        ],
+        [
+          625,
+          "ち"
+        ],
+        [
+          820,
+          "は"
+        ],
+        [
+          1015,
+          null
+        ],
+        [
+          1510,
+          "レ"
+        ],
+        [
+          1705,
+          "ン"
+        ],
+        [
+          1900,
+          "で"
+        ],
+        [
+          2105,
+          "す"
+        ],
+        [
+          2310,
+          null
+        ]
+      ],
+      "who": "Ren",
+      "text": "こんにちは。レンです。",
+      "reading": "Konnichiwa. Ren desu.",
+      "id": "Q002"
+    },
+    {
+      "who": "Your turn",
+      "text": "Request a repeat.",
+      "id": "Q003",
+      "at": 5.875
+    },
+    {
+      "at": 11.875,
+      "model": "intro-13",
+      "who": "Ren",
+      "text": "はい、レンです。",
+      "reading": "Hai, Ren desu.",
+      "timings": {
+        "natural": [
+          [
+            100,
+            321
+          ],
+          [
+            641,
+            863
+          ],
+          [
+            863,
+            1235
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            480
+          ],
+          [
+            1165,
+            1493
+          ],
+          [
+            1493,
+            1860
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            495
+          ],
+          [
+            1120,
+            1556
+          ],
+          [
+            1556,
+            1945
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "は"
+        ],
+        [
+          255,
+          "い"
+        ],
+        [
+          415,
+          null
+        ],
+        [
+          1040,
+          "レ"
+        ],
+        [
+          1280,
+          "ン"
+        ],
+        [
+          1476,
+          "で"
+        ],
+        [
+          1600,
+          "す"
+        ],
+        [
+          1865,
+          null
+        ]
+      ],
+      "id": "Q004"
+    },
+    {
+      "who": "Tom",
+      "text": "Now I know which badge to reach for. Can you give the shorter reply yourself?",
+      "id": "Q005",
+      "at": 13.499
+    },
+    {
+      "at": 17.619,
+      "model": "intro-12",
+      "who": "Emi",
+      "text": "すみません。もう一度お願いします。",
+      "reading": "Sumimasen. Mō ichido onegai shimasu.",
+      "timings": {
+        "natural": [
+          [
+            100,
+            1192
+          ],
+          [
+            1272,
+            1477
+          ],
+          [
+            1477,
+            1807
+          ],
+          [
+            1807,
+            2737
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            1368
+          ],
+          [
+            1814,
+            2049
+          ],
+          [
+            2049,
+            2757
+          ],
+          [
+            2914,
+            3884
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            1240
+          ],
+          [
+            1910,
+            2140
+          ],
+          [
+            2140,
+            2875
+          ],
+          [
+            3170,
+            4260
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "す"
+        ],
+        [
+          260,
+          "み"
+        ],
+        [
+          460,
+          "ま"
+        ],
+        [
+          640,
+          "せ"
+        ],
+        [
+          910,
+          "ん"
+        ],
+        [
+          1160,
+          null
+        ],
+        [
+          1830,
+          "も"
+        ],
+        [
+          1950,
+          "う"
+        ],
+        [
+          2060,
+          "い"
+        ],
+        [
+          2320,
+          "ち"
+        ],
+        [
+          2500,
+          "ど"
+        ],
+        [
+          2795,
+          null
+        ],
+        [
+          3090,
+          "お"
+        ],
+        [
+          3190,
+          "ね"
+        ],
+        [
+          3370,
+          "が"
+        ],
+        [
+          3490,
+          "い"
+        ],
+        [
+          3580,
+          "し"
+        ],
+        [
+          3720,
+          "ま"
+        ],
+        [
+          3930,
+          "す"
+        ],
+        [
+          4180,
+          null
+        ]
+      ],
+      "id": "Q006"
+    },
+    {
+      "who": "Your turn",
+      "text": "Answer as Ren.",
+      "id": "Q007",
+      "at": 20.746
+    },
+    {
+      "at": 24.746,
+      "model": "intro-13",
+      "who": "Ren",
+      "text": "はい、レンです。",
+      "reading": "Hai, Ren desu.",
+      "timings": {
+        "natural": [
+          [
+            100,
+            321
+          ],
+          [
+            641,
+            863
+          ],
+          [
+            863,
+            1235
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            480
+          ],
+          [
+            1165,
+            1493
+          ],
+          [
+            1493,
+            1860
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            495
+          ],
+          [
+            1120,
+            1556
+          ],
+          [
+            1556,
+            1945
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "は"
+        ],
+        [
+          255,
+          "い"
+        ],
+        [
+          415,
+          null
+        ],
+        [
+          1040,
+          "レ"
+        ],
+        [
+          1280,
+          "ン"
+        ],
+        [
+          1476,
+          "で"
+        ],
+        [
+          1600,
+          "す"
+        ],
+        [
+          1865,
+          null
+        ]
+      ],
+      "id": "Q008"
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.ellie",
+      "at": 0,
+      "alt": "Ellie holds up two fingers as she counts the beats of Ren’s name."
+    },
+    {
+      "art": "station.noise",
+      "at": 4.05,
+      "alt": "Emi cups her ear as Ren speaks and a red and cream bus pulls up behind them."
+    },
+    {
+      "art": "station.turn",
+      "at": 5.875,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.ren",
+      "at": 11.875,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.tom",
+      "at": 13.499,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.emi",
+      "at": 17.619,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.turn",
+      "at": 20.746,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.ren",
+      "at": 24.746,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "06-speak-clear.mp3",
+      "duration": 29.779,
+      "audioRevision": "aedbee16e369",
+      "at": [
+        0.16,
+        4.05,
+        6.495,
+        12.495,
+        14.875,
+        18.995,
+        23.399,
+        27.399
+      ]
+    },
+    "practice": {
+      "file": "06-speak-practice.mp3",
+      "duration": 31.62,
+      "audioRevision": "c0cf8adb4a7e",
+      "at": [
+        0.16,
+        4.05,
+        7.19,
+        13.19,
+        15.855,
+        19.975,
+        24.955,
+        28.955
+      ]
+    },
+    "guided": {
+      "file": "06-speak-guided.mp3",
+      "duration": 28.403,
+      "audioRevision": "e11595537f9c",
+      "at": [
+        0.16,
+        4.05,
+        5.875,
+        11.875,
+        14.255,
+        18.375,
+        22.779,
+        26.779
+      ],
+      "takes": [
+        "natural",
+        "clear",
+        "clear",
+        "natural"
+      ]
+    }
+  }
+}

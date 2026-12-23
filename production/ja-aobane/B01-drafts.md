@@ -10,7 +10,7 @@ One module and five episode briefs. Each checklist is a starting point for its o
 
 Module 1 · Transport
 
-Target **20 h** · Partial at planning · about 55 min
+Target **20 h** · Partial at planning · about 1 h 45 min
 
 Estimate at issue creation. Recalculate when the route changes. Count only the standard learner route. Keep optional study separate.
 
@@ -24,11 +24,11 @@ At the station you meet Ren, a transport worker. Two buses are leaving and only 
 
 ### Episodes
 
-- B01-E01 · A voice at the station · 4 h target · about 50 min
-- B01-E02 · The name on the sign · 4 h target · No timed material yet
-- B01-E03 · Is this the right bus? · 4 h target · about 4 min
-- B01-E04 · When the answer is no · 4 h target · No timed material yet
-- B01-E05 · A different destination · 4 h target · No timed material yet
+- B01-E01 · A voice at the station · 4 h target · about 1 h 15 min
+- B01-E02 · The name on the sign · 4 h target · about 6 min
+- B01-E03 · Is this the right bus? · 4 h target · about 7 min
+- B01-E04 · When the answer is no · 4 h target · about 7 min
+- B01-E05 · A different destination · 4 h target · about 15 min
 
 ### Module learning objectives
 
@@ -98,7 +98,7 @@ Record the reviewer, change link, time breakdown, target variance, live URL and 
 
 Parent module **B01 · The bus to Aobane**
 
-Target **4 h** · Partial at planning · about 50 min
+Target **4 h** · Partial at planning · about 1 h 15 min
 
 Estimate at issue creation. Recalculate when the route changes. Count only the standard learner route. Keep optional study separate.
 
@@ -126,16 +126,16 @@ Model for teaching or debrief · こんにちは。れんです。 — Hello. I�
 ### Playable sessions
 
 - B01-01 · Meet Ren · 7 min
-- B01-02 · Five vowels · 5 min
-- B01-03 · Two beats · 3 min
-- B01-04 · A second voice · 3 min
-- B01-05 · Names in print · 3 min
-- B01-06 · Listen across noise · 4 min
-- B01-07 · Swap roles · 5 min
-- B01-08 · Arrivals desk · 4 min
+- B01-02 · Five vowels · 8 min
+- B01-03 · Two beats · 6 min
+- B01-04 · A second voice · 6 min
+- B01-05 · Names in print · 6 min
+- B01-06 · Listen across noise · 7 min
+- B01-07 · Swap roles · 7 min
+- B01-08 · Arrivals desk · 7 min
 - B01-09 · The badge mix-up · 20 min
 
-Natural scene and Guided examples, including the final natural replay. One additional Clear replay. Embedded answer windows count only inside the audio. Practice only. No audio lesson or Clear replay credited.
+Natural scene and Guided examples, including the final natural replay. One additional Clear replay. Embedded answer windows count only inside the audio.
 
 ### Production checklist
 
@@ -201,9 +201,9 @@ Record the reviewer, change link, time breakdown, target variance, live URL and 
 
 Parent module **B01 · The bus to Aobane**
 
-Target **4 h** · Outlined at planning · No timed material yet
+Target **4 h** · Partial at planning · about 6 min
 
-Count only the standard learner route. Keep optional study separate.
+Estimate at issue creation. Recalculate when the route changes. Count only the standard learner route. Keep optional study separate.
 
 ### Story and outcome
 
@@ -225,6 +225,12 @@ Model for teaching or debrief · すみません。バス乗り場はどこで�
 - **Language** · Use 〜です, 〜ですか and fixed replies. Count beats in names and hear long vowels.
 - **Script** · Start with あいうえお and the kana in れん and あおばね. Match 青羽行き to あおばねゆき on a bus display.
 - **Foundations** · Greetings and names, Beats and long vowels, Station signs, Filler words and pauses
+
+### Playable sessions
+
+- B01-E02-S001 · The name on the sign · 6 min
+
+Natural scene and Guided examples, including the final natural replay. One additional Clear replay. Embedded answer windows count only inside the audio.
 
 ### Production checklist
 
@@ -290,7 +296,7 @@ Record the reviewer, change link, time breakdown, target variance, live URL and 
 
 Parent module **B01 · The bus to Aobane**
 
-Target **4 h** · Partial at planning · about 4 min
+Target **4 h** · Partial at planning · about 7 min
 
 Estimate at issue creation. Recalculate when the route changes. Count only the standard learner route. Keep optional study separate.
 
@@ -317,9 +323,9 @@ Model for teaching or debrief · すみません。青羽行きですか。は�
 
 ### Playable sessions
 
-- B01 · The bus to Aobane · 4 min
+- B01 · The bus to Aobane · 7 min
 
-Practice only. No audio lesson or Clear replay credited.
+Natural scene and Guided examples, including the final natural replay. One additional Clear replay. Embedded answer windows count only inside the audio.
 
 ### Production checklist
 
@@ -385,9 +391,9 @@ Record the reviewer, change link, time breakdown, target variance, live URL and 
 
 Parent module **B01 · The bus to Aobane**
 
-Target **4 h** · Outlined at planning · No timed material yet
+Target **4 h** · Partial at planning · about 7 min
 
-Count only the standard learner route. Keep optional study separate.
+Estimate at issue creation. Recalculate when the route changes. Count only the standard learner route. Keep optional study separate.
 
 ### Story and outcome
 
@@ -409,6 +415,12 @@ Model for teaching or debrief · もう一度お願いします。 — Could you
 - **Language** · Use 〜です, 〜ですか and fixed replies. Count beats in names and hear long vowels.
 - **Script** · Start with あいうえお and the kana in れん and あおばね. Match 青羽行き to あおばねゆき on a bus display.
 - **Foundations** · Greetings and names, Beats and long vowels, Station signs, Filler words and pauses
+
+### Playable sessions
+
+- B01-E04-S001 · When the answer is no · 7 min
+
+Natural scene and Guided examples, including the final natural replay. One additional Clear replay. Embedded answer windows count only inside the audio.
 
 ### Production checklist
 
@@ -474,9 +486,9 @@ Record the reviewer, change link, time breakdown, target variance, live URL and 
 
 Parent module **B01 · The bus to Aobane**
 
-Target **4 h** · Outlined at planning · No timed material yet
+Target **4 h** · Partial at planning · about 15 min
 
-Count only the standard learner route. Keep optional study separate.
+Estimate at issue creation. Recalculate when the route changes. Count only the standard learner route. Keep optional study separate.
 
 ### Story and outcome
 
@@ -498,6 +510,12 @@ Model for teaching or debrief · 桜台行きですか。 — Is this bus for Sa
 - **Language** · Use 〜です, 〜ですか and fixed replies. Count beats in names and hear long vowels.
 - **Script** · Start with あいうえお and the kana in れん and あおばね. Match 青羽行き to あおばねゆき on a bus display.
 - **Foundations** · Greetings and names, Beats and long vowels, Station signs, Filler words and pauses
+
+### Playable sessions
+
+- B01-E05-S001 · A different destination · 15 min
+
+Natural scene and Guided examples, including the final natural replay. One additional Clear replay. Embedded answer windows count only inside the audio.
 
 ### Production checklist
 

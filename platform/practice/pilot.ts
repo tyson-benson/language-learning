@@ -18,11 +18,12 @@ type Reply = {
   criteria: readonly string[]
 }
 type Result = {correct: boolean; message: string}
+type LessonAction = {label: string; open(): void}
 type Activity =
   | {kind:'expression'; speaker: string; phrase: string; about: string; romaji?: string; notice: string; ways: PracticeReferences}
   | {kind:'quiz'; question: Quiz; reply?: string}
   | {kind:'speaking'; prompt: string; model: string}
-  | {kind:'complete'; summary: string; checkpoint: string}
+  | {kind:'complete'; summary: string; checkpoint: string; next?: LessonAction}
 
 export interface PilotApi {
   level: string
@@ -32,6 +33,7 @@ export interface PilotApi {
   title: string
   subtitle: string
   step: number
+  audio?: LessonAction
   activity: Activity
   links: PracticeReferences
   leave(): void

@@ -1,0 +1,321 @@
+{
+  "id": "C02",
+  "topics": [
+    "names",
+    "questions"
+  ],
+  "way": "hello",
+  "title": "At the counter",
+  "summary": "Count the hellos and the names separately.",
+  "file": "02-scene.mp3",
+  "duration": 9.97,
+  "audioRevision": "f24710012ffc",
+  "cues": [
+    {
+      "at": 1.42,
+      "who": "Emi",
+      "text": "こんにちは。",
+      "reading": "Konnichiwa.",
+      "model": "emiHello",
+      "timings": {
+        "natural": [
+          [
+            85,
+            825
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            1320
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1710
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "こ"
+        ],
+        [
+          305,
+          "ん"
+        ],
+        [
+          620,
+          "に"
+        ],
+        [
+          1005,
+          "ち"
+        ],
+        [
+          1280,
+          "は"
+        ],
+        [
+          1630,
+          null
+        ]
+      ],
+      "id": "Q001"
+    },
+    {
+      "at": 2.69,
+      "model": "intro-0",
+      "timings": {
+        "clear": [
+          [
+            120,
+            916
+          ],
+          [
+            1292,
+            1551
+          ],
+          [
+            1551,
+            1895
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            1095
+          ],
+          [
+            1590,
+            1980
+          ],
+          [
+            1980,
+            2390
+          ]
+        ],
+        "natural": [
+          [
+            22,
+            555
+          ],
+          [
+            835,
+            1040
+          ],
+          [
+            1040,
+            1380
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "こ"
+        ],
+        [
+          235,
+          "ん"
+        ],
+        [
+          430,
+          "に"
+        ],
+        [
+          625,
+          "ち"
+        ],
+        [
+          820,
+          "は"
+        ],
+        [
+          1015,
+          null
+        ],
+        [
+          1510,
+          "レ"
+        ],
+        [
+          1705,
+          "ン"
+        ],
+        [
+          1900,
+          "で"
+        ],
+        [
+          2105,
+          "す"
+        ],
+        [
+          2310,
+          null
+        ]
+      ],
+      "who": "Ren",
+      "text": "こんにちは。レンです。",
+      "reading": "Konnichiwa. Ren desu.",
+      "id": "Q002"
+    },
+    {
+      "at": 4.515,
+      "model": "intro-9",
+      "who": "Emi",
+      "text": "こんにちは。えみです。",
+      "reading": "Konnichiwa. Emi desu.",
+      "timings": {
+        "natural": [
+          [
+            55,
+            708
+          ],
+          [
+            912,
+            1150
+          ],
+          [
+            1150,
+            1530
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            1320
+          ],
+          [
+            1650,
+            2060
+          ],
+          [
+            2060,
+            2555
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1710
+          ],
+          [
+            2040,
+            2640
+          ],
+          [
+            2975,
+            3520
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "こ"
+        ],
+        [
+          305,
+          "ん"
+        ],
+        [
+          620,
+          "に"
+        ],
+        [
+          1005,
+          "ち"
+        ],
+        [
+          1280,
+          "は"
+        ],
+        [
+          1630,
+          null
+        ],
+        [
+          1960,
+          "え"
+        ],
+        [
+          2145,
+          "み"
+        ],
+        [
+          2560,
+          null
+        ],
+        [
+          2895,
+          "で"
+        ],
+        [
+          3090,
+          "す"
+        ],
+        [
+          3440,
+          null
+        ]
+      ],
+      "id": "Q003"
+    },
+    {
+      "who": "Your turn",
+      "text": "How many hellos? How many names?",
+      "id": "Q004",
+      "at": 6.47
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.coffee",
+      "at": 0,
+      "alt": "Emi greets you as she sets down a tray with two cups of coffee."
+    },
+    {
+      "art": "station.ren",
+      "at": 2.69,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.emi",
+      "at": 4.515,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.turn",
+      "at": 6.47,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "02-scene-clear.mp3",
+      "duration": 12.34,
+      "audioRevision": "837cf3d6f955",
+      "at": [
+        1.42,
+        3.29,
+        5.735,
+        8.84
+      ]
+    },
+    "practice": {
+      "file": "02-scene-practice.mp3",
+      "duration": 14.8,
+      "audioRevision": "ea69c766a5ed",
+      "at": [
+        1.42,
+        3.88,
+        7.02,
+        11.3
+      ]
+    }
+  }
+}

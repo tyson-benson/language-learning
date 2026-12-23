@@ -1,0 +1,50 @@
+{
+  "id": "C01",
+  "topics": [
+    "scripts",
+    "katakana"
+  ],
+  "way": "confirm",
+  "title": "Under the tray",
+  "summary": "Follow two names from paper to print.",
+  "file": "01-opening.mp3",
+  "duration": 16.2,
+  "audioRevision": "03457957bf32",
+  "cues": [
+    {
+      "who": "Tom",
+      "text": "I’ve found the slip under the tray. There are two names on it, but neither looks quite like the printing on the spare badges.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "who": "Ellie",
+      "text": "They’re copies for the welcome desk. Emi knows Ren. She’s showing us how to check a badge before handing it over.",
+      "id": "Q002",
+      "at": 7.47
+    },
+    {
+      "who": "Tom",
+      "text": "So which name is she checking?",
+      "id": "Q003",
+      "at": 13.95
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.print",
+      "at": 0,
+      "alt": "The handwritten list reads れん and えみ beside matching printed badges レン and エミ."
+    },
+    {
+      "art": "station.meet",
+      "at": 7.47,
+      "alt": "Emi bows slightly and Ren smiles in greeting beside the bus map."
+    },
+    {
+      "art": "station.tom",
+      "at": 13.95,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    }
+  ]
+}

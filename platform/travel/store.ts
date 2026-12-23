@@ -1,4 +1,4 @@
-import {cacheName, currentKey, fileKey, filesFor, lessons, pendingKey,
+import {cacheName, currentKey, fileKey, filesFor, catalogue, revisionData, pendingKey,
   type Asset, type Installed, type Lesson, type Manifest} from './contract.ts'
 import {accountFile, journalTravel, localFile, publicBlob} from './public.ts'
 
@@ -15,9 +15,20 @@ async function hash(bytes: ArrayBuffer) {
   return Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('')
 }
 
-export async function validateManifest(manifest: Manifest, journal = journalTravel) {
-  if (manifest?.version !== 1 || manifest.course !== 'ja-aobane' ||
+export async function validateManifest(manifest: Manifest, journal = journalTravel, installed?: readonly Lesson[]) {
+  if ((manifest?.version !== 2 && !(installed && manifest?.version === 1)) || manifest.course !== 'ja-aobane' ||
       typeof manifest.worker !== 'string' || !workerName.test(manifest.worker) || !Array.isArray(manifest.assets)) throw damaged()
+  const lessons = catalogue(manifest)
+  if (!Array.isArray(lessons) || !lessons.length) throw damaged()
+  const ids = new Set<string>()
+  for (const lesson of lessons) {
+    if (typeof lesson?.id !== 'string' || !/^[a-z0-9-]+$/.test(lesson.id) ||
+        ['all','shared'].includes(lesson.id) || ids.has(lesson.id) ||
+        typeof lesson.title !== 'string' || !lesson.title.trim() ||
+        typeof lesson.path !== 'string' || !/^lessons\/[a-z0-9-]+\/$/.test(lesson.path)) throw damaged()
+    ids.add(lesson.id)
+  }
+  if (installed && !installed.every(id=>ids.has(id))) throw damaged()
   const paths = new Map<string, Asset>()
   const hashes = new Map<string, Asset>()
   for (const file of manifest.assets) {
@@ -25,7 +36,7 @@ export async function validateManifest(manifest: Manifest, journal = journalTrav
         typeof file.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(file.sha256) ||
         typeof file.url !== 'string' || file.url !== file.path && !publicBlob(file.url, file.path, file.sha256) ||
         !Number.isSafeInteger(file.bytes) || file.bytes <= 0 ||
-        file.group !== 'shared' && !lessons.includes(file.group)) throw damaged()
+        file.group !== 'shared' && !ids.has(file.group)) throw damaged()
     const other = hashes.get(file.sha256)
     if (other && (file.bytes !== other.bytes || contentType(file) !== contentType(other))) throw damaged()
     paths.set(file.path, file)
@@ -38,9 +49,10 @@ export async function validateManifest(manifest: Manifest, journal = journalTrav
         shell.some(file => file.group !== 'shared' || file.path !== file.url)) throw damaged()
   }
   if (paths.get('index.html')?.group !== 'shared' ||
-      !lessons.every(pack => manifest.assets.some(file => (file.group === pack || file.group === 'shared') &&
-        file.path.startsWith('courses/ja/aobane/lessons/' + pack + '/') && file.path.endsWith('.mp3'))) ||
-      await hash(new TextEncoder().encode(JSON.stringify(manifest.assets)).buffer) !== manifest.revision) throw damaged()
+      !lessons.every(({id,path}) => (manifest.version === 1 && !installed?.includes(id)) ||
+        manifest.assets.some(file => (file.group === id || file.group === 'shared') &&
+          file.path.startsWith('courses/ja/aobane/' + path) && file.path.endsWith('.mp3'))) ||
+      await hash(new TextEncoder().encode(revisionData(manifest)).buffer) !== manifest.revision) throw damaged()
 }
 
 async function download(url: string, signal?: AbortSignal) {
@@ -62,8 +74,10 @@ export async function read(key: string): Promise<Installed | null> {
   if (!response) return null
   try {
     const saved: Installed = await response.json()
-    if (!Array.isArray(saved?.packs) || !saved.packs.length || !saved.packs.every(pack => lessons.includes(pack))) return null
-    await validateManifest(saved.manifest)
+    if (!Array.isArray(saved?.packs) || !saved.packs.length || new Set(saved.packs).size !== saved.packs.length) return null
+    // A verified older edition predates newly added packs. Keep it playable
+    // while downloading its replacement, which must cover the full catalogue.
+    await validateManifest(saved.manifest, journalTravel, saved.packs)
     return saved
   } catch (error) {
     // Unusable metadata must not block a fresh download or removal.
@@ -139,11 +153,17 @@ export async function readTravel(verify = false) {
 
 const size = (files: Asset[]) => files.reduce((sum, file) => sum + file.bytes, 0)
 
-export async function estimate(manifest: Manifest, packs: Lesson[], invalid = new Set<string>()) {
-  const current = await read(currentKey)
+// All download offers on a panel share the same cache snapshot. Scanning the
+// browser's complete cache once per lesson can stall an expanded catalogue.
+export async function estimates(manifest: Manifest, current: Installed | null, invalid: Set<string>) {
   const keys = await present()
-  return size(unique(manifest, [...current?.packs ?? [], ...packs])
+  return (packs: Lesson[]) => size(unique(manifest, [...current?.packs ?? [], ...packs])
     .filter(file => invalid.has(fileKey(file)) || !keys.has(fileKey(file))))
+}
+
+export async function estimate(manifest: Manifest, packs: Lesson[], invalid = new Set<string>()) {
+  const bytes = await estimates(manifest, await read(currentKey), invalid)
+  return bytes(packs)
 }
 
 async function register(path: string, signal: AbortSignal) {
@@ -225,8 +245,9 @@ export function install(manifest: Manifest, packs: Lesson[], signal: AbortSignal
     signal.throwIfAborted()
     await validateManifest(manifest)
     const current = await read(currentKey)
-    const selected = lessons.filter(pack => packs.includes(pack) || current?.packs.includes(pack))
-    if (!selected.length) throw damaged()
+    const requested = new Set([...current?.packs ?? [], ...packs])
+    const selected = catalogue(manifest).map(lesson=>lesson.id).filter(id=>requested.has(id))
+    if (!selected.length || requested.size !== selected.length) throw damaged()
     const target = {manifest, packs:selected}
     const files = unique(manifest, selected)
     const space = await available()

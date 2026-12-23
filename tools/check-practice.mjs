@@ -1,3 +1,4 @@
+import {referenceTimes,referencePractice} from './check-course-fixtures.mjs'
 import assert from 'node:assert/strict'
 import {mkdir, writeFile} from 'node:fs/promises'
 
@@ -54,6 +55,7 @@ export async function checkPractice(browser,engine,base,serveMedia, classicBase 
   }
   async function compare(step,widths=[390,1280]) {
     await both(rendered)
+    if (!reference && family==='arrival' && step!=='menu') await referencePractice(pages[0].page)
     for (const width of widths) {
       const name = 'practice-'+family+'-'+step+'-'+width
       const [classic,angular] = await both(async (page,view)=>{
@@ -196,6 +198,7 @@ export async function checkPractice(browser,engine,base,serveMedia, classicBase 
     })
 
     // Visit the session menu and launch the next package through its audio lesson.
+    if (!reference) await referenceTimes(pages[0].page)
     await button('All sessions')
     await both(async page=>assert.match(await page.locator('.ar-route .ar-finished').innerText(),/Swap roles/))
     await compare('menu')

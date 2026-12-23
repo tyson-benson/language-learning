@@ -1,0 +1,312 @@
+{
+  "id": "C04",
+  "topics": [
+    "names",
+    "vowels"
+  ],
+  "way": "who",
+  "title": "The new voice",
+  "summary": "Catch the visitor’s own name.",
+  "file": "04-listen.mp3",
+  "duration": 22.54,
+  "audioRevision": "75aa1cb97d86",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "Haru introduces himself with the same pattern you know. Catch the two beats between the greeting and the ending.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 6.82,
+      "model": "intro-16",
+      "timings": {
+        "clear": [
+          [
+            120,
+            820
+          ],
+          [
+            1137,
+            1392
+          ],
+          [
+            1392,
+            1682
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            891
+          ],
+          [
+            1451,
+            1741
+          ],
+          [
+            1741,
+            2061
+          ]
+        ],
+        "natural": [
+          [
+            36,
+            590
+          ],
+          [
+            853,
+            1048
+          ],
+          [
+            1048,
+            1405
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "こ"
+        ],
+        [
+          194,
+          "ん"
+        ],
+        [
+          348,
+          "に"
+        ],
+        [
+          503,
+          "ち"
+        ],
+        [
+          657,
+          "は"
+        ],
+        [
+          811,
+          null
+        ],
+        [
+          1371,
+          "は"
+        ],
+        [
+          1516,
+          "る"
+        ],
+        [
+          1661,
+          "で"
+        ],
+        [
+          1821,
+          "す"
+        ],
+        [
+          1981,
+          null
+        ]
+      ],
+      "who": "Haru",
+      "text": "こんにちは。はるです。",
+      "reading": "Konnichiwa. Haru desu.",
+      "id": "Q002"
+    },
+    {
+      "who": "Your turn",
+      "text": "Say the visitor’s name.",
+      "id": "Q003",
+      "at": 8.67
+    },
+    {
+      "at": 11.37,
+      "model": "intro-16",
+      "timings": {
+        "clear": [
+          [
+            120,
+            820
+          ],
+          [
+            1137,
+            1392
+          ],
+          [
+            1392,
+            1682
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            891
+          ],
+          [
+            1451,
+            1741
+          ],
+          [
+            1741,
+            2061
+          ]
+        ],
+        "natural": [
+          [
+            36,
+            590
+          ],
+          [
+            853,
+            1048
+          ],
+          [
+            1048,
+            1405
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "こ"
+        ],
+        [
+          194,
+          "ん"
+        ],
+        [
+          348,
+          "に"
+        ],
+        [
+          503,
+          "ち"
+        ],
+        [
+          657,
+          "は"
+        ],
+        [
+          811,
+          null
+        ],
+        [
+          1371,
+          "は"
+        ],
+        [
+          1516,
+          "る"
+        ],
+        [
+          1661,
+          "で"
+        ],
+        [
+          1821,
+          "す"
+        ],
+        [
+          1981,
+          null
+        ]
+      ],
+      "who": "Haru",
+      "text": "こんにちは。はるです。",
+      "reading": "Konnichiwa. Haru desu.",
+      "id": "Q004"
+    },
+    {
+      "who": "Tom",
+      "text": "Haru. Now I’ll greet him back with my own name. You try first.",
+      "id": "Q005",
+      "at": 13.22
+    },
+    {
+      "who": "Your turn",
+      "text": "Greet Haru and introduce yourself.",
+      "id": "Q006",
+      "at": 17.44
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.ellie",
+      "at": 0,
+      "alt": "Ellie holds up two fingers as she counts the beats of Ren’s name."
+    },
+    {
+      "art": "station.haru",
+      "at": 6.82,
+      "alt": "Haru arrives at the welcome desk with headphones around his neck, a microphone and a notebook."
+    },
+    {
+      "art": "station.turn",
+      "at": 8.67,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.haru",
+      "at": 11.37,
+      "alt": "Haru arrives at the welcome desk with headphones around his neck, a microphone and a notebook."
+    },
+    {
+      "art": "station.tom",
+      "at": 13.22,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.turn",
+      "at": 17.44,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "04-listen-clear.mp3",
+      "duration": 23.304,
+      "audioRevision": "de55a539a7d4",
+      "at": [
+        0.16,
+        6.82,
+        9.052,
+        11.752,
+        13.984,
+        18.204
+      ]
+    },
+    "practice": {
+      "file": "04-listen-practice.mp3",
+      "duration": 24.462,
+      "audioRevision": "fdb14a6eae4b",
+      "at": [
+        0.16,
+        6.82,
+        9.631,
+        12.331,
+        15.142,
+        19.362
+      ]
+    },
+    "guided": {
+      "file": "04-listen-guided.mp3",
+      "duration": 23.883,
+      "audioRevision": "b480511cf377",
+      "at": [
+        0.16,
+        6.82,
+        9.052,
+        11.752,
+        14.563,
+        18.783
+      ],
+      "takes": [
+        "clear",
+        "practice"
+      ]
+    }
+  }
+}

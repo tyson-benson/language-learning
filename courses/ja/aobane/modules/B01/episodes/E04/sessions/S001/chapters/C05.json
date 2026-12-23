@@ -1,0 +1,401 @@
+{
+  "id": "C05",
+  "topics": [
+    "directions",
+    "clarification",
+    "requests"
+  ],
+  "way": "B01-4",
+  "title": "Where is over there?",
+  "summary": "Separate the place name from the direction.",
+  "file": "05-notice.mp3",
+  "duration": 18.435,
+  "audioRevision": "35d8fb8a214c",
+  "cues": [
+    {
+      "who": "Tom",
+      "text": "The driver’s hand is moving away from us. Which bit of the reply goes with that gesture?",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 5.18,
+      "who": "Bus driver",
+      "text": "いいえ。青羽行きはあちらです。",
+      "reading": "Iie. Aobane-yuki wa achira desu.",
+      "model": "bus-no",
+      "timings": {
+        "natural": [
+          [
+            110,
+            638
+          ],
+          [
+            1267,
+            1754
+          ],
+          [
+            1754,
+            2009
+          ],
+          [
+            2009,
+            2242
+          ],
+          [
+            2319,
+            2644
+          ],
+          [
+            2644,
+            2945
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            715
+          ],
+          [
+            1460,
+            1961
+          ],
+          [
+            1961,
+            2373
+          ],
+          [
+            2373,
+            2598
+          ],
+          [
+            2840,
+            3292
+          ],
+          [
+            3292,
+            3632
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            752
+          ],
+          [
+            1444,
+            1960
+          ],
+          [
+            1960,
+            2282
+          ],
+          [
+            2282,
+            2543
+          ],
+          [
+            2742,
+            3170
+          ],
+          [
+            3170,
+            3545
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "い"
+        ],
+        [
+          177,
+          "い"
+        ],
+        [
+          381,
+          "え"
+        ],
+        [
+          672,
+          null
+        ],
+        [
+          1364,
+          "あ"
+        ],
+        [
+          1486,
+          "お"
+        ],
+        [
+          1650,
+          "ば"
+        ],
+        [
+          1773,
+          "ね"
+        ],
+        [
+          1880,
+          "ゆ"
+        ],
+        [
+          2056,
+          "き"
+        ],
+        [
+          2202,
+          "は"
+        ],
+        [
+          2463,
+          null
+        ],
+        [
+          2662,
+          "あ"
+        ],
+        [
+          2803,
+          "ち"
+        ],
+        [
+          2969,
+          "ら"
+        ],
+        [
+          3090,
+          "で"
+        ],
+        [
+          3224,
+          "す"
+        ],
+        [
+          3465,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "who": "Ellie",
+      "text": "The direction comes at the end. Echo just the short version.",
+      "id": "Q003",
+      "at": 8.545
+    },
+    {
+      "at": 12.495,
+      "who": "Bus driver",
+      "text": "あちらです。",
+      "reading": "Achira desu.",
+      "model": "bus-there",
+      "timings": {
+        "natural": [
+          [
+            110,
+            510
+          ],
+          [
+            510,
+            850
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            579
+          ],
+          [
+            579,
+            1002
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            620
+          ],
+          [
+            620,
+            1012
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "あ"
+        ],
+        [
+          188,
+          "ち"
+        ],
+        [
+          365,
+          "ら"
+        ],
+        [
+          540,
+          "で"
+        ],
+        [
+          664,
+          "す"
+        ],
+        [
+          932,
+          null
+        ]
+      ],
+      "id": "Q004"
+    },
+    {
+      "who": "Your turn",
+      "text": "Say “over there” with a gesture.",
+      "id": "Q005",
+      "at": 13.765
+    },
+    {
+      "at": 17.165,
+      "who": "Bus driver",
+      "text": "あちらです。",
+      "reading": "Achira desu.",
+      "model": "bus-there",
+      "timings": {
+        "natural": [
+          [
+            110,
+            510
+          ],
+          [
+            510,
+            850
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            579
+          ],
+          [
+            579,
+            1002
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            620
+          ],
+          [
+            620,
+            1012
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "あ"
+        ],
+        [
+          188,
+          "ち"
+        ],
+        [
+          365,
+          "ら"
+        ],
+        [
+          540,
+          "で"
+        ],
+        [
+          664,
+          "す"
+        ],
+        [
+          932,
+          null
+        ]
+      ],
+      "id": "Q006"
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.point",
+      "at": 0,
+      "alt": "The driver gestures with an open hand towards another bus across the forecourt."
+    },
+    {
+      "art": "station.bus",
+      "at": 8.545,
+      "alt": "An older driver in a navy cap looks at you from the open bus door."
+    },
+    {
+      "art": "station.point",
+      "at": 12.495,
+      "alt": "The driver gestures with an open hand towards another bus across the forecourt."
+    },
+    {
+      "art": "station.turn",
+      "at": 13.765,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.point",
+      "at": 17.165,
+      "alt": "The driver gestures with an open hand towards another bus across the forecourt."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "05-notice-clear.mp3",
+      "duration": 19.741,
+      "audioRevision": "c8de68cacd6a",
+      "at": [
+        0.16,
+        5.18,
+        9.337,
+        13.287,
+        14.814,
+        18.214
+      ]
+    },
+    "practice": {
+      "file": "05-notice-practice.mp3",
+      "duration": 20.274,
+      "audioRevision": "207ff1524d98",
+      "at": [
+        0.16,
+        5.18,
+        9.45,
+        13.4,
+        15.137,
+        18.537
+      ]
+    },
+    "guided": {
+      "file": "05-notice-guided.mp3",
+      "duration": 19.694,
+      "audioRevision": "65e62b80658d",
+      "at": [
+        0.16,
+        5.18,
+        9.337,
+        13.287,
+        15.024,
+        18.424
+      ],
+      "takes": [
+        "clear",
+        "practice",
+        "natural"
+      ]
+    }
+  }
+}

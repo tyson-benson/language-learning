@@ -1,0 +1,598 @@
+{
+  "id": "C04",
+  "topics": [
+    "signs",
+    "questions",
+    "directions"
+  ],
+  "way": "B01-5",
+  "title": "Check the other decision",
+  "summary": "Recover the instruction before you move.",
+  "file": "04-listen.mp3",
+  "duration": 33.522,
+  "audioRevision": "13eee1051330",
+  "cues": [
+    {
+      "who": "Tom",
+      "text": "On my second trip I heard the place I wanted. I almost stepped aboard.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 4.54,
+      "who": "Ren",
+      "text": "星川行きですか。",
+      "reading": "Hoshikawa-yuki desu ka?",
+      "model": "bus-hoshi",
+      "timings": {
+        "natural": [
+          [
+            110,
+            658
+          ],
+          [
+            658,
+            841
+          ],
+          [
+            841,
+            999
+          ],
+          [
+            1019,
+            1230
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            684
+          ],
+          [
+            684,
+            1013
+          ],
+          [
+            1013,
+            1197
+          ],
+          [
+            1227,
+            1459
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            624
+          ],
+          [
+            624,
+            947
+          ],
+          [
+            947,
+            1125
+          ],
+          [
+            1152,
+            1370
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "ほ"
+        ],
+        [
+          117,
+          "し"
+        ],
+        [
+          305,
+          "か"
+        ],
+        [
+          434,
+          "わ"
+        ],
+        [
+          544,
+          "ゆ"
+        ],
+        [
+          739,
+          "き"
+        ],
+        [
+          867,
+          "で"
+        ],
+        [
+          957,
+          "す"
+        ],
+        [
+          1072,
+          "か"
+        ],
+        [
+          1290,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "at": 6.13,
+      "who": "Ellie",
+      "text": "Is this bus for Hoshikawa?",
+      "translation": "bus-hoshi",
+      "timings": {
+        "english": [
+          [
+            110,
+            230
+          ],
+          [
+            230,
+            670
+          ],
+          [
+            670,
+            835
+          ],
+          [
+            835,
+            1610
+          ]
+        ]
+      },
+      "id": "Q003"
+    },
+    {
+      "at": 8.275,
+      "who": "Dispatcher",
+      "text": "いいえ。星川行きはあちらです。",
+      "reading": "Iie. Hoshikawa-yuki wa achira desu.",
+      "model": "bus-other",
+      "timings": {
+        "natural": [
+          [
+            110,
+            572
+          ],
+          [
+            1140,
+            1573
+          ],
+          [
+            1573,
+            1912
+          ],
+          [
+            1912,
+            2088
+          ],
+          [
+            2088,
+            2456
+          ],
+          [
+            2456,
+            2795
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            688
+          ],
+          [
+            1332,
+            1874
+          ],
+          [
+            1874,
+            2237
+          ],
+          [
+            2237,
+            2574
+          ],
+          [
+            2638,
+            2982
+          ],
+          [
+            2982,
+            3396
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            733
+          ],
+          [
+            1343,
+            1915
+          ],
+          [
+            1915,
+            2298
+          ],
+          [
+            2298,
+            2633
+          ],
+          [
+            2721,
+            3148
+          ],
+          [
+            3148,
+            3537
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "い"
+        ],
+        [
+          208,
+          "い"
+        ],
+        [
+          423,
+          "え"
+        ],
+        [
+          653,
+          null
+        ],
+        [
+          1263,
+          "ほ"
+        ],
+        [
+          1354,
+          "し"
+        ],
+        [
+          1545,
+          "か"
+        ],
+        [
+          1677,
+          "わ"
+        ],
+        [
+          1835,
+          "ゆ"
+        ],
+        [
+          2031,
+          "き"
+        ],
+        [
+          2218,
+          "は"
+        ],
+        [
+          2553,
+          null
+        ],
+        [
+          2641,
+          "あ"
+        ],
+        [
+          2785,
+          "ち"
+        ],
+        [
+          2951,
+          "ら"
+        ],
+        [
+          3068,
+          "で"
+        ],
+        [
+          3201,
+          "す"
+        ],
+        [
+          3457,
+          null
+        ]
+      ],
+      "id": "Q004"
+    },
+    {
+      "at": 11.43,
+      "who": "Tom",
+      "text": "No. The bus for Hoshikawa is over there.",
+      "translation": "bus-other",
+      "timings": {
+        "english": [
+          [
+            110,
+            530
+          ],
+          [
+            770,
+            1190
+          ],
+          [
+            1190,
+            1380
+          ],
+          [
+            1380,
+            2010
+          ],
+          [
+            2010,
+            2180
+          ],
+          [
+            2180,
+            2810
+          ]
+        ]
+      },
+      "id": "Q005"
+    },
+    {
+      "who": "Ellie",
+      "text": "The first word stops you. The last part points you somewhere else. Ask again if you missed the gesture.",
+      "id": "Q006",
+      "at": 14.775
+    },
+    {
+      "who": "Your turn",
+      "text": "Request a repeat.",
+      "id": "Q007",
+      "at": 21.375
+    },
+    {
+      "at": 27.075,
+      "model": "intro-12",
+      "who": "Emi",
+      "text": "すみません。もう一度お願いします。",
+      "reading": "Sumimasen. Mō ichido onegai shimasu.",
+      "timings": {
+        "natural": [
+          [
+            100,
+            1192
+          ],
+          [
+            1272,
+            1477
+          ],
+          [
+            1477,
+            1807
+          ],
+          [
+            1807,
+            2737
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            1368
+          ],
+          [
+            1814,
+            2049
+          ],
+          [
+            2049,
+            2757
+          ],
+          [
+            2914,
+            3884
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            1240
+          ],
+          [
+            1910,
+            2140
+          ],
+          [
+            2140,
+            2875
+          ],
+          [
+            3170,
+            4260
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "す"
+        ],
+        [
+          260,
+          "み"
+        ],
+        [
+          460,
+          "ま"
+        ],
+        [
+          640,
+          "せ"
+        ],
+        [
+          910,
+          "ん"
+        ],
+        [
+          1160,
+          null
+        ],
+        [
+          1830,
+          "も"
+        ],
+        [
+          1950,
+          "う"
+        ],
+        [
+          2060,
+          "い"
+        ],
+        [
+          2320,
+          "ち"
+        ],
+        [
+          2500,
+          "ど"
+        ],
+        [
+          2795,
+          null
+        ],
+        [
+          3090,
+          "お"
+        ],
+        [
+          3190,
+          "ね"
+        ],
+        [
+          3370,
+          "が"
+        ],
+        [
+          3490,
+          "い"
+        ],
+        [
+          3580,
+          "し"
+        ],
+        [
+          3720,
+          "ま"
+        ],
+        [
+          3930,
+          "す"
+        ],
+        [
+          4180,
+          null
+        ]
+      ],
+      "id": "Q008"
+    },
+    {
+      "who": "Ellie",
+      "text": "Follow the direction, then check the other bus for yourself.",
+      "id": "Q009",
+      "at": 30.202
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.tom",
+      "at": 0,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.transfer",
+      "at": 4.54,
+      "alt": "At a different station, two similar buses wait in separate bays. Neither destination is visible from here."
+    },
+    {
+      "art": "station.turn",
+      "at": 21.375,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.emi",
+      "at": 27.075,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.transfer",
+      "at": 30.202,
+      "alt": "At a different station, two similar buses wait in separate bays. Neither destination is visible from here."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "04-listen-clear.mp3",
+      "duration": 35.839,
+      "audioRevision": "e4e502412da8",
+      "at": [
+        0.16,
+        4.54,
+        6.464,
+        8.609,
+        12.47,
+        15.815,
+        22.415,
+        28.115,
+        32.519
+      ]
+    },
+    "practice": {
+      "file": "04-listen-practice.mp3",
+      "duration": 36.867,
+      "audioRevision": "e34cb7ebed00",
+      "at": [
+        0.16,
+        4.54,
+        6.575,
+        8.72,
+        12.922,
+        16.267,
+        22.867,
+        28.567,
+        33.547
+      ]
+    },
+    "guided": {
+      "file": "04-listen-guided.mp3",
+      "duration": 34.799,
+      "audioRevision": "92be71a159f5",
+      "at": [
+        0.16,
+        4.54,
+        6.13,
+        8.275,
+        11.43,
+        14.775,
+        21.375,
+        27.075,
+        31.479
+      ],
+      "takes": [
+        "natural",
+        "natural",
+        "clear"
+      ]
+    }
+  }
+}

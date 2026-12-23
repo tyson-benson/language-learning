@@ -1,0 +1,601 @@
+{
+  "id": "C06",
+  "topics": [
+    "directions",
+    "clarification",
+    "requests"
+  ],
+  "way": "B01-4",
+  "title": "When you miss the gesture",
+  "summary": "Ask for the direction again.",
+  "file": "06-speak.mp3",
+  "duration": 25.298,
+  "audioRevision": "7c90798d34fe",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "Turn away from the picture. You heard the first word, but missed the rest. Ask for another try.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 6.02,
+      "who": "Bus driver",
+      "text": "いいえ。青羽行きはあちらです。",
+      "reading": "Iie. Aobane-yuki wa achira desu.",
+      "model": "bus-no",
+      "timings": {
+        "natural": [
+          [
+            110,
+            638
+          ],
+          [
+            1267,
+            1754
+          ],
+          [
+            1754,
+            2009
+          ],
+          [
+            2009,
+            2242
+          ],
+          [
+            2319,
+            2644
+          ],
+          [
+            2644,
+            2945
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            715
+          ],
+          [
+            1460,
+            1961
+          ],
+          [
+            1961,
+            2373
+          ],
+          [
+            2373,
+            2598
+          ],
+          [
+            2840,
+            3292
+          ],
+          [
+            3292,
+            3632
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            752
+          ],
+          [
+            1444,
+            1960
+          ],
+          [
+            1960,
+            2282
+          ],
+          [
+            2282,
+            2543
+          ],
+          [
+            2742,
+            3170
+          ],
+          [
+            3170,
+            3545
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "い"
+        ],
+        [
+          177,
+          "い"
+        ],
+        [
+          381,
+          "え"
+        ],
+        [
+          672,
+          null
+        ],
+        [
+          1364,
+          "あ"
+        ],
+        [
+          1486,
+          "お"
+        ],
+        [
+          1650,
+          "ば"
+        ],
+        [
+          1773,
+          "ね"
+        ],
+        [
+          1880,
+          "ゆ"
+        ],
+        [
+          2056,
+          "き"
+        ],
+        [
+          2202,
+          "は"
+        ],
+        [
+          2463,
+          null
+        ],
+        [
+          2662,
+          "あ"
+        ],
+        [
+          2803,
+          "ち"
+        ],
+        [
+          2969,
+          "ら"
+        ],
+        [
+          3090,
+          "で"
+        ],
+        [
+          3224,
+          "す"
+        ],
+        [
+          3465,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "who": "Your turn",
+      "text": "Politely request a repeat.",
+      "id": "Q003",
+      "at": 9.385
+    },
+    {
+      "at": 15.185,
+      "model": "intro-12",
+      "who": "Emi",
+      "text": "すみません。もう一度お願いします。",
+      "reading": "Sumimasen. Mō ichido onegai shimasu.",
+      "timings": {
+        "natural": [
+          [
+            100,
+            1192
+          ],
+          [
+            1272,
+            1477
+          ],
+          [
+            1477,
+            1807
+          ],
+          [
+            1807,
+            2737
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            1368
+          ],
+          [
+            1814,
+            2049
+          ],
+          [
+            2049,
+            2757
+          ],
+          [
+            2914,
+            3884
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            1240
+          ],
+          [
+            1910,
+            2140
+          ],
+          [
+            2140,
+            2875
+          ],
+          [
+            3170,
+            4260
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "す"
+        ],
+        [
+          260,
+          "み"
+        ],
+        [
+          460,
+          "ま"
+        ],
+        [
+          640,
+          "せ"
+        ],
+        [
+          910,
+          "ん"
+        ],
+        [
+          1160,
+          null
+        ],
+        [
+          1830,
+          "も"
+        ],
+        [
+          1950,
+          "う"
+        ],
+        [
+          2060,
+          "い"
+        ],
+        [
+          2320,
+          "ち"
+        ],
+        [
+          2500,
+          "ど"
+        ],
+        [
+          2795,
+          null
+        ],
+        [
+          3090,
+          "お"
+        ],
+        [
+          3190,
+          "ね"
+        ],
+        [
+          3370,
+          "が"
+        ],
+        [
+          3490,
+          "い"
+        ],
+        [
+          3580,
+          "し"
+        ],
+        [
+          3720,
+          "ま"
+        ],
+        [
+          3930,
+          "す"
+        ],
+        [
+          4180,
+          null
+        ]
+      ],
+      "id": "Q004"
+    },
+    {
+      "at": 18.312,
+      "who": "Bus driver",
+      "text": "あちらです。",
+      "reading": "Achira desu.",
+      "model": "bus-there",
+      "timings": {
+        "natural": [
+          [
+            110,
+            510
+          ],
+          [
+            510,
+            850
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            579
+          ],
+          [
+            579,
+            1002
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            620
+          ],
+          [
+            620,
+            1012
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "あ"
+        ],
+        [
+          188,
+          "ち"
+        ],
+        [
+          365,
+          "ら"
+        ],
+        [
+          540,
+          "で"
+        ],
+        [
+          664,
+          "す"
+        ],
+        [
+          932,
+          null
+        ]
+      ],
+      "id": "Q005"
+    },
+    {
+      "who": "Tom",
+      "text": "Now I can follow the gesture. I still need to check with the other driver.",
+      "id": "Q006",
+      "at": 19.582
+    },
+    {
+      "at": 23.752,
+      "who": "Ren",
+      "text": "青羽行きですか。",
+      "reading": "Aobane-yuki desu ka?",
+      "model": "bus-short",
+      "timings": {
+        "natural": [
+          [
+            110,
+            517
+          ],
+          [
+            517,
+            723
+          ],
+          [
+            723,
+            882
+          ],
+          [
+            907,
+            1126
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            652
+          ],
+          [
+            652,
+            965
+          ],
+          [
+            965,
+            1182
+          ],
+          [
+            1218,
+            1436
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            722
+          ],
+          [
+            722,
+            1020
+          ],
+          [
+            1020,
+            1223
+          ],
+          [
+            1247,
+            1469
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "あ"
+        ],
+        [
+          195,
+          "お"
+        ],
+        [
+          412,
+          "ば"
+        ],
+        [
+          533,
+          "ね"
+        ],
+        [
+          642,
+          "ゆ"
+        ],
+        [
+          840,
+          "き"
+        ],
+        [
+          940,
+          "で"
+        ],
+        [
+          1064,
+          "す"
+        ],
+        [
+          1167,
+          "か"
+        ],
+        [
+          1389,
+          null
+        ]
+      ],
+      "id": "Q007"
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.ellie",
+      "at": 0,
+      "alt": "Ellie holds up two fingers as she counts the beats of Ren’s name."
+    },
+    {
+      "art": "station.station",
+      "at": 6.02,
+      "alt": "A red and cream train pulls in beneath the snow-capped Japanese Alps."
+    },
+    {
+      "art": "station.turn",
+      "at": 9.385,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.emi",
+      "at": 15.185,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.point",
+      "at": 18.312,
+      "alt": "The driver gestures with an open hand towards another bus across the forecourt."
+    },
+    {
+      "art": "station.tom",
+      "at": 19.582,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.sign",
+      "at": 23.752,
+      "alt": "Ren holds the route map and gestures towards a bus with 青羽行き above its windscreen."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "06-speak-clear.mp3",
+      "duration": 28.039,
+      "audioRevision": "6118243c7bfc",
+      "at": [
+        0.16,
+        6.02,
+        10.177,
+        15.977,
+        20.381,
+        21.908,
+        26.078
+      ]
+    },
+    "practice": {
+      "file": "06-speak-practice.mp3",
+      "duration": 29.171,
+      "audioRevision": "f08645217e7f",
+      "at": [
+        0.16,
+        6.02,
+        10.29,
+        16.09,
+        21.07,
+        22.807,
+        26.977
+      ]
+    },
+    "guided": {
+      "file": "06-speak-guided.mp3",
+      "duration": 27.48,
+      "audioRevision": "0a77d8f75ce8",
+      "at": [
+        0.16,
+        6.02,
+        9.385,
+        15.185,
+        19.589,
+        21.116,
+        25.286
+      ],
+      "takes": [
+        "natural",
+        "clear",
+        "clear",
+        "practice"
+      ]
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "lines": [
+    {
+      "speaker": "ren",
+      "ja": "青羽。",
+      "reading": "あおばね。",
+      "en": "Aobane.",
+      "roman": "Aobane.",
+      "clip": "bus-town"
+    },
+    {
+      "speaker": "ren",
+      "ja": "青羽行き。",
+      "reading": "あおばねゆき。",
+      "en": "Bound for Aobane.",
+      "roman": "Aobane-yuki.",
+      "clip": "bus-bound"
+    },
+    {
+      "speaker": "ren",
+      "ja": "青羽行きですか。",
+      "reading": "あおばねゆきですか？",
+      "en": "Is this bus for Aobane?",
+      "roman": "Aobane-yuki desu ka?",
+      "clip": "bus-short"
+    },
+    {
+      "speaker": "ren",
+      "ja": "すみません。青羽行きですか。",
+      "reading": "すみません。あおばねゆきですか？",
+      "en": "Excuse me. Is this bus for Aobane?",
+      "roman": "Sumimasen. Aobane-yuki desu ka?",
+      "clip": "bus-check"
+    }
+  ],
+  "coach": "The map says 青羽. Say あ・お・ば・ね with four taps, keeping あ and お separate. The display adds 行き (ゆき), two more taps. Check the place before that ending.",
+  "pattern": [
+    "あ",
+    "お",
+    "ば",
+    "ね",
+    "ゆ",
+    "き"
+  ],
+  "read": {
+    "prompt": "Ren has circled あおばね on the map. Both signs end in 行き. Which one should you check with the driver?",
+    "options": [
+      "青葉行き",
+      "青羽行き",
+      "羽田行き"
+    ],
+    "answer": 1,
+    "why": "The two characters you need together are 青 and 羽. 青葉 has a different second character. 羽田 starts with 羽."
+  },
+  "listen": {
+    "line": 1,
+    "prompt": "What did Ren just read aloud?",
+    "options": [
+      "Only the town name",
+      "A question for the driver",
+      "A destination display"
+    ],
+    "answer": 2,
+    "why": "The name has four beats. ゆき adds two more. A spoken question would continue with ですか."
+  },
+  "speak": {
+    "prompt": "Point to 青羽行き. Say just the town first, then read the complete destination aloud.",
+    "model": 1,
+    "check": "Could you keep あ and お separate, then add ゆ・き after the four beats of the town?",
+    "models": [
+      0,
+      1
+    ]
+  }
+}

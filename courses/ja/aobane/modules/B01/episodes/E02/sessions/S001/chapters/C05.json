@@ -1,0 +1,256 @@
+{
+  "id": "C05",
+  "topics": [
+    "signs",
+    "beats",
+    "scripts"
+  ],
+  "way": "B01-2",
+  "title": "Two more beats",
+  "summary": "Find the ending shared by the buses.",
+  "file": "05-notice.mp3",
+  "duration": 20.834,
+  "audioRevision": "c8439087b93c",
+  "cues": [
+    {
+      "who": "Tom",
+      "text": "I’ll keep my finger on the last two characters. What do they sound like?",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 4.09,
+      "who": "Ren",
+      "text": "青羽行き。",
+      "reading": "Aobane-yuki.",
+      "model": "bus-bound",
+      "timings": {
+        "natural": [
+          [
+            110,
+            534
+          ],
+          [
+            534,
+            882
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            774
+          ],
+          [
+            774,
+            1338
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            819
+          ],
+          [
+            819,
+            1341
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "あ"
+        ],
+        [
+          208,
+          "お"
+        ],
+        [
+          462,
+          "ば"
+        ],
+        [
+          591,
+          "ね"
+        ],
+        [
+          739,
+          "ゆ"
+        ],
+        [
+          1036,
+          "き"
+        ],
+        [
+          1261,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "who": "Ellie",
+      "text": "Try just the part after the four beats of the town.",
+      "id": "Q003",
+      "at": 5.392
+    },
+    {
+      "who": "Your turn",
+      "text": "Say the two beats that mean bound for.",
+      "id": "Q004",
+      "at": 8.742
+    },
+    {
+      "at": 11.742,
+      "who": "Ren",
+      "text": "青羽行き。",
+      "reading": "Aobane-yuki.",
+      "model": "bus-bound",
+      "timings": {
+        "natural": [
+          [
+            110,
+            534
+          ],
+          [
+            534,
+            882
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            774
+          ],
+          [
+            774,
+            1338
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            819
+          ],
+          [
+            819,
+            1341
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "あ"
+        ],
+        [
+          208,
+          "お"
+        ],
+        [
+          462,
+          "ば"
+        ],
+        [
+          591,
+          "ね"
+        ],
+        [
+          739,
+          "ゆ"
+        ],
+        [
+          1036,
+          "き"
+        ],
+        [
+          1261,
+          null
+        ]
+      ],
+      "id": "Q005"
+    },
+    {
+      "who": "Ellie",
+      "text": "Put the town back in. Give the whole sign six taps.",
+      "id": "Q006",
+      "at": 13.044
+    },
+    {
+      "who": "Your turn",
+      "text": "Read the complete display.",
+      "id": "Q007",
+      "at": 16.834
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.sign",
+      "at": 0,
+      "alt": "Ren holds the route map and gestures towards a bus with 青羽行き above its windscreen."
+    },
+    {
+      "art": "station.ren",
+      "at": 5.392,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.turn",
+      "at": 8.742,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.sign",
+      "at": 11.742,
+      "alt": "Ren holds the route map and gestures towards a bus with 青羽行き above its windscreen."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "05-notice-clear.mp3",
+      "duration": 21.956,
+      "audioRevision": "53955140544b",
+      "at": [
+        0.16,
+        4.09,
+        5.953,
+        9.303,
+        12.303,
+        14.166,
+        17.956
+      ]
+    },
+    "practice": {
+      "file": "05-notice-practice.mp3",
+      "duration": 22.362,
+      "audioRevision": "de418e7dcbc7",
+      "at": [
+        0.16,
+        4.09,
+        6.156,
+        9.506,
+        12.506,
+        14.572,
+        18.362
+      ]
+    },
+    "guided": {
+      "file": "05-notice-guided.mp3",
+      "duration": 22.159,
+      "audioRevision": "8fef7f611790",
+      "at": [
+        0.16,
+        4.09,
+        6.156,
+        9.506,
+        12.506,
+        14.369,
+        18.159
+      ],
+      "takes": [
+        "practice",
+        "clear"
+      ]
+    }
+  }
+}

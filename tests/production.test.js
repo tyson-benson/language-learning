@@ -61,12 +61,14 @@ test('new scenes, sequences and station practice count once in their own episode
   const {reader,plan:expanded,outputs} = buildFixture(t,{extraBus:true,station:true})
   checkInventory(expanded,reader.courseMap)
   const added = [...expanded.sessionsById.values()].filter(s=>!plan.sessionsById.has(s.canonicalId))
-  const bus = plan.sessions.get('B01')
+  const bus = expanded.sessions.get(sessions.scene.id)
+  const sourceBus = plan.sessions.get('B01')
   const sequence = plan.sessions.get('B01-09')
   const station = expanded.sessions.get(extras.station.id)
   assert.equal(expanded.sessions.get(sessions.second.id).ms,sequence.ms)
   assert.equal(expanded.sessions.get(sessions.club.id).ms,sequence.ms)
-  assert.equal(expanded.sessions.get(sessions.scene.id).ms,bus.ms)
+  assert.equal(bus.components.audio,undefined)
+  assert.deepEqual(bus.activities,sourceBus.activities.filter(a=>!['audio','clear'].includes(a.kind)))
   assert.equal(expanded.sessions.get(extras.bus.id).ms,bus.ms)
   assert.equal(station.components.speak,model.seconds.speak*1000)
   assert.equal(station.components.reflect,model.seconds.reflect*1000)
@@ -142,11 +144,23 @@ test('Meet Ren counts exactly the default mix, one separate Clear replay, and di
   assert.equal(c.speak,model.seconds.speak*1000)
   assert.equal(c.listen,model.seconds.listen*1000)
   assert.equal(session.display,'7 min')
-  assert.equal(plan.sessions.get('B01-02').components.mcq,6*model.seconds.mcq*1000)
   for (const id of ['FB01','SB01','LB01']) {
     assert.ok(plan.sessions.get(id).components.audio>0)
     assert.equal(plan.sessions.get(id).components.clear,undefined)
   }
+})
+
+test('Five vowels counts one guided route, the Clear replay and all five listening prompts',()=>{
+  const session = plan.sessions.get('B01-02')
+  const c = session.components
+  assert.equal(session.episode,'B01-E01')
+  assert.equal(session.display,'8 min')
+  assert.equal(session.activities.filter(a=>a.kind==='audio').length,8)
+  assert.equal(c.audio,195785)
+  assert.equal(c.clear,3275)
+  assert.equal(c.clip,6220)
+  for (const [kind,count] of Object.entries({mcq:6,listen:5,recall:3,reflect:1}))
+    assert.equal(c[kind],count*model.seconds[kind]*1000,kind)
 })
 
 test('the guest list counts one route through eight chapters and fifteen activities',()=>{
@@ -209,4 +223,25 @@ test('shortfalls are assessed within the completed level against its own episode
   assert.equal(outcome(6),'Scope extra episodes')
   assert.equal(outcome(20),'Scope new module')
   assert.equal(outcome(80),'Scope new arc')
+})
+
+test('B01 reaches the guesthouse in order with an eight-chapter lesson before every practice',()=>{
+  const route = plan.modules.get('B01').episodes.flatMap(e=>e.sessions)
+  assert.deepEqual(route.map(s=>s.canonicalId),[
+    ...Array.from({length:9},(_,i)=>'B01-E01-S00'+(i+1)),
+    'B01-E02-S001','B01-E03-S001','B01-E04-S001','B01-E05-S001'
+  ])
+  for (const session of route) {
+    const order = session.activities.map(a=>a.kind)
+    assert.deepEqual(order.slice(0,9),[...Array(8).fill('audio'),'clear'],session.canonicalId)
+    assert.ok(session.components.clear>0)
+    assert.ok(session.components.listen>0,session.canonicalId)
+    // The five individual sounds use short spoken recalls.
+    assert.ok(session.components[session.id==='B01-02'?'recall':'speak']>0,session.canonicalId)
+    assert.equal(order.filter(k=>k==='audio').length,8)
+  }
+  const challenge = route.at(-1).activities
+  assert.equal(route.at(-1).components.speak,6*model.seconds.speak*1000)
+  for (const [kind,total] of [['mcq',4],['listen',2],['speak',3],['recall',3]])
+    assert.equal(challenge.filter(a=>a.kind===kind).length,total,kind)
 })

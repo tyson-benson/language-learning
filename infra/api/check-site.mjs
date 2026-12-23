@@ -61,7 +61,9 @@ function localAssets(mode,read,list) {
       script(tag,'data-travel','travel')
       script(tag,'data-worker','travel-worker')
       const pack = JSON.parse(add('travel.json'))
-      if (pack.version!==1 || !assets.has(pack.worker) || !pack.worker.startsWith('travel-worker-') ||
+      if (pack.version!==2 || !Array.isArray(pack.lessons) || !pack.lessons.length ||
+          pack.revision!==createHash('sha256').update(JSON.stringify([pack.lessons,pack.assets])).digest('hex') ||
+          !assets.has(pack.worker) || !pack.worker.startsWith('travel-worker-') ||
           pack.assets.some(item=>/profile-redirect|\.auth\/|\/api\//i.test(item.url))) throw Error()
       for (const [path,bytes] of assets) {
         if (path==='travel.json' || path===pack.worker) continue

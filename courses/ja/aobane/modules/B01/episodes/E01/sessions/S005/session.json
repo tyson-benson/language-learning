@@ -8,5 +8,28 @@
     "scripts",
     "katakana"
   ],
-  "way": "confirm"
+  "way": "confirm",
+  "audio": {
+    "id": "names-in-print",
+    "track": "core",
+    "title": "Names in print",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/names-in-print/",
+    "invitation": "Which spare badge belongs to Ren?",
+    "finish": "Match the list to the badges, then check one aloud.",
+    "cast": "Emi and Ren",
+    "guidance": "Follow Ellie and Tom’s cues",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "station.print"
+  }
 }

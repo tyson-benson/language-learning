@@ -1,0 +1,372 @@
+{
+  "id": "C04",
+  "topics": [
+    "clarification",
+    "requests",
+    "fillers"
+  ],
+  "way": "repeat",
+  "title": "Separate the name",
+  "summary": "Listen for the two beats before the ending.",
+  "file": "04-listen.mp3",
+  "duration": 20.184,
+  "audioRevision": "029994895b2f",
+  "cues": [
+    {
+      "who": "Tom",
+      "text": "The engine got in the way. Can we try the first line on its own?",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 3.82,
+      "model": "intro-0",
+      "timings": {
+        "clear": [
+          [
+            120,
+            916
+          ],
+          [
+            1292,
+            1551
+          ],
+          [
+            1551,
+            1895
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            1095
+          ],
+          [
+            1590,
+            1980
+          ],
+          [
+            1980,
+            2390
+          ]
+        ],
+        "natural": [
+          [
+            22,
+            555
+          ],
+          [
+            835,
+            1040
+          ],
+          [
+            1040,
+            1380
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "こ"
+        ],
+        [
+          235,
+          "ん"
+        ],
+        [
+          430,
+          "に"
+        ],
+        [
+          625,
+          "ち"
+        ],
+        [
+          820,
+          "は"
+        ],
+        [
+          1015,
+          null
+        ],
+        [
+          1510,
+          "レ"
+        ],
+        [
+          1705,
+          "ン"
+        ],
+        [
+          1900,
+          "で"
+        ],
+        [
+          2105,
+          "す"
+        ],
+        [
+          2310,
+          null
+        ]
+      ],
+      "who": "Ren",
+      "text": "こんにちは。レンです。",
+      "reading": "Konnichiwa. Ren desu.",
+      "id": "Q002"
+    },
+    {
+      "who": "Ellie",
+      "text": "Tap twice when you hear his name. Now find those same two beats in the shorter answer.",
+      "id": "Q003",
+      "at": 5.645
+    },
+    {
+      "at": 11.155,
+      "model": "intro-13",
+      "who": "Ren",
+      "text": "はい、レンです。",
+      "reading": "Hai, Ren desu.",
+      "timings": {
+        "natural": [
+          [
+            100,
+            321
+          ],
+          [
+            641,
+            863
+          ],
+          [
+            863,
+            1235
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            480
+          ],
+          [
+            1165,
+            1493
+          ],
+          [
+            1493,
+            1860
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            495
+          ],
+          [
+            1120,
+            1556
+          ],
+          [
+            1556,
+            1945
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "は"
+        ],
+        [
+          255,
+          "い"
+        ],
+        [
+          415,
+          null
+        ],
+        [
+          1040,
+          "レ"
+        ],
+        [
+          1280,
+          "ン"
+        ],
+        [
+          1476,
+          "で"
+        ],
+        [
+          1600,
+          "す"
+        ],
+        [
+          1865,
+          null
+        ]
+      ],
+      "id": "Q004"
+    },
+    {
+      "who": "Your turn",
+      "text": "Say the name you caught.",
+      "id": "Q005",
+      "at": 12.779
+    },
+    {
+      "at": 15.279,
+      "who": "Ren",
+      "text": "レンです。",
+      "reading": "Ren desu.",
+      "model": "renName",
+      "timings": {
+        "natural": [
+          [
+            85,
+            280
+          ],
+          [
+            280,
+            610
+          ]
+        ],
+        "clear": [
+          [
+            85,
+            510
+          ],
+          [
+            510,
+            845
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            620
+          ],
+          [
+            620,
+            1040
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "レ"
+        ],
+        [
+          255,
+          "ン"
+        ],
+        [
+          540,
+          "で"
+        ],
+        [
+          670,
+          "す"
+        ],
+        [
+          960,
+          null
+        ]
+      ],
+      "id": "Q006"
+    },
+    {
+      "who": "Ellie",
+      "text": "If you miss those two beats, leave the badges on the desk for a moment.",
+      "id": "Q007",
+      "at": 16.334
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.tom",
+      "at": 0,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.noise",
+      "at": 3.82,
+      "alt": "Emi cups her ear as Ren speaks and a red and cream bus pulls up behind them."
+    },
+    {
+      "art": "station.ellie",
+      "at": 5.645,
+      "alt": "Ellie holds up two fingers as she counts the beats of Ren’s name."
+    },
+    {
+      "art": "station.ren",
+      "at": 11.155,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.turn",
+      "at": 12.779,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.ren",
+      "at": 15.279,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.print",
+      "at": 16.334,
+      "alt": "The handwritten list reads れん and えみ beside matching printed badges レン and エミ."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "04-listen-clear.mp3",
+      "duration": 21.9,
+      "audioRevision": "348ef5499052",
+      "at": [
+        0.16,
+        3.82,
+        6.265,
+        11.775,
+        14.155,
+        16.655,
+        18.05
+      ]
+    },
+    "practice": {
+      "file": "04-listen-practice.mp3",
+      "duration": 23.275,
+      "audioRevision": "a56fc3c62ac1",
+      "at": [
+        0.16,
+        3.82,
+        6.96,
+        12.47,
+        15.135,
+        17.635,
+        19.425
+      ]
+    },
+    "guided": {
+      "file": "04-listen-guided.mp3",
+      "duration": 21.845,
+      "audioRevision": "64d27e0b0545",
+      "at": [
+        0.16,
+        3.82,
+        6.265,
+        11.775,
+        14.44,
+        16.94,
+        17.995
+      ],
+      "takes": [
+        "clear",
+        "practice",
+        "natural"
+      ]
+    }
+  }
+}

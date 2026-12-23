@@ -1,0 +1,438 @@
+{
+  "id": "C05",
+  "topics": [
+    "requests",
+    "questions"
+  ],
+  "way": "B01-3",
+  "title": "A sign becomes a question",
+  "summary": "Keep the name intact and add the polite ending.",
+  "file": "05-notice.mp3",
+  "duration": 27.995,
+  "audioRevision": "49ad5fe7f690",
+  "cues": [
+    {
+      "who": "Tom",
+      "text": "I’ll read the display first. Then you turn it into a question.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 4.19,
+      "who": "Ren",
+      "text": "青羽行き。",
+      "reading": "Aobane-yuki.",
+      "model": "bus-bound",
+      "timings": {
+        "natural": [
+          [
+            110,
+            534
+          ],
+          [
+            534,
+            882
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            774
+          ],
+          [
+            774,
+            1338
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            819
+          ],
+          [
+            819,
+            1341
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "あ"
+        ],
+        [
+          208,
+          "お"
+        ],
+        [
+          462,
+          "ば"
+        ],
+        [
+          591,
+          "ね"
+        ],
+        [
+          739,
+          "ゆ"
+        ],
+        [
+          1036,
+          "き"
+        ],
+        [
+          1261,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "who": "Your turn",
+      "text": "Ask if this bus goes to that town.",
+      "id": "Q003",
+      "at": 5.492
+    },
+    {
+      "at": 9.992,
+      "who": "Ren",
+      "text": "青羽行きですか。",
+      "reading": "Aobane-yuki desu ka?",
+      "model": "bus-short",
+      "timings": {
+        "natural": [
+          [
+            110,
+            517
+          ],
+          [
+            517,
+            723
+          ],
+          [
+            723,
+            882
+          ],
+          [
+            907,
+            1126
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            652
+          ],
+          [
+            652,
+            965
+          ],
+          [
+            965,
+            1182
+          ],
+          [
+            1218,
+            1436
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            722
+          ],
+          [
+            722,
+            1020
+          ],
+          [
+            1020,
+            1223
+          ],
+          [
+            1247,
+            1469
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "あ"
+        ],
+        [
+          195,
+          "お"
+        ],
+        [
+          412,
+          "ば"
+        ],
+        [
+          533,
+          "ね"
+        ],
+        [
+          642,
+          "ゆ"
+        ],
+        [
+          840,
+          "き"
+        ],
+        [
+          940,
+          "で"
+        ],
+        [
+          1064,
+          "す"
+        ],
+        [
+          1167,
+          "か"
+        ],
+        [
+          1389,
+          null
+        ]
+      ],
+      "id": "Q004"
+    },
+    {
+      "who": "Ellie",
+      "text": "Keep the six beats together. Then add the polite ending and the question marker. Try the full request, including the opening.",
+      "id": "Q005",
+      "at": 11.538
+    },
+    {
+      "at": 19.358,
+      "who": "Ren",
+      "text": "すみません。青羽行きですか。",
+      "reading": "Sumimasen. Aobane-yuki desu ka?",
+      "model": "bus-check",
+      "timings": {
+        "natural": [
+          [
+            110,
+            699
+          ],
+          [
+            1225,
+            1633
+          ],
+          [
+            1633,
+            1829
+          ],
+          [
+            1829,
+            1996
+          ],
+          [
+            2013,
+            2217
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            843
+          ],
+          [
+            1469,
+            1873
+          ],
+          [
+            1873,
+            2125
+          ],
+          [
+            2125,
+            2280
+          ],
+          [
+            2311,
+            2535
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            784
+          ],
+          [
+            1400,
+            1829
+          ],
+          [
+            1829,
+            2066
+          ],
+          [
+            2066,
+            2213
+          ],
+          [
+            2228,
+            2444
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "す"
+        ],
+        [
+          186,
+          "み"
+        ],
+        [
+          298,
+          "ま"
+        ],
+        [
+          432,
+          "せ"
+        ],
+        [
+          556,
+          "ん"
+        ],
+        [
+          704,
+          null
+        ],
+        [
+          1320,
+          "あ"
+        ],
+        [
+          1427,
+          "お"
+        ],
+        [
+          1552,
+          "ば"
+        ],
+        [
+          1648,
+          "ね"
+        ],
+        [
+          1749,
+          "ゆ"
+        ],
+        [
+          1902,
+          "き"
+        ],
+        [
+          1986,
+          "で"
+        ],
+        [
+          2072,
+          "す"
+        ],
+        [
+          2148,
+          "か"
+        ],
+        [
+          2364,
+          null
+        ]
+      ],
+      "id": "Q006"
+    },
+    {
+      "who": "Your turn",
+      "text": "Get the driver’s attention and ask.",
+      "id": "Q007",
+      "at": 21.995
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.sign",
+      "at": 0,
+      "alt": "Ren holds the route map and gestures towards a bus with 青羽行き above its windscreen."
+    },
+    {
+      "art": "station.turn",
+      "at": 5.492,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.ren",
+      "at": 9.992,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.ellie",
+      "at": 11.538,
+      "alt": "Ellie holds up two fingers as she counts the beats of Ren’s name."
+    },
+    {
+      "art": "station.ren",
+      "at": 19.358,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.turn",
+      "at": 21.995,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "05-notice-clear.mp3",
+      "duration": 29.394,
+      "audioRevision": "4cb47e1707ab",
+      "at": [
+        0.16,
+        4.19,
+        6.053,
+        10.553,
+        12.514,
+        20.334,
+        23.394
+      ]
+    },
+    "practice": {
+      "file": "05-notice-practice.mp3",
+      "duration": 29.939,
+      "audioRevision": "53be6426127e",
+      "at": [
+        0.16,
+        4.19,
+        6.256,
+        10.756,
+        12.95,
+        20.77,
+        23.939
+      ]
+    },
+    "guided": {
+      "file": "05-notice-guided.mp3",
+      "duration": 28.942,
+      "audioRevision": "f3b13a6baa60",
+      "at": [
+        0.16,
+        4.19,
+        5.492,
+        9.992,
+        11.953,
+        19.773,
+        22.942
+      ],
+      "takes": [
+        "natural",
+        "clear",
+        "practice"
+      ]
+    }
+  }
+}

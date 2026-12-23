@@ -1,0 +1,486 @@
+{
+  "id": "C05",
+  "topics": [
+    "vowels",
+    "names"
+  ],
+  "way": "name",
+  "title": "Which one starts Emi’s name?",
+  "summary": "Hear the difference between い and え.",
+  "file": "05-emi.mp3",
+  "duration": 32.095,
+  "audioRevision": "3cc3cab52bf8",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "Exactly. Let your lips round a little, then stop the sound cleanly. Now listen for the first sound of Emi’s name.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 7.568,
+      "who": "Emi",
+      "text": "えみです。",
+      "reading": "Emi desu.",
+      "model": "emiName",
+      "timings": {
+        "natural": [
+          [
+            85,
+            345
+          ],
+          [
+            345,
+            670
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            490
+          ],
+          [
+            490,
+            985
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            680
+          ],
+          [
+            1015,
+            1560
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "え"
+        ],
+        [
+          185,
+          "み"
+        ],
+        [
+          600,
+          null
+        ],
+        [
+          935,
+          "で"
+        ],
+        [
+          1130,
+          "す"
+        ],
+        [
+          1480,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "who": "Tom",
+      "text": "I’m torn between the second sound and the fourth.",
+      "id": "Q003",
+      "at": 8.748
+    },
+    {
+      "who": "Ellie",
+      "text": "Listen to those two in turn. Which one matches?",
+      "id": "Q004",
+      "at": 11.894
+    },
+    {
+      "at": 15.203,
+      "model": "intro-vowel-1",
+      "who": "Ren",
+      "text": "い",
+      "reading": "i",
+      "timings": {
+        "natural": [
+          [
+            100,
+            319
+          ]
+        ],
+        "clear": [
+          [
+            100,
+            319
+          ]
+        ],
+        "practice": [
+          [
+            100,
+            319
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          20,
+          "い"
+        ],
+        [
+          239,
+          null
+        ]
+      ],
+      "id": "Q005"
+    },
+    {
+      "at": 15.878,
+      "model": "intro-vowel-3",
+      "who": "Ren",
+      "text": "え",
+      "reading": "e",
+      "timings": {
+        "natural": [
+          [
+            100,
+            310
+          ]
+        ],
+        "clear": [
+          [
+            100,
+            310
+          ]
+        ],
+        "practice": [
+          [
+            100,
+            310
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          20,
+          "え"
+        ],
+        [
+          230,
+          null
+        ]
+      ],
+      "id": "Q006"
+    },
+    {
+      "who": "Your turn",
+      "text": "Echo the one you heard in Emi’s name.",
+      "id": "Q007",
+      "at": 16.553
+    },
+    {
+      "at": 19.203,
+      "model": "intro-vowel-3",
+      "who": "Ren",
+      "text": "え",
+      "reading": "e",
+      "timings": {
+        "natural": [
+          [
+            100,
+            310
+          ]
+        ],
+        "clear": [
+          [
+            100,
+            310
+          ]
+        ],
+        "practice": [
+          [
+            100,
+            310
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          20,
+          "え"
+        ],
+        [
+          230,
+          null
+        ]
+      ],
+      "id": "Q008"
+    },
+    {
+      "who": "Ellie",
+      "text": "The fourth. Let your jaw drop just a little from the second sound to the fourth. Echo them back.",
+      "id": "Q009",
+      "at": 20.008
+    },
+    {
+      "at": 26.265,
+      "model": "intro-vowel-1",
+      "who": "Ren",
+      "text": "い",
+      "reading": "i",
+      "timings": {
+        "natural": [
+          [
+            100,
+            319
+          ]
+        ],
+        "clear": [
+          [
+            100,
+            319
+          ]
+        ],
+        "practice": [
+          [
+            100,
+            319
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          20,
+          "い"
+        ],
+        [
+          239,
+          null
+        ]
+      ],
+      "id": "Q010"
+    },
+    {
+      "at": 26.92,
+      "model": "intro-vowel-3",
+      "who": "Ren",
+      "text": "え",
+      "reading": "e",
+      "timings": {
+        "natural": [
+          [
+            100,
+            310
+          ]
+        ],
+        "clear": [
+          [
+            100,
+            310
+          ]
+        ],
+        "practice": [
+          [
+            100,
+            310
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          20,
+          "え"
+        ],
+        [
+          230,
+          null
+        ]
+      ],
+      "id": "Q011"
+    },
+    {
+      "who": "Your turn",
+      "text": "Say both sounds in order.",
+      "id": "Q012",
+      "at": 27.575
+    },
+    {
+      "at": 30.875,
+      "who": "Emi",
+      "text": "えみです。",
+      "reading": "Emi desu.",
+      "model": "emiName",
+      "timings": {
+        "natural": [
+          [
+            85,
+            345
+          ],
+          [
+            345,
+            670
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            490
+          ],
+          [
+            490,
+            985
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            680
+          ],
+          [
+            1015,
+            1560
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "え"
+        ],
+        [
+          185,
+          "み"
+        ],
+        [
+          600,
+          null
+        ],
+        [
+          935,
+          "で"
+        ],
+        [
+          1130,
+          "す"
+        ],
+        [
+          1480,
+          null
+        ]
+      ],
+      "id": "Q013"
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.emi",
+      "at": 0,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.tom",
+      "at": 8.748,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.ticket",
+      "at": 11.894,
+      "alt": "Ren points to a ticket on the wooden counter. The five handwritten hiragana read あ い う え お from left to right."
+    },
+    {
+      "art": "station.emi",
+      "at": 16.553,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.ticket",
+      "at": 19.203,
+      "alt": "Ren points to a ticket on the wooden counter. The five handwritten hiragana read あ い う え お from left to right."
+    },
+    {
+      "art": "station.studio",
+      "at": 20.008,
+      "alt": "Ellie and Tom at their microphones, overlooking the station in Aobane."
+    },
+    {
+      "art": "station.ticket",
+      "at": 26.265,
+      "alt": "Ren points to a ticket on the wooden counter. The five handwritten hiragana read あ い う え お from left to right."
+    },
+    {
+      "art": "station.emi",
+      "at": 30.875,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "05-emi-clear.mp3",
+      "duration": 33.85,
+      "audioRevision": "76e082d07761",
+      "at": [
+        0.16,
+        7.568,
+        9.063,
+        12.209,
+        15.518,
+        16.418,
+        17.318,
+        19.968,
+        20.998,
+        27.255,
+        28.135,
+        29.015,
+        32.315
+      ]
+    },
+    "practice": {
+      "file": "05-emi-practice.mp3",
+      "duration": 36.12,
+      "audioRevision": "ce7b3500aaf8",
+      "at": [
+        0.16,
+        7.568,
+        9.648,
+        12.794,
+        16.103,
+        17.223,
+        18.343,
+        20.993,
+        22.243,
+        28.5,
+        29.6,
+        30.7,
+        34.0
+      ]
+    },
+    "guided": {
+      "file": "05-emi-guided.mp3",
+      "duration": 33.89,
+      "audioRevision": "83ce85c7042b",
+      "at": [
+        0.16,
+        7.568,
+        8.748,
+        11.894,
+        15.203,
+        16.103,
+        17.003,
+        19.653,
+        20.903,
+        27.16,
+        27.815,
+        28.47,
+        31.77
+      ],
+      "takes": [
+        "natural",
+        "clear",
+        "clear",
+        "practice",
+        "natural",
+        "natural",
+        "practice"
+      ]
+    }
+  }
+}

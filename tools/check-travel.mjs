@@ -9,6 +9,18 @@ async function downloads(page) {
   return dialog
 }
 
+async function checkLibrary(page,dialog,removed) {
+  // The dashboard catalogue and the saved release must expose the same
+  // long-form recordings, even when two activities reuse a media folder.
+  const expected = await page.evaluate(excluded=>[...CourseReader.audioLessons.values()]
+    .filter(lesson=>!lesson.short && lesson.id!==excluded)
+    .map(lesson=>['Open '+lesson.title, '/?travel=1&lesson='+lesson.id]),removed)
+  const links = dialog.locator('ul[aria-label="Audio lessons"] a')
+  assert.deepEqual(await links.evaluateAll(rows=>rows.map(link=>
+    [link.getAttribute('aria-label'),link.getAttribute('href')])),expected)
+  assert.equal(await dialog.getByText('Ready offline',{exact:true}).count(),expected.length)
+}
+
 async function install(page,setServerOffline) {
   const packs = await downloads(page)
   const all = button(packs,'Download all')
@@ -42,9 +54,10 @@ async function install(page,setServerOffline) {
   } else await all.click()
   const ready = packs.getByText('Ready offline',{exact:true})
   const failure = packs.getByRole('alert')
-  await ready.or(failure).first().waitFor({timeout:setServerOffline ? 60_000 : 300_000})
+  await ready.or(failure).first().waitFor({timeout:setServerOffline ? 120_000 : 300_000})
   assert.deepEqual(await failure.allTextContents(),[],'Download all failed')
-  assert.equal(await ready.count(),2)
+  await checkLibrary(page,packs)
+  await packs.getByRole('link',{name:'Open Five vowels'}).waitFor()
   await button(packs,'Verify downloads').click()
   await packs.getByText('Downloads verified.',{exact:true}).waitFor({timeout:60_000})
   const shortcut = await packs.getByRole('link',{name:'Open offline library'}).getAttribute('href')
@@ -170,7 +183,7 @@ export async function checkTravel(browser,engine,base,setServerOffline,mobile = 
     await button(installed,'Download Meet Ren').waitFor()
     await button(installed,'Remove The badge mix-up').waitFor()
 
-    // Start again with only one lesson saved. Its shared files must still work.
+    // Other recordings remain usable offline after removing Meet Ren.
     await page.close()
     setServerOffline?.(true)
     await context.setOffline(true)
@@ -179,7 +192,9 @@ export async function checkTravel(browser,engine,base,setServerOffline,mobile = 
     const library = await downloads(remaining)
     const open = library.getByRole('link',{name:'Open The badge mix-up'})
     await open.waitFor()
-    assert.equal(await library.getByText('Ready offline',{exact:true}).count(),1)
+    await checkLibrary(remaining,library,'meet-ren')
+    const vowels = await library.getByRole('link',{name:'Open Five vowels'}).getAttribute('href')
+    assert.equal(vowels,'/?travel=1&lesson=five-vowels')
     assert.deepEqual(await journal(remaining),saved,'Removing a download changed guest progress')
     await open.click()
     const player = remaining.locator('studio-player .pod')
@@ -188,6 +203,15 @@ export async function checkTravel(browser,engine,base,setServerOffline,mobile = 
     await remaining.waitForFunction(()=>Number(document.querySelector('#pod-seek').value)>.2)
     await player.locator('[data-control="toggle"][aria-label="Pause"]').click()
     assert.ok(await player.locator('#pod-error').isHidden())
+    await remaining.goto(new URL(vowels,base).href)
+    await player.getByRole('heading',{name:'Five vowels',exact:true}).waitFor()
+    assert.equal(await player.locator('[data-chapter]').count(),8)
+    await player.locator('[data-replay="clear"]').click()
+    await remaining.waitForFunction(()=>Number(document.querySelector('#pod-seek').value)>.2)
+    await player.locator('[data-control="toggle"][aria-label="Pause"]').click()
+    assert.ok(await player.locator('#pod-error').isHidden())
+    await player.locator('[data-control="practice"]').click()
+    await remaining.locator('studio-arrival [data-session="B01-02"] .ar-vowels').waitFor()
     if (setServerOffline) {
       // The transcript is shared, but a removed recording must not appear to play.
       await remaining.evaluate(()=>progressStore.flush())

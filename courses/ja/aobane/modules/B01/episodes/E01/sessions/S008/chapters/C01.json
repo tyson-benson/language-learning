@@ -1,0 +1,50 @@
+{
+  "id": "C01",
+  "topics": [
+    "names",
+    "vowels"
+  ],
+  "way": "who",
+  "title": "A microphone at the door",
+  "summary": "Separate the visitor’s name from the guest’s.",
+  "file": "01-opening.mp3",
+  "duration": 17.1,
+  "audioRevision": "b2dd48d5976f",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "The microphone belongs to a local radio producer. He has a name on a note and just a minute to find the right person.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "who": "Tom",
+      "text": "One name for the visitor. One for the person he wants to interview. I’ll listen for both.",
+      "id": "Q002",
+      "at": 7.47
+    },
+    {
+      "who": "Ellie",
+      "text": "Which name comes first? And which person should you introduce?",
+      "id": "Q003",
+      "at": 12.67
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.haru",
+      "at": 0,
+      "alt": "Haru arrives at the welcome desk with headphones around his neck, a microphone and a notebook."
+    },
+    {
+      "art": "station.tom",
+      "at": 7.47,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.desk",
+      "at": 12.67,
+      "alt": "Three name badges on the desk read ミキ, エミ and ユキ from left to right."
+    }
+  ]
+}

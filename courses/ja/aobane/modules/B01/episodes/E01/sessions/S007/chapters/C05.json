@@ -1,0 +1,416 @@
+{
+  "id": "C05",
+  "topics": [
+    "questions",
+    "desu",
+    "aizuchi"
+  ],
+  "way": "name",
+  "title": "A name in hand",
+  "summary": "Offer a name for confirmation.",
+  "file": "05-notice.mp3",
+  "duration": 22.87,
+  "audioRevision": "153623491c77",
+  "cues": [
+    {
+      "who": "Tom",
+      "text": "This time I’m holding a badge. Can I check the name that’s on it?",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 3.78,
+      "model": "intro-14",
+      "timings": {
+        "clear": [
+          [
+            120,
+            510
+          ],
+          [
+            510,
+            800
+          ],
+          [
+            800,
+            1120
+          ],
+          [
+            1120,
+            1365
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            657
+          ],
+          [
+            657,
+            1147
+          ],
+          [
+            1479,
+            1907
+          ],
+          [
+            1907,
+            2177
+          ]
+        ],
+        "natural": [
+          [
+            39,
+            268
+          ],
+          [
+            268,
+            538
+          ],
+          [
+            538,
+            745
+          ],
+          [
+            761,
+            1085
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "レ"
+        ],
+        [
+          308,
+          "ン"
+        ],
+        [
+          577,
+          "さ"
+        ],
+        [
+          822,
+          "ん"
+        ],
+        [
+          1067,
+          null
+        ],
+        [
+          1399,
+          "で"
+        ],
+        [
+          1613,
+          "す"
+        ],
+        [
+          1827,
+          "か"
+        ],
+        [
+          2097,
+          null
+        ]
+      ],
+      "who": "Emi",
+      "text": "レンさんですか。",
+      "reading": "Ren-san desu ka?",
+      "id": "Q002"
+    },
+    {
+      "who": "Ellie",
+      "text": "The name comes first, followed by the title, then the question ending. Try it at the same pace.",
+      "id": "Q003",
+      "at": 5.31
+    },
+    {
+      "at": 11.61,
+      "model": "intro-14",
+      "timings": {
+        "clear": [
+          [
+            120,
+            510
+          ],
+          [
+            510,
+            800
+          ],
+          [
+            800,
+            1120
+          ],
+          [
+            1120,
+            1365
+          ]
+        ],
+        "practice": [
+          [
+            120,
+            657
+          ],
+          [
+            657,
+            1147
+          ],
+          [
+            1479,
+            1907
+          ],
+          [
+            1907,
+            2177
+          ]
+        ],
+        "natural": [
+          [
+            39,
+            268
+          ],
+          [
+            268,
+            538
+          ],
+          [
+            538,
+            745
+          ],
+          [
+            761,
+            1085
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          40,
+          "レ"
+        ],
+        [
+          308,
+          "ン"
+        ],
+        [
+          577,
+          "さ"
+        ],
+        [
+          822,
+          "ん"
+        ],
+        [
+          1067,
+          null
+        ],
+        [
+          1399,
+          "で"
+        ],
+        [
+          1613,
+          "す"
+        ],
+        [
+          1827,
+          "か"
+        ],
+        [
+          2097,
+          null
+        ]
+      ],
+      "who": "Emi",
+      "text": "レンさんですか。",
+      "reading": "Ren-san desu ka?",
+      "id": "Q004"
+    },
+    {
+      "who": "Your turn",
+      "text": "Check whether the visitor is Ren.",
+      "id": "Q005",
+      "at": 13.14
+    },
+    {
+      "at": 17.44,
+      "model": "intro-15",
+      "who": "Ren",
+      "text": "はい、そうです。",
+      "reading": "Hai, sō desu.",
+      "timings": {
+        "natural": [
+          [
+            100,
+            435
+          ],
+          [
+            545,
+            782
+          ],
+          [
+            782,
+            1155
+          ]
+        ],
+        "clear": [
+          [
+            110,
+            445
+          ],
+          [
+            705,
+            1015
+          ],
+          [
+            1015,
+            1340
+          ]
+        ],
+        "practice": [
+          [
+            110,
+            520
+          ],
+          [
+            900,
+            1305
+          ],
+          [
+            1305,
+            1660
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          30,
+          "は"
+        ],
+        [
+          260,
+          "い"
+        ],
+        [
+          440,
+          null
+        ],
+        [
+          820,
+          "そ"
+        ],
+        [
+          1105,
+          "う"
+        ],
+        [
+          1225,
+          "で"
+        ],
+        [
+          1340,
+          "す"
+        ],
+        [
+          1580,
+          null
+        ]
+      ],
+      "id": "Q006"
+    },
+    {
+      "who": "Tom",
+      "text": "That short reply only works because we gave him a name to check.",
+      "id": "Q007",
+      "at": 18.97
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.print",
+      "at": 0,
+      "alt": "The handwritten list reads れん and えみ beside matching printed badges レン and エミ."
+    },
+    {
+      "art": "station.emi",
+      "at": 3.78,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.ellie",
+      "at": 5.31,
+      "alt": "Ellie holds up two fingers as she counts the beats of Ren’s name."
+    },
+    {
+      "art": "station.emi",
+      "at": 11.61,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.turn",
+      "at": 13.14,
+      "alt": "Ren looks directly at you, waiting for your reply at the station desk."
+    },
+    {
+      "art": "station.ren",
+      "at": 17.44,
+      "alt": "Seen over Emi’s shoulder, Ren speaks. His jacket badge reads レン."
+    },
+    {
+      "art": "station.tom",
+      "at": 18.97,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "05-notice-clear.mp3",
+      "duration": 23.97,
+      "audioRevision": "c7a4eff658ca",
+      "at": [
+        0.16,
+        3.78,
+        5.695,
+        11.995,
+        13.91,
+        18.21,
+        20.07
+      ]
+    },
+    "practice": {
+      "file": "05-notice-practice.mp3",
+      "duration": 26.514,
+      "audioRevision": "26ba3a3c7c8c",
+      "at": [
+        0.16,
+        3.78,
+        6.707,
+        13.007,
+        15.934,
+        20.234,
+        22.614
+      ]
+    },
+    "guided": {
+      "file": "05-notice-guided.mp3",
+      "duration": 24.982,
+      "audioRevision": "e94f0e4616ae",
+      "at": [
+        0.16,
+        3.78,
+        5.695,
+        11.995,
+        14.922,
+        19.222,
+        21.082
+      ],
+      "takes": [
+        "clear",
+        "practice",
+        "clear"
+      ]
+    }
+  }
+}

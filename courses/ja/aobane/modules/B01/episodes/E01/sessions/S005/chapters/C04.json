@@ -1,0 +1,315 @@
+{
+  "id": "C04",
+  "topics": [
+    "scripts",
+    "katakana"
+  ],
+  "way": "confirm",
+  "title": "The two lists",
+  "summary": "Connect the sounds to both ways of writing.",
+  "file": "04-listen.mp3",
+  "duration": 21.415,
+  "audioRevision": "00c9eb2a8767",
+  "cues": [
+    {
+      "who": "Ellie",
+      "text": "Look at the first pair. Two taps, just as before. Follow the handwriting, then the print.",
+      "id": "Q001",
+      "at": 0.16
+    },
+    {
+      "at": 6.19,
+      "who": "Ren",
+      "text": "レンです。",
+      "reading": "Ren desu.",
+      "model": "renName",
+      "timings": {
+        "natural": [
+          [
+            85,
+            280
+          ],
+          [
+            280,
+            610
+          ]
+        ],
+        "clear": [
+          [
+            85,
+            510
+          ],
+          [
+            510,
+            845
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            620
+          ],
+          [
+            620,
+            1040
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "レ"
+        ],
+        [
+          255,
+          "ン"
+        ],
+        [
+          540,
+          "で"
+        ],
+        [
+          670,
+          "す"
+        ],
+        [
+          960,
+          null
+        ]
+      ],
+      "id": "Q002"
+    },
+    {
+      "at": 7.245,
+      "who": "Ren",
+      "text": "レンです。",
+      "reading": "Ren desu.",
+      "model": "renName",
+      "timings": {
+        "natural": [
+          [
+            85,
+            280
+          ],
+          [
+            280,
+            610
+          ]
+        ],
+        "clear": [
+          [
+            85,
+            510
+          ],
+          [
+            510,
+            845
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            620
+          ],
+          [
+            620,
+            1040
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "レ"
+        ],
+        [
+          255,
+          "ン"
+        ],
+        [
+          540,
+          "で"
+        ],
+        [
+          670,
+          "す"
+        ],
+        [
+          960,
+          null
+        ]
+      ],
+      "id": "Q003"
+    },
+    {
+      "who": "Tom",
+      "text": "The rounder writing is hiragana. The straighter shapes on these badges are katakana. Which pair is left?",
+      "id": "Q004",
+      "at": 8.3
+    },
+    {
+      "who": "Your turn",
+      "text": "Say the other name.",
+      "id": "Q005",
+      "at": 14.48
+    },
+    {
+      "at": 17.48,
+      "who": "Emi",
+      "text": "えみです。",
+      "reading": "Emi desu.",
+      "model": "emiName",
+      "timings": {
+        "natural": [
+          [
+            85,
+            345
+          ],
+          [
+            345,
+            670
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            490
+          ],
+          [
+            490,
+            985
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            680
+          ],
+          [
+            1015,
+            1560
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "え"
+        ],
+        [
+          185,
+          "み"
+        ],
+        [
+          600,
+          null
+        ],
+        [
+          935,
+          "で"
+        ],
+        [
+          1130,
+          "す"
+        ],
+        [
+          1480,
+          null
+        ]
+      ],
+      "id": "Q006"
+    },
+    {
+      "who": "Ellie",
+      "text": "Two ways of writing Emi. One name.",
+      "id": "Q007",
+      "at": 18.595
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.print",
+      "at": 0,
+      "alt": "The handwritten list reads れん and えみ beside matching printed badges レン and エミ."
+    },
+    {
+      "art": "station.beats",
+      "at": 6.19,
+      "alt": "Ren points to a card with one dot under れ and one under ん."
+    },
+    {
+      "art": "station.print",
+      "at": 7.245,
+      "alt": "The handwritten list reads れん and えみ beside matching printed badges レン and エミ."
+    },
+    {
+      "art": "station.tom",
+      "at": 8.3,
+      "alt": "Tom turns to Ellie with a questioning smile."
+    },
+    {
+      "art": "station.print",
+      "at": 14.48,
+      "alt": "The handwritten list reads れん and えみ beside matching printed badges レン and エミ."
+    },
+    {
+      "art": "station.emi",
+      "at": 17.48,
+      "alt": "Emi smiles and brings her hand to her chest as she introduces herself."
+    },
+    {
+      "art": "station.print",
+      "at": 18.595,
+      "alt": "The handwritten list reads れん and えみ beside matching printed badges レン and エミ."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "04-listen-clear.mp3",
+      "duration": 22.515,
+      "audioRevision": "6bb727d20f76",
+      "at": [
+        0.16,
+        6.19,
+        7.585,
+        8.98,
+        15.16,
+        18.16,
+        19.695
+      ]
+    },
+    "practice": {
+      "file": "04-listen-practice.mp3",
+      "duration": 24.09,
+      "audioRevision": "8d37368028a1",
+      "at": [
+        0.16,
+        6.19,
+        7.98,
+        9.77,
+        15.95,
+        18.95,
+        21.27
+      ]
+    },
+    "guided": {
+      "file": "04-listen-guided.mp3",
+      "duration": 22.91,
+      "audioRevision": "39584b1bc4be",
+      "at": [
+        0.16,
+        6.19,
+        7.98,
+        9.375,
+        15.555,
+        18.555,
+        20.09
+      ],
+      "takes": [
+        "practice",
+        "clear",
+        "clear"
+      ]
+    }
+  }
+}

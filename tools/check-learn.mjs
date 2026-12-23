@@ -1,3 +1,4 @@
+import {referenceLearn,checkRecordingControls} from './check-course-fixtures.mjs'
 import assert from 'node:assert/strict'
 import {mkdir, writeFile} from 'node:fs/promises'
 import {settledCapture} from './visual-comparison.mjs'
@@ -19,7 +20,10 @@ export async function checkLearn(browser,engine,base,reference,staged) {
       // Compare the common UI after validating the new study controls separately.
       const switcher = page.getByRole('button',{name:'Use classic view',exact:true})
       assert.equal(await switcher.count(),i ? 0 : 1)
-      if (!i) await switcher.evaluate(button=>button.remove())
+      if (!i) {
+        await switcher.evaluate(button=>button.remove())
+        await referenceLearn(page)
+      } else await checkRecordingControls(page)
       await page.addStyleTag({content:'* {animation:none!important;transition:none!important;scroll-behavior:auto!important}'})
       await page.evaluate(()=>Promise.all([...document.images].map(img=>img.decode())))
     }))
