@@ -17,28 +17,36 @@ function fixture(mode='guest',alter=()=>{},host=stage,backend=api,demoSource='')
   }
   const tag = '<script id="learning-shell" src="'+script('studio')+'" data-dashboard="'+script('dashboard')+
     '" data-learner="'+script('learner')+'" data-verification="'+script('verification')+'"'
-  let auth = ''
+  let auth = '',worker
   if (mode==='demo') {
     auth = ' data-identity="'+script('demo','location.origin==="'+host+'";'+demoSource)+'"'
   } else if (mode==='identity' || mode==='journal') {
     const scope = mode==='journal' ? ',journalScope:"api://profile/journal.sync"' : ''
     if (scope) {
       const boot = script('account-boot')
+      worker = script('travel-worker')
       files['account-study.html'] = Buffer.from('<script src="'+boot+'"></script>'+tag+' data-account-study></script>')
     }
     auth = ' data-identity="'+script('identity','{webOrigin:"'+host+'",apiOrigin:"'+backend+'"'+scope+'}')+'"'
-    if (scope) auth+=' data-account-page="account-study.html"'
+    if (scope) auth+=' data-account-page="account-study.html" data-travel="'+script('travel')+'" data-worker="'+worker+'"'
     files[callback] = Buffer.from('<meta name="referrer" content="no-referrer"><script src="'+
       script('profile-redirect')+'"></script>')
   }
   files['index.html'] = Buffer.from(tag+auth+' defer></script>')
+  if (worker) {
+    const assets = Object.keys(files).filter(path=>path!==worker && !path.startsWith('profile-redirect'))
+      .map(path=>({path,url:path,group:'shared',sha256:createHash('sha256').update(files[path]).digest('hex')}))
+    const lessons = [{id:'two-beats',title:'Two beats',path:'lessons/two-beats/'}]
+    const revision = createHash('sha256').update(JSON.stringify([lessons,assets])).digest('hex')
+    files['travel.json'] = Buffer.from(JSON.stringify({version:2,assets,worker,lessons,revision}))
+  }
   files['staticwebapp.config.json'] = Buffer.from(JSON.stringify({globalHeaders:standard}))
   const options = {
     list:()=>Object.keys(files), read:file=>files[file], pause:async ms=>{delays.push(ms)},
     async request(url,init) {
       requests.push({url,...init})
       const file = new URL(url).pathname.slice(1) || 'index.html'
-      const type = file.endsWith('.html')?'text/html; charset=utf-8':'application/javascript'
+      const type = file.endsWith('.html')?'text/html; charset=utf-8':file==='travel.json'?'application/json':'application/javascript'
       const response = {status:files[file]?200:404,body:files[file],headers:{...standard,'content-type':type}}
       alter(file,response,delays.length+1)
       return new Response(response.body,response)
@@ -58,11 +66,11 @@ test('local checks verify each build mode without making a request',async()=>{
 test('checks exact bytes on the fixed stage and requires a missing callback in guest and demo',async()=>{
   for (const mode of ['guest','demo','identity','journal']) {
     const {options,requests,files} = fixture(mode)
-    const checks = {guest:6,demo:7,identity:8,journal:10}[mode]
+    const checks = {guest:6,demo:7,identity:8,journal:13}[mode]
     assert.deepEqual(await checkSite([mode],options),{ok:true,mode,stage,attempts:1,checks})
     assert.equal(requests.length,checks)
     assert.deepEqual(requests.map(r=>r.url).sort(),
-      [stage+'/',stage+'/'+callback,...Object.keys(files).filter(f=>f.endsWith('.js') || f==='account-study.html').map(f=>stage+'/'+f)].sort())
+      [stage+'/',stage+'/'+callback,...Object.keys(files).filter(f=>f.endsWith('.js') || f==='account-study.html' || f==='travel.json').map(f=>stage+'/'+f)].sort())
     for (const call of requests) {
       assert.equal(call.redirect,'error')
       assert.equal(call.credentials,'omit')
@@ -82,6 +90,18 @@ test('rejects wrong modes, foreign targets and stale or tampered local bundles b
   for (const [mode,build,alter] of [
     ['journal',fixture('identity')],['identity',fixture('journal')],
     ['journal',fixture('journal'),files=>{delete files['account-study.html']}],
+    ['journal',fixture('journal'),files=>{delete files['travel.json']}],
+    ['journal',fixture('journal'),files=>{
+      const pack = JSON.parse(files['travel.json'])
+      pack.lessons[0].id = 'replaced'
+      files['travel.json'] = Buffer.from(JSON.stringify(pack))
+    }],
+    ['journal',fixture('journal'),files=>{
+      const pack = JSON.parse(files['travel.json'])
+      pack.assets.push({path:callback,url:callback})
+      pack.revision = createHash('sha256').update(JSON.stringify([pack.lessons,pack.assets])).digest('hex')
+      files['travel.json'] = Buffer.from(JSON.stringify(pack))
+    }],
     ['journal',fixture('journal'),files=>{files[Object.keys(files).find(f=>f.startsWith('account-boot-'))]=Buffer.from('stale')}],
     ['guest',fixture('identity')],['identity',fixture('guest')],
     ['demo',fixture('identity')],['demo',fixture('guest')],

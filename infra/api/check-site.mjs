@@ -58,6 +58,19 @@ function localAssets(mode,read,list) {
       const boots = study.match(/<script\b[^>]* src="account-boot-[^"]+"[^>]*>/g)
       if (boots?.length!==1) throw Error()
       script(boots[0],'src','account-boot')
+      script(tag,'data-travel','travel')
+      script(tag,'data-worker','travel-worker')
+      const pack = JSON.parse(add('travel.json'))
+      if (pack.version!==2 || !Array.isArray(pack.lessons) || !pack.lessons.length ||
+          pack.revision!==createHash('sha256').update(JSON.stringify([pack.lessons,pack.assets])).digest('hex') ||
+          !assets.has(pack.worker) || !pack.worker.startsWith('travel-worker-') ||
+          pack.assets.some(item=>/profile-redirect|\.auth\/|\/api\//i.test(item.url))) throw Error()
+      for (const [path,bytes] of assets) {
+        if (path==='travel.json' || path===pack.worker) continue
+        const file = pack.assets.find(item=>item.path===path)
+        if (!file || file.url!==path || file.group!=='shared' ||
+            file.sha256!==createHash('sha256').update(bytes).digest('hex')) throw Error()
+      }
     }
     const page = add(callback)
     const scripts = page.match(/<script\b[^>]*>/gi)
@@ -98,7 +111,7 @@ async function verify(file,expected,request) {
     if (res.redirected || res.status>=300 && res.status<400) code = 'redirect'
     else if (res.status!==(expected ? 200 : 404)) code = 'status'
     else if (expected && (file.endsWith('.html') ? type!=='text/html' :
-      !['text/javascript','application/javascript'].includes(type))) code = 'content-type'
+      file.endsWith('.json') ? type!=='application/json' : !['text/javascript','application/javascript'].includes(type))) code = 'content-type'
     else if (expected && file===callback && !safeCallback(res.headers)) code = 'callback-headers'
     if (code || !expected) await res.body?.cancel()
     else if (!expected.equals(Buffer.from(await res.arrayBuffer()))) code = 'content'

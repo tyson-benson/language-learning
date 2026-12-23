@@ -147,3 +147,28 @@ test('travel refuses an account shell or a file outside the guest worker’s pub
   writeFileSync(join(site,'account-study.html'),'<title>Account</title>')
   await assert.rejects(writeTravelManifest(site),/Unexpected travel asset account-study.html/)
 })
+
+test('journal packs include the exact public frame and scripts but no sign-in response or extra entry point', async t => {
+  const {site} = fixture(t)
+  function script(prefix) {
+    const name = prefix+'-'+sha(prefix).slice(0,16)+'.js'
+    writeFileSync(join(site,name),prefix)
+    return name
+  }
+  const identity = script('identity'), boot = script('account-boot')
+  script('profile-redirect')
+  writeFileSync(join(site,'profile-redirect.html'),'<title>Authentication</title>')
+  const index = join(site,'index.html')
+  writeFileSync(index,readFileSync(index,'utf8')+
+    '<script data-identity="'+identity+'" data-account-page="account-study.html"></script>')
+  writeFileSync(join(site,'account-study.html'),'<script src="'+boot+'" data-account-study></script>')
+  const info = await writeTravelManifest(site,{journal:true})
+  await validateManifest(info,true)
+  await assert.rejects(validateManifest(info),{name:'DataError'})
+  assert.deepEqual(info.assets.filter(a=>a.path.includes('redirect')),[])
+  for (const name of [identity,boot,'account-study.html'])
+    assert.ok(filesFor(info,['meet-ren']).some(file=>file.path===name && file.group==='shared'))
+  await assert.rejects(writeTravelManifest(site),/Unexpected travel asset/)
+  writeFileSync(join(site,identity),'tampered')
+  await assert.rejects(writeTravelManifest(site,{journal:true}),/Unexpected journal travel shell/)
+})

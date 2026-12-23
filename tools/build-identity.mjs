@@ -44,7 +44,7 @@ export async function buildIdentity(env = process.env, out = 'dist/site') {
   const {webOrigin,apiOrigin,clientId,apiId} = config
   const journalScope = journal ? 'api://' + apiId + '/journal.sync' : undefined
   const identity = await bundle('identity', journal ? 'history-browser' : 'browser', {
-    globalName:'LearningIdentity', define:{PROFILE_AUTH:JSON.stringify({webOrigin,apiOrigin,clientId,apiId,authority,journalScope})}
+    globalName:'LearningIdentity', define:{HOSTED_IDENTITY:'true',PROFILE_AUTH:JSON.stringify({webOrigin,apiOrigin,clientId,apiId,authority,journalScope})}
   })
   const bridge = await bundle('profile-redirect', 'redirect')
   await writeFile(join(out, 'profile-redirect.html'), '<!doctype html><html lang="en"><meta charset="utf-8">' +

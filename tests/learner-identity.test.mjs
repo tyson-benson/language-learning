@@ -7,7 +7,7 @@ import {runInNewContext} from 'node:vm'
 import {AuthorityFactory, Logger, StubPerformanceClient} from '@azure/msal-common/browser'
 import {CacheLookupPolicy} from '@azure/msal-browser'
 import {buildIdentity} from '../tools/build-identity.mjs'
-import {signIn} from '../platform/identity/session.ts'
+import {signIn,privateDevice} from '../platform/identity/session.ts'
 import {accountProfiles, SessionError} from '../platform/profile/store.ts'
 
 const environment = {
@@ -323,4 +323,228 @@ test('a cancelled popup cannot replace or clear a later sign-in in the same tab'
   await assert.rejects(signingIn)
   next.dispose()
   assert.equal(await open().resume().token(),'active-token')
+})
+
+function devices() {
+  const values = new Map()
+  const storage = map => ({
+    getItem:key=>map.get(key) ?? null,
+    setItem:(key,value)=>map.set(key,value),
+    removeItem:key=>map.delete(key)
+  })
+  const events = new EventTarget(), calls = []
+  function cache(name) {
+    let selected = null
+    return {
+      getActiveAccount:()=>selected,
+      setActiveAccount(value) { selected=value },
+      async loginPopup() { calls.push([name,'login']); return {account} },
+      async acquireTokenSilent({account,cacheLookupPolicy}) {
+        calls.push([name,'renew',cacheLookupPolicy])
+        return {account,accessToken:'provider-token'}
+      },
+      async ssoSilent() {
+        calls.push([name,'sso'])
+        return {account,accessToken:'provider-token'}
+      },
+      async logoutPopup() { calls.push([name,'logout']) },
+      async clearCache() { selected=null }
+    }
+  }
+  const local = cache('local')
+  async function open(t,shared=cache('tab'),journal='journal') {
+    const device = await privateDevice(local,storage(values),events,'app')
+    const provider = signIn(shared,environment.LEARNER_API_ORIGIN,scope,journal,storage(new Map()),device)
+    t.after(()=>provider.dispose())
+    return provider
+  }
+  return {open,values,events,calls,local,cache}
+}
+
+test('only journal opt-in remembers a selection, never the token, username or account ID', async t => {
+  const {open,values,calls,local} = devices()
+  const profile = await open(t,undefined,null)
+  assert.equal(profile.canRemember,false)
+  await assert.rejects(profile.login('login',true))
+  const normal = await open(t)
+  assert.equal(normal.canRemember,true)
+  const tab = await normal.login()
+  assert.equal(tab.remembered,undefined)
+  assert.equal(local.getActiveAccount(),null)
+  assert.equal(values.size,0)
+  assert.equal((await open(t)).resume(),undefined)
+  await normal.logout()
+  const device = await normal.login('login',true)
+  const key = device.remembered
+  assert.ok(key)
+  assert.equal(await device.token(),'provider-token')
+  normal.dispose()
+  assert.equal(values.get('aobane.study.active'),'1')
+  assert.doesNotMatch(JSON.stringify([...values]),/first|provider-token|homeAccountId|accessToken|refreshToken|@/)
+  const restart = await open(t)
+  const restored = restart.resume()
+  assert.equal(restored.remembered,key)
+  assert.equal(await restored.token(),'provider-token')
+  assert.deepEqual(calls,[['tab','login'],['tab','logout'],['local','login'],
+    ['local','renew',CacheLookupPolicy.Default],['local','renew',CacheLookupPolicy.Default]])
+  restored.useAccountDashboard(false)
+  assert.equal(values.has('aobane.study.active'),false)
+  assert.ok((await open(t)).resume())
+  await restart.logout()
+  assert.equal(values.size,0)
+  assert.equal((await open(t)).resume(),undefined)
+})
+
+test('when the MSAL cache ends with the browser silent SSO must match the original selection exactly', async t => {
+  for (const mismatch of [null,{localAccountId:'new-local'},{homeAccountId:'new-home'},{tenantId:'other'}]) {
+    const {open,local,values} = devices()
+    const first = await open(t)
+    const identity = await first.login('login',true)
+    first.dispose()
+    local.setActiveAccount(null)
+    local.ssoSilent = async ({scopes})=>{
+      assert.deepEqual(scopes,[scope,'journal'])
+      return {account:{...account,...mismatch},accessToken:'silent-token'}
+    }
+    const resumed = (await open(t)).resume()
+    assert.equal(resumed.remembered,identity.remembered)
+    assert.equal(await resumed.token(),mismatch ? null : 'silent-token')
+    assert.equal(resumed.session.aborted,!!mismatch)
+    assert.deepEqual(local.getActiveAccount(),mismatch ? null : account)
+    if (mismatch) assert.equal(values.size,0)
+  }
+})
+
+test('a remembered account cannot silently change when a tab or its provider selects another learner', async t => {
+  const {open,values,local,cache} = devices()
+  const first = await open(t)
+  await first.login('login',true)
+  first.dispose()
+  const other = {...account,homeAccountId:'second'}
+  const tab = cache('tab')
+  tab.setActiveAccount(other)
+  const selected = (await open(t,tab)).resume()
+  assert.equal(selected.remembered,undefined)
+  assert.equal(await selected.token(),'provider-token')
+  local.setActiveAccount(other)
+  assert.equal((await open(t)).resume(),undefined)
+  assert.equal(values.size,0)
+  assert.equal(selected.session.aborted,false)
+})
+
+test('device expiry clears the offline profile and requires explicit sign-in even if MSAL kept its account', async t => {
+  const {open,values,local} = devices()
+  const first = await open(t)
+  const identity = await first.login('login',true)
+  values.set('aobane.study.offline.v1',JSON.stringify({remembered:identity.remembered}))
+  first.dispose()
+  const expired = Date.now()+31*86_400_000
+  t.mock.method(Date,'now',()=>expired)
+  assert.equal((await open(t)).resume(),undefined)
+  assert.equal(local.getActiveAccount(),null)
+  assert.equal(values.size,0)
+})
+
+test('another tab signing out cancels an in-flight renewal without discarding a later account', async t => {
+  const {open,values,events,local} = devices()
+  const first = await open(t)
+  const identity = await first.login('login',true)
+  values.set('aobane.study.offline.v1',JSON.stringify({remembered:identity.remembered}))
+  const next = await open(t)
+  assert.equal(next.resume().remembered,identity.remembered)
+  const pending = Promise.withResolvers()
+  local.acquireTokenSilent = () => pending.promise
+  const result = identity.token()
+  await next.logout()
+  assert.equal(values.size,0)
+  const renewed = await next.login('login',true)
+  assert.notEqual(renewed.remembered,identity.remembered)
+  events.dispatchEvent(new Event('storage'))
+  assert.equal(identity.session.aborted,true)
+  pending.resolve({account,accessToken:'stale'})
+  assert.equal(await result,null)
+  assert.equal(renewed.session.aborted,false)
+  assert.equal((await open(t)).resume().remembered,renewed.remembered)
+})
+
+test('temporary network errors retain device choice but interaction required ends it', async t => {
+  const {open,local,values} = devices()
+  const first = await open(t)
+  const identity = await first.login('login',true)
+  local.acquireTokenSilent = async () => { throw {errorCode:'post_request_failed'} }
+  await assert.rejects(identity.token(),/Offline/)
+  assert.equal(identity.session.aborted,false)
+  local.acquireTokenSilent = async () => { throw {errorCode:'interaction_required'} }
+  assert.equal(await identity.token(),null)
+  assert.equal(identity.session.aborted,true)
+  assert.equal(values.size,0)
+})
+
+test('offline sign-out needs no network and removes only matching local access', async t => {
+  const {open,values,calls} = devices()
+  const provider = await open(t)
+  const identity = await provider.login('login',true)
+  Object.defineProperty(navigator,'onLine',{value:false,configurable:true})
+  t.after(()=>{delete navigator.onLine})
+  const other = JSON.stringify({remembered:'other'})
+  values.set('aobane.study.offline.v1',other)
+  await assert.rejects(identity.token(),/Offline/)
+  await provider.logout()
+  assert.equal(identity.session.aborted,true)
+  assert.deepEqual(calls,[['local','login']])
+  assert.deepEqual([...values],[['aobane.study.offline.v1',other]])
+  assert.equal((await open(t)).resume(),undefined)
+})
+
+test('a resumed expired provider session can be recovered explicitly without silently retaining a device choice', async t => {
+  const {open,local,values} = devices()
+  const first = await open(t)
+  const identity = await first.login('login',true)
+  values.set('aobane.study.offline.v1',JSON.stringify({remembered:identity.remembered}))
+  first.dispose()
+  local.setActiveAccount(null)
+  local.ssoSilent = async () => { throw {errorCode:'interaction_required'} }
+  const next = await open(t)
+  const resumed = next.resume()
+  assert.equal(await resumed.token(),null)
+  assert.equal(resumed.session.aborted,true)
+  assert.equal(values.size,0)
+  const tab = await next.login()
+  assert.equal(tab.remembered,undefined)
+  assert.equal(await tab.token(),'provider-token')
+  assert.equal(values.size,0)
+})
+
+test('an expired suspended page stops even offline, and a changed provider selection cannot authorise another upload', async t => {
+  const {open,local,values,events} = devices()
+  const first = await open(t)
+  const identity = await first.login('login',true)
+  local.setActiveAccount({...account,tenantId:'other'})
+  assert.equal(await identity.token(),null)
+  assert.equal(identity.session.aborted,true)
+  const next = await first.login('login',true)
+  const expired = Date.now()+31*86_400_000
+  t.mock.method(Date,'now',()=>expired)
+  events.dispatchEvent(new Event('pageshow'))
+  assert.equal(next.session.aborted,true)
+  assert.equal(values.size,0)
+})
+
+test('a late private popup cannot remember an account after the learner cancelled or replaced it', async t => {
+  const {open,local,values} = devices()
+  const late = Promise.withResolvers()
+  const original = local.loginPopup
+  local.loginPopup = ()=>late.promise
+  const cancelled = await open(t)
+  const popup = cancelled.login('login',true)
+  cancelled.dispose()
+  local.loginPopup = original
+  const next = await open(t)
+  const identity = await next.login('login',true)
+  const before = [...values]
+  late.resolve({account:{...account,homeAccountId:'other'}})
+  await assert.rejects(popup)
+  assert.deepEqual([...values],before)
+  assert.equal(identity.session.aborted,false)
+  assert.equal(await identity.token(),'provider-token')
 })

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {readFile,realpath} from 'node:fs/promises'
 import {join} from 'node:path'
 import {isDeepStrictEqual} from 'node:util'
-import {build} from 'esbuild'
+import {fixtureIdentity} from './fixture-identity.mjs'
 import {chromium,webkit} from 'playwright'
 import {checkAccountStudy} from './check-account-study.mjs'
 import {bundledFiles,origin} from './serve-bundled.mjs'
@@ -17,54 +17,7 @@ assert.ok(!html.includes('data-identity='),'Use the public guest build')
 const staged = html.replace('id="learning-shell"','id="learning-shell" data-account-page="account-study.html" data-identity="identity-test.js"')
 assert.ok(html!==staged)
 
-// Bundle the real origin check, session lifecycle and token handling.
-// Only the popup provider is a fixture. The second account expires on save.
-const {outputFiles:[identity]} = await build({
-  entryPoints:['platform/identity/history-browser.ts'],bundle:true,write:false,format:'iife',globalName:'LearningIdentity',
-  define:{PROFILE_AUTH:JSON.stringify({webOrigin,apiOrigin,authority:'https://example.ciamlogin.com/33333333-3333-4333-8333-333333333333/',clientId:'studio',apiId:'profile',journalScope:'api://profile/journal.sync'})},
-  plugins:[{name:'offline-identity',setup(builder) {
-    builder.onResolve({filter:/^@azure\/msal-browser$/},()=>({path:'provider',namespace:'mock'}))
-    builder.onLoad({filter:/.*/,namespace:'mock'},()=>({contents:`
-      export const BrowserCacheLocation = {MemoryStorage:'memory',SessionStorage:'session'}
-      export const CacheLookupPolicy = {AccessTokenAndRefreshToken:'silent'}
-      let logins = window.studyFixture ? Number(sessionStorage.getItem('fixtureLogins'))
-        : sessionStorage.getItem('fixtureAccount') ? 1 : 0
-      window.testPrompts = []
-      export class PublicClientApplication {
-        constructor(config) {
-          this.calls = 0
-          if (config.cache.cacheLocation !== 'session') throw Error('Tab session required')
-          if (config.system.popupBridgeTimeout !== 300000) throw Error('Registration timeout')
-        }
-        async initialize() {}
-        getActiveAccount() { return JSON.parse(sessionStorage.getItem('fixtureAccount')) }
-        setActiveAccount(account) {
-          if (account) sessionStorage.setItem('fixtureAccount',JSON.stringify(account))
-          else sessionStorage.removeItem('fixtureAccount')
-        }
-        async loginPopup({prompt,scopes}) {
-          if (scopes.join(' ')!=='api://profile/profile.readwrite api://profile/journal.sync') throw Error('Unexpected scopes')
-          window.testPrompts.push(prompt)
-          if (prompt === 'create' && window.testPrompts.length === 1) return new Promise(resolve => {
-            window.addEventListener('finish-cancelled-registration', () => resolve({
-              account:{homeAccountId:'stale',localAccountId:'stale',tenantId:'example'}
-            }), {once:true})
-          })
-          const id = ++logins===2 ? 'second' : 'first'
-          if (window.studyFixture) sessionStorage.setItem('fixtureLogins',String(logins))
-          this.calls = 0
-          return {account:{homeAccountId:id,localAccountId:id,tenantId:'example'}}
-        }
-        async acquireTokenSilent({account,scopes}) {
-          if (scopes.join(' ')!=='api://profile/profile.readwrite api://profile/journal.sync') throw Error('Unexpected renewal scopes')
-          if (window.expireStudySession || (account.homeAccountId==='second' && !window.studyFixture && ++this.calls>1)) throw Error('Expired')
-          return {account,accessToken:account.homeAccountId}
-        }
-        async logoutPopup() {}
-        async clearCache() { this.setActiveAccount(null) }
-      }`}))
-  }}]
-})
+const identity = await fixtureIdentity(webOrigin,apiOrigin)
 
 // Course IDs, not a shared language or session ID, own the resume positions.
 // Only the staging page sees these extra courses. The guest page uses the unmodified catalogue.
@@ -130,7 +83,7 @@ try {
     }
     if (url.pathname==='/') return route.fulfill({contentType:'text/html',body:staged})
     if (url.pathname==='/catalog.js') return route.fulfill({contentType:'text/javascript',body:catalog})
-    if (url.pathname==='/identity-test.js') return route.fulfill({contentType:'text/javascript',body:identity.text})
+    if (url.pathname==='/identity-test.js') return route.fulfill({contentType:'text/javascript',body:identity})
     // Reuse the bundled file server's path and range checks under a synthetic HTTPS origin.
     return files.handle({
       request:()=>({url:()=>origin+url.pathname,headers:()=>request.headers()}),
@@ -146,6 +99,17 @@ try {
   const history = dialog.getByRole('button',{name:'Check account progress',exact:true})
   const retry = dialog.locator('learner-profile').getByRole('button',{name:'Try again',exact:true})
   const preview = dialog.locator('[data-guest-preview]')
+  async function openDeviceOptions(scope = dialog) {
+    const details = scope.locator('[data-guest-preview]')
+    if (!await details.evaluate(el=>el.open)) await details.locator('summary').click()
+  }
+  async function accountFirst(scope = dialog) {
+    await scope.locator('[data-account-verified]').waitFor()
+    assert.equal(await scope.locator('[data-guest-preview]').evaluate(el=>el.open),false)
+    assert.equal(await scope.getByRole('button',{name:/guest/i}).count(),0)
+    assert.equal(await scope.getByRole('link',{name:/guest/i}).count(),0)
+    assert.doesNotMatch(await scope.innerText(),/\bguest\b/i)
+  }
   const table = preview.getByRole('table',{name:'Guest progress on this device'})
   const course = title=>dialog.locator('.course').filter({has:page.getByText(title,{exact:true})})
   const lesson = title=>dialog.getByRole('combobox',{name:'Saved lesson for '+title,exact:true})
@@ -157,7 +121,9 @@ try {
   }
   async function verifyResume(title,id) {
     assert.equal(await lesson(title).inputValue(),positions[id])
-    const link = course(title).getByRole('link',{name:'Open as guest',exact:true})
+    assert.equal(await course(title).locator('a[href]').count(),0)
+    await openDeviceOptions()
+    const link = preview.getByRole('link',{name:'Open '+title+' as guest',exact:true})
     await link.waitFor()
     const href = new URL(await link.getAttribute('href'),webOrigin)
     assert.equal(href.href,webOrigin+'/?course='+id+'&lesson='+positions[id])
@@ -172,12 +138,13 @@ try {
   async function login(name,action='Sign in') {
     await guest()
     await click(action)
-    await preview.waitFor()
+    await accountFirst()
     assert.equal(await page.evaluate(()=>window.testPrompts.at(-1)),action==='Sign in' ? 'login' : 'create')
     assert.equal(await dialog.getByLabel('Display name').inputValue(),name)
     assert.equal(await table.count(),0)
   }
   async function show() {
+    await openDeviceOptions()
     await click('Preview guest progress')
     await table.waitFor()
     await preview.getByText('Aobane',{exact:true}).waitFor()
@@ -196,6 +163,8 @@ try {
   assert.deepEqual(reads,[])
 
   await fit()
+  const remember = dialog.getByRole('checkbox',{name:/Remember me on this device/i})
+  assert.equal(await remember.isChecked(),false,'Shared devices must default to a tab-only session')
   await click('Create learner account')
   await click('Cancel and return to guest')
   assert.deepEqual(await page.evaluate(()=>window.testPrompts),['create'])
@@ -209,8 +178,9 @@ try {
   await show()
   assert.equal(verifications,1)
   assert.equal(await preview.getByRole('button',{name:'Use this lesson link'}).count(),0)
-  await click('Hide guest progress')
+  await preview.locator('summary').click()
   await table.waitFor({state:'detached'})
+  await accountFirst()
   await show()
   assert.deepEqual(reads,['first'])
   assert.equal(writes.length,0)
@@ -220,7 +190,7 @@ try {
   await enrol('Harbour','ja-harbour')
   await language('zh')
   await enrol('Lantern','zh-lantern')
-  assert.equal(await dialog.locator('.course a[href]').count(),0)
+  assert.equal(await dialog.locator('.course a[href], [data-guest-preview] a[href]').count(),0)
   await click('Save profile')
   await dialog.getByText('Profile saved to your test account.').waitFor()
   await history.waitFor()
@@ -242,7 +212,7 @@ try {
   version++
   await lesson('Harbour').selectOption('')
   await dialog.getByText('Unsaved changes',{exact:true}).waitFor()
-  assert.equal(await dialog.locator('.course a[href]').count(),0)
+  assert.equal(await dialog.locator('.course a[href], [data-guest-preview] a[href]').count(),0)
   await click('Save profile')
   await dialog.getByText(/The profile changed/).waitFor()
   assert.equal(await retry.count(),0)
@@ -250,7 +220,7 @@ try {
   assert.equal(writes[1].tag,'"first-2"')
   assert.deepEqual(Object.fromEntries(writes[1].body.enrolments.map(row=>[row.course,row.resume])),
     {...positions,'ja-harbour':null})
-  assert.equal(await dialog.locator('.course a[href]').count(),0)
+  assert.equal(await dialog.locator('.course a[href], [data-guest-preview] a[href]').count(),0)
   await click('Sign out')
   await login('Fern')
   assert.equal(await history.count(),0)
@@ -305,8 +275,10 @@ try {
     await device.goto(webOrigin+'/')
     await device.getByRole('button',{name:'Learner profile',exact:true}).click()
     await device.getByRole('button',{name:'Sign in',exact:true}).click()
-    const link = device.locator('learner-profile .course').filter({hasText:'Aobane'})
-      .getByRole('link',{name:'Open as guest',exact:true})
+    const fresh = device.getByRole('dialog',{name:'Learner profile'})
+    await accountFirst(fresh)
+    await openDeviceOptions(fresh)
+    const link = fresh.getByRole('link',{name:'Open Aobane as guest',exact:true})
     await link.waitFor()
     assert.equal(await link.getAttribute('href'),'?course=ja-aobane&lesson=B01-E01-S001')
     assert.equal(await device.evaluate(()=>localStorage.getItem('aobane.story.v1')),null)
@@ -323,6 +295,7 @@ try {
   await dialog.getByText('Profile saved to your test account.').waitFor()
   assert.deepEqual(profiles.first,saved)
   const previousPrompts = await page.evaluate(()=>window.testPrompts)
+  await openDeviceOptions()
   await click('Use guest dashboard')
   await dialog.waitFor({state:'detached'})
   await click('Learner profile')
@@ -333,6 +306,7 @@ try {
   assert.ok(isDeepStrictEqual(await storage(),original),'Profile access changed browser storage')
 
   // A split local/IndexedDB history must not expose either copy as authoritative.
+  await openDeviceOptions()
   await click('Use guest dashboard')
   await dialog.waitFor({state:'detached'})
   await page.evaluate(key=>{
@@ -344,6 +318,8 @@ try {
   assert.equal(await dialog.getByLabel('Display name').inputValue(),'River')
   assert.deepEqual(await page.evaluate(()=>window.testPrompts),[])
   const conflict = await storage()
+  await accountFirst()
+  await openDeviceOptions()
   await click('Preview guest progress')
   await preview.getByRole('alert').filter({hasText:/Restore progress/}).waitFor()
   assert.equal(await table.count(),0)
@@ -485,7 +461,7 @@ try {
   failedReadId = undefined
   await retry.click()
   await history.waitFor()
-  await preview.waitFor()
+  await accountFirst()
   assert.equal(await retry.count(),0)
   assert.equal(await reference.count(),0)
   assert.equal(await editor.getByLabel('Display name').inputValue(),saved.displayName)

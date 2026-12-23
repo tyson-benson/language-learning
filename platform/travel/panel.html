@@ -66,7 +66,11 @@
             } @else if (row.removable) {
               <div class="controls">
                 @if (row.ready) {
-                  <a class="link" [href]="'/?travel=1&lesson=' + row.id" [attr.aria-label]="'Open ' + row.title">Open</a>
+                  @if (play; as open) {
+                    <button class="link" [attr.aria-label]="'Open ' + row.title" (click)="dialog.close(); open(row.id)">Open</button>
+                  } @else {
+                    <a class="link" [href]="'/?travel=1&lesson=' + row.id" [attr.aria-label]="'Open ' + row.title">Open</a>
+                  }
                 }
                 <button class="link" [attr.data-remove]="row.id" [attr.aria-label]="'Remove ' + row.title" (click)="confirm(row.id)">Remove</button>
               </div>
@@ -80,7 +84,9 @@
           <button class="link" data-remove="all" (click)="confirm('all')">Remove all</button>
         </div>
       }
-      @if (data.ready) {
+      @if (play) {
+        <p class="note">Keep your account open while offline. To reopen it without a connection, select “Remember me on this device” before you travel and use this browser. Progress syncs when you reconnect.</p>
+      } @else if (data.ready) {
         <div class="shortcut">
           <a class="link" href="/?travel=1">Open offline library</a>
           <p>Bookmark this link in this browser before you travel.</p>

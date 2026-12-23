@@ -1,6 +1,6 @@
 import {cacheName, currentKey, fileKey} from './contract.ts'
 import {read} from './store.ts'
-import {publicFile} from './public.ts'
+import {journalTravel, publicFile} from './public.ts'
 
 // The platform is compiled with DOM types. Keep the worker surface local to this entry.
 interface Lifecycle {
@@ -22,8 +22,10 @@ interface Worker {
 }
 const worker = globalThis as unknown as Worker
 
-function guest(url: URL) {
-  if (url.origin !== location.origin || !['/', '/index.html'].includes(url.pathname)) return false
+function coursePage(url: URL) {
+  if (url.origin !== location.origin) return false
+  const frame = journalTravel && url.pathname === '/account-study.html'
+  if (!frame && !['/', '/index.html'].includes(url.pathname)) return false
   for (const [key, value] of url.searchParams) {
     if (!['course', 'lesson', 'reference', 'view', 'travel'].includes(key)) return false
     if (key === 'course' && value !== 'ja-aobane') return false
@@ -38,8 +40,15 @@ function target(request: Request) {
   if (request.method !== 'GET' || request.headers.has('Authorization')) return
   if (request.cache === 'no-store' && !request.destination) return
   const url = new URL(request.url)
-  if (request.mode === 'navigate') return guest(url) ? 'index.html' : undefined
-  if (url.pathname === '/index.html' || (url.search && !/^\?v=[\w.-]+$/.test(url.search))) return
+  if (request.mode === 'navigate') {
+    if (!coursePage(url)) return
+    // The parent opens a plain iframe. Lesson and reference parameters
+    // appear only later as the player updates its own history.
+    if (url.pathname === '/account-study.html')
+      return request.destination === 'iframe' && (!url.search || url.search === '?travel=1') ? 'account-study.html' : undefined
+    return 'index.html'
+  }
+  if (url.pathname === '/index.html' || url.pathname === '/account-study.html' || (url.search && !/^\?v=[\w.-]+$/.test(url.search))) return
   url.search = url.hash = ''
   if (!publicFile(url)) return
   return url.origin === location.origin ? url.pathname.slice(1) : url.href
@@ -103,7 +112,7 @@ async function serve({request, clientId}: Visit, url: string) {
   const page = request.mode === 'navigate'
   const client = !page && clientId ? await worker.clients.get(clientId).catch(() => undefined) : undefined
   const source = new URL(page ? request.url : client?.url || request.referrer || request.url)
-  if (client && !guest(source)) return fetch(request)
+  if (client && !coursePage(source)) return fetch(request)
   const preferSaved = source.searchParams.get('travel') === '1'
   const saved = () => lookup(url, request).catch(() => undefined)
   if (preferSaved) {

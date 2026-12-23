@@ -59,6 +59,7 @@ function failure(error: unknown, fallback: string) {
 })
 class TravelPanel implements OnDestroy {
   dialog!: HTMLDialogElement
+  play?: (id: Lesson) => void
   readonly supported = 'serviceWorker' in navigator && 'caches' in globalThis && !!globalThis.crypto?.subtle &&
     typeof globalThis.Response?.json === 'function' && typeof globalThis.AbortSignal?.prototype.throwIfAborted === 'function'
   readonly library = signal<Awaited<ReturnType<typeof choices>> | undefined>(undefined)
@@ -84,7 +85,9 @@ class TravelPanel implements OnDestroy {
     const timeout = setTimeout(() => controller.abort(), 10000)
     try { return await loadManifest(controller.signal) }
     catch (error) {
-      this.error.set(failure(error, 'Reconnect to check for downloads and updates.'))
+      this.error.set(failure(error, this.play && (!navigator.onLine || window.frameElement?.hasAttribute('data-offline'))
+        ? 'Offline. Open a ready lesson below or reconnect to download another.'
+        : 'Reconnect to check for downloads and updates.'))
       return undefined
     } finally { clearTimeout(timeout) }
   }
@@ -173,12 +176,22 @@ class TravelPanel implements OnDestroy {
   }
 }
 
-export function mount(app: ApplicationRef, dialog: HTMLDialogElement): () => void {
+// Check the active edition before opening an offline account bookmark.
+// Short dialogues are shared across all packs.
+export async function available(id: string) {
+  const {current,missing} = await readTravel()
+  if (!current) return false
+  const chaptered = catalogue(current.manifest).some(lesson => lesson.id === id)
+  return !chaptered || current.packs.includes(id) && !missing.includes(id)
+}
+
+export function mount(app: ApplicationRef, dialog: HTMLDialogElement, play?: (id: Lesson) => void): () => void {
   const host = document.createElement('travel-panel')
   dialog.replaceChildren(host)
   const view = attachFeature(app, host, TravelPanel)
   try {
     view.instance.dialog = dialog
+    view.instance.play = play
     void view.instance.refresh()
     view.changeDetectorRef.detectChanges()
     host.querySelector('button')?.focus()
