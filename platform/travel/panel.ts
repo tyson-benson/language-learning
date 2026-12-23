@@ -82,7 +82,7 @@ class TravelPanel implements OnDestroy {
     const timeout = setTimeout(() => controller.abort(), 10000)
     try { return await loadManifest(controller.signal) }
     catch (error) {
-      this.error.set(failure(error, this.play && !navigator.onLine
+      this.error.set(failure(error, this.play && (!navigator.onLine || window.frameElement?.hasAttribute('data-offline'))
         ? 'Offline. Open a ready lesson below or reconnect to download another.'
         : 'Reconnect to check for downloads and updates.'))
       return undefined

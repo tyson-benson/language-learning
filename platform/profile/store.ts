@@ -113,9 +113,9 @@ export function accountProfiles(identity: Identity, send = fetch): ProfileStore 
 
   async function request(profile?: Profile, onRetry?: () => void) {
     if (session.aborted) throw new SessionError()
-    const token = await identity.token().catch(() => {
-      if (session.aborted) throw new SessionError()
-      throw new NetworkError()
+    const token = await identity.token().catch(error => {
+      if (!session.aborted && error instanceof NetworkError) throw error
+      return null
     })
     if (session.aborted || !token) return expired()
     const headers = new Headers({Authorization:'Bearer ' + token})

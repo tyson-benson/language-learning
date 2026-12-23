@@ -57,9 +57,11 @@ export async function studyWindow(study:Study, client:Client, session:AbortSigna
   function render() {
     if (!active()) return
     if (client.issue==='expired' || client.issue==='deleted') return expire()
+    const offline = client.offline || !!study.travel?.local()
+    frame.toggleAttribute('data-offline',offline)
     const label = failed ? 'Save failed. Some changes may be lost.' :
       saving ? 'Saving on this device…' :
-      client.offline ? 'Offline' : client.issue ? 'Sync paused' : client.status==='synced' ? 'Synced' : 'Syncing…'
+      offline ? 'Offline' : client.issue ? 'Sync paused' : client.status==='synced' ? 'Synced' : 'Syncing…'
     status.textContent = 'Account study · '+label+(client.pending ? ' · '+client.pending+' queued' : '')
   }
   function fail() { failed = true; render() }

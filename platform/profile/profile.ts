@@ -65,7 +65,8 @@ export class LearnerProfile implements OnChanges, OnDestroy {
     this.session?.removeEventListener('abort', this.expire)
   }
   ngOnDestroy() { this.detach() }
-  ngOnChanges() {
+  ngOnChanges() { this.reload() }
+  reload() {
     this.detach()
     this.draft.set(undefined)
     this.message.set('')

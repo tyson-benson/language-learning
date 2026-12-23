@@ -101,7 +101,14 @@ try {
     page.on('response',r=>{ if (!r.ok()) failed.add(new URL(r.url()).pathname+' '+r.status()) })
     try {
       await context.route(apiOrigin+'/**',api)
-      await context.addInitScript(()=>{ window.studyFixture = true; window.simulateSSO = true })
+      // A browser can report online with no internet route. Block the
+      // provider too, even if navigator.onLine stays true after a restart.
+      await context.addInitScript(blocked=>{
+        window.studyFixture = true
+        window.simulateSSO = true
+        window.providerOffline = blocked
+      },offline)
+      if (offline) await context.setOffline(true)
       const response = await page.goto(webOrigin+'/')
       if (offline) assert.ok(response.fromServiceWorker() && response.ok(),'Offline launch must use the downloaded release')
       const dashboard = page.getByRole('dialog',{name:'Account study',exact:true})
@@ -197,6 +204,7 @@ try {
     assert.equal(reads,before)
     assert.deepEqual(await events(),[])
     offline = false
+    await page.evaluate(()=>{ window.providerOffline = false })
     await context.setOffline(false)
     await status.filter({hasText:'Account study · Synced'}).waitFor()
     assert.ok(reads>before,'Reconnect must revalidate the learner')

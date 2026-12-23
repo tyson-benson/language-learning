@@ -1,6 +1,7 @@
 @if (draft(); as profile) {
   @if (offline()) {
-    <p class="scope">Offline copy · Study now and sync when connected. Reopen your profile online to edit settings.</p>
+    <p class="scope">Offline copy · Study now and sync when connected.</p>
+    <button type="button" class="link" (click)="reload()">Reload settings online</button>
   } @else {
   @let localStudy = !context().identity || context().identity?.demo;
   <p class="scope">

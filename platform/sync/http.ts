@@ -1,3 +1,4 @@
+import {NetworkError} from '../profile/store.ts'
 import type {Identity} from '../identity/session.ts'
 import {activityStore} from './activity-store.ts'
 import {journal} from './device.ts'
@@ -34,7 +35,8 @@ export function accountSync(identity:Pick<Identity,'session'|'token'|'apiOrigin'
     // The account-bound provider may refresh an access token asynchronously.
     // Sign-out during that wait must prevent the request from leaving the tab.
     let token:string|null
-    try { token = await tokenFor() } catch { throw new SyncError(session.aborted ? 'expired' : 'offline') }
+    try { token = await tokenFor() }
+    catch (error) { throw new SyncError(!session.aborted && error instanceof NetworkError ? 'offline' : 'expired') }
     if (session.aborted || typeof token!=='string' || !/^[A-Za-z0-9._~+/-]+=*$/.test(token))
       throw new SyncError('expired')
     return fetch(apiOrigin+'/api/v1/sync/'+operation,{

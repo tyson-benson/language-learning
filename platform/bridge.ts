@@ -338,7 +338,8 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     })
   }
   function checkDownload(id: string, open: () => void) {
-    if (!account || navigator.onLine || !studio.progress.downloads) return false
+    if (!account || !studio.progress.downloads ||
+        (navigator.onLine && !window.frameElement?.hasAttribute('data-offline'))) return false
     const request = generation
     void load('travel').then(() => LearningTravel.available(id)).catch(() => false).then(ready => {
       if (generation !== request || !window.frameElement?.isConnected) return

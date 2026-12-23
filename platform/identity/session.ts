@@ -1,6 +1,6 @@
 import {CacheLookupPolicy, type AccountInfo, type IPublicClientApplication} from '@azure/msal-browser'
 import type {DemoSession} from '../sync/demo.ts'
-import {accountProfiles, type ProfileStore} from '../profile/store.ts'
+import {accountProfiles, NetworkError, type ProfileStore} from '../profile/store.ts'
 
 export type History = {
   verified(learnerId:string, profile:import('../profile/model.ts').Profile):void
@@ -194,7 +194,7 @@ export function signIn(shared: Client, apiOrigin: string, scope: string, journal
       useAccountDashboard(enabled) { if (check()) preferStudy(enabled) },
       async token() {
         if (!check()) return null
-        if (choice && globalThis.navigator?.onLine===false) throw Error('Offline')
+        if (choice && globalThis.navigator?.onLine===false) throw new NetworkError('Offline')
         try {
           // If the provider's encrypted cache ended with the browser, only
           // silent SSO for the original account may renew this selection.
@@ -216,7 +216,7 @@ export function signIn(shared: Client, apiOrigin: string, scope: string, journal
           const code = (error as {errorCode?:string})?.errorCode
           if (choice && check() && (globalThis.navigator?.onLine===false ||
               code==='no_network_connectivity' || code==='get_request_failed' || code==='post_request_failed'))
-            throw Error('Offline')
+            throw new NetworkError('Offline')
         }
         await expire()
         return null

@@ -38,7 +38,7 @@ Entra keeps the account independently of the profile database.
    A downloaded file alone does not establish an account or enrolment.
 3. Listen or practise. The status shows queued activity once saved on the device.
    Reconnect with the app open. Wait for **Synced** before switching devices.
-   A locally reopened profile is read-only. Reopen the profile online to edit it.
+   A locally reopened profile is read-only. Choose **Reload settings online** to edit it.
 4. **Sign out** removes local access across remembered tabs. Downloads are
    public course material. Removing them leaves progress and queued work alone.
    If access expires, sign in again as the same learner to send pending work.

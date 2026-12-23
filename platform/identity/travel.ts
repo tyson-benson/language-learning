@@ -69,7 +69,10 @@ export function travelProfile(identity:Identity, storage:Pick<Storage,'getItem'|
       const profile = await accountProfiles(identity,send).load()
       if (session.aborted || localOwner || !enrolled(profile)) throw new SessionError()
     } catch (e) {
-      if (session.aborted || e instanceof SessionError) throw new SyncError('expired')
+      if (session.aborted || e instanceof SessionError) {
+        if (!session.aborted) await identity.expire()
+        throw new SyncError('expired')
+      }
       throw new SyncError(e instanceof NetworkError || e instanceof ProfileError ? 'offline' : 'invalid')
     }
   }

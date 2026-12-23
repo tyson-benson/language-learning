@@ -47,7 +47,8 @@ export async function fixtureIdentity(webOrigin,apiOrigin) {
             return {account,accessToken:account.homeAccountId}
           }
           async ssoSilent({scopes}) {
-            if (!window.simulateSSO || !navigator.onLine) throw Error('Interactive sign-in required')
+            if (window.providerOffline || !navigator.onLine) throw {errorCode:'no_network_connectivity'}
+            if (!window.simulateSSO) throw Error('Interactive sign-in required')
             if (scopes.join(' ')!=='api://profile/profile.readwrite api://profile/journal.sync') throw Error('Unexpected SSO scopes')
             window.silentRenewed = true
             return {account:{homeAccountId:'first',localAccountId:'first',tenantId:'example'},accessToken:'first'}
