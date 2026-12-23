@@ -29,6 +29,7 @@ public partial class ProfileTests
         await db.MigrateAsync("005-devices.up.sql");
         await db.MigrateAsync("006-sessions.up.sql");
         await db.MigrateAsync("007-journal-role.up.sql");
+        await db.MigrateAsync("008-words.up.sql");
         var worker = SqlWorker(db);
         async Task<Guid> Enrol(string subject)
         {
@@ -127,6 +128,7 @@ public partial class ProfileTests
             Assert.Contains("SQL concurrent study passed", output);
             Assert.Contains("SQL browser reset passed", output);
             Assert.Contains("SQL device enrolment passed", output);
+            Assert.Contains("SQL notebook sync passed", output);
             Console.WriteLine(output);
         }
         finally { await host.StopAsync(CancellationToken.None); }
