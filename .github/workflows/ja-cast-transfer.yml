@@ -1,0 +1,31 @@
+name: Store the corrected Aobane bus portrait in Git LFS
+on:
+  push:
+    branches: ['ops/ja-bus-portrait-lfs-20261223']
+    paths: ['.transfer/**']
+permissions:
+  contents: write
+jobs:
+  transfer:
+    if: github.repository == 'tyson-benson/language-learning' && github.event.before == 'db7748281d32f1d7273e5c22abf7aa2731f75ece'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          lfs: false
+          sparse-checkout: .transfer
+      - name: Verify and store the corrected bus portrait sheet
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install --local
+          cat > "$RUNNER_TEMP/manifest" <<'END'
+          834bcb026e3cedd7be07d55500abb32ebaae254f211e2155fc5c9798ea71bb2b  .transfer/bus.bin
+          END
+          sha256sum --check "$RUNNER_TEMP/manifest"
+          while read -r oid file; do
+            git lfs clean "$file" < "$file" > "$RUNNER_TEMP/pointer"
+            grep -Fxq "oid sha256:$oid" "$RUNNER_TEMP/pointer"
+          done < "$RUNNER_TEMP/manifest"
+          cut -c1-64 "$RUNNER_TEMP/manifest" | git lfs push --object-id origin --stdin
