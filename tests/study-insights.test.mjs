@@ -127,3 +127,34 @@ test('first-try comparisons exclude retries and credit requires a later completi
   assert.deepEqual(result.skills,[{label:'Listening',independent:2,supported:1,missed:0,total:3}])
   assert.deepEqual(result.independent.map(e=>e.activityId),['A2'])
 })
+
+test('course, language and overall totals share days but keep lesson identities and timed evidence separate', async()=>{
+  const {studyTotals} = await import('../platform/insights/totals.ts')
+  function course(language,courseId,learnerId=scope.learnerId) {
+    const source = {...baseline,language,courseId,learnerId}
+    const at = (sequence,age,fields)=>event(sequence,age,{language,courseId,learnerId,...fields})
+    const timed = at(1,0,{type:'active',durationMs:30000})
+    return {baseline:source,events:[timed,timed,at(2,0,{type:'complete'}),at(3,1,{type:'complete'}),
+      at(4,0,{type:'listen',chapterId:'intro',cueId:'hello',delivery:'natural',replay:false}),
+      at(5,0,{type:'listen',chapterId:'intro',cueId:'hello',delivery:'clear',replay:true}),
+      at(6,-1,{type:'active',durationMs:90000}),at(7,31,{type:'active',durationMs:60000})]}
+  }
+  const source = course('ja','ja-aobane')
+  const other = course('ja','ja-harbour')
+  const bad = course('fr','fr-incomplete')
+  bad.events[1] = {...bad.events[0],durationMs:5000}
+  source.otherCourses = [other,bad,source,course('zh','zh-lantern'),other,course('ja','secret','other')]
+  const local = studyInsights(source,[{id:sessionId,time:'1 h 7 min'}],now,30,'UTC',true)
+  assert.equal(local.estimated,67)
+  const totals = studyTotals(source,local,now,30,'UTC')
+  assert.deepEqual(totals.rows.map(r=>[r.language,r.courses,r.activeMs,r.sessions,r.dates.size]),
+    [['ja',2,60000,2,2],['zh',1,30000,1,2]])
+  assert.equal(totals.all.sessions,3)
+  assert.equal(totals.all.activeMs,90000)
+  assert.equal(totals.all.first,3)
+  assert.equal(totals.all.replays,3)
+  assert.equal(totals.all.dates.size,2)
+  assert.deepEqual([...totals.missing],['fr'])
+  const later = studyInsights(source,[],now,90,'UTC',true)
+  assert.equal(studyTotals(source,later,now,90,'UTC').all.activeMs,270000)
+})

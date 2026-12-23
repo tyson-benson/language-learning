@@ -1,10 +1,10 @@
 import {Component, Injector, afterNextRender, inject, signal, type ApplicationRef, type OnDestroy} from '@angular/core'
 import {attachFeature} from '../shared/feature.ts'
-import {catalogue, type Lesson, type Manifest} from './contract.ts'
+import {catalogue, selections, type Lesson, type Manifest} from './contract.ts'
 import {estimates, install, loadManifest, readTravel, remove} from './store.ts'
 
 type Selection = Lesson | 'all'
-type Action = 'Download' | 'Download all' | 'Update' | 'Resume' | 'Repair'
+type Action = 'Download' | 'Download all' | 'Download set' | 'Update' | 'Resume' | 'Repair'
 type Offer = {action: Action; title: string; packs: Lesson[]; bytes: number; tooLarge: boolean}
 type Inventory = Awaited<ReturnType<typeof readTravel>>
 
@@ -30,6 +30,12 @@ async function choices(state: Inventory, manifest?: Manifest) {
     primary = offer('Update', 'Update available', current.packs)
   else if (current?.packs.length !== lessons.length)
     primary = offer('Download all', 'All published lessons', lessons)
+  const groups = primary?.action === 'Download all' ? selections(records).flatMap(({title,packs}) => {
+    const added = packs.filter(id => !current?.packs.includes(id))
+    if (!added.length) return []
+    const summary = added.length + (added.length === 1 ? ' lesson' : ' lessons') + ' to add'
+    return [{title, offer:offer('Download set', summary, added)!}]
+  }) : []
   const rows = lessons.map(id => {
     const saved = current?.packs.includes(id)
     const paused = pending?.packs.includes(id)
@@ -38,7 +44,7 @@ async function choices(state: Inventory, manifest?: Manifest) {
     return {id, title:titles[id], download, removable:saved || paused, ready:saved && !damaged,
       status:damaged ? 'Needs repair' : saved ? 'Ready offline' : paused ? 'Paused' : 'Not downloaded'}
   })
-  return {available, titles, primary, rows, installed:!!current, ready:rows.some(row => row.ready),
+  return {available, titles, primary, groups, rows, installed:!!current, ready:rows.some(row => row.ready),
     damaged:!!missing.length, stored:state.stored, limited:primary?.tooLarge || rows.some(row => row.download?.tooLarge)}
 }
 
@@ -63,6 +69,7 @@ class TravelPanel implements OnDestroy {
   readonly supported = 'serviceWorker' in navigator && 'caches' in globalThis && !!globalThis.crypto?.subtle &&
     typeof globalThis.Response?.json === 'function' && typeof globalThis.AbortSignal?.prototype.throwIfAborted === 'function'
   readonly library = signal<Awaited<ReturnType<typeof choices>> | undefined>(undefined)
+  readonly pick = signal(0)
   readonly busy = signal('')
   readonly notice = signal('')
   readonly error = signal('')
@@ -85,7 +92,7 @@ class TravelPanel implements OnDestroy {
     const timeout = setTimeout(() => controller.abort(), 10000)
     try { return await loadManifest(controller.signal) }
     catch (error) {
-      this.error.set(failure(error, this.play && (!navigator.onLine || window.frameElement?.hasAttribute('data-offline'))
+      this.error.set(failure(error, (!navigator.onLine || window.frameElement?.hasAttribute('data-offline'))
         ? 'Offline. Open a ready lesson below or reconnect to download another.'
         : 'Reconnect to check for downloads and updates.'))
       return undefined
@@ -106,8 +113,10 @@ class TravelPanel implements OnDestroy {
       ])
       if (this.closed) return
       this.manifest = manifest
+      this.pick.set(0)
       this.library.set(await choices(state, manifest))
       if (verify) this.notice.set(state.missing.length ? 'Some files need repair.' : 'Downloads verified.')
+      if (!manifest && state.missing.length) this.error.set('Files are missing or damaged. Reconnect and check again to repair downloads.')
       if (!manifest && !this.error()) this.error.set('Reconnect to check for downloads and updates.')
     } catch (error) {
       this.library.set(undefined)
@@ -182,7 +191,7 @@ export async function available(id: string) {
   const {current,missing} = await readTravel()
   if (!current) return false
   const chaptered = catalogue(current.manifest).some(lesson => lesson.id === id)
-  return !chaptered || current.packs.includes(id) && !missing.includes(id)
+  return current.packs.some(pack => (!chaptered || pack === id) && !missing.includes(pack))
 }
 
 export function mount(app: ApplicationRef, dialog: HTMLDialogElement, play?: (id: Lesson) => void): () => void {

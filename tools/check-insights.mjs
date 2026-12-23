@@ -28,6 +28,11 @@ export async function checkInsights(page, base) {
     await report.getByText(new RegExp('No delayed checks in the last '+days+' days')).waitFor()
     assert.equal(await button(days+' days').getAttribute('aria-pressed'),'true')
   }
+  const scope = report.getByRole('combobox',{name:'Report scope'})
+  await scope.selectOption('all')
+  await report.getByRole('heading',{name:'Japanese · 1 course'}).waitFor()
+  assert.equal(await report.getByRole('combobox',{name:'Track'}).count(),0)
+  await scope.selectOption('course')
   const tracks = report.getByRole('combobox',{name:'Track',exact:true})
   await tracks.selectOption('core')
   await report.getByText(/Complete a graded exercise/).waitFor()

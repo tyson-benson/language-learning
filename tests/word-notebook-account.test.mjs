@@ -111,3 +111,98 @@ test('incomplete examples never block the account upload queue',()=>{
   ]) assert.throws(()=>capture(storage,'ja',invalid))
   assert.equal(storage.length,0)
 })
+
+for (const account of [true,false]) {
+  test((account?'account':'guest')+' keeps older gloss-based notes through revised or retired sources',()=>{
+    const storage = book(account)
+    const original = {...example,
+      word:{...example.word,text:'明日',kana:'あした',roman:'ashita',role:'noun',meaning:'Tomorrow'},
+      source:{...example.source,model:'retired',example:'明日です。',translation:'Tomorrow.'}}
+    capture(storage,'ja',original)
+    const id = JSON.stringify(['ja','明日','noun','あした','Tomorrow'])
+    const oldKey = prefix('ja',storage)+'notes:'+id
+    storage.setItem(oldKey,JSON.stringify({notes:'Before the train',tags:['time'],archivedAt:43}))
+    const before = new Map(storage.rows)
+    const [old] = view(storage)
+    assert.equal(old.archived,true)
+    assert.equal(old.annotationId,id)
+    assert.notEqual(old.senseId,id)
+    assert.deepEqual(storage.rows,before)
+
+    const revised = {...original,word:{...original.word,meaning:'The next day'},savedAt:44}
+    capture(storage,'ja',revised)
+    const later = {...revised,source:{...revised.source,course:'ja-harbour',model:'morning',
+      title:'At the station',example:'明日、駅で。',translation:'Tomorrow at the station.'},savedAt:45}
+    capture(storage,'ja',later)
+    const restored = book(account,new Map(storage.rows))
+    const [entry] = view(restored)
+    assert.equal(view(restored).length,1)
+    assert.equal(entry.senseId,old.senseId)
+    assert.equal(entry.archived,false)
+    assert.equal(entry.personal.notes,'Before the train')
+    assert.deepEqual(entry.personal.tags,['time'])
+    assert.deepEqual(entry.encounters.map(e=>e.source.example),['明日、駅で。','明日です。'])
+    assert.deepEqual(entry.alternateReadings,['あす','みょうにち'])
+    assert.ok(includesWord(entry,'あす train'))
+    const exported = JSON.parse(wordExport([entry],'ja',new URL('https://example.org/')))
+    assert.deepEqual(exported.words[0].alternateReadings,entry.alternateReadings)
+    annotate(restored,'ja',entry,'Earlier on weekdays','time',false)
+    assert.equal(JSON.parse(restored.getItem(oldKey)).notes,'Earlier on weekdays')
+    assert.equal(restored.getItem(prefix('ja',restored)+'notes:'+entry.senseId),null)
+    assert.throws(()=>annotate(restored,'ja',entry,'stale','',false),/another tab/)
+  })
+}
+
+test('two old annotations for one editorial sense stay independently editable and exportable',()=>{
+  const storage = book()
+  const keys = []
+  for (const meaning of ['Excuse me','I am sorry']) {
+    capture(storage,'ja',{...example,word:{...example.word,text:'すみません',kana:'すみません',meaning}})
+    const id = JSON.stringify(['ja','すみません','phrase','すみません',meaning])
+    const key = prefix('ja',storage)+'notes:'+id
+    keys.push(key)
+    storage.setItem(key,JSON.stringify({notes:meaning,tags:[],archivedAt:0}))
+  }
+  const [first,other] = view(storage)
+  assert.equal(view(storage).length,2)
+  assert.equal(first.separate,true)
+  assert.equal(first.senseId,other.senseId)
+  assert.notEqual(first.annotationId,other.annotationId)
+  assert.equal(first.register,'Polite')
+  assert.ok(includesWord(first,'polite'))
+  const data = JSON.parse(wordExport(view(storage),'ja',new URL('https://example.org/')))
+  assert.deepEqual(data.words.map(w=>w.notes),['Excuse me','I am sorry'])
+  assert.equal(data.words[0].register,'Polite')
+  annotate(storage,'ja',first,'At a counter','',true)
+  assert.equal(JSON.parse(storage.getItem(keys[0])).notes,'At a counter')
+  assert.equal(JSON.parse(storage.getItem(keys[1])).notes,'I am sorry')
+  assert.equal(view(storage)[1].archived,false)
+})
+
+test('unlisted terms keep their v1 sense, language and pronunciation boundaries',()=>{
+  const storage = book()
+  for (const [kana,meaning] of [['はし','chopsticks'],['はし','edge'],['ハシ','edge']])
+    capture(storage,'ja',{...example,word:{...example.word,text:'はし',role:'noun',kana,meaning}})
+  assert.equal(view(storage).length,3)
+  const [item] = view(storage)
+  assert.equal(item.senseId,JSON.stringify(['ja','はし','noun','はし','chopsticks']))
+  assert.equal(item.annotationId,item.senseId)
+  assert.equal(item.register,undefined)
+  annotate(storage,'ja',item,'Restaurant','food',false)
+  assert.deepEqual(view(storage).map(item=>item.personal.notes),['Restaurant','',''])
+})
+
+test('a historical note that matches two meanings stays available once under its old key',()=>{
+  const storage = book()
+  const word = {...example.word,role:'particle',text:'に',kana:'に',meaning:'At'}
+  for (const slot of [1,6]) {
+    capture(storage,'ja',{...example,word,source:{...example.source,model:'LI05-listen',slot}})
+  }
+  const id = JSON.stringify(['ja','に','particle','に','At'])
+  storage.setItem(prefix('ja',storage)+'notes:'+id,JSON.stringify({notes:'An earlier note',tags:[],archivedAt:0}))
+  const words = view(storage)
+  assert.equal(words.length,3)
+  assert.equal(new Set(words.map(w=>w.annotationId)).size,3)
+  assert.equal(words.filter(w=>w.personal.notes).length,1)
+  assert.equal(words.find(w=>w.earlier)?.annotationId,id)
+})

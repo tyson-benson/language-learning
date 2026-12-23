@@ -7,15 +7,26 @@
   </p>
   @if (data.unavailable) {
     <p>Using lesson checkpoints while detailed history is unavailable. Check sync in your learner profile, then reopen the plan.</p>
+  } @else if (data.languages.length > 1 || data.sharedActive !== data.active) {
+    <details>
+      <summary>All languages · {{data.sharedActive}} of {{data.daily}} min today</summary>
+      @for (row of data.languages; track row.language) {
+        <p>{{row.name}} · {{row.goal}} min planned · {{row.active === undefined ? 'No history here' : row.active + ' min logged'}}</p>
+      }
+      <p>Time is shared across courses using your priorities. Tied minutes rotate each day.</p>
+    </details>
   } @else if (data.active) {
-    <p>{{data.active}} min of active practice logged in this course today.</p>
+    <p>{{data.active}} min of active practice logged in {{studio().reader.course.languageName}} today.</p>
+  }
+  @if (data.partial) {
+    <p>Only history saved here is included. Open your other courses online to refresh their minutes.</p>
   }
   @if (data.limited) {
     <p>You’ve reached your daily review limit. Your remaining cards keep their due dates.</p>
   }
   <div role="group" aria-label="Time available">
     <button [attr.aria-pressed]="selection.mode === 'short'" (click)="change({mode:'short'})">5 min</button>
-    <button [attr.aria-pressed]="selection.mode === 'goal'" (click)="change({mode:'goal'})">{{data.active ? data.remaining + ' min left' : 'Goal · ' + data.goal + ' min'}}</button>
+    <button [attr.aria-pressed]="selection.mode === 'goal'" (click)="change({mode:'goal'})">{{data.active || data.remaining !== data.goal ? data.remaining + ' min left' : 'Goal · ' + data.goal + ' min'}}</button>
     <button [attr.aria-pressed]="selection.mode === 'custom'" (click)="change({mode:'custom'})">Custom</button>
   </div>
   @if (selection.mode === 'custom') {
@@ -28,6 +39,7 @@
     <strong role="status">
       @if (!minutes()) {
         @if (selection.mode === 'custom') { Enter 1 to 120 whole minutes. }
+        @else if (data.sharedActive >= data.daily) { Shared daily goal reached. }
         @else if (data.goal) { Today’s goal reached. }
         @else { Choose extra time for this language. }
       } @else if (plan().steps.length) {

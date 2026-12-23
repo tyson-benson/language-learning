@@ -1,6 +1,6 @@
 import {observations, type Action, type Snapshot} from '../guest-events.ts'
 import type {Language, Profile} from '../profile/model.ts'
-import type {openActivity} from './activity.ts'
+import {enrolledEvidence, type openActivity} from './activity.ts'
 import {SyncError} from './protocol.ts'
 import {studySnapshot, type StudyContext} from './study-snapshot.ts'
 
@@ -67,7 +67,17 @@ export async function studyWindow(study:Study, client:Client, session:AbortSigna
   function fail() { failed = true; render() }
   let measure:import('../practice-clock.ts').Measure | undefined
   const store = {
-    accountKey:client.accountKey,words:client.words,evidence:client.evidence,
+    accountKey:client.accountKey,words:client.words,
+    async evidence(scope?:'enrolled') {
+      if (!active()) throw new SyncError('expired')
+      const profile = study.profile()
+      const course = await client.evidence()
+      if (!active()) throw new SyncError('expired')
+      if (scope!=='enrolled') return course
+      const others = await enrolledEvidence(course.baseline,client.generation,profile?.enrolments ?? [],session)
+      if (!active() || study.profile()!==profile) throw new SyncError('stale')
+      return {...course,...others,localOnly:!!study.travel?.local()}
+    },
     preferences() {
       const profile = study.profile()
       return {dailyMinutes:profile?.dailyMinutes ?? settings!.dailyMinutes,

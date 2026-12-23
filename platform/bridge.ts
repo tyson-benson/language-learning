@@ -24,6 +24,7 @@ import type * as Reader from './reader/mount.ts'
 import type {ReaderApi} from './reader/reader.ts'
 
 declare const LearningTravel: typeof import('./travel/panel.ts')
+declare const LearningDictionary: typeof import('./dictionary/mount.ts')
 declare const LearningInsights: typeof import('./insights/insights.ts')
 declare const LearningTools: typeof import('./tools.ts')
 declare const LearningGuide: typeof Guide
@@ -39,7 +40,7 @@ declare const LearningStudy: typeof Study
 
 type Shell = Awaited<ReturnType<typeof Dashboard.start>>
 type Screen = 'dashboard' | 'player' | 'study' | 'practice' | 'reader'
-type Bundle = Screen | 'insights' | 'travel' | 'tools' | 'guide' | 'shelf' | 'learner' | 'verification' | 'identity'
+type Bundle = Screen | 'dictionary' | 'insights' | 'travel' | 'tools' | 'guide' | 'shelf' | 'learner' | 'verification' | 'identity'
 const tag = document.currentScript as HTMLScriptElement
 export const revision = tag.dataset['revision']
 const scripts = new Map<Bundle, Promise<void>>()
@@ -55,6 +56,7 @@ function available(name: Bundle) {
     case 'player': return typeof LearningPlayer !== 'undefined' && typeof LearningPlayer.mount === 'function'
     case 'practice': return typeof LearningPractice !== 'undefined' && typeof LearningPractice.mount === 'function'
     case 'travel': return typeof LearningTravel !== 'undefined' && typeof LearningTravel.mount === 'function'
+    case 'dictionary': return typeof LearningDictionary !== 'undefined' && typeof LearningDictionary.mount === 'function'
     case 'insights': return typeof LearningInsights !== 'undefined' && typeof LearningInsights.mount === 'function'
     case 'tools': return typeof LearningTools !== 'undefined' && typeof LearningTools.mount === 'function'
     case 'guide': return typeof LearningGuide !== 'undefined' && typeof LearningGuide.mount === 'function'
@@ -163,9 +165,9 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
 
   function openTool(tool: StudyTool) {
     const title = {plan:'Today’s plan', dictionary:'My words', conversation:'Conversations', insights:'Study insights'}[tool]
-    const insights = tool === 'insights'
+    const extra = tool === 'insights' || tool === 'dictionary' ? tool : undefined
     void showPanel('tools', title, dialog => LearningTools.mount(root.app, dialog, studio, tool, title,
-      insights ? LearningInsights.mount : undefined), insights ? 'insights' : undefined)
+      extra === 'insights' ? LearningInsights.mount : extra === 'dictionary' ? LearningDictionary.mount : undefined), extra)
   }
 
   function openLearner(panel: Learner.Panel, context: Learner.Context, autoStudy = false) {
