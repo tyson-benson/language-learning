@@ -12,6 +12,7 @@
     }
   ],
   "mimeTypes": {
+    ".webmanifest": "application/manifest+json",
     ".mp3": "audio/mpeg",
     ".webp": "image/webp",
     ".woff": "font/woff",

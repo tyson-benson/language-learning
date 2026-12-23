@@ -6,6 +6,7 @@ import {readRelease} from '../infra/verify-media.cjs'
 import {revisionData} from '../platform/travel/contract.ts'
 import {validateManifest} from '../platform/travel/store.ts'
 import {accountFile, localFile} from '../platform/travel/public.ts'
+import {shellAsset} from '../platform/travel/shell.ts'
 import {readCourse} from './course-reader.cjs'
 
 const course = 'ja-aobane'
@@ -80,7 +81,7 @@ export async function writeTravelManifest(output = 'dist/site', {journal = false
     if (!entry.isFile()) continue
     const file = join(entry.parentPath, entry.name)
     const path = relative(site, file).split(sep).join('/')
-    if (path === 'travel.json' || path === 'staticwebapp.config.json' || path.endsWith('.txt') ||
+    if (path === 'shell.json' || path === 'travel.json' || path === 'staticwebapp.config.json' || path.endsWith('.txt') ||
         /^travel-worker-[a-f0-9]{16}\.js$/.test(path)) continue
     // OAuth response documents must always come directly from the host.
     if (journal && /^profile-redirect(?:\.html|-[a-f0-9]{16}\.js)$/.test(path)) continue
@@ -116,5 +117,9 @@ export async function writeTravelManifest(output = 'dist/site', {journal = false
   manifest.revision = sha256(revisionData(manifest))
   await validateManifest(manifest,journal)
   await writeFile(join(site, 'travel.json'), JSON.stringify(manifest)+'\n')
+  // Derive the first-visit shell from the final verified publication. This
+  // also rebuilds it when the account travel rehearsal swaps the identity entry.
+  const shell = assets.filter(asset => shellAsset(asset, journal))
+  await writeFile(join(site,'shell.json'), JSON.stringify({worker, assets:shell})+'\n')
   return manifest
 }

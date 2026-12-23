@@ -133,5 +133,18 @@ if (journal) {
   await writeFile(join(output,'account-study.html'),studyPage(site,boot))
   site = site.replace('id="learning-shell"','id="learning-shell" data-account-page="account-study.html"')
 }
+if (offline) {
+  // Only the top-level app can own installation and registration. The
+  // signed-in study frame and the authentication callback never request it.
+  const app = await build({...options, entryPoints:['dist/shell/travel/app.js'],format:'iife'})
+  const entry = await save('pwa',app.outputFiles[0].contents,5000)
+  site = site.replace('</head>', `  <link rel="manifest" href="pwa/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="pwa/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="pwa/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Aobane">
+  <meta name="mobile-web-app-capable" content="yes">
+  <script src="${entry}" defer></script>
+</head>`)
+}
 await writeFile(index,site)
 if (offline) await writeTravelManifest(output,{journal})

@@ -225,3 +225,27 @@ test('journal worker serves the pinned account frame in its iframe and ignores A
   client.url = absolute('/profile-redirect.html')
   await assert.rejects(visit(entry.path),/offline/)
 })
+
+test('the app shell covers an ordinary offline launch without inventing a downloaded library', async () => {
+  const {visit, files, context, client} = worker()
+  files.delete(currentKey)
+  const app = new Map([[fileKey(home),new Response('0123456789',{headers:{'Content-Length':'10'}})],
+    [fileKey(boot),new Response('abcdefghij',{headers:{'Content-Length':'10'}})],
+    ['/.aobane-shell/current',Response.json([home,boot])]])
+  const match = context.caches.match
+  context.caches.match = async (key,options)=>options.cacheName==='aobane-shell-v1-guest'
+    ? app.get(key)?.clone() : match(key,options)
+  context.caches.open = async name=>{
+    assert.equal(name,'aobane-shell-v1-guest')
+    return {keys:async()=>[...app.keys()].map(key=>({url:absolute(key)}))}
+  }
+  assert.equal((await visit('/',{page:true})).status,200)
+  assert.equal(await (await visit(boot.path+'?v=28')).text(),'abcdefghij')
+  assert.equal((await visit('/?travel=1',{page:true})).status,503)
+  assert.equal((await visit(recording.path)).status,503)
+  assert.equal(visit('/shell.json'),undefined)
+  client.url = absolute('/?travel=1')
+  assert.equal((await visit(boot.path)).status,503)
+  app.delete(fileKey(boot))
+  assert.equal((await visit('/',{page:true})).status,503)
+})

@@ -10,7 +10,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {chromium} from 'playwright'
 import {journalFixture} from './check-account-study.mjs'
-import {practiseAndReview} from './check-travel.mjs'
+import {checkAppShell, checkInstallPrompt, practiseAndReview} from './check-travel.mjs'
 import {fixtureIdentity} from './fixture-identity.mjs'
 import {bundledFiles,origin} from './serve-bundled.mjs'
 import {writeTravelManifest} from './travel-manifest.mjs'
@@ -211,8 +211,10 @@ try {
   await visit('personal',false,async ({page,lesson,status})=>{
     await signIn(page,true)
     await status.filter({hasText:'Account study · Synced'}).waitFor()
+    await checkAppShell(page,'account')
     await button(lesson.locator('studio-learn'),'Downloads').click()
     const packs = lesson.getByRole('dialog',{name:'Downloads',exact:true})
+    await checkInstallPrompt(page,packs)
     await packs.getByRole('combobox',{name:'Download selection'}).selectOption({label:'Episode · '+episode[0].groups[0]})
     await packs.getByText(episode.length+' lessons to add',{exact:true}).waitFor()
     await button(packs,'Download set').click()
@@ -348,6 +350,20 @@ try {
     assert.deepEqual(await events(),received,'Desktop reconnect must not replay restored activity')
   })
   await visit('replacement',false,signedOut)
+  // Reconstruct the saved checkpoint from public session definitions, even
+  // on a fresh device which has never downloaded any recordings.
+  await visit('shell-only',false,async ({page,status,resume})=>{
+    await signIn(page,true)
+    await resume.waitFor()
+    await status.filter({hasText:'Account study · Synced'}).waitFor()
+    await checkAppShell(page,'account')
+  })
+  await visit('shell-only',true,async ({page,status,resume,lesson})=>{
+    await status.filter({hasText:'Account study · Offline'}).waitFor()
+    await resume.waitFor()
+    await checkCompleted(lesson)
+    assert.equal(await page.evaluate(()=>caches.has('aobane-travel-v1')),false)
+  })
   assert.deepEqual(uploads,(await events()).map(e=>e.eventId))
   assert.deepEqual(errors,[])
   console.log('A complete episode survived two offline Chromium restarts. A fresh desktop restored the audio position, completion, review schedule, My words, daily plan and listening insights. Queued progress synced once. Sign-out and shared-device isolation passed.')

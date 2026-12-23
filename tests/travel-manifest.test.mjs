@@ -207,3 +207,21 @@ test('journal packs include the exact public frame and scripts but no sign-in re
   writeFileSync(join(site,identity),'tampered')
   await assert.rejects(writeTravelManifest(site,{journal:true}),/Unexpected journal travel shell/)
 })
+
+test('startup cache is limited to local application files and stays separate from saved lessons', async t => {
+  for (const media of [base,undefined]) {
+    const {site} = fixture(t,media)
+    mkdirSync(join(site,'pwa'))
+    writeFileSync(join(site,'pwa/manifest.webmanifest'),'{}')
+    writeFileSync(join(site,'pwa/icon-192.png'),'icon')
+    const info = await writeTravelManifest(site)
+    const {worker,assets} = JSON.parse(readFileSync(join(site,'shell.json'),'utf8'))
+    assert.equal(worker,info.worker)
+    assert.ok(assets.every(file=>file.url===file.path && file.group==='shared' &&
+      !/\.mp3$|\.webp$|\.json$/.test(file.path)))
+    for (const name of ['index.html','catalog.js',root+'reader.js',root+'font.woff',root+'packages/B01-E01-S009.js','pwa/manifest.webmanifest','pwa/icon-192.png']) {
+      assert.ok(assets.some(file=>file.path===name))
+    }
+    assert.equal((await writeTravelManifest(site)).revision,info.revision)
+  }
+})

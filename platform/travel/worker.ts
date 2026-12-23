@@ -1,4 +1,5 @@
-import {cacheName, currentKey, fileKey} from './contract.ts'
+import {shellName, shellKey, shellAsset} from './shell.ts'
+import {cacheName, currentKey, fileKey, type Asset} from './contract.ts'
 import {read} from './store.ts'
 import {journalTravel, publicFile} from './public.ts'
 
@@ -73,21 +74,27 @@ async function recording(file: Response, size: number, range: string | null) {
   return new Response((await file.blob()).slice(first, last + 1), {status:206, headers})
 }
 
-async function lookup(url: string, request: Request) {
+async function lookup(url: string, request: Request, pinned: boolean) {
   // Read the committed pointer on every request, including after a pack is
   // removed in another tab. Never consult staging or other Cache Storage names.
   const current = await read(currentKey)
-  if (!current) return
-  const {manifest, packs} = current
-  const asset = manifest.assets.find(item => item.url === url)
-  if (!asset || (asset.group !== 'shared' && !packs.includes(asset.group))) return
+  // A saved library is a complete edition. Never fill its holes with a
+  // different release. Explicit library links always require a saved pack.
+  if (!current && pinned) return
+  const name = current ? cacheName : shellName
+  const assets: Asset[] | undefined = current?.manifest.assets ??
+    await (await caches.match(shellKey, {cacheName:name}))?.json()
+  if (!assets) return
+  const asset = assets.find(item => item.url === url)
+  if (!asset || (!current && !shellAsset(asset)) ||
+      (asset.group !== 'shared' && !current?.packs.includes(asset.group))) return
   if (request.mode === 'navigate') {
     // A missing bootstrap script could strand the learner on a loading screen.
-    const cache = await caches.open(cacheName)
+    const cache = await caches.open(name)
     const present = new Set((await cache.keys()).map(key => new URL(key.url).pathname))
-    if (manifest.assets.some(item => item.group === 'shared' && !present.has(fileKey(item)))) return
+    if (assets.some(item => item.group === 'shared' && !present.has(fileKey(item)))) return
   }
-  const file = await caches.match(fileKey(asset), {cacheName})
+  const file = await caches.match(fileKey(asset), {cacheName:name})
   if (file?.status !== 200 || Number(file.headers.get('Content-Length')) !== asset.bytes) return
   if (!asset.path.endsWith('.mp3')) return file
 
@@ -114,7 +121,7 @@ async function serve({request, clientId}: Visit, url: string) {
   const source = new URL(page ? request.url : client?.url || request.referrer || request.url)
   if (client && !coursePage(source)) return fetch(request)
   const preferSaved = source.searchParams.get('travel') === '1'
-  const saved = () => lookup(url, request).catch(() => undefined)
+  const saved = () => lookup(url, request, preferSaved).catch(() => undefined)
   if (preferSaved) {
     const file = await saved()
     if (file) return file

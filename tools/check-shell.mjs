@@ -35,7 +35,7 @@ const release = existsSync('dist/media-manifest.json')
   ? JSON.parse(await readFile('dist/media-manifest.json','utf8')) : undefined
 const media = new Map(release?.files.map(file=>[release.base + '/' + file.blob, file]))
 const types = {'.html':'text/html; charset=UTF-8','.json':'application/json','.woff2':'font/woff2','.css':'text/css','.js':'text/javascript',
-  '.webp':'image/webp','.svg':'image/svg+xml','.woff':'font/woff','.mp3':'audio/mpeg'}
+  '.webmanifest':'application/manifest+json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff':'font/woff','.mp3':'audio/mpeg'}
 let waitForShell, delayedBundle, travelTest = false, disconnected = false
 function serve(root) {
   return createServer(async(req,res)=>{
@@ -95,7 +95,7 @@ async function startReference() {
   referenceServer = serve(await verifiedBuild('--reference','reference'))
   return await listen(referenceServer)+'/'
 }
-const browser = await browserType.launch({
+const instance = await browserType.launch({
   executablePath:process.env[engine.toUpperCase()+'_PATH'],
   // Repaint full tiles for the pinned comparison. The two mobile dialogs
   // have different scroll extents below the visible form. Reusing partial
@@ -112,6 +112,12 @@ async function run() {
   const mobileOnly = process.argv.includes('--mobile-only')
   const cutover = process.argv.includes('--cutover')
   assert.ok([pinned,bundledOnly,mobileOnly,cutover].filter(Boolean).length<=1,'Choose one browser suite')
+  // The split-media and fault-injection suites rely on Playwright routing,
+  // which a controlling worker bypasses. Travel tests use a real server.
+  const browser = bundledOnly ? instance : {
+    newPage: options => instance.newPage({...options,serviceWorkers:'block'}),
+    newContext: options => instance.newContext({...options,serviceWorkers:'block'})
+  }
   if (cutover) {
     assert.ok(!release,'Use the bundled build for rollback')
     return checkCutover(browser,engine,await verifiedBuild('--cutover','rollback'),site)
@@ -537,7 +543,7 @@ async function run() {
 try {
   await run()
 } finally {
-  await browser.close()
+  await instance.close()
   referenceServer?.closeAllConnections()
   referenceServer?.close()
   server.closeAllConnections()

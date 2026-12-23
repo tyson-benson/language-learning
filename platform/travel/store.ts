@@ -5,7 +5,7 @@ import {accountFile, journalTravel, localFile, publicBlob} from './public.ts'
 const workerName = /^travel-worker-[a-f0-9]{16}\.js$/
 const mime: Record<string, string> = {
   html:'text/html; charset=utf-8', js:'text/javascript; charset=utf-8', css:'text/css; charset=utf-8',
-  svg:'image/svg+xml', webp:'image/webp', woff:'font/woff', woff2:'font/woff2', mp3:'audio/mpeg'
+  png:'image/png', webmanifest:'application/manifest+json', svg:'image/svg+xml', webp:'image/webp', woff:'font/woff', woff2:'font/woff2', mp3:'audio/mpeg'
 }
 const contentType = (asset: Asset) => mime[asset.path.split('.').pop()!]!
 const damaged = () => new DOMException('Invalid travel download', 'DataError')
@@ -141,7 +141,7 @@ export async function readTravel(verify = false) {
     read(currentKey), read(pendingKey), available(), caches.has(cacheName), navigator.serviceWorker.getRegistration('/')
   ])
   const hasWorker = !!registration && ours(registration)
-  const stored = hasCache || hasWorker
+  const stored = hasCache
   let invalid = new Set<string>()
   let missing: Lesson[] = []
   if (current) {
@@ -168,7 +168,8 @@ export async function estimate(manifest: Manifest, packs: Lesson[], invalid = ne
   return bytes(packs)
 }
 
-async function register(path: string, signal: AbortSignal) {
+export async function register(path: string, signal: AbortSignal) {
+  if (!workerName.test(path)) throw damaged()
   const service = navigator.serviceWorker
   const existing = await service.getRegistration('/')
   if (existing && !ours(existing)) throw Error('Cannot register travel worker')
@@ -208,7 +209,7 @@ async function prune(cache: Cache, ...states: (Installed | null)[]) {
 
 // Limit simultaneous recordings in memory. On error, stop the other requests
 // and drain any in-flight writes before releasing the cross-tab lock.
-async function transfer(cache: Cache, files: Asset[], signal: AbortSignal, saved: (bytes: number) => void) {
+export async function transfer(cache: Cache, files: Asset[], signal: AbortSignal, saved: (bytes: number) => void) {
   signal.throwIfAborted()
   const controller = new AbortController()
   const stop = controller.signal
@@ -284,8 +285,7 @@ export function remove(pack?: Lesson) {
     for (const state of [current, pending]) if (state) state.packs = state.packs.filter(item => item !== pack)
     if (!current?.packs.length && !pending?.packs.length) {
       await caches.delete(cacheName)
-      const registration = await navigator.serviceWorker.getRegistration('/')
-      if (registration && ours(registration)) await registration.unregister()
+      // The app still needs the shared registration after the last lesson goes.
       return
     }
     // Cancelling a partially downloaded addition leaves the original packs intact.
