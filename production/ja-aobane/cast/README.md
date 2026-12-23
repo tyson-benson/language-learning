@@ -77,7 +77,7 @@ Record the sheet, cast keys and any wardrobe change in the episode handoff. Reco
 
 | Character | Key | Story | Art basis | Continuity |
 | --- | --- | --- | --- | --- |
-| Bus driver | `driver` | B01-E04 | Scene | The silver-haired driver redirects the traveller with an open white glove. Keep the striped tie and winged cap. |
+| Bus driver | `driver` | B01-E04 | Scene | The silver-haired driver grips the rail with his right glove and redirects the traveller with his open left palm. Keep the striped tie and winged cap. |
 | Second driver | `second-driver` | B01-E03 · E04 | Proposal | He confirms the route. A squarer jaw and silver glasses distinguish him from the older driver in future shots. |
 | Dispatcher | `dispatcher` | B01-E05 · A07 | Proposal | A radio and clipboard identify the dispatcher. The two practice destinations belong to a rehearsal. |
 
