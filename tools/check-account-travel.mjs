@@ -10,6 +10,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {chromium} from 'playwright'
 import {journalFixture} from './check-account-study.mjs'
+import {practiseAndReview} from './check-travel.mjs'
 import {fixtureIdentity} from './fixture-identity.mjs'
 import {bundledFiles,origin} from './serve-bundled.mjs'
 import {writeTravelManifest} from './travel-manifest.mjs'
@@ -198,19 +199,30 @@ try {
     return first
   }
 
+  async function checkCompleted(lesson) {
+    const summary = lesson.locator('studio-learn .summary')
+    await summary.getByText(/^1 of [0-9]+ complete$/).waitFor()
+    await summary.getByText('1 saved across all tracks',{exact:true}).waitFor()
+    await summary.getByText('0 due for review',{exact:true}).waitFor()
+  }
+
+  const episode = manifest.lessons.filter(row=>row.groups[0].startsWith('B01-E01 · '))
+  assert.ok(episode.length>1 && episode.some(row=>row.id==='meet-ren'))
   await visit('personal',false,async ({page,lesson,status})=>{
     await signIn(page,true)
     await status.filter({hasText:'Account study · Synced'}).waitFor()
     await button(lesson.locator('studio-learn'),'Downloads').click()
     const packs = lesson.getByRole('dialog',{name:'Downloads',exact:true})
-    await packs.getByRole('combobox',{name:'Download selection'}).waitFor()
-    await button(packs,'Download Meet Ren').click()
+    await packs.getByRole('combobox',{name:'Download selection'}).selectOption({label:'Episode · '+episode[0].groups[0]})
+    await packs.getByText(episode.length+' lessons to add',{exact:true}).waitFor()
+    await button(packs,'Download set').click()
     const failure = packs.getByRole('alert')
-    await packs.locator('.ready,[role=alert]').first().waitFor({timeout:60_000})
+    await packs.locator('.ready,[role=alert]').first().waitFor({timeout:120_000})
     assert.deepEqual(await failure.allTextContents(),[])
-    await packs.getByText('Ready offline',{exact:true}).waitFor()
+    assert.equal(await packs.getByText('Ready offline',{exact:true}).count(),episode.length)
+    for (const row of episode) await button(packs,'Open '+row.title).waitFor()
     await button(packs,'Verify downloads').click()
-    await packs.getByText('Downloads verified.',{exact:true}).waitFor({timeout:60_000})
+    await packs.getByText('Downloads verified.',{exact:true}).waitFor({timeout:120_000})
     await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated')
   })
 
@@ -234,7 +246,7 @@ try {
     assert.deepEqual(await page.evaluate(()=>window.testPrompts),[])
     // A missing recording must not fall through into guest study or emit a
     // checkpoint. Use the saved lesson offered within the account instead.
-    await lesson.locator('button.recording[data-session="B01-E01-S009"]').click()
+    await lesson.locator('button.recording[data-session="B01-E02-S001"]').click()
     const packs = lesson.getByRole('dialog',{name:'Downloads',exact:true})
     await packs.getByRole('alert').filter({hasText:/Offline.*reconnect/i}).waitFor()
     assert.equal(await packs.getByRole('link',{name:'Open Meet Ren'}).count(),0)
@@ -257,6 +269,10 @@ try {
     await lesson.locator('[data-control="back"]').click()
     await resume.waitFor()
     await notebook(lesson,true)
+    // Complete the downloaded practice and grade its card before a cold
+    // restart. The second offline process must recover both from the outbox.
+    await lesson.locator('studio-learn button.session[data-session="B01-E01-S001"]').tap()
+    await practiseAndReview(lesson)
     await status.filter({hasText:/Offline · [1-9]\d* queued/}).waitFor()
     assert.ok(!await page.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('learning.guest.words.'))))
   })
@@ -265,6 +281,7 @@ try {
   await visit('personal',true,async ({page,context,dashboard,status,resume,lesson})=>{
     await resume.waitFor()
     await status.filter({hasText:/Offline · [1-9]\d* queued/}).waitFor()
+    await checkCompleted(lesson)
     await notebook(lesson)
     firstStep = await tools(lesson)
     assert.equal(reads,before)
@@ -282,7 +299,10 @@ try {
     assert.ok(saved.some(e=>e.type==='listen' && e.sessionId==='B01-E01-S001' && e.cueId==='Q001'))
     assert.ok(!JSON.stringify(saved).includes(note),'Private notes must not enter the activity journal')
     assert.equal(notebooks.get('first:ja')?.size,2,'One saved encounter and one annotation')
-    assert.ok(!saved.some(e=>e.type==='checkpoint' && e.sessionId==='B01-E01-S009'))
+    assert.ok(!saved.some(e=>e.sessionId==='B01-E02-S001'))
+    assert.deepEqual(saved.filter(e=>e.type==='complete').map(e=>e.sessionId),['B01-E01-S001'])
+    assert.deepEqual(saved.filter(e=>e.type==='review').map(e=>[e.sessionId,e.cardId,e.grade,e.stage]),
+      [['B01-E01-S001','R001',2,1]])
     assert.deepEqual(uploads,saved.map(e=>e.eventId),'Each queued event must be sent once')
     assert.equal(new Set(uploads).size,uploads.length,'A reconnect replayed an event')
     await button(dashboard,'Learner profile').click()
@@ -315,6 +335,7 @@ try {
     await signIn(page,false)
     await resume.waitFor()
     await status.filter({hasText:'Account study · Synced'}).waitFor()
+    await checkCompleted(lesson)
     await notebook(lesson)
     assert.equal(await tools(lesson),firstStep,'Both browsers should recommend the same first step')
     const received = await events()
@@ -329,7 +350,7 @@ try {
   await visit('replacement',false,signedOut)
   assert.deepEqual(uploads,(await events()).map(e=>e.eventId))
   assert.deepEqual(errors,[])
-  console.log('Remembered sign-in survived two offline Chromium restarts. Downloaded audio, My words, tags, notes, the daily plan and listening insights were restored in a desktop browser. Queued progress synced once. Sign-out and shared-device isolation passed.')
+  console.log('A complete episode survived two offline Chromium restarts. A fresh desktop restored the audio position, completion, review schedule, My words, daily plan and listening insights. Queued progress synced once. Sign-out and shared-device isolation passed.')
 } finally {
   server?.close()
   server?.closeAllConnections()

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import test from 'node:test'
-import {cacheName, currentKey, fileKey, pendingKey, selections} from '../platform/travel/contract.ts'
+import {cacheName, currentKey, fileKey, pendingKey, retiredLessons, selections} from '../platform/travel/contract.ts'
 import {estimate, install, loadManifest, readTravel, remove, validateManifest} from '../platform/travel/store.ts'
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
@@ -143,6 +143,44 @@ test('the recording catalogue can grow without changing the installer or redownl
   assert.deepEqual((await readTravel(true)).current.packs,[...lessons,story.id])
   await remove(story.id)
   assert.deepEqual((await readTravel(true)).current.packs,lessons)
+})
+
+test('retired downloads remain selectable until confirmed removal, then the remaining edition updates',async()=>{
+  const {calls,files} = fixture()
+  await save([ren,badge])
+  const next = release([...shared,first,vowel],recordings.slice(0,2))
+  const before = await readTravel(true)
+  assert.deepEqual([...retiredLessons(next,before.current,before.pending)],[[badge,recordings[2]]])
+  await assert.rejects(save([ren],next),{name:'DataError'})
+  assert.deepEqual(await readTravel(true),before)
+  await remove(badge)
+  const kept = await readTravel(true)
+  assert.equal(retiredLessons(next,kept.current,kept.pending).size,0)
+  assert.deepEqual(kept.current.packs,[ren])
+  assert.deepEqual(kept.missing,[])
+  assert.equal(files.has(fileKey(second)),false)
+  assert.equal(files.has(fileKey(copy)),true,'another saved lesson shares this audio')
+  calls.length = 0
+  await save([ren],next)
+  assert.deepEqual(calls,[])
+  assert.deepEqual((await readTravel(true)).current,{manifest:next,packs:[ren]})
+})
+
+test('retired paused additions can be removed without discarding the last working lesson',async()=>{
+  fixture()
+  await save([ren])
+  const controller = new AbortController()
+  await assert.rejects(save([badge],manifest,controller,()=>controller.abort()),{name:'AbortError'})
+  const next = release([...shared,first],recordings.slice(0,1))
+  const before = await readTravel()
+  assert.deepEqual([...retiredLessons(next,before.current,before.pending)],[[badge,recordings[2]]])
+  await remove(badge)
+  const after = await readTravel(true)
+  assert.equal(after.pending,null)
+  assert.deepEqual(after.current,before.current)
+  assert.deepEqual(after.missing,[])
+  await save([ren],next)
+  assert.deepEqual((await readTravel(true)).current,{manifest:next,packs:[ren]})
 })
 
 test('a revised catalogue must identify actual lesson folders and uniquely named recordings',async()=>{

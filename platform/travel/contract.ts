@@ -52,6 +52,22 @@ export interface Installed {
   packs: Lesson[]
 }
 
+// A new edition cannot replace a recording that has left the catalogue.
+// Keep saved and paused copies visible until the learner removes them.
+export function retiredLessons(manifest: Manifest, ...editions: (Installed | null)[]) {
+  const published = new Set(catalogue(manifest).map(lesson=>lesson.id))
+  const retired = new Map<Lesson, Recording>()
+  for (const edition of editions) {
+    if (!edition) continue
+    const selected = new Set(edition.packs)
+    for (const lesson of catalogue(edition.manifest)) {
+      if (selected.has(lesson.id) && !published.has(lesson.id) && !retired.has(lesson.id))
+        retired.set(lesson.id,lesson)
+    }
+  }
+  return retired
+}
+
 export const cacheName = 'aobane-travel-v1'
 const prefix = '/.aobane-travel/v1/'
 export const currentKey = prefix + 'current'

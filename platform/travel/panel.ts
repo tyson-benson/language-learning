@@ -1,6 +1,6 @@
 import {Component, Injector, afterNextRender, inject, signal, type ApplicationRef, type OnDestroy} from '@angular/core'
 import {attachFeature} from '../shared/feature.ts'
-import {catalogue, selections, type Lesson, type Manifest} from './contract.ts'
+import {catalogue, retiredLessons, selections, type Lesson, type Manifest, type Recording} from './contract.ts'
 import {estimates, install, loadManifest, readTravel, remove} from './store.ts'
 
 type Selection = Lesson | 'all'
@@ -12,9 +12,10 @@ async function choices(state: Inventory, manifest?: Manifest) {
   const {current, pending, missing, available} = state
   const index = manifest ?? pending?.manifest ?? current?.manifest
   const records = index ? catalogue(index) : []
-  const lessons = records.map(lesson=>lesson.id)
-  const titles = Object.fromEntries(records.map(lesson=>[lesson.id,lesson.title]))
-  const estimate = manifest && await estimates(manifest, current, state.invalid)
+  const retired = manifest ? retiredLessons(manifest,current,pending) : new Map<Lesson, Recording>()
+  const visible = [...retired.values(), ...records]
+  const titles = Object.fromEntries(visible.map(lesson=>[lesson.id,lesson.title]))
+  const estimate = manifest && !retired.size && await estimates(manifest, current, state.invalid)
   const offer = (action: Action, title: string, packs: Lesson[]): Offer | undefined => {
     if (!estimate) return
     const bytes = estimate(packs)
@@ -28,23 +29,23 @@ async function choices(state: Inventory, manifest?: Manifest) {
   else if (current && manifest &&
       (current.manifest.revision !== manifest.revision || current.manifest.worker !== manifest.worker))
     primary = offer('Update', 'Update available', current.packs)
-  else if (current?.packs.length !== lessons.length)
-    primary = offer('Download all', 'All published lessons', lessons)
+  else if (current?.packs.length !== records.length)
+    primary = offer('Download all', 'All published lessons', records.map(lesson=>lesson.id))
   const groups = primary?.action === 'Download all' ? selections(records).flatMap(({title,packs}) => {
     const added = packs.filter(id => !current?.packs.includes(id))
     if (!added.length) return []
     const summary = added.length + (added.length === 1 ? ' lesson' : ' lessons') + ' to add'
     return [{title, offer:offer('Download set', summary, added)!}]
   }) : []
-  const rows = lessons.map(id => {
+  const rows = visible.map(({id}) => {
     const saved = current?.packs.includes(id)
     const paused = pending?.packs.includes(id)
     const damaged = missing.includes(id)
     const download = !saved && primary?.action === 'Download all' ? offer('Download', titles[id]!, [id]) : undefined
-    return {id, title:titles[id], download, removable:saved || paused, ready:saved && !damaged,
+    return {id, title:titles[id], retired:retired.has(id), download, removable:saved || paused, ready:saved && !damaged,
       status:damaged ? 'Needs repair' : saved ? 'Ready offline' : paused ? 'Paused' : 'Not downloaded'}
   })
-  return {available, titles, primary, groups, rows, installed:!!current, ready:rows.some(row => row.ready),
+  return {available, titles, retired, primary, groups, rows, installed:!!current, ready:rows.some(row => row.ready),
     damaged:!!missing.length, stored:state.stored, limited:primary?.tooLarge || rows.some(row => row.download?.tooLarge)}
 }
 

@@ -28,7 +28,8 @@ class PlayerComponent {
   recordingError(message: string) {
     // A failed tap deserves guidance. A speculative preload stays silent.
     if (message && navigator.serviceWorker?.controller &&
-        (!navigator.onLine || new URLSearchParams(location.search).get('travel') === '1'))
+        (!navigator.onLine || window.frameElement?.hasAttribute('data-offline') ||
+          new URLSearchParams(location.search).get('travel') === '1'))
       return 'Recording unavailable offline. Follow the transcript or reconnect and check Downloads on Learn.'
     return message
   }

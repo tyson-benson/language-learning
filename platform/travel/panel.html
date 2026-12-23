@@ -10,6 +10,11 @@
 } @else if (confirming(); as selection) {
   <section class="confirm" aria-labelledby="remove-title">
     <h3 id="remove-title">Remove {{selection === 'all' ? 'all downloads' : library()?.titles?.[selection]}} from this browser?</h3>
+    @if (library(); as data) {
+      @if (selection === 'all' ? data.retired.size : data.retired.has(selection)) {
+        <p role="alert">You won’t be able to download retired lessons again.</p>
+      }
+    }
     <p>This removes the selected lesson files, including any partial download. Your progress, bookmarks and review cards stay on this device.</p>
     <div class="controls">
       <button class="link" data-cancel (click)="confirm()">Cancel</button>
@@ -40,6 +45,9 @@
     }
     @if (library(); as data) {
       <p class="space">{{data.available === null ? 'Storage estimate unavailable' : size(data.available) + ' available in this browser'}}</p>
+      @if (data.retired.size) {
+        <p role="alert">Some downloads are no longer published. Keep this edition or remove the retired lessons below to continue downloading.</p>
+      }
       @if (data.primary; as primary) {
         @if (data.groups.length) {
           <select #scope aria-label="Download selection" (change)="pick.set(+scope.value)">
@@ -64,6 +72,7 @@
           <li class="controls">
             <div>
               <h3>{{row.title}}</h3>
+              @if (row.retired) { <p>No longer published</p> }
               @if (row.download; as offer) {
                 <p [title]="offer.bytes.toLocaleString() + ' bytes'">{{offer.bytes ? size(offer.bytes) + ' to download' : 'No additional lesson data'}}</p>
               } @else {
@@ -74,7 +83,7 @@
               <button class="get" [attr.aria-label]="'Download ' + row.title" [disabled]="offer.tooLarge" (click)="download(offer)">Download</button>
             } @else if (row.removable) {
               <div class="controls">
-                @if (row.ready) {
+                @if (row.ready && (!play || !row.retired)) {
                   @if (play; as open) {
                     <button class="link" [attr.aria-label]="'Open ' + row.title" (click)="dialog.close(); open(row.id)">Open</button>
                   } @else {
