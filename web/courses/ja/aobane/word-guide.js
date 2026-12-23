@@ -191,12 +191,12 @@ const WordGuide = (() => {
   }
 
   function dictionary(transport) {
-    if (!db.lastSession || progressStore.study) return
+    if (!db.lastSession || (progressStore.study && !progressStore.words)) return
     const track = tracks[selected]
     const session = CourseReader.sessions.get(db.lastSession?.[track.id])
     if (!session) return
     return {
-      language:course.language,
+      language:course.language, account:!!progressStore.study, save:studioView.saveWord,
       source(model,slot) {
         const line = lines.get(model)
         return {

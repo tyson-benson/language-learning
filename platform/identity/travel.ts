@@ -8,7 +8,7 @@ const course = 'ja-aobane'
 const enrolled = (profile:Profile) => profile.enrolments.some(e=>e.course===course && e.language==='ja')
 
 // A private-device choice grants local study only. Keep the minimum settings
-// needed by the player, never the name, other courses, tokens, or API response.
+// needed for local planning, never the name, other courses, tokens or API response.
 export function travelProfile(identity:Identity, storage:Pick<Storage,'getItem'|'setItem'|'removeItem'>,
   select:(owner:string, profile:Profile)=>void, send = fetch) {
   const {remembered,session} = identity
@@ -23,7 +23,9 @@ export function travelProfile(identity:Identity, storage:Pick<Storage,'getItem'|
     const settings = profile.languages.find(s=>s.language==='ja')
     try {
       if (settings && enrolled(profile))
-        storage.setItem(key,JSON.stringify({remembered,owner,settings}))
+        storage.setItem(key,JSON.stringify({remembered,owner,settings,
+          dailyMinutes:profile.dailyMinutes,timeZone:profile.timeZone,
+          languageGoals:profile.languages.filter(s=>s.language!=='ja').map(({language,dailyMinutes})=>({language,dailyMinutes}))}))
       else storage.removeItem(key)
     } catch { /* Loss of local storage must not block online study. */ }
   }
@@ -33,7 +35,12 @@ export function travelProfile(identity:Identity, storage:Pick<Storage,'getItem'|
       const row = JSON.parse(storage.getItem(key) ?? 'null')
       if (row?.remembered===remembered && typeof row.owner==='string' &&
           /^[a-zA-Z0-9._:-]{1,160}$/.test(row.owner) && row.settings?.language==='ja') {
-        const profile = checkedProfile({...newProfile(), languages:[row.settings],
+        const defaults = newProfile()
+        const profile = checkedProfile({...defaults,dailyMinutes:row.dailyMinutes ?? defaults.dailyMinutes,
+          timeZone:row.timeZone ?? defaults.timeZone,languages:[row.settings,
+            ...(row.languageGoals ?? []).map((goal:{language:string;dailyMinutes:number})=>({
+              language:goal.language,dailyMinutes:goal.dailyMinutes,readingAid:'none',speechSpeed:'natural',level:'beginner'
+            }))],
           enrolments:[{course,language:'ja',resume:null}]})
         localOwner = row.owner
         select(row.owner,profile)

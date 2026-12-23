@@ -1,11 +1,24 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {ReviewRun, reviewLimit} from '../platform/review/run.ts'
+import {ReviewRun} from '../platform/review/run.ts'
+import {reviewLimit, reviewLimitKey} from '../platform/review/preference.ts'
 
 const before = Date.parse('2026-10-03T13:59:59.000Z')
 const after = before + 1000
 const first = {id:'intro-8-0', prompt:'Introduce yourself'}
 const event = (eventId, occurredAt) => ({type:'review', eventId, occurredAt})
+
+test('the daily limit stays with one account and never falls back to guest settings', () => {
+  const key = (status,accountKey) => reviewLimitKey({
+    reader:{course:{id:'ja-aobane'}},progress:{accountKey},sync:{status:() => status}
+  })
+  const first = key('account','first')
+  assert.equal(first,key('temporary','first'))
+  assert.notEqual(first,key('account','second'))
+  assert.notEqual(first,key('device'))
+  assert.equal(key('account'),undefined)
+  assert.equal(key('device'),'language-learning.ja-aobane.guest.review-limit')
+})
 
 test('the review limit follows profile days, unique real ratings and the Sydney spring transition', () => {
   const run = new ReviewRun('Australia/Sydney')

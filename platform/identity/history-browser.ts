@@ -25,6 +25,7 @@ function withHistory(identity:Identity) {
   let saved:Profile | undefined
   function select(id:string, profile:Profile) {
     owner = id
+    saved = structuredClone(profile)
     const language = profile.languages.find(item=>item.language==='ja')
     settings = language && profile.enrolments.some(item=>item.course==='ja-aobane' && item.language==='ja')
       ? {...language} : undefined
@@ -36,7 +37,6 @@ function withHistory(identity:Identity) {
       if (owner && owner!==id) void identity.expire()
       else if (!identity.session.aborted) {
         travel?.save(id,profile)
-        saved = structuredClone(profile)
         select(id,profile)
       }
     },

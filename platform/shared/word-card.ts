@@ -1,5 +1,4 @@
 import {ChangeDetectorRef, Component, DestroyRef, inject, Renderer2, signal, type OnDestroy} from '@angular/core'
-import {capture} from '../dictionary/capture.ts'
 import {StudioIcon} from './icon.ts'
 import type {ClipHighlights} from './words.ts'
 import type {Entry, GuideAdapter, GuideFrame, Preferences} from './word-guide.ts'
@@ -43,7 +42,7 @@ type Anchor = {button: HTMLElement; model: string; slot: number; matches: HTMLEl
       </div>
       <span role="status" id="wg-status">
         @if (warning()) { {{warning()}} }
-        @else if (saved()) {<span style="color:var(--teal)">Saved to My words in this browser.</span>}
+        @else if (saved()) {<span style="color:var(--teal)">{{adapter.dictionary?.account ? 'Saved to My words.' : 'Saved to My words in this browser.'}}</span>}
       </span>
     }
   `
@@ -182,7 +181,8 @@ export class WordCard implements OnDestroy {
     this.show(current.button,true)
     try {
       const source = dictionary.source(current.model,current.slot)
-      capture(localStorage,dictionary.language,{word,source,savedAt:Date.now()})
+      const {text,kana,roman,role,label,meaning,usage,note} = word
+      dictionary.save(dictionary.language,{word:{text,kana,roman,role,label,meaning,usage,note},source,savedAt:Date.now()})
       this.saved.set(true)
       this.warning.set('')
     } catch {

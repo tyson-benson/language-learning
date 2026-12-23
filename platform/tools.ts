@@ -20,13 +20,17 @@ type Details = typeof import('./insights/insights.ts').mount
   `],
   template:`
     <div class="heading">
-      <div><div class="label">{{studio().reader.course.languageName}} · Guest</div><h2>{{title()}}</h2></div>
+      <div><div class="label">{{studio().reader.course.languageName}} · {{studio().progress.accountKey || studio().sync.status() === 'account' ? 'Account' : 'Guest'}}</div><h2>{{title()}}</h2></div>
       <button class="link" (click)="dismiss.emit()">Close</button>
     </div>
     @switch (tool()) {
       @case ('plan') { <studio-plan [studio]="studio()" (dismiss)="dismiss.emit()" /> }
       @case ('dictionary') { <studio-dictionary [studio]="studio()" (dismiss)="dismiss.emit()" /> }
-      @case ('conversation') { <studio-conversation [studio]="studio()" (dismiss)="dismiss.emit()" /> }
+      @case ('conversation') {
+        @if (!studio().progress.accountKey && studio().sync.status() !== 'account') {
+          <studio-conversation [studio]="studio()" (dismiss)="dismiss.emit()" />
+        }
+      }
     }
   `
 })

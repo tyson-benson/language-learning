@@ -1,5 +1,6 @@
 export {resolveCourseLink, resolveTrack} from './aobane/routes.ts'
 export {courseLink} from './navigation.ts'
+export {observePractice} from './practice-clock.ts'
 export {openGuestStore} from './guest-store.ts'
 export {guestLanguage} from './profile/model.ts'
 import type * as Guide from './shared/word-guide.ts'
@@ -117,14 +118,18 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
   if (!live) throw Error('Missing Angular root')
   const root = live
   const studio = aobane(controller)
-  if (controller.guestTools) {
+  const account = tag.hasAttribute('data-account-study')
+  if (account && controller.guestTools) throw Error('Unexpected guest tools in account study')
+  if (account && controller.accountTools) {
+    studio.progress.downloadJson = downloadJson
+    studio.progress.openTool = tool=>{ if (tool!=='conversation') openTool(tool) }
+  } else if (controller.guestTools) {
     studio.progress.downloadJson = downloadJson
     studio.progress.preferences = () => studyPreferences(studio.reader.course.language)
     studio.progress.openTool = openTool
   }
   // A saved account lesson stays inside its authenticated frame. Never
   // follow a local guest link or give the account a guest store.
-  const account = tag.hasAttribute('data-account-study')
   if (tag.dataset['worker'] && !tag.dataset['identity'] && (account || controller.guestTools) &&
       location.protocol !== 'file:' && window.isSecureContext) {
     studio.progress.downloads = () => void showPanel('travel', 'Downloads',
@@ -365,8 +370,9 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
   return {
     show, showPlayer, warmPlayer, checkDownload, showPractice, showReader, showNavigation, showStatus,
     showLoading, showFailure, openDialog, openWordGuide, openShelfDialog, openShelf, openLearner, hide, refresh,
-    observeLesson: controller.guestTools ? observeLesson : undefined,
-    saveWord: controller.guestTools ? (language: string, entry: Encounter) => capture(localStorage, language, entry) : undefined,
+    observeLesson: controller.guestTools || controller.accountTools ? observeLesson : undefined,
+    saveWord: controller.guestTools || controller.accountTools ? (language: string, entry: Encounter) =>
+      capture(account ? controller.accountTools!.words : localStorage, language, entry) : undefined,
     get renderRecording() { return practice?.renderRecording },
     get reading() { return screen === 'reader' },
     get visible() { return screen === 'dashboard' || screen === 'study' }

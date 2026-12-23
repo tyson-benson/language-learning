@@ -30,6 +30,8 @@ internal sealed class JournalApi(LearnerAccess access, string connectionString, 
         string Challenge, string PublicKey, string Signature) : Start(Version, Language, CourseId, Generation, DeviceId);
     private sealed record Push(int Version, string Language, string CourseId, long Generation,
         long After, JsonElement[] Events, JsonElement Seed = default) : Partition(Version, Language, CourseId, Generation);
+    private sealed record Words(int Version, string Language, string CourseId, long Generation,
+        long After, WordChange[] Changes) : Partition(Version, Language, CourseId, Generation);
     private sealed record Pull(int Version, string Language, string CourseId, long Generation,
         long After, int Limit) : Partition(Version, Language, CourseId, Generation);
 
@@ -40,7 +42,7 @@ internal sealed class JournalApi(LearnerAccess access, string connectionString, 
         request.HttpContext.Response.Headers.CacheControl = "no-store";
         if (!access.Enabled) return Error(503, "offline");
         if (!HttpMethods.IsPost(request.Method)) return Error(405);
-        if (operation is not ("status" or "challenge" or "register" or "retire" or "push" or "pull")) return Error(404);
+        if (operation is not ("status" or "challenge" or "register" or "retire" or "push" or "pull" or "words")) return Error(404);
         try
         {
             var auth = await request.HttpContext.AuthenticateAsync(LearnerAccess.Scheme);
@@ -91,6 +93,7 @@ internal sealed class JournalApi(LearnerAccess access, string connectionString, 
         {
             "challenge" => JsonSerializer.Deserialize<Start>(body.Span, Wire),
             "register" => JsonSerializer.Deserialize<Proof>(body.Span, Wire),
+            "words" => JsonSerializer.Deserialize<Words>(body.Span, Wire),
             "push" => JsonSerializer.Deserialize<Push>(body.Span, Wire),
             "pull" => JsonSerializer.Deserialize<Pull>(body.Span, Wire),
             _ => JsonSerializer.Deserialize<Partition>(body.Span, Wire)
@@ -108,6 +111,12 @@ internal sealed class JournalApi(LearnerAccess access, string connectionString, 
         var device = binding.DeviceId;
         var journal = SqlJournal.ForRuntime(connectionString, identity.Issuer, identity.Subject, language, courseId, binding);
 
+        if (request is Words words)
+        {
+            var page = await journal.ExchangeWordsAsync(device, generation, words.After, words.Changes, ct);
+            return Results.Json(new { version, language, courseId, generation, words.After,
+                page.Next, page.More, page.Items, page.Conflicts }, Wire);
+        }
         if (request is Push push)
         {
             if (push.After is < 0 or > MaxSafeInteger || push.Events is null or { Length: > BatchLimit }) return Error(400);

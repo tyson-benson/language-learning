@@ -24,6 +24,8 @@ const {outputFiles} = await build({
     export {openActivity} from './platform/sync/activity.ts'
     export {SyncError} from './platform/sync/protocol.ts'
     export {showHistory} from './platform/sync/history.ts'
+    export {capture} from './platform/dictionary/capture.ts'
+    export {readWords,annotate} from './platform/dictionary/notebook.ts'
     export {localSync} from './infra/api/local-sync.ts'
     export {deviceKey} from './infra/api/sync-key.ts'
   `},
@@ -38,7 +40,7 @@ async function profile() {
     const request = route.request(), url = new URL(request.url())
     if (url.origin===origin && !url.search && !url.hash &&
         ((request.method()==='GET' && url.pathname==='/') ||
-         (request.method()==='POST' && /^\/v1\/sync\/(status|challenge|register|push|pull|retire)$/.test(url.pathname))))
+         (request.method()==='POST' && /^\/v1\/sync\/(status|challenge|register|push|pull|retire|words)$/.test(url.pathname))))
       return route.continue()
     unexpected++
     return route.abort()
@@ -81,9 +83,9 @@ async function checkWrongDeviceKey() {
   await page.context().close()
 }
 
-async function signIn(page,name,device,{owner=learnerId,fresh=false,expectedGeneration=1,interrupt=false}={}) {
+async function signIn(page,name,device,{owner=learnerId,fresh=false,expectedGeneration=1,interrupt=false,words=false}={}) {
   await page.addScriptTag({content:outputFiles[0].text})
-  const current = await page.evaluate(async ({partition,owner,device,token,interrupt,fresh})=>{
+  const current = await page.evaluate(async ({partition,owner,device,token,interrupt,fresh,words})=>{
     const {version,language,courseId} = partition
     const scope = {language,courseId,learnerId:owner}
     const login = window.login = new AbortController()
@@ -103,13 +105,14 @@ async function signIn(page,name,device,{owner=learnerId,fresh=false,expectedGene
       if (interrupt) throw new Test.SyncError('offline')
       return reply
     }}
-    const options = {scope,device,generation,transport,session,schedule:Test.Learning.nextReview}
+    const options = {scope,device,generation,transport,session,schedule:Test.Learning.nextReview,
+      ...(words ? {words:remote.words} : {})}
     window.client = await Test.openActivity(options)
     window.reopen = ()=>Test.openActivity(options)
     window.register = ()=>remote.register(partition)
     window.retire = ()=>remote.retire(partition)
     return generation
-  },{partition,owner,device,token:config[name],interrupt,fresh})
+  },{partition,owner,device,token:config[name],interrupt,fresh,words})
   assert.equal(current,expectedGeneration)
 }
 
@@ -254,6 +257,45 @@ async function checkStudyReset() {
 // Two browsers have the same starting cursor, disconnected edits and
 // clocks 15 minutes apart. A synthetic active interval accompanies each
 // real guest grade so a duplicate can be detected in the time projection.
+async function checkWords() {
+  const phone = await profile(), laptop = await profile()
+  await signIn(phone,'phone','91-92',{words:true})
+  await signIn(laptop,'laptop','93-94',{words:true})
+  await phone.evaluate(async ()=>{
+    await client.setOnline(false)
+    const word = {text:'こんにちは',kana:'こんにちは',roman:'konnichiwa',meaning:'Hello',
+      role:'phrase',label:'Expression',note:'Write は.',usage:'A daytime greeting.'}
+    const source = {course:'ja-aobane',track:'Aobane',title:'Meet Ren',example:'こんにちは。',translation:'Hello.'}
+    // Fill multiple upload batches and download pages using all three source shapes.
+    for (let i=0;i<17;i++) {
+      Test.capture(client.words,'ja',{word,savedAt:100+i,source:{...source,session:'B01-E01-S001',
+        lesson:'B01-E01-S001',kind:i%2?'practice':'transcript',model:'hello'+i,slot:0}})
+    }
+    Test.capture(client.words,'ja',{word,savedAt:118,source:{...source,kind:'reference',reference:'greetings'}})
+    const [item] = Test.readWords(client.words,'ja').words
+    Test.annotate(client.words,'ja',item,'Afternoon','travel, station',false)
+    await client.setOnline(true)
+  })
+  assert.deepEqual(await phone.evaluate(()=>[client.pending,client.wordStatus]),[0,''])
+  async function read(page) {
+    return page.evaluate(async ()=>{
+      await client.sync()
+      const {words,damaged} = Test.readWords(client.words,'ja')
+      const [entry] = words
+      return [client.pending,client.wordStatus,damaged,words.length,entry?.encounters.length,
+        entry?.personal.notes,entry?.personal.tags,entry?.archived]
+    })
+  }
+  assert.deepEqual(await read(laptop),[0,'',false,1,18,'Afternoon',['travel','station'],false])
+  await laptop.evaluate(async ()=>{
+    const [entry] = Test.readWords(client.words,'ja').words
+    Test.annotate(client.words,'ja',entry,'Midday','travel',true)
+    await client.sync()
+  })
+  assert.deepEqual(await read(phone),[0,'',false,1,18,'Midday',['travel'],true])
+  console.log('SQL notebook sync passed. Offline notes, 18 examples, tags and archive crossed browsers.')
+}
+
 async function checkConcurrentStudy() {
   const owner = config.concurrentId
   const phone = await profile(), laptop = await profile()
@@ -538,6 +580,7 @@ try {
   assert.deepEqual(await guestData(phone),lastSave)
   await checkAccountHistory()
   await checkConcurrentStudy()
+  await checkWords()
   assert.equal(unexpected,0)
   console.log('SQL browser sync passed. Four events, one baseline, unchanged receipts, six reviews, replacement recovery and device retirement.')
 } finally { await browser.close() }

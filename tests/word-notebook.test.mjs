@@ -20,14 +20,14 @@ function memory() {
 }
 
 // Use the published course's actual guide, alias table, tracks and session titles.
-function adapter(key, practice, study=false) {
+function adapter(key, practice, study=false, words) {
   const session = course.sessions.get(course.courseMap.aliases['session:'+key])
   const selected = course.courseMap.byId.get(session.moduleId).track
   const {tracks,GuideData} = course
   return runInNewContext(guide+';WordGuide.mount({},{practice})',{
     db:{lastSession:{[tracks[selected].id]:session.id}},tracks,selected,GuideData,
     course:{id:'ja-aobane',language:'ja'}, CourseReader:course, practice,
-    studioView:{openWordGuide:(_,api)=>api},progressStore:{study}
+    studioView:{openWordGuide:(_,api)=>api,saveWord:words && ((language,entry)=>capture(words,language,entry))},progressStore:{study,words}
   })
 }
 
@@ -36,9 +36,20 @@ function example(key,model,slot,savedAt,practice=false) {
   return {word:view.entry(model,slot),source:view.dictionary.source(model,slot),savedAt}
 }
 
-test('real course guides offer private saves for guests only, even when the account knows its last session',()=>{
+test('the guide requires an explicit save operation from the current reader',()=>{
   assert.equal(adapter('B01-01',false,true).dictionary,undefined)
   assert.equal(adapter('B01-01',true,true).dictionary,undefined)
+  const book = Object.assign(memory(),{accountWords:true})
+  for (const practice of [false,true]) {
+    const view = adapter('B01-01',practice,true,book)
+    const {dictionary} = view
+    assert.equal(dictionary.account,true)
+    assert.equal(dictionary.source('intro-0',0).session,'B01-E01-S001')
+    dictionary.save(dictionary.language,{word:view.entry('intro-0',0),source:dictionary.source('intro-0',0),savedAt:42})
+  }
+  const result = readWords(book,'ja')
+  assert.equal(result.damaged,false)
+  assert.equal(result.words[0].encounters.length,2)
   assert.equal(adapter('B01-01',false).dictionary.language,'ja')
   assert.equal(adapter('B01-01',true).dictionary.source('intro-0',0).example,'こんにちは。レンです。')
 })
@@ -173,7 +184,7 @@ function referencePage(study, saveWord) {
   let api, content, status
   const shelf = runInNewContext(shelfScript+';Shelf',{
     Foundations:{...course.Foundations,alreadySaved:()=>false,addCard:()=>assert.fail('Unexpected review save')},
-    progressStore:{study}, db:{hideRoman:true}, course:{id:'ja-aobane',language:'ja'},
+    progressStore:{study,words:study && !!saveWord}, db:{hideRoman:true}, course:{id:'ja-aobane',language:'ja'},
     main:{},page:'learn',lessonDeck:null,currentAudioLesson:null,conversationCues:{},
     interruptStory(){},stopAudio(){},setStationNoise(){},
     studioView:{
@@ -222,10 +233,14 @@ test('a Foundations entry retains its reading, topic and example without creatin
   assert.deepEqual(resolveCourseLink(new URL(url).search,course),{kind:'home',reference:'colours'})
 })
 
-test('Foundations hides guest saves during account study and reports local storage failures',()=>{
-  const account = referencePage(true,()=>assert.fail('Account tried to write to guest storage'))
-  assert.equal(account.content.dictionary,false)
-  assert.equal(account.status,'')
+test('Foundations writes only to the supplied reader and reports unavailable storage',()=>{
+  const storage = Object.assign(memory(),{accountWords:true})
+  const account = referencePage(true,(language,entry)=>capture(storage,language,entry))
+  assert.equal(account.content.dictionary,true)
+  assert.match(account.status,/黄色 added to My words/)
+  assert.equal(readWords(storage,'ja').words[0].word.text,'黄色')
+  assert.equal(readWords({...storage,accountWords:false},'ja').words.length,0)
+  assert.equal(referencePage(true,undefined).content.dictionary,false)
   assert.equal(referencePage(false,undefined).content.dictionary,false)
   const blocked = referencePage(false,()=>{throw Error('quota')})
   assert.match(blocked.status,/Could not save/)

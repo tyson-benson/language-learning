@@ -1,3 +1,4 @@
+import {emptyWords, notebook} from './words.ts'
 import type {GuestSyncSource} from '../guest-store.ts'
 import {validateEvent, type Evidence, type LearningEvent, type LearningScope} from '../learning-events.ts'
 import {activityStore} from './activity-store.ts'
@@ -14,6 +15,7 @@ type Options = {
   transport:Transport
   schedule:Schedule
   store?:ReturnType<typeof activityStore>
+  words?:import('./http.ts').Connection['words']
   followNetwork?:boolean
   onResume?:()=>void
   onSyncing?:()=>void
@@ -174,7 +176,57 @@ export async function openActivity(options:Options) {
       if (!session.aborted || state.retired) await save()
     })
   }
-  const sync = () => send(exchange)
+  // Only the authenticated account reader has a word transport. A successful
+  // journal exchange verifies the live enrolment, device and generation first.
+  const partition = {version:1 as const,language:scope.language,courseId:scope.courseId,generation}
+  let retryWords:ReturnType<typeof setTimeout> | undefined
+  let wordIssue:Issue | undefined
+  let retryDelay = 1000
+  session.addEventListener('abort',()=>clearTimeout(retryWords),{once:true})
+  function report() { if (!session.aborted) options.onResume?.() }
+  function edited() {
+    options.onSyncing?.()
+    void write(async()=>{ guard(); await save() }).then(()=>{
+      report()
+      return send(async()=>{
+        if (book?.pending && client.online) {
+          if (client.issue || !clientStateReady()) await exchange()
+          await syncWords()
+        }
+      })
+    }).catch(()=>{ wordIssue='invalid' }).finally(report)
+  }
+  function clientStateReady() { return !client.issue && !state.retired && state.lastSync!==undefined }
+  const book = options.words ? notebook(state.words??=emptyWords(),partition,guard,edited) : undefined
+  async function syncWords() {
+    if (!book || !options.words || !client.online || !clientStateReady()) return
+    clearTimeout(retryWords)
+    try {
+      let more = true
+      while (more) {
+        guard()
+        if (!client.online) return
+        const request = book.request()
+        const page = await options.words(request)
+        await write(async()=>{
+          guard()
+          more = book.accept(request,page)
+          await save()
+        })
+      }
+      wordIssue = undefined
+      retryDelay = 1000
+    } catch (e) {
+      if (session.aborted) return
+      wordIssue = e instanceof SyncError ? e.issue : 'invalid'
+      // A separate notebook outage must not prevent lesson sync.
+      if (wordIssue==='offline' && client.online) {
+        retryWords = setTimeout(resume,retryDelay)
+        retryDelay = Math.min(32000,retryDelay*2)
+      }
+    }
+  }
+  const sync = () => send(async()=>{ await exchange(); await syncWords() })
   if (typeof window!=='undefined') {
     if (options.followNetwork) {
       const offline = () => {
@@ -190,9 +242,23 @@ export async function openActivity(options:Options) {
 
   return {
     get offline() { return !client.online },
-    get pending() { return client.pending+staged.size },
+    get pending() { return client.pending+staged.size+(book?.pending ?? 0) },
+    words:book?.storage,
+    accountKey:device+'.'+scope.courseId+'.'+generation,
+    get wordStatus() {
+      if (book?.conflicted) return 'Open My words to resolve edits'
+      if (wordIssue) return 'My words sync paused'
+      if (book?.pending) return 'Syncing…'
+      return ''
+    },
+    async evidence() {
+      await write(guard)
+      const seed = state.seed ?? state.pendingSeed
+      const baseline = {...scope,completed:seed?.completed ?? [],cards:seed?.cards ?? [],reviewCount:seed?.reviewCount ?? 0}
+      return structuredClone({events:progress(local(),Date.now(),schedule).history,baseline})
+    },
     get lastSync() { return state.lastSync },
-    get issue() { return failure ?? client.issue },
+    get issue() { return failure ?? client.issue ?? (wordIssue==='expired' || wordIssue==='deleted' ? wordIssue : undefined) },
     get status() {
       if (session.aborted) return 'expired'
       if (failure) return failure

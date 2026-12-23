@@ -1,4 +1,22 @@
-<p>These {{studio().reader.course.languageName}} words and notes stay in this browser. Anyone using this browser profile can see them.</p>
+@if (account()) {
+  <p>Your {{studio().reader.course.languageName}} words and notes sync with your account. Offline changes wait until you reconnect.</p>
+} @else {
+  <p>These {{studio().reader.course.languageName}} words and notes stay in this browser. Anyone using this browser profile can see them.</p>
+}
+@for (c of collisions(); track c.key) {
+  <section class="conflict" aria-label="Compare notes">
+    <h3>Choose notes for {{c.text}}</h3>
+    <p>Both devices edited this word. Copy anything you want from both versions before choosing.</p>
+    @for (version of [c.local,c.remote]; track $index) {
+      <div>
+        <b>{{$first ? 'This device' : 'Synced'}} · {{version.archivedAt ? 'Archived' : 'Saved'}}</b>
+        <p>{{version.notes || 'No notes'}}</p>
+        @for (tag of version.tags; track tag) {<span class="tag">{{tag}}</span>}
+        <button type="button" class="link" (click)="resolve(c.key,$first)">{{$first ? 'Keep mine' : 'Use synced'}}</button>
+      </div>
+    }
+  </section>
+}
 @if (words().length) {
   <div class="filters">
     <button type="button" [attr.aria-pressed]="!archived()" (click)="filter(false)">Saved · {{savedCount()}}</button>
@@ -45,17 +63,36 @@
                   <button type="button" (click)="play(source,'slow')" [attr.aria-pressed]="active==='slow'">{{active==='slow' ? 'Stop' : 'Slow'}}</button>
                 }
               }
-              <a class="link" [href]="sourceLink(source)" (click)="open($event,source)">Open {{source.kind==='reference' ? 'topic' : source.kind==='practice' ? 'practice' : 'lesson'}}</a>
+              @let destination = source.kind==='reference' ? 'topic' : source.kind==='practice' ? 'practice' : 'lesson';
+              @if (account()) {
+                <button class="link" type="button" (click)="open($event,source)">Open {{destination}}</button>
+              } @else {
+                <a class="link" [href]="sourceLink(source)" (click)="open($event,source)">Open {{destination}}</a>
+              }
             </div>
           } @else {<small>This source is no longer available.</small>}
         </div>
       }
-      <label>My notes<textarea #notes rows="2" [value]="item.personal.notes"></textarea></label>
-      <label>Tags <small>Separate with commas</small><input #tags [value]="item.personal.tags.join(', ')"></label>
-      <div class="buttons">
-        <button type="button" class="btn" (click)="save(item,notes.value,tags.value)">Save changes</button>
-        <button type="button" class="link" (click)="save(item,notes.value,tags.value,true)">{{archived() ? 'Restore' : 'Archive'}}</button>
-      </div>
+      @let draft = drafts().get(item.senseId);
+      <label>My notes<textarea #notes rows="2" [attr.maxlength]="account() ? 2000 : null" [value]="draft?.notes ?? item.personal.notes"
+          (input)="edit(item,notes.value,tags.value)"></textarea></label>
+      <label>Tags <small>Separate with commas</small><input #tags [value]="draft?.tags ?? item.personal.tags.join(', ')"
+          (input)="edit(item,notes.value,tags.value)"></label>
+      @if (draft && (draft.base!==item.personal.revision || draft.archived!==item.archived)) {
+        <div class="conflict" role="alert">
+          <b>This word changed while you were editing.</b>
+          <p>Synced · {{item.archived ? 'Archived' : 'Saved'}}</p>
+          <p>{{item.personal.notes || 'No notes'}}</p>
+          @for (tag of item.personal.tags; track tag) {<span class="tag">{{tag}}</span>}
+          <button type="button" class="link" (click)="save(item,notes.value,tags.value)">Save my draft instead</button>
+          <button type="button" class="link" (click)="discard(item)">Discard my draft</button>
+        </div>
+      } @else {
+        <div class="buttons">
+          <button type="button" class="btn" (click)="save(item,notes.value,tags.value)">Save changes</button>
+          <button type="button" class="link" (click)="save(item,notes.value,tags.value,true)">{{archived() ? 'Restore' : 'Archive'}}</button>
+        </div>
+      }
     </div>
   </details>
 } @empty {

@@ -1,8 +1,8 @@
 import {Component, computed, EventEmitter, input, Output, signal, type OnDestroy, type OnInit} from '@angular/core'
 import type {Studio} from '../studio.ts'
 import {StudioIcon} from '../shared/icon.ts'
-import type {Source} from './contract.ts'
-import {annotate, includesWord, readWords, sourceLink, wordExport, type SavedWord} from './notebook.ts'
+import type {Book, Source} from './contract.ts'
+import {annotate, conflicts, includesWord, readWords, sourceLink, wordExport, type SavedWord} from './notebook.ts'
 
 @Component({
   selector:'studio-dictionary',
@@ -13,12 +13,17 @@ import {annotate, includesWord, readWords, sourceLink, wordExport, type SavedWor
 export class DictionaryComponent implements OnInit, OnDestroy {
   readonly studio = input.required<Studio>()
   @Output() readonly dismiss = new EventEmitter<void>()
+  readonly account = computed(()=>!!this.studio().progress.accountKey || this.studio().sync.status()==='account')
+  readonly collisions = signal<ReturnType<typeof conflicts>>([])
   readonly words = signal<SavedWord[]>([])
+  // Keep unsaved text in this dialog only. A background pull may replace
+  // the synced item, but only a deliberate choice can replace a draft.
+  readonly drafts = signal(new Map<string,{notes:string; tags:string; base:string|null; archived:boolean}>())
   readonly query = signal('')
   readonly archived = signal(false)
   readonly savedCount = computed(()=>this.words().filter(item=>!item.archived).length)
   readonly matches = computed(()=>this.words().filter(item=>
-    item.archived===this.archived() && includesWord(item,this.query())))
+    (this.drafts().get(item.senseId)?.archived ?? item.archived)===this.archived() && includesWord(item,this.query())))
   readonly error = signal('')
   readonly notice = signal('')
   readonly playing = signal<{source: Source; action: string} | undefined>(undefined)
@@ -26,6 +31,8 @@ export class DictionaryComponent implements OnInit, OnDestroy {
   private readonly sessions = new Map<string,boolean>()
   private player?: ReturnType<NonNullable<Studio['progress']['wordAudio']>>
   private language = ''
+  private store?: Book
+  private unsubscribe?: ()=>void
 
   ngOnInit() {
     const {reader,progress} = this.studio()
@@ -34,17 +41,39 @@ export class DictionaryComponent implements OnInit, OnDestroy {
     for (const track of reader.tracks) {
       for (const session of reader.sessions(track.id)) this.sessions.set(session.id,!!session.audio)
     }
-    this.refresh()
+    try {
+      const store: Book | undefined = this.account() ? progress.words : localStorage
+      if (!store || (this.account() && store.accountWords!==true)) throw Error('Account storage unavailable')
+      this.store = store
+      if (this.account()) this.unsubscribe = store.subscribe?.(()=>this.refresh())
+      this.refresh()
+    } catch {
+      this.error.set(this.account() ? 'Reopen your account to load My words.' : 'Could not open My words. Check your browser storage settings.')
+    }
   }
 
   private refresh() {
-    if (!this.language) return
+    if (!this.store) return
     try {
-      const {words,damaged} = readWords(localStorage,this.language)
+      const {words,damaged} = readWords(this.store,this.language)
+      this.collisions.set(conflicts(this.store,this.language))
       this.words.set(words)
       this.error.set(damaged ? 'Some entries could not be read. Only readable words are shown and exported.' : '')
     } catch {
-      this.error.set('Could not open My words. Check your browser storage settings.')
+      this.words.set([])
+      this.collisions.set([])
+      this.error.set('Could not open My words. Reopen your profile and try again.')
+    }
+  }
+
+  resolve(key: string, local: boolean) {
+    if (!this.store?.resolve) return
+    try {
+      this.store.resolve(key,local)
+      this.refresh()
+      this.notice.set(local ? 'Kept your changes.' : 'Used the synced version.')
+    } catch {
+      this.error.set('Could not apply this choice. Reopen My words to check for changes.')
     }
   }
 
@@ -54,40 +83,70 @@ export class DictionaryComponent implements OnInit, OnDestroy {
     this.notice.set('')
   }
 
-  save(item: SavedWord, notes: string, tags: string, move = false) {
-    if (!this.language) return
+  edit(item: SavedWord, notes:string, tags:string) {
+    if (!this.account()) return
+    const edits = new Map(this.drafts())
+    const current = edits.get(item.senseId)
+    if (notes===item.personal.notes && tags===item.personal.tags.join(', ')) edits.delete(item.senseId)
+    else edits.set(item.senseId,{notes,tags,base:current ? current.base : item.personal.revision,
+      archived:current?.archived ?? item.archived})
+    this.drafts.set(edits)
     this.notice.set('')
+  }
+
+  discard(item: SavedWord) {
+    const edits = new Map(this.drafts())
+    if (edits.delete(item.senseId)) this.drafts.set(edits)
+  }
+
+  save(item: SavedWord, notes: string, tags: string, move = false) {
+    if (!this.store) return
+    this.notice.set('')
+    if (this.collisions().some(c=>c.id===item.senseId)) {
+      this.error.set('Choose which version of your notes to keep first.')
+      return
+    }
     try {
-      annotate(localStorage,this.language,item,notes,tags,move ? !item.archived : item.archived)
+      annotate(this.store,this.language,item,notes,tags,move ? !item.archived : item.archived)
+      this.discard(item)
       this.stop()
       this.refresh()
       const result = move ? item.archived ? 'restored' : 'archived' : 'updated'
       this.notice.set(item.word.text + ' ' + result + '.')
-    } catch {
-      this.error.set('Could not save changes. Copy your notes before reopening My words to check for changes in another tab.')
+    } catch (e) {
+      this.error.set(e instanceof RangeError ? e.message : 'Could not save changes. Copy your notes before reopening My words to check for changes in another tab.')
     }
   }
 
   available(source: Source) {
     const {course,catalog} = this.studio().reader
     if (source.course!==course.id)
-      return catalog.some(item=>item.id===source.course && item.language===this.language)
-    if (source.kind==='reference') return true
+      return !this.account() && catalog.some(item=>item.id===source.course && item.language===this.language)
+    if (source.kind==='reference') return !this.account() || !!this.studio().progress.openReference
     return this.sessions.has(source.session) && (source.kind==='practice' || this.sessions.get(source.session))
   }
 
   open(event: MouseEvent, source: Source) {
     const studio = this.studio()
-    if (source.kind==='reference' || source.course!==studio.reader.course.id || event.metaKey || event.ctrlKey || event.shiftKey) return
+    if (!this.available(source) || source.course!==studio.reader.course.id) return
+    if (!this.account() && (source.kind==='reference' || event.metaKey || event.ctrlKey || event.shiftKey)) return
     event.preventDefault()
     this.stop()
+    if (source.kind==='reference') {
+      if (!studio.progress.openReference?.(source.reference)) {
+        this.notice.set('The original topic is unavailable. Your example is still here.')
+        return
+      }
+      this.dismiss.emit()
+      return
+    }
     this.dismiss.emit()
     if (source.kind==='practice') studio.practice(source.session)
     else studio.media.play(source.session)
   }
 
   play(source: Source, action: 'word' | 'line' | 'slow') {
-    if (source.kind==='reference') return
+    if (source.kind==='reference' || !this.available(source)) return
     const current = this.playing()
     this.stop()
     if (current?.source===source && current.action===action) return
@@ -119,7 +178,8 @@ export class DictionaryComponent implements OnInit, OnDestroy {
     this.refresh()
     if (!this.words().length) return
     try {
-      const json = wordExport(this.words(),this.language,new URL(location.href))
+      const page = this.account() ? new URL('./',location.href) : new URL(location.href)
+      const json = wordExport(this.words(),this.language,page)
       const {downloadJson} = this.studio().progress
       if (!downloadJson) throw Error('Unavailable')
       downloadJson('my-words-' + this.language, json)
@@ -129,5 +189,5 @@ export class DictionaryComponent implements OnInit, OnDestroy {
     }
   }
 
-  ngOnDestroy() { this.stop() }
+  ngOnDestroy() { this.unsubscribe?.(); this.stop() }
 }

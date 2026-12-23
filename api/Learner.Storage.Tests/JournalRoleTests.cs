@@ -52,7 +52,7 @@ public class JournalRoleTests
     {
         using var command = worker.CreateCommand();
         foreach (var table in new[] { "Learner", "LearnerIdentity", "LearnerProfile", "LearnerEnrolment",
-            "LearnerLanguage", "LearnerMigration", "LearnerStudyReset", "LearnerStudyBoundary", "LearnerDeviceSession" })
+            "LearnerLanguage", "LearnerMigration", "LearnerStudyReset", "LearnerStudyBoundary", "LearnerDeviceSession", "LearnerWord" })
         {
             command.CommandText = $"SELECT TOP (1) * FROM dbo.{table};";
             var error = await Assert.ThrowsAsync<SqlException>(() => command.ExecuteReaderAsync(ct));
@@ -63,7 +63,7 @@ public class JournalRoleTests
             "UPDATE dbo.LearnerDeviceKey SET PublicKey = 0x00",
             "UPDATE dbo.LearnerProjection SET IsSnapshot = 1",
             "UPDATE dbo.LearnerEvent SET ReceivedAt = 1",
-            "DELETE dbo.LearnerProjection", "DELETE dbo.LearnerGuestSeed", "DELETE dbo.LearnerEvent" })
+            "DELETE dbo.LearnerWord", "DELETE dbo.LearnerProjection", "DELETE dbo.LearnerGuestSeed", "DELETE dbo.LearnerEvent" })
         {
             command.CommandText = statement + " WHERE 1 = 0;";
             var error = await Assert.ThrowsAsync<SqlException>(() => command.ExecuteNonQueryAsync(ct));
@@ -95,6 +95,7 @@ public class JournalRoleTests
         await db.MigrateAsync("006-sessions.up.sql");
         await db.MigrateAsync(Up);
         await db.MigrateAsync(Up);
+        await db.MigrateAsync("008-words.up.sql");
         await db.ExecuteAsync("""
             IF EXISTS (SELECT 1 FROM sys.database_role_members
                        WHERE role_principal_id = DATABASE_PRINCIPAL_ID(N'LearnerJournalRuntime'))
@@ -124,6 +125,16 @@ public class JournalRoleTests
             await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
                 Open(worker, key, "alice").RegisterSyncDeviceAsync(Device, 1, ct));
 
+            var note = new WordChange(
+                """learning.account.words.v1.ja:notes:["ja","こんにちは","phrase","こんにちは","@hello"]""",
+                """{"notes":"station","tags":["greeting"],"archivedAt":0}""", 0);
+            var written = await journal.ExchangeWordsAsync(Device, 1, 0, [note], ct);
+            Assert.Equal(note.Value, Assert.Single(written.Items).Value);
+            var other = Open(worker, key, course: "ja-other");
+            Assert.Equal(owner, await other.RegisterSyncDeviceAsync(Device, 1, ct));
+            var shared = await other.ExchangeWordsAsync(Device, 1, 0, [], ct);
+            Assert.Equal(Assert.Single(written.Items), Assert.Single(shared.Items));
+
             var seed = new GuestSeed("guest:11-22:0", [], [], 7);
             var first = Assert.Single(await journal.PushAsync(Device, 1, 0, [Active(1)], seed, ct));
             Assert.Equal(first, Assert.Single(await journal.PushAsync(Device, 1, 0, [Active(1)], seed, ct)));
@@ -144,6 +155,7 @@ public class JournalRoleTests
             await journal.RetireSyncDeviceAsync(Device, 1, ct);
         }
 
+        await db.MigrateAsync("008-words.down.sql");
         await db.MigrateAsync(Down);
         await db.MigrateAsync(Down);
         await db.ExecuteAsync("""

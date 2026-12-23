@@ -98,6 +98,25 @@ loaded can record work during an outage. Reconnect and check for
 **Synced** before replacing the device. See the [recovery test and
 limits](device-sync.md#resume-account-study-in-the-player).
 
+## Personal study tools
+
+Open **Account dashboard** to study with your signed-in profile. **Today’s plan**
+uses the saved goal and time zone. Choose the five-minute option for a short
+visit. **Study insights** shows practice and listening activity from your
+account. The plan can change as more study arrives from another device.
+
+Open a word in the transcript, practice or Foundations and save it to
+**My words**. Search your entries, replay an available example, add tags or
+notes, archive a word or export the notebook as JSON. The export includes
+private notes. Guest words stay on the device. Wait for **Synced** before
+opening the same account elsewhere. If two devices change the same note,
+compare both versions in **My words** and choose which one to keep.
+
+In **Review**, the daily limit belongs to this account in this browser.
+You can pause a card for this visit and undo the pause. Enable **Confirm ratings**
+to check each rating and undo or save it before moving on. **Retry missed**
+is practice only and leaves the original schedule intact.
+
 ## Try simulated learners on Azure
 
 When the **demo** build is deployed, open the [staging studio](https://victorious-pond-040e23300.6.azurestaticapps.net/)

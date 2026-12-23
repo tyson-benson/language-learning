@@ -194,6 +194,15 @@ const studioView = LearningShell.connect({
  clock:lessonClock, mediaURL:Learning.mediaURL, warmLesson, openLesson, openArrival, start,
  chooseTrack:index=>chooseTrack(index,false), go, read:()=>openChapter(nextChapter()),
  status(){const state=saveState();return state==='protected'?'temporary':state},
+ accountTools:progressStore.study && progressStore.words ? {
+   accountKey:progressStore.accountKey, preferences:progressStore.preferences,
+   evidence:progressStore.evidence, words:progressStore.words, wordAudio:WordGuide.wordAudio,
+   openReference(topic){
+     if(!CourseReader.sheets.has(topic))return false
+     Shelf.open(topic,main)
+     return true
+   }
+ } : undefined,
  guestTools:progressStore.study ? undefined : {
    async evidence(){
      try {
@@ -473,7 +482,7 @@ function reviewSnapshot(){
    lessonPlayer.warm([c.clip])
  }
  const next=total && !card?new Date(first).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):''
- const queue=progressStore.study ? undefined : {
+ const queue=progressStore.study && !progressStore.words ? undefined : {
    held,
    draw(excluded,id=null){
      stopAudio()
@@ -561,7 +570,8 @@ function openCourseLink(route=LearningShell.resolveCourseLink(location.search,Co
 const startLearningCourse=()=>{
  if(progressStore.study){
    const {resume,review}=progressStore
-   progressStore.ready(cleanup)
+   const clock=LearningShell.observePractice()
+   progressStore.ready(()=>{ clock?.close(); cleanup() },clock?.measure)
    refreshStatus()
    if(review)return go('review')
    if(resume?.kind==='audio')return openLesson(false,resume.slug)

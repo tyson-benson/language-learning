@@ -21,7 +21,7 @@ function fixture(language = 'ja') {
     reviews:{summary:() => reviews}, sync:{status:() => 'local'}
   }
   const plan = (events, at = now) => dailyPlan(studio,at,events && {baseline:{...scope,completed:[],cards:[],reviewCount:0}, events})
-  return {sessions,settings,reviews,plan}
+  return {sessions,settings,reviews,plan,studio}
 }
 
 test('a new learner can listen then practise within the five-minute option without an online history', () => {
@@ -115,4 +115,53 @@ test('revision scenes follow recent gaps in completed stories and disappear afte
     assert.equal(revision([{...miss,occurredAt:now - 31*24*hour}]),undefined)
     assert.equal(revision([miss,{...miss,eventId:'later',sequence:2,occurredAt:now,outcome:'independent'}]),undefined)
   }
+})
+
+test('a signed-in plan uses the same weak skill, measured pace and remaining time after an offline merge',()=>{
+  const {studio,sessions,settings} = fixture()
+  studio.progress.accountKey = 'private'
+  studio.sync.status = () => 'account'
+  sessions[0].id = 'B01-E03-S001'
+  sessions[0].done = true
+  settings.dailyMinutes = settings.languageMinutes = 9
+  const baseline = {...scope,learnerId:'learner',completed:[],cards:[],reviewCount:0}
+  const past = {...envelope,learnerId:baseline.learnerId,sessionId:sessions[0].id,occurredAt:now-48*hour}
+  const events = [
+    {...past,sequence:1,eventId:'first',type:'attempt',activityId:'a',skillId:'listen',outcome:'miss'},
+    {...past,sequence:2,eventId:'finish',type:'complete'},
+    {...past,sequence:3,eventId:'elapsed',type:'active',durationMs:59000},
+    {...past,sequence:4,eventId:'new',type:'active',durationMs:59000,occurredAt:now-hour},
+    {...past,sequence:5,eventId:'more',type:'active',durationMs:21000,occurredAt:now-hour+21000},
+    {...past,sequence:6,eventId:'elsewhere',type:'active',durationMs:60000,deviceId:'other'},
+    {...past,sequence:7,eventId:'foreign',type:'active',durationMs:60000,learnerId:'someone'}
+  ]
+  const plan = dailyPlan(studio,now,{baseline,events})
+  assert.equal(plan.remaining,8)
+  assert.equal(plan.items[0].session,sessions[0].id)
+  assert.equal(plan.items[0].minutes,2)
+  assert.match(plan.items[0].reason,/listening.*recent pace/)
+  assert.equal(plan.items[0].revision,undefined)
+  assert.deepEqual(plan,dailyPlan(studio,now,{baseline,events:[...events,...events].reverse()}))
+  assert.equal(fitPlan(plan.items,5).planned,5)
+  settings.timeZone = 'UTC'
+  assert.equal(dailyPlan(studio,now,{baseline,events}).remaining,9)
+  assert.equal(dailyPlan(studio,now).items[0].session,'session1')
+})
+
+test('an account plan respects the daily review limit across tracks, unique ratings and timezone changes',()=>{
+  const {studio,reviews,settings} = fixture()
+  studio.sync.status = () => 'account'
+  reviews.total = reviews.due = 25
+  const baseline = {...scope,learnerId:'learner',completed:[],cards:[],reviewCount:80}
+  const rated = {...envelope,learnerId:'learner',sessionId:'other-track',occurredAt:now-hour,
+    sequence:1,eventId:'rating',type:'review',stage:1,dueAt:now+24*hour,cardId:'R1',grade:2}
+  const events = [rated,rated,{...rated,eventId:'other',learnerId:'someone'}]
+  const first = limit => dailyPlan(studio,now,{baseline,events},limit).items[0]
+  assert.equal(first(1).kind,'audio')
+  assert.equal(first(5).minutes,1)
+  assert.match(first(5).reason,/4 of 25/)
+  assert.equal(first(0).minutes,3)
+  settings.timeZone = 'UTC'
+  assert.equal(first(1).kind,'review')
+  assert.equal(reviews.due,25)
 })
