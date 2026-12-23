@@ -1,0 +1,48 @@
+name: Store verified Aobane character references in Git LFS
+on:
+  push:
+    branches: ['ops/ja-cast-sheets-lfs-20261223']
+    paths: ['.transfer/**']
+permissions:
+  contents: write
+jobs:
+  transfer:
+    if: github.repository == 'tyson-benson/language-learning' && github.event.before == 'a792d6636d98cc89c7ee8d3d3199dd9371ee9bcc'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          lfs: false
+          sparse-checkout: .transfer
+      - name: Verify and store the 18 production illustrations
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install --local
+          cat > "$RUNNER_TEMP/manifest" <<'END'
+          a58d2a392967e0b8bd6b72922c9e770cc6c493ec9765e6b3d5beca0ea82db853  .transfer/hosts.bin
+          dc3297ce1c0286bbf4344011de663a863a20378b7d02c26d9db4ecde4d7732a4  .transfer/station.bin
+          39bda7be2bc24eb8082ae3821fe86e78c2666ea7b8208cd63eb87b71bcf3682b  .transfer/bus.bin
+          69609ad36f02bff2d7f5213dced971e2934bdca609fae5f10e9718fd2c865cbb  .transfer/stationstaff.bin
+          800a41c220de6160a14b686b78c11be3cefb94db580accf0e7303eb1b701d98f  .transfer/town.bin
+          fa53058fd0dcb0c9b7859e62893978122d2720aa7513bf2354d7427822b065c2  .transfer/community.bin
+          e553c7bd47186f1ec4488d201cd382e88344da6de47d5b70a0f3db92e3a38b37  .transfer/onomichi.bin
+          75f29e492283382ef923d4f1b877f6f5ada7a960bea67be347c1b7d6f5b1d29b  .transfer/family.bin
+          59b8c235919a67f67ed6057a33f781acd7f07bc6bd3575caf7f72ee58a07763e  .transfer/club.bin
+          34261e1a7107961d71866bd9c50888ae44c89056f63239f7ac898d3f710efadc  .transfer/convention.bin
+          7161f2effaafe815bfd3d1df01dfa1c3417f72be1bef781ec20a96a615ff32b7  .transfer/screen.bin
+          e3af653639fd8fab7b214b116e3c95c92a6fb98dadc5f72d096153dd8c306ced  .transfer/stories.bin
+          76953d0f9a02c1de371361c13845502cfbe981f2bc57d0181b3cb30cbdc27a18  .transfer/love.bin
+          100c7120a4c9942ac95644feecb70555b610597d9c7fbe24e4176e145b09dff0  .transfer/sendai.bin
+          b7c011963eadf9eddd266724168fc3f37b030b61bbf72591c628178b1a145eed  .transfer/lodge.bin
+          14512ee359a84d5be27b7d89bf39786f5e8918cd58ae2c965acd3b0aee5b0cf8  .transfer/desk.bin
+          e4c6374490d5436a9b69687b7e24acdbf6fff53a357c3b0de83fb1e751855855  .transfer/slopes.bin
+          863f5f5ea78232005535a02d84262cb5e9ae1d508533ca3856902458a266e75d  .transfer/resort.bin
+          END
+          sha256sum --check "$RUNNER_TEMP/manifest"
+          while read -r oid file; do
+            git lfs clean "$file" < "$file" > "$RUNNER_TEMP/pointer"
+            grep -Fxq "oid sha256:$oid" "$RUNNER_TEMP/pointer"
+          done < "$RUNNER_TEMP/manifest"
+          cut -c1-64 "$RUNNER_TEMP/manifest" | git lfs push --object-id origin --stdin
