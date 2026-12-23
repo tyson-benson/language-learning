@@ -17,7 +17,7 @@
     </div>
   </section>
 } @else {
-  <p class="intro">Save one audio lesson or the whole course with timed words, art and references. Both options include shared audio, short lessons and review.</p>
+  <p class="intro">Save a lesson or choose a set of published recordings. Each download includes timed words, art, references, short lessons and review.</p>
   <div class="status" role="status">{{busy() || notice()}}</div>
   @if (progress(); as transfer) {
     <section class="summary">
@@ -40,8 +40,17 @@
     }
     @if (library(); as data) {
       <p class="space">{{data.available === null ? 'Storage estimate unavailable' : size(data.available) + ' available in this browser'}}</p>
-      @if (data.limited) { <p role="alert">Not enough storage. Free up space and check again.</p> }
-      @if (data.primary; as offer) {
+      @if (data.primary; as primary) {
+        @if (data.groups.length) {
+          <select #scope aria-label="Download selection" (change)="pick.set(+scope.value)">
+            <option value="0">{{primary.title}}</option>
+            @for (group of data.groups; track group.title) {
+              <option [value]="$index + 1">{{group.title}}</option>
+            }
+          </select>
+        }
+        @let offer = data.groups[pick() - 1]?.offer ?? primary;
+        @if (offer.tooLarge) { <p role="alert">Not enough storage. Free space and check again or choose a smaller download.</p> }
         <section class="summary controls">
           <div>
             <h3>{{offer.title}}</h3>

@@ -50,7 +50,18 @@ export async function writeTravelManifest(output = 'dist/site', {journal = false
   const read = path => readFileSync(join(site, path), 'utf8')
   const content = readCourse(course, read)
   const lessons = [...content.audioLessons.values()].filter(lesson=>!lesson.short)
-    .map(({id,title,path})=>({id,title,path}))
+    .map(({id,title,path,sessionId})=>{
+      const map = content.courseMap
+      if (!map) return {id,title,path}
+      const {episodeId,moduleId} = content.sessions.get(sessionId)
+      const {module,track,band,arcId} = map.byId.get(moduleId)
+      const arc = map.paths[track][band].arcs.find(row=>row.id===arcId)
+      return {id,title,path,groups:[
+        episodeId+' · '+map.episodes.get(episodeId).title,
+        moduleId+' · '+module.title,
+        arcId+' · '+arc.title
+      ]}
+    })
   // A later exercise can reuse a complete earlier recording. The dependency
   // pass below promotes those files to shared while preserving both links.
   const folders = new Map(lessons.map(lesson=>[root+lesson.path,lesson.id]))

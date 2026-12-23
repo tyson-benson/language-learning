@@ -31,6 +31,24 @@ function openDatabase(factory:IDBFactory) {
   })
 }
 
+// Look only for an existing account reader. Opening a report must not
+// register devices, touch guest mirrors or choose between ambiguous copies.
+export async function savedReader(scope:LearningScope, factory:IDBFactory = indexedDB) {
+  const prefix = partition(scope,'reader-').slice(0,-2)
+  const db = await openDatabase(factory)
+  const tx = db.transaction('heads','readonly')
+  db.close()
+  const keys = tx.objectStore('heads').getAllKeys(IDBKeyRange.bound(prefix,prefix+'\uffff'))
+  await new Promise<void>((resolve,reject)=>{
+    tx.oncomplete = ()=>resolve()
+    tx.onabort = ()=>reject(tx.error ?? new SyncError('invalid'))
+  })
+  if (keys.result.length!==1) return
+  const device:string = JSON.parse(String(keys.result[0]))[3]
+  check(device.startsWith('reader-') && partition(scope,device)===keys.result[0])
+  return device
+}
+
 // A guest restore, conflict or unavailable mirror must not strand a copy
 // the learner previously approved. Read only this account/course's heads.
 export async function pendingDevices(scope:LearningScope, factory:IDBFactory = indexedDB) {

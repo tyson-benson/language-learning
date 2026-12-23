@@ -22,9 +22,21 @@ async function checkLibrary(page,dialog,removed) {
 }
 
 async function install(page,setServerOffline) {
+  // Only the isolated, local browser simulates a nearly full device.
+  if (setServerOffline) await page.evaluate(()=>{
+    Object.defineProperty(navigator,'storage',{value:{estimate:async()=>({usage:10,quota:10})},configurable:true})
+  })
   const packs = await downloads(page)
   const all = button(packs,'Download all')
   await all.waitFor()
+  if (setServerOffline) {
+    assert.ok(await all.isDisabled())
+    assert.ok(await button(packs,'Download Meet Ren').isDisabled())
+    await packs.getByRole('alert').filter({hasText:'Not enough storage'}).waitFor()
+    await page.evaluate(()=>delete navigator.storage)
+    await button(packs,'Check storage again').click()
+    await packs.locator('.summary button:enabled').waitFor()
+  }
   assert.equal(await page.evaluate(async()=>!!await navigator.serviceWorker.getRegistration('/')),false,
     'Downloads must wait for the learner to opt in')
   const viewport = page.viewportSize()
@@ -40,21 +52,36 @@ async function install(page,setServerOffline) {
   }
   await page.setViewportSize(viewport)
 
+  const ready = packs.getByText('Ready offline',{exact:true})
+  const failure = packs.getByRole('alert')
+  const expected = await packs.locator('ul[aria-label="Audio lessons"] li').count()
   if (setServerOffline) {
+    const select = packs.getByRole('combobox',{name:'Download selection'})
+    const options = await select.locator('option').allTextContents()
+    for (const level of ['Episode','Module','Story arc']) assert.ok(options.some(text=>text.startsWith(level+' · ')))
+    const episode = options.findIndex(text=>text.startsWith('Episode · B01-E01 · '))
+    assert.ok(episode>0)
+    const count = await page.evaluate(()=>[...CourseReader.audioLessons.values()].filter(lesson=>
+      !lesson.short && CourseReader.sessions.get(lesson.sessionId).episodeId==='B01-E01').length)
+    await select.selectOption({index:episode})
+    await packs.getByText(count+' lessons to add',{exact:true}).waitFor()
     // Hold the first recording at the loopback server so Pause cannot race
     // a fast install. Resume from a new document, after losing in-memory state.
     setServerOffline('pause')
-    await Promise.all([page.waitForRequest(/\.mp3$/),all.click()])
+    await Promise.all([page.waitForRequest(/\.mp3$/),button(packs,'Download set').click()])
     await button(packs,'Pause').click()
     setServerOffline(false)
     await button(packs,'Resume').waitFor()
     await page.reload()
     await downloads(page)
     await button(packs,'Resume').click()
-  } else await all.click()
-  const ready = packs.getByText('Ready offline',{exact:true})
-  const failure = packs.getByRole('alert')
-  await ready.or(failure).first().waitFor({timeout:setServerOffline ? 120_000 : 300_000})
+    await ready.first().or(failure).first().waitFor({timeout:120_000})
+    assert.deepEqual(await failure.allTextContents(),[],'Episode download failed')
+    assert.equal(await ready.count(),count)
+    assert.ok(!(await select.locator('option').allTextContents()).includes(options[episode]))
+  }
+  await all.click()
+  await ready.nth(expected-1).or(failure).first().waitFor({timeout:setServerOffline ? 120_000 : 300_000})
   assert.deepEqual(await failure.allTextContents(),[],'Download all failed')
   await checkLibrary(page,packs)
   await packs.getByRole('link',{name:'Open Five vowels'}).waitFor()
@@ -64,6 +91,56 @@ async function install(page,setServerOffline) {
   assert.equal(shortcut,'/?travel=1')
   await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated')
   return new URL(shortcut,page.url()).href
+}
+
+async function recoverDownloads(page,shortcut,setServerOffline) {
+  // Make the local edition one catalogue change older. Leave file hashes
+  // intact so the update must reuse the shared media already on disk.
+  await page.evaluate(async()=>{
+    const cache = await caches.open('aobane-travel-v1')
+    const key = '/.aobane-travel/v1/current'
+    const current = await (await cache.match(key)).json()
+    const {lessons,assets} = current.manifest
+    lessons[0].title += ' (previous edition)'
+    const bytes = new TextEncoder().encode(JSON.stringify([lessons,assets]))
+    const hash = await crypto.subtle.digest('SHA-256',bytes)
+    current.manifest.revision = Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')
+    await cache.put(key,Response.json(current))
+  })
+  const dialog = await downloads(page)
+  await dialog.getByText('No additional lesson data',{exact:true}).waitFor()
+  await button(dialog,'Update').click()
+  await dialog.getByText('Download complete.',{exact:true}).waitFor({timeout:120_000})
+  await checkLibrary(page,dialog)
+  await button(dialog,'Close').click()
+  // Evict one shared dependency in the temporary profile. Cold launch
+  // should offer recovery instead of loading a broken or mixed release.
+  assert.ok(await page.evaluate(async()=>{
+    const cache = await caches.open('aobane-travel-v1')
+    const key = '/.aobane-travel/v1/'
+    const {manifest} = await (await cache.match(key+'current')).json()
+    const asset = manifest.assets.find(file=>file.path==='catalog.js')
+    return cache.delete(key+'files/'+asset.sha256)
+  }))
+  setServerOffline(true)
+  await page.context().setOffline(true)
+  const cold = await page.context().newPage()
+  try {
+    const response = await cold.goto(shortcut)
+    assert.equal(response.status(),503)
+    await cold.getByText(/Reconnect, open Downloads/).waitFor()
+  } finally {
+    await cold.close()
+    setServerOffline(false)
+    await page.context().setOffline(false)
+  }
+  await downloads(page)
+  await button(dialog,'Repair').waitFor()
+  assert.equal(await dialog.getByText('Ready offline',{exact:true}).count(),0)
+  await button(dialog,'Repair').click()
+  await dialog.getByText('Download complete.',{exact:true}).waitFor({timeout:120_000})
+  await checkLibrary(page,dialog)
+  await button(dialog,'Close').click()
 }
 
 async function playOffline(page) {
@@ -176,6 +253,10 @@ export async function checkTravel(browser,engine,base,setServerOffline,mobile = 
     await page.goto(base)
     await page.locator('studio-learn #session-title').waitFor()
     assert.deepEqual(await journal(page),saved,'Reconnect changed or duplicated offline activity')
+    if (setServerOffline) {
+      await recoverDownloads(page,shortcut,setServerOffline)
+      assert.deepEqual(await journal(page),saved,'Updating or repairing downloads changed guest progress')
+    }
     const installed = await downloads(page)
     await button(installed,'Remove Meet Ren').click()
     await button(installed,'Confirm removal').click()

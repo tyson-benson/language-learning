@@ -1,12 +1,20 @@
 # Studying Aobane offline
 
-On the public HTTPS site, select **Learn → Downloads** before leaving Wi-Fi.
-Save one of the 13 B01 audio lessons or **All published lessons**. Each
-choice includes the shared lessons, review audio, dictionary, reference
-material, fonts, artwork and player. Each selected lesson includes all
-published takes and timed transcripts. The size shown is the estimated
-additional transfer. The storage figure is a browser estimate. Both can
-differ from the actual space used.
+Before leaving Wi-Fi, open **Learn → Downloads** on the public HTTPS site.
+
+* Choose **Download** next to an individual audio lesson.
+* For a trip, choose an episode, module or story arc from **All published
+  lessons**. Check how many lessons the selection adds and select **Download
+  set**. Fully saved sets disappear from the list.
+* Choose **Download all** to save every published recording.
+
+The selection covers published audio lessons only. The current library has
+13 in B01, so the module and its story arc currently include the same
+recordings. Each download includes all published takes and timed transcripts,
+shared lessons, review audio, dictionary, references, fonts, artwork and
+player. Shared files count once. If a download exceeds the browser’s storage
+estimate, choose a smaller set or free space and select **Check storage
+again**. The estimated transfer can differ from actual storage use.
 
 Wait for **Ready offline**, then bookmark **Open offline library** in the same
 browser profile. You can also open a specific saved lesson from Downloads.
@@ -61,10 +69,16 @@ The separate portable build still works by opening its extracted
   supports partial media requests. It never queues or replays user actions.
 * Run `node --test tests/travel-*.test.mjs`, then `npm run build` and
   `npm run test:browser -- chromium --bundled-only`. The browser test uses
-  a temporary profile, disconnects the loopback server and reopens the
-  hosted course in a fresh tab. It checks playback, seeking, timed words,
-  practice, review, reconnection and removal alongside the independent
-  extracted-file test. The published smoke check uses a fresh guest profile.
+  temporary desktop and mobile profiles. It simulates a full quota, pauses
+  an episode download, restarts it after reload and adds the other lessons.
+  It disconnects the loopback server and reopens the course in a fresh tab
+  to check audio, seeking, timed words, practice and review. It also checks
+  updates, shared-file eviction, repair and removal against the guest journal.
+  The published smoke test uses a fresh guest profile and skips fault injection.
+* The journal staging workflow runs `node tools/check-account-travel.mjs` with
+  test accounts. It checks two offline browser restarts, one upload per queued
+  event, restoration in a desktop browser and another disconnect and reconnect.
+  These browser simulations do not measure storage pressure on a physical phone.
 * **Remove all** deletes only the offline cache and unregisters its worker.
   The normal guest URL remains the online entry point. If the saved library
   is unavailable, reconnect and open the normal URL to repair the download.

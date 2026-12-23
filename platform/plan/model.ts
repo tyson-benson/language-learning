@@ -1,6 +1,7 @@
 import {bus, lodge, type Scene} from '../conversation/scenes.ts'
 import {dashboard, type Session, type Studio} from '../studio.ts'
-import {studyInsights} from '../insights/model.ts'
+import {studyTotals, languageName} from '../insights/totals.ts'
+import {studyInsights, curriculumMinutes} from '../insights/model.ts'
 import type {StudyEvidence, StudyPreferences} from '../evidence.ts'
 
 export type Suggestion = {
@@ -16,14 +17,14 @@ export type Suggestion = {
 
 // Preserve each language's requested time when possible. Share a smaller
 // budget proportionally, rotating ties across local calendar days.
-function allocation(language: string, prefs: StudyPreferences, day: number) {
+function allocations(language: string, prefs: StudyPreferences, day: number) {
   const goals = new Map(prefs.languageGoals?.map(g => [g.language.toLowerCase(),g.dailyMinutes]))
   goals.set(language, prefs.languageMinutes)
   const total = [...goals.values()].reduce((a,b) => a + b, 0)
-  if (total <= prefs.dailyMinutes) return prefs.languageMinutes
+  if (total <= prefs.dailyMinutes) return goals
   const sorted = [...goals.keys()].sort()
   const turn = (i: number) => (i + day) % goals.size
-  if (prefs.dailyMinutes < goals.size) return Number(turn(sorted.indexOf(language)) < prefs.dailyMinutes)
+  if (prefs.dailyMinutes < goals.size) return new Map(sorted.map((id,i)=>[id,Number(turn(i)<prefs.dailyMinutes)]))
   const pool = prefs.dailyMinutes - goals.size
   const shares = sorted.map((id, i) => {
     const minutes = goals.get(id)!
@@ -32,8 +33,7 @@ function allocation(language: string, prefs: StudyPreferences, day: number) {
   })
   const extra = prefs.dailyMinutes - shares.reduce((sum, g) => sum + g.minutes, 0)
   shares.sort((a,b) => b.fraction - a.fraction || a.tie - b.tie)
-  const index = shares.findIndex(g => g.id === language)
-  return shares[index]!.minutes + Number(index < extra)
+  return new Map(shares.map((g,i)=>[g.id,g.minutes + Number(i<extra)]))
 }
 
 // Use the same first-attempt and assistance rules as Study insights.
@@ -42,8 +42,9 @@ function allocation(language: string, prefs: StudyPreferences, day: number) {
 function recent(history: StudyEvidence | undefined, sessions: readonly Session[], now: number, zone: string) {
   if (!history) return
   try {
-    const {activeToday, ratedToday, measured, completedToday, next} = studyInsights(history, sessions, now, 30, zone, true)
-    return {active:Math.floor(activeToday / 60_000), ratedToday, measured,
+    const report = studyInsights(history, sessions, now, 30, zone, true)
+    const {ratedToday, measured, completedToday, next} = report
+    return {totals:studyTotals(history,report,now,30,zone), ratedToday, measured,
       focus:next && !completedToday.has(next.session.id) ? next : undefined}
   } catch { return undefined }
 }
@@ -53,8 +54,7 @@ function recent(history: StudyEvidence | undefined, sessions: readonly Session[]
 function durations(session: Session) {
   const clock = /^(\d+):(\d{2})$/.exec(session.audio?.duration ?? '')
   const audio = clock ? Number(clock[1]) + Number(clock[2]) / 60 : 0
-  const match = /^(?:(\d+) h\s*)?(?:(\d+) min)?$/.exec(session.time)
-  const total = Number(match?.[1] ?? 0) * 60 + Number(match?.[2] ?? 0)
+  const total = curriculumMinutes(session.time)
   const playback = Math.ceil(audio)
   return {audio:Math.max(1,playback), practice:Math.max(1,total - playback)}
 }
@@ -67,10 +67,22 @@ export function dailyPlan(studio: Studio, now: number, evidence?: StudyEvidence,
   const date = new Intl.DateTimeFormat('en-AU',{timeZone:prefs.timeZone})
   const parts = Object.fromEntries(date.formatToParts(now).map(p => [p.type,Number(p.value)]))
   const today = Date.UTC(parts.year!,parts.month! - 1,parts.day!) / 86_400_000
-  const goal = allocation(course.language.toLowerCase(), prefs, today)
+  const language = course.language.toLowerCase()
+  const goals = allocations(language, prefs, today)
+  const goal = goals.get(language)!
   const history = evidence?.baseline.courseId === course.id && evidence.baseline.language === course.language
     ? recent(evidence, sessions, now, prefs.timeZone) : undefined
-  const active = history?.active ?? 0
+  // Round only after summing. Two half-minutes in different courses
+  // consume one shared minute even when neither alone reaches a minute.
+  const sharedActive = Math.floor((history?.totals.all.activeToday ?? 0) / 60_000)
+  const sharedLeft = Math.max(0,prefs.dailyMinutes - sharedActive)
+  const languages = [...goals].map(([id,minutes])=>{
+    const row = history?.totals.rows.find(r=>r.language===id)
+    return {language:id,name:languageName(id),goal:minutes,
+      active:row ? Math.floor(row.activeToday / 60_000) : undefined}
+  })
+  const active = languages.find(r=>r.language===language)?.active ?? 0
+  const remaining = Math.min(sharedLeft,Math.max(0,goal - active))
   const weak = history?.focus?.session
   const items: Suggestion[] = []
   // The course timing model estimates 12 seconds per card. Bound catch-up
@@ -120,7 +132,8 @@ export function dailyPlan(studio: Studio, now: number, evidence?: StudyEvidence,
     if (items.length >= 6) break
   }
   if (next && (next.started || next.audio?.finished)) audio(next)
-  return {items, track, next, today, active, goal, daily:prefs.dailyMinutes, remaining:Math.max(0,goal - active),
+  return {items, track, next, today, active, goal, daily:prefs.dailyMinutes, remaining, languages, sharedActive,
+    zone:prefs.timeZone, partial:!!history?.totals.missing.size || (languages.length>1 && !!history?.totals.localOnly),
     unavailable:account && !history, limited:reviews.due > 0 && due === 0}
 }
 

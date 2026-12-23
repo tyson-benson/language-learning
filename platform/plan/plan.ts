@@ -55,7 +55,7 @@ export class DailyPlanComponent {
     }
     const model = dailyPlan(studio, Date.now(), history, limit)
     const previous = choices.get(studio)
-    this.scope = JSON.stringify([studio.progress.accountKey ?? history?.baseline.learnerId, studio.reader.course.id, model.track.id, model.today])
+    this.scope = JSON.stringify([studio.progress.accountKey ?? history?.baseline.learnerId, studio.reader.course.id, model.track.id, model.today, model.zone])
     if (previous?.scope === this.scope) this.edits.set(previous.edits)
     this.model.set(model)
   }

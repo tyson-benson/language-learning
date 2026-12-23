@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import test from 'node:test'
-import {cacheName, currentKey, fileKey, pendingKey} from '../platform/travel/contract.ts'
+import {cacheName, currentKey, fileKey, pendingKey, selections} from '../platform/travel/contract.ts'
 import {estimate, install, loadManifest, readTravel, remove, validateManifest} from '../platform/travel/store.ts'
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
@@ -321,4 +321,24 @@ test('eviction during a download cannot publish an incomplete release, and orpha
   assert.equal(stored, true)
   await remove()
   assert.equal((await readTravel()).stored, false)
+})
+
+test('selecting a larger set reuses every installed file and preserves earlier recordings', async () => {
+  const {calls} = fixture()
+  const catalogue = recordings.map((row,i)=>({...row,groups:[i===2?'E02':'E01','B01','A1']}))
+  const edition = release(manifest.assets,catalogue)
+  const [episode,,module,arc] = selections(catalogue)
+  await save(episode.packs,edition)
+  assert.deepEqual((await readTravel()).current.packs,[ren,vowels])
+  assert.equal(await estimate(edition,module.packs),second.bytes)
+  const count = calls.length
+  await save(arc.packs,edition)
+  assert.deepEqual(calls.slice(count),[second.url])
+  assert.deepEqual((await readTravel()).current.packs,lessons)
+  assert.equal(await estimate(edition,episode.packs),0)
+  assert.deepEqual(selections(recordings),[])
+  for (const groups of ['E01',['E01','B01'],['E01','B01',' '],['E01',{},'A1']]) {
+    const invalid = release(manifest.assets,recordings.map(row=>({...row,groups})))
+    await assert.rejects(validateManifest(invalid),{name:'DataError'})
+  }
 })

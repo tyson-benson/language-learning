@@ -4,6 +4,7 @@ import type {Studio} from '../studio.ts'
 import {attachFeature} from '../shared/feature.ts'
 import {studyMilestones} from './milestones.ts'
 import {relatedGoal} from './references.ts'
+import type {studyTotals} from './totals.ts'
 import type {studyInsights, Period} from './model.ts'
 
 @Component({
@@ -15,6 +16,20 @@ export class InsightsComponent {
   readonly studio = input.required<Studio>()
   readonly dismiss = output<void>()
   analyse!: typeof studyInsights
+  combine!: typeof studyTotals
+  readonly scope = signal('course')
+  readonly totals = computed(() => {
+    const source = this.source()
+    if (!source || this.scope()==='course') return
+    const days = this.days(), zone = this.zone()
+    const full = this.analyse(source,[],this.now,days,zone,true)
+    const {all,rows,missing,localOnly} = this.combine(source,full,this.now,days,zone)
+    const language = source.baseline.language.toLowerCase()
+    const single = this.scope()==='language'
+    const selected = single ? rows.filter(r=>r.language===language) : rows
+    return {summary:single ? selected[0]! : all, rows:selected, localOnly,
+      partial:single ? missing.has(language) : missing.size>0}
+  })
   readonly periods = [30,90,180] as const
   readonly visible = signal(3)
   readonly more = (n: number) => n + 6
@@ -87,12 +102,14 @@ export class InsightsComponent {
 
 // The report and its authored examples load only when requested. The daily
 // plan and this view use the same replay and first-attempt rules.
-export function mount(app: ApplicationRef, host: HTMLElement, studio: Studio, close: () => void, analyse: typeof studyInsights) {
+export function mount(app: ApplicationRef, host: HTMLElement, studio: Studio, close: () => void, analyse: typeof studyInsights,
+  combine: typeof studyTotals) {
   const target = document.createElement('studio-insights')
   host.append(target)
   const view = attachFeature(app, target, InsightsComponent)
   try {
     view.instance.analyse = analyse
+    view.instance.combine = combine
     view.setInput('studio', studio)
     view.instance.dismiss.subscribe(close)
     view.changeDetectorRef.detectChanges()

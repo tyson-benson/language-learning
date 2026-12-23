@@ -1,7 +1,9 @@
 import {emptyWords, notebook} from './words.ts'
 import type {GuestSyncSource} from '../guest-store.ts'
 import {validateEvent, type Evidence, type LearningEvent, type LearningScope} from '../learning-events.ts'
-import {activityStore} from './activity-store.ts'
+import type {CourseEvidence} from '../evidence.ts'
+import type {Profile} from '../profile/model.ts'
+import {activityStore, savedReader} from './activity-store.ts'
 import {Device, journal, progress, type LocalJournal, type Schedule} from './device.ts'
 import type {StudySource} from './portable.ts'
 import {queueGuest} from './guest-copy.ts'
@@ -52,6 +54,32 @@ function verify(state:LocalJournal, scope:LearningScope, device:string) {
       }
     }
   }
+}
+
+// Reports reuse each enrolled course's last successful sync and local
+// outbox. Keep the journals separate, even when lesson or event IDs match.
+export async function enrolledEvidence(current:LearningScope, generation:number,
+  enrolments:Profile['enrolments'], session:AbortSignal, factory:IDBFactory = indexedDB) {
+  const otherCourses:CourseEvidence[] = []
+  const unavailable:string[] = []
+  for (const {language,course:courseId} of enrolments) {
+    if (courseId===current.courseId && language===current.language) continue
+    session.throwIfAborted()
+    const scope = {learnerId:current.learnerId,language,courseId}
+    try {
+      const device = await savedReader(scope,factory)
+      const state = device && (await activityStore(scope,device,factory).read())?.value
+      check(!!state && !state.retired && state.generation===generation && state.lastSync!==undefined)
+      verify(state,scope,device)
+      // Legacy summaries contain no dated practice. Leave words, notes,
+      // old cards and all device registration details outside this view.
+      const events = [...state.confirmed.values(), ...state.queue.values()].filter(e =>
+        ['active','listen','attempt','help','review','complete'].includes(e.type))
+      otherCourses.push({baseline:{...scope,completed:[],cards:[],reviewCount:0},events})
+    } catch { unavailable.push(language) }
+  }
+  session.throwIfAborted()
+  return {otherCourses,unavailable}
 }
 
 function lane() {
@@ -244,6 +272,7 @@ export async function openActivity(options:Options) {
     get offline() { return !client.online },
     get pending() { return client.pending+staged.size+(book?.pending ?? 0) },
     words:book?.storage,
+    generation,
     accountKey:device+'.'+scope.courseId+'.'+generation,
     get wordStatus() {
       if (book?.conflicted) return 'Open My words to resolve edits'
