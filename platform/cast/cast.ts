@@ -14,18 +14,18 @@ type Context = {studio:Studio; controller:AobaneController; dialog:HTMLDialogEle
   selector:'studio-portrait',
   template:`
     @let p = look();
-    @let scale = !full() && p.count===2 ? 1.28 : 1;
-    <span class="portrait" [style.aspect-ratio]="full() ? 1.5/p.count : 0.8">
+    @let crop = frame();
+    <span class="portrait" [style.aspect-ratio]="crop.ratio" [style.width.%]="crop.width">
       @if (failed()!==src()) {
         <img loading="lazy" decoding="async" [alt]="full() ? p.name + ' · ' + p.role : ''" [src]="src()"
-          [style.width.%]="p.count*100*scale" [style.left.%]="-p.col*100*scale-50*(scale-1)" (error)="failed.set(src())">
+          [style.width.%]="crop.imageWidth" [style.left.%]="crop.left" (error)="failed.set(src())">
       } @else {
         <span aria-hidden="true" lang="ja">{{p.kana}}</span>
       }
     </span>`,
   styles:`
     :host{display:block;min-width:0}
-    .portrait{display:grid;place-items:center;position:relative;overflow:hidden;border-radius:9px;background:#f3eadc;
+    .portrait{margin-inline:auto;display:grid;place-items:center;position:relative;overflow:hidden;border-radius:9px;background:#f3eadc;
       text-align:center;color:#725c43;font:700 18px Georgia,serif}
     img{position:absolute;top:0;height:auto;max-width:none}
   `
@@ -35,6 +35,28 @@ class Portrait {
   readonly src = input.required<string>()
   readonly full = input(false)
   readonly failed = signal('')
+  readonly frame = computed(()=>{
+    const {sheet,id,col,count} = this.look()
+    const full = this.full()
+    // Frames are measured on the 1536 × 1024 reference sheets. The hosts'
+    // inset profiles start just below y=650. Keep them in the full view only.
+    const panel = 1536/count
+    let x = panel*col, width = panel
+    if (sheet==='hosts' && !full) {
+      width = 520
+      x = id==='ellie' ? 236 : 892
+    } else if (sheet==='love' && id==='ren') {
+      // The second divider is at x=992, before an equal split would end.
+      x = 512
+      width = 478
+    }
+    return {
+      imageWidth:100*1536/width, left:-100*x/width,
+      // Preserve the same height for both of Ren's full portraits.
+      width:full ? 100*width/panel : 100,
+      ratio:full ? width/1024 : 0.8
+    }
+  })
 }
 
 @Component({
