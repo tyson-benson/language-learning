@@ -121,11 +121,11 @@ async function run() {
   if (bundledOnly) {
     travelTest = true
     const disconnect = offline => { disconnected = offline }
+    await checkTravel(webkit,'webkit',base,disconnect,true)
     if (engine === 'chromium') {
       await checkTravel(browser,engine,base,disconnect)
       await checkTravel(browser,engine,base,disconnect,true)
     }
-    await checkTravel(webkit,'webkit',base,disconnect,true)
     return
   }
   const classicBase = pinned ? await startReference() : process.env.PROTOTYPE_ORIGIN

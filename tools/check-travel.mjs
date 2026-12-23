@@ -93,7 +93,7 @@ async function install(page,setServerOffline) {
   return new URL(shortcut,page.url()).href
 }
 
-async function recoverDownloads(page,shortcut,setServerOffline) {
+async function recoverDownloads(page,shortcut,offline) {
   // Make the local edition one catalogue change older. Leave file hashes
   // intact so the update must reuse the shared media already on disk.
   await page.evaluate(async()=>{
@@ -140,8 +140,7 @@ async function recoverDownloads(page,shortcut,setServerOffline) {
     const asset = manifest.assets.find(file=>file.path==='catalog.js')
     return cache.delete(key+'files/'+asset.sha256)
   }))
-  setServerOffline(true)
-  await page.context().setOffline(true)
+  await offline(true)
   const cold = await page.context().newPage()
   try {
     const response = await cold.goto(shortcut)
@@ -149,8 +148,7 @@ async function recoverDownloads(page,shortcut,setServerOffline) {
     await cold.getByText(/Reconnect, open Downloads/).waitFor()
   } finally {
     await cold.close()
-    setServerOffline(false)
-    await page.context().setOffline(false)
+    await offline(false)
   }
   await downloads(page)
   await button(dialog,'Repair').waitFor()
@@ -245,17 +243,30 @@ export async function checkTravel(browser,engine,base,setServerOffline,mobile = 
     const online = context.pages()[0] ?? await context.newPage()
     await online.goto(base)
     const shortcut = await install(online,setServerOffline)
+    // The WebKit network override can reject the navigation itself. Kill
+    // the loopback connection for both the page and worker, even when
+    // the OS reports connectivity. The public smoke test has no loopback.
+    async function offline(value) {
+      setServerOffline?.(value)
+      if (engine !== 'webkit' || !setServerOffline) await context.setOffline(value)
+    }
     // Keep a blank tab alive so a persistent browser survives the last
     // course tab closing. It has no access to scripts or media from the app.
     const page = await context.newPage()
     await online.close()
-    setServerOffline?.(true)
-    await context.setOffline(true)
+    await offline(true)
     const landing = await page.goto(shortcut)
     if (engine==='chromium') assert.ok(landing.fromServiceWorker(),'Offline launch bypassed the worker')
     await page.locator('studio-learn #session-title').waitFor()
+    if (setServerOffline) {
+      // The manifest is never served from the saved edition.
+      assert.equal(await page.evaluate(async()=>{
+        try { return (await fetch('/travel.json',{cache:'no-store'})).ok }
+        catch { return false }
+      }),false,'The test origin is still reachable')
+    }
     await page.evaluate(()=>progressStore.flush())
-    const lesson = await page.goto(setServerOffline ? base+'?lesson=meet-ren' : shortcut+'&lesson=meet-ren')
+    const lesson = await page.goto(setServerOffline && engine==='chromium' ? base+'?lesson=meet-ren' : shortcut+'&lesson=meet-ren')
     if (engine==='chromium') assert.ok(lesson.fromServiceWorker(),'Deep link bypassed the worker')
     await playOffline(page)
     await practiseAndReview(page)
@@ -272,13 +283,12 @@ export async function checkTravel(browser,engine,base,setServerOffline,mobile = 
     assert.deepEqual(grades.map(event=>[event.sessionId,event.cardId,event.grade]),[['B01-E01-S001','R001',2]])
     assert.deepEqual(saved.cards,{'intro-0-0':{stage:1,at:grades[0].dueAt}})
 
-    setServerOffline?.(false)
-    await context.setOffline(false)
+    await offline(false)
     await page.goto(base)
     await page.locator('studio-learn #session-title').waitFor()
     assert.deepEqual(await journal(page),saved,'Reconnect changed or duplicated offline activity')
     if (setServerOffline) {
-      await recoverDownloads(page,shortcut,setServerOffline)
+      await recoverDownloads(page,shortcut,offline)
       assert.deepEqual(await journal(page),saved,'Updating or repairing downloads changed guest progress')
     }
     const installed = await downloads(page)
@@ -291,8 +301,7 @@ export async function checkTravel(browser,engine,base,setServerOffline,mobile = 
     // Other recordings remain usable offline after removing Meet Ren.
     const remaining = await context.newPage()
     await page.close()
-    setServerOffline?.(true)
-    await context.setOffline(true)
+    await offline(true)
     await remaining.goto(shortcut)
     const library = await downloads(remaining)
     const open = library.getByRole('link',{name:'Open The badge mix-up'})
