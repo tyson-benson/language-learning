@@ -141,6 +141,7 @@
                 <div class="small">No attempts yet</div>
               }
               @if (row.lesson; as lesson) {
+                <p class="small">{{row.reason}}</p>
                 <button class="link" (click)="practise(lesson.id)">Practise {{lesson.title}}</button>
               }
             </li>

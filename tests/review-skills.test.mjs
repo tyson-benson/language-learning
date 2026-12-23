@@ -64,6 +64,7 @@ test('elapsed days, hard practice, lapses and returning from offline lessons kee
   const report = run(events)
   assert.equal(report.rows[1].lesson.id,'B01')
   assert.equal(report.rows[1].due,3)
+  assert.match(report.rows[1].reason,/used help/)
   assert.equal(report.rows[0].due,0)
   assert.equal(report.rows[0].nextDays,1)
   assert.deepEqual([...report.items.values()].map(i=>[i.stage,i.dueAt]),
@@ -71,6 +72,7 @@ test('elapsed days, hard practice, lapses and returning from offline lessons kee
   const lapse = run([...events,attempt(7,'listen',{outcome:'miss'})])
   assert.equal([...lapse.items.values()][0].stage,0)
   assert.equal(lapse.rows[1].lesson.id,'FB02')
+  assert.match(lapse.rows[1].reason,/1-day review/)
   assert.deepEqual(run([events[1],...events.toReversed()]),report)
 })
 

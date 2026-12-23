@@ -47,7 +47,7 @@ export class DailyPlanComponent {
 
   async ngOnInit() {
     const studio = this.studio()
-    const history = await studio.progress.evidence?.().catch(() => undefined)
+    const history = await studio.progress.evidence?.('enrolled').catch(() => undefined)
     let limit = 0
     if (studio.progress.accountKey) {
       const key = reviewLimitKey(studio)

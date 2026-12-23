@@ -81,7 +81,7 @@ export class InsightsComponent {
 
   async ngOnInit() {
     try {
-      const source = await this.studio().progress.evidence?.()
+      const source = await this.studio().progress.evidence?.('enrolled')
       this.source.set(source && source.baseline.courseId === this.course().course.id &&
         source.baseline.language === this.course().course.language ? source : null)
     } catch { this.source.set(null) }

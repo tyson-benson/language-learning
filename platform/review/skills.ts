@@ -12,14 +12,14 @@ type Practice = {
   at: number
   stage: number
   dueAt: number
-  self: boolean
+  reason: string
 }
 const compare = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0
 
 export function skillReview({events, baseline}: StudyEvidence, sessions: readonly Pick<Session, 'id'|'title'>[], now: number) {
   const rows = labels.map(label => ({
     label, due: 0, checked: 0, self: 0, supported: 0, missed: 0, nextDays: 0,
-    lesson: undefined as Pick<Session, 'id'|'title'> | undefined
+    reason:'', lesson: undefined as Pick<Session, 'id'|'title'> | undefined
   }))
   const help = {hint: 0, transcript: 0, example: 0}
   const assisted = new Map<string, number>()
@@ -65,7 +65,11 @@ export function skillReview({events, baseline}: StudyEvidence, sessions: readonl
     const previous = items.get(key)?.stage ?? 0
     const stage = missed ? 0 : supported ? Math.max(0, previous - 1) : Math.min(intervals.length,previous + 1)
     const dueAt = at + day * (missed || supported ? 1 : intervals[previous] ?? 60)
-    items.set(key,{sessionId, skill, at, stage, dueAt, self})
+    const delay = (dueAt - at) / day
+    const reason = missed ? 'You missed this exercise at least a day ago.'
+      : supported ? 'You used help on this exercise at least a day ago.'
+      : 'You completed this exercise unaided. Your ' + delay + '-day review is due.'
+    items.set(key,{sessionId, skill, at, stage, dueAt, reason})
     if (missed) row.missed++
     else if (supported) row.supported++
     else if (self) row.self++
@@ -79,7 +83,10 @@ export function skillReview({events, baseline}: StudyEvidence, sessions: readonl
       continue
     }
     row.due++
-    row.lesson ??= known.get(item.sessionId)
+    if (!row.lesson && known.has(item.sessionId)) {
+      row.lesson = known.get(item.sessionId)
+      row.reason = item.reason
+    }
   }
   return {version: skillVersion, rows, help, items}
 }

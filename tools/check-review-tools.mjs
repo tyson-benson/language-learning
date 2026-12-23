@@ -112,6 +112,8 @@ export async function checkReviewTools(page,base) {
   await row('Recognition').getByText(/0 with help · 1 missed/).waitFor()
   await row('Listening').getByText(/1 with help · 0 missed/).waitFor()
   await skills.getByText(/Transcripts 1/).waitFor()
+  await row('Recognition').getByText(/missed this exercise/).waitFor()
+  await row('Listening').getByText(/used help on this exercise/).waitFor()
   await checkSize(320)
   await row('Listening').getByRole('button').click()
   await page.locator('studio-practice #answers').waitFor()
