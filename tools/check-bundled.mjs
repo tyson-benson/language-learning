@@ -1,3 +1,4 @@
+import {checkCast} from './check-cast.mjs'
 import assert from 'node:assert/strict'
 import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
@@ -53,6 +54,7 @@ export async function checkBundled(browser,engine,base,site) {
       assert.equal(await resume.innerText(),'Resume')
       await resume.click()
       await practice.locator('#ar-answers').waitFor()
+      if (direct) await checkCast(page,entry)
     } finally {
       await context.close()
     }

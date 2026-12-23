@@ -39,6 +39,7 @@ type Path = {
 // The controller owns navigation, audio and the review deck. Path objects come
 // from the course reader, so switching levels never downloads lesson packages.
 export interface CurriculumApi {
+  readonly outline?: {moduleId: string; episodeId?: string}
   readonly tracks: TrackPicker
   readonly level: number
   readonly levels: readonly string[]

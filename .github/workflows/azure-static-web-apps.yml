@@ -6,7 +6,7 @@ on:
     paths: ['platform/**', 'package.json', 'package-lock.json', 'web/**', 'courses/**', 'tools/**', 'schemas/**', 'tests/**', 'production/**', 'infra/**', '!infra/api/**', '.gitattributes', '.github/workflows/azure-static-web-apps.yml']
   push:
     branches: [main]
-    paths: ['platform/**', 'package.json', 'package-lock.json', 'web/**', 'courses/**', 'tools/**', 'schemas/**', 'infra/**', '!infra/api/**', '.gitattributes', '.github/workflows/azure-static-web-apps.yml']
+    paths: ['platform/**', 'package.json', 'package-lock.json', 'web/**', 'courses/**', 'tools/**', 'schemas/**', 'production/ja-aobane/cast/*.webp', 'infra/**', '!infra/api/**', '.gitattributes', '.github/workflows/azure-static-web-apps.yml']
   workflow_dispatch:
 
 permissions:

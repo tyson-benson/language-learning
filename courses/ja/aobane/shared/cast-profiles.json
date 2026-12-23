@@ -1,0 +1,515 @@
+[
+  {
+    "sheet": "hosts",
+    "members": [
+      {
+        "id": "ellie",
+        "name": "Ellie",
+        "kana": "エリー",
+        "role": "Audio lesson host",
+        "bio": "Ellie sets the scene before you hear a conversation. She gives you one thing to listen for on the first pass."
+      },
+      {
+        "id": "tom",
+        "name": "Tom",
+        "kana": "トム",
+        "role": "Audio lesson host",
+        "bio": "Tom listens alongside you. When a sound catches his ear, he asks Ellie to take a closer look at the line."
+      }
+    ]
+  },
+  {
+    "sheet": "station",
+    "members": [
+      {
+        "id": "ren",
+        "name": "Ren",
+        "kana": "レン",
+        "role": "Transport worker",
+        "bio": "Ren knows the bus routes around Aobane by heart. You meet him at the welcome desk as two buses are about to leave.",
+        "aliases": [
+          "れん"
+        ]
+      },
+      {
+        "id": "emi",
+        "name": "Emi",
+        "kana": "えみ",
+        "role": "Café owner",
+        "bio": "Emi runs the café beside the bus stop. She writes out a different menu by hand each morning.",
+        "aliases": [
+          "エミ"
+        ]
+      },
+      {
+        "id": "haru",
+        "name": "Haru",
+        "kana": "はる",
+        "role": "Radio producer",
+        "bio": "Haru brings a microphone to the station. A quick introduction at the desk can turn into a story for the whole town.",
+        "aliases": [
+          "ハル"
+        ]
+      }
+    ]
+  },
+  {
+    "sheet": "bus",
+    "members": [
+      {
+        "id": "driver",
+        "name": "Bus driver",
+        "kana": "バスの運転手",
+        "role": "Bus crew",
+        "bio": "This driver takes questions from the open door of the bus. Watch his hand as you listen to his reply."
+      },
+      {
+        "id": "second-driver",
+        "name": "Second driver",
+        "kana": "次のバスの運転手",
+        "role": "Bus crew",
+        "bio": "There’s another driver just across the bay. Even a very short exchange with him can settle which bus to take."
+      },
+      {
+        "id": "dispatcher",
+        "name": "Dispatcher",
+        "kana": "配車担当",
+        "role": "Bus operations",
+        "bio": "The dispatcher helps passengers find their bus and works with the depot on late services."
+      }
+    ]
+  },
+  {
+    "sheet": "stationstaff",
+    "members": [
+      {
+        "id": "announcer",
+        "name": "Station announcer",
+        "kana": "駅のアナウンス",
+        "role": "Rail announcements",
+        "bio": "You hear this voice over the station speakers on the way to Kanazawa. A change to the service puts your connection in doubt."
+      },
+      {
+        "id": "attendant",
+        "name": "Gate attendant",
+        "kana": "駅員",
+        "role": "Railway staff",
+        "bio": "The gate attendant can help you make sense of an announcement before your next train leaves."
+      },
+      {
+        "id": "guesthouse-host",
+        "name": "Guesthouse host",
+        "kana": "宿の受付係",
+        "role": "Guesthouse reception",
+        "bio": "The host has a list of bookings and two keys on the counter. Two of the names sound remarkably alike."
+      }
+    ]
+  },
+  {
+    "sheet": "town",
+    "members": [
+      {
+        "id": "seki",
+        "name": "Seki",
+        "kana": "せき",
+        "role": "Downstairs neighbour",
+        "bio": "Seki lives downstairs and plays badminton at the local club. She also has a treasured recipe in her mother’s handwriting.",
+        "aliases": [
+          "関"
+        ]
+      },
+      {
+        "id": "kishi",
+        "name": "Kishi",
+        "kana": "きし",
+        "role": "Junior designer",
+        "bio": "Kishi works in Osaka. On your first day at the studio, they show you a sketch of a station you know well.",
+        "aliases": [
+          "岸"
+        ]
+      },
+      {
+        "id": "chika",
+        "name": "Chika",
+        "kana": "ちか",
+        "role": "Café assistant",
+        "bio": "Chika is learning to close up at Emi’s café. How long does it take to get from the till to the last bus?",
+        "aliases": [
+          "チカ"
+        ]
+      }
+    ]
+  },
+  {
+    "sheet": "community",
+    "members": [
+      {
+        "id": "emi-friend",
+        "name": "Emi’s friend",
+        "kana": "えみの幼なじみ",
+        "role": "Childhood friend",
+        "bio": "She grew up with Emi and has just moved back to Aobane with her son. Emi keeps Wednesday evenings free for dinner together."
+      },
+      {
+        "id": "drummer",
+        "name": "Festival drummer",
+        "kana": "太鼓の奏者",
+        "role": "Festival musician",
+        "bio": "An old photograph brings back memories of a drum procession. The trail leads from Aobane to a festival by the sea."
+      },
+      {
+        "id": "baker",
+        "name": "Baker",
+        "kana": "パン職人",
+        "role": "Local bakery",
+        "bio": "The baker supplies breakfast rolls for Emi’s café. On the busiest morning, a school group needs bread too."
+      }
+    ]
+  },
+  {
+    "sheet": "onomichi",
+    "members": [
+      {
+        "id": "stencil-dyer",
+        "name": "Stencil dyer",
+        "kana": "型染め職人",
+        "role": "Textile artist",
+        "bio": "This craftsman works up the hill from the bookshop in Onomichi. Even his directions to the workshop tell a little local history."
+      },
+      {
+        "id": "dyer-sister",
+        "name": "Dyer’s sister",
+        "kana": "染め職人の妹",
+        "role": "Workshop family",
+        "bio": "She remembers who taught her brother to cut a stencil. Ask her what a piece of cloth can tell you about the family business."
+      },
+      {
+        "id": "filmmaker",
+        "name": "Filmmaker",
+        "kana": "映像作家",
+        "role": "Documentary maker",
+        "bio": "A young filmmaker catches a flash of blue cloth above the harbour in Onomichi. At the bookshop, the audience gets a first look at the film."
+      }
+    ]
+  },
+  {
+    "sheet": "family",
+    "members": [
+      {
+        "id": "ren-grandmother",
+        "name": "Ren’s grandmother",
+        "kana": "レンのおばあさん",
+        "role": "Sewing circle leader",
+        "bio": "For thirty years, Ren’s grandmother has brought people together to sew on Thursdays in Sendai."
+      },
+      {
+        "id": "emi-aunt",
+        "name": "Emi’s aunt",
+        "kana": "えみのおばさん",
+        "role": "Second-hand bookseller",
+        "bio": "Emi’s aunt runs a bookshop in Onomichi. Among her treasures is a box of postcards from Aobane."
+      },
+      {
+        "id": "haru-sister",
+        "name": "Haru’s sister",
+        "kana": "はるのきょうだい",
+        "role": "Haru’s family",
+        "bio": "Haru has saved you a seat at his sister’s farewell dinner. Before you say yes, check what else is on that evening."
+      }
+    ]
+  },
+  {
+    "sheet": "club",
+    "members": [
+      {
+        "id": "nao",
+        "name": "Nao",
+        "kana": "なお",
+        "role": "Media club host",
+        "bio": "Nao draws a train travelling through the clouds and posts it in the club chat. She’s also the friend who brings Aki and Ren into a game.",
+        "aliases": [
+          "ナオ"
+        ]
+      },
+      {
+        "id": "sota",
+        "name": "Sōta",
+        "kana": "そうた",
+        "role": "Co-op teammate",
+        "bio": "Sōta shares game screenshots and talks you through tricky moves. He and Nao can watch the same scene and hear two very different things.",
+        "aliases": [
+          "Sota",
+          "ソウタ"
+        ]
+      },
+      {
+        "id": "viewer",
+        "name": "New viewer",
+        "kana": "新しいメンバー",
+        "role": "Media club newcomer",
+        "bio": "She’s just started watching Cloud Train. Before the club discusses a favourite scene, find out which episode she watched last."
+      }
+    ]
+  },
+  {
+    "sheet": "convention",
+    "members": [
+      {
+        "id": "club-guest",
+        "name": "Club guest",
+        "kana": "見学の人",
+        "role": "Visiting fan",
+        "bio": "This visitor is trying out the club. How would you introduce Cloud Train to someone who might never have seen it?"
+      },
+      {
+        "id": "yamada",
+        "name": "Yamada",
+        "kana": "やまだ",
+        "role": "Sound editor",
+        "bio": "Yamada works with recorded footsteps. At the convention, you get a chance to ask how a particular sound finds its way into a scene.",
+        "aliases": [
+          "山田"
+        ]
+      },
+      {
+        "id": "convention-illustrator",
+        "name": "Illustrator",
+        "kana": "背景美術の担当者",
+        "role": "Background artist",
+        "bio": "Nao recognises the artist behind the empty rooms in One More Chair. There’s a queue at the table and only time for a quick question."
+      }
+    ]
+  },
+  {
+    "sheet": "screen",
+    "members": [
+      {
+        "id": "mina",
+        "name": "Mina",
+        "kana": "ミナ",
+        "role": "Cloud Train lead",
+        "bio": "Mina travels on a railway in the sky. When the camera cuts away, you may have to follow her by ear.",
+        "aliases": [
+          "みな"
+        ]
+      },
+      {
+        "id": "mio-takase",
+        "name": "Mio Takase",
+        "kana": "たかせ みお",
+        "role": "Reunion guest",
+        "bio": "Mio attends the class reunion in One More Chair. Listen to how old friends and work colleagues address her.",
+        "aliases": [
+          "高瀬美緒",
+          "たかせみお",
+          "Takase Mio",
+          "Miocchi",
+          "みおっち"
+        ]
+      },
+      {
+        "id": "apprentice-ren",
+        "name": "Ren, the apprentice",
+        "kana": "れん",
+        "role": "Watchmaker’s apprentice",
+        "bio": "In The Clockmaker’s Summer, a voice in a crowded market might hold a clue to the missing apprentice.",
+        "aliases": [
+          "蓮"
+        ]
+      }
+    ]
+  },
+  {
+    "sheet": "stories",
+    "members": [
+      {
+        "id": "cloud-train-rival",
+        "name": "Rival",
+        "kana": "ライバル",
+        "role": "Cloud Train character",
+        "bio": "One sharp shout from the rival gets Nao laughing. How would you make the same request in a crowded cinema?"
+      },
+      {
+        "id": "watchmaker",
+        "name": "Watchmaker",
+        "kana": "時計職人",
+        "role": "The Clockmaker’s Summer",
+        "bio": "The watchmaker bows in the middle of a busy market. As the apology unfolds, another conversation competes with the cicadas."
+      },
+      {
+        "id": "little-star",
+        "name": "Little star",
+        "kana": "小さな星",
+        "role": "Paper Planets character",
+        "bio": "A little star has a big complaint about being folded. Can the joke still land when the game changes languages?"
+      }
+    ]
+  },
+  {
+    "sheet": "love",
+    "members": [
+      {
+        "id": "aki",
+        "name": "Aki",
+        "kana": "あき",
+        "role": "Freelance illustrator",
+        "bio": "Aki can turn the back of a café receipt into a sketchbook. Her drawings take you from a window seat in Aobane to the winter roads around Mori’s lodge.",
+        "aliases": [
+          "アキ",
+          "Akimaru",
+          "あきまる"
+        ]
+      },
+      {
+        "id": "ren",
+        "name": "Ren",
+        "kana": "レン",
+        "role": "Off duty with Aki",
+        "bio": "Away from the welcome desk, Ren shares a table with Aki at Emi’s café. He still carries his timetable.",
+        "aliases": [
+          "れん"
+        ]
+      },
+      {
+        "id": "ren-mother",
+        "name": "Ren’s mother",
+        "kana": "レンのお母さん",
+        "role": "Ren’s family",
+        "bio": "Ren’s mother visits from Sendai for lunch. She has a question for Aki about the family’s dumpling tradition."
+      }
+    ]
+  },
+  {
+    "sheet": "sendai",
+    "members": [
+      {
+        "id": "picture-book-editor",
+        "name": "Editor",
+        "kana": "絵本の編集者",
+        "role": "Publishing",
+        "bio": "The editor’s email gives Aki a reason to open her own sketchbook and think about the picture book she’d like to make."
+      },
+      {
+        "id": "wedding-friend",
+        "name": "Wedding friend",
+        "kana": "結婚する友人",
+        "role": "Friend of Aki and Ren",
+        "bio": "A friend sends a wedding invitation with two names on the envelope. Aki and Ren have a lot to talk about over their reply."
+      },
+      {
+        "id": "sendai-cat",
+        "name": "Sendai cat",
+        "kana": "仙台の猫",
+        "role": "A friend’s cat",
+        "bio": "Ren and Aki are looking after a friend’s cat for the weekend. The cat has strong opinions about breakfast."
+      }
+    ]
+  },
+  {
+    "sheet": "lodge",
+    "members": [
+      {
+        "id": "mori",
+        "name": "Mori",
+        "kana": "もり",
+        "role": "Lodge owner",
+        "bio": "You meet Mori at a winter travel event. Later, Mori asks Aki to draw a map to help guests find the lodge."
+      },
+      {
+        "id": "ono",
+        "name": "Ono",
+        "kana": "おの",
+        "role": "Partnerships coordinator",
+        "bio": "Ono helps you meet people in the resort community. Finding a few minutes with a busy manager takes careful timing."
+      },
+      {
+        "id": "kato",
+        "name": "Kato",
+        "kana": "かとう",
+        "role": "Resort manager",
+        "bio": "Kato wants overseas guests to feel welcome. He also needs to know exactly what the resort is agreeing to try.",
+        "aliases": [
+          "Katō"
+        ]
+      }
+    ]
+  },
+  {
+    "sheet": "desk",
+    "members": [
+      {
+        "id": "ishii",
+        "name": "Ishii",
+        "kana": "いしい",
+        "role": "Front desk lead",
+        "bio": "Ishii thinks through what a new booking service would mean for the people who answer guests’ questions every day."
+      },
+      {
+        "id": "lodge-receptionist",
+        "name": "Receptionist",
+        "kana": "ロッジのフロント係",
+        "role": "Lodge reception",
+        "bio": "A guest arrives with a screenshot and a question for the receptionist. Later, a new colleague will learn from the encounter."
+      },
+      {
+        "id": "lodge-trainee",
+        "name": "New starter",
+        "kana": "新人スタッフ",
+        "role": "Front desk trainee",
+        "bio": "The new starter is learning how to deal with guest enquiries. One of the first things to read is a report about a guest’s visit."
+      }
+    ]
+  },
+  {
+    "sheet": "slopes",
+    "members": [
+      {
+        "id": "shuttle-owner",
+        "name": "Shuttle owner",
+        "kana": "送迎会社の経営者",
+        "role": "Local shuttle service",
+        "bio": "The shuttle owner unfolds a hand-drawn map. A family needs to reach the pick-up point with a long snowboard bag."
+      },
+      {
+        "id": "rental-owner",
+        "name": "Rental owner",
+        "kana": "レンタル店の店主",
+        "role": "Equipment hire",
+        "bio": "This shop owner has spent hours explaining how to fit ski boots. Now it’s your turn to answer questions about snow.deal."
+      },
+      {
+        "id": "ski-instructor",
+        "name": "Ski instructor",
+        "kana": "スキーのインストラクター",
+        "role": "Ski school",
+        "bio": "An instructor has an idea for a family ski lesson. The family would like help in both Japanese and English."
+      }
+    ]
+  },
+  {
+    "sheet": "resort",
+    "members": [
+      {
+        "id": "inn-owner",
+        "name": "Inn owner",
+        "kana": "宿の主人",
+        "role": "Family inn",
+        "bio": "Kato introduces you to this innkeeper over dinner. The conversation turns to family photographs and a visit two winters ago."
+      },
+      {
+        "id": "coach-operator",
+        "name": "Coach operator",
+        "kana": "バス会社の担当者",
+        "role": "Coach service",
+        "bio": "A windy day on the mountain leaves the coach operator waiting for a headcount. Who needs a ride down?"
+      },
+      {
+        "id": "lodge-guest",
+        "name": "Lodge guest",
+        "kana": "宿泊客",
+        "role": "Winter visitor",
+        "bio": "This traveller has a phone in hand and a question about a room. What did the message on the screen lead them to expect?"
+      }
+    ]
+  }
+]

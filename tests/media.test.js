@@ -59,6 +59,41 @@ test('a split release resolves local recordings and stills, leaves the theme in 
   for(const name of ['media','media-manifest.json']) assert.ok(!fs.existsSync(path.join(out,name)))
 })
 
+test('only indexed cast sheets publish, through the same local and immutable paths as slides',t=>{
+  const {dir,source,out,put}=fixture(t)
+  const cast=root+'cast/'
+  const production=path.join(dir,'production/ja-aobane/cast')
+  const profiles=path.join(dir,root,'shared/cast-profiles.json')
+  const index=(...ids)=>fs.writeFileSync(profiles,JSON.stringify(ids.map(sheet=>({sheet}))))
+  fs.mkdirSync(production,{recursive:true})
+  fs.mkdirSync(path.dirname(profiles),{recursive:true})
+  const bytes='published sheet'
+  fs.writeFileSync(path.join(production,'station.webp'),bytes)
+  fs.writeFileSync(path.join(production,'draft.webp'),'draft')
+  fs.writeFileSync(path.join(production,'README.md'),'notes')
+  index('station')
+  buildSite({source,out})
+  assert.deepEqual(fs.readdirSync(path.join(out,'site',cast)),['station.webp'])
+  assert.equal(fs.readFileSync(path.join(out,'site',cast,'station.webp'),'utf8'),bytes)
+  buildSite({source,out,mediaBase})
+  const sheets=readRelease(site,out).files.filter(f=>f.path.startsWith(cast))
+  assert.deepEqual(sheets.map(f=>f.path),[cast+'station.webp'])
+  assert.equal(sheets[0].type,'image/webp')
+  assert.equal(fs.readFileSync(path.join(out,'media',sheets[0].blob),'utf8'),bytes)
+  assert.equal(fs.existsSync(path.join(out,'site',cast)),false)
+  for (const bad of [['station','station'],['../station'],['station.webp']]) {
+    index(...bad)
+    assert.throws(()=>buildSite({source,out}),/Invalid or duplicate cast sheet/)
+  }
+  index('missing')
+  assert.throws(()=>buildSite({source,out}),/missing\.webp/)
+  index('station')
+  fs.writeFileSync(path.join(production,'station.webp'),'version https://git-lfs.github.com/spec/v1\n')
+  assert.throws(()=>buildSite({source,out}),/Expand Git LFS/)
+  put(cast+'station.webp',bytes)
+  assert.throws(()=>buildSite({source,out}),/Duplicate cast asset/)
+})
+
 test('reject client credentials, arbitrary destinations, unexpanded LFS and inconsistent manifests',t=>{
   for(const base of ['',mediaBase+'?sig=do-not-embed',mediaBase+'#test',mediaBase+'/nested',mediaBase+'/.',
     'https://user@lessonstore.blob.core.windows.net/media','https://example.org/lessons','http://lessonstore.blob.core.windows.net/media'])

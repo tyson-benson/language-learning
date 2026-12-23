@@ -96,12 +96,15 @@ main.wrap{padding-top:22px}
 
 dialog.learner-dialog{width:min(560px,94%);max-height:90dvh;overscroll-behavior:contain;padding:clamp(16px,4vw,28px)}
 
-/* The study shortcuts share the summary width. Keep all four actions reachable
+/* The study shortcuts share the summary width. Keep all actions reachable
    with a thumb, including at 320px and with larger system text. */
 .study-shortcuts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin-top:12px}
 .study-shortcuts button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;border:1px solid var(--line);border-radius:12px;background:white;padding:8px;color:var(--teal);font-size:15px;overflow-wrap:anywhere}
 .study-shortcuts button:first-child{background:var(--tint);border-color:#bfded3}
 .study-shortcuts button:hover{border-color:var(--teal);background:#f0faf6}
+dialog.cast-dialog{width:min(1100px,96%);max-width:96%;max-height:94dvh;padding:0;background:#fffcf5;color:#163d36}
+dialog.cast-dialog::backdrop{background:#0c2826b8}
+body:has(.cast-dialog[open]){overflow:hidden}
 dialog.study-dialog{width:min(700px,94%);padding:0}
 dialog.study-dialog p{margin-top:0}
-@media(max-width:810px){.study-shortcuts{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.study-shortcuts button:nth-child(5){grid-column:1/-1}.study-shortcuts button{font-size:14px}}
+@media(max-width:810px){.study-shortcuts{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.study-shortcuts button:last-child:nth-child(odd){grid-column:1/-1}.study-shortcuts button{font-size:14px}}

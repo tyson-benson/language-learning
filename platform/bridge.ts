@@ -23,6 +23,7 @@ import type * as Shelf from './shelf/shelf.ts'
 import type * as Reader from './reader/mount.ts'
 import type {ReaderApi} from './reader/reader.ts'
 
+declare const LearningCast: typeof import('./cast/cast.ts')
 declare const LearningTravel: typeof import('./travel/panel.ts')
 declare const LearningDictionary: typeof import('./dictionary/mount.ts')
 declare const LearningInsights: typeof import('./insights/insights.ts')
@@ -40,7 +41,7 @@ declare const LearningStudy: typeof Study
 
 type Shell = Awaited<ReturnType<typeof Dashboard.start>>
 type Screen = 'dashboard' | 'player' | 'study' | 'practice' | 'reader'
-type Bundle = Screen | 'dictionary' | 'insights' | 'travel' | 'tools' | 'guide' | 'shelf' | 'learner' | 'verification' | 'identity'
+type Bundle = Screen | 'cast' | 'dictionary' | 'insights' | 'travel' | 'tools' | 'guide' | 'shelf' | 'learner' | 'verification' | 'identity'
 const tag = document.currentScript as HTMLScriptElement
 export const revision = tag.dataset['revision']
 const scripts = new Map<Bundle, Promise<void>>()
@@ -55,6 +56,7 @@ function available(name: Bundle) {
     case 'reader': return typeof LearningReader !== 'undefined' && typeof LearningReader.mount === 'function'
     case 'player': return typeof LearningPlayer !== 'undefined' && typeof LearningPlayer.mount === 'function'
     case 'practice': return typeof LearningPractice !== 'undefined' && typeof LearningPractice.mount === 'function'
+    case 'cast': return typeof LearningCast !== 'undefined' && typeof LearningCast.mount === 'function'
     case 'travel': return typeof LearningTravel !== 'undefined' && typeof LearningTravel.mount === 'function'
     case 'dictionary': return typeof LearningDictionary !== 'undefined' && typeof LearningDictionary.mount === 'function'
     case 'insights': return typeof LearningInsights !== 'undefined' && typeof LearningInsights.mount === 'function'
@@ -137,6 +139,8 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     studio.progress.downloads = () => void showPanel('travel', 'Downloads',
       dialog => LearningTravel.mount(root.app, dialog, account ? id => controller.openLesson(false,id) : undefined))
   }
+  studio.openCast = () => void showPanel('cast', 'Meet the cast',
+    dialog => LearningCast.mount(root.app, dialog, studio, controller))
   root.connect(controller, studio)
   let timer: number | undefined
   let player: ReturnType<typeof Player.mount> | undefined
@@ -180,10 +184,11 @@ export function connect(controller: AobaneController, currentPage: () => Page) {
     })
   }
 
-  async function showPanel(bundle: 'learner' | 'tools' | 'travel', title: string, mount: (dialog: HTMLDialogElement) => () => void, extra?: Bundle) {
+  async function showPanel(bundle: 'learner' | 'tools' | 'travel' | 'cast', title: string, mount: (dialog: HTMLDialogElement) => () => void, extra?: Bundle) {
     const dialog = document.createElement('dialog')
     dialog.className = 'learner-dialog'
     if (bundle === 'tools') dialog.classList.add('study-dialog')
+    if (bundle === 'cast') dialog.classList.add('cast-dialog')
     if (bundle === 'travel') dialog.classList.add('travel-dialog')
     dialog.setAttribute('aria-label', title)
     dialog.textContent = 'Loading…'

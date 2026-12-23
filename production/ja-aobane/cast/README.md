@@ -4,6 +4,15 @@
 
 The 18 sheets show 52 distinct characters across the four tracks. The transport worker Ren appears twice, in uniform and off duty. The set includes every entry in the 19-role Japanese voice cast, both hosts, the other named story characters and selected supporting roles. Keep the learner in first person. Sample booking names, badge distractors and passing crowds do not establish recurring identities.
 
+## Meet the cast in Learn
+
+Learners can open a profile, listen to a recorded session, practise, read a chapter or jump to an outline in Curriculum. To keep this index accurate with each production batch, check the following before updating the episode and parent on GitHub.
+
+- Keep [profiles](../../../courses/ja/aobane/shared/cast-profiles.json) in left-to-right panel order. Reuse the same ID when wardrobe changes. Use an alias for a nickname. Keep internal casting notes here, outside the learner biography.
+- In [appearances](../../../courses/ja/aobane/shared/cast-appearances.json), credit the permanent session IDs supported by the recording, illustration, reading or practice. Check the actual lesson when its cast differs from the outline. For example, SI03 uses Ishii and Ono. The same name alone does not establish that two characters are the same.
+- Reserve episode IDs for unproduced plans and module IDs for appearances with no confirmed episode. When a session becomes playable, replace the planned link with the appropriate session credits. The reader derives chapter links from its dialogue speakers. Check each new name against the corresponding profile.
+- Run `node --test tests/cast.test.mjs`, build the studio and follow one of the updated links in **Learn → Meet the cast**. Record the result alongside the episode evidence. Only the sheets named by the profiles are published to the media directory. Offline lesson downloads omit portrait files.
+
 ## Choosing references
 
 - **Scene** means an existing illustration establishes the face. Compare the panel with the [station interview](../../../web/courses/ja/aobane/lessons/badge-mix-up/interview.webp), [studio](../../../web/courses/ja/aobane/lessons/meet-ren/studio.webp), [bus](../../../web/courses/ja/aobane/lessons/when-the-answer-is-no/point.webp) or [window seat](../../../web/courses/ja/aobane/window.webp).

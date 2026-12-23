@@ -704,6 +704,31 @@ test('shared review keeps homographs, skips duplicates and persists separate ski
   assert.equal(scores.results('duration',0).count,0)
 })
 
+test('cast links select the episode, module or Love chapter without marking it complete', () => {
+  const {api,ui,db,run}=openCourse()
+  const {module}=run('courseMap.paths[1][2].items[0]')
+  const episode=module.episodes[1]
+  api.openOutline(module.id,episode.id)
+  assert.equal(ui.page.name,'curriculum')
+  assert.equal(ui.page.api.track.id,'fandom')
+  assert.equal(ui.page.api.level,2)
+  assert.equal(ui.page.api.outline.moduleId,module.id)
+  assert.equal(ui.page.api.outline.episodeId,episode.id)
+  ui.page.api.selectLevel(1)
+  assert.equal(ui.page.api.outline,undefined)
+  api.openOutline('B01',episode.id)
+  assert.equal(ui.page.api.track.id,'fandom')
+  api.openOutline('B01')
+  assert.equal(ui.page.api.track.id,'core')
+  assert.equal(ui.page.api.level,0)
+  assert.equal(ui.page.api.outline.moduleId,'B01')
+  assert.equal(ui.page.api.outline.episodeId,undefined)
+  api.readChapter(0)
+  assert.equal(ui.studio.progress.currentTrack(),'love')
+  assert.equal(ui.reader.slot,0)
+  assert.equal(Object.keys(db.readChapters).length,0)
+})
+
 test('curriculum links, filters and sample lessons follow the chosen track and level', () => {
   const {api,ui,run}=openCourse(new Map(),'#core/advanced')
   const plan = ()=>curriculum(ui.page.api)

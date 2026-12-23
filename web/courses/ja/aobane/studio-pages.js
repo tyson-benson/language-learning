@@ -16,7 +16,7 @@ function currentStudioPage() {
   }
   if (page === 'curriculum') {
     return {name:page, api:{
-      tracks:picker, track, level, levels, trackTime:trackTime(track),
+      tracks:picker, track, level, levels, trackTime:trackTime(track), outline: outlineTarget,
       paths:courseMap.paths[selected], times:studyTimes, sessions:CourseReader.sessions,
       sample:scenes.findIndex(s => s.trackId === track.id && s.levelIndex === level),
       arrivalEpisode:'B01-E01', audio:[...audioLessons.values()],

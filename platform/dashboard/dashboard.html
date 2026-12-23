@@ -35,7 +35,7 @@
   </button>
 </div>
 
-@if (studio.progress.openTool || studio.progress.downloads) {
+@if (studio.progress.openTool || studio.progress.downloads || studio.openCast) {
   <div class="study-shortcuts" role="group" aria-label="Study tools">
     @if (studio.progress.openTool; as open) {
       <button aria-haspopup="dialog" (click)="open('plan')">Today’s plan</button>
@@ -44,6 +44,9 @@
         <button aria-haspopup="dialog" (click)="open('conversation')">Conversations</button>
       }
       <button aria-haspopup="dialog" (click)="open('insights')">Study insights</button>
+    }
+    @if (studio.openCast; as openCast) {
+      <button aria-haspopup="dialog" (click)="openCast()">Meet the cast</button>
     }
     @if (studio.progress.downloads; as downloads) {
       <button aria-haspopup="dialog" (click)="downloads()">Downloads</button>

@@ -61,6 +61,7 @@ export interface MediaPlayer {
   play(session: string): void
 }
 export interface Studio {
+  openCast?(): void
   overview(now: number): Dashboard
   reader: CourseReader
   progress: ProgressService

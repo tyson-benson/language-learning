@@ -62,6 +62,7 @@ options.define.JOURNAL_TRAVEL = JSON.stringify(journal)
 const split = await build({
   ...options, format:'esm', splitting:true, outdir:'dist/chunks',
   entryPoints:{
+    cast:'dist/shell/cast/cast.js',
     dashboard:'dist/shell/shell.js', player:'dist/shell/player/player.js',
     guide:'dist/shell/shared/word-guide.js', study:'dist/shell/study.js', practice:'dist/shell/practice/practice.js',
     shelf:'dist/shell/shelf/shelf.js', reader:'dist/shell/reader/mount.js',
@@ -73,9 +74,9 @@ const split = await build({
 const modules = new Map(split.outputFiles.map(file=>[basename(file.path), file.text]))
 const shared = [...modules.keys()].filter(name=>name.startsWith('chunk-')).sort()
 if (!shared.length) throw Error('Expected a shared Angular runtime')
-async function classic(entry, contents) {
+async function classic(entry, contents, defines = {}) {
   const result = await build({
-    ...options, format:'iife', globalName:'Learning'+entry, stdin:{contents},
+    ...options, define:{...options.define,...defines}, format:'iife', globalName:'Learning'+entry, stdin:{contents},
     plugins:[{
       name:'shared-runtime',
       setup(builder) {
@@ -99,6 +100,12 @@ const study = await save('study', await classic('Study',modules.get('study.js'))
 const practice = await save('practice', await classic('Practice',modules.get('practice.js')),16000)
 const shelf = await save('shelf', await classic('Shelf',modules.get('shelf.js')),14000)
 const reader = await save('reader', await classic('Reader',modules.get('reader.js')),6000)
+// Inject the index only into the lazy entry. Defining structured data during
+// splitting would also put it into the initial shared runtime.
+const cast = await save('cast', await classic('Cast',modules.get('cast.js'),{
+  AOBANE_CAST_PROFILES:await readFile('courses/ja/aobane/shared/cast-profiles.json','utf8'),
+  AOBANE_CAST_APPEARANCES:await readFile('courses/ja/aobane/shared/cast-appearances.json','utf8')
+}),18000)
 const tools = await save('tools', await classic('Tools',modules.get('tools.js')),24000)
 const dictionary = await save('dictionary', await classic('Dictionary',modules.get('dictionary.js')),14000)
 const insights = await save('insights', await classic('Insights',modules.get('insights.js')),12000)
@@ -117,7 +124,7 @@ if (offline) {
   const serviceWorker = await build({...options, entryPoints:['dist/shell/travel/worker.js'],format:'iife'})
   downloads.worker = await save('travel-worker',serviceWorker.outputFiles[0].contents,5000)
 }
-const attributes = Object.entries({dashboard, player, guide, study, practice, shelf, reader, learner, tools, insights, dictionary, verification, revision, ...identity, ...downloads})
+const attributes = Object.entries({dashboard, player, guide, study, practice, shelf, reader, learner, cast, tools, insights, dictionary, verification, revision, ...identity, ...downloads})
   .map(([name,value])=>`data-${name}="${value}"`).join(' ')
 let site = html.replace(marker, `<script id="learning-shell" src="${bridge}" ${attributes} defer></script>`)
 if (journal) {
