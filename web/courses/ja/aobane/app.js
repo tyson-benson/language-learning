@@ -192,7 +192,7 @@ const studioView = LearningShell.connect({
  selected:()=>selected, progress:()=>db, bookmark:savedLesson,
  duration:lesson=>lesson.short?lessonLength(lesson.chapters):lessonDuration(lesson),
  clock:lessonClock, mediaURL:Learning.mediaURL, warmLesson, openLesson, openArrival, start,
- chooseTrack:index=>chooseTrack(index,false), go, read:()=>openChapter(nextChapter()),
+ chooseTrack:index=>chooseTrack(index,false), go, openOutline, openChapter:readChapter, read:()=>openChapter(nextChapter()),
  status(){const state=saveState();return state==='protected'?'temporary':state},
  accountTools:progressStore.study && progressStore.words ? {
    accountKey:progressStore.accountKey, preferences:progressStore.preferences,
@@ -274,11 +274,24 @@ function lessonLink(id) {
    history.replaceState(null,'',url)
  } catch {}
 }
-function go(v,band=sceneLevel(db.current),reviewTrack=-1){
+function readChapter(index) {
+ if(!Number.isInteger(index) || !chapters[index])return
+ const {track}=courseMap.byId.get(chapters[index].id)
+ if(selected!==track)chooseTrack(track,false)
+ lessonLink()
+ openChapter(index)
+}
+function openOutline(moduleId,episodeId) {
+ const item=courseMap.byId.get(moduleId)
+ if(!item || (episodeId!==undefined && !item.module.episodes.some(e=>e.id===episodeId)))return
+ if(selected!==item.track)chooseTrack(item.track,false)
+ go('curriculum',item.band,-1,{moduleId,episodeId})
+}
+function go(v,band=sceneLevel(db.current),reviewTrack=-1,outline){
  pausedReviews=new Set()
  cleanup();page=v;activeCard=null;revealed=false;level=band;filter=reviewTrack;nav()
  if (v!=='curriculum') lessonLink()
- if(v==='curriculum')map()
+ if(v==='curriculum')map(outline)
  else showStudio()
  topPage()
 }
@@ -309,7 +322,9 @@ function addExample(ref,e){
  signal('Added to your review deck.')
 }
 
-function map() {
+let outlineTarget
+function map(target) {
+ outlineTarget=target
  const t=tracks[selected]
  try {
    const url=new URL(location.href)

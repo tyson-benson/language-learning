@@ -30,6 +30,26 @@ function mediaIndex(base, files) {
   return {name:'media-'+sha256(content).slice(0,16)+'.js',content}
 }
 
+// The production folder also holds editorial notes and may contain unreleased
+// artwork. Only mount sheets referenced by the learner-facing profile data.
+function castSheets(source) {
+  const root = 'courses/ja/aobane/'
+  const project = path.resolve(source,'..')
+  const profiles = path.join(project,root,'shared/cast-profiles.json')
+  if (!fs.existsSync(profiles)) return []
+  const names = new Set()
+  return JSON.parse(fs.readFileSync(profiles,'utf8')).map(({sheet})=>{
+    if (typeof sheet!=='string' || !/^[a-z][a-z0-9-]*$/.test(sheet) || names.has(sheet))
+      throw Error('Invalid or duplicate cast sheet '+sheet)
+    names.add(sheet)
+    const file = root+'cast/'+sheet+'.webp'
+    const from = path.join(project,'production/ja-aobane/cast',sheet+'.webp')
+    if (fs.existsSync(path.join(source,file))) throw Error('Duplicate cast asset '+file)
+    if (!fs.lstatSync(from).isFile()) throw Error('Unexpected cast source '+from)
+    return {file,from}
+  })
+}
+
 function buildSite({source='web', out='dist', mediaBase}={}) {
   const base = mediaBase===undefined ? null : destination(mediaBase).base
   const site = path.join(out,'site'), media = path.join(out,'media')
@@ -43,26 +63,30 @@ function buildSite({source='web', out='dist', mediaBase}={}) {
   for (const name of [site,media,manifest]) fs.rmSync(name,{recursive:true,force:true})
 
   const files = []
+  function publish(file, from) {
+    const data = fs.readFileSync(from)
+    if (data.subarray(0,42).toString().startsWith('version https://git-lfs.github.com/spec/'))
+      throw Error('Expand Git LFS before building '+file)
+    const hash = base && sha256(data)
+    const blob = base && mediaPath(file,hash)
+    const target = blob ? path.join(media,blob) : path.join(site,file)
+    if (blob) {
+      if (!data.length) throw Error('Empty media '+file)
+      files.push({path:file,blob,sha256:hash,bytes:data.length,type:mime[path.posix.extname(file)]})
+    }
+    fs.mkdirSync(path.dirname(target),{recursive:true})
+    fs.writeFileSync(target,data)
+  }
   function copy(directory) {
     for (const entry of fs.readdirSync(path.join(source,directory),{withFileTypes:true})) {
       const file = path.posix.join(directory,entry.name)
       if (entry.isDirectory()) { copy(file); continue }
       if (!entry.isFile()) throw Error('Unexpected site entry '+file)
-      const data = fs.readFileSync(path.join(source,file))
-      if (data.subarray(0,42).toString().startsWith('version https://git-lfs.github.com/spec/'))
-        throw Error('Expand Git LFS before building '+file)
-      const hash = base && sha256(data)
-      const blob = base && mediaPath(file,hash)
-      const target = blob ? path.join(media,blob) : path.join(site,file)
-      if (blob) {
-        if (!data.length) throw Error('Empty media '+file)
-        files.push({path:file,blob,sha256:hash,bytes:data.length,type:mime[path.posix.extname(file)]})
-      }
-      fs.mkdirSync(path.dirname(target),{recursive:true})
-      fs.writeFileSync(target,data)
+      publish(file,path.join(source,file))
     }
   }
   copy('')
+  for (const {file,from} of castSheets(source)) publish(file,from)
   if (base) {
     if (!files.length) throw Error('No media for split publication')
     const index = path.join(site,'index.html')

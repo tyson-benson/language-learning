@@ -1,0 +1,133 @@
+@let entry = current();
+<div class="topline">
+  @if (entry) {
+    <button class="return" (click)="back()">‹ &nbsp; Back to cast</button>
+    @if (list().length > 1) {
+      <div class="paging">
+        <button aria-label="Previous character" (click)="show(position()-1)">‹</button>
+        <span>{{position()+1}} / {{list().length}}</span>
+        <button aria-label="Next character" (click)="show(position()+1)">›</button>
+      </div>
+    }
+  } @else {
+    <h2>Meet the cast</h2>
+  }
+  <button class="dismiss" aria-label="Close cast" (click)="close()">×</button>
+</div>
+@if (!entry) {
+  <div class="browse">
+    <div class="find">
+      <span>Choose a character to find their episodes.</span>
+      <input #box aria-label="Search the cast" type="search" placeholder="Name, role or episode" [value]="query()" (input)="query.set(box.value)">
+    </div>
+    <div class="filter" role="group" aria-label="Filter by track">
+      <button [attr.aria-pressed]="!track()" (click)="track.set('')">All tracks</button>
+      @for (t of index().tracks; track t.id) {
+        <button [attr.aria-pressed]="track()===t.id" (click)="track.set(t.id)">{{t.name}}</button>
+      }
+    </div>
+    <div class="stats">
+      <span role="status">{{list().length}} {{list().length===1?'character':'characters'}}</span>
+      <label><input #now type="checkbox" [checked]="available()" (change)="available.set(now.checked)"> Available now</label>
+    </div>
+    <div class="tiles">
+      @for (card of list(); track card.person.id; let i = $index) {
+        @let look = card.look;
+        <button class="tile" (click)="show(i)">
+          <studio-portrait [look]="look" [src]="art(look)"/>
+          <span class="names"><b>{{look.name}}</b><span lang="ja">{{look.kana}}</span></span>
+          <span class="role">{{look.role}}</span>
+          <span class="count">
+            @if (card.lessons) { {{card.lessons}} {{card.lessons===1?'session':'sessions'}} › }
+            @else if (card.reads) { {{card.reads}} chapters › }
+            @else { Episode plans › }
+          </span>
+        </button>
+      }
+    </div>
+    @if (!list().length) {
+      <div class="empty">No characters match these filters. <button (click)="clear()">Clear filters</button></div>
+    }
+  </div>
+} @else {
+  @let p = entry.person;
+  <div class="profile">
+    <div class="bio">
+      <div class="artwork" [class.double]="p.looks.length>1">
+        @for (look of p.looks; track look.sheet) {
+          <studio-portrait [look]="look" [full]="true" [src]="art(look)"/>
+        }
+      </div>
+      <h2 class="who" tabindex="-1">{{entry.look.name}} <span lang="ja">{{entry.look.kana}}</span></h2>
+      @for (look of p.looks; track look.sheet) {
+        <p><strong>{{look.role}}</strong> {{look.bio}}</p>
+      }
+    </div>
+    <div class="index">
+      <div class="index-title">
+        <h3>Appearances</h3>
+        @if (tracks().length>1) {
+          <select #picker aria-label="Appearances by track" (change)="selectTrack(picker.value)">
+            <option value="" [selected]="!scope()">All tracks</option>
+            @for (t of tracks(); track t.id) { <option [value]="t.id" [selected]="scope()===t.id">{{t.name}}</option> }
+          </select>
+        }
+      </div>
+      @let n = counts();
+      <div class="filter sections" role="group" aria-label="Appearance type">
+        @if (n.sessions) { <button [attr.aria-pressed]="section()==='sessions'" (click)="showSection('sessions')">Sessions · {{n.sessions}}</button> }
+        @if (n.reading) { <button [attr.aria-pressed]="section()==='reading'" (click)="showSection('reading')">Chapters · {{n.reading}}</button> }
+        @if (n.plans) { <button [attr.aria-pressed]="section()==='plans'" (click)="showSection('plans')">Plans · {{n.plans}}</button> }
+      </div>
+      @if (section()==='plans') {
+        <p class="note">Explore these appearances in the curriculum. Each link opens a story outline.</p>
+      }
+      @if (section()!=='sessions' && n[section()]>8) {
+        <input class="narrow-search" #filterBox type="search" aria-label="Filter appearances" placeholder="Filter by level, code or title"
+          [value]="filter()" (input)="filter.set(filterBox.value)">
+      }
+      @for (s of results(); track s.id) {
+        @switch (section()) {
+          @case ('sessions') {
+            @if (s.sessions.length) {
+              <h4>{{s.trackName}} · {{s.level}} · {{s.id}}<b>{{s.title}}</b></h4>
+              @for (lesson of s.sessions; track lesson.id) {
+                <div class="session">
+                  <div>
+                    <small>{{lesson.id.split('-')[1]}} · {{lesson.episode}}</small>
+                    <b>{{lesson.title}}</b>
+                    @if (lesson.audio; as audio) {
+                      <small>{{audio.position || (audio.finished ? 'Listened' : audio.duration)}}</small>
+                    }
+                  </div>
+                  <div class="actions">
+                    @if (lesson.audio; as audio) {
+                      <button class="primary" (click)="listen(lesson.id)" [attr.aria-label]="'Listen to '+lesson.title">{{audio.position?'Resume':'Listen'}}</button>
+                    }
+                    <button (click)="practise(lesson.id)" [attr.aria-label]="'Practise '+lesson.title">{{lesson.done?'Practise again':'Practise'}}</button>
+                  </div>
+                </div>
+              }
+            }
+          }
+          @case ('reading') {
+            @if (s.chapter!==undefined) {
+              <button class="jump" (click)="read(s.chapter)"><span><small>{{s.level}} · {{s.id}}</small>{{s.title}}</span><span>Read ›</span></button>
+            }
+          }
+          @case ('plans') {
+            @if (s.overview || s.episodes.length) {
+              <h4>{{s.trackName}} · {{s.level}} · {{s.id}}<b>{{s.title}}</b></h4>
+              @if (s.overview) { <button class="jump" (click)="outline(s.id)">Module overview <span>›</span></button> }
+              @for (ep of s.episodes; track ep.id) {
+                <button class="jump" (click)="outline(s.id,ep.id)"><span><small>{{ep.id}}</small>{{ep.title}}</span><span>›</span></button>
+              }
+            }
+          }
+        }
+      } @empty {
+        <p class="note">No matching appearances. <button (click)="filter.set('')">Clear search</button></p>
+      }
+    </div>
+  </div>
+}

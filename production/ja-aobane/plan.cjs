@@ -142,6 +142,45 @@ function wave(plan,key) {
   return [m,...m.episodes].map(row=>brief(plan,row.key))
 }
 
+// Use the register's categories and full-precision inputs for issue updates.
+function breakdown(s) {
+  const {audio=0,clear=0,clip=0,english=0,japanese=0} = s.components
+  return [audio,clear,clip,english+japanese,s.ms-audio-clear-clip-english-japanese]
+}
+function progress(plan,key) {
+  const row = plan.episodes.get(key) || plan.modules.get(key)
+  if (!row) throw Error('Choose a module or episode by its permanent key')
+  const {episodes,ms,targetMs} = row
+  const sessions = episodes ? episodes.flatMap(e=>e.sessions) : row.sessions
+  const gap = targetMs-ms
+  const totals = [0,0,0,0,0]
+  for (const session of sessions) breakdown(session).forEach((v,i)=>totals[i]+=v)
+  const report = [
+    '### '+key+' · '+row.title,'',
+    'Target **'+decimal(targetMs)+' min** · Estimated first pass **'+decimal(ms)+' min** · '+
+      (gap ? decimal(Math.abs(gap))+' min '+(gap>0?'below':'above')+' target' : 'On target'),
+    '',
+    'Playable sessions **'+sessions.length+'** · '+(episodes
+      ? 'Episodes signed off **'+episodes.filter(e=>e.complete).length+' / '+episodes.length+'**'
+      : 'Episode signed off **'+(row.complete?'Yes':'No')+'**')
+  ]
+  if (sessions.length) {
+    const names = ['Default audio','Clear replay','Practice clips','Reading','Other activities']
+    report.push('',names.map((name,i)=>name+' '+decimal(totals[i])+' min').join(' · '))
+  }
+  const title = r=>r.title.replaceAll('|','\\|').replaceAll(/\r?\n/g,' ')
+  if (episodes) {
+    report.push('','| Episode | Sessions | Target min | First pass min | Signed off |',
+      '| --- | ---: | ---: | ---: | --- |')
+    for (const e of episodes) report.push('| '+[e.key+' · '+title(e),e.sessions.length,
+      decimal(e.targetMs),decimal(e.ms),e.complete?'Yes':'No'].join(' | ')+' |')
+  } else if (sessions.length) {
+    report.push('','| Session | First pass min | Learner guide |','| --- | ---: | --- |')
+    for (const s of sessions) report.push('| '+[s.canonicalId+' · '+title(s),decimal(s.ms),s.display].join(' | ')+' |')
+  }
+  return report.join('\n')
+}
+
 function csv(plan) {
   const rows = [['Key','Parent','Type','Track','Level','Arc','Module order','Title','Stage','Target min',
     'Estimated min','Remaining min','Overrun min','Released min','Sessions','Outcome']]
@@ -169,8 +208,7 @@ function overview(plan) {
     '| Episode | Session | Audio lesson | Clear | Clips | Reading | Activities | Total | Learner guide |',
     '| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |')
   for (const s of sessions.values()) {
-    const {audio=0,clear=0,clip=0,english=0,japanese=0} = s.components
-    const times = [audio,clear,clip,english+japanese,s.ms-audio-clear-clip-english-japanese,s.ms]
+    const times = [...breakdown(s),s.ms]
     out.push('| '+[s.episode,s.title,...times.map(n=>(n/1000).toFixed(1)),s.display].join(' | ')+' |')
   }
   out.push('','## Module queue','','Each row refers to a module and all of its episodes. The CSV contains both levels, so filter by type before summing.','')
@@ -211,10 +249,11 @@ if (require.main===module) {
     case 'summary': console.log(overview(plan).split('## Module queue')[0]); break
     case 'show': console.log(brief(plan,key).body); break
     case 'wave': console.log(JSON.stringify(wave(plan,key),null,2)); break
+    case 'progress': console.log(progress(plan,key)); break
     case 'audit': console.log(JSON.stringify(key ? plan.sessionsById.get(key) ?? plan.sessions.get(key) ?? plan.episodes.get(key)?.sessions ?? brief(plan,key)
       : {model,sessions:[...plan.sessions.values()]},null,2)); break
     case 'write': case 'check': sync(plan,cmd==='write'); break
-    default: throw Error('Use summary, show KEY, wave MODULE, audit [SESSION], write or check')
+    default: throw Error('Use summary, show KEY, wave MODULE, progress KEY, audit [SESSION], write or check')
   }
 }
-module.exports = {build,buildFrom,brief,wave,csv,overview,outputs,sync}
+module.exports = {build,buildFrom,brief,wave,progress,csv,overview,outputs,sync}

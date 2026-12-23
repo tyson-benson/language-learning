@@ -1,4 +1,4 @@
-import {Component, computed, input, linkedSignal} from '@angular/core'
+import {afterNextRender, Component, computed, ElementRef, inject, input, linkedSignal} from '@angular/core'
 import {StudioIcon} from '../shared/icon.ts'
 import {TrackSwitcherComponent} from '../shared/track-switcher.ts'
 import {curriculum, filterArcs, moduleDetails, type CurriculumApi} from './model.ts'
@@ -23,6 +23,20 @@ export class CurriculumComponent {
     'Try each idea with a different listener. Notice how the relationship changes your choice of words.',
     'Listen for changes in role, distance and intent. Try to explain the choice before checking the note.'
   ]
+
+  constructor() {
+    const host: HTMLElement = inject(ElementRef).nativeElement
+    // Only focus the initial destination. A refresh must not take focus back
+    // from a learner exploring the rest of the curriculum.
+    afterNextRender(() => {
+      const outline = this.api().outline
+      if (!outline) return
+      const id = outline.episodeId ? 'episode-' + outline.episodeId : 'module-' + outline.moduleId
+      const target = host.querySelector<HTMLElement>('#' + CSS.escape(id))
+      target?.focus({preventScroll:true})
+      target?.scrollIntoView({block:'center'})
+    })
+  }
 
   // Native details toggles outside Angular. Re-evaluate the open state on
   // that event so only visible modules build their episode controls.

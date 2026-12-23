@@ -71,7 +71,9 @@ export async function writeTravelManifest(output = 'dist/site', {journal = false
     if (!data.length || files.has(path)) throw Error('Empty or duplicate travel asset '+path)
     const group = /\.(mp3|webp)$/.test(path) ? folders.get(posix.dirname(path)+'/') ?? 'shared' : 'shared'
     const asset = {path, url, bytes:data.length, sha256:sha256(data), group}
-    files.set(path, asset)
+    // The cast index works as text offline. Verify portrait bytes for a split
+    // release, but don't make the whole gallery part of every lesson download.
+    if (!(path.startsWith(root+'cast/') && path.endsWith('.webp'))) files.set(path, asset)
     return asset
   }
   for (const entry of readdirSync(site, {recursive:true, withFileTypes:true})) {

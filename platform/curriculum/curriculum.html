@@ -60,8 +60,8 @@
       </div>
       @for (item of arc.entries; track item.module.id) {
         @let m = item.module;
-        <details #panel class="plan-module" (toggle)="onToggle(panel)">
-          <summary>
+        <details #panel class="plan-module" [open]="data.outline?.moduleId === m.id" (toggle)="onToggle(panel)">
+          <summary [id]="'module-' + m.id">
             <span class="tag">{{item.badge}}</span>
             <span>{{m.title}}<small>{{item.theme}} · {{m.id}}</small><small>{{item.time}}</small></span>
             <svg studioIcon="chev"></svg>
@@ -88,7 +88,7 @@
               </div>
               @for (e of expanded.episodes; track e.id) {
                 <div class="ep" [attr.data-episode]="e.id">
-                  <strong [id]="'episode-' + e.id"><small>{{e.heading}}</small>{{e.title}}</strong>
+                  <strong [id]="'episode-' + e.id" tabindex="-1"><small>{{e.heading}}</small>{{e.title}}</strong>
                   <div>
                     <p>{{e.task}}</p>
                     @if (e.stationCount) {

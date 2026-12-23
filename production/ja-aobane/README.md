@@ -34,6 +34,10 @@ Begin each session with the audio story. Give the learner a reason to listen, ti
 
 At the end of the first module, forecast production hours and spend from actual work per released learner hour. Track scripts, Japanese review, unique minutes of voice generation including retakes, illustration, alignment, integration and QA separately. Compare projected expanded file count and bytes against [hosting checks](../../infra/README.md). Move large media behind stable URLs before hitting the site budget. Keep media in Git LFS and test the expanded checkout.
 
+## Character continuity
+
+Use the [illustrated cast index](cast/README.md) before storyboarding. Match the last scene and the speaker key to the relevant portrait, including when a character crosses tracks. Record the reference and any changes to wardrobe, props or relationships in the episode handoff. Keep these production sheets outside the learner package.
+
 ## Working in GitHub
 
 Use the **Modules** board for the next module to start and **Episodes** for its grouped children. The project imports open issues from this repository. The two views use `has:sub-issues-progress` and `has:parent-issue` respectively. Other standalone work such as [speech grading](https://github.com/tyson-benson/language-learning/issues/3) stays outside both views. The filters express hierarchy, so narrow by title if other multi-issue projects join this repo.
@@ -45,6 +49,23 @@ Use the **Modules** board for the next module to start and **Episodes** for its 
 5. At each review look at **episodes accepted**, **estimated minutes playable**, **minutes in accepted episodes** and **independent task success** separately. A module with five closed scripts can still have a failed checkpoint or missing audio. The register calculates its release figures from review evidence in the ledger. GitHub checkbox edits never change learner time automatically.
 
 For planning, filter the [CSV](backlog.csv) by Track, Level and Arc. Choose **Type = Episode** for totals. Module rows already include their children. Stage, target, estimate, remaining, overrun and release minutes are generated. Use the full-precision calculation for release decisions. GitHub holds assignments, checkboxes and live progress. Issue creation estimates are snapshots.
+
+### Record progress as you produce
+
+Do this for every production batch across all four tracks, even if an episode is still a draft. Repeat it after a review, deployment or correction. Use [B01 #6](https://github.com/tyson-benson/language-learning/issues/6) as a worked example.
+
+1. Read the **live parent and affected episode issues**. Match their hidden `aobane` keys to the course map. Check the previous handoff and open tasks before producing the next session.
+2. After [rebuilding the course and register](#authoring-and-verification), run the commands below with the relevant keys. They print Markdown offline. Use the figures to refresh the existing issue summaries and tables. Keep the target visible, count each playable session once and distinguish estimated first-pass time from observed learner time.
+3. **Edit the affected episode issues and their parent on GitHub** in the same batch. Date the update, link the changes and tests, and describe the new audio, artwork, practice and story handoff. Check only tasks supported by evidence. Leave partial tasks open with the missing work and next action. If a correction invalidates a check, reopen it with the reason.
+4. After deployment, add the successful run, verified live lesson links and any follow-up. Record learner trials and reviewer decisions separately. A published rehearsal still needs an independent learner result. Use the [ledger](ledger.json) for explicit sign-off.
+5. Preserve issue markers, links, manual notes, task text and unrelated checks. Re-read before saving to catch concurrent edits, then verify the saved checkboxes, totals and links. Include the updated issue links in the handoff. If GitHub is unavailable, keep the proposed changes with the handoff and flag the outstanding edits.
+
+```sh
+node production/ja-aobane/plan.cjs progress B01
+node production/ja-aobane/plan.cjs progress B01-E01
+```
+
+The reports use unrounded activity times and the release ledger. They never write to GitHub or infer checklist completion. Keep the `show` and `wave` templates for planning. Replacing an existing issue with a fresh template would erase its history.
 
 ## Estimating a learner's time
 

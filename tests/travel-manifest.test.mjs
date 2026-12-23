@@ -16,7 +16,7 @@ const ren = root+'lessons/meet-ren/'
 const vowels = root+'lessons/five-vowels/'
 const badge = root+'lessons/badge-mix-up/'
 
-function fixture(t, mediaBase) {
+function fixture(t, mediaBase, {cast=false} = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'travel-'))
   t.after(() => rmSync(dir, {recursive:true, force:true}))
   const source = join(dir, 'web'), out = join(dir, 'dist'), site = join(out, 'site')
@@ -64,9 +64,26 @@ function fixture(t, mediaBase) {
     badge+'badge.mp3', badge+'clue.webp', badge+'interview.webp'
   ]) put(file)
   put(root+'style.css','@font-face{src:url(font.woff)}')
+  if (cast) put(root+'cast/hosts.webp')
   const {files} = buildSite({source,out,mediaBase})
   return {site,out,files}
 }
+
+test('the cast gallery stays out of shared downloads in bundled and split builds',async t=>{
+  const sheet = root+'cast/hosts.webp'
+  for (const host of [undefined,base]) {
+    const {site,out,files} = fixture(t,host,{cast:true})
+    const manifest = await writeTravelManifest(site)
+    assert.ok(!manifest.assets.some(asset=>asset.path===sheet))
+    if (host) {
+      const blob = files.find(file=>file.path===sheet).blob
+      writeFileSync(join(out,'media',blob),'wrong portrait')
+      await assert.rejects(writeTravelManifest(site),/Travel media mismatch/)
+    } else {
+      assert.equal(readFileSync(join(site,sheet),'utf8'),sheet)
+    }
+  }
+})
 
 test('travel revision pins final bytes, shared dependencies and each lesson’s private tracks and slides', async t => {
   const {site} = fixture(t)

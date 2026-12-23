@@ -102,7 +102,7 @@ test('the dictionary fetches the immutable pronunciation source without a stale 
   assert.equal(requested,cdn+'word.4.mp3')
 })
 
-test('the published index covers course recordings, all mixes, slides and isolated words',t=>{
+test('the published index covers course recordings, all mixes, slides, cast sheets and isolated words',t=>{
   const {audioLessons,recordings,GuideData}=require('./audio-data')
   const out=mkdtempSync(join(tmpdir(),'media-routing-'))
   t.after(()=>rmSync(out,{recursive:true,force:true}))
@@ -120,6 +120,7 @@ test('the published index covers course recordings, all mixes, slides and isolat
     assert.ok(existsSync(join(out,'media',url.slice(base.length+1))),url)
   }
   for (const id of Object.keys(recordings)) remote('audio/'+id+'.mp3')
+  for (const {sheet} of require('../courses/ja/aobane/shared/cast-profiles.json')) remote('cast/'+sheet+'.webp')
   for (const lesson of audioLessons.values()) for (const c of lesson.chapters) {
     for (const mix of [c,...Object.values(c.versions||{})]) remote(lesson.path+mix.file+'?v='+mix.audioRevision)
     for (const shot of c.slides) {

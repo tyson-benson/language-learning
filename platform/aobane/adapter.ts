@@ -20,9 +20,11 @@ export type SessionEntry = {
 export type AobaneReader = {
   tracks: readonly { id: string; title: string; icon: Track['icon'] }[]
   levels: readonly string[]
+  chapters: readonly {lines: readonly (readonly string[])[]}[]
   courseMap: {
     aliases: Readonly<Record<string, string>>
-    paths: readonly (readonly {items: readonly {module: {
+    paths: readonly (readonly {items: readonly {chapter?: number; module: {
+      id: string; title: string
       episodes: readonly { id: string; title: string; sessions: readonly string[] }[]
     }}[]}[])[]
   }
@@ -52,6 +54,8 @@ export interface AobaneController extends FrameActions {
   openArrival(index: number): void
   start(index: number): void
   chooseTrack(index: number): void
+  openOutline(moduleId: string, episodeId?: string): void
+  openChapter(index: number): void
   read(): void
   status: Studio['sync']['status']
   accountTools?: Required<Pick<Studio['progress'], 'accountKey' | 'preferences' | 'evidence' | 'words' | 'wordAudio' | 'openReference'>>
