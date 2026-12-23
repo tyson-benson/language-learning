@@ -23,6 +23,11 @@ Use **Pause** to stop a transfer, or close the dialog. Open Downloads when
 connected to resume a partial download, repair missing files or update a
 saved edition. Reopen the library after an update to use the new player.
 
+If Downloads says a saved lesson is **No longer published**, you can keep the
+existing edition. To update the rest of the library, remove just the retired
+lesson after checking the warning. You cannot download it again. Cancelling
+leaves the old edition in place.
+
 The browser can evict site data. Private windows may lose it when closed.
 The browser's optional speech synthesis voices can require a connection.
 Keep a separate progress backup using **Download progress**. Removing a
@@ -49,6 +54,30 @@ script to the download. The worker never caches sign-in redirects or API
 responses. Removing a download does not clear unsent activity or sign out
 the learner.
 
+## Check before a flight on a phone
+
+1. On your own phone in a regular browser tab, sign in on staging with
+   **Remember me on this device**. Check for **Account study · Synced**.
+   Choose **Learn → Downloads**. If needed, update the existing edition
+   first. Save **Episode · B01-E01** and verify the download. Already
+   saved episodes disappear from the selector.
+2. Enable airplane mode and check that Wi-Fi is off. Close and reopen the
+   browser on the same site. Check for the **Account study · Offline**
+   banner before making any progress. If it opens as a guest, reconnect
+   and sign in again before continuing.
+3. Play **Meet Ren**, seek to a distinctive position, pause, and return
+   to Learn. Check that the new bookmark persists after another offline
+   restart. For a disposable learner, complete the practice and rate one
+   card. Confirm that the saved and due counts persist too.
+4. Restore connectivity and wait for **Synced**. Open the same account
+   on a second device and compare the bookmark and review counts.
+   Reconnect once more and check the counts stay the same. Keep the
+   original device’s data intact until you have checked the second copy.
+5. Record phone model, OS, browser and results. If the browser discarded
+   content, reconnect and try **Downloads → Verify downloads → Repair**.
+   If no downloads remain, download the episode again. Do not clear site
+   data or deliberately fill your phone to test recovery.
+
 ## Scope and verification
 
 Downloads cover the public Japanese course and journal-enabled staging.
@@ -69,14 +98,16 @@ The separate portable build still works by opening its extracted
   supports partial media requests. It never queues or replays user actions.
 * Run `node --test tests/travel-*.test.mjs`, then `npm run build` and
   `npm run test:browser -- chromium --bundled-only`. The browser test uses
-  temporary desktop and mobile profiles. It simulates a full quota, pauses
+  temporary desktop and mobile profiles, including a WebKit mobile run. It simulates a full quota, pauses
   an episode download, restarts it after reload and adds the other lessons.
   It disconnects the loopback server and reopens the course in a fresh tab
   to check audio, seeking, timed words, practice and review. It also checks
-  updates, shared-file eviction, repair and removal against the guest journal.
+  retired lessons, updates, shared-file eviction, repair and removal against
+  the guest journal.
   The published smoke test uses a fresh guest profile and skips fault injection.
 * The journal staging workflow runs `node tools/check-account-travel.mjs` with
-  test accounts. It checks two offline browser restarts, one upload per queued
+  test accounts. It downloads a complete episode and checks practice, a
+  graded review, two offline browser restarts, one upload per queued
   event, restoration in a desktop browser and another disconnect and reconnect.
   These browser simulations do not measure storage pressure on a physical phone.
 * **Remove all** deletes only the offline cache and unregisters its worker.

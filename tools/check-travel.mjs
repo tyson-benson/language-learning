@@ -101,6 +101,13 @@ async function recoverDownloads(page,shortcut,setServerOffline) {
     const key = '/.aobane-travel/v1/current'
     const current = await (await cache.match(key)).json()
     const {lessons,assets} = current.manifest
+    // An older, now retired lesson reused an existing recording. Retiring
+    // the extra copy must preserve the original file under its other name.
+    const sample = assets.find(asset=>asset.path.endsWith('.mp3'))
+    const path = 'courses/ja/aobane/lessons/previous/intro.mp3'
+    lessons.push({id:'previous',title:'Previous story',path:'lessons/previous/'})
+    assets.push({...sample,group:'previous',path,url:path})
+    current.packs.push('previous')
     lessons[0].title += ' (previous edition)'
     const bytes = new TextEncoder().encode(JSON.stringify([lessons,assets]))
     const hash = await crypto.subtle.digest('SHA-256',bytes)
@@ -108,7 +115,18 @@ async function recoverDownloads(page,shortcut,setServerOffline) {
     await cache.put(key,Response.json(current))
   })
   const dialog = await downloads(page)
+  await dialog.getByRole('alert').filter({hasText:'Some downloads are no longer published'}).waitFor()
+  assert.equal(await button(dialog,'Update').count(),0)
+  const retired = button(dialog,'Remove Previous story')
+  await retired.click()
+  await dialog.getByRole('alert').filter({hasText:'retired lessons'}).waitFor()
+  await button(dialog,'Cancel').click()
+  await dialog.getByRole('link',{name:'Open Previous story'}).waitFor()
+  await retired.click()
+  await button(dialog,'Confirm removal').click()
+  await dialog.getByText('Download removed.',{exact:true}).waitFor()
   await dialog.getByText('No additional lesson data',{exact:true}).waitFor()
+  assert.equal(await retired.count(),0)
   await button(dialog,'Update').click()
   await dialog.getByText('Download complete.',{exact:true}).waitFor({timeout:120_000})
   await checkLibrary(page,dialog)
@@ -181,7 +199,7 @@ async function playOffline(page) {
   await player.locator('[data-control="practice"]').click()
 }
 
-async function practiseAndReview(page) {
+export async function practiseAndReview(page) {
   const practice = page.locator('studio-practice studio-arrival [data-session="B01-01"]')
   await button(practice,'Try reading').click()
   await practice.locator('[data-option="1"]').click()
@@ -213,20 +231,26 @@ async function journal(page) {
 // Never intercept requests here. Closing the installing tab discards its media
 // buffers. The loopback server also cuts off requests made by the worker itself.
 export async function checkTravel(browser,engine,base,setServerOffline,mobile = engine==='webkit') {
-  const context = await browser.newContext({serviceWorkers:'allow',reducedMotion:'reduce',
-    viewport:mobile?{width:390,height:844}:{width:1220,height:900},hasTouch:mobile,isMobile:mobile})
+  const options = {serviceWorkers:'allow',reducedMotion:'reduce',
+    viewport:mobile?{width:390,height:844}:{width:1220,height:900},hasTouch:mobile,isMobile:mobile}
+  // WebKit needs a persistent data store for offline workers. The empty
+  // directory name creates a temporary profile, discarded when closed.
+  const context = engine==='webkit' && setServerOffline
+    ? await browser.launchPersistentContext('',{...options,executablePath:process.env.WEBKIT_PATH})
+    : await browser.newContext(options)
   context.setDefaultTimeout(15_000)
   const errors = []
   context.on('weberror',error=>errors.push(error.error().message))
   try {
-    const online = await context.newPage()
+    const online = context.pages()[0] ?? await context.newPage()
     await online.goto(base)
     const shortcut = await install(online,setServerOffline)
+    // Keep a blank tab alive so a persistent browser survives the last
+    // course tab closing. It has no access to scripts or media from the app.
+    const page = await context.newPage()
     await online.close()
-
     setServerOffline?.(true)
     await context.setOffline(true)
-    const page = await context.newPage()
     const landing = await page.goto(shortcut)
     if (engine==='chromium') assert.ok(landing.fromServiceWorker(),'Offline launch bypassed the worker')
     await page.locator('studio-learn #session-title').waitFor()
@@ -265,10 +289,10 @@ export async function checkTravel(browser,engine,base,setServerOffline,mobile = 
     await button(installed,'Remove The badge mix-up').waitFor()
 
     // Other recordings remain usable offline after removing Meet Ren.
+    const remaining = await context.newPage()
     await page.close()
     setServerOffline?.(true)
     await context.setOffline(true)
-    const remaining = await context.newPage()
     await remaining.goto(shortcut)
     const library = await downloads(remaining)
     const open = library.getByRole('link',{name:'Open The badge mix-up'})
