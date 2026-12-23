@@ -7,6 +7,12 @@
     }
   </div>
   <div class="scopes">
+    <select #scopeList aria-label="Report scope" [value]="scope()" (change)="scope.set(scopeList.value)">
+      <option value="course">Course · {{course().course.title}}</option>
+      <option value="language">{{course().course.languageName}} · All courses</option>
+      <option value="all">All languages</option>
+    </select>
+    @if (scope() === 'course') {
     <select #tracks aria-label="Track" [value]="track()" (change)="track.set(tracks.value); episode.set('')">
       <option value="">All tracks</option>
       @for (t of course().tracks; track t.id) { <option [value]="t.id">{{t.title}}</option> }
@@ -17,7 +23,33 @@
         @for (title of episodes(); track title) { <option [value]="title">{{title}}</option> }
       </select>
     }
+    }
   </div>
+  @if (totals(); as group) {
+    @let total = group.summary;
+    <div class="totals" role="status">
+      <span><b>{{total.dates.size}}</b>Study days</span>
+      <span><b>{{total.sessions}}</b>Lessons finished</span>
+      <span><b>{{total.activeMs === null ? '—' : wholeMinutes(total.activeMs)}}</b>Practice min</span>
+    </div>
+    <p class="fine">Days use {{zone()}}. Each day counts once. Practice minutes exclude idle time and audio playback.</p>
+    @for (row of group.rows; track row.language) {
+      <section>
+        <h3>{{row.name}} · {{row.courses}} {{row.courses === 1 ? 'course' : 'courses'}}</h3>
+        <p>{{row.dates.size}} study days · {{row.sessions}} lessons finished</p>
+        <p>{{row.activeMs === null ? 'No timed practice' : wholeMinutes(row.activeMs) + ' min of practice'}} · {{row.first}} new lines heard · {{row.replays}} replays</p>
+      </section>
+    }
+    @if (group.localOnly) {
+      <p class="fine">Showing this offline course. Reconnect to include other enrolments.</p>
+    } @else if (studio().progress.accountKey) {
+      <p class="fine">Includes the latest history saved on this device for each course. Open other courses online to refresh their totals.</p>
+    }
+    @if (group.partial) {
+      <p>Some enrolled courses have no usable history here. These totals are partial.</p>
+    }
+    <button class="link" (click)="scope.set('course')">Back to {{course().course.title}}</button>
+  } @else {
   <div class="totals" role="status">
     <span><b>{{report.studyDays}}</b>Study days</span>
     <span><b>{{report.sessions}}</b>Lessons finished</span>
@@ -25,6 +57,9 @@
   </div>
   <p class="fine">Days use {{zone()}}. Practice minutes count gaps of up to a minute between practice actions. Audio plays and older summaries add no minutes.</p>
 
+  @if (report.estimated) {
+    <p class="fine">Estimated curriculum time · {{report.estimated}} min for lessons finished in this period, counting each lesson once.</p>
+  }
   @if (report.next; as next) {
     <div class="suggestion">
       <div class="label">{{next.skill}} · Try again</div>
@@ -133,6 +168,7 @@
       <button class="link" (click)="review()">Review due cards across all tracks ({{due()}})</button>
     }
   </section>
+  }
 } @else if (report === null) {
   @if (studio().progress.accountKey || studio().sync.status() === 'account') {
     <p role="status">Couldn’t load your study history. Check sync in your learner profile and reopen Study insights.</p>

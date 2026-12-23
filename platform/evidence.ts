@@ -1,7 +1,12 @@
 import type {LearningEvent, LegacySummary} from './learning-events.ts'
 import {checkedProfile, guestProfileKey, newProfile} from './profile/model.ts'
 
-export type StudyEvidence = {events: readonly LearningEvent[]; baseline: LegacySummary}
+export type CourseEvidence = {events: readonly LearningEvent[]; baseline: LegacySummary}
+export type StudyEvidence = CourseEvidence & {
+  otherCourses?: readonly CourseEvidence[]
+  unavailable?: readonly string[]
+  localOnly?: boolean
+}
 export type StudyPreferences = {
   dailyMinutes: number
   timeZone: string

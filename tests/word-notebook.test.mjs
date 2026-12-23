@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import course from './audio-data.js'
 import {capture} from '../platform/dictionary/capture.ts'
+import {editorial} from '../platform/dictionary/lexicon.ts'
 import {prefix} from '../platform/dictionary/contract.ts'
 import {readWords, annotate, includesWord, wordExport} from '../platform/dictionary/notebook.ts'
 import {resolveCourseLink} from '../platform/aobane/routes.ts'
@@ -166,8 +167,9 @@ test('saved examples replay the original clip at normal and slow speed without a
     }
   })
   const done = []
-  api.play('intro-0',0,error=>done.push(error))
-  api.play('intro-0',-1,error=>done.push(error),true)
+  const snapshot = example('B01-01','intro-0',0,1)
+  api.play('intro-0',0,error=>done.push(error),false,snapshot)
+  api.play('intro-0',-1,error=>done.push(error),true,snapshot)
   api.close()
   assert.deepEqual(played.map(([, ,rate])=>rate),[1,.75])
   assert.equal(played[0][0],'courses/ja/aobane/audio/intro-0.mp3')
@@ -176,7 +178,11 @@ test('saved examples replay the original clip at normal and slow speed without a
   assert.equal(stopped.length,2)
   assert.deepEqual(done,[])
   api.play('removed-model',0,error=>done.push(error))
-  assert.deepEqual(done,[true])
+  api.play('intro-0',0,error=>done.push(error),false,{...snapshot,word:{...snapshot.word,text:'another word'}})
+  api.play('intro-0',-1,error=>done.push(error),true,{...snapshot,source:{...snapshot.source,example:'another line'}})
+  api.play('intro-0',0,error=>done.push(error),false,{...snapshot,word:{...snapshot.word,kana:'another reading'}})
+  assert.deepEqual(done,[true,true,true,true])
+  assert.equal(played.length,2)
 })
 
 const shelfScript = readFileSync(new URL('../web/courses/ja/aobane/shelf.js',import.meta.url),'utf8')
@@ -223,6 +229,7 @@ test('a Foundations entry retains its reading, topic and example without creatin
   assert.equal(item.word.kana,'きいろ')
   assert.ok(item.word.roman)
   assert.equal(item.word.meaning,'Yellow')
+  assert.equal(item.partOfSpeech,'noun')
   assert.ok(includesWord(item,'foundations colours'))
   const data = JSON.parse(wordExport(words,'ja',new URL('https://example.org/')))
   const [{url,source}] = data.words[0].encounters
@@ -244,4 +251,63 @@ test('Foundations writes only to the supplied reader and reports unavailable sto
   assert.equal(referencePage(false,undefined).content.dictionary,false)
   const blocked = referencePage(false,()=>{throw Error('quota')})
   assert.match(blocked.status,/Could not save/)
+})
+
+test('the published guides and Foundations have stable identities for every saved form',()=>{
+  const aliases = new Map()
+  function check(word,source) {
+    const item = {word,source:{...source,course:'ja-aobane'}}
+    const data = editorial('ja',item)
+    assert.ok(data,JSON.stringify(item))
+    assert.ok(data.id.startsWith('@'))
+    assert.deepEqual(editorial('ja',{...item,word:{...word,meaning:'Revised'}}),data)
+    assert.equal(editorial('zh',item),undefined)
+    // A v1 annotation can only map to one current sense.
+    const legacy = JSON.stringify([word.text,word.role,word.kana,word.meaning]).normalize('NFKC')
+    const current = JSON.stringify([data.role,data.id])
+    if (aliases.has(legacy)) assert.equal(aliases.get(legacy),current,legacy)
+    aliases.set(legacy,current)
+  }
+  for (const [model,line] of course.GuideData.lines) {
+    line.ja.forEach((word,slot)=>check(word,{kind:'transcript',model,slot}))
+  }
+  for (const [reference,sheet] of course.sheets) {
+    for (const [text,kana,meaning] of sheet.rows) check({text,kana,role:'reference',meaning},{kind:'reference',reference})
+  }
+  assert.ok(aliases.size>1500)
+})
+
+test('the same reading links Foundations and practice while alternate readings stay separate',()=>{
+  const storage = memory()
+  const original = example('SB02','SB02-last',1,1,true)
+  const sheet = course.sheets.get('relative-time')
+  const [text,kana,meaning] = sheet.rows.find(row=>row[0]==='明日')
+  capture(storage,'ja',original)
+  const [first] = readWords(storage,'ja').words
+  annotate(storage,'ja',first,'Morning train','travel',false)
+  capture(storage,'ja',{word:{...original.word,text,kana,meaning,role:'reference',label:sheet.title},
+    source:{kind:'reference',reference:'relative-time',course:'ja-aobane',track:'Foundations',
+      title:sheet.title,example:sheet.example[0],translation:sheet.example[2]},savedAt:2})
+  capture(storage,'ja',{...original,word:{...original.word,kana:'あす',roman:'asu'},savedAt:3})
+  const [alternate,joined] = readWords(storage,'ja').words
+  assert.equal(joined.lexemeId,alternate.lexemeId)
+  assert.notEqual(joined.readingId,alternate.readingId)
+  assert.equal(alternate.personal.notes,'')
+  assert.equal(joined.senseId,first.senseId)
+  assert.deepEqual(joined.encounters.map(e=>e.source.kind),['reference','practice'])
+  assert.equal(joined.personal.notes,'Morning train')
+})
+
+test('a single line can teach two senses of に even with identical edited glosses',()=>{
+  const storage = memory()
+  for (const slot of [1,6]) {
+    const saved = example('LI05','LI05-listen',slot,slot,true)
+    saved.word.meaning = 'To'
+    capture(storage,'ja',saved)
+  }
+  const [destination,response] = readWords(storage,'ja').words
+  assert.equal(response.readingId,destination.readingId)
+  assert.notEqual(response.senseId,destination.senseId)
+  annotate(storage,'ja',response,'Answer a call','',false)
+  assert.equal(readWords(storage,'ja').words[0].personal.notes,'')
 })

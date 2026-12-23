@@ -26,6 +26,8 @@ export async function validateManifest(manifest: Manifest, journal = journalTrav
         ['all','shared'].includes(lesson.id) || ids.has(lesson.id) ||
         typeof lesson.title !== 'string' || !lesson.title.trim() ||
         typeof lesson.path !== 'string' || !/^lessons\/[a-z0-9-]+\/$/.test(lesson.path)) throw damaged()
+    if (lesson.groups !== undefined && (!Array.isArray(lesson.groups) || lesson.groups.length !== 3 ||
+        lesson.groups.some(name => typeof name !== 'string' || !name.trim() || name.length > 200))) throw damaged()
     ids.add(lesson.id)
   }
   if (installed && !installed.every(id=>ids.has(id))) throw damaged()

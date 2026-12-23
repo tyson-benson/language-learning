@@ -2,14 +2,14 @@ import {Component, input, output, type ApplicationRef} from '@angular/core'
 import type {Studio, StudyTool} from './studio.ts'
 import {attachFeature} from './shared/feature.ts'
 import {DailyPlanComponent} from './plan/plan.ts'
-import {DictionaryComponent} from './dictionary/dictionary.ts'
 import {ConversationComponent} from './conversation/conversation.ts'
+import {studyTotals} from './insights/totals.ts'
 import {studyInsights} from './insights/model.ts'
-type Details = typeof import('./insights/insights.ts').mount
+type Details = typeof import('./insights/insights.ts').mount | typeof import('./dictionary/mount.ts').mount
 
 @Component({
   selector:'studio-tools',
-  imports:[DailyPlanComponent, DictionaryComponent, ConversationComponent],
+  imports:[DailyPlanComponent, ConversationComponent],
   styles:[`
     :host{display:block;padding:0 clamp(16px,4vw,28px) 24px;overflow-wrap:anywhere}
     .heading{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;
@@ -25,7 +25,6 @@ type Details = typeof import('./insights/insights.ts').mount
     </div>
     @switch (tool()) {
       @case ('plan') { <studio-plan [studio]="studio()" (dismiss)="dismiss.emit()" /> }
-      @case ('dictionary') { <studio-dictionary [studio]="studio()" (dismiss)="dismiss.emit()" /> }
       @case ('conversation') {
         @if (!studio().progress.accountKey && studio().sync.status() !== 'account') {
           <studio-conversation [studio]="studio()" (dismiss)="dismiss.emit()" />
@@ -54,7 +53,7 @@ export function mount(app: ApplicationRef, dialog: HTMLDialogElement, studio: St
     view.changeDetectorRef.detectChanges()
     // The plan already uses this projection. Share it with the optional report
     // without moving either feature into the dashboard's initial bundle.
-    const detach = details?.(app,host,studio,() => dialog.close(),studyInsights)
+    const detach = details?.(app,host,studio,() => dialog.close(),studyInsights,studyTotals)
     host.querySelector('button')?.focus()
     return () => { detach?.(); view.destroy() }
   } catch (error) {

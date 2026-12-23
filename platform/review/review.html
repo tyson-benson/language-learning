@@ -124,4 +124,33 @@
       </div>
     }
   </div>
+  @if (queue && canReviewSkills && !retry) {
+    <details #practice data-review-controls class="skills" (toggle)="loadSkills(practice.open)">
+      <summary>Practice by skill</summary>
+      @if (skills(); as report) {
+        <p class="small">First attempts across all tracks, at least 24 hours apart. These exercises have their own due dates and don’t change your cards.</p>
+        <ul>
+          @for (row of report.rows; track row.label) {
+            <li>
+              <strong>{{row.label}}</strong>
+              @if (row.due) { · {{row.due}} due }
+              @else if (row.nextDays) { · Next in {{row.nextDays}} day{{row.nextDays === 1 ? '' : 's'}} }
+              @if (row.checked + row.self + row.supported + row.missed) {
+                <div class="small">{{row.checked}} checked correct · {{row.self}} self-rated correct · {{row.supported}} with help · {{row.missed}} missed</div>
+              } @else {
+                <div class="small">No attempts yet</div>
+              }
+              @if (row.lesson; as lesson) {
+                <p class="small">{{row.reason}}</p>
+                <button class="link" (click)="practise(lesson.id)">Practise {{lesson.title}}</button>
+              }
+            </li>
+          }
+        </ul>
+        <p class="small">Hints {{report.help.hint}} · Transcripts {{report.help.transcript}} · Examples {{report.help.example}}</p>
+      } @else {
+        <p role="status">{{skills() === null ? 'Practice history unavailable. Reopen to try again.' : 'Reading practice history…'}}</p>
+      }
+    </details>
+  }
 </section>

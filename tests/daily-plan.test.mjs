@@ -165,3 +165,35 @@ test('an account plan respects the daily review limit across tracks, unique rati
   assert.equal(first(1).kind,'review')
   assert.equal(reviews.due,25)
 })
+
+test('both limits include activity in other enrolled courses, across time zones and an offline retry',()=>{
+  const {settings,studio} = fixture()
+  settings.dailyMinutes = 10
+  settings.languageGoals = [{language:'ja',dailyMinutes:15},{language:'zh',dailyMinutes:15}]
+  studio.progress.accountKey = 'test'
+  function journal(language,courseId,minutes,learnerId='account') {
+    const owner = {language,courseId,learnerId}
+    const active = {...envelope,...owner,type:'active',durationMs:minutes*60000,occurredAt:now-hour,sequence:1,eventId:'a'}
+    return {baseline:{...owner,completed:[],cards:[],reviewCount:0},events:[active,active]}
+  }
+  const main = journal('ja','ja-aobane',0.5)
+  const extra = journal('ja','ja-harbour',0.5)
+  const zh = journal('zh','zh-lantern',7)
+  const otherCourses = [extra,zh,journal('zh','other',10,'somebody')]
+  const plan = () => dailyPlan(studio,now,{...main,otherCourses})
+  assert.equal(plan().active,1)
+  assert.equal(plan().goal,5)
+  assert.equal(plan().sharedActive,8)
+  assert.equal(plan().remaining,2)
+  assert.equal(fitPlan(plan().items,plan().remaining).planned,2)
+  const before = plan()
+  for (const source of [main,...otherCourses]) source.events.pop()
+  otherCourses.reverse()
+  assert.deepEqual(plan(),before)
+  otherCourses.push(journal('zh','zh-river',2))
+  assert.equal(plan().remaining,0)
+  settings.timeZone = 'UTC'
+  assert.equal(plan().remaining,5)
+  assert.equal(plan().sharedActive,0)
+  assert.equal(dailyPlan(studio,now+7*24*hour,{...main,otherCourses}).remaining,5)
+})

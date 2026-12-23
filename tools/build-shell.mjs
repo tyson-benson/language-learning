@@ -66,6 +66,7 @@ const split = await build({
     guide:'dist/shell/shared/word-guide.js', study:'dist/shell/study.js', practice:'dist/shell/practice/practice.js',
     shelf:'dist/shell/shelf/shelf.js', reader:'dist/shell/reader/mount.js',
     learner:'dist/shell/learner/panel.js', tools:'dist/shell/tools.js', insights:'dist/shell/insights/insights.js',
+    dictionary:'dist/shell/dictionary/mount.js',
     ...offline && {travel:'dist/shell/travel/panel.js'}
   }
 })
@@ -99,6 +100,7 @@ const practice = await save('practice', await classic('Practice',modules.get('pr
 const shelf = await save('shelf', await classic('Shelf',modules.get('shelf.js')),14000)
 const reader = await save('reader', await classic('Reader',modules.get('reader.js')),6000)
 const tools = await save('tools', await classic('Tools',modules.get('tools.js')),24000)
+const dictionary = await save('dictionary', await classic('Dictionary',modules.get('dictionary.js')),14000)
 const insights = await save('insights', await classic('Insights',modules.get('insights.js')),12000)
 const learner = await save('learner', await classic('Learner',modules.get('learner.js')),19000)
 // The course verifier has no Angular dependencies and stays out of profile editing.
@@ -115,7 +117,7 @@ if (offline) {
   const serviceWorker = await build({...options, entryPoints:['dist/shell/travel/worker.js'],format:'iife'})
   downloads.worker = await save('travel-worker',serviceWorker.outputFiles[0].contents,5000)
 }
-const attributes = Object.entries({dashboard, player, guide, study, practice, shelf, reader, learner, tools, insights, verification, revision, ...identity, ...downloads})
+const attributes = Object.entries({dashboard, player, guide, study, practice, shelf, reader, learner, tools, insights, dictionary, verification, revision, ...identity, ...downloads})
   .map(([name,value])=>`data-${name}="${value}"`).join(' ')
 let site = html.replace(marker, `<script id="learning-shell" src="${bridge}" ${attributes} defer></script>`)
 if (journal) {

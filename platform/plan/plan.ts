@@ -47,7 +47,7 @@ export class DailyPlanComponent {
 
   async ngOnInit() {
     const studio = this.studio()
-    const history = await studio.progress.evidence?.().catch(() => undefined)
+    const history = await studio.progress.evidence?.('enrolled').catch(() => undefined)
     let limit = 0
     if (studio.progress.accountKey) {
       const key = reviewLimitKey(studio)
@@ -55,7 +55,7 @@ export class DailyPlanComponent {
     }
     const model = dailyPlan(studio, Date.now(), history, limit)
     const previous = choices.get(studio)
-    this.scope = JSON.stringify([studio.progress.accountKey ?? history?.baseline.learnerId, studio.reader.course.id, model.track.id, model.today])
+    this.scope = JSON.stringify([studio.progress.accountKey ?? history?.baseline.learnerId, studio.reader.course.id, model.track.id, model.today, model.zone])
     if (previous?.scope === this.scope) this.edits.set(previous.edits)
     this.model.set(model)
   }

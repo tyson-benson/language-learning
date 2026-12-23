@@ -13,6 +13,11 @@ type Skill = {label: string; independent: number; supported: number; missed: num
 type Gap = {session: Session; skill: string; at: number}
 const ratings = () => ({good:0, hard:0, again:0, count:0})
 
+export function curriculumMinutes(time:string) {
+  const match = /^(?:(\d+) h\s*)?(?:(\d+) min)?$/.exec(time)
+  return Number(match?.[1] ?? 0) * 60 + Number(match?.[2] ?? 0)
+}
+
 /** Scope replay to a single journal. A course view includes reference exercises,
  * even if their source session is unknown. Narrower views require a known session.
  * Windows are elapsed time. Changing zone can regroup study days, never grades. */
@@ -146,7 +151,8 @@ export function studyInsights(source: StudyEvidence, sessions: readonly Session[
   const next = [...gaps.values()].sort((a,b) => priority.get(a.skill)! - priority.get(b.skill)! || b.at-a.at)[0]
   // A prior completion cannot qualify a fresh try in an unfinished run.
   const independent = successes.filter(e => e.occurredAt <= (completedAt.get(e.sessionId) ?? -1))
-  return {current, previous, earlier, skills:rows, next, help, audio, bookmarked:chapters.size > 0,
+  const estimated = [...finished].reduce((n,id)=>n + curriculumMinutes(known.get(id)?.time ?? ''),0)
+  return {studied, estimated, current, previous, earlier, skills:rows, next, help, audio, bookmarked:chapters.size > 0,
     independent, finished, listening,
     activeMs, activeToday, ratedToday, measured, completedToday, studyDays:studied.size, sessions:finished.size}
 }

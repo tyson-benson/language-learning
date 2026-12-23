@@ -81,6 +81,34 @@ export function journalFixture(webOrigin,apiOrigin) {
 
 // Share only the simulated account. The two browsers never share cookies,
 // IndexedDB, course snapshots or injected player state.
+// Seed a previously synced course in this disposable browser. The staging
+// catalogue only publishes Japanese, so no made-up course reaches its API.
+async function secondLanguage(page) {
+  await page.evaluate(async()=>{
+    const db = await new Promise((resolve,reject)=>{
+      const request = indexedDB.open('language-learning.activity-sync.v1',1)
+      request.onsuccess = ()=>resolve(request.result)
+      request.onerror = ()=>reject(request.error)
+    })
+    const tx = db.transaction(['heads','events'],'readwrite')
+    db.close()
+    const scope = {learnerId:'first',language:'zh',courseId:'zh-lantern'}
+    const device = 'reader-test'
+    const key = JSON.stringify([scope.learnerId,scope.language,scope.courseId,device])
+    const event = {...scope,deviceId:device,version:1,revision:'fixture',sessionId:'B01-E01-S001',
+      type:'active',durationMs:60000,sequence:1,eventId:'one',occurredAt:Date.now()}
+    tx.objectStore('events').add({key,position:0,event})
+    // A delayed acknowledgement can temporarily leave the same event queued.
+    tx.objectStore('heads').add({revision:1,after:1,value:{
+      scope,device,generation:1,lastSync:Date.now(),queue:new Map([[event.eventId,event]])
+    }},key)
+    await new Promise((resolve,reject)=>{
+      tx.oncomplete = resolve
+      tx.onabort = ()=>reject(tx.error)
+    })
+  })
+}
+
 export async function checkAccountStudy({browser,phone,serve,html,webOrigin,apiOrigin,legacy}) {
   const {connect,exchange,sync,faults} = journalFixture(webOrigin,apiOrigin)
   const original = connect('previous')
@@ -151,8 +179,11 @@ export async function checkAccountStudy({browser,phone,serve,html,webOrigin,apiO
         const learn = lesson.locator('studio-learn')
         await button(learn,'My words').waitFor()
         assert.equal(await button(learn,'Conversations').count(),0)
+        await secondLanguage(page)
         await press(button(learn,'Today’s plan'))
         const plan = lesson.getByRole('dialog',{name:'Today’s plan'})
+        await press(plan.locator('summary').filter({hasText:'All languages'}))
+        await plan.getByText(/Chinese .*1 min logged/).waitFor()
         await press(button(plan,'5 min'))
         await plan.getByRole('status').filter({hasText:/About [1-5] min/}).waitFor()
         assert.equal(await plan.locator('[data-kind="review"]').count(),0,'The graded card is no longer due')
@@ -166,6 +197,15 @@ export async function checkAccountStudy({browser,phone,serve,html,webOrigin,apiO
         await insights.getByText(/Transcripts 1 · Hints 0/).waitFor()
         await press(button(insights,'90 days'))
         await insights.getByText(/in the last 90 days/).first().waitFor()
+        const scope = insights.getByRole('combobox',{name:'Report scope'})
+        await scope.selectOption('all')
+        await insights.getByRole('heading',{name:'Chinese · 1 course'}).waitFor()
+        await insights.getByText(/Some enrolled courses/).waitFor()
+        await scope.selectOption('language')
+        await insights.getByRole('heading',{name:'Japanese · 1 course'}).waitFor()
+        assert.doesNotMatch(await insights.innerText(),/Chinese/)
+        await scope.selectOption('course')
+        await insights.getByText('1 of 1 recalled',{exact:true}).waitFor()
         await press(button(insights,'Close'))
       }
       if (!first) {

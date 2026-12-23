@@ -2,6 +2,8 @@
 p{font-size:14px;line-height:1.5}
 p+p{margin-top:4px}
 button{min-height:44px;color:var(--teal);padding:5px;border-radius:10px;font-size:15px}
+summary{cursor:pointer;min-height:44px;padding:12px 0;font-weight:700;color:var(--teal)}
+details[open]{padding-bottom:8px;border-bottom:1px solid var(--line)}
 button:hover{background:var(--tint)}
 [role=group]{display:flex;gap:4px;padding:4px;background:#e6edef;border-radius:14px;margin:14px 0 4px}
 [role=group] button{flex:1 0 auto;color:var(--ink);line-height:1.3}

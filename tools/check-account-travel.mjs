@@ -89,9 +89,11 @@ try {
   const button = (host,name)=>host.getByRole('button',{name,exact:true})
   async function visit(device,disconnected,exercise,learnerId='first') {
     offline = disconnected
+    const mobile = device==='personal'
     const context = await chromium.launchPersistentContext(join(root,device),{
       executablePath:process.env.CHROMIUM_PATH,args:['--ignore-certificate-errors-spki-list='+pin],
-      serviceWorkers:'allow',offline,reducedMotion:'reduce',isMobile:true,hasTouch:true,viewport:{width:390,height:844}
+      serviceWorkers:'allow',offline,reducedMotion:'reduce',isMobile:mobile,hasTouch:mobile,
+      viewport:mobile?{width:390,height:844}:{width:1280,height:900}
     })
     context.setDefaultTimeout(15000)
     context.on('weberror',e=>errors.push(e.error().message))
@@ -201,6 +203,7 @@ try {
     await status.filter({hasText:'Account study · Synced'}).waitFor()
     await button(lesson.locator('studio-learn'),'Downloads').click()
     const packs = lesson.getByRole('dialog',{name:'Downloads',exact:true})
+    await packs.getByRole('combobox',{name:'Download selection'}).waitFor()
     await button(packs,'Download Meet Ren').click()
     const failure = packs.getByRole('alert')
     await packs.locator('.ready,[role=alert]').first().waitFor({timeout:60_000})
@@ -281,6 +284,7 @@ try {
     assert.equal(notebooks.get('first:ja')?.size,2,'One saved encounter and one annotation')
     assert.ok(!saved.some(e=>e.type==='checkpoint' && e.sessionId==='B01-E01-S009'))
     assert.deepEqual(uploads,saved.map(e=>e.eventId),'Each queued event must be sent once')
+    assert.equal(new Set(uploads).size,uploads.length,'A reconnect replayed an event')
     await button(dashboard,'Learner profile').click()
     await button(page,'Sign out').click()
     await button(page,'Sign in').waitFor()
@@ -307,17 +311,25 @@ try {
     await button(lesson.locator('studio-learn'),'Study insights').click()
     await lesson.locator('studio-insights .listening').filter({hasText:/Play a Japanese line/}).waitFor()
   },'second')
-  await visit('replacement',false,async ({page,resume,lesson,status})=>{
+  await visit('replacement',false,async ({page,context,resume,lesson,status})=>{
     await signIn(page,false)
     await resume.waitFor()
     await status.filter({hasText:'Account study · Synced'}).waitFor()
     await notebook(lesson)
     assert.equal(await tools(lesson),firstStep,'Both browsers should recommend the same first step')
+    const received = await events()
+    offline = true
+    await context.setOffline(true)
+    await status.filter({hasText:'Account study · Offline'}).waitFor()
+    offline = false
+    await context.setOffline(false)
+    await status.filter({hasText:'Account study · Synced'}).waitFor()
+    assert.deepEqual(await events(),received,'Desktop reconnect must not replay restored activity')
   })
   await visit('replacement',false,signedOut)
   assert.deepEqual(uploads,(await events()).map(e=>e.eventId))
   assert.deepEqual(errors,[])
-  console.log('Remembered sign-in survived two offline Chromium restarts. Downloaded audio, My words, tags, notes, the daily plan and listening insights were restored on another device. Queued progress synced once. Sign-out and shared-device isolation passed.')
+  console.log('Remembered sign-in survived two offline Chromium restarts. Downloaded audio, My words, tags, notes, the daily plan and listening insights were restored in a desktop browser. Queued progress synced once. Sign-out and shared-device isolation passed.')
 } finally {
   server?.close()
   server?.closeAllConnections()

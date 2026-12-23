@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os'
 import {dirname, join} from 'node:path'
 import {buildSite} from '../infra/build-site.cjs'
 import {validateManifest} from '../platform/travel/store.ts'
-import {filesFor} from '../platform/travel/contract.ts'
+import {filesFor, selections} from '../platform/travel/contract.ts'
 import {writeTravelManifest} from '../tools/travel-manifest.mjs'
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
@@ -38,14 +38,25 @@ function fixture(t, mediaBase) {
                    slides:[{file:'ticket.webp'},{file:'../meet-ren/ren.webp'}]}]},
       {id:'club-chat', short:true, path:'audio/', artPath:'', chapters:[{file:'chat.mp3', slides:[{file:'cafe.webp'}]}]}
     ]
+    const sessions = new Map()
+    for (const [i,lesson] of lessons.entries()) {
+      lesson.sessionId = 's'+i
+      sessions.set(lesson.sessionId,{episodeId:i===2?'B01-E02':'B01-E01',moduleId:'B01'})
+    }
     const CourseReader = {
+      sessions,
+      courseMap:{
+        episodes:new Map([['B01-E01',{title:'The station'}],['B01-E02',{title:'The sign'}]]),
+        byId:new Map([['B01',{track:0,band:0,arcId:'A1',module:{title:'A bus'}}]]),
+        paths:[[{arcs:[{id:'A1',title:'Arrival'}]}]]
+      },
       recordings:{intro:{}}, audioLessons:new Map(lessons.map(lesson=>[lesson.id,lesson])),
       GuideData:{lines:new Map([['word',{audio:{file:'lessons/meet-ren/practice.mp3?v=2'},
         pronunciations:{0:['audio/pronunciation.mp3',0,1]}}]])}
     }
   `)
   for (const file of [
-    'studio-0123456789abcdef.js', 'travel-worker-0123456789abcdef.js', 'staticwebapp.config.json',
+    'studio-0123456789abcdef.js', 'dictionary-0123456789abcdef.js', 'travel-worker-0123456789abcdef.js', 'staticwebapp.config.json',
     root+'License.txt', root+'font.woff', root+'packages/B01-E01-S009.js', root+'cafe.webp',
     root+'audio/intro.mp3', root+'audio/pronunciation.mp3', root+'audio/chat.mp3',
     ren+'welcome.mp3', ren+'clear.mp3', ren+'practice.mp3', ren+'meet.webp', ren+'ren.webp', ren+'desk.webp',
@@ -68,6 +79,13 @@ test('travel revision pins final bytes, shared dependencies and each lesson’s 
   assert.deepEqual(manifest.lessons.map(({id,title})=>[id,title]),[
     ['meet-ren','Meet Ren'],['badge-mix-up','The badge mix-up'],['five-vowels','Five vowels']
   ])
+  assert.deepEqual(selections(manifest.lessons),[
+    {title:'Episode · B01-E01 · The station',packs:['meet-ren','badge-mix-up']},
+    {title:'Episode · B01-E02 · The sign',packs:['five-vowels']},
+    {title:'Module · B01 · A bus',packs:['meet-ren','badge-mix-up','five-vowels']},
+    {title:'Story arc · A1 · Arrival',packs:['meet-ren','badge-mix-up','five-vowels']}
+  ])
+  assert.ok(filesFor(manifest,['meet-ren']).some(file=>file.path==='dictionary-0123456789abcdef.js'))
   assert.equal(revision,sha(JSON.stringify([manifest.lessons,assets])))
   await validateManifest(manifest)
   const paths = assets.map(a=>a.path)
@@ -79,7 +97,7 @@ test('travel revision pins final bytes, shared dependencies and each lesson’s 
     assert.equal(asset.bytes,data.length)
     assert.equal(asset.sha256,sha(data))
   }
-  const shared = ['index.html','catalog.js','studio-0123456789abcdef.js',root+'reader.js',root+'style.css',
+  const shared = ['index.html','catalog.js','dictionary-0123456789abcdef.js','studio-0123456789abcdef.js',root+'reader.js',root+'style.css',
     root+'font.woff',root+'packages/B01-E01-S009.js',root+'cafe.webp',root+'audio/intro.mp3',
     root+'audio/pronunciation.mp3',root+'audio/chat.mp3',ren+'meet.webp',badge+'clue.webp',
     ren+'ren.webp',ren+'practice.mp3',vowels+'ticket.webp']

@@ -2,6 +2,7 @@ import {Component, ElementRef, Injector, afterNextRender, inject, input, signal,
 import {STUDIO} from '../dashboard/dashboard.ts'
 import {StudioIcon} from '../shared/icon.ts'
 import type {Rating, ReviewApi, ReviewCard} from './model.ts'
+import {skillReview} from './skills.ts'
 import {ReviewRun} from './run.ts'
 import {limits, reviewLimitKey} from './preference.ts'
 
@@ -18,6 +19,11 @@ import {limits, reviewLimitKey} from './preference.ts'
     .pace .small{flex-basis:100%}
     .pause{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;align-items:center}
     .pause .link{min-height:44px}
+    .skills{margin-top:16px}
+    .skills summary,.skills .link{cursor:pointer;min-height:44px;font-weight:700;color:var(--teal);overflow-wrap:anywhere}
+    .skills summary{padding:12px 0}
+    .skills li{padding:10px 0;border-bottom:1px solid var(--line)}
+    .skills ul{padding:0;list-style:none}
     .held{padding:10px 14px;background:var(--tint);border-radius:12px;margin-bottom:14px}
   `]
 })
@@ -42,6 +48,31 @@ export class ReviewComponent {
   retry?: ReviewCard
   retryShown = false
   readonly names = ['Again','Hard','Good']
+
+  readonly canReviewSkills = !!this.progress.evidence
+  readonly skills = signal<ReturnType<typeof skillReview> | null | undefined>(undefined)
+  private request = 0
+
+  async loadSkills(open: boolean) {
+    const request = ++this.request
+    this.skills.set(undefined)
+    if (!open) return
+    try {
+      const history = await this.progress.evidence?.()
+      if (request !== this.request) return
+      const {reader} = this.studio
+      if (!history || history.baseline.courseId !== reader.course.id || history.baseline.language !== reader.course.language) {
+        this.skills.set(null)
+        return
+      }
+      const sessions = reader.tracks.flatMap(t => reader.sessions(t.id))
+      this.skills.set(skillReview(history,sessions,Date.now()))
+    } catch {
+      if (request === this.request) this.skills.set(null)
+    }
+  }
+
+  practise(id: string) { this.studio.practice(id) }
 
   constructor() {
     if (!this.progress.openTool) return

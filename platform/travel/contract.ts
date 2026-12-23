@@ -3,7 +3,24 @@ export interface Recording {
   id: Lesson
   title: string
   path: string
+  // Earlier editions predate the episode, module and story arc selectors.
+  groups?: [string, string, string]
 }
+
+export function selections(lessons: Recording[]) {
+  return ['Episode','Module','Story arc'].flatMap((label,index) => {
+    const groups = new Map<string, Lesson[]>()
+    for (const lesson of lessons) {
+      const group = lesson.groups?.[index]
+      if (!group) continue
+      const list = groups.get(group) ?? []
+      list.push(lesson.id)
+      groups.set(group, list)
+    }
+    return Array.from(groups, ([name,packs]) => ({title:label+' · '+name, packs}))
+  })
+}
+
 export interface Asset {
   path: string
   url: string

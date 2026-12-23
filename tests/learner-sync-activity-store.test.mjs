@@ -115,3 +115,42 @@ test('independent native and guest queues can both resume for the same enrolled 
   assert.deepEqual(await pendingDevices(scope,factory),[device,'reader-123'])
   assert.deepEqual(await pendingDevices(other,factory),['reader-456'])
 })
+
+test('only current, enrolled, synced account readers contribute to multi-course totals',async t=>{
+  const {IDBFactory,IDBKeyRange} = await import('fake-indexeddb')
+  const {enrolledEvidence} = await import('../platform/sync/activity.ts')
+  const factory = new IDBFactory()
+  const prior = globalThis.IDBKeyRange
+  globalThis.IDBKeyRange = IDBKeyRange
+  t.after(()=>{ globalThis.IDBKeyRange = prior })
+  const session = new AbortController()
+  async function seed(language,device,changes={},learnerId=scope.learnerId) {
+    const owner = {language,learnerId,courseId:language+'-demo'}
+    const state = {...journal(owner,device,2),lastSync:10,...changes}
+    if (!state.retired) {
+      const item = {...event(1),...owner,deviceId:device}
+      state.confirmed.set(item.eventId,item)
+      state.receiptIds.push(item.eventId)
+      const next = {...item,eventId:'queued',sequence:2,type:'active',durationMs:45000}
+      state.queue.set(next.eventId,next)
+    }
+    await activityStore(owner,device,factory).write(0,state)
+  }
+  await seed('ja','reader-a')
+  await seed('zh','reader-b')
+  await seed('zh','reader-c',{},'other')
+  await seed('de','reader-d',{generation:1})
+  await seed('es','reader-e',{lastSync:undefined})
+  await seed('fr','reader-f',{retired:true,lastSync:undefined})
+  await seed('ko','reader-g')
+  await seed('it','guest')
+  const list = ['ja','de','zh','es','fr','it'].map(language=>({language,course:language+'-demo',resume:null}))
+  const read = ()=>enrolledEvidence(scope,2,list,session.signal,factory)
+  const data = await read()
+  assert.deepEqual(data.unavailable,['de','es','fr','it'])
+  assert.deepEqual(data.otherCourses.map(c=>c.baseline.language),['ja','zh'])
+  assert.deepEqual(data.otherCourses[1].events.map(e=>e.type),['complete','active'])
+  assert.ok(data.otherCourses.every(c=>c.baseline.learnerId===scope.learnerId))
+  session.abort()
+  await assert.rejects(read(),{name:'AbortError'})
+})

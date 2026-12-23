@@ -33,9 +33,10 @@ export interface ProgressService {
   downloads?(): void
   openTool?(tool: StudyTool): void
   preferences?(): import('./evidence.ts').StudyPreferences
-  evidence?(): Promise<import('./evidence.ts').StudyEvidence | undefined>
+  evidence?(scope?: 'enrolled'): Promise<import('./evidence.ts').StudyEvidence | undefined>
   wordAudio?(): {
-    play(model: string, slot: number, done: (error: boolean) => void, slow?: boolean): void
+    play(model: string, slot: number, done: (error: boolean) => void, slow?: boolean,
+         expected?: import('./dictionary/contract.ts').Encounter): void
     close(): void
   }
   conversationClip?(id: string): string | undefined
