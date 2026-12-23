@@ -166,7 +166,12 @@ try {
     } else {
       assert.equal(await row.locator('textarea').inputValue(),note)
       assert.equal(await row.getByLabel(/Tags/).inputValue(),'travel, station')
+      await row.locator('textarea').fill('Unsaved note')
+      await book.getByRole('searchbox').fill('no such entry')
+      await row.waitFor({state:'detached'})
       await book.getByRole('searchbox').fill('station afternoon')
+      await row.locator('summary').click()
+      assert.equal(await row.locator('textarea').inputValue(),'Unsaved note')
       await row.locator('summary').waitFor()
     }
     assert.ok(await book.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Narrow notebook overflow')

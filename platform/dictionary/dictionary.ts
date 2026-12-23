@@ -16,11 +16,14 @@ export class DictionaryComponent implements OnInit, OnDestroy {
   readonly account = computed(()=>!!this.studio().progress.accountKey || this.studio().sync.status()==='account')
   readonly collisions = signal<ReturnType<typeof conflicts>>([])
   readonly words = signal<SavedWord[]>([])
+  // Keep unsaved text in this dialog only. A background pull may replace
+  // the synced item, but only a deliberate choice can replace a draft.
+  readonly drafts = signal(new Map<string,{notes:string; tags:string; base:string|null; archived:boolean}>())
   readonly query = signal('')
   readonly archived = signal(false)
   readonly savedCount = computed(()=>this.words().filter(item=>!item.archived).length)
   readonly matches = computed(()=>this.words().filter(item=>
-    item.archived===this.archived() && includesWord(item,this.query())))
+    (this.drafts().get(item.senseId)?.archived ?? item.archived)===this.archived() && includesWord(item,this.query())))
   readonly error = signal('')
   readonly notice = signal('')
   readonly playing = signal<{source: Source; action: string} | undefined>(undefined)
@@ -80,6 +83,22 @@ export class DictionaryComponent implements OnInit, OnDestroy {
     this.notice.set('')
   }
 
+  edit(item: SavedWord, notes:string, tags:string) {
+    if (!this.account()) return
+    const edits = new Map(this.drafts())
+    const current = edits.get(item.senseId)
+    if (notes===item.personal.notes && tags===item.personal.tags.join(', ')) edits.delete(item.senseId)
+    else edits.set(item.senseId,{notes,tags,base:current ? current.base : item.personal.revision,
+      archived:current?.archived ?? item.archived})
+    this.drafts.set(edits)
+    this.notice.set('')
+  }
+
+  discard(item: SavedWord) {
+    const edits = new Map(this.drafts())
+    if (edits.delete(item.senseId)) this.drafts.set(edits)
+  }
+
   save(item: SavedWord, notes: string, tags: string, move = false) {
     if (!this.store) return
     this.notice.set('')
@@ -89,6 +108,7 @@ export class DictionaryComponent implements OnInit, OnDestroy {
     }
     try {
       annotate(this.store,this.language,item,notes,tags,move ? !item.archived : item.archived)
+      this.discard(item)
       this.stop()
       this.refresh()
       const result = move ? item.archived ? 'restored' : 'archived' : 'updated'

@@ -73,12 +73,26 @@
           } @else {<small>This source is no longer available.</small>}
         </div>
       }
-      <label>My notes<textarea #notes rows="2" [attr.maxlength]="account() ? 2000 : null" [value]="item.personal.notes"></textarea></label>
-      <label>Tags <small>Separate with commas</small><input #tags [value]="item.personal.tags.join(', ')"></label>
-      <div class="buttons">
-        <button type="button" class="btn" (click)="save(item,notes.value,tags.value)">Save changes</button>
-        <button type="button" class="link" (click)="save(item,notes.value,tags.value,true)">{{archived() ? 'Restore' : 'Archive'}}</button>
-      </div>
+      @let draft = drafts().get(item.senseId);
+      <label>My notes<textarea #notes rows="2" [attr.maxlength]="account() ? 2000 : null" [value]="draft?.notes ?? item.personal.notes"
+          (input)="edit(item,notes.value,tags.value)"></textarea></label>
+      <label>Tags <small>Separate with commas</small><input #tags [value]="draft?.tags ?? item.personal.tags.join(', ')"
+          (input)="edit(item,notes.value,tags.value)"></label>
+      @if (draft && (draft.base!==item.personal.revision || draft.archived!==item.archived)) {
+        <div class="conflict" role="alert">
+          <b>This word changed while you were editing.</b>
+          <p>Synced · {{item.archived ? 'Archived' : 'Saved'}}</p>
+          <p>{{item.personal.notes || 'No notes'}}</p>
+          @for (tag of item.personal.tags; track tag) {<span class="tag">{{tag}}</span>}
+          <button type="button" class="link" (click)="save(item,notes.value,tags.value)">Save my draft instead</button>
+          <button type="button" class="link" (click)="discard(item)">Discard my draft</button>
+        </div>
+      } @else {
+        <div class="buttons">
+          <button type="button" class="btn" (click)="save(item,notes.value,tags.value)">Save changes</button>
+          <button type="button" class="link" (click)="save(item,notes.value,tags.value,true)">{{archived() ? 'Restore' : 'Archive'}}</button>
+        </div>
+      }
     </div>
   </details>
 } @empty {

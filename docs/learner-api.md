@@ -1,6 +1,6 @@
 # Learner profile API v1
 
-This [isolated .NET 10 Function](../api/Learner.Api) runs separately from the static studio. Lessons, guest saves, practice recordings and the [learning journal](learning-events.md) stay on the device. Only an explicit profile save sends profile fields to the API.
+This [isolated .NET 10 Function](../api/Learner.Api) runs separately from the static studio. Lessons, guest saves and practice recordings stay on the device. Account study uses the optional journal described below. Only an explicit profile save sends profile fields to the API.
 
 **Use disposable test accounts.** In test mode a worker keeps an in-memory map of verified issuer and subject pairs to random learner IDs, profiles and revision tags. Restarting the process, scaling to zero or deploying a build clears that map. Different workers have different maps. A stale save must fail after a restart. A new GET will report a new learner ID and an empty profile. Never automatically upload a cached profile after this happens. The optional SQL store for #1291 uses the same HTTP contract. Profile access alone cannot upload study history.
 
@@ -31,12 +31,23 @@ The API uses [migration 007](../database/README.md#007--journal-worker-role).
 An absent grant or unavailable database prevents a successful exchange.
 
 `status` returns the current generation for an enrolled learner. `challenge`
-and `register` verify the device key. `push`, `pull` and `retire` require
+and `register` verify the device key. `push`, `pull`, `words` and `retire` require
 the resulting short-lived ticket in `X-Learner-Device-Ticket`. Keep it out of
 logs. Allow the staging site's exact origin, POST, Authorization, Content-Type
 and this ticket header in the CORS preflight. Verify CORS and recovery with
 disposable learners before offering sync. Turning the journal switch off
 leaves profiles available.
+
+### Personal dictionary
+
+Apply [migration 008](../database/008-words.up.sql) after 007 before publishing
+the new client. `POST /api/v1/sync/words` uses the same enrolled course,
+device ticket and `journal.sync` permission. It accepts up to eight edits
+per exchange and returns up to sixteen changed rows after the supplied
+cursor. Examples retain their source course. Notes belong to the learner,
+language and study generation. Only the latest value is stored, separately
+from the study event log. Exact retries are idempotent. A stale edit returns
+the current row so the learner can choose between versions.
 
 ## First hosted rehearsal
 

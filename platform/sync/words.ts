@@ -124,6 +124,15 @@ export function notebook(state:WordState, partition:Partition, guard:()=>void, c
         }
       } else refresh = true
     }
+    // Reverting a draft to its saved value is a successful no-op. SQL
+    // returns no new revision. Never acknowledge a later edit by mistake.
+    if (!page.more) for (const sentEdit of sent.changes) {
+      const {key,value,base} = sentEdit
+      const pending = changes.get(key)
+      if (pending?.value!==value || conflicts.has(key)) continue
+      if (rows.get(key)?.value===value) changes.delete(key)
+      else check(pending.base!==base || cursor>page.after)
+    }
     state.after = cursor
     if (refresh) notify()
     return page.more || changes.size>conflicts.size

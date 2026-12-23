@@ -253,7 +253,7 @@ exercises this protocol. Keep staging on the profile procedure.
 - A browser that has lost its key or has an older unkeyed registration
   needs a new ID. Never replace a binding or let a pre-005 writer connect.
   Maintenance reads and the test controller remain separate from browser access.
-- To suspend journal access, drain callers, retire 007 and 006 in descending order if active and run [005-devices.down.sql](005-devices.down.sql).
+- To suspend journal access, drain callers, retire 008, 007 and 006 in descending order if active and run [005-devices.down.sql](005-devices.down.sql).
   The keys and retirement records stay in place. Reapply 005 before resuming.
 
 Run `dotnet test api/Learner.Storage.Tests -c Release --filter FullyQualifiedName~DeviceBindingTests`
@@ -299,7 +299,7 @@ route, permissions or worker configuration are installed by this exercise.
 - SQL time controls expiry. Each learner may have up to 64 outstanding
   challenges and 64 active tickets. Issuance removes up to 128 expired rows.
   Expired rows grant no access even if the database is idle.
-- To suspend shared sessions, drain all workers, retire 007 if active and run
+- To suspend shared sessions, drain all workers, retire 008 and 007 in descending order if active and run
   [006-sessions.down.sql](006-sessions.down.sql). This clears temporary
   sessions and retains bindings and history. Reapply 006 before reconnecting.
   Use a new deployment ID and clear temporary sessions on any restore,
@@ -331,3 +331,19 @@ separate from profile access. No account is added by a migration.
   then retire 006 to purge tickets. The down script preserves memberships,
   independently granted rights and study data. Recheck membership before
   reapplying 006 and 007. Use a fresh deployment ID.
+
+## 008 · Personal dictionary
+
+After 007, run [008-words.up.sql](008-words.up.sql) on a single connection
+with a client that supports `GO`. The migration runs in one transaction.
+It adds `dbo.LearnerWord` and grants the existing journal role permission
+to execute `dbo.ExchangeLearnerWords`. The worker receives no direct table
+grant. Verify version 8 is active and the role can execute the procedure
+before publishing the account study client. Existing profile and progress
+clients can keep using their previous operations during this upgrade.
+
+For rollback, first restore the previous client and worker. Run
+[008-words.down.sql](008-words.down.sql) before retiring 007. It revokes the
+procedure grant and preserves saved words. Reapplying 008 restores access.
+The LocalDB role test reads a note from a second enrolled Japanese course
+and checks that direct reads and deletes are denied.

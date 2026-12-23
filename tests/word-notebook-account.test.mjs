@@ -101,3 +101,13 @@ test('conflicts expose both versions of the current language only',()=>{
   assert.equal(collision.remote.archivedAt,55)
   assert.equal(conflicts({...storage,accountWords:false},'ja').length,0)
 })
+
+test('incomplete examples never block the account upload queue',()=>{
+  const storage = book()
+  for (const invalid of [
+    {...example,word:{...example.word,note:undefined}},
+    {...example,source:{...example.source,translation:null}},
+    {...example,savedAt:0}
+  ]) assert.throws(()=>capture(storage,'ja',invalid))
+  assert.equal(storage.length,0)
+})

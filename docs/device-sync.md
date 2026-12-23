@@ -345,3 +345,17 @@ Set `LEARNER_SYNC_ROOT` to the repository root and run the API tests
 with Node 24 and .NET 10 to exercise the actual catalogue. Windows LocalDB
 also checks that a rejected batch leaves the cursor and guest summary
 unchanged before the next upload.
+
+## Check the signed-in notebook on two devices
+
+1. With a disposable enrolled account, save a word and a tagged note on
+   device A. Wait for **Synced**. On B, open the account dashboard and
+   check **My words** for the same note and example.
+2. Disconnect B, edit the note and close it. On A, change the same note
+   and let it sync. Reopen B and reconnect. Check both drafts in **My
+   words** and resolve the conflict. Reopen A and verify the chosen text.
+3. Archive on A, reconnect B and check its archive. Restore the entry.
+   Check the JSON export contains the example and note once.
+4. Sign out and use a different test account. Check that the first
+   account's words, plan and review limit are absent. Guest saves and
+   account saves remain separate.
