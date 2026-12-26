@@ -1,0 +1,36 @@
+{
+  "id": "B06-E02-S001",
+  "kind": "sequence",
+  "title": "Twenty-six or twenty-seven?",
+  "goal": "Check a boot size and ask permission to try it on.",
+  "topics": [
+    "numbers",
+    "clothes",
+    "requests",
+    "clarification"
+  ],
+  "way": "B06-2",
+  "audio": {
+    "id": "twenty-six-or-twenty-seven",
+    "track": "core",
+    "title": "Twenty-six or twenty-seven?",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/twenty-six-or-twenty-seven/",
+    "invitation": "Which size does the owner offer first?",
+    "finish": "Try another size.",
+    "cast": "The rental owner and Ren as Tanaka",
+    "guidance": "Follow Ellie and Tom’s cues",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "hire.rack"
+  }
+}

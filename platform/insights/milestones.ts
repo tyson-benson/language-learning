@@ -500,6 +500,76 @@ const museum = sequence(
     'confirm the day, hour and meeting point for a museum visit'
   ]
 )
+const snowboard = sequence(
+  ['find a snowboard package sign', 'read which item a rental tag lists separately'],
+  ['match a spoken list of gear to a picture', 'hear which pair comes with a rental'],
+  [
+    'ask about a package and check an extra item',
+    'explain which gear is included and which is separate',
+    'check about boots with a friend and a rental clerk'
+  ],
+  [
+    'invite someone to go snowboarding together',
+    'ask to hire a snowboard and check what comes with it',
+    'check whether boots and gloves are included'
+  ]
+)
+const sizes = sequence(
+  ['find a boot size on a rack labelled in kanji', 'recognise a polite request to try on a jacket'],
+  ['pick out the size the owner recommends first', 'hear a request to try on the 27 cm boots'],
+  [
+    'check a boot size and ask for the pair I want',
+    'correct a size and show a customer where to try it on',
+    'ask to try on a jacket with a friend and in a shop'
+  ],
+  [
+    'list two boot sizes and suggest the smaller one first',
+    'ask for the 26 cm boots and request a fitting',
+    'ask permission to try on the 27 cm pair'
+  ]
+)
+const fit = sequence(
+  ['match a board’s length to its size label', 'recognise a note about a perfect fit'],
+  ['hear which colour is left in a given size', 'recognise a request for a smaller pair'],
+  [
+    'ask to see another pair of boots that might fit better',
+    'compare two pairs and describe a perfect fit',
+    'ask a friend and a shop owner for bigger boots'
+  ],
+  [
+    'say the boots are tight and ask for a larger pair',
+    'ask to see the black ones without naming the item again',
+    'explain why I prefer the second pair of boots'
+  ]
+)
+const deadline = sequence(
+  ['find the cheaper rental from price notes', 'check a holiday rate against my budget'],
+  ['hear a morning rental price and deadline', 'correct a return time after hearing a full-day offer'],
+  [
+    'say I’d like to use the gear in the afternoon too',
+    'quote a full-day rental and give the return deadline',
+    'check a return deadline with a friend and a shop owner'
+  ],
+  [
+    'ask a package price and give the morning rate',
+    'give two customers their different return deadlines',
+    'check and confirm a five o’clock return'
+  ]
+)
+const bikes = sequence(
+  ['choose a bike within budget from a new rate card', 'compare return rules at two desks'],
+  ['hear the hourly rate and deadline for a bike', 'work out how long I have after a deadline changes'],
+  [
+    'change bikes and explain which is easier to ride',
+    'check a rental price and deadline and pass them on',
+    'compare bikes for a friend and a clerk'
+  ],
+  [
+    'explain that a saddle is high and ask to switch bikes',
+    'state and confirm an earlier return time',
+    'recall the cost and deadline for a bike and tell a friend'
+  ]
+)
 const sequences = new Map([
   ['B01-E01-S009',badge],['B01-E05-S001',routes],['B02-E01-S001',checkIn],
   ['B02-E02-S001',keys],['B02-E03-S001',room],['B02-E04-S001',bath],['B02-E05-S001',hostel],
@@ -508,7 +578,9 @@ const sequences = new Map([
   ['B04-E01-S001',lake],['B04-E02-S001',weekend],['B04-E03-S001',outing],
   ['B04-E04-S001',bridge],['B04-E05-S001',coast],
   ['B05-E01-S001',morning],['B05-E02-S001',poster],['B05-E03-S001',invitation],
-  ['B05-E04-S001',call],['B05-E05-S001',museum]
+  ['B05-E04-S001',call],['B05-E05-S001',museum],
+  ['B06-E01-S001',snowboard],['B06-E02-S001',sizes],['B06-E03-S001',fit],
+  ['B06-E04-S001',deadline],['B06-E05-S001',bikes]
 ])
 
 function prompt(event: Extract<LearningEvent, {type:'attempt'}>, vowels: Set<string>): [Skill, string] | undefined {

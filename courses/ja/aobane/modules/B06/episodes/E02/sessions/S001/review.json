@@ -1,0 +1,17 @@
+[
+  {
+    "id": "R001",
+    "prompt": "Say “Sorry” and politely check whether you heard twenty-seven centimetres.",
+    "line": 2
+  },
+  {
+    "id": "R002",
+    "prompt": "Ask for the twenty-six centimetre pair politely.",
+    "line": 4
+  },
+  {
+    "id": "R003",
+    "prompt": "At the fitting bench, ask the owner if you may try this on.",
+    "line": 5
+  }
+]

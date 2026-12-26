@@ -1,0 +1,309 @@
+{
+  "lines": [
+    {
+      "clip": "ride-blue",
+      "speaker": "nao",
+      "ja": "青い自転車はどうですか。",
+      "reading": "あおいじてんしゃはどうですか。",
+      "roman": "Aoi jitensha wa dō desu ka.",
+      "en": "How’s the blue bike?"
+    },
+    {
+      "clip": "ride-high",
+      "speaker": "ren",
+      "ja": "サドルが少し高いです。",
+      "reading": "さどるがすこしたかいです。",
+      "roman": "Sadoru ga sukoshi takai desu.",
+      "en": "The saddle is a little high."
+    },
+    {
+      "clip": "ride-switch",
+      "speaker": "ren",
+      "ja": "赤い自転車に替えてもいいですか。",
+      "reading": "あかいじてんしゃにかえてもいいですか。",
+      "roman": "Akai jitensha ni kaete mo ii desu ka.",
+      "en": "May I switch to the red bike?"
+    },
+    {
+      "clip": "ride-try",
+      "speaker": "nao",
+      "ja": "はい、乗ってみてください。",
+      "reading": "はい、のってみてください。",
+      "roman": "Hai, notte mite kudasai.",
+      "en": "Sure. Give it a try."
+    },
+    {
+      "clip": "ride-easy",
+      "speaker": "ren",
+      "ja": "こっちのほうが乗りやすいです。",
+      "reading": "こっちのほうがのりやすいです。",
+      "roman": "Kotchi no hō ga noriyasui desu.",
+      "en": "This one is easier to ride."
+    },
+    {
+      "clip": "ride-time",
+      "speaker": "nao",
+      "ja": "赤は一時間で八百円です。",
+      "reading": "あかはいちじかんではっぴゃくえんです。",
+      "roman": "Aka wa ichijikan de happyaku en desu.",
+      "en": "The red one is eight hundred yen for an hour."
+    },
+    {
+      "clip": "ride-end",
+      "speaker": "nao",
+      "ja": "四時までに返してください。",
+      "reading": "よじまでにかえしてください。",
+      "roman": "Yoji made ni kaeshite kudasai.",
+      "en": "Please return it by four."
+    },
+    {
+      "clip": "ride-check",
+      "speaker": "ren",
+      "ja": "八百円で、四時までに返すんですね。",
+      "reading": "はっぴゃくえんで、よじまでにかえすんですね。",
+      "roman": "Happyaku en de, yoji made ni kaesu n desu ne.",
+      "en": "Eight hundred yen, and I return it by four, right?"
+    },
+    {
+      "clip": "ride-relay",
+      "speaker": "ren",
+      "ja": "八百円だよ。四時までに返そう。",
+      "reading": "はっぴゃくえんだよ。よじまでにかえそう。",
+      "roman": "Happyaku en da yo. Yoji made ni kaesō.",
+      "en": "It’s eight hundred yen. Let’s take it back by four."
+    },
+    {
+      "clip": "ride-friend",
+      "speaker": "ren",
+      "ja": "こっちのほうが乗りやすいよ。",
+      "reading": "こっちのほうがのりやすいよ。",
+      "roman": "Kotchi no hō ga noriyasui yo.",
+      "en": "This one’s easier to ride."
+    },
+    {
+      "clip": "ride-change",
+      "speaker": "nao",
+      "ja": "今日は三時半までです。",
+      "reading": "きょうはさんじはんまでです。",
+      "roman": "Kyō wa sanji han made desu.",
+      "en": "Today it’s only until three thirty."
+    },
+    {
+      "clip": "ride-early",
+      "speaker": "ren",
+      "ja": "三時半までに返すんですね。",
+      "reading": "さんじはんまでにかえすんですね。",
+      "roman": "Sanji han made ni kaesu n desu ne.",
+      "en": "I need to return it by three thirty, right?"
+    }
+  ],
+  "stamp": "Bike hire",
+  "finishTitle": "A ride by the lake",
+  "finishTopics": [
+    "comparison",
+    "requests",
+    "money",
+    "hours",
+    "adjectives"
+  ],
+  "ending": "In the lakeside rehearsal you chose the smaller red bike for 800 yen and agreed to return it by four. The next morning in room 203, you can hardly see the rooftops. Someone downstairs turns up the radio.",
+  "steps": [
+    {
+      "id": "A001",
+      "title": "A new rate card",
+      "prompt": "A second rental stand has a different hourly price list. You have 900 yen for one hour. Which colour can you afford here?",
+      "slip": [
+        "赤",
+        "1,000円",
+        "青",
+        "800円"
+      ],
+      "options": [
+        "Blue only",
+        "Red only",
+        "Either colour"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "赤 is red. Read the price beside it on this card.",
+        "Compare the two prices with 900円. One of them is too high."
+      ],
+      "feedback": "青 is blue and 赤 is red. This stand charges 800円 for blue and 1,000円 for red, so only blue is within budget.",
+      "way": "B06-5"
+    },
+    {
+      "id": "A002",
+      "title": "Two return slips",
+      "prompt": "Two rental desks have different return rules. You can bring your bike back at 3.45 pm. Which desk gives you enough time?",
+      "slip": [
+        "A",
+        "返却 3時半",
+        "B",
+        "返却 4時"
+      ],
+      "options": [
+        "The first desk",
+        "Both desks",
+        "The second desk"
+      ],
+      "answer": 2,
+      "hints": [
+        "3時半 is half past three. How does that compare with 3.45?",
+        "One of the desks needs its bike back before you arrive. Check 半.",
+        ""
+      ],
+      "feedback": "返却 means return. Desk A needs the bike back by 3.30 pm. Desk B gives you until four, leaving fifteen minutes to spare.",
+      "way": "B06-5"
+    },
+    {
+      "id": "A003",
+      "title": "Back at the lake",
+      "prompt": "It’s three in the afternoon. Listen to the original offer for the red bike. Which reminder matches the price and deadline?",
+      "clips": [
+        "ride-time",
+        "ride-end"
+      ],
+      "options": [
+        "1,000 yen, back by four.",
+        "800 yen, back by four.",
+        "800 yen, back by five."
+      ],
+      "answer": 1,
+      "hints": [
+        "Listen for はっぴゃく. Did the clerk say a thousand?",
+        "",
+        "The clerk says 四時. Listen for よ rather than ご."
+      ],
+      "feedback": "八百円 is 800 yen and 一時間 is one hour. At three, that takes you to 四時, exactly the deadline the clerk gives.",
+      "way": "B06-5"
+    },
+    {
+      "id": "A004",
+      "title": "A shorter afternoon",
+      "prompt": "Imagine you’re at the desk at 3 pm on a different day. You hear a change to the return rule. How long would you have left?",
+      "clips": [
+        "ride-change"
+      ],
+      "options": [
+        "Half an hour",
+        "A full hour",
+        "An hour and a half"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "Listen to the time after 今日は. Is it still four?",
+        "半 adds half an hour to the hour you hear. Which hour was it?"
+      ],
+      "feedback": "三時半まで sets today’s limit at 3.30 pm. A ride starting at three would have to end within thirty minutes.",
+      "way": "B06-5"
+    },
+    {
+      "id": "A005",
+      "title": "A better fit",
+      "role": "Tanaka",
+      "clips": [
+        "ride-blue",
+        "ride-try"
+      ],
+      "prompts": [
+        "The blue bike’s saddle is too high. Ask the clerk for permission to switch to the red bike.",
+        "Try the other bike. Tell the clerk this one is easier to ride."
+      ],
+      "models": [
+        "ride-switch",
+        "ride-easy"
+      ],
+      "feedback": "Did you use 赤い自転車に to name the bike you want? Ask with 替えてもいいですか, then compare with こっちのほうが乗りやすいです.",
+      "way": "B06-5",
+      "alternate": {
+        "clips": [
+          "ride-blue",
+          "ride-try"
+        ],
+        "prompts": [
+          "This time explain the problem with the blue bike. Tell the clerk the saddle is a little high.",
+          "You’ve asked about the smaller red bike. The clerk offers you a turn. Say this one is easier to ride."
+        ],
+        "models": [
+          "ride-high",
+          "ride-easy"
+        ],
+        "feedback": "Try サドルが少し高いです to describe the height. Did you use こっちのほうが to point out the better option?",
+        "way": "B06-5"
+      }
+    },
+    {
+      "id": "A006",
+      "title": "Two people need the details",
+      "role": "Tanaka",
+      "clips": [
+        "ride-time",
+        "ride-end"
+      ],
+      "prompts": [
+        "The agreed return time is four. Listen for the price and confirm both details with the clerk.",
+        "The clerk repeats the deadline. Tell your friend the cost and suggest taking the bike back by that time."
+      ],
+      "models": [
+        "ride-check",
+        "ride-relay"
+      ],
+      "feedback": "Did you keep 八百円 and 四時までに in both messages? Change the polite check 返すんですね to the friendly suggestion 返そう.",
+      "way": "B06-5"
+    },
+    {
+      "id": "A007",
+      "title": "Compare the ride",
+      "role": "Tanaka",
+      "clips": [
+        "ride-easy",
+        "ride-friend"
+      ],
+      "prompts": [
+        "You’re standing with a close friend. Tell them this bike is easier to ride.",
+        "Now give your comparison politely to the clerk."
+      ],
+      "models": [
+        "ride-friend",
+        "ride-easy"
+      ],
+      "feedback": "Give your friend the ending 乗りやすいよ and the clerk 乗りやすいです. Did you keep こっちのほうが for the comparison?",
+      "way": "B06-5"
+    },
+    {
+      "id": "A008",
+      "title": "Ask to change bikes",
+      "prompt": "Explain that the saddle is a little high. Ask if you may switch to the red bike.",
+      "models": [
+        "ride-high",
+        "ride-switch"
+      ],
+      "feedback": "On a price tag 高い meant expensive. Here it describes the height of the saddle. Did you give the reason before asking 赤い自転車に替えてもいいですか?",
+      "way": "B06-5"
+    },
+    {
+      "id": "A009",
+      "title": "Listen for the change",
+      "prompt": "As the clerk, say today’s limit is half past three. As the customer, check that you have to return the bike by then.",
+      "models": [
+        "ride-change",
+        "ride-early"
+      ],
+      "feedback": "Give the limit with 三時半まで. Add に before 返すんですね when you confirm the return deadline.",
+      "way": "B06-5"
+    },
+    {
+      "id": "A010",
+      "title": "One final message",
+      "prompt": "Recall the original lakeside agreement. Check the cost and return deadline with the clerk, then pass both details to your friend.",
+      "models": [
+        "ride-check",
+        "ride-relay"
+      ],
+      "feedback": "The red bike was 800 yen and due back by four. Did you change the ending to 返そう to suggest returning it together?",
+      "way": "B06-5"
+    }
+  ]
+}

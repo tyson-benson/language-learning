@@ -1,0 +1,290 @@
+{
+  "lines": [
+    {
+      "clip": "fit-ask",
+      "speaker": "rental-owner",
+      "ja": "サイズはどうですか。",
+      "reading": "さいずはどうですか。",
+      "roman": "Saizu wa dō desu ka.",
+      "en": "How’s the fit?"
+    },
+    {
+      "clip": "fit-tight",
+      "speaker": "ren",
+      "ja": "少しきついです。",
+      "reading": "すこしきついです。",
+      "roman": "Sukoshi kitsui desu.",
+      "en": "They’re a bit tight."
+    },
+    {
+      "clip": "fit-larger",
+      "speaker": "ren",
+      "ja": "もう少し大きいのはありますか。",
+      "reading": "もうすこしおおきいのはありますか。",
+      "roman": "Mō sukoshi ōkii no wa arimasu ka.",
+      "en": "Do you have a slightly larger pair?"
+    },
+    {
+      "clip": "fit-black",
+      "speaker": "rental-owner",
+      "ja": "二十七センチは黒だけです。",
+      "reading": "にじゅうななせんちはくろだけです。",
+      "roman": "Nijūnana senchi wa kuro dake desu.",
+      "en": "We only have black in twenty-seven."
+    },
+    {
+      "clip": "fit-please",
+      "speaker": "ren",
+      "ja": "黒いのを見せてください。",
+      "reading": "くろいのをみせてください。",
+      "roman": "Kuroi no o misete kudasai.",
+      "en": "Please show me the black ones."
+    },
+    {
+      "clip": "fit-here",
+      "speaker": "rental-owner",
+      "ja": "はい、どうぞ。",
+      "reading": "はい、どうぞ。",
+      "roman": "Hai, dōzo.",
+      "en": "Here you go."
+    },
+    {
+      "clip": "fit-better",
+      "speaker": "ren",
+      "ja": "さっきのより、こっちのほうがいいです。",
+      "reading": "さっきのより、こっちのほうがいいです。",
+      "roman": "Sakki no yori, kotchi no hō ga ii desu.",
+      "en": "These are better than the last pair."
+    },
+    {
+      "clip": "fit-perfect",
+      "speaker": "ren",
+      "ja": "ぴったりです。",
+      "reading": "ぴったりです。",
+      "roman": "Pittari desu.",
+      "en": "They fit perfectly."
+    },
+    {
+      "clip": "fit-friend",
+      "speaker": "ren",
+      "ja": "ちょっときつい。もう少し大きいの、ある？",
+      "reading": "ちょっときつい。もうすこしおおきいの、ある？",
+      "roman": "Chotto kitsui. Mō sukoshi ōkii no, aru?",
+      "en": "A bit tight. Got anything a little bigger?"
+    },
+    {
+      "clip": "fit-small",
+      "speaker": "ren",
+      "ja": "もう少し小さいのはありますか。",
+      "reading": "もうすこしちいさいのはありますか。",
+      "roman": "Mō sukoshi chiisai no wa arimasu ka.",
+      "en": "Do you have a slightly smaller pair?"
+    }
+  ],
+  "stamp": "Fitting notes",
+  "finishTitle": "Just right",
+  "finishTopics": [
+    "comparison",
+    "adjectives",
+    "mimetics",
+    "clothes"
+  ],
+  "ending": "The pale 26 cm boots were tight. The black 27 cm pair with bright green laces fits perfectly. There’s still a choice to make about the price and return time.",
+  "steps": [
+    {
+      "id": "A001",
+      "title": "Long and short",
+      "prompt": "A board rack lists 長さ, or length, in centimetres. Which label belongs on the longer board?",
+      "slip": [
+        "小",
+        "長さ140 cm",
+        "大",
+        "長さ150 cm"
+      ],
+      "options": [
+        "小 at 150 cm",
+        "大 at 150 cm",
+        "大 at 140 cm"
+      ],
+      "answer": 1,
+      "hints": [
+        "小 marks the small one. Check which number is beside it.",
+        "",
+        "You’ve picked the large size. Read the number on that row again."
+      ],
+      "feedback": "小 marks the smaller board, 140 cm long. 大 marks the larger one. Follow that row to 150 cm.",
+      "way": "B06-3"
+    },
+    {
+      "id": "A002",
+      "title": "Two pairs on the bench",
+      "prompt": "Here are your notes after a different fitting. Which pair would you keep for a perfect fit?",
+      "slip": [
+        "A",
+        "ぴったり",
+        "B",
+        "少しきつい"
+      ],
+      "options": [
+        "The first pair",
+        "Both pairs",
+        "The second pair"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "One note describes a problem. Can you find きつい?",
+        "少し makes the problem sound small. Does it mean the problem is gone?"
+      ],
+      "feedback": "ぴったり describes an exact fit. 少しきつい means a bit tight. A small っ gives ぴったり its short hold.",
+      "way": "B06-3"
+    },
+    {
+      "id": "A003",
+      "title": "What’s still on the shelf?",
+      "prompt": "Listen to the owner before you ask to see another pair. What can you try in 27 cm?",
+      "clips": [
+        "fit-black"
+      ],
+      "options": [
+        "Only the pale pair",
+        "A choice of black or pale",
+        "Only the black pair"
+      ],
+      "answer": 2,
+      "hints": [
+        "The pale pair was the first size you tried. Listen for the colour after は.",
+        "Listen for だけ. How many colours does that leave?",
+        ""
+      ],
+      "feedback": "二十七センチ sets the size. 黒 is black and だけ limits the choice to that colour.",
+      "way": "B06-3"
+    },
+    {
+      "id": "A004",
+      "title": "Someone at the next bench",
+      "prompt": "Listen to a different customer asking to change sizes. Which pair should the owner bring next?",
+      "clips": [
+        "fit-small"
+      ],
+      "options": [
+        "The same size in black",
+        "A slightly smaller pair",
+        "A slightly larger pair"
+      ],
+      "answer": 1,
+      "hints": [
+        "Did you hear 黒 or a word about size?",
+        "",
+        "The two requests have the same ending. Listen for ちいさい or おおきい."
+      ],
+      "feedback": "小さい means small. もう少し小さいの asks for something a little smaller. 大きい would take you in the other direction.",
+      "way": "B06-3"
+    },
+    {
+      "id": "A005",
+      "title": "Try the next size",
+      "role": "Tanaka",
+      "clips": [
+        "fit-ask",
+        "fit-black"
+      ],
+      "prompts": [
+        "The 26 cm boots are tight. Ask if the owner has a slightly bigger pair.",
+        "Listen for what’s available. Ask the owner to show you that colour."
+      ],
+      "models": [
+        "fit-larger",
+        "fit-please"
+      ],
+      "feedback": "Did you use 大きいの to ask for a bigger pair and 黒いの to pick out the black ones? Finish the request with 見せてください.",
+      "way": "B06-3",
+      "alternate": {
+        "clips": [
+          "fit-ask",
+          "fit-here"
+        ],
+        "prompts": [
+          "This fitting starts with a pair that’s too tight. Ask for a slightly larger pair.",
+          "Try the pair you’re offered. It’s too loose now. Ask for something a little smaller."
+        ],
+        "models": [
+          "fit-larger",
+          "fit-small"
+        ],
+        "feedback": "Keep もう少し and のはありますか around the size word. Did you change 大きい to 小さい?",
+        "way": "B06-3"
+      }
+    },
+    {
+      "id": "A006",
+      "title": "The second pair",
+      "role": "Tanaka",
+      "clips": [
+        "fit-here",
+        "fit-ask"
+      ],
+      "prompts": [
+        "You try on the black boots. Tell the owner these are better than the last pair.",
+        "Give a short, polite answer about the fit. They’re just right."
+      ],
+      "models": [
+        "fit-better",
+        "fit-perfect"
+      ],
+      "feedback": "Try さっきのより for the earlier pair, then こっちのほうがいいです for your choice. Give ぴったり its full four beats.",
+      "way": "B06-3"
+    },
+    {
+      "id": "A007",
+      "title": "Spare boots",
+      "role": "Tanaka",
+      "clips": [
+        "fit-tight",
+        "fit-friend"
+      ],
+      "prompts": [
+        "A friend has lent you boots. Say they’re a little tight and ask casually for a bigger pair.",
+        "At the counter you’ve already said they’re tight. Ask just the size question again, politely this time."
+      ],
+      "models": [
+        "fit-friend",
+        "fit-larger"
+      ],
+      "feedback": "Use ちょっときつい before the short question ending in ある？ with a friend. Did you restore はありますか at the counter?",
+      "way": "B06-3"
+    },
+    {
+      "id": "A008",
+      "title": "A problem with the fit",
+      "prompt": "Tell the owner the boots are a little tight. Ask if there’s a slightly larger pair.",
+      "models": [
+        "fit-tight",
+        "fit-larger"
+      ],
+      "feedback": "Try 少しきついです for the fit. Did you add もう before 少し as you asked for a change?",
+      "way": "B06-3"
+    },
+    {
+      "id": "A009",
+      "title": "The last colour",
+      "prompt": "Ask the owner to show you the black ones, without repeating the word for boots.",
+      "models": [
+        "fit-please"
+      ],
+      "feedback": "Use 黒いの for the black ones. Did you put を before 見せてください?",
+      "way": "B06-3"
+    },
+    {
+      "id": "A010",
+      "title": "Which would you keep?",
+      "prompt": "Say this pair is better than the previous one. Then say it fits perfectly.",
+      "models": [
+        "fit-better",
+        "fit-perfect"
+      ],
+      "feedback": "Compare the two with さっきのより and こっちのほうが. Give the small っ in ぴったり a beat of its own.",
+      "way": "B06-3"
+    }
+  ]
+}

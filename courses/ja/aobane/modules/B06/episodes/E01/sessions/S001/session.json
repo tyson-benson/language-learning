@@ -1,0 +1,36 @@
+{
+  "id": "B06-E01-S001",
+  "kind": "sequence",
+  "title": "What comes with the board?",
+  "goal": "Check a rental set and ask about the boots missing from the picture.",
+  "topics": [
+    "clothes",
+    "shopping",
+    "preferences",
+    "small-kana"
+  ],
+  "way": "B06-1",
+  "audio": {
+    "id": "what-comes-with-the-board",
+    "track": "core",
+    "title": "What comes with the board?",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/what-comes-with-the-board/",
+    "invitation": "What else comes with the board?",
+    "finish": "Check another item.",
+    "cast": "Emi, the rental owner and Ren as Tanaka",
+    "guidance": "Follow Ellie and Tom’s cues",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "hire.counter"
+  }
+}

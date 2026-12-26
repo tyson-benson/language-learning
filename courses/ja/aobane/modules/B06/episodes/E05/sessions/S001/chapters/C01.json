@@ -1,0 +1,56 @@
+{
+  "id": "C01",
+  "topics": [
+    "comparison",
+    "requests"
+  ],
+  "way": "B06-5",
+  "title": "A different counter",
+  "summary": "Use two bike tags and the rental terms before your first attempt.",
+  "file": "01-opening.mp3",
+  "duration": 39.77,
+  "audioRevision": "314f222e12c0",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "Your snowboard is back at the shop on time. Let’s leave the mountain for a few minutes. I’m Ellie. This is a practice trip to a lake in another town."
+    },
+    {
+      "id": "Q002",
+      "at": 8.72,
+      "who": "Tom",
+      "text": "I’m Tom. It’s three. You’ve just tried a blue bike. The saddle’s too high. You’d like to change to the smaller red bike. Here are the two tags."
+    },
+    {
+      "id": "Q003",
+      "at": 18.54,
+      "who": "Ellie",
+      "text": "Blue, a thousand yen. Red, eight hundred. Each price is for an hour. Your friend is waiting outside. The clerk will tell you when to bring the bike back."
+    },
+    {
+      "id": "Q004",
+      "at": 28.42,
+      "who": "Tom",
+      "text": "Keep the transcript closed. Explain the problem and ask to switch. Compare the ride, check the terms, then tell your friend. You’ll have four pauses before Ren has a go."
+    }
+  ],
+  "slides": [
+    {
+      "art": "hire.lake",
+      "at": 0,
+      "alt": "Nao plays the lakeside clerk beside two bikes. A tall blue bike stands behind a smaller red one."
+    },
+    {
+      "art": "hire.bikes",
+      "at": 18.54,
+      "alt": "One hour. Large blue bike 1,000 yen. Small red bike 800 yen."
+    },
+    {
+      "art": "hire.rules",
+      "at": 28.42,
+      "alt": "Bike hire. Check out at 3 p.m. Use for one hour. Return here at the same shop."
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "B06-E03-S001",
+  "kind": "sequence",
+  "title": "Too tight",
+  "goal": "Explain the fit, ask to change pairs and compare the result.",
+  "topics": [
+    "comparison",
+    "adjectives",
+    "mimetics",
+    "clothes"
+  ],
+  "way": "B06-3",
+  "audio": {
+    "id": "too-tight",
+    "track": "core",
+    "title": "Too tight",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/too-tight/",
+    "invitation": "What is left in the next size?",
+    "finish": "Ask for a different fit.",
+    "cast": "The rental owner and Ren as Tanaka",
+    "guidance": "Follow Ellie and Tom’s cues",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "hire.bench"
+  }
+}

@@ -1,0 +1,17 @@
+[
+  {
+    "id": "R001",
+    "prompt": "Tell a shop owner politely that the boots are a little tight.",
+    "line": 1
+  },
+  {
+    "id": "R002",
+    "prompt": "Ask a rental clerk if there is a slightly larger pair.",
+    "line": 2
+  },
+  {
+    "id": "R003",
+    "prompt": "Say politely that this pair is better than the last pair.",
+    "line": 6
+  }
+]

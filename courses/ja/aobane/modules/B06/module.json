@@ -1,0 +1,13 @@
+{
+  "id": "B06",
+  "theme": "Shopping and rentals",
+  "targetMinutes": 1200,
+  "checkpoint": "B06-E05",
+  "episodes": [
+    "B06-E01",
+    "B06-E02",
+    "B06-E03",
+    "B06-E04",
+    "B06-E05"
+  ]
+}

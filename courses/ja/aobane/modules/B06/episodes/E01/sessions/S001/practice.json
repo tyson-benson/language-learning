@@ -1,0 +1,291 @@
+{
+  "lines": [
+    {
+      "clip": "kit-invite",
+      "speaker": "emi",
+      "ja": "一緒にスノーボードをしませんか。",
+      "reading": "いっしょにすのーぼーどをしませんか。",
+      "roman": "Issho ni sunōbōdo o shimasen ka.",
+      "en": "Would you like to go snowboarding together?"
+    },
+    {
+      "clip": "kit-rent",
+      "speaker": "ren",
+      "ja": "スノーボードを借りたいです。",
+      "reading": "すのーぼーどをかりたいです。",
+      "roman": "Sunōbōdo o karitai desu.",
+      "en": "I’d like to rent a snowboard."
+    },
+    {
+      "clip": "kit-set",
+      "speaker": "rental-owner",
+      "ja": "こちらのセットはいかがですか。",
+      "reading": "こちらのせっとはいかがですか。",
+      "roman": "Kochira no setto wa ikaga desu ka.",
+      "en": "How about this package?"
+    },
+    {
+      "clip": "kit-ask",
+      "speaker": "ren",
+      "ja": "何が付いていますか。",
+      "reading": "なにがついていますか。",
+      "roman": "Nani ga tsuite imasu ka.",
+      "en": "What’s included?"
+    },
+    {
+      "clip": "kit-pair",
+      "speaker": "rental-owner",
+      "ja": "ボードとヘルメットが付いています。",
+      "reading": "ぼーどとへるめっとがついています。",
+      "roman": "Bōdo to herumetto ga tsuite imasu.",
+      "en": "It includes a board and a helmet."
+    },
+    {
+      "clip": "kit-boots",
+      "speaker": "ren",
+      "ja": "ブーツも付いていますか。",
+      "reading": "ぶーつもついていますか。",
+      "roman": "Būtsu mo tsuite imasu ka.",
+      "en": "Are boots included too?"
+    },
+    {
+      "clip": "kit-yes",
+      "speaker": "rental-owner",
+      "ja": "はい、ブーツも付いています。",
+      "reading": "はい、ぶーつもついています。",
+      "roman": "Hai, būtsu mo tsuite imasu.",
+      "en": "Yes, boots are included too."
+    },
+    {
+      "clip": "kit-apart",
+      "speaker": "rental-owner",
+      "ja": "手袋は別です。",
+      "reading": "てぶくろはべつです。",
+      "roman": "Tebukuro wa betsu desu.",
+      "en": "Gloves are separate."
+    },
+    {
+      "clip": "kit-friend",
+      "speaker": "ren",
+      "ja": "ブーツも付いてる？",
+      "reading": "ぶーつもついてる？",
+      "roman": "Būtsu mo tsuiteru?",
+      "en": "Boots come with it too?"
+    },
+    {
+      "clip": "kit-gloves",
+      "speaker": "ren",
+      "ja": "手袋も付いていますか。",
+      "reading": "てぶくろもついていますか。",
+      "roman": "Tebukuro mo tsuite imasu ka.",
+      "en": "Are gloves included too?"
+    }
+  ],
+  "stamp": "Rental counter",
+  "finishTitle": "What to pack",
+  "finishTopics": [
+    "clothes",
+    "shopping",
+    "preferences",
+    "small-kana"
+  ],
+  "ending": "The package includes the board, helmet and boots. You’ll need your own gloves or a separate pair. The owner turns to the boot rack.",
+  "steps": [
+    {
+      "id": "A001",
+      "title": "More than a board",
+      "prompt": "Two signs point to different counters. You want to ask about a package. Which sign adds セット to the word for board?",
+      "slip": [
+        "A",
+        "ボード",
+        "B",
+        "ボードセット"
+      ],
+      "options": [
+        "The first sign",
+        "The second sign",
+        "Both signs"
+      ],
+      "answer": 1,
+      "hints": [
+        "You’ve found ボード. Look for another word after it.",
+        "",
+        "Look for the small ッ before ト. Do both signs have it?"
+      ],
+      "feedback": "ボード is a board. In ボードセット, hold the vowel at ー and give the small ッ in セット a beat of its own.",
+      "way": "B06-1"
+    },
+    {
+      "id": "A002",
+      "title": "At another shop",
+      "prompt": "This shop has a different deal. 付き means included and 別 means separate. What do you need to arrange separately here?",
+      "slip": [
+        "手袋",
+        "付き",
+        "ブーツ",
+        "別"
+      ],
+      "options": [
+        "Gloves",
+        "Both gloves and boots",
+        "Boots"
+      ],
+      "answer": 2,
+      "hints": [
+        "Read the mark beside 手袋. Is it 別?",
+        "Only one row says 別. Check which one.",
+        ""
+      ],
+      "feedback": "ブーツ means boots. This tag puts 別 beside them. The gloves, 手袋, come with this deal.",
+      "way": "B06-1"
+    },
+    {
+      "id": "A003",
+      "title": "The picture on the counter",
+      "prompt": "Back at the mountain shop, listen to the first two items the owner names. Which picture matches?",
+      "clips": [
+        "kit-pair"
+      ],
+      "options": [
+        "A board and a helmet",
+        "A board and boots",
+        "A helmet and gloves"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "Both ボード and ブーツ have long vowels. Listen for the item after と.",
+        "The first item starts with ボー. Which piece of gear is that?"
+      ],
+      "feedback": "と links the two items. ボード comes first and ヘルメット second. There’s still a question about the boots.",
+      "way": "B06-1"
+    },
+    {
+      "id": "A004",
+      "title": "Two things to collect",
+      "prompt": "You need gloves and boots as well. Listen to the rest of the offer. Which item can you tick off as included?",
+      "clips": [
+        "kit-yes",
+        "kit-apart"
+      ],
+      "options": [
+        "The gloves",
+        "The boots",
+        "Both items"
+      ],
+      "answer": 1,
+      "hints": [
+        "Listen for the word after 手袋は. Is it included?",
+        "",
+        "You hear both items. Does the owner say the same thing about each?"
+      ],
+      "feedback": "ブーツも adds boots to the package. The owner finishes with 手袋は別です, so arrange gloves separately.",
+      "way": "B06-1"
+    },
+    {
+      "id": "A005",
+      "title": "An empty space in the picture",
+      "role": "Tanaka",
+      "clips": [
+        "kit-set",
+        "kit-pair"
+      ],
+      "prompts": [
+        "The owner suggests a package. Ask politely what it includes.",
+        "You can see both those items. Ask if boots are included too."
+      ],
+      "models": [
+        "kit-ask",
+        "kit-boots"
+      ],
+      "feedback": "Did you start with 何が to ask what’s included? Keep 付いていますか and put も after ブーツ for the follow-up.",
+      "way": "B06-1",
+      "alternate": {
+        "clips": [
+          "kit-set",
+          "kit-pair"
+        ],
+        "prompts": [
+          "The owner offers the same package. Find out what comes with it.",
+          "This time you have your own boots. Ask whether gloves are included too."
+        ],
+        "models": [
+          "kit-ask",
+          "kit-gloves"
+        ],
+        "feedback": "Could the owner hear 手袋も? Swap just the item and keep も before 付いていますか.",
+        "way": "B06-1"
+      }
+    },
+    {
+      "id": "A006",
+      "title": "Behind the counter",
+      "role": "Rental owner",
+      "clips": [
+        "kit-boots",
+        "kit-gloves"
+      ],
+      "prompts": [
+        "Take the owner’s part. Confirm that boots are included too.",
+        "Give the customer the different arrangement for gloves. They’re separate."
+      ],
+      "models": [
+        "kit-yes",
+        "kit-apart"
+      ],
+      "feedback": "Did your first reply include はい and ブーツも? Switch to 手袋は for the contrast and end with 別です.",
+      "way": "B06-1"
+    },
+    {
+      "id": "A007",
+      "title": "Check with a friend",
+      "role": "Tanaka",
+      "clips": [
+        "kit-boots",
+        "kit-friend"
+      ],
+      "prompts": [
+        "Your friend has the booking. Ask the same question about boots casually.",
+        "Now turn to the owner. Keep the same meaning and use the polite question."
+      ],
+      "models": [
+        "kit-friend",
+        "kit-boots"
+      ],
+      "feedback": "Listen for the shorter 付いてる？ with a friend. Give the owner 付いていますか. Did ブーツも stay in both questions?",
+      "way": "B06-1"
+    },
+    {
+      "id": "A008",
+      "title": "On the way to the gig",
+      "prompt": "Take Emi’s part on Friday evening. Invite someone politely to go snowboarding together.",
+      "models": [
+        "kit-invite"
+      ],
+      "feedback": "Did you begin with 一緒に, name スノーボード and finish with しませんか? Try the whole invitation in one breath.",
+      "way": "B06-1"
+    },
+    {
+      "id": "A009",
+      "title": "At the rental desk",
+      "prompt": "Say you’d like to hire a snowboard. Then ask what’s included.",
+      "models": [
+        "kit-rent",
+        "kit-ask"
+      ],
+      "feedback": "Try スノーボードを before 借りたいです to name what you want to hire. Did you give the question a clear 何が?",
+      "way": "B06-1"
+    },
+    {
+      "id": "A010",
+      "title": "Two things to check",
+      "prompt": "Ask the owner if boots are included too. Then ask the same question about gloves.",
+      "models": [
+        "kit-boots",
+        "kit-gloves"
+      ],
+      "feedback": "Say ブーツも first, then 手袋も. Listen for a full beat at ー in ブーツ and the same polite ending in both questions.",
+      "way": "B06-1"
+    }
+  ]
+}

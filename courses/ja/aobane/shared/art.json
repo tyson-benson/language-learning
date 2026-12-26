@@ -67,5 +67,17 @@
   "plans.outside": "lessons/an-invitation-in-another-town/outside.webp",
   "plans.hours": "lessons/an-invitation-in-another-town/hours.webp",
   "plans.calendar": "lessons/an-invitation-in-another-town/calendar.webp",
-  "plans.dusk": "lessons/an-invitation-in-another-town/dusk.webp"
+  "plans.dusk": "lessons/an-invitation-in-another-town/dusk.webp",
+  "hire.counter": "lessons/what-comes-with-the-board/counter.webp",
+  "hire.set": "lessons/what-comes-with-the-board/set.webp",
+  "hire.rack": "lessons/twenty-six-or-twenty-seven/rack.webp",
+  "hire.sizes": "lessons/twenty-six-or-twenty-seven/sizes.webp",
+  "hire.bench": "lessons/too-tight/bench.webp",
+  "hire.stock": "lessons/too-tight/stock.webp",
+  "hire.desk": "lessons/back-by-five/desk.webp",
+  "hire.rates": "lessons/back-by-five/rates.webp",
+  "hire.lake": "lessons/bikes-by-the-lake/lake.webp",
+  "hire.bikes": "lessons/bikes-by-the-lake/bikes.webp",
+  "hire.rules": "lessons/bikes-by-the-lake/rules.webp",
+  "hire.radio": "lessons/bikes-by-the-lake/radio.webp"
 }

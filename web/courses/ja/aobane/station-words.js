@@ -1022,6 +1022,334 @@ const stationWords = (() => {
     'Name the closing time before に閉まります. Use that constraint to explain why you need an earlier time.',
     'Count し・ま・り・ま・す. Listen for り between the two ま beats.']
 
+  // Ask what the rental package includes.
+  const gearTogether = ['一緒に','adverb','いっしょに','issho ni','Together · with someone',
+    'Emi puts 一緒に before the activity to invite you along. You used the same opening when you invited her to the gig.',
+    'Count い・っ・しょ・に. Pause for the small っ, then say しょ in one beat.']
+  const gearSport = ['スノーボード','noun','すのーぼーど','sunōbōdo','Snowboarding · the sport',
+    'With をします, スノーボード names the activity. Emi is inviting you to go snowboarding.',
+    'Count ス・ノ・ー・ボ・ー・ド. Each bar holds the previous vowel for one more beat.']
+  const gearObject = ['を','particle','お','o','Marking the object of an action',
+    'Look for を after the thing you want to rent, try or change. The following verb tells you what to do with it.',
+    'Write を and say お. Listen for one short vowel between the noun and the verb.']
+  const gearInviteDo = ['しません','verb','しません','shimasen','Do · negative form in an invitation',
+    'Use a sport followed by をしませんか to invite someone to join you. The polite negative しません becomes an invitation with か here.',
+    'Count し・ま・せ・ん. Leave a beat for ん before the final か.']
+  const gearInvite = ['か','particle','か','ka','Would you like to…? · inviting someone',
+    'After ません, the final か can turn a negative into an invitation. 一緒に tells you Emi hopes you’ll join her.',
+    'A short か closes the question. Listen for the last two beats, ん・か.']
+  const gearSnowboard = ['スノーボード','noun','すのーぼーど','sunōbōdo','Snowboard · the equipment',
+    'With 借りたいです, スノーボード means the board you want to rent. The owner shortens the name to ボード.',
+    'Hear two long vowels in スノーボード. Listen for ノー in the first half and ボー in the second.']
+  const gearRent = ['借り','verb','かり','kari','Rent · borrow, verb stem',
+    '借ります means to borrow or rent. Replace ます with たいです to say what you’d like to rent at the shop.',
+    'Say か・り. Keep り before the next sound in 借りたい.']
+  const gearWant = ['たい','grammar','たい','tai','Want to · would like to',
+    'Add たい to the part of the verb before ます. 借ります becomes 借りたいです when you tell the owner what you want.',
+    'Two beats, た・い. Listen for the vowel い before the polite ending です.']
+  const gearThis = ['こちら','pronoun','こちら','kochira','This one · polite',
+    'The owner points to a package with こちらのセット. You can also use こちら on its own when both people can see the choice.',
+    'Count こ・ち・ら. The short の that follows connects こちら to the item.']
+  const gearLink = ['の','particle','の','no','Connecting a description to an item',
+    'In こちらのセット, の joins the pointing word to the package. Listen for the item named after の.',
+    'One short の. In comparisons you’ll hear it again before ほうが.']
+  const gearSet = ['セット','noun','せっと','setto','Package · a set of items',
+    'Ask what the package includes before you rent it. The picture shows only two pieces of equipment.',
+    'Count セ・ッ・ト. Leave a beat for the small ッ before the t sound.']
+  const gearOffer = ['いかが','adverb','いかが','ikaga','How about…? · a polite offer',
+    'The owner suggests a package with いかがですか. Compare どうですか when you suggest a meeting time to a friend.',
+    'Count い・か・が. The last beat starts with the voiced g sound.']
+  const gearQuestion = ['か','particle','か','ka','Question marker',
+    'Listen for か after a polite ending when you check what’s included or ask about a price.',
+    'A short か can follow ます or です. The question can end with a Japanese full stop (。).']
+  const gearWhat = ['何','pronoun','なに','nani','What?',
+    '何が asks which things are included. Use the answer to decide whether you need to ask about another item.',
+    'Say な・に before が. Compare the shorter なん in 何時.']
+  const gearSubject = ['が','particle','が','ga','Marking what you’re describing',
+    'Before 付いています, が points to what’s included. Before 高いです, it tells you which part is too high.',
+    'One short が follows the thing being described. After a list, wait until the last item.']
+  const gearIncluded = ['付いています','verb','ついています','tsuite imasu','Comes with it · is included',
+    'Use 付いていますか to check what comes with a rental. Listen for も when someone adds another item.',
+    'Count つ・い・て・い・ま・す. Hold on to the い after て when speaking politely.']
+  const gearBoard = ['ボード','noun','ぼーど','bōdo','Board · short for snowboard',
+    'At the rental counter, ボード means the snowboard. The owner names this item first in the list.',
+    'Count ボ・ー・ド. Hold the first vowel for two beats.']
+  const gearAnd = ['と','particle','と','to','And · joining items',
+    'Use と to join two nouns. In ボードとヘルメット, the owner includes both pieces of equipment.',
+    'Listen for one short と between the two items.']
+  const gearHelmet = ['ヘルメット','noun','へるめっと','herumetto','Helmet',
+    'The helmet is the second item the owner names. Listen for が after it to catch the end of the list.',
+    'Count ヘ・ル・メ・ッ・ト. Pause for a beat before the last ト, just as you do in セット.']
+  const gearBoots = ['ブーツ','noun','ぶーつ','būtsu','Boots',
+    'The boots are missing from the picture. Use ブーツも to check whether the package covers them too.',
+    'Count ブ・ー・ツ. Hold the first vowel, then finish with a full-size ツ.']
+  const gearToo = ['も','particle','も','mo','Also · too',
+    'After checking the board and helmet, put も after ブーツ to ask whether the deal includes boots as well.',
+    'One beat, も. Listen for it where you heard が in the first question.']
+  const gearGloves = ['手袋','noun','てぶくろ','tebukuro','Gloves',
+    '手 means hand and 袋 means bag. The owner gives a separate answer about gloves.',
+    'Count て・ぶ・く・ろ. 袋 usually reads ふくろ. In 手袋, the first sound changes to ぶ.']
+  const gearContrast = ['は','particle','わ','wa','As for · contrasting an item',
+    'After a list of included items, 手袋は brings the gloves into focus. Listen to the next word for the difference.',
+    'Say わ for the particle は. Keep it short after the last beat of 手袋.']
+  const gearExtra = ['別','noun','べつ','betsu','Separate · outside the package',
+    '手袋は別です means that gloves are separate. You’ll need to arrange them yourself if you want a pair.',
+    'Two beats, べ・つ. Finish with つ just before です.']
+  const gearIncludedPlain = ['付いてる','verb','ついてる','tsuiteru','Comes with it · casual',
+    'Ask a friend ブーツも付いてる？ The polite 付いています becomes 付いている, then 付いてる in conversation.',
+    'Count つ・い・て・る. The first い stays. The い between て and る drops out.']
+
+  // Confirm the size and ask before trying something on.
+  const gearTwentySix = ['二十六','noun','にじゅうろく','nijūroku','Twenty-six',
+    'The owner offers 二十六センチ first. Keep the shared 二十 in mind and check which number follows it.',
+    'Count に・じゅ・う・ろ・く. Hold the vowel in じゅう, then listen for ろく.']
+  const gearCentimetre = ['センチ','noun','せんち','senchi','Centimetres',
+    'センチ is short for センチメートル. A label showing 26 cm matches 二十六センチ. The owner can say センチ after each size.',
+    'Count セ・ン・チ. The middle ン takes its own beat before チ.']
+  const gearTwentySeven = ['二十七','noun','にじゅうなな','nijūnana','Twenty-seven',
+    'You hear 二十七センチ as well as 二十六センチ. Listen for the digit just before the unit to check which pair the owner offers.',
+    'Count に・じゅ・う・な・な. Listen for two な beats after the long vowel.']
+  const gearAvailable = ['あります','verb','あります','arimasu','Have in stock · available',
+    'For equipment in a shop, あります says something is available. Add か to ask whether the owner has another option.',
+    'Count あ・り・ま・す. The first あ comes straight after the particle が or は.']
+  const gearFirst = ['まず','adverb','まず','mazu','First · to start with',
+    'まず introduces the first thing to try. The owner may offer other sizes after you check the fit.',
+    'Say ま・ず. Listen for the voiced sound at the start of ず.']
+  const gearHow = ['どう','adverb','どう','dō','How about…? · suggesting a choice',
+    'The owner suggests a size with はどうですか. Listen for the size just before は.',
+    'Two beats, ど・う. Keep the long vowel in どう before ですか.']
+  const gearSorry = ['すみません','phrase','すみません','sumimasen','Sorry · checking what you heard',
+    'Start with すみません when you want to check a number politely. Repeat the size as a question.',
+    'Count す・み・ま・せ・ん. Finish the nasal beat before saying the size.']
+  const gearNo = ['いえ','phrase','いえ','ie','No · introducing a correction',
+    'The owner uses いえ to correct a size. Listen for the new number after the pause, just as you did with the date on the gig poster.',
+    'Count い・え. The longer form いいえ adds another い at the start.']
+  const gearThen = ['じゃあ','phrase','じゃあ','jā','Then · in that case',
+    'Use じゃあ when you’ve heard the choices and want to pick one. Follow it with the size or rental period.',
+    'Count じゃ・あ. Small ゃ joins じ, then あ holds the vowel for a second beat.']
+  const gearRequest = ['お願いします','phrase','おねがいします','onegai shimasu','Please · making a request',
+    'Name what you want, then add をお願いします. When confirming a choice, you can also use でお願いします.',
+    'Count お・ね・が・い・し・ま・す. Keep the い after が before you start します.']
+  const gearTryOn = ['試着して','verb','しちゃくして','shichaku shite','Try on · shop expression',
+    '試着する means to try something on. Use the て form 試着して before もいいですか to ask the owner’s permission.',
+    'Count し・ちゃ・く・し・て. Small ゃ makes ちゃ a single beat. Listen for し again before て.']
+  const gearPermission = ['もいい','grammar','もいい','mo ii','May I…? · asking permission',
+    'Put もいいですか after the て form of a verb. At a shop, keep ですか. With a friend, try もいい？ with a slight rise.',
+    'Count も・い・い. Include the て at the end of the verb when you practise the pattern てもいい.']
+  const gearHere = ['こちら','pronoun','こちら','kochira','Here · a polite way to point',
+    'こちらで tells you where to try on the boots. Earlier, the owner used こちらのセット to point to a package.',
+    'Three beats, こ・ち・ら. Listen for the next beat to distinguish こちらで from こちらの.']
+  const gearPlace = ['で','particle','で','de','At · location of an action',
+    'こちらで places the action here. The owner can leave out the action because you’ve just asked to try something on.',
+    'One short で comes after the place.']
+  const gearPlease = ['どうぞ','phrase','どうぞ','dōzo','Go ahead · here you go',
+    'The owner gives you permission with どうぞ. When someone holds out a pair of boots, the same word offers them to you.',
+    'Count ど・う・ぞ. Hold the first vowel, then use the voiced z sound.']
+  const gearThisThing = ['これ','pronoun','これ','kore','This · something nearby',
+    'Point to a friend’s jacket and say これ to identify it. You can use これ on its own, while この goes before a noun.',
+    'Two beats, こ・れ. Leave a short pause before the question.']
+  const gearWear = ['着て','verb','きて','kite','Put on · clothing on the upper body',
+    'Use 着て for the friend’s jacket. When trying boots, the corresponding verb form is 履いて.',
+    'Count き・て. 着 reads き in 着て. A short て leads into みて.']
+  const gearTry = ['みて','verb','みて','mite','Try doing something',
+    'After a verb in its て form, みて suggests trying the action. 着てみて is about trying on clothing. 乗ってみて suggests a test ride.',
+    'Count み・て. In 着てみて, listen for て both before and after み.']
+  const gearFootwear = ['履いて','verb','はいて','haite','Put on · footwear',
+    'Use 履いて for boots, shoes or trousers. Add みてもいいですか to ask if you may try them on.',
+    'Count は・い・て. Give the first two vowels their own beats.']
+
+  // Compare the fit before taking a different pair.
+  const gearSize = ['サイズ','noun','さいず','saizu','Size · how something fits',
+    'サイズはどうですか asks how the size feels. Describe the fit before you ask for another pair.',
+    'Count サ・イ・ズ. Keep イ as a beat between サ and ズ.']
+  const gearFit = ['どう','adverb','どう','dō','How is it? · asking for a reaction',
+    'The owner checks how the boots fit with どうですか. A bicycle clerk can ask the same question about a bike.',
+    'Count ど・う. Listen for the item being discussed before the long vowel in どう.']
+  const gearLittle = ['少し','adverb','すこし','sukoshi','A little · slightly',
+    'Place 少し before an adjective to describe a small difference. もう少し asks for a little more of something.',
+    'Count す・こ・し. The vowel in the first す can be faint.']
+  const gearTight = ['きつい','adjective','きつい','kitsui','Tight · a close fit',
+    '少しきついです tells the owner how the boots feel. The ending い belongs to the adjective and stays when you drop です with a friend.',
+    'Count き・つ・い. Give つ and い separate beats.']
+  const gearMore = ['もう','adverb','もう','mō','A little more · another step',
+    'もう少し before 大きい asks for something a little larger. Before 小さい, it shifts the request towards a smaller size.',
+    'Hold も・う for two beats. Listen for 少し immediately afterwards.']
+  const gearLarge = ['大きい','adjective','おおきい','ōkii','Big · larger',
+    '大きいの means a big one. In a fitting, もう少し大きいの asks for a slightly larger pair than the one you tried.',
+    'Count お・お・き・い. Both お and the vowel of き last two beats.']
+  const gearOne = ['の','grammar','の','no','One · standing for an item',
+    'When both people know you’re talking about boots, 大きいの means a larger pair. 黒いの picks out the black ones.',
+    'A single の after the description. Wait for を, は or より to hear how the item fits into the sentence.']
+  const gearBlack = ['黒','noun','くろ','kuro','Black · the colour',
+    'The owner names a colour with 黒. Adding だけ tells you that this is the only colour available in the size you want.',
+    'Count く・ろ. Compare 黒い, with an extra い before a noun.']
+  const gearOnly = ['だけ','particle','だけ','dake','Only · the sole choice',
+    'Listen for だけ after a colour or size. 黒だけ means that black is the only option left.',
+    'Two beats, だ・け. The following です is a polite ending.']
+  const gearBlackAdj = ['黒い','adjective','くろい','kuroi','Black · describing something',
+    '黒い can describe an item directly. Use 黒いの to refer to the black pair without repeating ブーツ.',
+    'Count く・ろ・い. Keep the い when の follows.']
+  const gearShow = ['見せて','verb','みせて','misete','Show me · let me see',
+    'Use 見せてください to ask to see an item. Name the item before を when you want a particular pair.',
+    'Count み・せ・て. Listen for せ between the first み and the request ending.']
+  const gearKindly = ['ください','phrase','ください','kudasai','Please · requesting an action',
+    'After the て form, ください asks someone to do something. You ask the owner to show you a pair, then the owner asks you to return it.',
+    'Count く・だ・さ・い. Keep a beat for the final い.']
+  const gearLast = ['さっき','adverb','さっき','sakki','A moment ago · just now',
+    'さっきの means the ones you tried a moment ago. Listen for より after it to hear which pair is the starting point of a comparison.',
+    'Count さ・っ・き. Leave one beat for the small っ before き.']
+  const gearThan = ['より','particle','より','yori','Than · compared with',
+    'Place より after the option you’re comparing against. In さっきのより, the earlier pair is the point of comparison.',
+    'Two short beats, よ・り. A pause can follow before you name the other choice.']
+  const gearThese = ['こっち','pronoun','こっち','kotchi','This one · these here',
+    'Point to the pair you have on or the bike beside you. こっちのほうが introduces the option you want to describe.',
+    'Count こ・っ・ち. Hold the small っ for a beat before ち.']
+  const gearPrefer = ['ほうが','grammar','ほうが','hō ga','The option being compared',
+    'Name an option before のほうが, then give the difference. こっちのほうがいいです means the option here is better.',
+    'Count ほ・う・が. Listen for a long vowel between の and が.']
+  const gearBetter = ['いい','adjective','いい','ii','Good · better in a comparison',
+    'With のほうが, いい gives your preference. The same word can simply mean good when you’re discussing one option.',
+    'Two beats, い・い. Both belong to the adjective before です.']
+  const gearPerfect = ['ぴったり','adverb','ぴったり','pittari','Fits perfectly',
+    'Say ぴったりです when the size is just right. This sound word describes an exact fit.',
+    'Count ぴ・っ・た・り. Leave one beat for the small っ before た.']
+  const gearSoft = ['ちょっと','adverb','ちょっと','chotto','A bit · softening a description',
+    'When a friend lends you boots, ちょっときつい makes the complaint gentler. Here you finish the thought by saying what feels wrong.',
+    'Count ちょ・っ・と. Compare the pause after ちょっと when Haru hesitated over a meeting time.']
+  const gearAvailablePlain = ['ある','verb','ある','aru','Have any? · asking a friend',
+    'End with ある？ when a friend might have another pair. The polite shop version is ありますか.',
+    'Two beats, あ・る. Listen for a rise on the last beat.']
+  const gearSmall = ['小さい','adjective','ちいさい','chiisai','Small · smaller',
+    'もう少し小さいの asks for a slightly smaller option. Listen for the size word to tell which way the customer wants to go.',
+    'Count ち・い・さ・い. Hold the first vowel, then give the final い its own beat.']
+
+  // Choose a price and check the deadline.
+  const gearThisItem = ['この','adjective','この','kono','This · before the item',
+    'Use この before the package you want to ask about. When pointing without naming it, use これ.',
+    'Count こ・の. Listen for the next noun after の.']
+  const gearPrice = ['いくら','pronoun','いくら','ikura','How much?',
+    'Ask いくらですか for the price. Check whether the amount covers the morning or the whole day.',
+    'Count い・く・ら. The last beat comes before ですか.']
+  const gearMorning = ['午前中','noun','ごぜんちゅう','gozenchū','The morning · before noon',
+    '午前中 names the morning rental period. The owner gives the exact return time separately.',
+    'Count ご・ぜ・ん・ちゅ・う. Give ん its own beat and hold the vowel of ちゅ.']
+  const gearYen3500 = ['三千五百円','noun','さんぜんごひゃくえん','sanzen gohyaku en','3,500 yen',
+    'Read 三千 and 五百 together before 円. This price covers the morning, so check the return time before choosing it.',
+    'Hear さんぜん for three thousand and ごひゃく for five hundred. The first sound in 千 changes from s to z after 三.']
+  const gearNoon = ['十二時','noun','じゅうにじ','jūniji','Twelve o’clock · noon here',
+    '十二時 can mean twelve at noon or at night. The morning rental ends at noon.',
+    'Count じゅ・う・に・じ. Listen for に between the long vowel and じ.']
+  const gearBy = ['までに','particle','までに','made ni','By · no later than',
+    '五時までに返す means you may return it earlier and must do so by five. Compare 五時まで when an activity continues until five.',
+    'Count ま・で・に. Keep に when you repeat the deadline. Without it, まで marks the end of a period.']
+  const gearReturn = ['返して','verb','かえして','kaeshite','Return an item · て form',
+    'The owner uses 返してください to ask for the gear back. Check the deadline that comes before the request.',
+    'Count か・え・し・て. Keep か and え separate. The plain form 返す changes to 返して before ください.']
+  const gearAfternoon = ['午後','noun','ごご','gogo','The afternoon · p.m.',
+    '午後も adds the afternoon to the time you need. Before an hour, 午後 marks a p.m. time.',
+    'Two short beats, ご・ご. Hear how they differ from ご・ぜ・ん in 午前中.']
+  const gearUse = ['使い','verb','つかい','tsukai','Use · verb stem',
+    '使います means to use something. Replace ます with たいです to say you want to use the gear longer.',
+    'Count つ・か・い. Keep the い before たい in 使いたい.']
+  const gearDay = ['一日','noun','いちにち','ichinichi','One day · the full day',
+    'In a rental offer, 一日 means a day. Check the shop’s return time. On a calendar the same spelling can mean the first of the month.',
+    'Count い・ち・に・ち. Compare ついたち for the first day of a month.']
+  const gearIf = ['なら','grammar','なら','nara','If it’s… · for that option',
+    '一日なら introduces the price for the full day. Listen to what follows to get the amount.',
+    'Two beats, な・ら. Both come after the word that names the option.']
+  const gearYen5000 = ['五千円','noun','ごせんえん','gosen en','5,000 yen',
+    '五千円 pays for the full day. Compare the return time with the lower price for the morning.',
+    'Count ご・せ・ん・え・ん. Give both nasal beats their own time, with え between them.']
+  const gearFive = ['五時','noun','ごじ','goji','Five o’clock',
+    'The full-day rental ends at five in the afternoon. Listen for 五時 again when you repeat the agreement.',
+    'Two beats, ご・じ. Compare 五千円, which begins with the same ご.']
+  const gearChoice = ['で','particle','で','de','Taking an option',
+    '一日でお願いします tells the owner you’ve chosen the full day. Put で after the option and before お願いします.',
+    'One short で comes after the last ち in 一日.']
+  const gearReturnPlain = ['返す','verb','かえす','kaesu','Return an item · plain form',
+    'Use 返す before んですね to check that you understood the rule. The owner used 返して in the request.',
+    'Count か・え・す. Keep the last す before ん.']
+  const gearExplain = ['んです','grammar','んです','n desu','So that’s the rule · polite',
+    'With ね, んです lets you check what you’ve understood. Repeat the time and action, then wait for the owner to confirm.',
+    'Count ん・で・す. Listen for a nasal beat between the verb and です.']
+  const gearExplainPlain = ['んだ','grammar','んだ','n da','So that’s the rule · casual',
+    'With a friend, 返すんだよね？ checks the rule you remember. Keep the same deadline you used with the owner.',
+    'Count ん・だ. With よね added, listen for four beats, ん・だ・よ・ね.']
+  const gearInfo = ['よ','particle','よ','yo','Sharing a detail',
+    'Use よ to tell a friend something you’ve found out. Follow it with ね to check a detail you think you both know.',
+    'One short よ follows the statement. Listen for whether ね comes next.']
+  const gearCheap = ['安い','adjective','やすい','yasui','Inexpensive · cheaper',
+    '午前中のほうが安いです compares the prices. Check that the cheaper option still gives you enough time.',
+    'Three beats, や・す・い. Compare the ending of 乗りやすい, where やすい describes ease.']
+
+  // Change bikes and pass on the price and return time.
+  const gearBlue = ['青い','adjective','あおい','aoi','Blue · describing an item',
+    'The clerk offers the blue bicycle first. Listen for the colour before 自転車.',
+    'Count あ・お・い. All three vowels have their own beats.']
+  const gearBike = ['自転車','noun','じてんしゃ','jitensha','Bicycle',
+    'Listen for the noun after 青い or 赤い. To switch bikes, name the bicycle you want before に.',
+    'Count じ・て・ん・しゃ. The ん takes a beat before しゃ, where small ゃ joins し.']
+  const gearSaddle = ['サドル','noun','さどる','sadoru','Saddle · bicycle seat',
+    'Name the part that feels wrong. サドルが少し高いです gives the clerk a reason to suggest a different bicycle.',
+    'Count サ・ド・ル. Give the final ル a beat before が.']
+  const gearHigh = ['高い','adjective','たかい','takai','High · too tall here',
+    'The saddle sits a little high for the rider. 高い can also mean expensive when you’re talking about a price.',
+    'Count た・か・い. Keep the final い when you add です.']
+  const gearRedAdj = ['赤い','adjective','あかい','akai','Red · describing an item',
+    'Ask for 赤い自転車 when you want to switch to the red bike. The clerk can refer back to it with the colour alone.',
+    'Count あ・か・い. Compare あ・お・い for blue. The middle beat changes.']
+  const gearTarget = ['に','particle','に','ni','To · the result of a change',
+    'Name the replacement before に替えて. The red bike is the one you want to use next.',
+    'One short に after 自転車. Listen for か right afterwards.']
+  const gearSwitch = ['替えて','verb','かえて','kaete','Switch · change to something else',
+    'Use 替えてもいいですか to ask permission to switch. Give the reason first so the clerk knows what’s wrong.',
+    'Count か・え・て. Compare か・え・し・て for returning an item.']
+  const gearRide = ['乗って','verb','のって','notte','Get on · take a ride',
+    'With みてください, 乗って invites you to try riding the bike. The plain verb is 乗る.',
+    'Count の・っ・て. Hold the small っ for one beat before て.']
+  const gearRideStem = ['乗り','verb','のり','nori','Ride · verb stem',
+    'Take ます off 乗ります and add やすい to describe a bicycle that’s easy to ride.',
+    'Count の・り. The next sound in 乗りやすい is や.']
+  const gearEasy = ['やすい','grammar','やすい','yasui','Easy to do',
+    'After a verb stem, やすい describes how easy the action is. 乗りやすい says the bike is easy to ride.',
+    'Count や・す・い. Listen for the verb before it. 安い on its own is about the price.']
+  const gearRed = ['赤','noun','あか','aka','Red · the red one',
+    '赤は introduces the terms for the red bike. The clerk can leave out 自転車 once the choice is clear.',
+    'Two beats, あ・か. The colour on its own has no final い.']
+  const gearHour = ['一時間','noun','いちじかん','ichijikan','One hour · a length of time',
+    '一時間 is the length of the rental. The clerk also gives the clock time when the bike is due back.',
+    'Count い・ち・じ・か・ん. The last two beats, かん, turn a clock hour into a duration.']
+  const gearRate = ['で','particle','で','de','For · a price per period',
+    '一時間で八百円 gives the price for one hour. Listen for the period before で and the amount after it.',
+    'One short で follows the nasal beat of 時間.']
+  const gearYen800 = ['八百円','noun','はっぴゃくえん','happyaku en','800 yen',
+    'The same amount came up at the station food stall. Here 八百円 is the cost of an hour on the red bike.',
+    'Count は・っ・ぴゃ・く・え・ん. Leave a beat for っ. The start of 百 changes to ぴゃ after 八.']
+  const gearFour = ['四時','noun','よじ','yoji','Four o’clock',
+    'The clerk says when to bring the bike back. 四時 is a clock time. 一時間 is how long the booking lasts.',
+    'Count よ・じ. Use よ before 時 even if you count four as よん.']
+  const gearJoin = ['で','grammar','で','de','And · linking two details',
+    'After the price, で connects it to the return condition. You can check both terms in one question.',
+    'Listen for a short で after 円, with a pause before the clock time.']
+  const gearPlain = ['だ','grammar','だ','da','Is · plain ending',
+    'Tell a friend the price with 八百円だよ. At the counter, the same amount can end in です.',
+    'One short だ follows the nasal beat at the end of 円.']
+  const gearLetsReturn = ['返そう','verb','かえそう','kaesō','Let’s return it',
+    'Use 返そう to suggest returning the bike together. Keep までに after the time to pass on the deadline.',
+    'Count か・え・そ・う. Hold the final vowel for two beats. Compare 返す when you check the rule.']
+  const gearToday = ['今日','noun','きょう','kyō','Today',
+    '今日は can signal a change to the usual hours. Listen to the time that follows before you repeat the plan.',
+    'Count きょ・う. Small ょ joins き. Hold the vowel for a second beat.']
+  const gearThree = ['三時','noun','さんじ','sanji','Three o’clock',
+    'Listen through to 半 in the changed return time. The half hour matters when a shop closes early.',
+    'Count さ・ん・じ. Give the nasal ん its own beat.']
+  const gearHalf = ['半','noun','はん','han','Half past',
+    '半 after 三時 gives you three thirty. Keep the whole time together before adding までに.',
+    'Count は・ん. The nasal beat comes just before ま in 三時半までに.']
+  const gearUntil = ['まで','particle','まで','made','Until · end of a period',
+    '三時半までです tells you today’s hours run until three thirty. Use までに before 返す to give the deadline for returning the bicycle.',
+    'Count ま・で. Listen for です straight after まで here, then compare までに in the reply.']
+
   const stay = (ja,en,cuts,readings=[]) => ({
     ja,en,cuts,ruby:new Map(readings.map(([at,base,reading])=>[at,{base,reading}]))
   })
@@ -1269,6 +1597,259 @@ const stationWords = (() => {
       [['Room two oh three',0],', ',['right',2],'?'],
       [[80,1250],[1250,1460],[1460,1670]],
       [[0,'二〇三','にいまるさん'],[3,'号室','ごうしつ']]),
+    'kit-invite':stay(
+      [gearTogether,gearSport,gearObject,gearInviteDo,gearInvite],
+      [['Would you like to',4],' ',['go',3],' ',['snowboarding',1],' ',['together',0],'?'],
+      [[80,570],[570,1210],[1210,1300],[1300,1740],[1740,2040]],
+      [[0,'一緒','いっしょ']]),
+    'kit-rent':stay(
+      [gearSnowboard,gearObject,gearRent,gearWant,politeEnd],
+      [['I',-1],['’d like to',3],' ',['rent',2],' ',['a snowboard',0],'.'],
+      [[80,720],[720,840],[840,1090],[1090,1260],[1260,1620]],
+      [[7,'借','か']]),
+    'kit-set':stay(
+      [gearThis,gearLink,gearSet,topic,gearOffer,politeEnd,gearQuestion],
+      [['How about',4],' ',['this',0],' ',['package',2],'?'],
+      [[80,410],[410,530],[530,940],[940,1200],[1260,1560],[1560,1770],[1770,2020]]),
+    'kit-ask':stay(
+      [gearWhat,gearSubject,gearIncluded,gearQuestion],
+      [['What',0],['’s included',2],'?'],
+      [[80,320],[320,500],[500,1010],[1010,1240]],
+      [[0,'何','なに'],[2,'付','つ']]),
+    'kit-pair':stay(
+      [gearBoard,gearAnd,gearHelmet,gearSubject,gearIncluded],
+      [['It',-1],' ',['includes',4],' ',['a board',0],' ',['and',1],' ',['a helmet',2],'.'],
+      [[80,400],[400,500],[500,1080],[1080,1280],[1280,2010]],
+      [[10,'付','つ']]),
+    'kit-boots':stay(
+      [gearBoots,gearToo,gearIncluded,gearQuestion],
+      [['Are',-1],' ',['boots',0],' ',['included',2],' ',['too',1],'?'],
+      [[80,430],[430,700],[700,1180],[1180,1380]],
+      [[4,'付','つ']]),
+    'kit-yes':stay(
+      ['yes',gearBoots,gearToo,gearIncluded],
+      [['Yes',0],', ',['boots',1],' ',['are included',3],' ',['too',2],'.'],
+      [[80,350],[750,1110],[1110,1260],[1260,1990]],
+      [[7,'付','つ']]),
+    'kit-apart':stay(
+      [gearGloves,gearContrast,gearExtra,politeEnd],
+      [['Gloves',0],' ',['are',3],' ',['separate',2],'.'],
+      [[80,610],[610,770],[770,1060],[1060,1400]],
+      [[0,'手袋','てぶくろ'],[3,'別','べつ']]),
+    'kit-friend':stay(
+      [gearBoots,gearToo,gearIncludedPlain],
+      [['Boots',0],' ',['come with it',2],' ',['too',1],'?'],
+      [[80,370],[370,520],[520,990]],
+      [[4,'付','つ']]),
+    'kit-gloves':stay(
+      [gearGloves,gearToo,gearIncluded,gearQuestion],
+      [['Are',-1],' ',['gloves',0],' ',['included',2],' ',['too',1],'?'],
+      [[80,540],[540,760],[760,1280],[1280,1500]],
+      [[0,'手袋','てぶくろ'],[3,'付','つ']]),
+    'size-both':stay(
+      [gearTwentySix,gearCentimetre,gearAnd,gearTwentySeven,gearCentimetre,gearSubject,gearAvailable],
+      [['We',-1],' ',['have',6],' ',['twenty-six',0],' ',['and',2],' ',['twenty-seven',3],' ',['centimetres',4],'.'],
+      [[80,690],[690,1140],[1140,1440],[1440,2190],[2190,2530],[2530,2670],[2670,3100]],
+      [[0,'二十六','にじゅうろく'],[7,'二十七','にじゅうなな']]),
+    'size-first':stay(
+      [gearFirst,gearTwentySix,gearCentimetre,topic,gearHow,politeEnd,gearQuestion],
+      [['How about',4],' ',['trying',-1],' ',['twenty-six',1],' ',['first',0],'?'],
+      [[80,530],[770,1330],[1330,1700],[1700,1870],[1870,2060],[2060,2270],[2270,2460]],
+      [[3,'二十六','にじゅうろく']]),
+    'size-check':stay(
+      [gearSorry,gearTwentySeven,gearCentimetre,politeEnd,gearQuestion],
+      [['Sorry',0],', ',['did you say',-1],' ',['twenty-seven',1],'?'],
+      [[80,970],[1190,1890],[1890,2120],[2120,2350],[2350,2590]],
+      [[6,'二十七','にじゅうなな']]),
+    'size-fix':stay(
+      [gearNo,gearTwentySix,gearCentimetre,politeEnd],
+      [['No',0],', ',['twenty-six',1],'.'],
+      [[80,420],[640,1220],[1220,1510],[1510,1850]],
+      [[3,'二十六','にじゅうろく']]),
+    'size-take':stay(
+      [gearThen,gearTwentySix,gearCentimetre,gearObject,gearRequest],
+      [['I’ll try',-1],' ',['the twenty-six',1],', ',['please',4],'.'],
+      [[80,600],[650,1210],[1210,1510],[1510,1580],[1580,2380]],
+      [[4,'二十六','にじゅうろく'],[12,'願','ねが']]),
+    'size-try':stay(
+      [gearTryOn,gearPermission,politeEnd,gearQuestion],
+      [['May',1],' ',['I',-1],' ',['try',0],' ',['this',-2],' ',['on',0],'?'],
+      [[80,580],[580,830],[830,990],[990,1230]],
+      [[0,'試着','しちゃく']]),
+    'size-bench':stay(
+      ['yes',gearHere,gearPlace,gearPlease],
+      [['Of course',0],'. ',['Right here',1],'.'],
+      [[80,330],[600,890],[890,1010],[1010,1380]]),
+    'size-jacket':stay(
+      [gearThisThing,gearWear,gearTry,gearPermission],
+      [['Can',3],' ',['I',-1],' ',['try',2],' ',['this',0],' ',['on',1],'?'],
+      [[80,470],[510,700],[700,890],[890,1310]],
+      [[3,'着','き']]),
+    'size-other':stay(
+      [gearTwentySeven,gearCentimetre,gearObject,gearFootwear,gearTry,gearPermission,politeEnd,gearQuestion],
+      [['May',5],' ',['I',-1],' ',['try',4],' ',['on',3],' ',['the twenty-seven',0],'?'],
+      [[80,660],[660,850],[850,900],[900,1170],[1170,1350],[1350,1670],[1670,2170],[2170,2370]],
+      [[0,'二十七','にじゅうなな'],[7,'履','は']]),
+    'fit-ask':stay(
+      [gearSize,topic,gearFit,politeEnd,gearQuestion],
+      [['How',2],['’s',3],' ',['the fit',0],'?'],
+      [[80,550],[550,790],[790,1010],[1010,1140],[1140,1440]]),
+    'fit-tight':stay(
+      [gearLittle,gearTight,politeEnd],
+      [['They',-1],['’re',2],' ',['a bit',0],' ',['tight',1],'.'],
+      [[80,710],[710,1070],[1070,1550]],
+      [[0,'少','すこ']]),
+    'fit-larger':stay(
+      [gearMore,gearLittle,gearLarge,gearOne,topic,gearAvailable,gearQuestion],
+      [['Do you',-1],' ',['have',5],' ',['a slightly',1],' ',['larger',2],' ',['pair',3],'?'],
+      [[80,260],[260,580],[580,1010],[1010,1100],[1100,1190],[1190,1570],[1570,1810]],
+      [[2,'少','すこ'],[4,'大','おお']]),
+    'fit-black':stay(
+      [gearTwentySeven,gearCentimetre,topic,gearBlack,gearOnly,politeEnd],
+      [['We',-1],' ',['only',4],' ',['have',5],' ',['black',3],' ',['in twenty-seven',0],'.'],
+      [[80,710],[710,1050],[1050,1340],[1420,1690],[1690,1900],[1900,2240]],
+      [[0,'二十七','にじゅうなな'],[7,'黒','くろ']]),
+    'fit-please':stay(
+      [gearBlackAdj,gearOne,gearObject,gearShow,gearKindly],
+      [['Please',4],' ',['show',3],' ',['me',-1],' ',['the black',0],' ',['ones',1],'.'],
+      [[80,390],[390,490],[490,560],[560,890],[890,1300]],
+      [[0,'黒','くろ'],[4,'見','み']]),
+    'fit-here':stay(
+      ['yes',gearPlease],
+      [['Here you go',1],'.'],
+      [[80,270],[430,850]]),
+    'fit-better':stay(
+      [gearLast,gearOne,gearThan,gearThese,gearLink,gearPrefer,gearBetter,politeEnd],
+      [['These',3],' ',['are',7],' ',['better',6],' ',['than',2],' ',['the last',0],' ',['pair',1],'.'],
+      [[80,450],[450,530],[530,850],[1030,1340],[1340,1460],[1460,1650],[1650,1790],[1790,2070]]),
+    'fit-perfect':stay(
+      [gearPerfect,politeEnd],
+      [['They fit',-1],' ',['perfectly',0],'.'],
+      [[80,600],[600,920]]),
+    'fit-friend':stay(
+      [gearSoft,gearTight,gearMore,gearLittle,gearLarge,gearOne,gearAvailablePlain],
+      [['A bit',0],' ',['tight',1],'. ',['Got',6],' ',['anything',5],' ',['a little',3],' ',['bigger',4],'?'],
+      [[80,550],[550,1180],[1580,1710],[1710,2040],[2040,2400],[2400,2700],[2770,3080]],
+      [[10,'少','すこ'],[12,'大','おお']]),
+    'fit-small':stay(
+      [gearMore,gearLittle,gearSmall,gearOne,topic,gearAvailable,gearQuestion],
+      [['Do you',-1],' ',['have',5],' ',['a slightly',1],' ',['smaller',2],' ',['pair',3],'?'],
+      [[80,250],[250,600],[600,1000],[1000,1090],[1090,1180],[1180,1670],[1670,1880]],
+      [[2,'少','すこ'],[4,'小','ちい']]),
+    'rate-ask':stay(
+      [gearThisItem,gearSet,topic,gearPrice,politeEnd,gearQuestion],
+      [['How much',3],' ',['is',4],' ',['this',0],' ',['package',1],'?'],
+      [[80,280],[280,870],[870,1010],[1010,1330],[1330,1480],[1480,1740]]),
+    'rate-am':stay(
+      [gearMorning,topic,gearYen3500,politeEnd],
+      [['It',-1],['’s',3],' ',['three thousand five hundred yen',2],' ',['for the morning',0],'.'],
+      [[80,730],[730,1060],[1060,2130],[2130,2430]],
+      [[0,'午前中','ごぜんちゅう'],[4,'三千','さんぜん'],[6,'五百','ごひゃく'],[8,'円','えん']]),
+    'rate-noon':stay(
+      [gearNoon,gearBy,gearReturn,gearKindly],
+      [['Please',3],' ',['return',2],' ',['it',-1],' ',['by',1],' ',['noon',0],'.'],
+      [[80,530],[530,950],[950,1280],[1280,1720]],
+      [[0,'十二時','じゅうにじ'],[6,'返','かえ']]),
+    'rate-long':stay(
+      [gearAfternoon,gearToo,gearUse,gearWant,politeEnd],
+      [['I',-1],['’d like to',3],' ',['use',2],' ',['it',-2],' ',['in the afternoon',0],' ',['too',1],'.'],
+      [[80,290],[290,510],[510,820],[820,990],[990,1310]],
+      [[0,'午後','ごご'],[3,'使','つか']]),
+    'rate-full':stay(
+      [gearDay,gearIf,gearYen5000,politeEnd],
+      [['It',-1],['’s',3],' ',['five thousand yen',2],' ',['for',1],' ',['the day',0],'.'],
+      [[80,570],[570,920],[970,1570],[1570,1890]],
+      [[0,'一日','いちにち'],[4,'五千','ごせん'],[6,'円','えん']]),
+    'rate-five':stay(
+      [gearFive,gearBy,gearReturn,gearKindly],
+      [['Please',3],' ',['return',2],' ',['it',-1],' ',['by',1],' ',['five',0],'.'],
+      [[80,390],[390,770],[770,1150],[1150,1590]],
+      [[0,'五時','ごじ'],[5,'返','かえ']]),
+    'rate-pick':stay(
+      [gearThen,gearDay,gearChoice,gearRequest],
+      [['The full day',1],', ',['please',3],'.'],
+      [[80,590],[740,1150],[1150,1250],[1250,1980]],
+      [[4,'一日','いちにち'],[8,'願','ねが']]),
+    'rate-check':stay(
+      [gearFive,gearBy,gearReturnPlain,gearExplain,check],
+      [['So',3],' ',['I need to',-1],' ',['return',2],' ',['it',-2],' ',['by',1],' ',['five',0],', ',['right',4],'?'],
+      [[80,360],[360,740],[740,1010],[1010,1240],[1240,1450]],
+      [[0,'五時','ごじ'],[5,'返','かえ']]),
+    'rate-yes':stay(
+      ['yes',gearRequest],
+      [['Yes',0],', ',['please',1],'.'],
+      [[80,400],[570,1340]],
+      [[4,'願','ねが']]),
+    'rate-friend':stay(
+      [gearFive,gearBy,gearReturnPlain,gearExplainPlain,gearInfo,check],
+      [['We have to',-1],' ',['take it back',2],' ',['by',1],' ',['five',0],', ',['right',5],'?'],
+      [[80,340],[340,790],[790,1040],[1040,1180],[1180,1280],[1280,1490]],
+      [[0,'五時','ごじ'],[5,'返','かえ']]),
+    'rate-cheap':stay(
+      [gearMorning,gearLink,gearPrefer,gearCheap,politeEnd],
+      [['The morning',0],' ',['option',2],' ',['is',4],' ',['cheaper',3],'.'],
+      [[80,630],[630,720],[720,840],[840,1440],[1440,1730]],
+      [[0,'午前中','ごぜんちゅう'],[7,'安','やす']]),
+    'ride-blue':stay(
+      [gearBlue,gearBike,topic,gearFit,politeEnd,gearQuestion],
+      [['How',3],['’s',4],' ',['the blue',0],' ',['bike',1],'?'],
+      [[80,480],[480,960],[960,1100],[1100,1200],[1200,1590],[1590,1920]],
+      [[0,'青','あお'],[2,'自転車','じてんしゃ']]),
+    'ride-high':stay(
+      [gearSaddle,gearSubject,gearLittle,gearHigh,politeEnd],
+      [['The saddle',0],' ',['is',4],' ',['a little',2],' ',['high',3],'.'],
+      [[80,530],[530,640],[640,1220],[1220,1490],[1490,1890]],
+      [[4,'少','すこ'],[6,'高','たか']]),
+    'ride-switch':stay(
+      [gearRedAdj,gearBike,gearTarget,gearSwitch,gearPermission,politeEnd,gearQuestion],
+      [['May',4],' ',['I',-1],' ',['switch',3],' ',['to',2],' ',['the red',0],' ',['bike',1],'?'],
+      [[80,400],[400,850],[850,1000],[1000,1230],[1230,1480],[1480,1740],[1740,1960]],
+      [[0,'赤','あか'],[2,'自転車','じてんしゃ'],[6,'替','か']]),
+    'ride-try':stay(
+      ['yes',gearRide,gearTry,gearKindly],
+      [['Sure',0],'. ',['Give',3],' ',['it',-1],' ',['a try',2],'.'],
+      [[80,350],[560,890],[890,1070],[1070,1570]],
+      [[3,'乗','の']]),
+    'ride-easy':stay(
+      [gearThese,gearLink,gearPrefer,gearRideStem,gearEasy,politeEnd],
+      [['This one',0],' ',['is',5],' ',['easier',4],' ',['to ride',3],'.'],
+      [[80,410],[410,520],[520,850],[850,1050],[1050,1340],[1340,1650]],
+      [[7,'乗','の']]),
+    'ride-time':stay(
+      [gearRed,topic,gearHour,gearRate,gearYen800,politeEnd],
+      [['The red one',0],' ',['is',5],' ',['eight hundred yen',4],' ',['for',3],' ',['an hour',2],'.'],
+      [[80,380],[380,710],[760,1330],[1330,1440],[1440,2150],[2150,2490]],
+      [[0,'赤','あか'],[2,'一時間','いちじかん'],[6,'八百円','はっぴゃくえん']]),
+    'ride-end':stay(
+      [gearFour,gearBy,gearReturn,gearKindly],
+      [['Please',3],' ',['return',2],' ',['it',-1],' ',['by',1],' ',['four',0],'.'],
+      [[80,390],[390,800],[800,1180],[1180,1640]],
+      [[0,'四時','よじ'],[5,'返','かえ']]),
+    'ride-check':stay(
+      [gearYen800,gearJoin,gearFour,gearBy,gearReturnPlain,gearExplain,check],
+      [['Eight hundred yen',0],', ',['and',1],' ',['I',-1],' ',['return',4],' ',['it',-2],' ',['by',3],' ',['four',2],', ',['right',6],'?'],
+      [[80,640],[640,940],[1100,1300],[1300,1650],[1650,1900],[1900,2160],[2160,2380]],
+      [[0,'八百円','はっぴゃくえん'],[5,'四時','よじ'],[10,'返','かえ']]),
+    'ride-relay':stay(
+      [gearYen800,gearPlain,gearInfo,gearFour,gearBy,gearLetsReturn],
+      [['It',-1],['’s',1],' ',['eight hundred yen',0],'. ',['Let’s take it back',5],' ',['by',4],' ',['four',3],'.'],
+      [[80,520],[520,610],[610,780],[1110,1310],[1310,1560],[1560,1940]],
+      [[0,'八百円','はっぴゃくえん'],[6,'四時','よじ'],[11,'返','かえ']]),
+    'ride-friend':stay(
+      [gearThese,gearLink,gearPrefer,gearRideStem,gearEasy,gearInfo],
+      [['This one',0],['’s',-1],' ',['easier',4],' ',['to ride',3],'.'],
+      [[80,410],[410,520],[520,830],[830,1050],[1050,1370],[1370,1600]],
+      [[7,'乗','の']]),
+    'ride-change':stay(
+      [gearToday,topic,gearThree,gearHalf,gearUntil,politeEnd],
+      [['Today',0],' ',['it',-1],['’s',5],' ',['only',-2],' ',['until',4],' ',['three',2],' ',['thirty',3],'.'],
+      [[80,330],[330,540],[570,960],[960,1190],[1190,1410],[1410,1820]],
+      [[0,'今日','きょう'],[3,'三時','さんじ'],[5,'半','はん']]),
+    'ride-early':stay(
+      [gearThree,gearHalf,gearBy,gearReturnPlain,gearExplain,check],
+      [['I need to',-1],' ',['return',3],' ',['it',-2],' ',['by',2],' ',['three',0],' ',['thirty',1],', ',['right',5],'?'],
+      [[80,430],[430,570],[570,940],[940,1170],[1170,1430],[1430,1680]],
+      [[0,'三時','さんじ'],[2,'半','はん'],[6,'返','かえ']]),
     'air-week':stay(
       [planWeekday,topic,planFive,planAt,planRise],
       [['On weekdays',0],' ',['I',-1],' ',['get up',4],' ',['at',3],' ',['five',2],'.'],

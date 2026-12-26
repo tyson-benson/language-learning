@@ -3,7 +3,7 @@ import type {Studio, StudyTool} from './studio.ts'
 import {attachFeature} from './shared/feature.ts'
 import {DailyPlanComponent} from './plan/plan.ts'
 import {ConversationComponent} from './conversation/conversation.ts'
-import {editorial} from './dictionary/lexicon.ts'
+import {wordForms} from './dictionary/forms.ts'
 import {studyTotals} from './insights/totals.ts'
 import {studyInsights} from './insights/model.ts'
 type Details = typeof import('./insights/insights.ts').mount | typeof import('./dictionary/mount.ts').mount
@@ -54,8 +54,8 @@ export function mount(app: ApplicationRef, dialog: HTMLDialogElement, studio: St
     view.changeDetectorRef.detectChanges()
     // The plan already uses this projection. Share it with the optional report
     // without moving either feature into the dashboard's initial bundle.
-    // Pass the Japanese glossary to My words without adding it to the shared dashboard.
-    const detach = details?.(app,host,studio,() => dialog.close(),studyInsights,studyTotals,editorial)
+    // My words uses the form list with its own cue and sense tables.
+    const detach = details?.(app,host,studio,() => dialog.close(),studyInsights,studyTotals,wordForms)
     host.querySelector('button')?.focus()
     return () => { detach?.(); view.destroy() }
   } catch (error) {

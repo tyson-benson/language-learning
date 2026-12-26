@@ -1,0 +1,845 @@
+{
+  "id": "C04",
+  "topics": [
+    "clothes",
+    "shopping",
+    "preferences"
+  ],
+  "way": "B06-1",
+  "title": "From an invitation to a request",
+  "summary": "Hear two different uses of the word for snowboard.",
+  "file": "04-wish.mp3",
+  "duration": 47.9,
+  "audioRevision": "16064ee2ad1b",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "Listen for the invitation you used with Emi at the guesthouse. She puts an activity in front of it. Can you find the word for snowboarding?"
+    },
+    {
+      "id": "Q002",
+      "at": 8.27,
+      "who": "Emi",
+      "text": "一緒にスノーボードをしませんか。",
+      "reading": "Issho ni sunōbōdo o shimasen ka.",
+      "model": "kit-invite",
+      "timings": {
+        "natural": [
+          [
+            80,
+            570
+          ],
+          [
+            570,
+            1210
+          ],
+          [
+            1210,
+            1300
+          ],
+          [
+            1300,
+            1740
+          ],
+          [
+            1740,
+            2040
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            970
+          ],
+          [
+            1150,
+            1930
+          ],
+          [
+            1930,
+            2120
+          ],
+          [
+            2120,
+            2820
+          ],
+          [
+            2820,
+            3050
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            970
+          ],
+          [
+            1260,
+            2570
+          ],
+          [
+            2570,
+            2860
+          ],
+          [
+            3020,
+            3770
+          ],
+          [
+            3770,
+            4110
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "い"
+        ],
+        [
+          201,
+          "っ"
+        ],
+        [
+          302,
+          "しょ"
+        ],
+        [
+          454,
+          "に"
+        ],
+        [
+          970,
+          null
+        ],
+        [
+          1260,
+          "す"
+        ],
+        [
+          1473,
+          "の"
+        ],
+        [
+          1716,
+          "ー"
+        ],
+        [
+          2012,
+          "ぼ"
+        ],
+        [
+          2195,
+          "ー"
+        ],
+        [
+          2387,
+          "ど"
+        ],
+        [
+          2570,
+          "お"
+        ],
+        [
+          2860,
+          null
+        ],
+        [
+          3020,
+          "し"
+        ],
+        [
+          3230,
+          "ま"
+        ],
+        [
+          3410,
+          "せ"
+        ],
+        [
+          3570,
+          "ん"
+        ],
+        [
+          3770,
+          "か"
+        ],
+        [
+          4110,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 10.75,
+      "who": "Tom",
+      "text": "Now keep the very same word and turn the activity into the thing you need to rent."
+    },
+    {
+      "id": "Q004",
+      "at": 15.69,
+      "who": "Ren",
+      "text": "スノーボードを借りたいです。",
+      "reading": "Sunōbōdo o karitai desu.",
+      "model": "kit-rent",
+      "timings": {
+        "natural": [
+          [
+            80,
+            720
+          ],
+          [
+            720,
+            840
+          ],
+          [
+            840,
+            1090
+          ],
+          [
+            1090,
+            1260
+          ],
+          [
+            1260,
+            1620
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            900
+          ],
+          [
+            900,
+            1280
+          ],
+          [
+            1590,
+            1910
+          ],
+          [
+            1910,
+            2130
+          ],
+          [
+            2130,
+            2460
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1110
+          ],
+          [
+            1110,
+            1550
+          ],
+          [
+            1890,
+            2320
+          ],
+          [
+            2320,
+            2660
+          ],
+          [
+            2940,
+            3330
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "す"
+        ],
+        [
+          282,
+          "の"
+        ],
+        [
+          423,
+          "ー"
+        ],
+        [
+          655,
+          "ぼ"
+        ],
+        [
+          817,
+          "ー"
+        ],
+        [
+          998,
+          "ど"
+        ],
+        [
+          1110,
+          "お"
+        ],
+        [
+          1550,
+          null
+        ],
+        [
+          1890,
+          "か"
+        ],
+        [
+          2100,
+          "り"
+        ],
+        [
+          2320,
+          "た"
+        ],
+        [
+          2437,
+          "い"
+        ],
+        [
+          2660,
+          null
+        ],
+        [
+          2940,
+          "で"
+        ],
+        [
+          3090,
+          "す"
+        ],
+        [
+          3330,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 17.75,
+      "who": "Ellie",
+      "text": "The two long vowels in snowboard each get an extra beat. Then, at the end, you’ll hear a wish. Take the part of the verb that means borrow and add “want to”."
+    },
+    {
+      "id": "Q006",
+      "at": 28.25,
+      "who": "Ren",
+      "text": "スノーボードを借りたいです。",
+      "reading": "Sunōbōdo o karitai desu.",
+      "model": "kit-rent",
+      "timings": {
+        "natural": [
+          [
+            80,
+            720
+          ],
+          [
+            720,
+            840
+          ],
+          [
+            840,
+            1090
+          ],
+          [
+            1090,
+            1260
+          ],
+          [
+            1260,
+            1620
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            900
+          ],
+          [
+            900,
+            1280
+          ],
+          [
+            1590,
+            1910
+          ],
+          [
+            1910,
+            2130
+          ],
+          [
+            2130,
+            2460
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1110
+          ],
+          [
+            1110,
+            1550
+          ],
+          [
+            1890,
+            2320
+          ],
+          [
+            2320,
+            2660
+          ],
+          [
+            2940,
+            3330
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "す"
+        ],
+        [
+          282,
+          "の"
+        ],
+        [
+          423,
+          "ー"
+        ],
+        [
+          655,
+          "ぼ"
+        ],
+        [
+          817,
+          "ー"
+        ],
+        [
+          998,
+          "ど"
+        ],
+        [
+          1110,
+          "お"
+        ],
+        [
+          1550,
+          null
+        ],
+        [
+          1890,
+          "か"
+        ],
+        [
+          2100,
+          "り"
+        ],
+        [
+          2320,
+          "た"
+        ],
+        [
+          2437,
+          "い"
+        ],
+        [
+          2660,
+          null
+        ],
+        [
+          2940,
+          "で"
+        ],
+        [
+          3090,
+          "す"
+        ],
+        [
+          3330,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q007",
+      "at": 30.31,
+      "who": "Ren",
+      "text": "スノーボードを借りたいです。",
+      "reading": "Sunōbōdo o karitai desu.",
+      "model": "kit-rent",
+      "timings": {
+        "natural": [
+          [
+            80,
+            720
+          ],
+          [
+            720,
+            840
+          ],
+          [
+            840,
+            1090
+          ],
+          [
+            1090,
+            1260
+          ],
+          [
+            1260,
+            1620
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            900
+          ],
+          [
+            900,
+            1280
+          ],
+          [
+            1590,
+            1910
+          ],
+          [
+            1910,
+            2130
+          ],
+          [
+            2130,
+            2460
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1110
+          ],
+          [
+            1110,
+            1550
+          ],
+          [
+            1890,
+            2320
+          ],
+          [
+            2320,
+            2660
+          ],
+          [
+            2940,
+            3330
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "す"
+        ],
+        [
+          282,
+          "の"
+        ],
+        [
+          423,
+          "ー"
+        ],
+        [
+          655,
+          "ぼ"
+        ],
+        [
+          817,
+          "ー"
+        ],
+        [
+          998,
+          "ど"
+        ],
+        [
+          1110,
+          "お"
+        ],
+        [
+          1550,
+          null
+        ],
+        [
+          1890,
+          "か"
+        ],
+        [
+          2100,
+          "り"
+        ],
+        [
+          2320,
+          "た"
+        ],
+        [
+          2437,
+          "い"
+        ],
+        [
+          2660,
+          null
+        ],
+        [
+          2940,
+          "で"
+        ],
+        [
+          3090,
+          "す"
+        ],
+        [
+          3330,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q008",
+      "at": 32.37,
+      "who": "Tom",
+      "text": "In a rental shop, borrowing means hiring. Say what you’d like to rent. You don’t need to know the price yet."
+    },
+    {
+      "id": "Q009",
+      "at": 38.86,
+      "who": "Your turn",
+      "text": "Ask to rent a snowboard."
+    },
+    {
+      "id": "Q010",
+      "at": 45.66,
+      "who": "Ren",
+      "text": "スノーボードを借りたいです。",
+      "reading": "Sunōbōdo o karitai desu.",
+      "model": "kit-rent",
+      "timings": {
+        "natural": [
+          [
+            80,
+            720
+          ],
+          [
+            720,
+            840
+          ],
+          [
+            840,
+            1090
+          ],
+          [
+            1090,
+            1260
+          ],
+          [
+            1260,
+            1620
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            900
+          ],
+          [
+            900,
+            1280
+          ],
+          [
+            1590,
+            1910
+          ],
+          [
+            1910,
+            2130
+          ],
+          [
+            2130,
+            2460
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1110
+          ],
+          [
+            1110,
+            1550
+          ],
+          [
+            1890,
+            2320
+          ],
+          [
+            2320,
+            2660
+          ],
+          [
+            2940,
+            3330
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "す"
+        ],
+        [
+          282,
+          "の"
+        ],
+        [
+          423,
+          "ー"
+        ],
+        [
+          655,
+          "ぼ"
+        ],
+        [
+          817,
+          "ー"
+        ],
+        [
+          998,
+          "ど"
+        ],
+        [
+          1110,
+          "お"
+        ],
+        [
+          1550,
+          null
+        ],
+        [
+          1890,
+          "か"
+        ],
+        [
+          2100,
+          "り"
+        ],
+        [
+          2320,
+          "た"
+        ],
+        [
+          2437,
+          "い"
+        ],
+        [
+          2660,
+          null
+        ],
+        [
+          2940,
+          "で"
+        ],
+        [
+          3090,
+          "す"
+        ],
+        [
+          3330,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "hire.counter",
+      "at": 0,
+      "alt": "Emi wears a teal jacket over her yellow cardigan. A board display and helmet stand on the counter beside the rental owner."
+    },
+    {
+      "art": "plans.dusk",
+      "at": 8.27,
+      "alt": "On Friday evening Emi and Haru are at the station, ready for the gig."
+    },
+    {
+      "art": "hire.counter",
+      "at": 10.75,
+      "alt": "Emi wears a teal jacket over her yellow cardigan. A board display and helmet stand on the counter beside the rental owner."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "04-wish-clear.mp3",
+      "duration": 53.02,
+      "audioRevision": "9b18a21ab6d6",
+      "at": [
+        0.16,
+        8.27,
+        11.91,
+        16.85,
+        19.9,
+        30.4,
+        33.45,
+        36.5,
+        42.99,
+        49.79
+      ]
+    },
+    "practice": {
+      "file": "04-wish-practice.mp3",
+      "duration": 58.31,
+      "audioRevision": "e386e4f55b78",
+      "at": [
+        0.16,
+        8.27,
+        13.12,
+        18.06,
+        22.13,
+        32.63,
+        36.7,
+        40.77,
+        47.26,
+        54.06
+      ]
+    },
+    "guided": {
+      "file": "04-wish-guided.mp3",
+      "duration": 52.06,
+      "audioRevision": "576cd9cf547c",
+      "at": [
+        0.16,
+        8.27,
+        11.91,
+        16.85,
+        19.9,
+        30.4,
+        34.47,
+        36.53,
+        43.02,
+        49.82
+      ],
+      "takes": [
+        "clear",
+        "clear",
+        "practice",
+        "natural",
+        "natural"
+      ]
+    }
+  }
+}

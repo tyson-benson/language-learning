@@ -1,0 +1,17 @@
+[
+  {
+    "id": "R001",
+    "prompt": "Tell the rental owner that you’d like to use the gear in the afternoon too.",
+    "line": 3
+  },
+  {
+    "id": "R002",
+    "prompt": "Choose the full-day rental politely.",
+    "line": 6
+  },
+  {
+    "id": "R003",
+    "prompt": "Check with the owner that you need to return the gear by five.",
+    "line": 7
+  }
+]

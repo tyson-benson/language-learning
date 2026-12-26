@@ -62,6 +62,22 @@ test('recorded scenes keep the same Japanese lines, speakers and glosses through
       assert.deepEqual(cast,[clean[1],clean[4]],id)
       assert.deepEqual(glosses('C03'),first.map(([model])=>model),id)
       assert.deepEqual(glosses('C04'),second.map(([model])=>model),id)
+    } else if (id==='bikes-by-the-lake') {
+      // Let the learner handle the switch, the terms and the handoff before Ren.
+      const scene=cues('C02'), start=scene.length-clean.length
+      assert.deepEqual(clean.map(row=>row[1]),['Nao','Ren','Ren','Nao','Ren','Nao','Nao','Ren','Ren'])
+      assert.deepEqual(cast,[clean[0],clean[3],clean[5],clean[6],...clean],id)
+      assert.deepEqual(Array.from(scene.slice(0,start),c=>c.who),
+        ['Nao','Your turn','Nao','Your turn','Nao','Nao','Your turn','Your turn','Ellie'])
+      assert.deepEqual(Array.from(scene.slice(start),line),clean)
+      for (const version of [chapters[1], ...Object.values(chapters[1].versions||{})]) {
+        const times=version.at??scene.map(c=>c.at)
+        for (const [i,seconds] of [[1,16],[3,10],[6,13],[7,12]]) {
+          assert.ok(times[i+1]-times[i]>=seconds, id)
+        }
+      }
+      assert.deepEqual(models('C03'),clean,id)
+      assert.deepEqual(glosses('C03'),clean.map(([model])=>model),id)
     } else if (id==='an-invitation-in-another-town') {
       // Only the new partner speaks until the learner has made a complete plan.
       const scene=cues('C02'), start=scene.length-clean.length
@@ -124,6 +140,21 @@ test('recorded scenes keep the same Japanese lines, speakers and glosses through
   }
 })
 // Breakfast captions display the written forms. The beat strip follows speech.
+function rentalReading(text) {
+  return text.replace(/[、。？！…]/g,'').replaceAll('を','お')
+    .replace(/(セット|手袋|センチ|サイズ|の|午前中|自転車|赤|今日)は/g,'$1わ')
+    .replaceAll('一緒','いっしょ').replaceAll('借','か').replaceAll('付','つ').replaceAll('何','なに')
+    .replaceAll('手袋','てぶくろ').replaceAll('別','べつ').replaceAll('二十六','にじゅうろく')
+    .replaceAll('二十七','にじゅうなな').replaceAll('願','ねが').replaceAll('試着','しちゃく')
+    .replaceAll('着','き').replaceAll('履','は').replaceAll('少','すこ').replaceAll('大','おお')
+    .replaceAll('小','ちい').replaceAll('見','み').replaceAll('黒','くろ').replaceAll('午前中','ごぜんちゅう')
+    .replaceAll('三千五百','さんぜんごひゃく').replaceAll('五千','ごせん').replaceAll('八百','はっぴゃく')
+    .replaceAll('円','えん').replaceAll('十二時','じゅうにじ').replaceAll('午後','ごご').replaceAll('使','つか')
+    .replaceAll('一日','いちにち').replaceAll('五時','ごじ').replaceAll('返','かえ').replaceAll('安','やす')
+    .replaceAll('青','あお').replaceAll('自転車','じてんしゃ').replaceAll('高','たか').replaceAll('赤','あか')
+    .replaceAll('替','か').replaceAll('乗','の').replaceAll('一時間','いちじかん').replaceAll('四時','よじ')
+    .replaceAll('今日','きょう').replaceAll('三時半','さんじはん').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96))
+}
 function afternoonReading(text) {
   return text.replace(/[、。？！…]/g,'')
     .replace(/(平日|朝|日曜日|土曜日|ライブ|金曜日|前|六時|七時|午後|二時|四時|で)は/g,'$1わ')
@@ -188,7 +219,8 @@ test(lesson.title+' preserves host speech, reply windows and slide cuts on each 
           if (t.mode!=='guided') assert.equal(c.take,t.mode)
           if (c.take==='practice') {
             assert.ok(c.marks.every((s,k)=>s>(c.marks[k-1]||0) && s < span(t,j)))
-            const spoken = lesson.sessionId?.startsWith('B05-') ? afternoonReading(c.text) :
+            const spoken = lesson.sessionId?.startsWith('B06-') ? rentalReading(c.text) :
+              lesson.sessionId?.startsWith('B05-') ? afternoonReading(c.text) :
               lesson.sessionId?.startsWith('B04-') ? riverReading(c.text) :
               lesson.sessionId?.startsWith('B03-') ? breakfastReading(c.text) :
               c.text.replace(/[、。？]/g,'').replaceAll('名前','なまえ')

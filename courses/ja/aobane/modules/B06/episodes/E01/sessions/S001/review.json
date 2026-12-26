@@ -1,0 +1,17 @@
+[
+  {
+    "id": "R001",
+    "prompt": "Tell a rental clerk you’d like to hire a snowboard.",
+    "line": 1
+  },
+  {
+    "id": "R002",
+    "prompt": "Ask a rental clerk politely whether boots are included too.",
+    "line": 5
+  },
+  {
+    "id": "R003",
+    "prompt": "Explain to a customer that gloves are separate.",
+    "line": 7
+  }
+]

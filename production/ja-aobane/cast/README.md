@@ -2,7 +2,7 @@
 
 [Production guide](../README.md) · [Voice cast](../../../web/courses/ja/aobane/recordings.js) · [Host direction](../../../docs/courses.md#directing-voices-across-lessons) · [Station references](../../../docs/meet-ren.md#visual-continuity)
 
-The 18 sheets show 52 distinct characters across the four tracks. The transport worker Ren appears twice, in uniform and off duty. The set includes every entry in the 20-role Japanese voice cast, both hosts, the other named story characters and selected supporting roles. Keep the learner in first person. Sample booking names, badge distractors and passing crowds do not establish recurring identities.
+The 18 sheets show 52 distinct characters across the four tracks. The transport worker Ren appears twice, in uniform and off duty. The set includes every entry in the 21-role Japanese voice cast, both hosts, the other named story characters and selected supporting roles. Keep the learner in first person. Sample booking names, badge distractors and passing crowds do not establish recurring identities.
 
 ## Meet the cast in Learn
 
@@ -67,9 +67,9 @@ Record the sheet, cast keys and any wardrobe change in the episode handoff. Reco
 
 | Character | Key | Story | Art basis | Continuity |
 | --- | --- | --- | --- | --- |
-| Ren | `ren` | B01 · B03 · B04 · B05 · LB01 | Scene | Keep the tousled black hair, teal tie, wing pin and navy uniform at [breakfast](../../../web/courses/ja/aobane/lessons/sweet-or-savoury/ren.webp). At [the desk](../../../web/courses/ja/aobane/lessons/which-side-of-the-river/ren.webp), keep the uniform and add the map and red pencil. In B05 Ren voices Tanaka throughout. See sheet 13 for his off-duty look. |
-| Emi | `emi` | B01 · B03 · B04 · B05 | Scene | The café owner has a chestnut bob, gold studs and a yellow cardigan. She already knows Ren at the station. At [the café](../../../web/courses/ja/aobane/lessons/what-is-on-today/welcome.webp), add a moss-green apron over the cardigan and cream blouse. Leave her bag off. On [the train](../../../web/courses/ja/aobane/lessons/a-train-to-the-coast/coast.webp) she plays a new companion without the work apron. She has it on again at [closing time](../../../web/courses/ja/aobane/lessons/an-invitation-for-emi/closing.webp) and leaves it behind for [Friday evening](../../../web/courses/ja/aobane/lessons/an-invitation-in-another-town/dusk.webp). |
-| Haru | `haru` | B01 · B03 · B04 · B05 | Scene | In B03 and B04 he voices Tanaka’s lines while Ren speaks as himself. The radio producer carries a microphone and wears round glasses. In B05 he is himself again. Keep his headphones and olive jacket from [the café](../../../web/courses/ja/aobane/lessons/after-the-morning-show/haru.webp) to [the studio](../../../web/courses/ja/aobane/lessons/a-pause-on-the-line/producer.webp). His later lost bag has a red strap. |
+| Ren | `ren` | B01 · B03 · B04 · B05 · B06 · LB01 | Scene | Keep the tousled black hair, teal tie, wing pin and navy uniform at [breakfast](../../../web/courses/ja/aobane/lessons/sweet-or-savoury/ren.webp). At [the desk](../../../web/courses/ja/aobane/lessons/which-side-of-the-river/ren.webp), keep the uniform and add the map and red pencil. In B05 Ren voices Tanaka throughout. See sheet 13 for his off-duty look. Ren also voices Tanaka throughout B06. |
+| Emi | `emi` | B01 · B03 · B04 · B05 · B06-E01 | Scene | The café owner has a chestnut bob, gold studs and a yellow cardigan. She already knows Ren at the station. At [the café](../../../web/courses/ja/aobane/lessons/what-is-on-today/welcome.webp), add a moss-green apron over the cardigan and cream blouse. Leave her bag off. On [the train](../../../web/courses/ja/aobane/lessons/a-train-to-the-coast/coast.webp) she plays a new companion without the work apron. She has it on again at [closing time](../../../web/courses/ja/aobane/lessons/an-invitation-for-emi/closing.webp) and leaves it behind for [Friday evening](../../../web/courses/ja/aobane/lessons/an-invitation-in-another-town/dusk.webp). On the [mountain](../../../web/courses/ja/aobane/lessons/what-comes-with-the-board/counter.webp) she adds a teal jacket over the yellow cardigan. |
+| Haru | `haru` | B01 · B03 · B04 · B05 · B06-E01 | Scene | In B03 and B04 he voices Tanaka’s lines while Ren speaks as himself. The radio producer carries a microphone and wears round glasses. In B05 he is himself again. Keep his headphones and olive jacket from [the café](../../../web/courses/ja/aobane/lessons/after-the-morning-show/haru.webp) to [the studio](../../../web/courses/ja/aobane/lessons/a-pause-on-the-line/producer.webp). His later lost bag has a red strap. His B06 appearance is the silent Friday flashback. |
 
 ### 03 · Two bus doors
 
@@ -137,7 +137,7 @@ Record the sheet, cast keys and any wardrobe change in the episode handoff. Reco
 
 | Character | Key | Story | Art basis | Continuity |
 | --- | --- | --- | --- | --- |
-| Nao | `nao` | FB01 · LB03 | Cover | The artist hosts the club and knows Aki. Her short bob, hoops and red varsity jacket follow the arcade cover. |
+| Nao | `nao` | B06-E05 · FB01 · LB03 | Scene | The artist hosts the club and knows Aki. Her short bob, hoops and red varsity jacket follow the arcade cover. As the [bike clerk](../../../web/courses/ja/aobane/lessons/bikes-by-the-lake/lake.webp) she keeps the red jacket, cream stripes and gold hoops. This is a role-play. |
 | Sōta | `sota` | FB01 · LB03 | Cover | Nao’s co-op teammate wears an olive overshirt and dark watch. Keep the same face when he joins Ren and Aki. |
 | New viewer | `viewer` | FB02 | Proposal | Her viewing limit changes the spoiler boundary. The high ponytail and teal frames distinguish her from the visiting guest. |
 
@@ -218,7 +218,7 @@ Record the sheet, cast keys and any wardrobe change in the episode handoff. Reco
 | Character | Key | Story | Art basis | Continuity |
 | --- | --- | --- | --- | --- |
 | Shuttle owner | `shuttle-owner` | SI12 · SA20 | Proposal | The hand-drawn pick-up map returns when next winter’s school run changes the timetable. Keep the copper beanie. |
-| Rental owner | `rental-owner` | SI07 · SA12 | Proposal | The boot fitting guide matters in later negotiations. The checked shirt and bright buckles signal the rental shop. |
+| Rental owner | `rental-owner` | B06-E01–E04 · SI07 · SA12 | Scene | The boot fitting guide matters in later negotiations. At the [counter](../../../web/courses/ja/aobane/lessons/what-comes-with-the-board/counter.webp), keep the cropped hair, beard, checked flannel and dark puffer vest. Swap the ski boot sample from this study for soft snowboard boots. The [black pair](../../../web/courses/ja/aobane/lessons/too-tight/bench.webp) has lime laces. Koji voices this first appearance. |
 | Ski instructor | `ski-instructor` | SA16 | Proposal | The instructor can join only part of a family lesson. A white helmet and red shell make the handoff visible. |
 
 ### 18 · A winter visit
