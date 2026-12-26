@@ -1,0 +1,279 @@
+{
+  "lines": [
+    {
+      "speaker": "guesthouse-host",
+      "ja": "いらっしゃいませ。",
+      "reading": "いらっしゃいませ。",
+      "en": "Welcome!",
+      "roman": "Irasshaimase.",
+      "clip": "inn-welcome"
+    },
+    {
+      "speaker": "ren",
+      "ja": "田中です。予約しています。",
+      "reading": "たなかです。よやくしています。",
+      "en": "I’m Tanaka. I have a reservation.",
+      "roman": "Tanaka desu. Yoyaku shite imasu.",
+      "clip": "inn-book"
+    },
+    {
+      "speaker": "guesthouse-host",
+      "ja": "田辺様ですか。",
+      "reading": "たなべさまですか？",
+      "en": "Are you Tanabe?",
+      "roman": "Tanabe-sama desu ka?",
+      "clip": "inn-misheard"
+    },
+    {
+      "speaker": "ren",
+      "ja": "いいえ、田中です。",
+      "reading": "いいえ、たなかです。",
+      "en": "No, I’m Tanaka.",
+      "roman": "Iie, Tanaka desu.",
+      "clip": "inn-correct"
+    },
+    {
+      "speaker": "guesthouse-host",
+      "ja": "すみません。もう一度お願いします。",
+      "reading": "すみません。もういちどおねがいします。",
+      "en": "Sorry. Could you say that again, please?",
+      "roman": "Sumimasen. Mō ichido onegai shimasu.",
+      "clip": "inn-again"
+    },
+    {
+      "speaker": "ren",
+      "ja": "田中です。",
+      "reading": "たなかです。",
+      "en": "I’m Tanaka.",
+      "roman": "Tanaka desu.",
+      "clip": "inn-name"
+    },
+    {
+      "speaker": "guesthouse-host",
+      "ja": "田中様ですね。",
+      "reading": "たなかさまですね？",
+      "en": "Tanaka, is that right?",
+      "roman": "Tanaka-sama desu ne?",
+      "clip": "inn-confirm"
+    },
+    {
+      "speaker": "ren",
+      "ja": "はい、そうです。",
+      "reading": "はい、そうです。",
+      "en": "Yes, that’s right.",
+      "roman": "Hai, sō desu.",
+      "clip": "inn-yes"
+    },
+    {
+      "speaker": "ren",
+      "ja": "予約しております田中と申します。",
+      "reading": "よやくしておりますたなかともうします。",
+      "en": "My name is Tanaka and I have a reservation.",
+      "roman": "Yoyaku shite orimasu Tanaka to mōshimasu.",
+      "clip": "inn-formal"
+    },
+    {
+      "speaker": "ren",
+      "ja": "田辺です。予約しています。",
+      "reading": "たなべです。よやくしています。",
+      "en": "I’m Tanabe. I have a reservation.",
+      "roman": "Tanabe desu. Yoyaku shite imasu.",
+      "clip": "inn-other"
+    }
+  ],
+  "stamp": "Guest register",
+  "finishTitle": "The right name",
+  "finishTopics": [
+    "names",
+    "locations"
+  ],
+  "ending": "Back at the guesthouse, the host marks 田中 on the bottom line. Two keys lie on the counter. One tag has two flowers, the other a mountain. How will you check which key is yours?",
+  "steps": [
+    {
+      "id": "A001",
+      "title": "Two bookings for tonight",
+      "prompt": "Your booking is under たなか. The host turns the register towards you. Which line do you point to?",
+      "slip": [
+        "Top",
+        "田辺",
+        "Bottom",
+        "田中"
+      ],
+      "options": [
+        "The top line",
+        "The bottom line"
+      ],
+      "answer": 1,
+      "hints": [
+        "Both names start with 田. Look for the box with a line through it in 中.",
+        ""
+      ],
+      "feedback": "田中 is Tanaka. The top line ends in 辺 and belongs to Tanabe.",
+      "way": "B02-1"
+    },
+    {
+      "id": "A002",
+      "title": "A loose name label",
+      "prompt": "A strip of kana has slipped out of the register. Which label belongs beside the other booking, 田辺?",
+      "options": [
+        "たなべ",
+        "たなか",
+        "たなへ"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "This is your own name, 田中. Check the other entry.",
+        "Look closely at the last kana. Two small marks turn へ into べ."
+      ],
+      "feedback": "田辺 is た・な・べ. Those two marks on べ give you the b sound in Tanabe.",
+      "way": "B02-1"
+    },
+    {
+      "id": "A003",
+      "title": "Just before the host writes",
+      "prompt": "You’re Tanaka. Listen to the host and decide what to say before the pen touches the page.",
+      "clips": [
+        "inn-misheard"
+      ],
+      "options": [
+        "Yes, that’s right.",
+        "No, I don’t have a reservation.",
+        "No, I’m Tanaka."
+      ],
+      "answer": 2,
+      "hints": [
+        "Listen for the sound just before 様. The か at the very end makes this a question.",
+        "You have a booking. Which name did the host check?",
+        ""
+      ],
+      "feedback": "The host says たなべ before 様. A gentle いいえ followed by your own name gives the host the correction.",
+      "way": "B02-1"
+    },
+    {
+      "id": "A004",
+      "title": "A suitcase rolls past",
+      "prompt": "The wheels rattle over the doorstep as you give your name. Listen to the host. Whose turn is it, and what needs repeating?",
+      "clips": [
+        "inn-again"
+      ],
+      "options": [
+        "The host will read both names again.",
+        "I should say my surname again.",
+        "I should ask the host to repeat the welcome."
+      ],
+      "answer": 1,
+      "hints": [
+        "Who said もう一度? That person wants to hear something again.",
+        "",
+        "The host heard you speak just as the suitcase went past. What were you saying?"
+      ],
+      "feedback": "You used もう一度お願いします at the bus stop. Now the host uses it. Give your name again, slowly enough to hear the last beat.",
+      "way": "B02-1"
+    },
+    {
+      "id": "A005",
+      "title": "Your turn at the desk",
+      "role": "You’re Tanaka",
+      "clips": [
+        "inn-welcome",
+        "inn-misheard"
+      ],
+      "prompts": [
+        "After the welcome, give your name and say you have a reservation.",
+        "Listen for the whole surname. If it differs from yours, gently put it right."
+      ],
+      "models": [
+        "inn-book",
+        "inn-correct"
+      ],
+      "feedback": "Did you give the host both your name and the reason for your visit? When you heard Tanabe, did you say いいえ and supply Tanaka?",
+      "way": "B02-1",
+      "alternate": {
+        "clips": [
+          "inn-again",
+          "inn-confirm"
+        ],
+        "prompts": [
+          "The host missed your name. Listen and give just your surname again, slowly and politely.",
+          "The host checks the entry. Respond to the name you hear."
+        ],
+        "models": [
+          "inn-name",
+          "inn-yes"
+        ],
+        "feedback": "Give た・な・か three even beats. When the host checks 田中様, はい、そうです confirms the right entry.",
+        "way": "B02-1"
+      }
+    },
+    {
+      "id": "A006",
+      "title": "The other booking",
+      "role": "You’re Tanabe",
+      "clips": [
+        "inn-welcome",
+        "inn-misheard"
+      ],
+      "prompts": [
+        "Swap roles. This time your booking is under 田辺 (たなべ). Check in after the welcome.",
+        "The host checks a name. Answer for the guest you’re playing now."
+      ],
+      "models": [
+        "inn-other",
+        "inn-yes"
+      ],
+      "feedback": "The host asked exactly the same question. This time 田辺 is your name, so you can confirm it. Did the last beat of your introduction sound like べ?",
+      "way": "B02-1"
+    },
+    {
+      "id": "A007",
+      "title": "At a formal hotel",
+      "role": "You’re Tanaka",
+      "clips": [
+        "inn-welcome",
+        "inn-confirm"
+      ],
+      "prompts": [
+        "Imagine a formal hotel reception. Use the more formal introduction, mentioning the reservation before your name.",
+        "Listen to the receptionist’s check. Give a short, polite reply."
+      ],
+      "models": [
+        "inn-formal",
+        "inn-yes"
+      ],
+      "feedback": "The formal version uses おります and と申します. Did you leave 様 off your own name? A simple はい、そうです works for the reply.",
+      "way": "B02-1"
+    },
+    {
+      "id": "A008",
+      "title": "Back at the guesthouse",
+      "prompt": "You’re Tanaka again. From memory, introduce yourself and mention your booking in two short sentences.",
+      "models": [
+        "inn-book"
+      ],
+      "feedback": "Did you start with your name and です? Give よ・や・く three beats when you mention your reservation.",
+      "way": "B02-1"
+    },
+    {
+      "id": "A009",
+      "title": "A finger on the top line",
+      "prompt": "The host points to 田辺 and asks if that’s you. You’re Tanaka. Correct the name aloud.",
+      "models": [
+        "inn-correct"
+      ],
+      "feedback": "Did you follow いいえ with the name the host needs? Make the final か in Tanaka easy to catch.",
+      "way": "B02-1"
+    },
+    {
+      "id": "A010",
+      "title": "One last check",
+      "prompt": "Say your surname slowly when the host asks you to repeat it. Pause. The host reads back Tanaka. Confirm it.",
+      "models": [
+        "inn-name",
+        "inn-yes"
+      ],
+      "feedback": "Did you give each beat of た・な・か room, then wait for the name to come back before saying yes?",
+      "way": "B02-1"
+    }
+  ]
+}

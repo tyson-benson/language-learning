@@ -12,7 +12,42 @@
     }
   </ol>
   <div class="box lesson">
-    @if (screen.kind === 'summary') {
+    @if (screen.kind === 'route') {
+      <div class="label"><svg practiceIcon="bus"></svg> {{screen.label}}</div>
+      <h2>{{screen.title}}</h2>
+      @if (screen.card; as card) {
+        <div class="ar-example">
+          <div class="ar-speaker">Destination card</div>
+          <p class="jp" lang="ja">{{card[0]}} · {{card[1]}}</p>
+        </div>
+      }
+      <p>{{screen.prompt}}</p>
+      @if (screen.transcript; as clip) {
+        <div class="ar-example" [practicePair]="clip" [furigana]="true"></div>
+      }
+      @for (result of screen.results; track result.name) {
+        <h3 class="stack" lang="ja">{{result.name}}</h3>
+        <dl class="ar-summary">
+          @for (score of result.scores; track score[0]) {
+            <div><dt>{{score[0]}}</dt><dd>{{score[1]}}</dd></div>
+          }
+        </dl>
+        <p>{{result.feedback}}</p>
+      }
+      @if (screen.results) {
+        <div class="note">
+          Ask the driver politely with <span lang="ja">桜台行きですか。</span>
+          A sibling might ask <span lang="ja">これ、桜台行き？</span>
+        </div>
+        <p>Back in Aobane, the receptionist has two keys and two similar names. Which booking is yours?</p>
+      }
+      <div class="ar-controls">
+        @for (action of screen.actions; track $index) {
+          <button type="button" [class]="action.style" [attr.lang]="action.japanese ? 'ja' : null" (click)="action.run()">{{action.label}}</button>
+        }
+      </div>
+      <button type="button" class="link" (click)="data.closeCheck()">Back to practice</button>
+    } @else if (screen.kind === 'summary') {
       <div class="label"><svg practiceIcon="check"></svg> Session complete</div>
       <h2>{{screen.title}}</h2>
       <dl class="ar-summary">
@@ -107,7 +142,14 @@
       }
     }
     <div [hidden]="!data.showTools" practiceGuide></div>
-    <practice-links [api]="data.links" />
+    @if (data.beginCheck; as begin) {
+      <div class="ar-example">
+        <h3>Two unfamiliar routes</h3>
+        <p>Try two journeys without a script. You can ask for a repeat. Check your own spoken answers or work with a partner.</p>
+        <button type="button" class="btn stack" (click)="begin()">Try the independent check</button>
+      </div>
+    }
+    @if (screen.kind !== 'route') { <practice-links [api]="data.links" /> }
   </div>
-  @if (data.previous) { <button type="button" class="link stack" data-bd="prev" (click)="data.act({kind:'prev'})">Previous step</button> }
+  @if (data.previous && screen.kind !== 'route') { <button type="button" class="link stack" data-bd="prev" (click)="data.act({kind:'prev'})">Previous step</button> }
 </section>

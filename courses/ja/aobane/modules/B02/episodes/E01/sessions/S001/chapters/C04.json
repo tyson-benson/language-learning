@@ -1,0 +1,635 @@
+{
+  "id": "C04",
+  "topics": [
+    "beats",
+    "names",
+    "scripts"
+  ],
+  "way": "B02-1",
+  "title": "Wait for the third beat",
+  "summary": "Hear the difference between Tanabe and Tanaka. Try a polite correction.",
+  "file": "04-names.mp3",
+  "duration": 59.49,
+  "audioRevision": "56a15ca2a45e",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "Did you hear the switch? The first two beats were the same. The last one changed."
+    },
+    {
+      "id": "Q002",
+      "at": 5.39,
+      "who": "Ellie",
+      "text": "Look at the two names. Both start with the same square character. Now listen for the ending, just before the polite title."
+    },
+    {
+      "id": "Q003",
+      "at": 13.28,
+      "who": "Guesthouse host",
+      "text": "田辺様ですか。",
+      "reading": "Tanabe-sama desu ka?",
+      "model": "inn-misheard",
+      "timings": {
+        "natural": [
+          [
+            80,
+            465
+          ],
+          [
+            465,
+            780
+          ],
+          [
+            780,
+            950
+          ],
+          [
+            1010,
+            1240
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            580
+          ],
+          [
+            580,
+            945
+          ],
+          [
+            945,
+            1190
+          ],
+          [
+            1260,
+            1540
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            645
+          ],
+          [
+            645,
+            1070
+          ],
+          [
+            1070,
+            1330
+          ],
+          [
+            1410,
+            1720
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "た"
+        ],
+        [
+          205,
+          "な"
+        ],
+        [
+          422,
+          "べ"
+        ],
+        [
+          565,
+          "さ"
+        ],
+        [
+          785,
+          "ま"
+        ],
+        [
+          990,
+          "で"
+        ],
+        [
+          1125,
+          "す"
+        ],
+        [
+          1330,
+          "か"
+        ],
+        [
+          1640,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q004",
+      "at": 15.0,
+      "who": "Ellie",
+      "text": "That was Tanabe. The title after the name is a mark of respect for a guest. Leave it off your own name."
+    },
+    {
+      "id": "Q005",
+      "at": 21.68,
+      "who": "Tom",
+      "text": "Now listen to the other name. Can you point to the matching entry before I tell you?"
+    },
+    {
+      "id": "Q006",
+      "at": 26.34,
+      "who": "Guesthouse host",
+      "text": "田中様ですね。",
+      "reading": "Tanaka-sama desu ne?",
+      "model": "inn-confirm",
+      "timings": {
+        "natural": [
+          [
+            80,
+            498
+          ],
+          [
+            498,
+            820
+          ],
+          [
+            820,
+            1000
+          ],
+          [
+            1000,
+            1330
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            585
+          ],
+          [
+            585,
+            960
+          ],
+          [
+            960,
+            1180
+          ],
+          [
+            1180,
+            1500
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            640
+          ],
+          [
+            640,
+            1060
+          ],
+          [
+            1060,
+            1300
+          ],
+          [
+            1300,
+            1660
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "た"
+        ],
+        [
+          170,
+          "な"
+        ],
+        [
+          410,
+          "か"
+        ],
+        [
+          560,
+          "さ"
+        ],
+        [
+          790,
+          "ま"
+        ],
+        [
+          980,
+          "で"
+        ],
+        [
+          1100,
+          "す"
+        ],
+        [
+          1220,
+          "ね"
+        ],
+        [
+          1580,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q007",
+      "at": 28.15,
+      "who": "Your turn",
+      "text": "Point to the matching name in the register."
+    },
+    {
+      "id": "Q008",
+      "at": 32.25,
+      "who": "Ellie",
+      "text": "This time the host got it right. Say your name back in three even beats, and add the polite ending."
+    },
+    {
+      "id": "Q009",
+      "at": 38.59,
+      "who": "Your turn",
+      "text": "Give your name as Tanaka. Keep the three beats even."
+    },
+    {
+      "id": "Q010",
+      "at": 43.29,
+      "who": "Ren",
+      "text": "田中です。",
+      "reading": "Tanaka desu.",
+      "model": "inn-name",
+      "timings": {
+        "natural": [
+          [
+            80,
+            383
+          ],
+          [
+            383,
+            680
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            600
+          ],
+          [
+            600,
+            920
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            600
+          ],
+          [
+            600,
+            940
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "た"
+        ],
+        [
+          145,
+          "な"
+        ],
+        [
+          330,
+          "か"
+        ],
+        [
+          520,
+          "で"
+        ],
+        [
+          650,
+          "す"
+        ],
+        [
+          860,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q011",
+      "at": 44.45,
+      "who": "Tom",
+      "text": "I nearly answered yes as soon as I heard the first two beats. Wait for the third. Try it once more."
+    },
+    {
+      "id": "Q012",
+      "at": 50.88,
+      "who": "Guesthouse host",
+      "text": "田辺様ですか。",
+      "reading": "Tanabe-sama desu ka?",
+      "model": "inn-misheard",
+      "timings": {
+        "natural": [
+          [
+            80,
+            465
+          ],
+          [
+            465,
+            780
+          ],
+          [
+            780,
+            950
+          ],
+          [
+            1010,
+            1240
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            580
+          ],
+          [
+            580,
+            945
+          ],
+          [
+            945,
+            1190
+          ],
+          [
+            1260,
+            1540
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            645
+          ],
+          [
+            645,
+            1070
+          ],
+          [
+            1070,
+            1330
+          ],
+          [
+            1410,
+            1720
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "た"
+        ],
+        [
+          205,
+          "な"
+        ],
+        [
+          422,
+          "べ"
+        ],
+        [
+          565,
+          "さ"
+        ],
+        [
+          785,
+          "ま"
+        ],
+        [
+          990,
+          "で"
+        ],
+        [
+          1125,
+          "す"
+        ],
+        [
+          1330,
+          "か"
+        ],
+        [
+          1640,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q013",
+      "at": 52.6,
+      "who": "Your turn",
+      "text": "Correct the mistake politely."
+    },
+    {
+      "id": "Q014",
+      "at": 57.7,
+      "who": "Ren",
+      "text": "いいえ、田中です。",
+      "reading": "Iie, Tanaka desu.",
+      "model": "inn-correct",
+      "timings": {
+        "natural": [
+          [
+            80,
+            440
+          ],
+          [
+            730,
+            1030
+          ],
+          [
+            1030,
+            1310
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            520
+          ],
+          [
+            950,
+            1380
+          ],
+          [
+            1380,
+            1690
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            520
+          ],
+          [
+            1150,
+            1590
+          ],
+          [
+            1590,
+            1900
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "い"
+        ],
+        [
+          145,
+          "い"
+        ],
+        [
+          265,
+          "え"
+        ],
+        [
+          440,
+          null
+        ],
+        [
+          1070,
+          "た"
+        ],
+        [
+          1190,
+          "な"
+        ],
+        [
+          1365,
+          "か"
+        ],
+        [
+          1510,
+          "で"
+        ],
+        [
+          1600,
+          "す"
+        ],
+        [
+          1820,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.ellie",
+      "at": 0,
+      "alt": "Ellie counts the beats on her fingers."
+    },
+    {
+      "art": "inn.register",
+      "at": 5.39,
+      "alt": "The register shows two names. The top line reads 田辺 and the bottom line reads 田中."
+    },
+    {
+      "art": "inn.host",
+      "at": 32.25,
+      "alt": "The guesthouse host welcomes you. Two brass keys with flower and mountain tags rest on the wooden counter."
+    },
+    {
+      "art": "station.tom",
+      "at": 38.59,
+      "alt": "Tom turns to Ellie in the recording studio."
+    },
+    {
+      "art": "inn.register",
+      "at": 43.29,
+      "alt": "The register shows two names. The top line reads 田辺 and the bottom line reads 田中."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "04-names-clear.mp3",
+      "duration": 60.88,
+      "audioRevision": "5ca7e64f0c0c",
+      "at": [
+        0.16,
+        5.39,
+        13.28,
+        15.3,
+        21.98,
+        26.64,
+        28.62,
+        32.72,
+        39.06,
+        43.76,
+        45.16,
+        51.59,
+        53.61,
+        58.71
+      ]
+    },
+    "practice": {
+      "file": "04-names-practice.mp3",
+      "duration": 61.63,
+      "audioRevision": "bd437e96c97e",
+      "at": [
+        0.16,
+        5.39,
+        13.28,
+        15.48,
+        22.16,
+        26.82,
+        28.96,
+        33.06,
+        39.4,
+        44.1,
+        45.52,
+        51.95,
+        54.15,
+        59.25
+      ]
+    },
+    "guided": {
+      "file": "04-names-guided.mp3",
+      "duration": 60.81,
+      "audioRevision": "034b5e8bc2d5",
+      "at": [
+        0.16,
+        5.39,
+        13.28,
+        15.3,
+        21.98,
+        26.64,
+        28.62,
+        32.72,
+        39.06,
+        43.76,
+        45.18,
+        51.61,
+        53.33,
+        58.43
+      ],
+      "takes": [
+        "clear",
+        "clear",
+        "practice",
+        "natural",
+        "practice"
+      ]
+    }
+  }
+}

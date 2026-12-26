@@ -1,0 +1,607 @@
+{
+  "id": "C06",
+  "topics": [
+    "names",
+    "beats"
+  ],
+  "way": "B02-1",
+  "title": "Swap the bookings",
+  "summary": "You’re Tanabe this time. Listen, then decide how to respond.",
+  "file": "06-swap.mp3",
+  "duration": 42.86,
+  "audioRevision": "3aab8c1d68f1",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "Let’s swap bookings for one minute. This time you’re Tanabe. The host will check a name. Decide whether to agree or correct her."
+    },
+    {
+      "id": "Q002",
+      "at": 8.21,
+      "who": "Guesthouse host",
+      "text": "田中様ですね。",
+      "reading": "Tanaka-sama desu ne?",
+      "model": "inn-confirm",
+      "timings": {
+        "natural": [
+          [
+            80,
+            498
+          ],
+          [
+            498,
+            820
+          ],
+          [
+            820,
+            1000
+          ],
+          [
+            1000,
+            1330
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            585
+          ],
+          [
+            585,
+            960
+          ],
+          [
+            960,
+            1180
+          ],
+          [
+            1180,
+            1500
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            640
+          ],
+          [
+            640,
+            1060
+          ],
+          [
+            1060,
+            1300
+          ],
+          [
+            1300,
+            1660
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "た"
+        ],
+        [
+          170,
+          "な"
+        ],
+        [
+          410,
+          "か"
+        ],
+        [
+          560,
+          "さ"
+        ],
+        [
+          790,
+          "ま"
+        ],
+        [
+          980,
+          "で"
+        ],
+        [
+          1100,
+          "す"
+        ],
+        [
+          1220,
+          "ね"
+        ],
+        [
+          1580,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 10.02,
+      "who": "Your turn",
+      "text": "Your booking is under Tanabe. Respond to the host."
+    },
+    {
+      "id": "Q004",
+      "at": 15.62,
+      "who": "Ellie",
+      "text": "She said Tanaka. You need Tanabe. Listen to the last beat in your new reply."
+    },
+    {
+      "id": "Q005",
+      "at": 21.44,
+      "who": "Ren",
+      "text": "田辺です。予約しています。",
+      "reading": "Tanabe desu. Yoyaku shite imasu.",
+      "model": "inn-other",
+      "timings": {
+        "natural": [
+          [
+            80,
+            405
+          ],
+          [
+            405,
+            680
+          ],
+          [
+            1080,
+            1370
+          ],
+          [
+            1370,
+            1910
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            443
+          ],
+          [
+            443,
+            730
+          ],
+          [
+            1140,
+            1457
+          ],
+          [
+            1457,
+            2030
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            432
+          ],
+          [
+            432,
+            720
+          ],
+          [
+            1320,
+            1677
+          ],
+          [
+            1677,
+            2310
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "た"
+        ],
+        [
+          112,
+          "な"
+        ],
+        [
+          240,
+          "べ"
+        ],
+        [
+          352,
+          "で"
+        ],
+        [
+          465,
+          "す"
+        ],
+        [
+          640,
+          null
+        ],
+        [
+          1240,
+          "よ"
+        ],
+        [
+          1360,
+          "や"
+        ],
+        [
+          1510,
+          "く"
+        ],
+        [
+          1597,
+          "し"
+        ],
+        [
+          1740,
+          "て"
+        ],
+        [
+          1840,
+          "い"
+        ],
+        [
+          1935,
+          "ま"
+        ],
+        [
+          2040,
+          "す"
+        ],
+        [
+          2230,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q006",
+      "at": 23.83,
+      "who": "Guesthouse host",
+      "text": "すみません。もう一度お願いします。",
+      "reading": "Sumimasen. Mō ichido onegai shimasu.",
+      "model": "inn-again",
+      "timings": {
+        "natural": [
+          [
+            80,
+            950
+          ],
+          [
+            1470,
+            2055
+          ],
+          [
+            2055,
+            2910
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            1040
+          ],
+          [
+            1590,
+            2225
+          ],
+          [
+            2225,
+            3170
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1130
+          ],
+          [
+            1770,
+            2500
+          ],
+          [
+            2500,
+            3530
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "す"
+        ],
+        [
+          220,
+          "み"
+        ],
+        [
+          505,
+          "ま"
+        ],
+        [
+          640,
+          "せ"
+        ],
+        [
+          890,
+          "ん"
+        ],
+        [
+          1050,
+          null
+        ],
+        [
+          1690,
+          "も"
+        ],
+        [
+          1800,
+          "う"
+        ],
+        [
+          1910,
+          "い"
+        ],
+        [
+          2110,
+          "ち"
+        ],
+        [
+          2290,
+          "ど"
+        ],
+        [
+          2420,
+          "お"
+        ],
+        [
+          2560,
+          "ね"
+        ],
+        [
+          2690,
+          "が"
+        ],
+        [
+          2780,
+          "い"
+        ],
+        [
+          2910,
+          "し"
+        ],
+        [
+          3070,
+          "ま"
+        ],
+        [
+          3250,
+          "す"
+        ],
+        [
+          3450,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q007",
+      "at": 27.22,
+      "who": "Tom",
+      "text": "Now she wants you to repeat it. Slow down a little, without stretching the vowels. The last beat needs to be clear."
+    },
+    {
+      "id": "Q008",
+      "at": 34.37,
+      "who": "Your turn",
+      "text": "Give the name Tanabe again, a little more slowly."
+    },
+    {
+      "id": "Q009",
+      "at": 40.47,
+      "who": "Ren",
+      "text": "田辺です。予約しています。",
+      "reading": "Tanabe desu. Yoyaku shite imasu.",
+      "model": "inn-other",
+      "timings": {
+        "natural": [
+          [
+            80,
+            405
+          ],
+          [
+            405,
+            680
+          ],
+          [
+            1080,
+            1370
+          ],
+          [
+            1370,
+            1910
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            443
+          ],
+          [
+            443,
+            730
+          ],
+          [
+            1140,
+            1457
+          ],
+          [
+            1457,
+            2030
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            432
+          ],
+          [
+            432,
+            720
+          ],
+          [
+            1320,
+            1677
+          ],
+          [
+            1677,
+            2310
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "た"
+        ],
+        [
+          112,
+          "な"
+        ],
+        [
+          240,
+          "べ"
+        ],
+        [
+          352,
+          "で"
+        ],
+        [
+          465,
+          "す"
+        ],
+        [
+          640,
+          null
+        ],
+        [
+          1240,
+          "よ"
+        ],
+        [
+          1360,
+          "や"
+        ],
+        [
+          1510,
+          "く"
+        ],
+        [
+          1597,
+          "し"
+        ],
+        [
+          1740,
+          "て"
+        ],
+        [
+          1840,
+          "い"
+        ],
+        [
+          1935,
+          "ま"
+        ],
+        [
+          2040,
+          "す"
+        ],
+        [
+          2230,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "inn.register",
+      "at": 0,
+      "alt": "The register shows two names. The top line reads 田辺 and the bottom line reads 田中."
+    },
+    {
+      "art": "inn.host",
+      "at": 15.62,
+      "alt": "The guesthouse host welcomes you. Two brass keys with flower and mountain tags rest on the wooden counter."
+    },
+    {
+      "art": "station.tom",
+      "at": 27.22,
+      "alt": "Tom turns to Ellie in the recording studio."
+    },
+    {
+      "art": "inn.register",
+      "at": 34.37,
+      "alt": "The register shows two names. The top line reads 田辺 and the bottom line reads 田中."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "06-swap-clear.mp3",
+      "duration": 43.53,
+      "audioRevision": "34db57387945",
+      "at": [
+        0.16,
+        8.21,
+        10.19,
+        15.79,
+        21.61,
+        24.12,
+        27.77,
+        34.92,
+        41.02
+      ]
+    },
+    "practice": {
+      "file": "06-swap-practice.mp3",
+      "duration": 44.61,
+      "audioRevision": "fc9e03bf373f",
+      "at": [
+        0.16,
+        8.21,
+        10.35,
+        15.95,
+        21.77,
+        24.56,
+        28.57,
+        35.72,
+        41.82
+      ]
+    },
+    "guided": {
+      "file": "06-swap-guided.mp3",
+      "duration": 43.64,
+      "audioRevision": "faaf1cbc77da",
+      "at": [
+        0.16,
+        8.21,
+        10.02,
+        15.62,
+        21.44,
+        23.95,
+        27.6,
+        34.75,
+        40.85
+      ],
+      "takes": [
+        "natural",
+        "clear",
+        "clear",
+        "practice"
+      ]
+    }
+  }
+}

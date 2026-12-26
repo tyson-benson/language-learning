@@ -46,6 +46,17 @@ type Summary = {
   next: string
 }
 
+type RouteCheck = {
+  kind: 'route'
+  label: string
+  title: string
+  card?: readonly [string, string]
+  prompt: string
+  transcript?: string
+  results?: readonly {name: string; feedback: string; scores: readonly (readonly [string, string])[]}[]
+  actions: readonly {label: string; japanese?: boolean; style: 'choice' | 'link' | 'btn'; run(): void}[]
+}
+
 // One snapshot per decision or speaking turn. The controller owns the attempts,
 // the recording and the audio completion event that unlocks the next action.
 export interface BadgeApi {
@@ -53,7 +64,9 @@ export interface BadgeApi {
   readonly title: string
   readonly stage: number
   readonly labels: readonly string[]
-  readonly screen: Task | Summary
+  readonly screen: Task | Summary | RouteCheck
+  readonly beginCheck?: () => void
+  closeCheck(): void
   readonly focus?: Parameters<SequencePorts['changed']>[0]
   readonly previous: boolean
   readonly showTools: boolean
@@ -83,7 +96,7 @@ class BadgeExample {
 
 @Component({
   selector: 'studio-badge',
-  imports: [BadgeExample, RecordButton, RecordingClip, PracticeIcon, PracticeLinks, PracticeGuide],
+  imports: [BadgeExample, PracticePair, RecordButton, RecordingClip, PracticeIcon, PracticeLinks, PracticeGuide],
   host: {style:'display:contents'},
   templateUrl: './badge.html'
 })

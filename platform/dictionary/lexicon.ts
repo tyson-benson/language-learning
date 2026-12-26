@@ -6,15 +6,16 @@ import type {Encounter} from './contract.ts'
 const forms = new Map([
   ['phrase',new Set([
     'こんにちは ありがとう はい すみません いいえ お願いします はじめまして こちらこそ あ どうぞ 何とかなる では じゃあ ごめん 二人とも うん',
-    '分かりました 気になります いかがでしょうか 結構です 実は 承知しました でも わかりました 口を挟んで それなら そっか そしたら どうかな'
+    '分かりました 気になります いかがでしょうか 結構です 実は 承知しました でも わかりました 口を挟んで それなら そっか そしたら どうかな',
+    'いらっしゃいませ と申します'
   ].join(' ').split(' '))],
-  ['name',new Set('レン えみ 青羽 桜台 星川 はる 小野 あおばね 金沢 森 石井 ミナ なお そうた'.split(' '))],
+  ['name',new Set('レン えみ 青羽 桜台 星川 はる 小野 あおばね 金沢 森 石井 ミナ なお そうた 田中 田辺'.split(' '))],
   ['grammar',new Set([
     'です お ございます さん ということ ですか ですね ので だけでも できなくなりまして なら かもしれません いただけますか でしたか のは だっけ',
     'だよ くれる ごろ なりそう のでしょうか なのですね のか という でしょうか 保留とし 形で ときに 次第 にしていただけますか までは',
     'させていただけますか しませんか なんです ほうが くれて ほしかった んじゃなくて んだ と思ったら でさ そうに もいい けど のを 見ると のかも',
     'のために のかもしれない かは だね とは みない でもいい と思う ほうがいい のかな わけじゃない となりました 難しくても となると でしたら',
-    'いただく こと ようにも でしょ の んじゃないかな なのは ことなんです が かどうか'
+    'いただく こと ようにも でしょ の んじゃないかな なのは ことなんです が かどうか 様'
   ].join(' ').split(' '))],
   ['noun',new Set([
     '名前 ゲーム 行き バス 絵 3番線 発車 5分 片付け 頃 通常 便 前 週 金曜 人数 上演日 21時40分 土曜 運転手 確保 日曜 ご検討 運行',
@@ -40,7 +41,7 @@ const forms = new Map([
     '絞れそう 呼んでた 誘ってた 暮らしたい ある 言い切れない する 考えたい 急がせちゃった 出たら 話そう 比べて 決める 暮らす しない 話したくない',
     '決められない 話せる お知らせ できる 見ました 途切れる 送って 来れば 誘ってる 突き放してる 聞こえる 聞こえた 言う 吸った 断られる 入力する',
     'あります 遅れて 入ってしまう 予定しています 超えた 止めてください 継続する 相談しましょう 出られなくて 足したら 戻る 出さなきゃ 決めつけてた',
-    '来ました'
+    '来ました しています しております'
   ].join(' ').split(' '))]
 ])
 
@@ -113,14 +114,15 @@ assign('は','contrast','dispatcher LA07-answer A07-phrase LA07-2-aki nao')
 assign('は','topic','question intro-8 intro-11 intro-17 FB01-reply SB02-alt-reply SI03-alt-last LB04-reply viewer LB04-listen bus-no bus-other I05-answer A07-answer A07-last SA04-answer SA04-last FA01-answer LA07-alt-reply LA07-alt-last driver announcer SA04-phrase SA04-listen FB02-alt-last SB02-listen LB04-answer LB04-last')
 assign('まで','distance','second-driver')
 assign('まで','until','attendant FI04-answer FI04-phrase FB02-phrase viewer')
-assign('か','question','bus-check bus-short bus-sakura bus-hoshi intro-14 intro-17 FB01-reply SB02-answer SI03-answer SI03-alt-last LB04-answer LB04-reply LB04-last B01-phrase I05-phrase FB02-phrase SB02-phrase SI03-phrase LB04-listen LB01-phrase')
+assign('か','question','bus-check bus-short bus-sakura bus-hoshi intro-14 intro-17 FB01-reply SB02-answer SI03-answer SI03-alt-last LB04-answer LB04-reply LB04-last B01-phrase I05-phrase FB02-phrase SB02-phrase SI03-phrase LB04-listen LB01-phrase inn-misheard')
 assign('か','invitation','LA07-reply')
 
 const register = new Map<string,string>()
 for (const [label,words] of [
-  ['Polite','こんにちは すみません お願いします はじめまして こちらこそ どうぞ 分かりました わかりました 結構です です ですか ですね ございます 行きます 来ます いいえ はい どなた'],
+  ['Polite','こんにちは すみません お願いします はじめまして こちらこそ どうぞ 分かりました わかりました 結構です です ですか ですね ございます 行きます 来ます いいえ はい どなた しています'],
+  ['Respectful','いらっしゃいませ 様'],
   ['Formal','承知しました いかがでしょうか いただけますか させていただけますか ご連絡 ご承認 ご検討 当方'],
-  ['Humble','申します いただく お伝えします お知らせします'],
+  ['Humble','申します いただく お伝えします お知らせします と申します しております'],
   ['Casual','ごめん うん そっか じゃあ そしたら どうかな だよ だね だっけ って でしょ 僕'],
   ['Familiar','ありがとう']
 ] as const) for (const form of words.split(' ')) register.set(form,label)

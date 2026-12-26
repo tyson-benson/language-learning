@@ -1,0 +1,532 @@
+{
+  "id": "C05",
+  "topics": [
+    "names",
+    "desu",
+    "politeness"
+  ],
+  "way": "B02-1",
+  "title": "A booking in your name",
+  "summary": "Build a two-sentence introduction. Compare a formal hotel greeting.",
+  "file": "05-booking.mp3",
+  "duration": 45.02,
+  "audioRevision": "fd7a57d8b39c",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Tom",
+      "text": "You already know how to give a name. Listen for what Ren adds after it."
+    },
+    {
+      "id": "Q002",
+      "at": 4.56,
+      "who": "Ren",
+      "text": "田中です。予約しています。",
+      "reading": "Tanaka desu. Yoyaku shite imasu.",
+      "model": "inn-book",
+      "timings": {
+        "natural": [
+          [
+            80,
+            343
+          ],
+          [
+            343,
+            670
+          ],
+          [
+            1160,
+            1455
+          ],
+          [
+            1455,
+            1980
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            575
+          ],
+          [
+            575,
+            920
+          ],
+          [
+            1550,
+            1940
+          ],
+          [
+            1940,
+            2620
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            583
+          ],
+          [
+            583,
+            930
+          ],
+          [
+            1750,
+            2160
+          ],
+          [
+            2160,
+            2920
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "た"
+        ],
+        [
+          145,
+          "な"
+        ],
+        [
+          324,
+          "か"
+        ],
+        [
+          503,
+          "で"
+        ],
+        [
+          625,
+          "す"
+        ],
+        [
+          850,
+          null
+        ],
+        [
+          1670,
+          "よ"
+        ],
+        [
+          1795,
+          "や"
+        ],
+        [
+          1980,
+          "く"
+        ],
+        [
+          2080,
+          "し"
+        ],
+        [
+          2270,
+          "て"
+        ],
+        [
+          2365,
+          "い"
+        ],
+        [
+          2485,
+          "ま"
+        ],
+        [
+          2620,
+          "す"
+        ],
+        [
+          2840,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 7.02,
+      "who": "Ellie",
+      "text": "Keep that whole second sentence together. You’re telling her there’s already a booking in your name."
+    },
+    {
+      "id": "Q004",
+      "at": 12.66,
+      "who": "Tom",
+      "text": "The word for a reservation has three beats. Listen again. Then give both parts of your introduction before I come back in."
+    },
+    {
+      "id": "Q005",
+      "at": 20.07,
+      "who": "Ren",
+      "text": "田中です。予約しています。",
+      "reading": "Tanaka desu. Yoyaku shite imasu.",
+      "model": "inn-book",
+      "timings": {
+        "natural": [
+          [
+            80,
+            343
+          ],
+          [
+            343,
+            670
+          ],
+          [
+            1160,
+            1455
+          ],
+          [
+            1455,
+            1980
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            575
+          ],
+          [
+            575,
+            920
+          ],
+          [
+            1550,
+            1940
+          ],
+          [
+            1940,
+            2620
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            583
+          ],
+          [
+            583,
+            930
+          ],
+          [
+            1750,
+            2160
+          ],
+          [
+            2160,
+            2920
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "た"
+        ],
+        [
+          145,
+          "な"
+        ],
+        [
+          324,
+          "か"
+        ],
+        [
+          503,
+          "で"
+        ],
+        [
+          625,
+          "す"
+        ],
+        [
+          850,
+          null
+        ],
+        [
+          1670,
+          "よ"
+        ],
+        [
+          1795,
+          "や"
+        ],
+        [
+          1980,
+          "く"
+        ],
+        [
+          2080,
+          "し"
+        ],
+        [
+          2270,
+          "て"
+        ],
+        [
+          2365,
+          "い"
+        ],
+        [
+          2485,
+          "ま"
+        ],
+        [
+          2620,
+          "す"
+        ],
+        [
+          2840,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q006",
+      "at": 22.53,
+      "who": "Your turn",
+      "text": "Introduce yourself as Tanaka and say you have a reservation."
+    },
+    {
+      "id": "Q007",
+      "at": 29.63,
+      "who": "Ellie",
+      "text": "At a formal hotel you might hear a guest introduce themselves like this."
+    },
+    {
+      "id": "Q008",
+      "at": 34.18,
+      "who": "Ren",
+      "text": "予約しております田中と申します。",
+      "reading": "Yoyaku shite orimasu Tanaka to mōshimasu.",
+      "model": "inn-formal",
+      "timings": {
+        "natural": [
+          [
+            80,
+            350
+          ],
+          [
+            350,
+            1000
+          ],
+          [
+            1330,
+            1655
+          ],
+          [
+            1655,
+            2300
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            404
+          ],
+          [
+            404,
+            1100
+          ],
+          [
+            1470,
+            1805
+          ],
+          [
+            1805,
+            2470
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            456
+          ],
+          [
+            456,
+            1220
+          ],
+          [
+            1720,
+            2110
+          ],
+          [
+            2110,
+            2880
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "よ"
+        ],
+        [
+          102,
+          "や"
+        ],
+        [
+          278,
+          "く"
+        ],
+        [
+          376,
+          "し"
+        ],
+        [
+          540,
+          "て"
+        ],
+        [
+          633,
+          "お"
+        ],
+        [
+          729,
+          "り"
+        ],
+        [
+          820,
+          "ま"
+        ],
+        [
+          945,
+          "す"
+        ],
+        [
+          1140,
+          null
+        ],
+        [
+          1640,
+          "た"
+        ],
+        [
+          1765,
+          "な"
+        ],
+        [
+          1890,
+          "か"
+        ],
+        [
+          2030,
+          "と"
+        ],
+        [
+          2120,
+          "も"
+        ],
+        [
+          2230,
+          "う"
+        ],
+        [
+          2345,
+          "し"
+        ],
+        [
+          2470,
+          "ま"
+        ],
+        [
+          2620,
+          "す"
+        ],
+        [
+          2800,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q009",
+      "at": 36.96,
+      "who": "Ellie",
+      "text": "It means, my name is Tanaka and I have a reservation. At this family guesthouse, the two short sentences are just right."
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.tom",
+      "at": 0,
+      "alt": "Tom turns to Ellie in the recording studio."
+    },
+    {
+      "art": "inn.host",
+      "at": 4.56,
+      "alt": "The guesthouse host welcomes you. Two brass keys with flower and mountain tags rest on the wooden counter."
+    },
+    {
+      "art": "station.studio",
+      "at": 12.66,
+      "alt": "Ellie and Tom at their microphones in the studio."
+    },
+    {
+      "art": "inn.register",
+      "at": 20.07,
+      "alt": "The register shows two names. The top line reads 田辺 and the bottom line reads 田中."
+    },
+    {
+      "art": "inn.host",
+      "at": 29.63,
+      "alt": "The guesthouse host welcomes you. Two brass keys with flower and mountain tags rest on the wooden counter."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "05-booking-clear.mp3",
+      "duration": 46.47,
+      "audioRevision": "f76b60116401",
+      "at": [
+        0.16,
+        4.56,
+        7.66,
+        13.3,
+        20.71,
+        23.81,
+        30.91,
+        35.46,
+        38.41
+      ]
+    },
+    "practice": {
+      "file": "05-booking-practice.mp3",
+      "duration": 47.48,
+      "audioRevision": "5b8a7c21dba4",
+      "at": [
+        0.16,
+        4.56,
+        7.96,
+        13.6,
+        21.01,
+        24.41,
+        31.51,
+        36.06,
+        39.42
+      ]
+    },
+    "guided": {
+      "file": "05-booking-guided.mp3",
+      "duration": 46.77,
+      "audioRevision": "b3db75f4d9a1",
+      "at": [
+        0.16,
+        4.56,
+        7.66,
+        13.3,
+        20.71,
+        24.11,
+        31.21,
+        35.76,
+        38.71
+      ],
+      "takes": [
+        "clear",
+        "practice",
+        "clear"
+      ]
+    }
+  }
+}

@@ -4,13 +4,13 @@ Generated from the course map and timed activities. [Production guide](README.md
 
 **47 arcs · 212 modules · 1060 episodes · 3900 planned hours**
 
-27 playable sessions across 19 episodes. The standard route is 160.45 minutes. 0 minutes have full episode sign-off. Partial pilots still count towards playable time.
+28 playable sessions across 20 episodes. The standard route is 176.02 minutes. 0 minutes have full episode sign-off. Partial pilots still count towards playable time.
 
 ## Coverage by track and level
 
 | Track | Level | Arcs | Modules | Episodes | Target h | Playable min | Signed off min | Next action |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Aobane | Beginner | 2 | 10 | 50 | 200 | 105.53 | 0 | Finish planned work |
+| Aobane | Beginner | 2 | 10 | 50 | 200 | 121.1 | 0 | Finish planned work |
 | Aobane | Intermediate | 4 | 20 | 100 | 500 | 3.64 | 0 | Finish planned work |
 | Aobane | Advanced | 8 | 40 | 200 | 1000 | 4.11 | 0 | Finish planned work |
 | Anime & gaming | Beginner | 2 | 10 | 50 | 100 | 7.96 | 0 | Finish planned work |
@@ -41,6 +41,7 @@ The final column rounds only for display. The preceding columns use seconds. Act
 | B01-E02 | The name on the sign | 151.9 | 8.0 | 7.0 | 89.5 | 95.0 | 351.3 | 6 min |
 | B01-E04 | When the answer is no | 191.9 | 13.3 | 13.1 | 108.5 | 95.0 | 421.8 | 7 min |
 | B01-E05 | A different destination | 218.4 | 19.6 | 16.0 | 201.5 | 380.0 | 835.4 | 15 min |
+| B02-E01 | Whose booking? | 302.0 | 17.7 | 11.8 | 222.8 | 380.0 | 934.3 | 15 min |
 | B01-E03 | The bus to Aobane | 159.9 | 7.6 | 8.8 | 99.4 | 115.0 | 390.7 | 7 min |
 | I05-E02 | A change of platform | 0.0 | 0.0 | 13.0 | 90.5 | 115.0 | 218.4 | 4 min |
 | A07-E04 | After the curtain falls | 0.0 | 0.0 | 22.1 | 109.3 | 115.0 | 246.4 | 4 min |
@@ -66,7 +67,7 @@ Each row refers to a module and all of its episodes. The CSV contains both level
 | Key | Story arc | Module | Target | Playable min | Episodes signed off |
 | --- | --- | --- | ---: | ---: | ---: |
 | B01 | A first week in Aobane | The bus to Aobane | 20 h | 105.53 | 0 / 5 |
-| B02 | A first week in Aobane | A key for the night | 20 h | 0 | 0 / 5 |
+| B02 | A first week in Aobane | A key for the night | 20 h | 15.57 | 0 / 5 |
 | B03 | A first week in Aobane | Breakfast at Emi’s | 20 h | 0 | 0 / 5 |
 | B04 | A first week in Aobane | Across the bridge | 20 h | 0 | 0 / 5 |
 | B05 | A first week in Aobane | A free afternoon | 20 h | 0 | 0 / 5 |

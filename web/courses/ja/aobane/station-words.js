@@ -1,4 +1,4 @@
-// Station practice. Cuts are [onset, release] in ms on the named recording.
+// Station and guesthouse practice. Cuts are [onset, release] in ms on the named recording.
 // Repeated introductions share vocabulary but each take has its own timing.
 const stationWords = (() => {
   const question = ['か','particle','か','ka','Question marker',
@@ -54,12 +54,11 @@ const stationWords = (() => {
     en:[['Is',2],' ',['this bus',-1],' ',['for',1],' ',[place[3],0],'?'],
     pronunciations:place===aobane ? {0:townClip,1:boundClip} : {1:boundClip}, cuts
   })
+  const no = ['いいえ','phrase','いいえ','iie','No',
+    'This bus goes somewhere else. Keep listening to find out where to go.',
+    'Hold the first vowel for two beats. Count い・い・え.']
   const redirect = (place,cuts) => ({
-    ja:[
-      ['いいえ','phrase','いいえ','iie','No',
-        'This bus goes somewhere else. Keep listening to find out where to go.',
-        'Hold the first vowel for two beats. Count い・い・え.'],
-      place,bound,
+    ja:[no,place,bound,
       ['は','particle','わ','wa','Topic marker',
         'は marks the whole route as the topic. The next words tell you where that bus is.',
         'Read this particle as wa. In 星川行きは, listen for わ before 行き and wa again after it.'],
@@ -69,7 +68,100 @@ const stationWords = (() => {
     en:[['No',0],'. ',['The bus',-1],' ',['for',2],' ',[place[3],1],' ',['is',5],' ',['over there',4],'.'],
     cuts
   })
+  // At check-in the host adds 様, but the guest gives just the family name.
+  const tanaka = ['田中','name','たなか','Tanaka','Tanaka · a family name',
+    'Look for 中 at the end of the name on the booking. Give your own name followed by です.',
+    'Tap three beats, た・な・か. Keep the last か short. It belongs to the name, even when you hear です after it.']
+  const tanabe = ['田辺','name','たなべ','Tanabe','Tanabe · a family name',
+    'Both names start with 田 and the sound たな. Look for 辺 and listen for the last beat, べ.',
+    'The two small strokes on へ change it to べ. Close your lips for the voiced b in た・な・べ.']
+  const sama = ['様','grammar','さま','sama','Respectful title for a guest',
+    'The host puts 様 after a guest’s name. It shows more respect than さん. Leave it off your own name.',
+    'The two beats さ・ま come after the whole family name. The sound just before さ tells you which booking the host found.']
+  const booking = ['予約','noun','よやく','yoyaku','Reservation · booking',
+    'Use 予約しています at reception when you already have a booking.',
+    'Count よ・や・く. Both よ and や are full-sized kana. Give each its own beat.']
+  const booked = ['しています','verb','しています','shite imasu','Have made · have in place',
+    'Here 予約しています means you made the reservation earlier and it still stands.',
+    'Listen for し・て・い・ま・す. You may hear してます in quicker speech, with the い left out.']
+  const nameRuby = (word,at=0) => new Map([[at,{base:word[0],reading:word[2]}]])
+  const guestRuby = word => nameRuby(word).set(2,{base:'様',reading:'さま'})
+  const reservation = (word,cuts) => ({
+    ja:[word,'desu',booking,booked], ruby:nameRuby(word).set(5,{base:'予約',reading:'よやく'}),
+    en:[['I’m',1],' ',[word[3],0],'. ',['I have',3],' a ',['reservation',2],'.'], cuts
+  })
   return {
+    'inn-welcome':{
+      ja:[['いらっしゃいませ','phrase','いらっしゃいませ','irasshaimase','Welcome',
+        'Staff greet you with this as you enter. A nod is enough before you give your name.',
+        'The small っ holds one beat before しゃ. The small ゃ joins し to make one beat, しゃ.']],
+      en:[['Welcome',0],'!'], cuts:[[80,1070]]
+    },
+    'inn-book':reservation(tanaka,[[80,343],[343,670],[1160,1455],[1455,1980]]),
+    'inn-misheard':{
+      ja:[tanabe,sama,'desu',
+        ['か','particle','か','ka','Question marker',
+          'The host adds か after です to check a name. Listen for which name comes before 様.',
+          'In 田中ですか, the first か ends the name. Only the last か asks the question.']],
+      ruby:guestRuby(tanabe), en:[['Are',2],' ',['you',-1],' ',['Tanabe',0],'?'],
+      cuts:[[80,465],[465,780],[780,950],[1010,1240]]
+    },
+    'inn-correct':{
+      ja:[['いいえ','phrase','いいえ','iie','No',
+        'Use a gentle いいえ and follow it with the name the host needs to find.',
+        'Hold the first vowel across two beats, then open to え. Count い・い・え.'],tanaka,'desu'],
+      ruby:nameRuby(tanaka,4), en:[['No',0],', ',['I’m',2],' ',['Tanaka',1],'.'],
+      cuts:[[80,440],[730,1030],[1030,1310]]
+    },
+    'inn-again':{
+      ja:[
+        ['すみません','phrase','すみません','sumimasen','Sorry · excuse me',
+          'The host apologises for missing the name before asking to hear it again.',
+          'At the bus door you used the same phrase to get someone’s attention. Listen for the final ん before the pause.'],
+        ['もう一度','adverb','もういちど','mō ichido','Once more · again',
+          '一度 means once. Add もう to ask for one more time. The guest knows to repeat the name.',
+          'Hold the long ō across も・う, then give い its own beat. Count も・う・い・ち・ど.'],
+        ['お願いします','phrase','おねがいします','onegai shimasu','Please · I’d like to ask',
+          'Put this after what you want. Together, もう一度お願いします politely asks for a repeat.',
+          'Give が and い separate beats in お・ね・が・い. The final す in します is often light.']
+      ],
+      ruby:new Map([[8,{base:'一度',reading:'いちど'}],[11,{base:'願',reading:'ねが'}]]),
+      en:[['Sorry',0],'. ',['Could you say that',-1],' ',['again',1],', ',['please',2],'?'],
+      cuts:[[80,950],[1470,2055],[2055,2910]]
+    },
+    'inn-name':{
+      ja:[tanaka,'desu'], ruby:nameRuby(tanaka), en:[['I’m',1],' ',['Tanaka',0],'.'],
+      cuts:[[80,383],[383,680]]
+    },
+    'inn-confirm':{
+      ja:[tanaka,sama,'desu',
+        ['ね','particle','ね','ne','Right? · seeking agreement',
+          'The host repeats the name she now thinks is correct. The final ね invites you to confirm it.',
+          'Compare ですか, a direct question, with ですね, a check that you both agree.']],
+      ruby:guestRuby(tanaka), en:[['Tanaka',0],', ',['is that',2],' ',['right',3],'?'],
+      cuts:[[80,498],[498,820],[820,1000],[1000,1330]]
+    },
+    'inn-yes':{
+      ja:['yes',['そう','adverb','そう','sō','Right · so',
+        'そう points back to the name the host just repeated. はい、そうです confirms she heard it correctly.',
+        'Keep the ō going for two beats, そ・う. The same reply confirmed the bus route.'],'desu'],
+      en:[['Yes',0],', ',['that’s',2],' ',['right',1],'.'], cuts:[[80,310],[485,687],[687,950]]
+    },
+    'inn-formal':{
+      ja:[booking,
+        ['しております','verb','しております','shite orimasu','Have made · formal',
+          'Use しております in place of しています for a more formal introduction. Here the booking belongs to the speaker.',
+          'おる is a humble counterpart of いる. Listen for お・り・ま・す after して.'],
+        tanaka,
+        ['と申します','phrase','ともうします','to mōshimasu','My name is · formal',
+          'Give your name before と申します. At a formal reception you can put 予約しております before your name to identify yourself as the guest who booked.',
+          'と marks the name you give. Hold the ō in 申します for two beats, も・う.']
+      ],
+      ruby:nameRuby(tanaka,8).set(0,{base:'予約',reading:'よやく'}).set(11,{base:'申',reading:'もう'}),
+      en:[['My name is',3],' ',['Tanaka',2],' and ',['I have',1],' a ',['reservation',0],'.'],
+      cuts:[[80,350],[350,1000],[1330,1655],[1655,2300]]
+    },
+    'inn-other':reservation(tanabe,[[80,405],[405,680],[1080,1370],[1370,1910]]),
     'bus-town':{
       ja:[aobane], ruby:sign(aobane,0,false), en:[['Aobane',0],'.'],
       cuts:[[110,739]]
@@ -103,6 +195,11 @@ const stationWords = (() => {
     'bus-no':redirect(aobane,[[110,638],[1267,1754],[1754,2009],[2009,2242],[2319,2644],[2644,2945]]),
     'bus-there':{
       ja:[there,direction], en:[['Over there',0],'.'], cuts:[[110,510],[510,850]]
+    },
+    // Keep the first 880 ms of bus-no (including its pause), then bus-there.
+    'bus-redirect':{
+      ja:[no,there,direction], en:[['No',0],'. ',['Over there',1],'.'],
+      cuts:[[110,638],[990,1390],[1390,1730]]
     },
     'bus-yes':{
       ja:['yes',

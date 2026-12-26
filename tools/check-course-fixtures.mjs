@@ -76,6 +76,18 @@ export async function checkRecordingControls(page) {
   assert.deepEqual(actual,expected)
 }
 
+// The pinned design predates new speakers. Supply its renderer with the
+// current voice register before opening Audio, preserving the source order.
+const voices = runInNewContext(readFileSync('web/'+root+'recordings.js','utf8')+';({cast,recordings})')
+export const voiceNames = Object.values(voices.cast).map(actor=>actor.name)
+export async function referenceVoices(page) {
+  await page.evaluate(current=>{
+    for (const key of Object.keys(cast)) delete cast[key]
+    Object.assign(cast,current.cast)
+    Object.assign(recordings,current.recordings)
+  },voices)
+}
+
 export async function referenceProgress(page) {
   const {rows,log} = content()
   const current = log.map(id=>rows.find(row=>row.key===id))

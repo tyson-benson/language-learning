@@ -1,0 +1,1051 @@
+{
+  "id": "C03",
+  "topics": [
+    "names",
+    "questions"
+  ],
+  "way": "B02-1",
+  "title": "What did she hear?",
+  "summary": "Hear each line, then its meaning in English.",
+  "file": "03-bilingual.mp3",
+  "duration": 35.51,
+  "audioRevision": "35846fecbce5",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Tom",
+      "text": "Let’s hear that again, one line at a time. I’ll take the guest."
+    },
+    {
+      "id": "Q002",
+      "at": 4.62,
+      "who": "Guesthouse host",
+      "text": "いらっしゃいませ。",
+      "reading": "Irasshaimase.",
+      "model": "inn-welcome",
+      "timings": {
+        "natural": [
+          [
+            80,
+            1070
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            1470
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1520
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "い"
+        ],
+        [
+          158,
+          "ら"
+        ],
+        [
+          345,
+          "っ"
+        ],
+        [
+          510,
+          "しゃ"
+        ],
+        [
+          760,
+          "い"
+        ],
+        [
+          855,
+          "ま"
+        ],
+        [
+          1130,
+          "せ"
+        ],
+        [
+          1440,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 6.23,
+      "who": "Ellie",
+      "text": "Welcome!",
+      "translation": "inn-welcome",
+      "timings": {
+        "english": [
+          [
+            80,
+            630
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q004",
+      "at": 7.41,
+      "who": "Ren",
+      "text": "田中です。予約しています。",
+      "reading": "Tanaka desu. Yoyaku shite imasu.",
+      "model": "inn-book",
+      "timings": {
+        "natural": [
+          [
+            80,
+            343
+          ],
+          [
+            343,
+            670
+          ],
+          [
+            1160,
+            1455
+          ],
+          [
+            1455,
+            1980
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            575
+          ],
+          [
+            575,
+            920
+          ],
+          [
+            1550,
+            1940
+          ],
+          [
+            1940,
+            2620
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            583
+          ],
+          [
+            583,
+            930
+          ],
+          [
+            1750,
+            2160
+          ],
+          [
+            2160,
+            2920
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "た"
+        ],
+        [
+          145,
+          "な"
+        ],
+        [
+          324,
+          "か"
+        ],
+        [
+          503,
+          "で"
+        ],
+        [
+          625,
+          "す"
+        ],
+        [
+          850,
+          null
+        ],
+        [
+          1670,
+          "よ"
+        ],
+        [
+          1795,
+          "や"
+        ],
+        [
+          1980,
+          "く"
+        ],
+        [
+          2080,
+          "し"
+        ],
+        [
+          2270,
+          "て"
+        ],
+        [
+          2365,
+          "い"
+        ],
+        [
+          2485,
+          "ま"
+        ],
+        [
+          2620,
+          "す"
+        ],
+        [
+          2840,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 9.93,
+      "who": "Tom",
+      "text": "I’m Tanaka. I have a reservation.",
+      "translation": "inn-book",
+      "timings": {
+        "english": [
+          [
+            80,
+            290
+          ],
+          [
+            290,
+            808
+          ],
+          [
+            1150,
+            1430
+          ],
+          [
+            1510,
+            2120
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q006",
+      "at": 12.61,
+      "who": "Guesthouse host",
+      "text": "田辺様ですか。",
+      "reading": "Tanabe-sama desu ka?",
+      "model": "inn-misheard",
+      "timings": {
+        "natural": [
+          [
+            80,
+            465
+          ],
+          [
+            465,
+            780
+          ],
+          [
+            780,
+            950
+          ],
+          [
+            1010,
+            1240
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            580
+          ],
+          [
+            580,
+            945
+          ],
+          [
+            945,
+            1190
+          ],
+          [
+            1260,
+            1540
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            645
+          ],
+          [
+            645,
+            1070
+          ],
+          [
+            1070,
+            1330
+          ],
+          [
+            1410,
+            1720
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "た"
+        ],
+        [
+          205,
+          "な"
+        ],
+        [
+          422,
+          "べ"
+        ],
+        [
+          565,
+          "さ"
+        ],
+        [
+          785,
+          "ま"
+        ],
+        [
+          990,
+          "で"
+        ],
+        [
+          1125,
+          "す"
+        ],
+        [
+          1330,
+          "か"
+        ],
+        [
+          1640,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q007",
+      "at": 14.39,
+      "who": "Ellie",
+      "text": "Are you Tanabe?",
+      "translation": "inn-misheard",
+      "timings": {
+        "english": [
+          [
+            80,
+            245
+          ],
+          [
+            245,
+            362
+          ],
+          [
+            362,
+            950
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q008",
+      "at": 15.89,
+      "who": "Ren",
+      "text": "いいえ、田中です。",
+      "reading": "Iie, Tanaka desu.",
+      "model": "inn-correct",
+      "timings": {
+        "natural": [
+          [
+            80,
+            440
+          ],
+          [
+            730,
+            1030
+          ],
+          [
+            1030,
+            1310
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            520
+          ],
+          [
+            950,
+            1380
+          ],
+          [
+            1380,
+            1690
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            520
+          ],
+          [
+            1150,
+            1590
+          ],
+          [
+            1590,
+            1900
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "い"
+        ],
+        [
+          145,
+          "い"
+        ],
+        [
+          265,
+          "え"
+        ],
+        [
+          440,
+          null
+        ],
+        [
+          1070,
+          "た"
+        ],
+        [
+          1190,
+          "な"
+        ],
+        [
+          1365,
+          "か"
+        ],
+        [
+          1510,
+          "で"
+        ],
+        [
+          1600,
+          "す"
+        ],
+        [
+          1820,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q009",
+      "at": 17.74,
+      "who": "Tom",
+      "text": "No, I’m Tanaka.",
+      "translation": "inn-correct",
+      "timings": {
+        "english": [
+          [
+            80,
+            399
+          ],
+          [
+            730,
+            913
+          ],
+          [
+            913,
+            1450
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q010",
+      "at": 19.74,
+      "who": "Guesthouse host",
+      "text": "すみません。もう一度お願いします。",
+      "reading": "Sumimasen. Mō ichido onegai shimasu.",
+      "model": "inn-again",
+      "timings": {
+        "natural": [
+          [
+            80,
+            950
+          ],
+          [
+            1470,
+            2055
+          ],
+          [
+            2055,
+            2910
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            1040
+          ],
+          [
+            1590,
+            2225
+          ],
+          [
+            2225,
+            3170
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1130
+          ],
+          [
+            1770,
+            2500
+          ],
+          [
+            2500,
+            3530
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "す"
+        ],
+        [
+          220,
+          "み"
+        ],
+        [
+          505,
+          "ま"
+        ],
+        [
+          640,
+          "せ"
+        ],
+        [
+          890,
+          "ん"
+        ],
+        [
+          1050,
+          null
+        ],
+        [
+          1690,
+          "も"
+        ],
+        [
+          1800,
+          "う"
+        ],
+        [
+          1910,
+          "い"
+        ],
+        [
+          2110,
+          "ち"
+        ],
+        [
+          2290,
+          "ど"
+        ],
+        [
+          2420,
+          "お"
+        ],
+        [
+          2560,
+          "ね"
+        ],
+        [
+          2690,
+          "が"
+        ],
+        [
+          2780,
+          "い"
+        ],
+        [
+          2910,
+          "し"
+        ],
+        [
+          3070,
+          "ま"
+        ],
+        [
+          3250,
+          "す"
+        ],
+        [
+          3450,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q011",
+      "at": 23.19,
+      "who": "Ellie",
+      "text": "Sorry. Could you say that again, please?",
+      "translation": "inn-again",
+      "timings": {
+        "english": [
+          [
+            80,
+            460
+          ],
+          [
+            585,
+            1170
+          ],
+          [
+            1170,
+            1480
+          ],
+          [
+            1560,
+            2120
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q012",
+      "at": 25.86,
+      "who": "Ren",
+      "text": "田中です。",
+      "reading": "Tanaka desu.",
+      "model": "inn-name",
+      "timings": {
+        "natural": [
+          [
+            80,
+            383
+          ],
+          [
+            383,
+            680
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            600
+          ],
+          [
+            600,
+            920
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            600
+          ],
+          [
+            600,
+            940
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "た"
+        ],
+        [
+          145,
+          "な"
+        ],
+        [
+          330,
+          "か"
+        ],
+        [
+          520,
+          "で"
+        ],
+        [
+          650,
+          "す"
+        ],
+        [
+          860,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q013",
+      "at": 27.08,
+      "who": "Tom",
+      "text": "I’m Tanaka.",
+      "translation": "inn-name",
+      "timings": {
+        "english": [
+          [
+            80,
+            264
+          ],
+          [
+            264,
+            780
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q014",
+      "at": 28.41,
+      "who": "Guesthouse host",
+      "text": "田中様ですね。",
+      "reading": "Tanaka-sama desu ne?",
+      "model": "inn-confirm",
+      "timings": {
+        "natural": [
+          [
+            80,
+            498
+          ],
+          [
+            498,
+            820
+          ],
+          [
+            820,
+            1000
+          ],
+          [
+            1000,
+            1330
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            585
+          ],
+          [
+            585,
+            960
+          ],
+          [
+            960,
+            1180
+          ],
+          [
+            1180,
+            1500
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            640
+          ],
+          [
+            640,
+            1060
+          ],
+          [
+            1060,
+            1300
+          ],
+          [
+            1300,
+            1660
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "た"
+        ],
+        [
+          170,
+          "な"
+        ],
+        [
+          410,
+          "か"
+        ],
+        [
+          560,
+          "さ"
+        ],
+        [
+          790,
+          "ま"
+        ],
+        [
+          980,
+          "で"
+        ],
+        [
+          1100,
+          "す"
+        ],
+        [
+          1220,
+          "ね"
+        ],
+        [
+          1580,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q015",
+      "at": 30.28,
+      "who": "Ellie",
+      "text": "Tanaka, is that right?",
+      "translation": "inn-confirm",
+      "timings": {
+        "english": [
+          [
+            80,
+            727
+          ],
+          [
+            877,
+            1130
+          ],
+          [
+            1130,
+            1610
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q016",
+      "at": 32.44,
+      "who": "Ren",
+      "text": "はい、そうです。",
+      "reading": "Hai, sō desu.",
+      "model": "inn-yes",
+      "timings": {
+        "natural": [
+          [
+            80,
+            310
+          ],
+          [
+            485,
+            687
+          ],
+          [
+            687,
+            950
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            395
+          ],
+          [
+            625,
+            870
+          ],
+          [
+            870,
+            1150
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            330
+          ],
+          [
+            750,
+            1010
+          ],
+          [
+            1010,
+            1280
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "は"
+        ],
+        [
+          130,
+          "い"
+        ],
+        [
+          250,
+          null
+        ],
+        [
+          670,
+          "そ"
+        ],
+        [
+          845,
+          "う"
+        ],
+        [
+          930,
+          "で"
+        ],
+        [
+          1035,
+          "す"
+        ],
+        [
+          1200,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q017",
+      "at": 33.93,
+      "who": "Tom",
+      "text": "Yes, that’s right.",
+      "translation": "inn-yes",
+      "timings": {
+        "english": [
+          [
+            80,
+            380
+          ],
+          [
+            519,
+            761
+          ],
+          [
+            761,
+            1030
+          ]
+        ]
+      }
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.tom",
+      "at": 0,
+      "alt": "Tom turns to Ellie in the recording studio."
+    },
+    {
+      "art": "inn.host",
+      "at": 4.62,
+      "alt": "The guesthouse host welcomes you. Two brass keys with flower and mountain tags rest on the wooden counter."
+    },
+    {
+      "art": "inn.register",
+      "at": 12.61,
+      "alt": "The register shows two names. The top line reads 田辺 and the bottom line reads 田中."
+    },
+    {
+      "art": "inn.host",
+      "at": 19.74,
+      "alt": "The guesthouse host welcomes you. Two brass keys with flower and mountain tags rest on the wooden counter."
+    },
+    {
+      "art": "inn.register",
+      "at": 28.41,
+      "alt": "The register shows two names. The top line reads 田辺 and the bottom line reads 田中."
+    },
+    {
+      "art": "inn.host",
+      "at": 32.44,
+      "alt": "The guesthouse host welcomes you. Two brass keys with flower and mountain tags rest on the wooden counter."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "03-bilingual-clear.mp3",
+      "duration": 38.1,
+      "audioRevision": "bd1e947c40e3",
+      "at": [
+        0.16,
+        4.62,
+        6.63,
+        7.81,
+        10.97,
+        13.65,
+        15.73,
+        17.23,
+        19.46,
+        21.46,
+        25.17,
+        27.84,
+        29.3,
+        30.63,
+        32.67,
+        34.83,
+        36.52
+      ]
+    },
+    "practice": {
+      "file": "03-bilingual-practice.mp3",
+      "duration": 39.51,
+      "audioRevision": "dfc72e292e68",
+      "at": [
+        0.16,
+        4.62,
+        6.68,
+        7.86,
+        11.32,
+        14.0,
+        16.26,
+        17.76,
+        20.2,
+        22.2,
+        26.27,
+        28.94,
+        30.42,
+        31.75,
+        33.95,
+        36.11,
+        37.93
+      ]
+    }
+  }
+}

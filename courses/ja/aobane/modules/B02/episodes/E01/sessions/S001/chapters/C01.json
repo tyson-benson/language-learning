@@ -1,0 +1,50 @@
+{
+  "id": "C01",
+  "topics": [
+    "names",
+    "beats"
+  ],
+  "way": "B02-1",
+  "title": "At the counter",
+  "summary": "Listen for the last beat of the name the host says back.",
+  "file": "01-opening.mp3",
+  "duration": 23.33,
+  "audioRevision": "4d3cce3cbb7f",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "Remember the two buses? You waited for the right answer before you got on. Now you’re in Aobane, and there are two keys on the counter."
+    },
+    {
+      "id": "Q002",
+      "at": 8.65,
+      "who": "Tom",
+      "text": "I’m Tom, and that’s Ellie. Ren will read your part for this rehearsal. The guesthouse host is meeting you for the first time."
+    },
+    {
+      "id": "Q003",
+      "at": 16.44,
+      "who": "Ellie",
+      "text": "Your booking is under Tanaka. Listen for the very last sound of the name the host says back. Does it match?"
+    }
+  ],
+  "slides": [
+    {
+      "art": "inn.host",
+      "at": 0,
+      "alt": "The guesthouse host welcomes you. Two brass keys with flower and mountain tags rest on the wooden counter."
+    },
+    {
+      "art": "station.studio",
+      "at": 8.65,
+      "alt": "Ellie and Tom at their microphones in the studio."
+    },
+    {
+      "art": "inn.host",
+      "at": 16.44,
+      "alt": "The guesthouse host welcomes you. Two brass keys with flower and mountain tags rest on the wooden counter."
+    }
+  ]
+}

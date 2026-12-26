@@ -102,6 +102,8 @@ test(lesson.title+' preserves host speech, reply windows and slide cuts on each 
               .replaceAll('一度','いちど').replaceAll('願','ねが')
               .replaceAll('青羽','あおばね').replaceAll('桜台','さくらだい')
               .replaceAll('星川','ほしかわ').replaceAll('行き','ゆき')
+              .replaceAll('田中','たなか').replaceAll('田辺','たなべ').replaceAll('様','さま')
+              .replaceAll('予約','よやく').replaceAll('申','もう')
             assert.equal(c.beats.map(b=>b[1]).join(''),spoken,t.file+' '+c.text)
           } else assert.ok(!c.marks)
         } else {
