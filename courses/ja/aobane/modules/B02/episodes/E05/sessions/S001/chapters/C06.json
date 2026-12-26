@@ -1,0 +1,1035 @@
+{
+  "id": "C06",
+  "topics": [
+    "politeness",
+    "numbers"
+  ],
+  "way": "B02-5",
+  "title": "Same thought, different company",
+  "summary": "Tell a friend, then try another assignment.",
+  "file": "06-surprise.mp3",
+  "duration": 76.3,
+  "audioRevision": "4702cc58f5bc",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Tom",
+      "text": "Same thought, different company. Your friend is sorting the keys. Listen for a little sound of surprise before you name the wrong room."
+    },
+    {
+      "id": "Q002",
+      "at": 8.27,
+      "who": "Ren",
+      "text": "あれ、これ三〇一号室の鍵だよ。",
+      "reading": "Are, kore sanmaru-ichi-gōshitsu no kagi da yo.",
+      "model": "hostel-casual",
+      "timings": {
+        "natural": [
+          [
+            80,
+            360
+          ],
+          [
+            870,
+            1108
+          ],
+          [
+            1108,
+            2190
+          ],
+          [
+            2190,
+            2320
+          ],
+          [
+            2320,
+            2550
+          ],
+          [
+            2550,
+            2650
+          ],
+          [
+            2650,
+            2820
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            350
+          ],
+          [
+            860,
+            1200
+          ],
+          [
+            1200,
+            2280
+          ],
+          [
+            2280,
+            2420
+          ],
+          [
+            2420,
+            2620
+          ],
+          [
+            2620,
+            2710
+          ],
+          [
+            2710,
+            2840
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            370
+          ],
+          [
+            1130,
+            1440
+          ],
+          [
+            1440,
+            2570
+          ],
+          [
+            2570,
+            2680
+          ],
+          [
+            2680,
+            2880
+          ],
+          [
+            2880,
+            2970
+          ],
+          [
+            2970,
+            3080
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "あ"
+        ],
+        [
+          131,
+          "れ"
+        ],
+        [
+          290,
+          null
+        ],
+        [
+          1050,
+          "こ"
+        ],
+        [
+          1180,
+          "れ"
+        ],
+        [
+          1360,
+          "さ"
+        ],
+        [
+          1550,
+          "ん"
+        ],
+        [
+          1650,
+          "ま"
+        ],
+        [
+          1760,
+          "る"
+        ],
+        [
+          1840,
+          "い"
+        ],
+        [
+          2000,
+          "ち"
+        ],
+        [
+          2140,
+          "ご"
+        ],
+        [
+          2210,
+          "う"
+        ],
+        [
+          2320,
+          "し"
+        ],
+        [
+          2410,
+          "つ"
+        ],
+        [
+          2490,
+          "の"
+        ],
+        [
+          2600,
+          "か"
+        ],
+        [
+          2700,
+          "ぎ"
+        ],
+        [
+          2800,
+          "だ"
+        ],
+        [
+          2890,
+          "よ"
+        ],
+        [
+          3000,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 11.57,
+      "who": "Ellie",
+      "text": "That opening is a reaction. With the clerk, start with excuse me instead. Try the two versions in that order."
+    },
+    {
+      "id": "Q004",
+      "at": 19.15,
+      "who": "Your turn",
+      "text": "Tell your friend about the mix-up."
+    },
+    {
+      "id": "Q005",
+      "at": 27.25,
+      "who": "Ren",
+      "text": "あれ、これ三〇一号室の鍵だよ。",
+      "reading": "Are, kore sanmaru-ichi-gōshitsu no kagi da yo.",
+      "model": "hostel-casual",
+      "timings": {
+        "natural": [
+          [
+            80,
+            360
+          ],
+          [
+            870,
+            1108
+          ],
+          [
+            1108,
+            2190
+          ],
+          [
+            2190,
+            2320
+          ],
+          [
+            2320,
+            2550
+          ],
+          [
+            2550,
+            2650
+          ],
+          [
+            2650,
+            2820
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            350
+          ],
+          [
+            860,
+            1200
+          ],
+          [
+            1200,
+            2280
+          ],
+          [
+            2280,
+            2420
+          ],
+          [
+            2420,
+            2620
+          ],
+          [
+            2620,
+            2710
+          ],
+          [
+            2710,
+            2840
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            370
+          ],
+          [
+            1130,
+            1440
+          ],
+          [
+            1440,
+            2570
+          ],
+          [
+            2570,
+            2680
+          ],
+          [
+            2680,
+            2880
+          ],
+          [
+            2880,
+            2970
+          ],
+          [
+            2970,
+            3080
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "あ"
+        ],
+        [
+          131,
+          "れ"
+        ],
+        [
+          290,
+          null
+        ],
+        [
+          1050,
+          "こ"
+        ],
+        [
+          1180,
+          "れ"
+        ],
+        [
+          1360,
+          "さ"
+        ],
+        [
+          1550,
+          "ん"
+        ],
+        [
+          1650,
+          "ま"
+        ],
+        [
+          1760,
+          "る"
+        ],
+        [
+          1840,
+          "い"
+        ],
+        [
+          2000,
+          "ち"
+        ],
+        [
+          2140,
+          "ご"
+        ],
+        [
+          2210,
+          "う"
+        ],
+        [
+          2320,
+          "し"
+        ],
+        [
+          2410,
+          "つ"
+        ],
+        [
+          2490,
+          "の"
+        ],
+        [
+          2600,
+          "か"
+        ],
+        [
+          2700,
+          "ぎ"
+        ],
+        [
+          2800,
+          "だ"
+        ],
+        [
+          2890,
+          "よ"
+        ],
+        [
+          3000,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q006",
+      "at": 30.55,
+      "who": "Your turn",
+      "text": "Speak to the clerk politely."
+    },
+    {
+      "id": "Q007",
+      "at": 38.65,
+      "who": "Ren",
+      "text": "すみません。これは三〇一号室の鍵です。",
+      "reading": "Sumimasen. Kore wa sanmaru-ichi-gōshitsu no kagi desu.",
+      "model": "hostel-wrong",
+      "timings": {
+        "natural": [
+          [
+            80,
+            700
+          ],
+          [
+            1200,
+            1390
+          ],
+          [
+            1390,
+            1600
+          ],
+          [
+            1600,
+            2740
+          ],
+          [
+            2740,
+            2875
+          ],
+          [
+            2875,
+            3090
+          ],
+          [
+            3090,
+            3390
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            890
+          ],
+          [
+            1350,
+            1570
+          ],
+          [
+            1570,
+            1750
+          ],
+          [
+            1750,
+            2910
+          ],
+          [
+            2910,
+            3060
+          ],
+          [
+            3060,
+            3260
+          ],
+          [
+            3260,
+            3590
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            880
+          ],
+          [
+            1350,
+            1590
+          ],
+          [
+            1590,
+            1770
+          ],
+          [
+            1940,
+            3110
+          ],
+          [
+            3110,
+            3250
+          ],
+          [
+            3250,
+            3500
+          ],
+          [
+            3500,
+            3770
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "す"
+        ],
+        [
+          146,
+          "み"
+        ],
+        [
+          290,
+          "ま"
+        ],
+        [
+          435,
+          "せ"
+        ],
+        [
+          620,
+          "ん"
+        ],
+        [
+          800,
+          null
+        ],
+        [
+          1270,
+          "こ"
+        ],
+        [
+          1400,
+          "れ"
+        ],
+        [
+          1510,
+          "は"
+        ],
+        [
+          1690,
+          null
+        ],
+        [
+          1860,
+          "さ"
+        ],
+        [
+          2050,
+          "ん"
+        ],
+        [
+          2130,
+          "ま"
+        ],
+        [
+          2230,
+          "る"
+        ],
+        [
+          2350,
+          "い"
+        ],
+        [
+          2510,
+          "ち"
+        ],
+        [
+          2620,
+          "ご"
+        ],
+        [
+          2750,
+          "う"
+        ],
+        [
+          2860,
+          "し"
+        ],
+        [
+          2970,
+          "つ"
+        ],
+        [
+          3030,
+          "の"
+        ],
+        [
+          3170,
+          "か"
+        ],
+        [
+          3270,
+          "ぎ"
+        ],
+        [
+          3420,
+          "で"
+        ],
+        [
+          3540,
+          "す"
+        ],
+        [
+          3690,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q008",
+      "at": 42.52,
+      "who": "Tom",
+      "text": "One more guest card. Keep the name Yamamoto, but forget the earlier room. The clerk has a different assignment. Tell me the room and which way you’ll turn."
+    },
+    {
+      "id": "Q009",
+      "at": 52.02,
+      "who": "Ishii",
+      "text": "二階の二〇三号室です。右です。",
+      "reading": "Nikai no niimaru-san-gōshitsu desu. Migi desu.",
+      "model": "hostel-other",
+      "timings": {
+        "natural": [
+          [
+            80,
+            460
+          ],
+          [
+            460,
+            690
+          ],
+          [
+            690,
+            1810
+          ],
+          [
+            1810,
+            2160
+          ],
+          [
+            2540,
+            2800
+          ],
+          [
+            2800,
+            3170
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            544
+          ],
+          [
+            544,
+            772
+          ],
+          [
+            772,
+            1990
+          ],
+          [
+            1990,
+            2370
+          ],
+          [
+            2810,
+            3100
+          ],
+          [
+            3100,
+            3470
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            590
+          ],
+          [
+            590,
+            952
+          ],
+          [
+            952,
+            2280
+          ],
+          [
+            2280,
+            2630
+          ],
+          [
+            3110,
+            3380
+          ],
+          [
+            3380,
+            3770
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "に"
+        ],
+        [
+          185,
+          "か"
+        ],
+        [
+          333,
+          "い"
+        ],
+        [
+          510,
+          "の"
+        ],
+        [
+          872,
+          "に"
+        ],
+        [
+          1030,
+          "い"
+        ],
+        [
+          1220,
+          "ま"
+        ],
+        [
+          1330,
+          "る"
+        ],
+        [
+          1430,
+          "さ"
+        ],
+        [
+          1660,
+          "ん"
+        ],
+        [
+          1750,
+          "ご"
+        ],
+        [
+          1890,
+          "う"
+        ],
+        [
+          2000,
+          "し"
+        ],
+        [
+          2110,
+          "つ"
+        ],
+        [
+          2200,
+          "で"
+        ],
+        [
+          2320,
+          "す"
+        ],
+        [
+          2550,
+          null
+        ],
+        [
+          3030,
+          "み"
+        ],
+        [
+          3200,
+          "ぎ"
+        ],
+        [
+          3300,
+          "で"
+        ],
+        [
+          3420,
+          "す"
+        ],
+        [
+          3690,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q010",
+      "at": 55.67,
+      "who": "Your turn",
+      "text": "Which room and which way this time?"
+    },
+    {
+      "id": "Q011",
+      "at": 61.77,
+      "who": "Ellie",
+      "text": "This time it’s two oh three, on the right. Confirm it. No need to correct a key that matches."
+    },
+    {
+      "id": "Q012",
+      "at": 68.05,
+      "who": "Your turn",
+      "text": "Confirm the new assignment."
+    },
+    {
+      "id": "Q013",
+      "at": 74.15,
+      "who": "Ren",
+      "text": "二〇三号室ですね。",
+      "reading": "Niimaru-san-gōshitsu desu ne.",
+      "model": "hostel-verify",
+      "timings": {
+        "natural": [
+          [
+            80,
+            1250
+          ],
+          [
+            1250,
+            1460
+          ],
+          [
+            1460,
+            1670
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            1275
+          ],
+          [
+            1275,
+            1440
+          ],
+          [
+            1440,
+            1690
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1390
+          ],
+          [
+            1390,
+            1560
+          ],
+          [
+            1560,
+            1750
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "に"
+        ],
+        [
+          174,
+          "い"
+        ],
+        [
+          337,
+          "ま"
+        ],
+        [
+          472,
+          "る"
+        ],
+        [
+          585,
+          "さ"
+        ],
+        [
+          820,
+          "ん"
+        ],
+        [
+          900,
+          "ご"
+        ],
+        [
+          1010,
+          "う"
+        ],
+        [
+          1110,
+          "し"
+        ],
+        [
+          1240,
+          "つ"
+        ],
+        [
+          1310,
+          "で"
+        ],
+        [
+          1380,
+          "す"
+        ],
+        [
+          1480,
+          "ね"
+        ],
+        [
+          1670,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.tom",
+      "at": 0,
+      "alt": "Tom turns to Ellie in the recording studio."
+    },
+    {
+      "art": "inn.tray",
+      "at": 8.27,
+      "alt": "The card says 山本. The number on the teal key tag is 301."
+    },
+    {
+      "art": "station.ellie",
+      "at": 11.57,
+      "alt": "Ellie counts the beats on her fingers."
+    },
+    {
+      "art": "inn.tray",
+      "at": 19.15,
+      "alt": "The card says 山本. The number on the teal key tag is 301."
+    },
+    {
+      "art": "station.tom",
+      "at": 42.52,
+      "alt": "Tom turns to Ellie in the recording studio."
+    },
+    {
+      "art": "inn.ishii",
+      "at": 52.02,
+      "alt": "The hostel clerk waits beside a guest card marked 山本."
+    },
+    {
+      "art": "inn.landing",
+      "at": 55.67,
+      "alt": "At the top of the hostel stairs, room 205 is on the left and 203 is on the right."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "06-surprise-clear.mp3",
+      "duration": 76.86,
+      "audioRevision": "2d55b374254e",
+      "at": [
+        0.16,
+        8.27,
+        11.59,
+        19.17,
+        27.27,
+        30.59,
+        38.69,
+        42.76,
+        52.26,
+        56.21,
+        62.31,
+        68.59,
+        74.69
+      ]
+    },
+    "practice": {
+      "file": "06-surprise-practice.mp3",
+      "duration": 77.88,
+      "audioRevision": "81cf66c0cbb9",
+      "at": [
+        0.16,
+        8.27,
+        11.83,
+        19.41,
+        27.51,
+        31.07,
+        39.17,
+        43.42,
+        52.92,
+        57.17,
+        63.27,
+        69.55,
+        75.65
+      ]
+    },
+    "guided": {
+      "file": "06-surprise-guided.mp3",
+      "duration": 77.02,
+      "audioRevision": "d2fe2b189f59",
+      "at": [
+        0.16,
+        8.27,
+        11.57,
+        19.15,
+        27.25,
+        30.57,
+        38.67,
+        42.92,
+        52.42,
+        56.37,
+        62.47,
+        68.75,
+        74.85
+      ],
+      "takes": [
+        "natural",
+        "clear",
+        "practice",
+        "clear",
+        "clear"
+      ]
+    }
+  }
+}

@@ -1,0 +1,603 @@
+{
+  "id": "C05",
+  "topics": [
+    "numbers",
+    "beats",
+    "particles"
+  ],
+  "way": "B02-3",
+  "title": "Three digits",
+  "summary": "Compare two room numbers and check yours.",
+  "file": "05-digits.mp3",
+  "duration": 66.94,
+  "audioRevision": "389b1a3f10a1",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "A room number is a label. Here you’ll hear the digits one by one. Listen for the round sound in the middle. That’s zero."
+    },
+    {
+      "id": "Q002",
+      "at": 8.34,
+      "who": "Guesthouse host",
+      "text": "二〇三号室です。",
+      "reading": "Niimaru-san-gōshitsu desu.",
+      "model": "room-three",
+      "timings": {
+        "natural": [
+          [
+            80,
+            1435
+          ],
+          [
+            1435,
+            1760
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            1875
+          ],
+          [
+            1875,
+            2230
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1980
+          ],
+          [
+            1980,
+            2340
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "に"
+        ],
+        [
+          213,
+          "い"
+        ],
+        [
+          424,
+          "ま"
+        ],
+        [
+          614,
+          "る"
+        ],
+        [
+          787,
+          "さ"
+        ],
+        [
+          1070,
+          "ん"
+        ],
+        [
+          1265,
+          "ご"
+        ],
+        [
+          1410,
+          "う"
+        ],
+        [
+          1530,
+          "し"
+        ],
+        [
+          1710,
+          "つ"
+        ],
+        [
+          1900,
+          "で"
+        ],
+        [
+          2040,
+          "す"
+        ],
+        [
+          2260,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 10.58,
+      "who": "Tom",
+      "text": "Replay it in your head. Two, zero, three. The first digit gets a little extra time. Give all three back before you say the room ending."
+    },
+    {
+      "id": "Q004",
+      "at": 20.12,
+      "who": "Your turn",
+      "text": "Say the three digits with the room ending."
+    },
+    {
+      "id": "Q005",
+      "at": 26.22,
+      "who": "Guesthouse host",
+      "text": "二〇三号室です。",
+      "reading": "Niimaru-san-gōshitsu desu.",
+      "model": "room-three",
+      "timings": {
+        "natural": [
+          [
+            80,
+            1435
+          ],
+          [
+            1435,
+            1760
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            1875
+          ],
+          [
+            1875,
+            2230
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1980
+          ],
+          [
+            1980,
+            2340
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "に"
+        ],
+        [
+          213,
+          "い"
+        ],
+        [
+          424,
+          "ま"
+        ],
+        [
+          614,
+          "る"
+        ],
+        [
+          787,
+          "さ"
+        ],
+        [
+          1070,
+          "ん"
+        ],
+        [
+          1265,
+          "ご"
+        ],
+        [
+          1410,
+          "う"
+        ],
+        [
+          1530,
+          "し"
+        ],
+        [
+          1710,
+          "つ"
+        ],
+        [
+          1900,
+          "で"
+        ],
+        [
+          2040,
+          "す"
+        ],
+        [
+          2260,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q006",
+      "at": 28.46,
+      "who": "Ellie",
+      "text": "Now the host is helping a different guest. Listen to the last digit. Does it match your key?"
+    },
+    {
+      "id": "Q007",
+      "at": 34.05,
+      "who": "Guesthouse host",
+      "text": "二〇五号室です。",
+      "reading": "Niimaru-go-gōshitsu desu.",
+      "model": "room-five",
+      "timings": {
+        "natural": [
+          [
+            80,
+            1510
+          ],
+          [
+            1510,
+            1850
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            1680
+          ],
+          [
+            1680,
+            2040
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1760
+          ],
+          [
+            1760,
+            2120
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "に"
+        ],
+        [
+          224,
+          "い"
+        ],
+        [
+          451,
+          "ま"
+        ],
+        [
+          641,
+          "る"
+        ],
+        [
+          849,
+          "ご"
+        ],
+        [
+          1080,
+          "ご"
+        ],
+        [
+          1210,
+          "う"
+        ],
+        [
+          1370,
+          "し"
+        ],
+        [
+          1530,
+          "つ"
+        ],
+        [
+          1680,
+          "で"
+        ],
+        [
+          1830,
+          "す"
+        ],
+        [
+          2040,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q008",
+      "at": 36.38,
+      "who": "Your turn",
+      "text": "Does this one match?"
+    },
+    {
+      "id": "Q009",
+      "at": 40.48,
+      "who": "Tom",
+      "text": "That one ends in five. You’ll hear two very similar sounds together, the five and the start of the room ending. Your key ends in three."
+    },
+    {
+      "id": "Q010",
+      "at": 49.52,
+      "who": "Ellie",
+      "text": "Put your floor first, then the little link you used for ownership, then the room. Finish by inviting the host to check."
+    },
+    {
+      "id": "Q011",
+      "at": 57.16,
+      "who": "Your turn",
+      "text": "Confirm the floor and room together."
+    },
+    {
+      "id": "Q012",
+      "at": 64.26,
+      "who": "Ren",
+      "text": "二階の二〇三号室ですね。",
+      "reading": "Nikai no niimaru-san-gōshitsu desu ne.",
+      "model": "room-check",
+      "timings": {
+        "natural": [
+          [
+            80,
+            470
+          ],
+          [
+            470,
+            798
+          ],
+          [
+            825,
+            1847
+          ],
+          [
+            1847,
+            1978
+          ],
+          [
+            1978,
+            2200
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            570
+          ],
+          [
+            570,
+            870
+          ],
+          [
+            1010,
+            2170
+          ],
+          [
+            2170,
+            2325
+          ],
+          [
+            2325,
+            2510
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            572
+          ],
+          [
+            572,
+            840
+          ],
+          [
+            1130,
+            2350
+          ],
+          [
+            2350,
+            2510
+          ],
+          [
+            2510,
+            2740
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "に"
+        ],
+        [
+          222,
+          "か"
+        ],
+        [
+          361,
+          "い"
+        ],
+        [
+          492,
+          "の"
+        ],
+        [
+          760,
+          null
+        ],
+        [
+          1050,
+          "に"
+        ],
+        [
+          1200,
+          "い"
+        ],
+        [
+          1330,
+          "ま"
+        ],
+        [
+          1440,
+          "る"
+        ],
+        [
+          1560,
+          "さ"
+        ],
+        [
+          1760,
+          "ん"
+        ],
+        [
+          1870,
+          "ご"
+        ],
+        [
+          1960,
+          "う"
+        ],
+        [
+          2050,
+          "し"
+        ],
+        [
+          2160,
+          "つ"
+        ],
+        [
+          2270,
+          "で"
+        ],
+        [
+          2340,
+          "す"
+        ],
+        [
+          2430,
+          "ね"
+        ],
+        [
+          2660,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.ellie",
+      "at": 0,
+      "alt": "Ellie counts the beats on her fingers."
+    },
+    {
+      "art": "inn.tag",
+      "at": 8.34,
+      "alt": "The reverse of the wooden mountain tag reads 203."
+    },
+    {
+      "art": "station.tom",
+      "at": 10.58,
+      "alt": "Tom turns to Ellie in the recording studio."
+    },
+    {
+      "art": "inn.tag",
+      "at": 20.12,
+      "alt": "The reverse of the wooden mountain tag reads 203."
+    },
+    {
+      "art": "station.ellie",
+      "at": 28.46,
+      "alt": "Ellie counts the beats on her fingers."
+    },
+    {
+      "art": "inn.leaflet",
+      "at": 34.05,
+      "alt": "The guesthouse host opens a leaflet and gestures towards the stairs."
+    },
+    {
+      "art": "station.tom",
+      "at": 40.48,
+      "alt": "Tom turns to Ellie in the recording studio."
+    },
+    {
+      "art": "inn.tag",
+      "at": 49.52,
+      "alt": "The reverse of the wooden mountain tag reads 203."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "05-digits-clear.mp3",
+      "duration": 68.38,
+      "audioRevision": "c9e563537e40",
+      "at": [
+        0.16,
+        8.34,
+        11.05,
+        20.59,
+        26.69,
+        29.4,
+        34.99,
+        37.51,
+        41.61,
+        50.65,
+        58.29,
+        65.39
+      ]
+    },
+    "practice": {
+      "file": "05-digits-practice.mp3",
+      "duration": 68.91,
+      "audioRevision": "0ea999484a40",
+      "at": [
+        0.16,
+        8.34,
+        11.16,
+        20.7,
+        26.8,
+        29.62,
+        35.21,
+        37.81,
+        41.91,
+        50.95,
+        58.59,
+        65.69
+      ]
+    },
+    "guided": {
+      "file": "05-digits-guided.mp3",
+      "duration": 68.72,
+      "audioRevision": "0e71852886a7",
+      "at": [
+        0.16,
+        8.34,
+        11.16,
+        20.7,
+        26.8,
+        29.51,
+        35.1,
+        37.62,
+        41.72,
+        50.76,
+        58.4,
+        65.5
+      ],
+      "takes": [
+        "practice",
+        "clear",
+        "clear",
+        "practice"
+      ]
+    }
+  }
+}

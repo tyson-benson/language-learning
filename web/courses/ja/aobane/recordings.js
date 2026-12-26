@@ -389,6 +389,146 @@ const recordings = {
     "speaker": "ren",
     "text": "田辺です。予約しています。"
   },
+  "keys-offer": {
+    "speaker": "guesthouse-host",
+    "text": "田中様、お部屋の鍵です。"
+  },
+  "keys-mine": {
+    "speaker": "ren",
+    "text": "これは私の鍵ですか。"
+  },
+  "keys-flower": {
+    "speaker": "guesthouse-host",
+    "text": "いいえ、それは田辺様の鍵です。"
+  },
+  "keys-mountain": {
+    "speaker": "ren",
+    "text": "山の鍵ですか。"
+  },
+  "keys-right": {
+    "speaker": "guesthouse-host",
+    "text": "はい、こちらです。"
+  },
+  "keys-thanks": {
+    "speaker": "ren",
+    "text": "ありがとうございます。"
+  },
+  "keys-casual": {
+    "speaker": "ren",
+    "text": "これ、私の鍵？"
+  },
+  "keys-distant": {
+    "speaker": "ren",
+    "text": "あれは田辺さんの鍵ですか。"
+  },
+  "room-floor": {
+    "speaker": "ren",
+    "text": "部屋は何階ですか。"
+  },
+  "room-second": {
+    "speaker": "guesthouse-host",
+    "text": "二階です。"
+  },
+  "room-number": {
+    "speaker": "ren",
+    "text": "何号室ですか。"
+  },
+  "room-three": {
+    "speaker": "guesthouse-host",
+    "text": "二〇三号室です。"
+  },
+  "room-check": {
+    "speaker": "ren",
+    "text": "二階の二〇三号室ですね。"
+  },
+  "room-stairs": {
+    "speaker": "guesthouse-host",
+    "text": "はい。階段はあちらです。"
+  },
+  "room-casual": {
+    "speaker": "ren",
+    "text": "二階の二〇三号室だよね？"
+  },
+  "room-five": {
+    "speaker": "guesthouse-host",
+    "text": "二〇五号室です。"
+  },
+  "bath-ask": {
+    "speaker": "ren",
+    "text": "すみません。お風呂はどこですか。"
+  },
+  "bath-map": {
+    "speaker": "guesthouse-host",
+    "text": "ここが玄関です。"
+  },
+  "bath-here": {
+    "speaker": "ren",
+    "text": "階段はここですか。"
+  },
+  "bath-beside": {
+    "speaker": "guesthouse-host",
+    "text": "はい、そこです。お風呂は階段の右です。"
+  },
+  "bath-ground": {
+    "speaker": "ren",
+    "text": "一階ですね。"
+  },
+  "bath-curtain": {
+    "speaker": "guesthouse-host",
+    "text": "はい。あそこの青いのれんです。"
+  },
+  "bath-casual": {
+    "speaker": "ren",
+    "text": "お風呂、どこ？"
+  },
+  "bath-left": {
+    "speaker": "guesthouse-host",
+    "text": "食堂は階段の左です。"
+  },
+  "hostel-welcome": {
+    "speaker": "ishii",
+    "text": "いらっしゃいませ。お名前は？"
+  },
+  "hostel-name": {
+    "speaker": "ren",
+    "text": "山本です。予約しています。"
+  },
+  "hostel-offer": {
+    "speaker": "ishii",
+    "text": "二階の二〇五号室です。鍵をどうぞ。"
+  },
+  "hostel-wrong": {
+    "speaker": "ren",
+    "text": "すみません。これは三〇一号室の鍵です。"
+  },
+  "hostel-sorry": {
+    "speaker": "ishii",
+    "text": "失礼しました。こちらです。"
+  },
+  "hostel-check": {
+    "speaker": "ren",
+    "text": "二〇五号室ですね。"
+  },
+  "hostel-turn": {
+    "speaker": "ishii",
+    "text": "はい。階段を上がって、左です。"
+  },
+  "hostel-thanks": {
+    "speaker": "ren",
+    "text": "どうもありがとうございます。"
+  },
+  "hostel-casual": {
+    "speaker": "ren",
+    "text": "あれ、これ三〇一号室の鍵だよ。"
+  },
+  "hostel-other": {
+    "speaker": "ishii",
+    "text": "二階の二〇三号室です。右です。"
+  },
+  "hostel-verify": {
+    "speaker": "ren",
+    "text": "二〇三号室ですね。"
+  },
   "bus-town": {
     "speaker": "ren",
     "text": "青羽。"

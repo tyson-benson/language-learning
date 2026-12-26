@@ -1,0 +1,271 @@
+{
+  "lines": [
+    {
+      "speaker": "ren",
+      "ja": "すみません。お風呂はどこですか。",
+      "reading": "すみません。おふろはどこですか。",
+      "en": "Excuse me. Where is the bath?",
+      "roman": "Sumimasen. Ofuro wa doko desu ka.",
+      "clip": "bath-ask"
+    },
+    {
+      "speaker": "guesthouse-host",
+      "ja": "ここが玄関です。",
+      "reading": "ここがげんかんです。",
+      "en": "This is the entrance.",
+      "roman": "Koko ga genkan desu.",
+      "clip": "bath-map"
+    },
+    {
+      "speaker": "ren",
+      "ja": "階段はここですか。",
+      "reading": "かいだんはここですか。",
+      "en": "Are the stairs here?",
+      "roman": "Kaidan wa koko desu ka.",
+      "clip": "bath-here"
+    },
+    {
+      "speaker": "guesthouse-host",
+      "ja": "はい、そこです。お風呂は階段の右です。",
+      "reading": "はい、そこです。おふろはかいだんのみぎです。",
+      "en": "Yes, right there. The bath is to the right of the stairs.",
+      "roman": "Hai, soko desu. Ofuro wa kaidan no migi desu.",
+      "clip": "bath-beside"
+    },
+    {
+      "speaker": "ren",
+      "ja": "一階ですね。",
+      "reading": "いっかいですね。",
+      "en": "On the first floor, right?",
+      "roman": "Ikkai desu ne.",
+      "clip": "bath-ground"
+    },
+    {
+      "speaker": "guesthouse-host",
+      "ja": "はい。あそこの青いのれんです。",
+      "reading": "はい。あそこのあおいのれんです。",
+      "en": "Yes. It’s the blue curtain over there.",
+      "roman": "Hai. Asoko no aoi noren desu.",
+      "clip": "bath-curtain"
+    },
+    {
+      "speaker": "ren",
+      "ja": "お風呂、どこ？",
+      "reading": "おふろ、どこ？",
+      "en": "Where’s the bath?",
+      "roman": "Ofuro, doko?",
+      "clip": "bath-casual"
+    },
+    {
+      "speaker": "guesthouse-host",
+      "ja": "食堂は階段の左です。",
+      "reading": "しょくどうはかいだんのひだりです。",
+      "en": "The dining room is to the left of the stairs.",
+      "roman": "Shokudō wa kaidan no hidari desu.",
+      "clip": "bath-left"
+    }
+  ],
+  "stamp": "Lobby plan",
+  "finishTitle": "Behind the blue curtain",
+  "finishTopics": [
+    "locations",
+    "home",
+    "politeness"
+  ],
+  "ending": "You can now find the bath to the right of the stairs on the first floor. Keep your mountain key for room 203. Next, step into a different guest’s shoes at the hostel next door.",
+  "steps": [
+    {
+      "id": "A001",
+      "title": "Start at the entrance",
+      "prompt": "The plan has two arrows. To trace your route from the way in, which arrow should you start from?",
+      "slip": [
+        "A",
+        "出口",
+        "B",
+        "入口"
+      ],
+      "options": [
+        "Arrow A",
+        "Arrow B"
+      ],
+      "answer": 1,
+      "hints": [
+        "The first character on that sign means “go out”. Look for 入.",
+        ""
+      ],
+      "feedback": "入口 (いりぐち) is the way in. 出口 (でぐち) is the way out. Both end in 口.",
+      "way": "B02-4"
+    },
+    {
+      "id": "A002",
+      "title": "Two doorways",
+      "prompt": "On the plan, the stairs sit between two doorways. You’re looking for the bath. Which doorway do you point to?",
+      "slip": [
+        "Left",
+        "食堂",
+        "Right",
+        "お風呂"
+      ],
+      "options": [
+        "The left one",
+        "The stairs in the middle",
+        "The right one"
+      ],
+      "answer": 2,
+      "hints": [
+        "食 has to do with food. Are you looking for a meal?",
+        "The stairs are the landmark. Look on either side of them.",
+        ""
+      ],
+      "feedback": "お風呂 (おふろ) marks the bath. 食堂 (しょくどう) marks the dining room.",
+      "way": "B02-4"
+    },
+    {
+      "id": "A003",
+      "title": "Turn the plan over",
+      "prompt": "Hide the labels. Face the stairs from the entrance. Listen to the host and put a finger where the bath belongs.",
+      "clips": [
+        "bath-beside"
+      ],
+      "options": [
+        "Right of the stairs",
+        "At the front door",
+        "Left of the stairs"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "The first reply confirms where you pointed. Keep listening for お風呂.",
+        "Listen for the direction after 階段の. Can you hear みぎ?"
+      ],
+      "feedback": "そこ confirms your finger is on the stairs. Move it to the right when you hear 階段の右.",
+      "way": "B02-4"
+    },
+    {
+      "id": "A004",
+      "title": "A guest on the stairs",
+      "prompt": "Another guest asks where to eat. The host answers from beside you. Where should you direct the guest?",
+      "clips": [
+        "bath-left"
+      ],
+      "options": [
+        "Through the blue curtain",
+        "Left of the stairs",
+        "Up to the second floor"
+      ],
+      "answer": 1,
+      "hints": [
+        "The curtain marks the bath. Listen for the word for the dining room.",
+        "",
+        "階段 is a landmark here. Listen to what follows の."
+      ],
+      "feedback": "食堂 is the dining room. 階段の左 places it to the left of the stairs as you look in from the entrance.",
+      "way": "B02-4"
+    },
+    {
+      "id": "A005",
+      "title": "A finger on the plan",
+      "role": "Guest",
+      "clips": [
+        "room-stairs",
+        "bath-map"
+      ],
+      "prompts": [
+        "Before you follow the host’s directions upstairs, get her attention and ask where the bath is.",
+        "The host marks the entrance. Put your finger on the stairs and ask whether you have the right spot."
+      ],
+      "models": [
+        "bath-ask",
+        "bath-here"
+      ],
+      "feedback": "Did you ask politely with どこですか and then use ここ for the spot under your finger?",
+      "way": "B02-4",
+      "alternate": {
+        "clips": [
+          "bath-map",
+          "bath-beside"
+        ],
+        "prompts": [
+          "The host shows you the entrance. Point to the stairs and check their position aloud.",
+          "You now know which side the bath is on. Confirm that it’s on the first floor."
+        ],
+        "models": [
+          "bath-here",
+          "bath-ground"
+        ],
+        "feedback": "Use ここ as you point. When the host says そこ, you both mean the same place. Check the floor with 一階ですね.",
+        "way": "B02-4"
+      }
+    },
+    {
+      "id": "A006",
+      "title": "Look up from the paper",
+      "role": "Guest",
+      "clips": [
+        "bath-beside",
+        "bath-curtain"
+      ],
+      "prompts": [
+        "Listen to the host’s directions. The plan in front of you is for the first floor. Confirm the floor aloud.",
+        "Look across the lobby. When you spot the curtain she means, thank her."
+      ],
+      "models": [
+        "bath-ground",
+        "keys-thanks"
+      ],
+      "feedback": "Did you hold the small っ in いっかい for a beat? あそこ directs you to the blue curtain away from both of you.",
+      "way": "B02-4"
+    },
+    {
+      "id": "A007",
+      "title": "Your friend went ahead",
+      "role": "Friend and host",
+      "clips": [
+        "bath-ask",
+        "bath-casual"
+      ],
+      "prompts": [
+        "Ren asks the host for directions. Your friend has already found the bath. Ask your friend where it is.",
+        "Now imagine the host picks up the phone. Get her attention and ask the same question politely."
+      ],
+      "models": [
+        "bath-casual",
+        "bath-ask"
+      ],
+      "feedback": "Keep the お in お風呂 both times. With a friend, pause briefly and let どこ rise. At reception, finish with ですか.",
+      "way": "B02-4"
+    },
+    {
+      "id": "A008",
+      "title": "A folded plan",
+      "prompt": "The map is back in the drawer. Get the host’s attention and ask where the bath is.",
+      "models": [
+        "bath-ask"
+      ],
+      "feedback": "Try すみません before you name the place. Use どこ to ask where it is.",
+      "way": "B02-4"
+    },
+    {
+      "id": "A009",
+      "title": "Which symbol?",
+      "prompt": "You’re pointing to a mark on the plan. Ask if the stairs are here, then confirm the first floor.",
+      "models": [
+        "bath-here",
+        "bath-ground"
+      ],
+      "feedback": "Use ここ for the spot you touch. Pause between い and か in いっかい.",
+      "way": "B02-4"
+    },
+    {
+      "id": "A010",
+      "title": "Two listeners",
+      "prompt": "First, ask your friend where the bath is in a few words. Then ask a member of staff politely.",
+      "models": [
+        "bath-casual",
+        "bath-ask"
+      ],
+      "feedback": "Did お風呂 stay the same? Listen for the difference between a rising どこ and the longer question at reception.",
+      "way": "B02-4"
+    }
+  ]
+}

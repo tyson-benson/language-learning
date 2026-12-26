@@ -1,0 +1,50 @@
+{
+  "id": "C01",
+  "topics": [
+    "numbers",
+    "locations"
+  ],
+  "way": "B02-3",
+  "title": "Turn the tag over",
+  "summary": "Listen for the floor and the door.",
+  "file": "01-opening.mp3",
+  "duration": 18.61,
+  "audioRevision": "317df3e7c8f4",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Tom",
+      "text": "You’ve got the mountain key. On the back are three digits. The host glances up at the stairs."
+    },
+    {
+      "id": "Q002",
+      "at": 6.59,
+      "who": "Ellie",
+      "text": "I’m Ellie. Tom and I have two questions for you. Which floor, and which door?"
+    },
+    {
+      "id": "Q003",
+      "at": 12.82,
+      "who": "Tom",
+      "text": "Listen to what comes just after the numbers. Ren is still speaking for you at the guesthouse."
+    }
+  ],
+  "slides": [
+    {
+      "art": "inn.tag",
+      "at": 0,
+      "alt": "The reverse of the wooden mountain tag reads 203."
+    },
+    {
+      "art": "station.ellie",
+      "at": 6.59,
+      "alt": "Ellie counts the beats on her fingers."
+    },
+    {
+      "art": "inn.leaflet",
+      "at": 12.82,
+      "alt": "The guesthouse host opens a leaflet and gestures towards the stairs."
+    }
+  ]
+}

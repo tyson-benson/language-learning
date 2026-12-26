@@ -1,0 +1,264 @@
+{
+  "lines": [
+    {
+      "speaker": "ren",
+      "ja": "部屋は何階ですか。",
+      "reading": "へやはなんがいですか。",
+      "en": "What floor is the room on?",
+      "roman": "Heya wa nangai desu ka.",
+      "clip": "room-floor"
+    },
+    {
+      "speaker": "guesthouse-host",
+      "ja": "二階です。",
+      "reading": "にかいです。",
+      "en": "It’s on the second floor.",
+      "roman": "Nikai desu.",
+      "clip": "room-second"
+    },
+    {
+      "speaker": "ren",
+      "ja": "何号室ですか。",
+      "reading": "なんごうしつですか。",
+      "en": "Which room is it?",
+      "roman": "Nangōshitsu desu ka.",
+      "clip": "room-number"
+    },
+    {
+      "speaker": "guesthouse-host",
+      "ja": "二〇三号室です。",
+      "reading": "にいまるさんごうしつです。",
+      "en": "It’s room two oh three.",
+      "roman": "Niimaru-san-gōshitsu desu.",
+      "clip": "room-three"
+    },
+    {
+      "speaker": "ren",
+      "ja": "二階の二〇三号室ですね。",
+      "reading": "にかいのにいまるさんごうしつですね。",
+      "en": "Room two oh three on the second floor, right?",
+      "roman": "Nikai no niimaru-san-gōshitsu desu ne.",
+      "clip": "room-check"
+    },
+    {
+      "speaker": "guesthouse-host",
+      "ja": "はい。階段はあちらです。",
+      "reading": "はい。かいだんはあちらです。",
+      "en": "Yes. The stairs are over there.",
+      "roman": "Hai. Kaidan wa achira desu.",
+      "clip": "room-stairs"
+    },
+    {
+      "speaker": "ren",
+      "ja": "二階の二〇三号室だよね？",
+      "reading": "にかいのにいまるさんごうしつだよね？",
+      "en": "It’s room two oh three on the second floor, right?",
+      "roman": "Nikai no niimaru-san-gōshitsu da yo ne?",
+      "clip": "room-casual"
+    },
+    {
+      "speaker": "guesthouse-host",
+      "ja": "二〇五号室です。",
+      "reading": "にいまるごごうしつです。",
+      "en": "It’s room two oh five.",
+      "roman": "Niimaru-go-gōshitsu desu.",
+      "clip": "room-five"
+    }
+  ],
+  "stamp": "Guest floors",
+  "finishTitle": "A floor and a door",
+  "finishTopics": [
+    "numbers",
+    "counters",
+    "locations"
+  ],
+  "ending": "Your mountain key opens room 203 on the second floor. As the host points out the stairs, you notice a little plan by the counter. Where can you take a bath before you unpack?",
+  "steps": [
+    {
+      "id": "A001",
+      "title": "Beside the stairs",
+      "prompt": "The host has written 二階 on your card. Which row of the guesthouse directory do you trace with your finger?",
+      "slip": [
+        "Upper",
+        "二階",
+        "Lower",
+        "一階"
+      ],
+      "options": [
+        "The upper row",
+        "The lower row"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "一 has a single stroke. Look for the floor with two."
+      ],
+      "feedback": "二階 is the second floor. The character 階 tells you what to count.",
+      "way": "B02-3"
+    },
+    {
+      "id": "A002",
+      "title": "Two doors on the same floor",
+      "prompt": "The room list says 二〇三号室. Which door number matches it?",
+      "options": [
+        "230",
+        "205",
+        "203"
+      ],
+      "answer": 2,
+      "hints": [
+        "Check where the circle sits in 二〇三.",
+        "The last character before 号室 has three horizontal strokes.",
+        ""
+      ],
+      "feedback": "Read the digits in order. 二 is 2, 〇 is 0 and 三 is 3. The ending 号室 marks the room.",
+      "way": "B02-3"
+    },
+    {
+      "id": "A003",
+      "title": "Only half an answer",
+      "prompt": "A suitcase rolls between you and the desk. Listen to the part you can hear. What do you know for sure?",
+      "clips": [
+        "room-second"
+      ],
+      "options": [
+        "My room is number 2.",
+        "I need the second floor.",
+        "My room is 203."
+      ],
+      "answer": 1,
+      "hints": [
+        "Listen to the sound after に. Did you hear a room ending?",
+        "",
+        "That may be your room, but was the full number spoken?"
+      ],
+      "feedback": "二階 ends in かい. You know the floor. Ask 何号室ですか to find out which door.",
+      "model": "room-number",
+      "way": "B02-3"
+    },
+    {
+      "id": "A004",
+      "title": "A different guest",
+      "prompt": "Another guest is waiting for you to tell them which door to try. Listen to the host’s reply for this guest.",
+      "clips": [
+        "room-five"
+      ],
+      "options": [
+        "205",
+        "203",
+        "250"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "The end of the number has changed. Listen just before ごうしつ.",
+        "The sound まる marks zero. Where do you hear it?"
+      ],
+      "feedback": "The first ご in ご・ごうしつ is the final digit, five. The next ご starts the word for a room number.",
+      "way": "B02-3"
+    },
+    {
+      "id": "A005",
+      "title": "Two things to find out",
+      "role": "Guest",
+      "clips": [
+        "keys-right",
+        "room-second"
+      ],
+      "prompts": [
+        "The host confirms your mountain key. Ask which floor your room is on.",
+        "Did she give you a door number? Ask for the missing detail."
+      ],
+      "models": [
+        "room-floor",
+        "room-number"
+      ],
+      "feedback": "For the floor, listen for なんがい in your question. For the door, use なんごうしつ. Did you give the host time to answer each?",
+      "way": "B02-3",
+      "alternate": {
+        "clips": [
+          "keys-offer",
+          "room-three"
+        ],
+        "prompts": [
+          "This time ask for the room number first, as the host offers your key.",
+          "Now find out which floor to go to. Ask about your room."
+        ],
+        "models": [
+          "room-number",
+          "room-floor"
+        ],
+        "feedback": "Listen for 号室 in your first question. Even with the room number in hand, you can ask about the floor using 何階.",
+        "way": "B02-3"
+      }
+    },
+    {
+      "id": "A006",
+      "title": "Before you walk away",
+      "role": "You’re Tanaka",
+      "clips": [
+        "room-three",
+        "room-stairs"
+      ],
+      "prompts": [
+        "You already know the floor is 二階. Listen to the room number and check both details aloud with the host.",
+        "Listen for confirmation and a direction. Thank the host before you leave."
+      ],
+      "models": [
+        "room-check",
+        "keys-thanks"
+      ],
+      "feedback": "Did you link the floor to room 203 with の and finish with ですね? The host’s あちら points out the stairs.",
+      "way": "B02-3"
+    },
+    {
+      "id": "A007",
+      "title": "A friend has the list",
+      "role": "Friend and host",
+      "clips": [
+        "room-check",
+        "room-casual"
+      ],
+      "prompts": [
+        "Ren checks the details politely. You’re looking at the same list as a friend. Ask them to confirm the same floor and room.",
+        "Hear the friendly version, then check both details with the receptionist."
+      ],
+      "models": [
+        "room-casual",
+        "room-check"
+      ],
+      "feedback": "Keep the floor and room together. Try だよね with a close friend and ですね at reception.",
+      "way": "B02-3"
+    },
+    {
+      "id": "A008",
+      "title": "No directory",
+      "prompt": "The number on your key is clear, but the floor is missing. Ask the host what floor your room is on.",
+      "models": [
+        "room-floor"
+      ],
+      "feedback": "Did you use なんがい in your question? In the host’s reply, the ending changes to かい after に.",
+      "way": "B02-3"
+    },
+    {
+      "id": "A009",
+      "title": "At the top of the stairs",
+      "prompt": "You know the floor but have forgotten which door. Ask for the room number.",
+      "models": [
+        "room-number"
+      ],
+      "feedback": "Did your question include 何号室? Hold the long vowel in ごう for two beats.",
+      "way": "B02-3"
+    },
+    {
+      "id": "A010",
+      "title": "The mountain key again",
+      "prompt": "Confirm your whole assignment politely from memory. Say the floor first, then the room.",
+      "models": [
+        "room-check"
+      ],
+      "feedback": "Did you give the second floor and room 203? Let the middle zero sound as まる and invite confirmation with ですね.",
+      "way": "B02-3"
+    }
+  ]
+}

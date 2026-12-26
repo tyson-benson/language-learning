@@ -1,0 +1,50 @@
+{
+  "id": "C01",
+  "topics": [
+    "questions",
+    "names"
+  ],
+  "way": "B02-2",
+  "title": "Before you reach",
+  "summary": "Which key is yours?",
+  "file": "01-opening.mp3",
+  "duration": 18.46,
+  "audioRevision": "39367e05d899",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "She’s found your booking. Two keys are still on the counter, and your hand is already moving towards the flowers."
+    },
+    {
+      "id": "Q002",
+      "at": 6.78,
+      "who": "Tom",
+      "text": "I’m Tom. Ellie and I want you to listen for one little word that stops you taking the wrong key."
+    },
+    {
+      "id": "Q003",
+      "at": 13.17,
+      "who": "Ellie",
+      "text": "You’re Tanaka. Ren will try the question for you first. Which key should you take?"
+    }
+  ],
+  "slides": [
+    {
+      "art": "inn.host",
+      "at": 0,
+      "alt": "The host smiles across the counter. The brass key on the left has two flowers. The one on the right has a mountain."
+    },
+    {
+      "art": "station.studio",
+      "at": 6.78,
+      "alt": "Ellie and Tom at their microphones in the studio."
+    },
+    {
+      "art": "inn.host",
+      "at": 13.17,
+      "alt": "The host smiles across the counter. The brass key on the left has two flowers. The one on the right has a mountain."
+    }
+  ]
+}

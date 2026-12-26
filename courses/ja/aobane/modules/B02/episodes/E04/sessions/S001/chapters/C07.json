@@ -1,0 +1,619 @@
+{
+  "id": "C07",
+  "topics": [
+    "locations",
+    "home"
+  ],
+  "way": "B02-4",
+  "title": "Find the curtain",
+  "summary": "Ask for the bath and confirm your route.",
+  "file": "07-route.mp3",
+  "duration": 45.72,
+  "audioRevision": "48af89462630",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Tom",
+      "text": "Put the map away. Ask for the bath, check where the stairs are, then confirm the floor."
+    },
+    {
+      "id": "Q002",
+      "at": 5.67,
+      "who": "Your turn",
+      "text": "Ask where the bath is."
+    },
+    {
+      "id": "Q003",
+      "at": 11.77,
+      "who": "Guesthouse host",
+      "text": "ここが玄関です。",
+      "reading": "Koko ga genkan desu.",
+      "model": "bath-map",
+      "timings": {
+        "natural": [
+          [
+            80,
+            383
+          ],
+          [
+            383,
+            616
+          ],
+          [
+            616,
+            1118
+          ],
+          [
+            1118,
+            1410
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            548
+          ],
+          [
+            548,
+            840
+          ],
+          [
+            1200,
+            2005
+          ],
+          [
+            2005,
+            2400
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            587
+          ],
+          [
+            587,
+            860
+          ],
+          [
+            1300,
+            2155
+          ],
+          [
+            2155,
+            2540
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "こ"
+        ],
+        [
+          267,
+          "こ"
+        ],
+        [
+          507,
+          "が"
+        ],
+        [
+          780,
+          null
+        ],
+        [
+          1220,
+          "げ"
+        ],
+        [
+          1450,
+          "ん"
+        ],
+        [
+          1690,
+          "か"
+        ],
+        [
+          1880,
+          "ん"
+        ],
+        [
+          2075,
+          "で"
+        ],
+        [
+          2220,
+          "す"
+        ],
+        [
+          2460,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q004",
+      "at": 13.66,
+      "who": "Your turn",
+      "text": "Check the stairs on the plan."
+    },
+    {
+      "id": "Q005",
+      "at": 18.76,
+      "who": "Guesthouse host",
+      "text": "はい、そこです。お風呂は階段の右です。",
+      "reading": "Hai, soko desu. Ofuro wa kaidan no migi desu.",
+      "model": "bath-beside",
+      "timings": {
+        "natural": [
+          [
+            80,
+            300
+          ],
+          [
+            670,
+            1035
+          ],
+          [
+            1035,
+            1340
+          ],
+          [
+            2270,
+            2675
+          ],
+          [
+            2675,
+            2920
+          ],
+          [
+            3210,
+            3697
+          ],
+          [
+            3697,
+            3863
+          ],
+          [
+            3863,
+            4240
+          ],
+          [
+            4240,
+            4580
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            390
+          ],
+          [
+            810,
+            1270
+          ],
+          [
+            1270,
+            1650
+          ],
+          [
+            2630,
+            3090
+          ],
+          [
+            3090,
+            3310
+          ],
+          [
+            3660,
+            4220
+          ],
+          [
+            4220,
+            4450
+          ],
+          [
+            4450,
+            4780
+          ],
+          [
+            4780,
+            5200
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            420
+          ],
+          [
+            970,
+            1450
+          ],
+          [
+            1450,
+            1800
+          ],
+          [
+            2810,
+            3370
+          ],
+          [
+            3370,
+            3570
+          ],
+          [
+            3940,
+            4600
+          ],
+          [
+            4600,
+            4830
+          ],
+          [
+            4830,
+            5240
+          ],
+          [
+            5240,
+            5620
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "は"
+        ],
+        [
+          170,
+          "い"
+        ],
+        [
+          340,
+          null
+        ],
+        [
+          890,
+          "そ"
+        ],
+        [
+          1120,
+          "こ"
+        ],
+        [
+          1370,
+          "で"
+        ],
+        [
+          1530,
+          "す"
+        ],
+        [
+          1720,
+          null
+        ],
+        [
+          2730,
+          "お"
+        ],
+        [
+          2860,
+          "ふ"
+        ],
+        [
+          3030,
+          "ろ"
+        ],
+        [
+          3290,
+          "は"
+        ],
+        [
+          3490,
+          null
+        ],
+        [
+          3860,
+          "か"
+        ],
+        [
+          4050,
+          "い"
+        ],
+        [
+          4220,
+          "だ"
+        ],
+        [
+          4370,
+          "ん"
+        ],
+        [
+          4520,
+          "の"
+        ],
+        [
+          4750,
+          "み"
+        ],
+        [
+          4930,
+          "ぎ"
+        ],
+        [
+          5160,
+          "で"
+        ],
+        [
+          5330,
+          "す"
+        ],
+        [
+          5540,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q006",
+      "at": 23.82,
+      "who": "Your turn",
+      "text": "Check which floor."
+    },
+    {
+      "id": "Q007",
+      "at": 27.92,
+      "who": "Guesthouse host",
+      "text": "はい。あそこの青いのれんです。",
+      "reading": "Hai. Asoko no aoi noren desu.",
+      "model": "bath-curtain",
+      "timings": {
+        "natural": [
+          [
+            80,
+            310
+          ],
+          [
+            780,
+            1225
+          ],
+          [
+            1225,
+            1500
+          ],
+          [
+            1500,
+            1905
+          ],
+          [
+            1905,
+            2305
+          ],
+          [
+            2305,
+            2620
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            370
+          ],
+          [
+            910,
+            1460
+          ],
+          [
+            1460,
+            1760
+          ],
+          [
+            1760,
+            2280
+          ],
+          [
+            2280,
+            2740
+          ],
+          [
+            2740,
+            3100
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            390
+          ],
+          [
+            960,
+            1540
+          ],
+          [
+            1540,
+            1750
+          ],
+          [
+            1930,
+            2470
+          ],
+          [
+            2470,
+            2910
+          ],
+          [
+            2910,
+            3270
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "は"
+        ],
+        [
+          150,
+          "い"
+        ],
+        [
+          310,
+          null
+        ],
+        [
+          880,
+          "あ"
+        ],
+        [
+          1030,
+          "そ"
+        ],
+        [
+          1270,
+          "こ"
+        ],
+        [
+          1460,
+          "の"
+        ],
+        [
+          1670,
+          null
+        ],
+        [
+          1850,
+          "あ"
+        ],
+        [
+          2035,
+          "お"
+        ],
+        [
+          2150,
+          "い"
+        ],
+        [
+          2390,
+          "の"
+        ],
+        [
+          2540,
+          "れ"
+        ],
+        [
+          2720,
+          "ん"
+        ],
+        [
+          2830,
+          "で"
+        ],
+        [
+          3030,
+          "す"
+        ],
+        [
+          3190,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q008",
+      "at": 31.02,
+      "who": "Ellie",
+      "text": "Blue curtain, on the right, before you go upstairs. Keep the mountain key. For your last challenge, we’re going to borrow a different name at the hostel next door."
+    },
+    {
+      "id": "Q009",
+      "at": 41.17,
+      "who": "Tom",
+      "text": "One clean replay. Then try finding both rooms from the entrance."
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.tom",
+      "at": 0,
+      "alt": "Tom turns to Ellie in the recording studio."
+    },
+    {
+      "art": "inn.leaflet",
+      "at": 5.67,
+      "alt": "The guesthouse host opens a leaflet and gestures towards the stairs."
+    },
+    {
+      "art": "inn.plan",
+      "at": 13.66,
+      "alt": "Guesthouse entrance level. From 玄関 at the bottom, face 階段 in the middle. 食堂 is on your left and お風呂 on your right."
+    },
+    {
+      "art": "inn.stairs",
+      "at": 27.92,
+      "alt": "Seen from the entrance, the stairs are straight ahead. The dining room is on the left and a blue bath curtain hangs on the right."
+    },
+    {
+      "art": "station.tom",
+      "at": 41.17,
+      "alt": "Tom turns to Ellie in the recording studio."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "07-route-clear.mp3",
+      "duration": 47.81,
+      "audioRevision": "506693dac2f7",
+      "at": [
+        0.16,
+        5.67,
+        11.77,
+        14.65,
+        19.75,
+        25.43,
+        29.53,
+        33.11,
+        43.26
+      ]
+    },
+    "practice": {
+      "file": "07-route-practice.mp3",
+      "duration": 48.54,
+      "audioRevision": "3e2a517ad544",
+      "at": [
+        0.16,
+        5.67,
+        11.77,
+        14.79,
+        19.89,
+        25.99,
+        30.09,
+        33.84,
+        43.99
+      ]
+    },
+    "guided": {
+      "file": "07-route-guided.mp3",
+      "duration": 47.33,
+      "audioRevision": "aba1df308439",
+      "at": [
+        0.16,
+        5.67,
+        11.77,
+        14.65,
+        19.75,
+        25.43,
+        29.53,
+        32.63,
+        42.78
+      ],
+      "takes": [
+        "clear",
+        "clear",
+        "natural"
+      ]
+    }
+  }
+}

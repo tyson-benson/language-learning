@@ -1,0 +1,265 @@
+{
+  "lines": [
+    {
+      "speaker": "guesthouse-host",
+      "ja": "田中様、お部屋の鍵です。",
+      "reading": "たなかさま、おへやのかぎです。",
+      "en": "Tanaka, here’s your room key.",
+      "roman": "Tanaka-sama, oheya no kagi desu.",
+      "clip": "keys-offer"
+    },
+    {
+      "speaker": "ren",
+      "ja": "これは私の鍵ですか。",
+      "reading": "これはわたしのかぎですか。",
+      "en": "Is this my key?",
+      "roman": "Kore wa watashi no kagi desu ka.",
+      "clip": "keys-mine"
+    },
+    {
+      "speaker": "guesthouse-host",
+      "ja": "いいえ、それは田辺様の鍵です。",
+      "reading": "いいえ、それはたなべさまのかぎです。",
+      "en": "No, that’s Tanabe’s key.",
+      "roman": "Iie, sore wa Tanabe-sama no kagi desu.",
+      "clip": "keys-flower"
+    },
+    {
+      "speaker": "ren",
+      "ja": "山の鍵ですか。",
+      "reading": "やまのかぎですか。",
+      "en": "The key with the mountain?",
+      "roman": "Yama no kagi desu ka.",
+      "clip": "keys-mountain"
+    },
+    {
+      "speaker": "guesthouse-host",
+      "ja": "はい、こちらです。",
+      "reading": "はい、こちらです。",
+      "en": "Yes, this one here.",
+      "roman": "Hai, kochira desu.",
+      "clip": "keys-right"
+    },
+    {
+      "speaker": "ren",
+      "ja": "ありがとうございます。",
+      "reading": "ありがとうございます。",
+      "en": "Thank you very much.",
+      "roman": "Arigatō gozaimasu.",
+      "clip": "keys-thanks"
+    },
+    {
+      "speaker": "ren",
+      "ja": "これ、私の鍵？",
+      "reading": "これ、わたしのかぎ？",
+      "en": "Is this my key?",
+      "roman": "Kore, watashi no kagi?",
+      "clip": "keys-casual"
+    },
+    {
+      "speaker": "ren",
+      "ja": "あれは田辺さんの鍵ですか。",
+      "reading": "あれはたなべさんのかぎですか。",
+      "en": "Is that key over there Tanabe’s?",
+      "roman": "Are wa Tanabe-san no kagi desu ka.",
+      "clip": "keys-distant"
+    }
+  ],
+  "stamp": "Key list",
+  "finishTitle": "The mountain tag",
+  "finishTopics": [
+    "particles",
+    "questions",
+    "politeness"
+  ],
+  "ending": "You take the mountain key. The flowers stay on the counter for Tanabe. Three digits are stamped on the back of your tag. How will you check which floor to go to?",
+  "steps": [
+    {
+      "id": "A001",
+      "title": "Two brass keys",
+      "prompt": "You’re Tanaka. The host shows you her list. Which key should you leave for Tanabe?",
+      "slip": [
+        "Flowers",
+        "田辺",
+        "Mountain",
+        "田中"
+      ],
+      "options": [
+        "The mountain key",
+        "The key with two flowers"
+      ],
+      "answer": 1,
+      "hints": [
+        "The name beside the mountain ends in 中. Check the last character in Tanabe.",
+        ""
+      ],
+      "feedback": "田辺 is Tanabe. The two flowers mark that booking. The mountain is beside 田中, your name.",
+      "way": "B02-2"
+    },
+    {
+      "id": "A002",
+      "title": "A note to yourself",
+      "prompt": "You want to label a picture of the key as “my key”. Which caption fits?",
+      "options": [
+        "私の鍵",
+        "山の鍵",
+        "田辺さんの鍵"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "山 describes the picture on the tag. Which word refers to you?",
+        "This names another guest. Look for the word for “I”."
+      ],
+      "feedback": "私の鍵 means “my key”. Put the owner before の and the thing they own after it.",
+      "way": "B02-2"
+    },
+    {
+      "id": "A003",
+      "title": "A hand over the flowers",
+      "prompt": "Your hand is beside the flower tag. The host is across the counter. Listen. Which key does she mean, and whose is it?",
+      "clips": [
+        "keys-flower"
+      ],
+      "options": [
+        "The one near her is mine.",
+        "The one near me is mine.",
+        "The one near me is Tanabe’s."
+      ],
+      "answer": 2,
+      "hints": [
+        "The host says それ. From her side, who is closest to that key?",
+        "You found the right key. Listen for the name just before 様.",
+        ""
+      ],
+      "feedback": "The host calls the key near you それ. She says 田辺様の鍵, so leave it on the counter.",
+      "way": "B02-2"
+    },
+    {
+      "id": "A004",
+      "title": "Follow her hand",
+      "prompt": "You ask about the mountain. The host touches its tag. What should you do after her reply?",
+      "clips": [
+        "keys-right"
+      ],
+      "options": [
+        "Ask her to bring both keys.",
+        "Take the mountain key and thank her.",
+        "Pick up the flower key instead."
+      ],
+      "answer": 1,
+      "hints": [
+        "Listen for the word she uses as she touches one tag.",
+        "",
+        "Did she say yes or no to the mountain?"
+      ],
+      "feedback": "はい confirms your choice. こちら points politely to the one by the host’s hand.",
+      "model": "keys-thanks",
+      "way": "B02-2"
+    },
+    {
+      "id": "A005",
+      "title": "A key within reach",
+      "role": "You’re Tanaka",
+      "clips": [
+        "keys-offer",
+        "keys-flower"
+      ],
+      "prompts": [
+        "The flower key is closer. Ask the host politely if this key is yours.",
+        "Listen to the correction. Check whether she means the mountain key."
+      ],
+      "models": [
+        "keys-mine",
+        "keys-mountain"
+      ],
+      "feedback": "Did you use これ for the key near you? When you heard いいえ, did you leave the flowers and ask about the mountain?",
+      "way": "B02-2",
+      "alternate": {
+        "clips": [
+          "keys-flower",
+          "keys-right"
+        ],
+        "prompts": [
+          "The host has just stopped you. Ask if you should take the one with the mountain.",
+          "The host points to one key. Respond to her confirmation."
+        ],
+        "models": [
+          "keys-mountain",
+          "keys-thanks"
+        ],
+        "feedback": "Check 山の鍵 before you reach. Wait for はい, then thank the host.",
+        "way": "B02-2"
+      }
+    },
+    {
+      "id": "A006",
+      "title": "Across the lobby",
+      "role": "Guest",
+      "clips": [
+        "keys-offer",
+        "keys-right"
+      ],
+      "prompts": [
+        "Try again. This time the mountain key is beside you. Ask if it’s yours.",
+        "The host reaches over to confirm. The flower key is now on a shelf across the lobby, far from both of you. Ask if that one belongs to Tanabe."
+      ],
+      "models": [
+        "keys-mine",
+        "keys-distant"
+      ],
+      "feedback": "Did you switch from これ beside you to あれ across the room? Listen for 田辺さんの鍵 in the second question.",
+      "way": "B02-2"
+    },
+    {
+      "id": "A007",
+      "title": "Two people to ask",
+      "role": "Roommate and host",
+      "clips": [
+        "keys-mine",
+        "keys-casual"
+      ],
+      "prompts": [
+        "Ren models the question for reception. Your roommate holds both keys out to you. Touch one and ask the same thing casually.",
+        "Listen to Ren’s short version. Now turn to the host and ask politely about the key at your fingertips."
+      ],
+      "models": [
+        "keys-casual",
+        "keys-mine"
+      ],
+      "feedback": "With a roommate, pause after これ and let your voice rise on 鍵. With the host, bring back は and ですか.",
+      "way": "B02-2"
+    },
+    {
+      "id": "A008",
+      "title": "Your fingers on the tag",
+      "prompt": "Ask the host if the key beside you is yours. Include the words for “my key”.",
+      "models": [
+        "keys-mine"
+      ],
+      "feedback": "Did you say 私の鍵 in that order and finish the question politely?",
+      "way": "B02-2"
+    },
+    {
+      "id": "A009",
+      "title": "The far shelf",
+      "prompt": "Ask the host whether the key over there, away from both of you, belongs to Tanabe.",
+      "models": [
+        "keys-distant"
+      ],
+      "feedback": "Start with あれ. Give the family name before さんの鍵, then close with ですか.",
+      "way": "B02-2"
+    },
+    {
+      "id": "A010",
+      "title": "One key to take upstairs",
+      "prompt": "Ask whether the host means the mountain key. Pause for her nod, then thank her.",
+      "models": [
+        "keys-mountain",
+        "keys-thanks"
+      ],
+      "feedback": "Say やま for 山 and かぎ for 鍵. Keep の between the picture and the object.",
+      "way": "B02-2"
+    }
+  ]
+}

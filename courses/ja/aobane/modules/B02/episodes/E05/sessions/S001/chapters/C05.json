@@ -1,0 +1,544 @@
+{
+  "id": "C05",
+  "topics": [
+    "locations",
+    "verbs"
+  ],
+  "way": "B02-5",
+  "title": "Which way at the top?",
+  "summary": "Trace the two movements in the reply.",
+  "file": "05-direction.mp3",
+  "duration": 25.83,
+  "audioRevision": "0c06cca1a75b",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Tom",
+      "text": "Now listen for two movements. Imagine yourself at the foot of the stairs, looking up."
+    },
+    {
+      "id": "Q002",
+      "at": 5.58,
+      "who": "Ishii",
+      "text": "はい。階段を上がって、左です。",
+      "reading": "Hai. Kaidan o agatte, hidari desu.",
+      "model": "hostel-turn",
+      "timings": {
+        "natural": [
+          [
+            80,
+            450
+          ],
+          [
+            710,
+            1120
+          ],
+          [
+            1120,
+            1220
+          ],
+          [
+            1220,
+            1820
+          ],
+          [
+            1820,
+            2210
+          ],
+          [
+            2210,
+            2600
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            440
+          ],
+          [
+            660,
+            1300
+          ],
+          [
+            1300,
+            1395
+          ],
+          [
+            1395,
+            1965
+          ],
+          [
+            1965,
+            2375
+          ],
+          [
+            2375,
+            2790
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            430
+          ],
+          [
+            820,
+            1490
+          ],
+          [
+            1490,
+            1590
+          ],
+          [
+            1590,
+            2140
+          ],
+          [
+            2140,
+            2570
+          ],
+          [
+            2570,
+            2960
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "は"
+        ],
+        [
+          130,
+          "い"
+        ],
+        [
+          350,
+          null
+        ],
+        [
+          740,
+          "か"
+        ],
+        [
+          990,
+          "い"
+        ],
+        [
+          1100,
+          "だ"
+        ],
+        [
+          1260,
+          "ん"
+        ],
+        [
+          1410,
+          "を"
+        ],
+        [
+          1510,
+          "あ"
+        ],
+        [
+          1580,
+          "が"
+        ],
+        [
+          1720,
+          "っ"
+        ],
+        [
+          1860,
+          "て"
+        ],
+        [
+          2060,
+          "ひ"
+        ],
+        [
+          2280,
+          "だ"
+        ],
+        [
+          2370,
+          "り"
+        ],
+        [
+          2490,
+          "で"
+        ],
+        [
+          2610,
+          "す"
+        ],
+        [
+          2880,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 8.66,
+      "who": "Your turn",
+      "text": "Trace both movements."
+    },
+    {
+      "id": "Q004",
+      "at": 14.76,
+      "who": "Ellie",
+      "text": "Go up, then turn left. That takes you to two oh five. How did your first answer compare?"
+    },
+    {
+      "id": "Q005",
+      "at": 20.89,
+      "who": "Ishii",
+      "text": "はい。階段を上がって、左です。",
+      "reading": "Hai. Kaidan o agatte, hidari desu.",
+      "model": "hostel-turn",
+      "timings": {
+        "natural": [
+          [
+            80,
+            450
+          ],
+          [
+            710,
+            1120
+          ],
+          [
+            1120,
+            1220
+          ],
+          [
+            1220,
+            1820
+          ],
+          [
+            1820,
+            2210
+          ],
+          [
+            2210,
+            2600
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            440
+          ],
+          [
+            660,
+            1300
+          ],
+          [
+            1300,
+            1395
+          ],
+          [
+            1395,
+            1965
+          ],
+          [
+            1965,
+            2375
+          ],
+          [
+            2375,
+            2790
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            430
+          ],
+          [
+            820,
+            1490
+          ],
+          [
+            1490,
+            1590
+          ],
+          [
+            1590,
+            2140
+          ],
+          [
+            2140,
+            2570
+          ],
+          [
+            2570,
+            2960
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "は"
+        ],
+        [
+          130,
+          "い"
+        ],
+        [
+          350,
+          null
+        ],
+        [
+          740,
+          "か"
+        ],
+        [
+          990,
+          "い"
+        ],
+        [
+          1100,
+          "だ"
+        ],
+        [
+          1260,
+          "ん"
+        ],
+        [
+          1410,
+          "を"
+        ],
+        [
+          1510,
+          "あ"
+        ],
+        [
+          1580,
+          "が"
+        ],
+        [
+          1720,
+          "っ"
+        ],
+        [
+          1860,
+          "て"
+        ],
+        [
+          2060,
+          "ひ"
+        ],
+        [
+          2280,
+          "だ"
+        ],
+        [
+          2370,
+          "り"
+        ],
+        [
+          2490,
+          "で"
+        ],
+        [
+          2610,
+          "す"
+        ],
+        [
+          2880,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q006",
+      "at": 23.97,
+      "who": "Ren",
+      "text": "どうもありがとうございます。",
+      "reading": "Dōmo arigatō gozaimasu.",
+      "model": "hostel-thanks",
+      "timings": {
+        "natural": [
+          [
+            80,
+            510
+          ],
+          [
+            510,
+            871
+          ],
+          [
+            871,
+            1380
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            520
+          ],
+          [
+            750,
+            1135
+          ],
+          [
+            1135,
+            1700
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            500
+          ],
+          [
+            960,
+            1410
+          ],
+          [
+            1410,
+            1870
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "ど"
+        ],
+        [
+          116,
+          "う"
+        ],
+        [
+          256,
+          "も"
+        ],
+        [
+          420,
+          null
+        ],
+        [
+          880,
+          "あ"
+        ],
+        [
+          970,
+          "り"
+        ],
+        [
+          1050,
+          "が"
+        ],
+        [
+          1160,
+          "と"
+        ],
+        [
+          1240,
+          "う"
+        ],
+        [
+          1330,
+          "ご"
+        ],
+        [
+          1410,
+          "ざ"
+        ],
+        [
+          1490,
+          "い"
+        ],
+        [
+          1570,
+          "ま"
+        ],
+        [
+          1670,
+          "す"
+        ],
+        [
+          1790,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.tom",
+      "at": 0,
+      "alt": "Tom turns to Ellie in the recording studio."
+    },
+    {
+      "art": "inn.ishii",
+      "at": 5.58,
+      "alt": "The hostel clerk waits beside a guest card marked 山本."
+    },
+    {
+      "art": "inn.landing",
+      "at": 8.66,
+      "alt": "At the top of the hostel stairs, room 205 is on the left and 203 is on the right."
+    },
+    {
+      "art": "station.ellie",
+      "at": 14.76,
+      "alt": "Ellie counts the beats on her fingers."
+    },
+    {
+      "art": "inn.landing",
+      "at": 20.89,
+      "alt": "At the top of the hostel stairs, room 205 is on the left and 203 is on the right."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "05-direction-clear.mp3",
+      "duration": 26.53,
+      "audioRevision": "8d03df0b2a06",
+      "at": [
+        0.16,
+        5.58,
+        8.85,
+        14.95,
+        21.08,
+        24.35
+      ]
+    },
+    "practice": {
+      "file": "05-direction-practice.mp3",
+      "duration": 27.04,
+      "audioRevision": "9f1454adc712",
+      "at": [
+        0.16,
+        5.58,
+        9.02,
+        15.12,
+        21.25,
+        24.69
+      ]
+    },
+    "guided": {
+      "file": "05-direction-guided.mp3",
+      "duration": 26.34,
+      "audioRevision": "6f9fb1fc006d",
+      "at": [
+        0.16,
+        5.58,
+        8.85,
+        14.95,
+        21.08,
+        24.16
+      ],
+      "takes": [
+        "clear",
+        "natural",
+        "clear"
+      ]
+    }
+  }
+}

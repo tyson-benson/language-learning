@@ -1,0 +1,17 @@
+[
+  {
+    "id": "R001",
+    "prompt": "Ask the guesthouse host which floor your room is on.",
+    "line": 0
+  },
+  {
+    "id": "R002",
+    "prompt": "You know the floor. Ask which room is yours.",
+    "line": 2
+  },
+  {
+    "id": "R003",
+    "prompt": "Check room 203 on the second floor with the host. Say the floor first.",
+    "line": 4
+  }
+]

@@ -1,0 +1,17 @@
+[
+  {
+    "id": "R001",
+    "prompt": "Ask the host politely whether this key beside you is yours.",
+    "line": 1
+  },
+  {
+    "id": "R002",
+    "prompt": "The host points past the flowers. Ask if she means the mountain key.",
+    "line": 3
+  },
+  {
+    "id": "R003",
+    "prompt": "Touch one of the keys your roommate holds out. Ask casually if it’s yours.",
+    "line": 6
+  }
+]

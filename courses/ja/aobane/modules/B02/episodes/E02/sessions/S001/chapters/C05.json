@@ -1,0 +1,896 @@
+{
+  "id": "C05",
+  "topics": [
+    "particles",
+    "locations"
+  ],
+  "way": "B02-2",
+  "title": "The other guest’s key",
+  "summary": "Hear the owner before the object.",
+  "file": "05-owner.mp3",
+  "duration": 55.7,
+  "audioRevision": "0768095529e8",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Tom",
+      "text": "In the middle, listen for the small sound that joins the owner to the object. In English, we say my key. In Japanese, you hear the owner first, then the link, then key."
+    },
+    {
+      "id": "Q002",
+      "at": 12.19,
+      "who": "Ren",
+      "text": "これは私の鍵ですか。",
+      "reading": "Kore wa watashi no kagi desu ka.",
+      "model": "keys-mine",
+      "timings": {
+        "natural": [
+          [
+            80,
+            265
+          ],
+          [
+            265,
+            610
+          ],
+          [
+            760,
+            1093
+          ],
+          [
+            1093,
+            1220
+          ],
+          [
+            1220,
+            1436
+          ],
+          [
+            1436,
+            1600
+          ],
+          [
+            1635,
+            1840
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            400
+          ],
+          [
+            400,
+            765
+          ],
+          [
+            765,
+            1205
+          ],
+          [
+            1205,
+            1390
+          ],
+          [
+            1390,
+            1665
+          ],
+          [
+            1665,
+            1800
+          ],
+          [
+            1870,
+            2090
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            444
+          ],
+          [
+            444,
+            760
+          ],
+          [
+            1180,
+            1680
+          ],
+          [
+            1680,
+            1990
+          ],
+          [
+            2240,
+            2570
+          ],
+          [
+            2570,
+            2760
+          ],
+          [
+            2820,
+            3040
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "こ"
+        ],
+        [
+          175,
+          "れ"
+        ],
+        [
+          364,
+          "は"
+        ],
+        [
+          680,
+          null
+        ],
+        [
+          1100,
+          "わ"
+        ],
+        [
+          1310,
+          "た"
+        ],
+        [
+          1420,
+          "し"
+        ],
+        [
+          1600,
+          "の"
+        ],
+        [
+          1910,
+          null
+        ],
+        [
+          2160,
+          "か"
+        ],
+        [
+          2340,
+          "ぎ"
+        ],
+        [
+          2490,
+          "で"
+        ],
+        [
+          2580,
+          "す"
+        ],
+        [
+          2680,
+          null
+        ],
+        [
+          2740,
+          "か"
+        ],
+        [
+          2960,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 14.51,
+      "who": "Ellie",
+      "text": "Listen for that same link after the other guest’s name. Whose key has the flowers?"
+    },
+    {
+      "id": "Q004",
+      "at": 19.86,
+      "who": "Guesthouse host",
+      "text": "いいえ、それは田辺様の鍵です。",
+      "reading": "Iie, sore wa Tanabe-sama no kagi desu.",
+      "model": "keys-flower",
+      "timings": {
+        "natural": [
+          [
+            80,
+            600
+          ],
+          [
+            1025,
+            1335
+          ],
+          [
+            1335,
+            1610
+          ],
+          [
+            1700,
+            2100
+          ],
+          [
+            2100,
+            2395
+          ],
+          [
+            2395,
+            2525
+          ],
+          [
+            2550,
+            2828
+          ],
+          [
+            2828,
+            3160
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            630
+          ],
+          [
+            1070,
+            1470
+          ],
+          [
+            1470,
+            1740
+          ],
+          [
+            1740,
+            2180
+          ],
+          [
+            2180,
+            2510
+          ],
+          [
+            2510,
+            2640
+          ],
+          [
+            2640,
+            2805
+          ],
+          [
+            2805,
+            3280
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            640
+          ],
+          [
+            1180,
+            1590
+          ],
+          [
+            1590,
+            1850
+          ],
+          [
+            2080,
+            2540
+          ],
+          [
+            2540,
+            2940
+          ],
+          [
+            2940,
+            3100
+          ],
+          [
+            3100,
+            3430
+          ],
+          [
+            3430,
+            3790
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "い"
+        ],
+        [
+          135,
+          "い"
+        ],
+        [
+          315,
+          "え"
+        ],
+        [
+          560,
+          null
+        ],
+        [
+          1100,
+          "そ"
+        ],
+        [
+          1330,
+          "れ"
+        ],
+        [
+          1510,
+          "は"
+        ],
+        [
+          1770,
+          null
+        ],
+        [
+          2000,
+          "た"
+        ],
+        [
+          2165,
+          "な"
+        ],
+        [
+          2345,
+          "べ"
+        ],
+        [
+          2460,
+          "さ"
+        ],
+        [
+          2700,
+          "ま"
+        ],
+        [
+          2860,
+          "の"
+        ],
+        [
+          3020,
+          "か"
+        ],
+        [
+          3205,
+          "ぎ"
+        ],
+        [
+          3350,
+          "で"
+        ],
+        [
+          3520,
+          "す"
+        ],
+        [
+          3710,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 23.5,
+      "who": "Your turn",
+      "text": "Whose key has the flowers?"
+    },
+    {
+      "id": "Q006",
+      "at": 27.6,
+      "who": "Tom",
+      "text": "The host says that one because the key is near you. The object hasn’t moved. The speaker has. Now imagine a key on a hook across the room, away from you both."
+    },
+    {
+      "id": "Q007",
+      "at": 38.06,
+      "who": "Ren",
+      "text": "あれは田辺さんの鍵ですか。",
+      "reading": "Are wa Tanabe-san no kagi desu ka.",
+      "model": "keys-distant",
+      "timings": {
+        "natural": [
+          [
+            80,
+            245
+          ],
+          [
+            245,
+            510
+          ],
+          [
+            625,
+            895
+          ],
+          [
+            895,
+            1105
+          ],
+          [
+            1105,
+            1220
+          ],
+          [
+            1220,
+            1415
+          ],
+          [
+            1415,
+            1577
+          ],
+          [
+            1610,
+            1800
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            335
+          ],
+          [
+            335,
+            530
+          ],
+          [
+            690,
+            1010
+          ],
+          [
+            1010,
+            1270
+          ],
+          [
+            1270,
+            1410
+          ],
+          [
+            1410,
+            1610
+          ],
+          [
+            1610,
+            1735
+          ],
+          [
+            1780,
+            1960
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            380
+          ],
+          [
+            380,
+            630
+          ],
+          [
+            980,
+            1350
+          ],
+          [
+            1350,
+            1650
+          ],
+          [
+            1650,
+            1880
+          ],
+          [
+            1880,
+            2170
+          ],
+          [
+            2170,
+            2340
+          ],
+          [
+            2410,
+            2650
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "あ"
+        ],
+        [
+          145,
+          "れ"
+        ],
+        [
+          300,
+          "は"
+        ],
+        [
+          550,
+          null
+        ],
+        [
+          900,
+          "た"
+        ],
+        [
+          995,
+          "な"
+        ],
+        [
+          1120,
+          "べ"
+        ],
+        [
+          1270,
+          "さ"
+        ],
+        [
+          1410,
+          "ん"
+        ],
+        [
+          1570,
+          "の"
+        ],
+        [
+          1800,
+          "か"
+        ],
+        [
+          1940,
+          "ぎ"
+        ],
+        [
+          2090,
+          "で"
+        ],
+        [
+          2185,
+          "す"
+        ],
+        [
+          2260,
+          null
+        ],
+        [
+          2330,
+          "か"
+        ],
+        [
+          2570,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q008",
+      "at": 40.34,
+      "who": "Ellie",
+      "text": "Hear how that first sound changed? Come back to the counter. You know which key to leave. Ask about the mountain."
+    },
+    {
+      "id": "Q009",
+      "at": 47.13,
+      "who": "Your turn",
+      "text": "Ask about the mountain key."
+    },
+    {
+      "id": "Q010",
+      "at": 52.23,
+      "who": "Ren",
+      "text": "山の鍵ですか。",
+      "reading": "Yama no kagi desu ka.",
+      "model": "keys-mountain",
+      "timings": {
+        "natural": [
+          [
+            80,
+            345
+          ],
+          [
+            345,
+            490
+          ],
+          [
+            490,
+            713
+          ],
+          [
+            713,
+            850
+          ],
+          [
+            920,
+            1110
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            430
+          ],
+          [
+            430,
+            595
+          ],
+          [
+            595,
+            860
+          ],
+          [
+            860,
+            1025
+          ],
+          [
+            1080,
+            1330
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            475
+          ],
+          [
+            475,
+            720
+          ],
+          [
+            910,
+            1240
+          ],
+          [
+            1240,
+            1410
+          ],
+          [
+            1490,
+            1710
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "や"
+        ],
+        [
+          195,
+          "ま"
+        ],
+        [
+          395,
+          "の"
+        ],
+        [
+          640,
+          null
+        ],
+        [
+          830,
+          "か"
+        ],
+        [
+          1020,
+          "ぎ"
+        ],
+        [
+          1160,
+          "で"
+        ],
+        [
+          1240,
+          "す"
+        ],
+        [
+          1330,
+          null
+        ],
+        [
+          1410,
+          "か"
+        ],
+        [
+          1630,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q011",
+      "at": 53.82,
+      "who": "Guesthouse host",
+      "text": "はい、こちらです。",
+      "reading": "Hai, kochira desu.",
+      "model": "keys-right",
+      "timings": {
+        "natural": [
+          [
+            80,
+            320
+          ],
+          [
+            660,
+            1085
+          ],
+          [
+            1085,
+            1400
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            330
+          ],
+          [
+            690,
+            1060
+          ],
+          [
+            1060,
+            1450
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            340
+          ],
+          [
+            800,
+            1290
+          ],
+          [
+            1290,
+            1650
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "は"
+        ],
+        [
+          110,
+          "い"
+        ],
+        [
+          260,
+          null
+        ],
+        [
+          720,
+          "こ"
+        ],
+        [
+          900,
+          "ち"
+        ],
+        [
+          1030,
+          "ら"
+        ],
+        [
+          1210,
+          "で"
+        ],
+        [
+          1390,
+          "す"
+        ],
+        [
+          1570,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.tom",
+      "at": 0,
+      "alt": "Tom turns to Ellie in the recording studio."
+    },
+    {
+      "art": "inn.host",
+      "at": 12.19,
+      "alt": "The host smiles across the counter. The brass key on the left has two flowers. The one on the right has a mountain."
+    },
+    {
+      "art": "station.tom",
+      "at": 27.6,
+      "alt": "Tom turns to Ellie in the recording studio."
+    },
+    {
+      "art": "station.studio",
+      "at": 38.06,
+      "alt": "Ellie and Tom at their microphones in the studio."
+    },
+    {
+      "art": "station.ellie",
+      "at": 40.34,
+      "alt": "Ellie counts the beats on her fingers."
+    },
+    {
+      "art": "inn.keys",
+      "at": 47.13,
+      "alt": "The host opens her hand towards the mountain key on the right. The flower key stays on the left."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "05-owner-clear.mp3",
+      "duration": 56.5,
+      "audioRevision": "db198fcca831",
+      "at": [
+        0.16,
+        12.19,
+        14.76,
+        20.11,
+        23.87,
+        27.97,
+        38.43,
+        40.87,
+        47.66,
+        52.76,
+        54.57
+      ]
+    },
+    "practice": {
+      "file": "05-owner-practice.mp3",
+      "duration": 59.23,
+      "audioRevision": "4c17028bd0dc",
+      "at": [
+        0.16,
+        12.19,
+        15.71,
+        21.06,
+        25.33,
+        29.43,
+        39.89,
+        43.02,
+        49.81,
+        54.91,
+        57.1
+      ]
+    },
+    "guided": {
+      "file": "05-owner-guided.mp3",
+      "duration": 57.19,
+      "audioRevision": "3fe7aaa621f8",
+      "at": [
+        0.16,
+        12.19,
+        14.76,
+        20.11,
+        23.87,
+        27.97,
+        38.43,
+        41.56,
+        48.35,
+        53.45,
+        55.26
+      ],
+      "takes": [
+        "clear",
+        "clear",
+        "practice",
+        "clear",
+        "clear"
+      ]
+    }
+  }
+}

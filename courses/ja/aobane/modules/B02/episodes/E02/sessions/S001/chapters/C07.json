@@ -1,0 +1,558 @@
+{
+  "id": "C07",
+  "topics": [
+    "questions",
+    "particles"
+  ],
+  "way": "B02-2",
+  "title": "Your hand on the tag",
+  "summary": "Take the guest’s part and wait for the host’s answer.",
+  "file": "07-guest.mp3",
+  "duration": 43.68,
+  "audioRevision": "717e079cc364",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Tom",
+      "text": "Back at the desk. You speak every guest line. Ask about the flowers, follow the correction, then thank the host."
+    },
+    {
+      "id": "Q002",
+      "at": 7.76,
+      "who": "Guesthouse host",
+      "text": "田中様、お部屋の鍵です。",
+      "reading": "Tanaka-sama, oheya no kagi desu.",
+      "model": "keys-offer",
+      "timings": {
+        "natural": [
+          [
+            80,
+            429
+          ],
+          [
+            429,
+            850
+          ],
+          [
+            1320,
+            1680
+          ],
+          [
+            1680,
+            1825
+          ],
+          [
+            1825,
+            2100
+          ],
+          [
+            2100,
+            2420
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            535
+          ],
+          [
+            535,
+            1030
+          ],
+          [
+            1670,
+            2175
+          ],
+          [
+            2175,
+            2365
+          ],
+          [
+            2365,
+            2690
+          ],
+          [
+            2690,
+            3100
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            610
+          ],
+          [
+            610,
+            1150
+          ],
+          [
+            1870,
+            2445
+          ],
+          [
+            2445,
+            2630
+          ],
+          [
+            2630,
+            3010
+          ],
+          [
+            3010,
+            3420
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "た"
+        ],
+        [
+          180,
+          "な"
+        ],
+        [
+          410,
+          "か"
+        ],
+        [
+          530,
+          "さ"
+        ],
+        [
+          835,
+          "ま"
+        ],
+        [
+          1070,
+          null
+        ],
+        [
+          1790,
+          "お"
+        ],
+        [
+          1945,
+          "へ"
+        ],
+        [
+          2090,
+          "や"
+        ],
+        [
+          2365,
+          "の"
+        ],
+        [
+          2550,
+          "か"
+        ],
+        [
+          2760,
+          "ぎ"
+        ],
+        [
+          2930,
+          "で"
+        ],
+        [
+          3100,
+          "す"
+        ],
+        [
+          3340,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 10.66,
+      "who": "Your turn",
+      "text": "Check the key nearest you."
+    },
+    {
+      "id": "Q004",
+      "at": 16.76,
+      "who": "Guesthouse host",
+      "text": "いいえ、それは田辺様の鍵です。",
+      "reading": "Iie, sore wa Tanabe-sama no kagi desu.",
+      "model": "keys-flower",
+      "timings": {
+        "natural": [
+          [
+            80,
+            600
+          ],
+          [
+            1025,
+            1335
+          ],
+          [
+            1335,
+            1610
+          ],
+          [
+            1700,
+            2100
+          ],
+          [
+            2100,
+            2395
+          ],
+          [
+            2395,
+            2525
+          ],
+          [
+            2550,
+            2828
+          ],
+          [
+            2828,
+            3160
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            630
+          ],
+          [
+            1070,
+            1470
+          ],
+          [
+            1470,
+            1740
+          ],
+          [
+            1740,
+            2180
+          ],
+          [
+            2180,
+            2510
+          ],
+          [
+            2510,
+            2640
+          ],
+          [
+            2640,
+            2805
+          ],
+          [
+            2805,
+            3280
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            640
+          ],
+          [
+            1180,
+            1590
+          ],
+          [
+            1590,
+            1850
+          ],
+          [
+            2080,
+            2540
+          ],
+          [
+            2540,
+            2940
+          ],
+          [
+            2940,
+            3100
+          ],
+          [
+            3100,
+            3430
+          ],
+          [
+            3430,
+            3790
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "い"
+        ],
+        [
+          135,
+          "い"
+        ],
+        [
+          315,
+          "え"
+        ],
+        [
+          560,
+          null
+        ],
+        [
+          1100,
+          "そ"
+        ],
+        [
+          1330,
+          "れ"
+        ],
+        [
+          1510,
+          "は"
+        ],
+        [
+          1770,
+          null
+        ],
+        [
+          2000,
+          "た"
+        ],
+        [
+          2165,
+          "な"
+        ],
+        [
+          2345,
+          "べ"
+        ],
+        [
+          2460,
+          "さ"
+        ],
+        [
+          2700,
+          "ま"
+        ],
+        [
+          2860,
+          "の"
+        ],
+        [
+          3020,
+          "か"
+        ],
+        [
+          3205,
+          "ぎ"
+        ],
+        [
+          3350,
+          "で"
+        ],
+        [
+          3520,
+          "す"
+        ],
+        [
+          3710,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 20.4,
+      "who": "Your turn",
+      "text": "Ask about the other tag."
+    },
+    {
+      "id": "Q006",
+      "at": 25.5,
+      "who": "Guesthouse host",
+      "text": "はい、こちらです。",
+      "reading": "Hai, kochira desu.",
+      "model": "keys-right",
+      "timings": {
+        "natural": [
+          [
+            80,
+            320
+          ],
+          [
+            660,
+            1085
+          ],
+          [
+            1085,
+            1400
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            330
+          ],
+          [
+            690,
+            1060
+          ],
+          [
+            1060,
+            1450
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            340
+          ],
+          [
+            800,
+            1290
+          ],
+          [
+            1290,
+            1650
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "は"
+        ],
+        [
+          110,
+          "い"
+        ],
+        [
+          260,
+          null
+        ],
+        [
+          720,
+          "こ"
+        ],
+        [
+          900,
+          "ち"
+        ],
+        [
+          1030,
+          "ら"
+        ],
+        [
+          1210,
+          "で"
+        ],
+        [
+          1390,
+          "す"
+        ],
+        [
+          1570,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q007",
+      "at": 27.38,
+      "who": "Your turn",
+      "text": "Thank the host."
+    },
+    {
+      "id": "Q008",
+      "at": 31.48,
+      "who": "Ellie",
+      "text": "That’s the mountain key in your hand. You turn the tag over. There’s a number on the back. How will you know which floor to go to?"
+    },
+    {
+      "id": "Q009",
+      "at": 38.89,
+      "who": "Tom",
+      "text": "Listen once more, without us. Then try the two keys in practice."
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.tom",
+      "at": 0,
+      "alt": "Tom turns to Ellie in the recording studio."
+    },
+    {
+      "art": "inn.host",
+      "at": 7.76,
+      "alt": "The host smiles across the counter. The brass key on the left has two flowers. The one on the right has a mountain."
+    },
+    {
+      "art": "inn.keys",
+      "at": 20.4,
+      "alt": "The host opens her hand towards the mountain key on the right. The flower key stays on the left."
+    },
+    {
+      "art": "station.tom",
+      "at": 38.89,
+      "alt": "Tom turns to Ellie in the recording studio."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "07-guest-clear.mp3",
+      "duration": 44.53,
+      "audioRevision": "1fe7d354e2f9",
+      "at": [
+        0.16,
+        7.76,
+        11.34,
+        17.44,
+        21.2,
+        26.3,
+        28.23,
+        32.33,
+        39.74
+      ]
+    },
+    "practice": {
+      "file": "07-guest-practice.mp3",
+      "duration": 45.56,
+      "audioRevision": "7992aca4d54f",
+      "at": [
+        0.16,
+        7.76,
+        11.66,
+        17.76,
+        22.03,
+        27.13,
+        29.26,
+        33.36,
+        40.77
+      ]
+    },
+    "guided": {
+      "file": "07-guest-guided.mp3",
+      "duration": 43.85,
+      "audioRevision": "c7b4bc5782e0",
+      "at": [
+        0.16,
+        7.76,
+        10.66,
+        16.76,
+        20.52,
+        25.62,
+        27.55,
+        31.65,
+        39.06
+      ],
+      "takes": [
+        "natural",
+        "clear",
+        "clear"
+      ]
+    }
+  }
+}

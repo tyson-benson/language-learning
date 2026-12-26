@@ -1,0 +1,36 @@
+{
+  "id": "B02-E05-S001",
+  "kind": "sequence",
+  "title": "The hostel next door",
+  "goal": "Check in under a different name, correct a misplaced key and locate the assigned room.",
+  "topics": [
+    "names",
+    "numbers",
+    "locations",
+    "clarification"
+  ],
+  "way": "B02-5",
+  "audio": {
+    "id": "the-hostel-next-door",
+    "track": "core",
+    "title": "The hostel next door",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/the-hostel-next-door/",
+    "invitation": "A new guest card and a new clerk. Try it before you hear Ren.",
+    "finish": "Use the other guest card and follow the changed directions.",
+    "cast": "Ishii as the hostel clerk and Ren as Yamamoto",
+    "guidance": "Try the first check-in before the model",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "inn.ishii"
+  }
+}

@@ -24,5 +24,13 @@
   "station.point": "lessons/when-the-answer-is-no/point.webp",
   "station.transfer": "lessons/different-destination/transfer.webp",
   "inn.host": "lessons/whose-booking/host.webp",
-  "inn.register": "lessons/whose-booking/register.webp"
+  "inn.register": "lessons/whose-booking/register.webp",
+  "inn.keys": "lessons/two-keys/keys.webp",
+  "inn.tag": "lessons/room-or-floor/tag.webp",
+  "inn.stairs": "lessons/room-or-floor/stairs.webp",
+  "inn.leaflet": "lessons/before-you-unpack/leaflet.webp",
+  "inn.ishii": "lessons/the-hostel-next-door/ishii.webp",
+  "inn.tray": "lessons/the-hostel-next-door/tray.webp",
+  "inn.landing": "lessons/the-hostel-next-door/landing.webp",
+  "inn.plan": "lessons/before-you-unpack/plan.webp"
 }

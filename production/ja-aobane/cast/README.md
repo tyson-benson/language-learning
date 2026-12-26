@@ -89,7 +89,7 @@ Record the sheet, cast keys and any wardrobe change in the episode handoff. Reco
 | --- | --- | --- | --- | --- |
 | Station announcer | `announcer` | I05 | Proposal | The train disruption reaches travellers over the PA. A teal scarf and headset distinguish the announcer. |
 | Gate attendant | `attendant` | I05 | Proposal | The traveller asks for clarification at the gate. The green cap and ticket punch identify the railway role. |
-| Guesthouse host | `guesthouse-host` | B02 | Scene | [Guesthouse counter](../../../web/courses/ja/aobane/lessons/whose-booking/host.webp) · Pearls and indigo kimono. Flower tag left, mountain right. Keep both keys on the counter at the [handoff](../B02.md). Voice under review. |
+| Guesthouse host | `guesthouse-host` | B02-E01–E04 | Scene | [Guesthouse counter](../../../web/courses/ja/aobane/lessons/whose-booking/host.webp) · Pearls and indigo kimono. Flower tag left, mountain right. Chieko approved 26 December 2026. Both keys remain on the counter through E01. Tanaka keeps the mountain key to room 203 after [the handoff](../B02.md). |
 
 ### 05 · New neighbours
 
@@ -207,7 +207,7 @@ Record the sheet, cast keys and any wardrobe change in the episode handoff. Reco
 
 | Character | Key | Story | Art basis | Continuity |
 | --- | --- | --- | --- | --- |
-| Ishii | `ishii` | SI03 · SA07 | Proposal | The front desk lead traces the guest enquiry. Keep the dark waistcoat, rimless glasses and pale temple streak. |
+| Ishii | `ishii` | B02-E05 · SI03 · SA07 | Scene | The front desk lead [plays the hostel clerk](../../../web/courses/ja/aobane/lessons/the-hostel-next-door/ishii.webp) in B02’s rehearsal. His snow.deal role is unchanged. Keep the dark waistcoat, rimless glasses and pale temple streak. |
 | Receptionist | `lodge-receptionist` | SA07 · SA18 | Proposal | The person who handled the screenshot trains a replacement. Carry the patterned scarf across both encounters. |
 | New starter | `lodge-trainee` | SA18 | Proposal | An early incident report reaches the trainee. Match the lodge’s burgundy uniform and keep the notebook visible. |
 

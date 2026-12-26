@@ -1,0 +1,417 @@
+{
+  "id": "C06",
+  "topics": [
+    "politeness",
+    "questions"
+  ],
+  "way": "B02-4",
+  "title": "Same thought, different company",
+  "summary": "Compare a quick question with the full polite request.",
+  "file": "06-friend.mp3",
+  "duration": 30.29,
+  "audioRevision": "d590aee8e0ca",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Tom",
+      "text": "Same thought, different company. A friend has gone on ahead. Ask them where the bath is. Keep the word for bath intact, even when the ending disappears."
+    },
+    {
+      "id": "Q002",
+      "at": 9.52,
+      "who": "Ren",
+      "text": "お風呂、どこ？",
+      "reading": "Ofuro, doko?",
+      "model": "bath-casual",
+      "timings": {
+        "natural": [
+          [
+            80,
+            650
+          ],
+          [
+            880,
+            1330
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            680
+          ],
+          [
+            920,
+            1410
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            660
+          ],
+          [
+            940,
+            1440
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "お"
+        ],
+        [
+          131,
+          "ふ"
+        ],
+        [
+          280,
+          "ろ"
+        ],
+        [
+          580,
+          null
+        ],
+        [
+          860,
+          "ど"
+        ],
+        [
+          1100,
+          "こ"
+        ],
+        [
+          1360,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 11.33,
+      "who": "Ellie",
+      "text": "Ask your friend. Now ask the host, politely."
+    },
+    {
+      "id": "Q004",
+      "at": 15.11,
+      "who": "Your turn",
+      "text": "Ask a friend where the bath is."
+    },
+    {
+      "id": "Q005",
+      "at": 19.21,
+      "who": "Ren",
+      "text": "お風呂、どこ？",
+      "reading": "Ofuro, doko?",
+      "model": "bath-casual",
+      "timings": {
+        "natural": [
+          [
+            80,
+            650
+          ],
+          [
+            880,
+            1330
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            680
+          ],
+          [
+            920,
+            1410
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            660
+          ],
+          [
+            940,
+            1440
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "お"
+        ],
+        [
+          131,
+          "ふ"
+        ],
+        [
+          280,
+          "ろ"
+        ],
+        [
+          580,
+          null
+        ],
+        [
+          860,
+          "ど"
+        ],
+        [
+          1100,
+          "こ"
+        ],
+        [
+          1360,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q006",
+      "at": 21.02,
+      "who": "Your turn",
+      "text": "Ask the host politely."
+    },
+    {
+      "id": "Q007",
+      "at": 27.12,
+      "who": "Ren",
+      "text": "すみません。お風呂はどこですか。",
+      "reading": "Sumimasen. Ofuro wa doko desu ka.",
+      "model": "bath-ask",
+      "timings": {
+        "natural": [
+          [
+            80,
+            875
+          ],
+          [
+            1450,
+            1788
+          ],
+          [
+            1788,
+            2035
+          ],
+          [
+            2035,
+            2267
+          ],
+          [
+            2267,
+            2448
+          ],
+          [
+            2475,
+            2690
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            970
+          ],
+          [
+            1520,
+            1960
+          ],
+          [
+            1960,
+            2270
+          ],
+          [
+            2270,
+            2550
+          ],
+          [
+            2550,
+            2720
+          ],
+          [
+            2780,
+            3000
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1000
+          ],
+          [
+            1610,
+            2100
+          ],
+          [
+            2100,
+            2350
+          ],
+          [
+            2510,
+            2790
+          ],
+          [
+            2790,
+            3000
+          ],
+          [
+            3050,
+            3270
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "す"
+        ],
+        [
+          148,
+          "み"
+        ],
+        [
+          303,
+          "ま"
+        ],
+        [
+          476,
+          "せ"
+        ],
+        [
+          645,
+          "ん"
+        ],
+        [
+          920,
+          null
+        ],
+        [
+          1530,
+          "お"
+        ],
+        [
+          1640,
+          "ふ"
+        ],
+        [
+          1810,
+          "ろ"
+        ],
+        [
+          2020,
+          "は"
+        ],
+        [
+          2270,
+          null
+        ],
+        [
+          2430,
+          "ど"
+        ],
+        [
+          2560,
+          "こ"
+        ],
+        [
+          2710,
+          "で"
+        ],
+        [
+          2810,
+          "す"
+        ],
+        [
+          2920,
+          null
+        ],
+        [
+          2970,
+          "か"
+        ],
+        [
+          3190,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.tom",
+      "at": 0,
+      "alt": "Tom turns to Ellie in the recording studio."
+    },
+    {
+      "art": "inn.stairs",
+      "at": 9.52,
+      "alt": "Seen from the entrance, the stairs are straight ahead. The dining room is on the left and a blue bath curtain hangs on the right."
+    },
+    {
+      "art": "station.ellie",
+      "at": 11.33,
+      "alt": "Ellie counts the beats on her fingers."
+    },
+    {
+      "art": "inn.stairs",
+      "at": 15.11,
+      "alt": "Seen from the entrance, the stairs are straight ahead. The dining room is on the left and a blue bath curtain hangs on the right."
+    },
+    {
+      "art": "inn.leaflet",
+      "at": 21.02,
+      "alt": "The guesthouse host opens a leaflet and gestures towards the stairs."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "06-friend-clear.mp3",
+      "duration": 30.76,
+      "audioRevision": "ad3597a57327",
+      "at": [
+        0.16,
+        9.52,
+        11.41,
+        15.19,
+        19.29,
+        21.18,
+        27.28
+      ]
+    },
+    "practice": {
+      "file": "06-friend-practice.mp3",
+      "duration": 31.09,
+      "audioRevision": "8f6ab640cfef",
+      "at": [
+        0.16,
+        9.52,
+        11.44,
+        15.22,
+        19.32,
+        21.24,
+        27.34
+      ]
+    },
+    "guided": {
+      "file": "06-friend-guided.mp3",
+      "duration": 30.37,
+      "audioRevision": "c15a9405823e",
+      "at": [
+        0.16,
+        9.52,
+        11.33,
+        15.11,
+        19.21,
+        21.1,
+        27.2
+      ],
+      "takes": [
+        "natural",
+        "clear",
+        "natural"
+      ]
+    }
+  }
+}

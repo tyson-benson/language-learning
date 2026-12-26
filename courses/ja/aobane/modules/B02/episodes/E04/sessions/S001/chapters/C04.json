@@ -1,0 +1,607 @@
+{
+  "id": "C04",
+  "topics": [
+    "questions",
+    "home",
+    "politeness"
+  ],
+  "way": "B02-4",
+  "title": "Asking where",
+  "summary": "Get someone’s attention and name the place.",
+  "file": "04-where.mp3",
+  "duration": 32.83,
+  "audioRevision": "45f8487a0c2c",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "Start by catching the host’s attention. Then name the place you need, before you ask where it is."
+    },
+    {
+      "id": "Q002",
+      "at": 6.54,
+      "who": "Ren",
+      "text": "すみません。お風呂はどこですか。",
+      "reading": "Sumimasen. Ofuro wa doko desu ka.",
+      "model": "bath-ask",
+      "timings": {
+        "natural": [
+          [
+            80,
+            875
+          ],
+          [
+            1450,
+            1788
+          ],
+          [
+            1788,
+            2035
+          ],
+          [
+            2035,
+            2267
+          ],
+          [
+            2267,
+            2448
+          ],
+          [
+            2475,
+            2690
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            970
+          ],
+          [
+            1520,
+            1960
+          ],
+          [
+            1960,
+            2270
+          ],
+          [
+            2270,
+            2550
+          ],
+          [
+            2550,
+            2720
+          ],
+          [
+            2780,
+            3000
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1000
+          ],
+          [
+            1610,
+            2100
+          ],
+          [
+            2100,
+            2350
+          ],
+          [
+            2510,
+            2790
+          ],
+          [
+            2790,
+            3000
+          ],
+          [
+            3050,
+            3270
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "す"
+        ],
+        [
+          148,
+          "み"
+        ],
+        [
+          303,
+          "ま"
+        ],
+        [
+          476,
+          "せ"
+        ],
+        [
+          645,
+          "ん"
+        ],
+        [
+          920,
+          null
+        ],
+        [
+          1530,
+          "お"
+        ],
+        [
+          1640,
+          "ふ"
+        ],
+        [
+          1810,
+          "ろ"
+        ],
+        [
+          2020,
+          "は"
+        ],
+        [
+          2270,
+          null
+        ],
+        [
+          2430,
+          "ど"
+        ],
+        [
+          2560,
+          "こ"
+        ],
+        [
+          2710,
+          "で"
+        ],
+        [
+          2810,
+          "す"
+        ],
+        [
+          2920,
+          null
+        ],
+        [
+          2970,
+          "か"
+        ],
+        [
+          3190,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 9.71,
+      "who": "Tom",
+      "text": "There’s a small sound at the front of the word for bath. Keep it there. That’s how you’ll usually hear this everyday word."
+    },
+    {
+      "id": "Q004",
+      "at": 16.61,
+      "who": "Ren",
+      "text": "すみません。お風呂はどこですか。",
+      "reading": "Sumimasen. Ofuro wa doko desu ka.",
+      "model": "bath-ask",
+      "timings": {
+        "natural": [
+          [
+            80,
+            875
+          ],
+          [
+            1450,
+            1788
+          ],
+          [
+            1788,
+            2035
+          ],
+          [
+            2035,
+            2267
+          ],
+          [
+            2267,
+            2448
+          ],
+          [
+            2475,
+            2690
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            970
+          ],
+          [
+            1520,
+            1960
+          ],
+          [
+            1960,
+            2270
+          ],
+          [
+            2270,
+            2550
+          ],
+          [
+            2550,
+            2720
+          ],
+          [
+            2780,
+            3000
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1000
+          ],
+          [
+            1610,
+            2100
+          ],
+          [
+            2100,
+            2350
+          ],
+          [
+            2510,
+            2790
+          ],
+          [
+            2790,
+            3000
+          ],
+          [
+            3050,
+            3270
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "す"
+        ],
+        [
+          148,
+          "み"
+        ],
+        [
+          303,
+          "ま"
+        ],
+        [
+          476,
+          "せ"
+        ],
+        [
+          645,
+          "ん"
+        ],
+        [
+          920,
+          null
+        ],
+        [
+          1530,
+          "お"
+        ],
+        [
+          1640,
+          "ふ"
+        ],
+        [
+          1810,
+          "ろ"
+        ],
+        [
+          2020,
+          "は"
+        ],
+        [
+          2270,
+          null
+        ],
+        [
+          2430,
+          "ど"
+        ],
+        [
+          2560,
+          "こ"
+        ],
+        [
+          2710,
+          "で"
+        ],
+        [
+          2810,
+          "す"
+        ],
+        [
+          2920,
+          null
+        ],
+        [
+          2970,
+          "か"
+        ],
+        [
+          3190,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 19.78,
+      "who": "Ellie",
+      "text": "Now ask for yourself. Get her attention first."
+    },
+    {
+      "id": "Q006",
+      "at": 23.56,
+      "who": "Your turn",
+      "text": "Get the host’s attention and ask about the bath."
+    },
+    {
+      "id": "Q007",
+      "at": 29.66,
+      "who": "Ren",
+      "text": "すみません。お風呂はどこですか。",
+      "reading": "Sumimasen. Ofuro wa doko desu ka.",
+      "model": "bath-ask",
+      "timings": {
+        "natural": [
+          [
+            80,
+            875
+          ],
+          [
+            1450,
+            1788
+          ],
+          [
+            1788,
+            2035
+          ],
+          [
+            2035,
+            2267
+          ],
+          [
+            2267,
+            2448
+          ],
+          [
+            2475,
+            2690
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            970
+          ],
+          [
+            1520,
+            1960
+          ],
+          [
+            1960,
+            2270
+          ],
+          [
+            2270,
+            2550
+          ],
+          [
+            2550,
+            2720
+          ],
+          [
+            2780,
+            3000
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1000
+          ],
+          [
+            1610,
+            2100
+          ],
+          [
+            2100,
+            2350
+          ],
+          [
+            2510,
+            2790
+          ],
+          [
+            2790,
+            3000
+          ],
+          [
+            3050,
+            3270
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "す"
+        ],
+        [
+          148,
+          "み"
+        ],
+        [
+          303,
+          "ま"
+        ],
+        [
+          476,
+          "せ"
+        ],
+        [
+          645,
+          "ん"
+        ],
+        [
+          920,
+          null
+        ],
+        [
+          1530,
+          "お"
+        ],
+        [
+          1640,
+          "ふ"
+        ],
+        [
+          1810,
+          "ろ"
+        ],
+        [
+          2020,
+          "は"
+        ],
+        [
+          2270,
+          null
+        ],
+        [
+          2430,
+          "ど"
+        ],
+        [
+          2560,
+          "こ"
+        ],
+        [
+          2710,
+          "で"
+        ],
+        [
+          2810,
+          "す"
+        ],
+        [
+          2920,
+          null
+        ],
+        [
+          2970,
+          "か"
+        ],
+        [
+          3190,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.ellie",
+      "at": 0,
+      "alt": "Ellie counts the beats on her fingers."
+    },
+    {
+      "art": "inn.leaflet",
+      "at": 6.54,
+      "alt": "The guesthouse host opens a leaflet and gestures towards the stairs."
+    },
+    {
+      "art": "station.tom",
+      "at": 9.71,
+      "alt": "Tom turns to Ellie in the recording studio."
+    },
+    {
+      "art": "inn.stairs",
+      "at": 16.61,
+      "alt": "Seen from the entrance, the stairs are straight ahead. The dining room is on the left and a blue bath curtain hangs on the right."
+    },
+    {
+      "art": "station.ellie",
+      "at": 19.78,
+      "alt": "Ellie counts the beats on her fingers."
+    },
+    {
+      "art": "inn.leaflet",
+      "at": 23.56,
+      "alt": "The guesthouse host opens a leaflet and gestures towards the stairs."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "04-where-clear.mp3",
+      "duration": 33.76,
+      "audioRevision": "8d414ba1763d",
+      "at": [
+        0.16,
+        6.54,
+        10.02,
+        16.92,
+        20.4,
+        24.18,
+        30.28
+      ]
+    },
+    "practice": {
+      "file": "04-where-practice.mp3",
+      "duration": 34.57,
+      "audioRevision": "ac602bbd05f5",
+      "at": [
+        0.16,
+        6.54,
+        10.29,
+        17.19,
+        20.94,
+        24.72,
+        30.82
+      ]
+    },
+    "guided": {
+      "file": "04-where-guided.mp3",
+      "duration": 34.03,
+      "audioRevision": "f7f262bbe0b9",
+      "at": [
+        0.16,
+        6.54,
+        10.02,
+        16.92,
+        20.67,
+        24.45,
+        30.55
+      ],
+      "takes": [
+        "clear",
+        "practice",
+        "clear"
+      ]
+    }
+  }
+}

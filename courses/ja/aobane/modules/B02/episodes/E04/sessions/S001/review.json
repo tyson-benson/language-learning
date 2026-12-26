@@ -1,0 +1,17 @@
+[
+  {
+    "id": "R001",
+    "prompt": "Get the guesthouse host’s attention and ask where the bath is.",
+    "line": 0
+  },
+  {
+    "id": "R002",
+    "prompt": "Put your finger on the plan and ask if the stairs are here.",
+    "line": 2
+  },
+  {
+    "id": "R003",
+    "prompt": "Ask a close friend where the bath is. Keep the question short.",
+    "line": 6
+  }
+]

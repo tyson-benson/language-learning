@@ -1,0 +1,1171 @@
+{
+  "id": "C05",
+  "topics": [
+    "locations",
+    "particles",
+    "beats"
+  ],
+  "way": "B02-4",
+  "title": "Where you’re pointing",
+  "summary": "From the entrance, find the stairs and both doorways.",
+  "file": "05-directions.mp3",
+  "duration": 85.91,
+  "audioRevision": "2537659ab5bd",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "On the plan, the host touches the entrance. Listen for here, where her finger is."
+    },
+    {
+      "id": "Q002",
+      "at": 5.63,
+      "who": "Guesthouse host",
+      "text": "ここが玄関です。",
+      "reading": "Koko ga genkan desu.",
+      "model": "bath-map",
+      "timings": {
+        "natural": [
+          [
+            80,
+            383
+          ],
+          [
+            383,
+            616
+          ],
+          [
+            616,
+            1118
+          ],
+          [
+            1118,
+            1410
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            548
+          ],
+          [
+            548,
+            840
+          ],
+          [
+            1200,
+            2005
+          ],
+          [
+            2005,
+            2400
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            587
+          ],
+          [
+            587,
+            860
+          ],
+          [
+            1300,
+            2155
+          ],
+          [
+            2155,
+            2540
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "こ"
+        ],
+        [
+          267,
+          "こ"
+        ],
+        [
+          507,
+          "が"
+        ],
+        [
+          780,
+          null
+        ],
+        [
+          1220,
+          "げ"
+        ],
+        [
+          1450,
+          "ん"
+        ],
+        [
+          1690,
+          "か"
+        ],
+        [
+          1880,
+          "ん"
+        ],
+        [
+          2075,
+          "で"
+        ],
+        [
+          2220,
+          "す"
+        ],
+        [
+          2460,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 7.52,
+      "who": "Tom",
+      "text": "You put your finger on the stairs. Now you’re the one saying here. Listen to the host confirm your spot from her side."
+    },
+    {
+      "id": "Q004",
+      "at": 14.71,
+      "who": "Ren",
+      "text": "階段はここですか。",
+      "reading": "Kaidan wa koko desu ka.",
+      "model": "bath-here",
+      "timings": {
+        "natural": [
+          [
+            80,
+            557
+          ],
+          [
+            557,
+            845
+          ],
+          [
+            868,
+            1100
+          ],
+          [
+            1100,
+            1260
+          ],
+          [
+            1310,
+            1510
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            664
+          ],
+          [
+            664,
+            1000
+          ],
+          [
+            1000,
+            1310
+          ],
+          [
+            1310,
+            1485
+          ],
+          [
+            1550,
+            1790
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            745
+          ],
+          [
+            745,
+            970
+          ],
+          [
+            1110,
+            1420
+          ],
+          [
+            1420,
+            1580
+          ],
+          [
+            1645,
+            1860
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "か"
+        ],
+        [
+          160,
+          "い"
+        ],
+        [
+          336,
+          "だ"
+        ],
+        [
+          470,
+          "ん"
+        ],
+        [
+          665,
+          "は"
+        ],
+        [
+          890,
+          null
+        ],
+        [
+          1030,
+          "こ"
+        ],
+        [
+          1180,
+          "こ"
+        ],
+        [
+          1340,
+          "で"
+        ],
+        [
+          1430,
+          "す"
+        ],
+        [
+          1500,
+          null
+        ],
+        [
+          1565,
+          "か"
+        ],
+        [
+          1780,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 16.7,
+      "who": "Guesthouse host",
+      "text": "はい、そこです。お風呂は階段の右です。",
+      "reading": "Hai, soko desu. Ofuro wa kaidan no migi desu.",
+      "model": "bath-beside",
+      "timings": {
+        "natural": [
+          [
+            80,
+            300
+          ],
+          [
+            670,
+            1035
+          ],
+          [
+            1035,
+            1340
+          ],
+          [
+            2270,
+            2675
+          ],
+          [
+            2675,
+            2920
+          ],
+          [
+            3210,
+            3697
+          ],
+          [
+            3697,
+            3863
+          ],
+          [
+            3863,
+            4240
+          ],
+          [
+            4240,
+            4580
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            390
+          ],
+          [
+            810,
+            1270
+          ],
+          [
+            1270,
+            1650
+          ],
+          [
+            2630,
+            3090
+          ],
+          [
+            3090,
+            3310
+          ],
+          [
+            3660,
+            4220
+          ],
+          [
+            4220,
+            4450
+          ],
+          [
+            4450,
+            4780
+          ],
+          [
+            4780,
+            5200
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            420
+          ],
+          [
+            970,
+            1450
+          ],
+          [
+            1450,
+            1800
+          ],
+          [
+            2810,
+            3370
+          ],
+          [
+            3370,
+            3570
+          ],
+          [
+            3940,
+            4600
+          ],
+          [
+            4600,
+            4830
+          ],
+          [
+            4830,
+            5240
+          ],
+          [
+            5240,
+            5620
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "は"
+        ],
+        [
+          170,
+          "い"
+        ],
+        [
+          340,
+          null
+        ],
+        [
+          890,
+          "そ"
+        ],
+        [
+          1120,
+          "こ"
+        ],
+        [
+          1370,
+          "で"
+        ],
+        [
+          1530,
+          "す"
+        ],
+        [
+          1720,
+          null
+        ],
+        [
+          2730,
+          "お"
+        ],
+        [
+          2860,
+          "ふ"
+        ],
+        [
+          3030,
+          "ろ"
+        ],
+        [
+          3290,
+          "は"
+        ],
+        [
+          3490,
+          null
+        ],
+        [
+          3860,
+          "か"
+        ],
+        [
+          4050,
+          "い"
+        ],
+        [
+          4220,
+          "だ"
+        ],
+        [
+          4370,
+          "ん"
+        ],
+        [
+          4520,
+          "の"
+        ],
+        [
+          4750,
+          "み"
+        ],
+        [
+          4930,
+          "ぎ"
+        ],
+        [
+          5160,
+          "で"
+        ],
+        [
+          5330,
+          "す"
+        ],
+        [
+          5540,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q006",
+      "at": 21.76,
+      "who": "Ellie",
+      "text": "That’s there by you. Keep your finger on the stairs. The next place word tells you which side to look on. Point to the bath now."
+    },
+    {
+      "id": "Q007",
+      "at": 29.84,
+      "who": "Your turn",
+      "text": "Point to the bath on the plan."
+    },
+    {
+      "id": "Q008",
+      "at": 33.94,
+      "who": "Tom",
+      "text": "Right of the stairs. Notice the order. First a landmark, then the little linking sound, then the side. Hear what’s on the other side."
+    },
+    {
+      "id": "Q009",
+      "at": 42.46,
+      "who": "Guesthouse host",
+      "text": "食堂は階段の左です。",
+      "reading": "Shokudō wa kaidan no hidari desu.",
+      "model": "bath-left",
+      "timings": {
+        "natural": [
+          [
+            80,
+            721
+          ],
+          [
+            721,
+            960
+          ],
+          [
+            1280,
+            1767
+          ],
+          [
+            1767,
+            1910
+          ],
+          [
+            1910,
+            2420
+          ],
+          [
+            2420,
+            2770
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            795
+          ],
+          [
+            795,
+            1050
+          ],
+          [
+            1410,
+            2110
+          ],
+          [
+            2110,
+            2260
+          ],
+          [
+            2260,
+            2810
+          ],
+          [
+            2810,
+            3200
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            910
+          ],
+          [
+            910,
+            1130
+          ],
+          [
+            1410,
+            2110
+          ],
+          [
+            2110,
+            2250
+          ],
+          [
+            2250,
+            2810
+          ],
+          [
+            2810,
+            3210
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "しょ"
+        ],
+        [
+          250,
+          "く"
+        ],
+        [
+          487,
+          "ど"
+        ],
+        [
+          617,
+          "う"
+        ],
+        [
+          830,
+          "は"
+        ],
+        [
+          1050,
+          null
+        ],
+        [
+          1330,
+          "か"
+        ],
+        [
+          1500,
+          "い"
+        ],
+        [
+          1690,
+          "だ"
+        ],
+        [
+          1840,
+          "ん"
+        ],
+        [
+          2030,
+          "の"
+        ],
+        [
+          2170,
+          "ひ"
+        ],
+        [
+          2330,
+          "だ"
+        ],
+        [
+          2500,
+          "り"
+        ],
+        [
+          2730,
+          "で"
+        ],
+        [
+          2860,
+          "す"
+        ],
+        [
+          3130,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q010",
+      "at": 45.71,
+      "who": "Your turn",
+      "text": "Point to the dining room."
+    },
+    {
+      "id": "Q011",
+      "at": 49.81,
+      "who": "Ellie",
+      "text": "That was the dining room, on the left. The bath is on the right. But is it upstairs with your room?"
+    },
+    {
+      "id": "Q012",
+      "at": 56.08,
+      "who": "Your turn",
+      "text": "Which floor is the bath on?"
+    },
+    {
+      "id": "Q013",
+      "at": 60.18,
+      "who": "Ren",
+      "text": "一階ですね。",
+      "reading": "Ikkai desu ne.",
+      "model": "bath-ground",
+      "timings": {
+        "natural": [
+          [
+            80,
+            458
+          ],
+          [
+            458,
+            630
+          ],
+          [
+            630,
+            840
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            470
+          ],
+          [
+            470,
+            665
+          ],
+          [
+            665,
+            890
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            596
+          ],
+          [
+            596,
+            800
+          ],
+          [
+            800,
+            1030
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "い"
+        ],
+        [
+          104,
+          "っ"
+        ],
+        [
+          287,
+          "か"
+        ],
+        [
+          414,
+          "い"
+        ],
+        [
+          516,
+          "で"
+        ],
+        [
+          614,
+          "す"
+        ],
+        [
+          720,
+          "ね"
+        ],
+        [
+          950,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q014",
+      "at": 61.5,
+      "who": "Tom",
+      "text": "It’s on the entrance level. Listen for the tiny catch before the floor ending. Hold that beat when you check it aloud."
+    },
+    {
+      "id": "Q015",
+      "at": 68.28,
+      "who": "Your turn",
+      "text": "Confirm the floor."
+    },
+    {
+      "id": "Q016",
+      "at": 73.38,
+      "who": "Ren",
+      "text": "一階ですね。",
+      "reading": "Ikkai desu ne.",
+      "model": "bath-ground",
+      "timings": {
+        "natural": [
+          [
+            80,
+            458
+          ],
+          [
+            458,
+            630
+          ],
+          [
+            630,
+            840
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            470
+          ],
+          [
+            470,
+            665
+          ],
+          [
+            665,
+            890
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            596
+          ],
+          [
+            596,
+            800
+          ],
+          [
+            800,
+            1030
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "い"
+        ],
+        [
+          104,
+          "っ"
+        ],
+        [
+          287,
+          "か"
+        ],
+        [
+          414,
+          "い"
+        ],
+        [
+          516,
+          "で"
+        ],
+        [
+          614,
+          "す"
+        ],
+        [
+          720,
+          "ね"
+        ],
+        [
+          950,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q017",
+      "at": 74.7,
+      "who": "Ellie",
+      "text": "Now look away from the plan. The host points across the lobby, away from both of you. Listen for over there, then the colour."
+    },
+    {
+      "id": "Q018",
+      "at": 82.81,
+      "who": "Guesthouse host",
+      "text": "はい。あそこの青いのれんです。",
+      "reading": "Hai. Asoko no aoi noren desu.",
+      "model": "bath-curtain",
+      "timings": {
+        "natural": [
+          [
+            80,
+            310
+          ],
+          [
+            780,
+            1225
+          ],
+          [
+            1225,
+            1500
+          ],
+          [
+            1500,
+            1905
+          ],
+          [
+            1905,
+            2305
+          ],
+          [
+            2305,
+            2620
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            370
+          ],
+          [
+            910,
+            1460
+          ],
+          [
+            1460,
+            1760
+          ],
+          [
+            1760,
+            2280
+          ],
+          [
+            2280,
+            2740
+          ],
+          [
+            2740,
+            3100
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            390
+          ],
+          [
+            960,
+            1540
+          ],
+          [
+            1540,
+            1750
+          ],
+          [
+            1930,
+            2470
+          ],
+          [
+            2470,
+            2910
+          ],
+          [
+            2910,
+            3270
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "は"
+        ],
+        [
+          150,
+          "い"
+        ],
+        [
+          310,
+          null
+        ],
+        [
+          880,
+          "あ"
+        ],
+        [
+          1030,
+          "そ"
+        ],
+        [
+          1270,
+          "こ"
+        ],
+        [
+          1460,
+          "の"
+        ],
+        [
+          1670,
+          null
+        ],
+        [
+          1850,
+          "あ"
+        ],
+        [
+          2035,
+          "お"
+        ],
+        [
+          2150,
+          "い"
+        ],
+        [
+          2390,
+          "の"
+        ],
+        [
+          2540,
+          "れ"
+        ],
+        [
+          2720,
+          "ん"
+        ],
+        [
+          2830,
+          "で"
+        ],
+        [
+          3030,
+          "す"
+        ],
+        [
+          3190,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "inn.plan",
+      "at": 0,
+      "alt": "Guesthouse entrance level. From 玄関 at the bottom, face 階段 in the middle. 食堂 is on your left and お風呂 on your right."
+    },
+    {
+      "art": "station.tom",
+      "at": 7.52,
+      "alt": "Tom turns to Ellie in the recording studio."
+    },
+    {
+      "art": "inn.plan",
+      "at": 14.71,
+      "alt": "Guesthouse entrance level. From 玄関 at the bottom, face 階段 in the middle. 食堂 is on your left and お風呂 on your right."
+    },
+    {
+      "art": "station.tom",
+      "at": 33.94,
+      "alt": "Tom turns to Ellie in the recording studio."
+    },
+    {
+      "art": "inn.plan",
+      "at": 42.46,
+      "alt": "Guesthouse entrance level. From 玄関 at the bottom, face 階段 in the middle. 食堂 is on your left and お風呂 on your right."
+    },
+    {
+      "art": "station.ellie",
+      "at": 49.81,
+      "alt": "Ellie counts the beats on her fingers."
+    },
+    {
+      "art": "inn.plan",
+      "at": 56.08,
+      "alt": "Guesthouse entrance level. From 玄関 at the bottom, face 階段 in the middle. 食堂 is on your left and お風呂 on your right."
+    },
+    {
+      "art": "station.tom",
+      "at": 61.5,
+      "alt": "Tom turns to Ellie in the recording studio."
+    },
+    {
+      "art": "inn.plan",
+      "at": 68.28,
+      "alt": "Guesthouse entrance level. From 玄関 at the bottom, face 階段 in the middle. 食堂 is on your left and お風呂 on your right."
+    },
+    {
+      "art": "station.ellie",
+      "at": 74.7,
+      "alt": "Ellie counts the beats on her fingers."
+    },
+    {
+      "art": "inn.stairs",
+      "at": 82.81,
+      "alt": "Seen from the entrance, the stairs are straight ahead. The dining room is on the left and a blue bath curtain hangs on the right."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "05-directions-clear.mp3",
+      "duration": 88.81,
+      "audioRevision": "5c530dc9feac",
+      "at": [
+        0.16,
+        5.63,
+        8.51,
+        15.7,
+        17.97,
+        23.65,
+        31.73,
+        35.83,
+        44.35,
+        48.03,
+        52.13,
+        58.4,
+        62.5,
+        63.87,
+        70.65,
+        75.75,
+        77.12,
+        85.23
+      ]
+    },
+    "practice": {
+      "file": "05-directions-practice.mp3",
+      "duration": 89.9,
+      "audioRevision": "a8ed970636ac",
+      "at": [
+        0.16,
+        5.63,
+        8.65,
+        15.84,
+        18.18,
+        24.28,
+        32.36,
+        36.46,
+        44.98,
+        48.67,
+        52.77,
+        59.04,
+        63.14,
+        64.65,
+        71.43,
+        76.53,
+        78.04,
+        86.15
+      ]
+    },
+    "guided": {
+      "file": "05-directions-guided.mp3",
+      "duration": 88.33,
+      "audioRevision": "20dac16bded0",
+      "at": [
+        0.16,
+        5.63,
+        8.51,
+        15.7,
+        17.97,
+        23.03,
+        31.11,
+        35.21,
+        43.73,
+        47.41,
+        51.51,
+        57.78,
+        61.88,
+        63.25,
+        70.03,
+        75.13,
+        76.64,
+        84.75
+      ],
+      "takes": [
+        "clear",
+        "clear",
+        "natural",
+        "clear",
+        "clear",
+        "practice",
+        "clear"
+      ]
+    }
+  }
+}
