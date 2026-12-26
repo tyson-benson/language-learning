@@ -1,0 +1,61 @@
+{
+  "id": "C01",
+  "topics": [
+    "invitations",
+    "weekdays"
+  ],
+  "way": "B05-5",
+  "title": "Two afternoons",
+  "summary": "Use the museum hours and your calendar with a new partner.",
+  "file": "01-opening.mp3",
+  "duration": 34.57,
+  "audioRevision": "92596a0258e0",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "While we wait for Friday, let’s try a visit in another town. I’m Ellie. You’re making plans with someone you’ve just met."
+    },
+    {
+      "id": "Q002",
+      "at": 7.6,
+      "who": "Tom",
+      "text": "I’m Tom. Check the museum sign. It opens at ten in the morning and closes at four on both weekend days."
+    },
+    {
+      "id": "Q003",
+      "at": 14.58,
+      "who": "Ellie",
+      "text": "You’re busy both mornings. You can go from one until four either afternoon. Try Saturday first. The meeting place is the museum entrance."
+    },
+    {
+      "id": "Q004",
+      "at": 23.66,
+      "who": "Tom",
+      "text": "Leave the transcript closed. You’ll have three turns. Make a suggestion, respond to your partner, then confirm the day, time and place. Speak before Ren does."
+    }
+  ],
+  "slides": [
+    {
+      "art": "plans.outside",
+      "at": 0,
+      "alt": "Aki plays a new companion outside a brick museum with an arched entrance."
+    },
+    {
+      "art": "plans.hours",
+      "at": 7.6,
+      "alt": "博物館. Saturday and Sunday from 10 a.m. until 4 p.m. An arrow points to the entrance."
+    },
+    {
+      "art": "plans.calendar",
+      "at": 14.58,
+      "alt": "Tanaka’s weekend. Both mornings are booked. Free from one until four both afternoons."
+    },
+    {
+      "art": "plans.outside",
+      "at": 23.66,
+      "alt": "Aki plays a new companion outside a brick museum with an arched entrance."
+    }
+  ]
+}

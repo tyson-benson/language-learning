@@ -1,0 +1,37 @@
+{
+  "id": "B05-E02-S001",
+  "kind": "sequence",
+  "title": "The gig poster",
+  "goal": "Check the band, date and start time on the café poster.",
+  "topics": [
+    "dates",
+    "small-kana",
+    "beats",
+    "weekdays",
+    "hours"
+  ],
+  "way": "B05-2",
+  "audio": {
+    "id": "the-gig-poster",
+    "track": "core",
+    "title": "The gig poster",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/the-gig-poster/",
+    "invitation": "Which date did Haru hear?",
+    "finish": "Check the dates of two shows.",
+    "cast": "Haru and Ren as Tanaka",
+    "guidance": "Follow Ellie and Tom’s cues",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "plans.wall"
+  }
+}

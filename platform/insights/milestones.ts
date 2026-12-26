@@ -438,13 +438,77 @@ const coast = sequence(
   ],
   ['correct west to east', 'suggest meeting at the east exit', 'check a departure from the coast at four thirty']
 )
+const morning = sequence(
+  ['find the next live show on a weekly schedule', 'read the end of a Friday shift'],
+  ['work out how long Haru is up before his show', 'hear a different Sunday wake-up time'],
+  [
+    'tell an interviewer about my mornings and Sundays',
+    'ask a radio guest about their morning routine',
+    'tell a housemate and an interviewer when I get up'
+  ],
+  [
+    'say I get up at five on weekdays',
+    'describe a seven o’clock routine casually and politely',
+    'correct a Sunday wake-up time'
+  ]
+)
+const poster = sequence(
+  ['recognise Cherry Bell in katakana', 'tell rehearsal and concert times apart on a flyer'],
+  ['hear a correction from the fourth to the fourteenth', 'pick out the twenty-fourth as the next gig date'],
+  [
+    'check a band name or clarify a concert date',
+    'give a concert date, weekday and start time',
+    'share a date with a close friend and a new fan'
+  ],
+  ['give the date of the next gig', 'ask and answer when the show starts', 'correct a date to Friday the fourteenth']
+)
+const invitation = sequence(
+  ['recognise a polite written invitation', 'find an acceptance in a group chat'],
+  ['hear an acceptance and a question about where to meet', 'recognise a hesitant reply about Friday'],
+  [
+    'invite Emi to a concert and handle a reply',
+    'accept an invitation and suggest meeting at six',
+    'invite a close friend and a new acquaintance along'
+  ],
+  [
+    'open a message with my name and news of a gig',
+    'invite someone and practise a gentle refusal',
+    'suggest the station and agree on six'
+  ]
+)
+const call = sequence(
+  ['allow time after a shift on a rota', 'find a message agreeing to meet at six'],
+  ['hear a work commitment behind a hesitation', 'distinguish two agreed times in spoken replies'],
+  [
+    'work around a late shift on the phone',
+    'invite someone and confirm a revised plan',
+    'suggest a later lift to a friend and an acquaintance'
+  ],
+  ['say six works for me', 'decline six gently and offer seven', 'confirm seven in front of the station']
+)
+const museum = sequence(
+  ['fit a full hour into museum opening times', 'match two calendars to a museum’s hours'],
+  ['hear an alternative day for a visit', 'spot a proposed meeting at closing time'],
+  [
+    'change a plan to fit a visitor’s schedule',
+    'confirm the hour and agree on a meeting place',
+    'settle on Sunday afternoon with a friend and a visitor'
+  ],
+  [
+    'ask when to visit a museum and offer Saturday afternoon',
+    'give a closing time and suggest an earlier visit',
+    'confirm the day, hour and meeting point for a museum visit'
+  ]
+)
 const sequences = new Map([
   ['B01-E01-S009',badge],['B01-E05-S001',routes],['B02-E01-S001',checkIn],
   ['B02-E02-S001',keys],['B02-E03-S001',room],['B02-E04-S001',bath],['B02-E05-S001',hostel],
   ['B03-E01-S001',specials],['B03-E02-S001',coffees],
   ['B03-E03-S001',fillings],['B03-E04-S001',toast],['B03-E05-S001',kiosk],
   ['B04-E01-S001',lake],['B04-E02-S001',weekend],['B04-E03-S001',outing],
-  ['B04-E04-S001',bridge],['B04-E05-S001',coast]
+  ['B04-E04-S001',bridge],['B04-E05-S001',coast],
+  ['B05-E01-S001',morning],['B05-E02-S001',poster],['B05-E03-S001',invitation],
+  ['B05-E04-S001',call],['B05-E05-S001',museum]
 ])
 
 function prompt(event: Extract<LearningEvent, {type:'attempt'}>, vowels: Set<string>): [Skill, string] | undefined {

@@ -1,0 +1,277 @@
+{
+  "lines": [
+    {
+      "clip": "ping-who",
+      "speaker": "ren",
+      "ja": "えみさん、田中です。",
+      "reading": "えみさん、たなかです。",
+      "roman": "Emi-san, Tanaka desu.",
+      "en": "Hi Emi, it’s Tanaka."
+    },
+    {
+      "clip": "ping-show",
+      "speaker": "ren",
+      "ja": "金曜日にライブがあります。",
+      "reading": "きんようびにらいぶがあります。",
+      "roman": "Kin'yōbi ni raibu ga arimasu.",
+      "en": "There’s a gig on Friday."
+    },
+    {
+      "clip": "ping-invite",
+      "speaker": "ren",
+      "ja": "一緒に行きませんか。",
+      "reading": "いっしょにいきませんか。",
+      "roman": "Issho ni ikimasen ka.",
+      "en": "Would you like to go together?"
+    },
+    {
+      "clip": "ping-yes",
+      "speaker": "emi",
+      "ja": "いいですね。行きましょう！",
+      "reading": "いいですね。いきましょう！",
+      "roman": "Ii desu ne. Ikimashō!",
+      "en": "That sounds good. Let’s go!"
+    },
+    {
+      "clip": "ping-where",
+      "speaker": "emi",
+      "ja": "どこで会いますか。",
+      "reading": "どこであいますか。",
+      "roman": "Doko de aimasu ka.",
+      "en": "Where shall we meet?"
+    },
+    {
+      "clip": "ping-gate",
+      "speaker": "ren",
+      "ja": "駅の前はどうですか。",
+      "reading": "えきのまえはどうですか。",
+      "roman": "Eki no mae wa dō desu ka.",
+      "en": "How about in front of the station?"
+    },
+    {
+      "clip": "ping-six",
+      "speaker": "emi",
+      "ja": "じゃあ、六時に会いましょう。",
+      "reading": "じゃあ、ろくじにあいましょう。",
+      "roman": "Jā, rokuji ni aimashō.",
+      "en": "Let’s meet at six, then."
+    },
+    {
+      "clip": "ping-friend",
+      "speaker": "ren",
+      "ja": "一緒に行かない？",
+      "reading": "いっしょにいかない？",
+      "roman": "Issho ni ikanai?",
+      "en": "Want to go together?"
+    },
+    {
+      "clip": "ping-pause",
+      "speaker": "emi",
+      "ja": "うーん、金曜日はちょっと…。",
+      "reading": "うーん、きんようびはちょっと…。",
+      "roman": "Ūn, kin'yōbi wa chotto…",
+      "en": "Hmm, Friday’s a bit tricky…"
+    }
+  ],
+  "stamp": "Voice messages",
+  "finishTitle": "One yes so far",
+  "finishTopics": [
+    "invitations",
+    "softening",
+    "fillers"
+  ],
+  "ending": "Emi would like to come. You have a possible meeting place and time, in front of the station at six. Haru still has to check his shift.",
+  "steps": [
+    {
+      "id": "A001",
+      "title": "One message to send",
+      "prompt": "You’re leaving Emi a message about the gig. Which line politely invites her along?",
+      "options": [
+        "一緒に行きませんか。",
+        "一緒に行きません。",
+        "一緒に行かない？"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "Check the very end. Is there a question asking Emi to join you?",
+        "That works with a close friend. Look for the polite ending for someone you’ve recently met."
+      ],
+      "feedback": "In 行きませんか, the question ending か turns a negative form into a polite invitation. Without it, 行きません says someone won’t go.",
+      "way": "B05-3"
+    },
+    {
+      "id": "A002",
+      "title": "Two replies on your phone",
+      "prompt": "You invite two friends to Friday’s gig. Read their replies. Who has agreed to go?",
+      "slip": [
+        "A",
+        "ちょっと…",
+        "B",
+        "行きましょう"
+      ],
+      "options": [
+        "Both of them",
+        "Only the first person",
+        "Only the second person"
+      ],
+      "answer": 2,
+      "hints": [
+        "The first person trails off. Is this a firm yes?",
+        "Check the second message for the ending that means “let’s”.",
+        ""
+      ],
+      "feedback": "In this reply ちょっと… suggests a difficulty with Friday. 行きましょう is the clear “let’s go” here.",
+      "way": "B05-3"
+    },
+    {
+      "id": "A003",
+      "title": "Back at the counter",
+      "prompt": "Listen to Emi’s actual reply. What does she still need from you?",
+      "clips": [
+        "ping-yes",
+        "ping-where"
+      ],
+      "options": [
+        "An invitation",
+        "A meeting place",
+        "The date of the show"
+      ],
+      "answer": 1,
+      "hints": [
+        "Listen for 行きましょう. Has she already answered the invitation?",
+        "",
+        "A date question might start with いつ. Which question word do you hear?"
+      ],
+      "feedback": "いいですね is positive. 行きましょう makes the acceptance clear. With どこで, Emi asks where to meet.",
+      "way": "B05-3"
+    },
+    {
+      "id": "A004",
+      "title": "A different reply",
+      "prompt": "Imagine Emi leaves this message instead. What’s a considerate next step?",
+      "clips": [
+        "ping-pause"
+      ],
+      "options": [
+        "Put her name on the ticket list.",
+        "Ask her to explain why she dislikes the band.",
+        "Leave Friday open and offer another day."
+      ],
+      "answer": 2,
+      "hints": [
+        "Listen past the hesitation. Does she actually agree?",
+        "She singles out a day. Does she say anything about the band?",
+        ""
+      ],
+      "feedback": "うーん buys thinking time. Here 金曜日はちょっと… trails off after the day. Give her room to decline without having to explain why.",
+      "way": "B05-3"
+    },
+    {
+      "id": "A005",
+      "title": "Send a voice message",
+      "role": "Tanaka",
+      "clips": [
+        "ping-show",
+        "ping-where"
+      ],
+      "prompts": [
+        "You’ve just announced the Friday gig. Add a polite invitation to go together.",
+        "Emi wants a place to meet. Suggest the front of the station."
+      ],
+      "models": [
+        "ping-invite",
+        "ping-gate"
+      ],
+      "feedback": "Did you give Emi a choice with 行きませんか? Follow 駅の前 with はどうですか to suggest a place.",
+      "way": "B05-3",
+      "alternate": {
+        "clips": [
+          "ping-show",
+          "ping-invite"
+        ],
+        "prompts": [
+          "Try the invitation again. You still want to invite Emi politely.",
+          "Hear the invitation as Emi. This time Friday is difficult. Decline gently without giving a reason."
+        ],
+        "models": [
+          "ping-invite",
+          "ping-pause"
+        ],
+        "feedback": "Did you leave space after うーん and let ちょっと trail off? Don’t press for a yes once you hear this reply.",
+        "way": "B05-3"
+      }
+    },
+    {
+      "id": "A006",
+      "title": "Reply from the café",
+      "role": "Emi",
+      "clips": [
+        "ping-invite",
+        "ping-gate"
+      ],
+      "prompts": [
+        "You’re Emi. Accept the invitation warmly and suggest going together.",
+        "The station suits you. Suggest meeting at six."
+      ],
+      "models": [
+        "ping-yes",
+        "ping-six"
+      ],
+      "feedback": "Did you say 行きましょう to accept? In your next reply, use 六時に to give a meeting time.",
+      "way": "B05-3"
+    },
+    {
+      "id": "A007",
+      "title": "The voice you choose",
+      "role": "Tanaka",
+      "clips": [
+        "ping-invite",
+        "ping-friend"
+      ],
+      "prompts": [
+        "Repeat the invitation for a close friend. Make it sound like a question.",
+        "Now record the invitation again for Emi, whom you’ve only recently met."
+      ],
+      "models": [
+        "ping-friend",
+        "ping-invite"
+      ],
+      "feedback": "Keep 一緒に. A rise on 行かない？ invites a close friend. Use 行きませんか with Emi.",
+      "way": "B05-3"
+    },
+    {
+      "id": "A008",
+      "title": "Start the message",
+      "prompt": "Address Emi by name and say it’s Tanaka. Add that there’s a gig on Friday.",
+      "models": [
+        "ping-who",
+        "ping-show"
+      ],
+      "feedback": "Try えみさん、田中です before the news. Did you follow 金曜日 with に to say when the event takes place?",
+      "way": "B05-3"
+    },
+    {
+      "id": "A009",
+      "title": "Leave room to answer",
+      "prompt": "Invite Emi to go together. Then switch roles and decline softly because Friday is difficult.",
+      "models": [
+        "ping-invite",
+        "ping-pause"
+      ],
+      "feedback": "Can you hear っ in 一緒 and ちょっと? Give each small っ a beat of its own.",
+      "way": "B05-3"
+    },
+    {
+      "id": "A010",
+      "title": "Finish the arrangement",
+      "prompt": "Suggest the front of the station, then answer as Emi and suggest meeting at six.",
+      "models": [
+        "ping-gate",
+        "ping-six"
+      ],
+      "feedback": "Did you use 駅の前 for the place, then 六時に会いましょう for the time and action?",
+      "way": "B05-3"
+    }
+  ]
+}

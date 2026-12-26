@@ -769,6 +769,259 @@ const stationWords = (() => {
     'Use を with 出ます to mark the place you leave. 海岸を出ます tells you the return trip starts at the coast.',
     'Read を as お. Listen for it between the nasal ん in 海岸 and 出ます.']
 
+  // Compare Haru’s weekday routine with Tanaka’s Sunday.
+  const planWeekday = ['平日','noun','へいじつ','heijitsu','Weekdays',
+    'Haru is describing Monday through Friday. The days on the radio schedule tell you when this routine applies.',
+    'Count へ・い・じ・つ. The first two beats often sound like a long ē.']
+  const planFive = ['五時','noun','ごじ','goji','Five o’clock',
+    '五時 is when Haru gets up. Look for 午前 on an early shift and 午後 on an evening one.',
+    'Two beats, ご・じ. The second beat turns the number into an hour.']
+  const planAt = ['に','particle','に','ni','At · marking a time',
+    'Place に after the full time. 七時に起きます means “I get up at seven.”',
+    'Listen for a short に just before the verb. In 七時半に it follows 半.']
+  const planRise = ['起きます','verb','おきます','okimasu','Get up · polite',
+    'Say a time followed by に起きます to describe a routine. Ask 何時に起きますか to hear someone else’s.',
+    'Count お・き・ま・す. The final vowel can be faint. Listen for ません if the routine changes.']
+  const planOh = ['あ','phrase','あ','a','Oh!',
+    'A brief あ can show that you recognise a voice or have just realised why a plan needs to change.',
+    'One open beat. Leave a little space before the name or reply.']
+  const planHaru = ['はる','name','はる','Haru','Haru · a given name',
+    'Haru interviewed Ren at the station. You recognise his voice from the café radio.',
+    'Count は・る. At the start of はる, は is ha. As a topic marker the same kana sounds like wa.']
+  const planTanaka = ['田中','name','たなか','Tanaka','Tanaka · the traveller’s surname',
+    'Haru uses the name from your guesthouse booking and adds さん when he asks about your routine.',
+    'Three beats, た・な・か. Keep the last か with the name before さん.']
+  const planMorning = ['朝','noun','あさ','asa','Morning · in the morning',
+    '朝は brings up the morning as a topic. It sets the part of the day before you give the exact hour.',
+    'Count あ・さ. In 朝は you hear あ・さ・わ.']
+  const planWhen = ['何時','noun','なんじ','nanji','What time?',
+    '何時に asks when something happens. 何時から asks for a starting time.',
+    'Count な・ん・じ. Give the nasal ん its own beat.']
+  const planQuestion = ['か','particle','か','ka','Question marker',
+    'Listen to the end for か when someone asks for a time, a date or confirmation.',
+    'A short か can follow ます or です. A written question may end with a Japanese full stop (。).']
+  const planSeven = ['七時','noun','しちじ','shichiji','Seven o’clock',
+    'Check whose routine you heard. The show starts at seven and Tanaka usually gets up at seven.',
+    'Three beats, し・ち・じ. Learn 七時 as しちじ even if you count seven as なな.']
+  const planSunday = ['日曜日','noun','にちようび','nichiyōbi','Sunday',
+    '日曜日も asks whether a detail also applies on Sunday. A change to 日曜日は can introduce an exception.',
+    'Count に・ち・よ・う・び. The first 日 reads にち and the last one reads び.']
+  const planToo = ['も','particle','も','mo','Also · too',
+    'Use も to carry a detail over to another day or person. 日曜日もですか asks if the same thing happens on Sunday.',
+    'Listen for one short も where you might expect は. The next ですか can stand in for the rest of the question.']
+  const planContrast = ['は','particle','わ','wa','As for · contrasting a detail',
+    'Bring a different day or time into focus. 日曜日は marks a change from Tanaka’s usual routine.',
+    'The particle は sounds like わ. Wait for the ending to hear what changes.']
+  const planNotRise = ['起きません','verb','おきません','okimasen','Don’t get up · polite',
+    '七時に起きません rules out getting up at seven. The next line tells you when the speaker does get up.',
+    'Count お・き・ま・せ・ん. Stay with the ending through the nasal beat ん.']
+  const planEight = ['八時','noun','はちじ','hachiji','Eight o’clock',
+    '八時に gives the actual time after you rule out seven. Repeat the whole hour to check it.',
+    'Count は・ち・じ. Compare はちじ with しちじ. Catch the first beat.']
+  const planRisePlain = ['起きる','verb','おきる','okiru','Get up · plain form',
+    'With a housemate, 起きるよ tells them your routine. The polite version in the interview is 起きます.',
+    'Count お・き・る. Keep the る before よ.']
+  const planInfo = ['よ','particle','よ','yo','Giving someone information',
+    'Add よ when you offer a detail a friend needs, such as the time you get up or the date of a gig.',
+    'One beat after a verb or だ. Compare ね when you seek agreement.']
+
+  // Read the date on Cherry Bell’s poster.
+  const planThis = ['この','adjective','この','kono','This · before a noun',
+    'Use この directly before the thing you mean. このバンド picks out the group on the poster.',
+    'Two beats, こ・の. Compare これ when you can point without naming the thing.']
+  const planBand = ['バンド','noun','ばんど','bando','Band · musical group',
+    'The musicians are the バンド. Their live performance is the ライブ.',
+    'Count バ・ン・ド. The middle ン takes a beat of its own.']
+  const planLike = ['好き','adjective','すき','suki','Like · be fond of',
+    'このバンド、好きなんです tells you how Haru feels about the band. A pause can take the place of が in conversation.',
+    'Two beats, す・き. The vowel in す can sound very light.']
+  const planExplain = ['なんです','grammar','なんです','nan desu','Giving a reason · you see',
+    'After 好き, なんです explains why Haru has stopped at the poster. It gives some background to what comes next.',
+    'Count な・ん・で・す. Hold the nasal beat between な and で.']
+  const planCherry = ['チェリーベル','name','ちぇりーべる','Cherī Beru','Cherry Bell · the band',
+    'Find チェリーベル on the poster. ライブ tells you what kind of event is listed.',
+    'Count チェ・リ・ー・ベ・ル. Small ェ joins チ in one beat. The bar holds the vowel of リ for another beat.']
+  const planGig = ['ライブ','noun','らいぶ','raibu','Gig · live show',
+    'ライブ is the show itself. Ask ライブはいつですか to find out when the band is playing.',
+    'Three beats, ラ・イ・ブ. Give イ its own beat and finish with ブ.']
+  const planWhenDate = ['いつ','pronoun','いつ','itsu','When?',
+    'Use いつ to ask when something happens. Listen for a date in the answer, then use 何時 for the clock time.',
+    'Two beats, い・つ. Keep つ short before ですか.']
+  const planFourteenth = ['十四日','noun','じゅうよっか','jūyokka','Fourteenth day of the month',
+    'Look for 14日. You can hear 四日 inside 十四日. The extra 十 at the start changes the date by ten days.',
+    'Count じゅ・う・よ・っ・か. Hold the first vowel, then leave a beat before the k in か.']
+  const planFourth = ['四日','noun','よっか','yokka','Fourth day of the month',
+    '四日ですか checks whether the poster says the fourth. Listen for a number before よっか in the correction.',
+    'Count よ・っ・か. Keep the small っ for a beat before か.']
+  const planNo = ['いえ','phrase','いえ','ie','No · a gentle correction',
+    'Use いえ before supplying the correct date. Listen for the new information after the pause.',
+    'Count い・え. The longer form いいえ adds a beat at the beginning.']
+  const planLink = ['の','particle','の','no','Joining two details',
+    '十四日の金曜日 puts the date before the weekday. English usually says Friday first. In 次のライブ, 次 tells you which show.',
+    'One short の joins the two parts. Listen for the noun after it.']
+  const planFriday = ['金曜日','noun','きんようび','kin’yōbi','Friday',
+    '金曜日 tells you the weekday. Compare the date on the poster with Haru’s Friday shift.',
+    'Count き・ん・よ・う・び. Keep ん separate from よ.']
+  const planStart = ['から','particle','から','kara','From · starting at',
+    'Put から after the starting time. 何時からですか asks when the event starts. The verb for starting can stay unspoken.',
+    'Count か・ら. Listen for から after the whole time, including 半.']
+  const planPm = ['午後','noun','ごご','gogo','Afternoon · p.m.',
+    'Before a clock time, 午後 means p.m. 午後七時半 is seven thirty in the evening. On its own 午後 means the afternoon.',
+    'Two short voiced beats, ご・ご. Compare ご・ぜ・ん for a.m.']
+  const planHalf = ['半','noun','はん','han','Half past',
+    '半 after the hour adds thirty minutes. Read 七時半 as one time before adding に or から.',
+    'Count は・ん. The ん gets a beat before から.']
+  const planNext = ['次','noun','つぎ','tsugi','Next',
+    '次のライブ points to a different show. Keep the second date separate from the plan for Friday.',
+    'Count つ・ぎ. Keep the voiced g sound in ぎ.']
+  const planTwentyFourth = ['二十四日','noun','にじゅうよっか','nijūyokka','Twenty-fourth day of the month',
+    'The first に takes you from 十四日 to 二十四日. Check the first digit before choosing a show.',
+    'Count に・じゅ・う・よ・っ・か. Hold the long vowel, then the small っ before か.']
+  const planPlain = ['だ','grammar','だ','da','Is · plain ending',
+    'Use だよ to give a friend the date on the poster. When speaking more politely the same date can end in です.',
+    'Listen for the short だ before よ. The word for the date ends just before だ.']
+
+  // Send Emi a voice message and listen to the whole reply.
+  const planEmi = ['えみ','name','えみ','Emi','Emi · the café owner',
+    'Start the message with えみさん, then say who is calling. Keep さん on the other person’s name.',
+    'Two beats, え・み. Listen for the extra さ・ん in the greeting.']
+  const planSubject = ['が','particle','が','ga','Marking the event',
+    'Name the event before があります. ライブがあります tells Emi what is happening on Friday.',
+    'One short が follows the final ブ of ライブ.']
+  const planHappens = ['あります','verb','あります','arimasu','There’s an event · takes place',
+    'With a day and an event, あります tells you something is on. Compare the same verb when you locate a bus stop.',
+    'Count あ・り・ま・す. The opening vowel follows が directly.']
+  const planTogether = ['一緒に','adverb','いっしょに','issho ni','Together · with someone',
+    'Add 一緒に before the action to make it clear that you would like company.',
+    'Count い・っ・しょ・に. Hold the small っ before the sh sound. Small ょ belongs with し.']
+  const planInviteGo = ['行きません','verb','いきません','ikimasen','Go · negative form in an invitation',
+    '行きません on its own means “I won’t go”. With か it can invite someone to go along. Wait for the ending.',
+    'Count い・き・ま・せ・ん. Listen for か after the last nasal beat.']
+  const planInviteKa = ['か','particle','か','ka','Would you like to…? · invitation',
+    'Adding か after ません can turn a negative into an invitation. Listen for 一緒に or a suggested time.',
+    'One short beat. Catch ん・か after ませ before deciding whether this is an invitation.']
+  const planGood = ['いい','adjective','いい','ii','Good · nice',
+    'いいですね shows interest. Listen for the next sentence before deciding whether the other person has accepted.',
+    'Give い two beats. The following ですね comes after the long vowel.']
+  const planAgree = ['ね','particle','ね','ne','Sharing a feeling',
+    'いいですね can express enthusiasm about an idea. Emi follows it with a clear “Let’s go!”',
+    'Hear one short ね after です. The final vowel of です can be faint.']
+  const planLetsGo = ['行きましょう','verb','いきましょう','ikimashō','Let’s go',
+    'A direct response to the suggestion. Emi moves from liking the idea to agreeing to go.',
+    'Count い・き・ま・しょ・う. Small ょ forms one beat with し. Hold that vowel for another beat.']
+  const planWhere = ['どこ','pronoun','どこ','doko','Where?',
+    'Ask どこで to find out where an action takes place. Here Emi is asking for the meeting point.',
+    'Count ど・こ. The next short で goes with the place.']
+  const planPlace = ['で','particle','で','de','At · place of an action',
+    'Give the place before で会いましょう. Use the whole landmark phrase, such as 駅の前, before で.',
+    'One beat. In どこで the で comes immediately after こ.']
+  const planMeet = ['会います','verb','あいます','aimasu','Meet · get together',
+    'With the person already clear, ask どこで会いますか to settle the place.',
+    'Count あ・い・ま・す. Give あ and い one beat each.']
+  const planStation = ['駅','noun','えき','eki','Station',
+    '駅 is the landmark from the trip to the market. Add の前 to tell someone which part of the station you mean.',
+    'Two beats, え・き. In 駅の前 the next sound is の.']
+  const planFront = ['前','noun','まえ','mae','In front · the space outside',
+    'Use 駅の前 for the area in front of the station. With a time instead of a place, 前 can mean before.',
+    'Give both vowels a beat, ま・え.']
+  const planHow = ['どう','adverb','どう','dō','How about…? · making a suggestion',
+    'Offer a place, day or time with はどうですか. Ask a friend はどう？ with a gentle rise.',
+    'Count ど・う. Keep the long vowel even in a short question.']
+  const planThen = ['じゃあ','phrase','じゃあ','jā','Then · in that case',
+    'Use じゃあ to move from a reply to a new suggestion. では is a more formal way to make the same transition.',
+    'Count じゃ・あ. Small ゃ joins じ, then あ lengthens the vowel.']
+  const planSix = ['六時','noun','ろくじ','rokuji','Six o’clock',
+    'Emi suggests six as the meeting time. Listen for 半 after 六時 when Haru explains his shift.',
+    'Count ろ・く・じ. Compare 六時 and 九時. Only 六時 starts with ろ.']
+  const planLetsMeet = ['会いましょう','verb','あいましょう','aimashō','Let’s meet',
+    'Use 会いましょう after you have a time or place to suggest. Compare the invitation 会いませんか.',
+    'Count あ・い・ま・しょ・う. Hold the last vowel for two beats.']
+  const planFriendGo = ['行かない','verb','いかない','ikanai','Want to go? · asking a friend',
+    'With a rise and 一緒に, this plain negative form invites a friend along. A falling 行かない can mean “I’m not going”.',
+    'Count い・か・な・い. Hear か before ない and listen for the final rise.']
+  const planHmm = ['うーん','phrase','うーん','ūn','Hmm · thinking it over',
+    'A stretched うーん can buy time to think. Wait for what comes next before treating it as a yes.',
+    'Hold う across the bar, then close on ん. Compare the short うん for “yeah”.']
+  const planHesitate = ['ちょっと','adverb','ちょっと','chotto','A bit tricky · hesitation',
+    'After a day or time and は, a trailing ちょっと can gently signal a problem. Give the speaker space, then try an alternative.',
+    'Count ちょ・っ・と. Hold the small っ before と. The pause after the word carries meaning too.']
+
+  // Hear the conflict, then find a time that works.
+  const planInviteMeet = ['会いません','verb','あいません','aimasen','Meet · negative form in an invitation',
+    'Follow 会いません with か to suggest meeting politely. Put the proposed time before the verb.',
+    'Count あ・い・ま・せ・ん. Listen through the ん for the invitation ending か.']
+  const planUm = ['ええと','phrase','ええと','ēto','Um · thinking time',
+    'Haru pauses to consider the suggestion. ええと alone leaves his answer open. Listen for the time that follows.',
+    'Count え・え・と. Hold the first vowel for two beats.']
+  const planUntil = ['まで','particle','まで','made','Until · end of a time span',
+    '六時半まで tells you when the shift ends. Leave enough time to get from work to the meeting point.',
+    'Count ま・で. Both beats follow the nasal ん of 半.']
+  const planWork = ['仕事','noun','しごと','shigoto','Work · a shift',
+    'A clock time with まで仕事です tells you how late someone is working. The speaker can leave out “I”.',
+    'Count し・ご・と. The second beat has the voiced g sound.']
+  const planSee = ['そう','adverb','そう','sō','So · that’s how it is',
+    'A gentle そうですか acknowledges what someone said. It can also ask for confirmation with a questioning rise.',
+    'Give そ・う two beats before です. Listen for how the final か lands.']
+  const planAck = ['か','particle','か','ka','I see · acknowledging a reply',
+    'In あ、そうですか the listener takes in the news before suggesting another time. There is no need to answer the same question again.',
+    'A short か with a settling tone can signal understanding. A rise can sound more like a question.']
+  const planIf = ['なら','grammar','なら','nara','If it’s… · given that option',
+    'Put なら after an option that could work. Listen to what follows to find out whether the speaker is available.',
+    'Two beats, な・ら. Listen for them just after the day or hour.']
+  const planFine = ['大丈夫','adjective','だいじょうぶ','daijōbu','That works · fine',
+    'With a time and なら or で, 大丈夫です confirms that the time works. Check which option the speaker is accepting.',
+    'Count だ・い・じょ・う・ぶ. Keep the long vowel in じょう.']
+  const planSo = ['では','phrase','でわ','dewa','Then · in that case',
+    'Use では to move from a reply to an agreement. じゃあ is a more conversational alternative.',
+    'Two beats, で・わ. The second beat is written は.']
+  const planWorks = ['で','particle','で','de','With · accepting an option',
+    '六時で大丈夫です means the proposed time is acceptable. The time before で tells you which option works.',
+    'One beat after 時. Compare で after a location when you give a meeting place.']
+
+  // Compare the museum hours with both calendars.
+  const planMuseum = ['博物館','noun','はくぶつかん','hakubutsukan','Museum',
+    'Look for 博物館 on the sign. Use 博物館に with 行きます to say where you are going.',
+    'Count は・く・ぶ・つ・か・ん. Keep a beat for the final ん before に.']
+  const planDestination = ['に','particle','に','ni','To · destination',
+    'Before 行きます, に marks the destination. In 博物館に行きます the museum is where you are going.',
+    'Listen for one に after the nasal ん. The next い starts 行きます.']
+  const planGo = ['行きます','verb','いきます','ikimasu','Go · polite',
+    'Use いつ with a destination and 行きますか to ask when to go. The shared plan tells you who is going.',
+    'Count い・き・ま・す. The opening い follows the destination particle に.']
+  const planSaturday = ['土曜日','noun','どようび','doyōbi','Saturday',
+    'Read 土 on a calendar as the Saturday column. 土曜日の午後 narrows the choice to one part of that day.',
+    'Count ど・よ・う・び. Give よう two beats.']
+  const planSorry = ['すみません','phrase','すみません','sumimasen','Sorry · a gentle opening',
+    'Before a scheduling conflict, すみません softens the reply. Listen for the day and what the speaker says about it.',
+    'Count す・み・ま・せ・ん. The final ん gets its own beat before the pause.']
+  const planFree = ['空いています','verb','あいています','aite imasu','I’m free · available',
+    '日曜日なら空いています means the speaker has time on Sunday. The museum’s opening hours are a separate question.',
+    'Count あ・い・て・い・ま・す. In this expression 空 reads あ.']
+  const planChoice = ['に','particle','に','ni','Choosing an option',
+    'Name the option before にしましょう. 日曜日の午後にしましょう settles on a part of the day. You still need a clock time.',
+    'Listen for に immediately before しましょう or しよう.']
+  const planChoose = ['しましょう','verb','しましょう','shimashō','Let’s make it… · agreeing on a choice',
+    'Use にしましょう to settle on the day you can both manage. With a friend, にしよう makes the same proposal.',
+    'Count し・ま・しょ・う. Give しょう two beats.']
+  const planTwo = ['二時','noun','にじ','niji','Two o’clock',
+    'Confirm 午後二時 before agreeing on a place. 午後 puts the meeting in the afternoon.',
+    'Count に・じ. When に follows the hour, you hear に・じ・に.']
+  const planEntry = ['入り口','noun','いりぐち','iriguchi','Entrance',
+    'Add 入り口 to a building name with の. Follow the whole place with で to say where to meet.',
+    'Count い・り・ぐ・ち. 口 on its own reads くち. It becomes ぐち in 入り口.']
+  const planSun = ['日曜','noun','にちよう','nichiyō','Sunday · shorter form',
+    'Drop the final 日 of 日曜日 when the day is clear. 日曜の午後 is a natural way to say Sunday afternoon.',
+    'Count に・ち・よ・う. Hold the last vowel where the longer form adds び.']
+  const planPick = ['しよう','verb','しよう','shiyō','Let’s make it… · among friends',
+    'Use にしよう with a friend when you settle on a plan. Keep the day and part of the day unchanged.',
+    'Count し・よ・う. The よ is full size. Compare the smaller ょ in しましょう.']
+  const planFour = ['四時','noun','よじ','yoji','Four o’clock',
+    'Check whether the hour belongs to a proposed meeting or the end of opening hours. Read 午後四時 as four in the afternoon.',
+    'Two beats, よ・じ. 四 has the short reading よ before 時.']
+  const planClose = ['閉まります','verb','しまります','shimarimasu','Closes · shuts',
+    'Name the closing time before に閉まります. Use that constraint to explain why you need an earlier time.',
+    'Count し・ま・り・ま・す. Listen for り between the two ま beats.']
+
   const stay = (ja,en,cuts,readings=[]) => ({
     ja,en,cuts,ruby:new Map(readings.map(([at,base,reading])=>[at,{base,reading}]))
   })
@@ -1016,6 +1269,247 @@ const stationWords = (() => {
       [['Room two oh three',0],', ',['right',2],'?'],
       [[80,1250],[1250,1460],[1460,1670]],
       [[0,'二〇三','にいまるさん'],[3,'号室','ごうしつ']]),
+    'air-week':stay(
+      [planWeekday,topic,planFive,planAt,planRise],
+      [['On weekdays',0],' ',['I',-1],' ',['get up',4],' ',['at',3],' ',['five',2],'.'],
+      [[80,560],[560,770],[850,1110],[1110,1210],[1210,1760]],
+      [[0,'平日','へいじつ'],[3,'五時','ごじ'],[6,'起','お']]),
+    'air-name':stay(
+      [planOh,planHaru,'san'],
+      [['Oh',0],', ',['Haru',1],'!'],
+      [[80,310],[470,810],[810,1160]]),
+    'air-ask':stay(
+      [planTanaka,'san',planMorning,topic,planWhen,planAt,planRise,planQuestion],
+      [['Tanaka',0],', ',['what time',4],' ',['do you',-1],' ',['get up',6],' ',['in the morning',2],'?'],
+      [[80,340],[340,600],[1040,1250],[1250,1510],[1510,1880],[1880,1960],[1960,2290],[2290,2470]],
+      [[0,'田中','たなか'],[5,'朝','あさ'],[7,'何時','なんじ'],[10,'起','お']]),
+    'air-seven':stay(
+      [planMorning,topic,planSeven,planAt,planRise],
+      [['I',-1],' ',['get up',4],' ',['at',3],' ',['seven',2],' ',['in the morning',0],'.'],
+      [[80,320],[320,590],[590,970],[970,1130],[1130,1620]],
+      [[0,'朝','あさ'],[2,'七時','しちじ'],[5,'起','お']]),
+    'air-sunday':stay(
+      [planSunday,planToo,politeEnd,planQuestion],
+      [['On Sundays',0],' ',['too',1],'?'],
+      [[80,740],[740,850],[850,1040],[1040,1250]],
+      [[0,'日曜日','にちようび']]),
+    'air-no':stay(
+      [planSunday,planContrast,planSeven,planAt,planNotRise],
+      [['On Sundays',0],' ',['I',-1],' ',['don’t get up',4],' ',['at',3],' ',['seven',2],'.'],
+      [[80,630],[630,810],[890,1290],[1290,1420],[1420,2030]],
+      [[0,'日曜日','にちようび'],[4,'七時','しちじ'],[7,'起','お']]),
+    'air-eight':stay(
+      [planEight,planAt,planRise],
+      [['I',-1],' ',['get up',2],' ',['at',1],' ',['eight',0],'.'],
+      [[80,450],[450,580],[580,1290]],
+      [[0,'八時','はちじ'],[3,'起','お']]),
+    'air-friend':stay(
+      [planMorning,topic,planSeven,planAt,planRisePlain,planInfo],
+      [['I',-1],' ',['get up',4],' ',['at',3],' ',['seven',2],' ',['in the morning',0],', ',['you know',5],'.'],
+      [[80,300],[300,550],[550,920],[920,1060],[1060,1320],[1320,1530]],
+      [[0,'朝','あさ'],[2,'七時','しちじ'],[5,'起','お']]),
+    'air-same':stay(
+      ['yes',planSunday,planToo,planSeven,politeEnd],
+      [['Yes',0],', ',['seven',3],' ',['on Sundays',1],' ',['too',2],'.'],
+      [[80,390],[550,1090],[1090,1270],[1270,1650],[1650,1980]],
+      [[3,'日曜日','にちようび'],[7,'七時','しちじ']]),
+    'bell-like':stay(
+      [planThis,planBand,planLike,planExplain],
+      [['I',-1],' ',['really like',2],' ',['this',0],' ',['band',1],'.'],
+      [[80,350],[350,780],[1060,1320],[1320,1810]],
+      [[6,'好','す']]),
+    'bell-name':stay(
+      [planCherry,politeEnd,planQuestion],
+      [['Cherry Bell',0],'?'],
+      [[80,680],[680,860],[860,1100]]),
+    'bell-day':stay(
+      ['yes',planGig,topic,planWhenDate,politeEnd,planQuestion],
+      [['Yes',0],'. ',['When',3],['’s',4],' ',['the gig',1],'?'],
+      [[80,310],[940,1260],[1260,1520],[1520,1730],[1730,1920],[1920,2080]]),
+    'bell-date':stay(
+      [planGig,topic,planFourteenth,politeEnd],
+      [['The gig',0],' ',['is',3],' ',['on the fourteenth',2],'.'],
+      [[80,410],[410,710],[770,1250],[1250,1540]],
+      [[4,'十四日','じゅうよっか']]),
+    'bell-four':stay(
+      [planFourth,politeEnd,planQuestion],
+      [['The fourth',0],'?'],
+      [[80,420],[420,610],[610,810]],
+      [[0,'四日','よっか']]),
+    'bell-fri':stay(
+      [planNo,planFourteenth,planLink,planFriday,politeEnd],
+      [['No',0],', ',['Friday',3],' ',['the fourteenth',1],'.'],
+      [[80,370],[580,1170],[1170,1290],[1290,1700],[1700,2060]],
+      [[3,'十四日','じゅうよっか'],[7,'金曜日','きんようび']]),
+    'bell-time':stay(
+      [planWhen,planStart,politeEnd,planQuestion],
+      [['What time',0],' ',['does it',-1],' ',['start',1],'?'],
+      [[80,420],[420,610],[610,790],[790,950]],
+      [[0,'何時','なんじ']]),
+    'bell-half':stay(
+      [planPm,planSeven,planHalf,planStart,politeEnd],
+      [['It',-1],' ',['starts at',3],' ',['seven',1],' ',['thirty',2],' ',['in the evening',0],'.'],
+      [[80,420],[420,730],[730,960],[960,1130],[1130,1420]],
+      [[0,'午後','ごご'],[2,'七時','しちじ'],[4,'半','はん']]),
+    'bell-friend':stay(
+      [planGig,topic,planFourteenth,planPlain,planInfo],
+      [['The gig',0],['’s',3],' ',['on the fourteenth',2],'.'],
+      [[80,420],[420,610],[610,1130],[1130,1220],[1220,1330]],
+      [[4,'十四日','じゅうよっか']]),
+    'bell-other':stay(
+      [planNext,planLink,planGig,topic,planTwentyFourth,politeEnd],
+      [['The',2],' ',['next',0],' ',['gig',2],' ',['is',5],' ',['on the twenty-fourth',4],'.'],
+      [[80,300],[300,420],[420,690],[690,940],[1070,1700],[1700,2120]],
+      [[0,'次','つぎ'],[6,'二十四日','にじゅうよっか']]),
+    'ping-who':stay(
+      [planEmi,'san',planTanaka,politeEnd],
+      [['Hi',-1],' ',['Emi',0],', ',['it',-2],['’s',3],' ',['Tanaka',2],'.'],
+      [[80,250],[250,600],[780,1090],[1090,1420]],
+      [[5,'田中','たなか']]),
+    'ping-show':stay(
+      [planFriday,planAt,planGig,planSubject,planHappens],
+      [['There’s',4],' ',['a gig',2],' ',['on',1],' ',['Friday',0],'.'],
+      [[80,510],[510,600],[600,850],[850,940],[940,1700]],
+      [[0,'金曜日','きんようび']]),
+    'ping-invite':stay(
+      [planTogether,planInviteGo,planInviteKa],
+      [['Would you like to',2],' ',['go',1],' ',['together',0],'?'],
+      [[80,480],[480,900],[900,1130]],
+      [[0,'一緒','いっしょ'],[3,'行','い']]),
+    'ping-yes':stay(
+      [planGood,politeEnd,planAgree,planLetsGo],
+      [['That',-1],' ',['sounds',1],' ',['good',0],'. ',['Let’s go',3],'!'],
+      [[80,340],[340,540],[540,1040],[1280,1930]],
+      [[6,'行','い']]),
+    'ping-where':stay(
+      [planWhere,planPlace,planMeet,planQuestion],
+      [['Where',0],' ',['shall we',-1],' ',['meet',2],'?'],
+      [[80,430],[430,540],[540,960],[960,1220]],
+      [[3,'会','あ']]),
+    'ping-gate':stay(
+      [planStation,planLink,planFront,topic,planHow,politeEnd,planQuestion],
+      [['How about',4],' ',['in front',2],' ',['of',1],' ',['the station',0],'?'],
+      [[80,350],[350,410],[410,650],[650,780],[780,990],[990,1260],[1260,1510]],
+      [[0,'駅','えき'],[2,'前','まえ']]),
+    'ping-six':stay(
+      [planThen,planSix,planAt,planLetsMeet],
+      [['Let’s meet',3],' ',['at',2],' ',['six',1],', ',['then',0],'.'],
+      [[80,580],[710,1100],[1100,1190],[1190,1850]],
+      [[4,'六時','ろくじ'],[7,'会','あ']]),
+    'ping-friend':stay(
+      [planTogether,planFriendGo],
+      [['Want to go',1],' ',['together',0],'?'],
+      [[80,350],[350,760]],
+      [[0,'一緒','いっしょ'],[3,'行','い']]),
+    'ping-pause':stay(
+      [planHmm,planFriday,planContrast,planHesitate],
+      [['Hmm',0],', ',['Friday',1],['’s',-1],' ',['a bit tricky',3],'…'],
+      [[80,810],[910,1740],[1740,1900],[2010,2950]],
+      [[4,'金曜日','きんようび']]),
+    'slot-six':stay(
+      [planHaru,'san',planSix,planAt,planInviteMeet,planInviteKa],
+      [['Haru',0],', ',['would you like to',5],' ',['meet',4],' ',['at',3],' ',['six',2],'?'],
+      [[80,300],[300,620],[960,1380],[1380,1500],[1500,2110],[2110,2360]],
+      [[5,'六時','ろくじ'],[8,'会','あ']]),
+    'slot-hmm':stay(
+      [planUm,planSix,planContrast,planHesitate],
+      [['Um',0],', ',['six',1],' ',['is',-1],' ',['a bit tricky',3],'…'],
+      [[80,1260],[1310,1920],[1920,2150],[2150,3090]],
+      [[4,'六時','ろくじ']]),
+    'slot-work':stay(
+      [planSix,planHalf,planUntil,planWork,politeEnd],
+      [['I',-1],['’m',4],' ',['working',3],' ',['until',2],' ',['six',0],' ',['thirty',1],'.'],
+      [[80,430],[430,620],[620,830],[830,1100],[1100,1490]],
+      [[0,'六時','ろくじ'],[2,'半','はん'],[5,'仕事','しごと']]),
+    'slot-oh':stay(
+      [planOh,planSee,politeEnd,planAck],
+      [['Oh',0],', ',['I see',1],'.'],
+      [[80,370],[370,690],[690,1050],[1050,1360]]),
+    'slot-seven':stay(
+      [planThen,planSeven,topic,planHow,politeEnd,planQuestion],
+      [['How about',3],' ',['seven',1],', ',['then',0],'?'],
+      [[80,600],[740,1110],[1110,1370],[1370,1540],[1540,1700],[1700,1920]],
+      [[4,'七時','しちじ']]),
+    'slot-fine':stay(
+      [planSeven,planIf,planFine,politeEnd],
+      [['Seven',0],' ',['works',2],' ',['for me',-1],'.'],
+      [[80,400],[400,630],[630,1020],[1020,1340]],
+      [[0,'七時','しちじ'],[4,'大丈夫','だいじょうぶ']]),
+    'slot-meet':stay(
+      [planSo,planSeven,planAt,planStation,planLink,planFront,planPlace,planLetsMeet],
+      [['Let’s meet',7],' ',['in front',5],' ',['of',4],' ',['the station',3],' ',['at',2],' ',['seven',1],', ',['then',0],'.'],
+      [[80,400],[640,980],[980,1140],[1140,1380],[1380,1440],[1440,1600],[1600,1690],[1690,2250]],
+      [[3,'七時','しちじ'],[6,'駅','えき'],[8,'前','まえ'],[10,'会','あ']]),
+    'slot-model':stay(
+      [planSix,planContrast,planHesitate,planSeven,planContrast,planHow,politeEnd,planQuestion],
+      [['Six',0],' ',['is',-1],' ',['a bit tricky',2],'. ',['How about',5],' ',['seven',3],'?'],
+      [[80,520],[520,750],[750,1550],[2130,2500],[2500,2780],[2780,2940],[2940,3070],[3070,3280]],
+      [[0,'六時','ろくじ'],[9,'七時','しちじ']]),
+    'slot-friend':stay(
+      [planSix,planContrast,planHesitate,planSeven,planContrast,planHow],
+      [['Six',0],' ',['is',-1],' ',['a bit tricky',2],'. ',['How about',5],' ',['seven',3],'?'],
+      [[80,530],[530,760],[760,1540],[2160,2500],[2500,2780],[2780,3060]],
+      [[0,'六時','ろくじ'],[9,'七時','しちじ']]),
+    'slot-early':stay(
+      [planSix,planWorks,planFine,politeEnd],
+      [['Six',0],' ',['works',2],' ',['for me',-1],'.'],
+      [[80,430],[430,620],[620,1000],[1000,1330]],
+      [[0,'六時','ろくじ'],[3,'大丈夫','だいじょうぶ']]),
+    'visit-ask':stay(
+      [planWhenDate,planMuseum,planDestination,planGo,planQuestion],
+      [['When',0],' ',['shall we',-1],' ',['go',3],' ',['to',2],' ',['the museum',1],'?'],
+      [[80,600],[600,1370],[1370,1490],[1490,1890],[1890,2170]],
+      [[2,'博物館','はくぶつかん'],[6,'行','い']]),
+    'visit-sat':stay(
+      [planSaturday,planLink,planPm,topic,planHow,politeEnd,planQuestion],
+      [['How about',4],' ',['Saturday',0],' ',['afternoon',2],'?'],
+      [[80,550],[550,640],[640,840],[840,1080],[1080,1290],[1290,1440],[1440,1740]],
+      [[0,'土曜日','どようび'],[4,'午後','ごご']]),
+    'visit-no':stay(
+      [planSorry,planSaturday,planContrast,planHesitate],
+      [['Sorry',0],', ',['Saturday',1],['’s',-1],' ',['a bit difficult',3],'…'],
+      [[80,1120],[1250,1850],[1850,1970],[1970,2780]],
+      [[6,'土曜日','どようび']]),
+    'visit-sun':stay(
+      [planSunday,planIf,planFree],
+      [['I',-1],['’m free',2],' ',['on',1],' ',['Sunday',0],'.'],
+      [[80,630],[630,880],[1000,1660]],
+      [[0,'日曜日','にちようび'],[5,'空','あ']]),
+    'visit-agree':stay(
+      [planSo,planSunday,planLink,planPm,planChoice,planChoose],
+      [['Let’s make it',5],' ',['Sunday',1],' ',['afternoon',3],', ',['then',0],'.'],
+      [[80,530],[660,1200],[1200,1310],[1310,1480],[1480,1580],[1580,2040]],
+      [[3,'日曜日','にちようび'],[7,'午後','ごご']]),
+    'visit-two':stay(
+      [planTwo,topic,planHow,politeEnd,planQuestion],
+      [['How about',2],' ',['two',0],'?'],
+      [[80,360],[360,700],[700,850],[850,1060],[1060,1300]],
+      [[0,'二時','にじ']]),
+    'visit-ok':stay(
+      ['yes',planSunday,planLink,planPm,planTwo,politeEnd,check],
+      [['Yes',0],', ',['Sunday',1],' ',['at two',4],' ',['in the afternoon',3],', ',['right',6],'?'],
+      [[80,360],[650,1200],[1200,1310],[1310,1660],[1660,1930],[1930,2120],[2120,2340]],
+      [[3,'日曜日','にちようび'],[7,'午後','ごご'],[9,'二時','にじ']]),
+    'visit-door':stay(
+      [planMuseum,planLink,planEntry,planPlace,planLetsMeet],
+      [['Let’s meet',4],' ',['at',3],' ',['the museum',0],' ',['entrance',2],'.'],
+      [[80,620],[620,690],[690,1060],[1060,1140],[1140,1690]],
+      [[0,'博物館','はくぶつかん'],[4,'入','い'],[6,'口','ぐち'],[8,'会','あ']]),
+    'visit-friend':stay(
+      [planThen,planSun,planLink,planPm,planChoice,planPick],
+      [['Let’s make it',5],' ',['Sunday',1],' ',['afternoon',3],', ',['then',0],'.'],
+      [[80,550],[630,1030],[1030,1140],[1140,1420],[1420,1480],[1480,1740]],
+      [[4,'日曜','にちよう'],[7,'午後','ごご']]),
+    'visit-late':stay(
+      [planFour,topic,planHow,politeEnd,planQuestion],
+      [['How about',2],' ',['four',0],'?'],
+      [[80,400],[400,730],[730,930],[930,1150],[1150,1360]],
+      [[0,'四時','よじ']]),
+    'visit-close':stay(
+      [planFour,planAt,planClose,planTwo,topic,planHow,politeEnd,planQuestion],
+      [['It',-1],' ',['closes',2],' ',['at',1],' ',['four',0],'. ',['How about',5],' ',['two',3],'?'],
+      [[80,320],[320,400],[400,1030],[1470,1710],[1710,1910],[1910,2090],[2090,2270],[2270,2450]],
+      [[0,'四時','よじ'],[3,'閉','し'],[9,'二時','にじ']]),
     'bank-sketch':stay(
       [routeThis,routeLake,routeLink,routeMap,politeEnd],
       [['Here',0],['’s',4],' ',['a map',3],' ',['of',2],' ',['the lake',1],'.'],

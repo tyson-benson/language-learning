@@ -529,6 +529,202 @@ const recordings = {
     "speaker": "ren",
     "text": "二〇三号室ですね。"
   },
+  "air-week": {
+    "speaker": "haru",
+    "text": "平日は五時に起きます。"
+  },
+  "air-name": {
+    "speaker": "ren",
+    "text": "あ、はるさん！"
+  },
+  "air-ask": {
+    "speaker": "haru",
+    "text": "田中さん、朝は何時に起きますか。"
+  },
+  "air-seven": {
+    "speaker": "ren",
+    "text": "朝は七時に起きます。"
+  },
+  "air-sunday": {
+    "speaker": "haru",
+    "text": "日曜日もですか。"
+  },
+  "air-no": {
+    "speaker": "ren",
+    "text": "日曜日は七時に起きません。"
+  },
+  "air-eight": {
+    "speaker": "ren",
+    "text": "八時に起きます。"
+  },
+  "air-friend": {
+    "speaker": "ren",
+    "text": "朝は七時に起きるよ。"
+  },
+  "air-same": {
+    "speaker": "ren",
+    "text": "はい、日曜日も七時です。"
+  },
+  "bell-like": {
+    "speaker": "haru",
+    "text": "このバンド、好きなんです。"
+  },
+  "bell-name": {
+    "speaker": "ren",
+    "text": "チェリーベルですか。"
+  },
+  "bell-day": {
+    "speaker": "haru",
+    "text": "はい。ライブはいつですか。"
+  },
+  "bell-date": {
+    "speaker": "ren",
+    "text": "ライブは十四日です。"
+  },
+  "bell-four": {
+    "speaker": "haru",
+    "text": "四日ですか。"
+  },
+  "bell-fri": {
+    "speaker": "ren",
+    "text": "いえ、十四日の金曜日です。"
+  },
+  "bell-time": {
+    "speaker": "haru",
+    "text": "何時からですか。"
+  },
+  "bell-half": {
+    "speaker": "ren",
+    "text": "午後七時半からです。"
+  },
+  "bell-friend": {
+    "speaker": "ren",
+    "text": "ライブは十四日だよ。"
+  },
+  "bell-other": {
+    "speaker": "haru",
+    "text": "次のライブは二十四日です。"
+  },
+  "ping-who": {
+    "speaker": "ren",
+    "text": "えみさん、田中です。"
+  },
+  "ping-show": {
+    "speaker": "ren",
+    "text": "金曜日にライブがあります。"
+  },
+  "ping-invite": {
+    "speaker": "ren",
+    "text": "一緒に行きませんか。"
+  },
+  "ping-yes": {
+    "speaker": "emi",
+    "text": "いいですね。行きましょう！"
+  },
+  "ping-where": {
+    "speaker": "emi",
+    "text": "どこで会いますか。"
+  },
+  "ping-gate": {
+    "speaker": "ren",
+    "text": "駅の前はどうですか。"
+  },
+  "ping-six": {
+    "speaker": "emi",
+    "text": "じゃあ、六時に会いましょう。"
+  },
+  "ping-friend": {
+    "speaker": "ren",
+    "text": "一緒に行かない？"
+  },
+  "ping-pause": {
+    "speaker": "emi",
+    "text": "うーん、金曜日はちょっと…。"
+  },
+  "slot-six": {
+    "speaker": "ren",
+    "text": "はるさん、六時に会いませんか。"
+  },
+  "slot-hmm": {
+    "speaker": "haru",
+    "text": "ええと、六時はちょっと…。"
+  },
+  "slot-work": {
+    "speaker": "haru",
+    "text": "六時半まで仕事です。"
+  },
+  "slot-oh": {
+    "speaker": "ren",
+    "text": "あ、そうですか。"
+  },
+  "slot-seven": {
+    "speaker": "ren",
+    "text": "じゃあ、七時はどうですか。"
+  },
+  "slot-fine": {
+    "speaker": "haru",
+    "text": "七時なら大丈夫です。"
+  },
+  "slot-meet": {
+    "speaker": "ren",
+    "text": "では、七時に駅の前で会いましょう。"
+  },
+  "slot-model": {
+    "speaker": "ren",
+    "text": "六時はちょっと…。七時はどうですか。"
+  },
+  "slot-friend": {
+    "speaker": "ren",
+    "text": "六時はちょっと…。七時はどう？"
+  },
+  "slot-early": {
+    "speaker": "haru",
+    "text": "六時で大丈夫です。"
+  },
+  "visit-ask": {
+    "speaker": "aki",
+    "text": "いつ博物館に行きますか。"
+  },
+  "visit-sat": {
+    "speaker": "ren",
+    "text": "土曜日の午後はどうですか。"
+  },
+  "visit-no": {
+    "speaker": "aki",
+    "text": "すみません、土曜日はちょっと…。"
+  },
+  "visit-sun": {
+    "speaker": "aki",
+    "text": "日曜日なら空いています。"
+  },
+  "visit-agree": {
+    "speaker": "ren",
+    "text": "では、日曜日の午後にしましょう。"
+  },
+  "visit-two": {
+    "speaker": "aki",
+    "text": "二時はどうですか。"
+  },
+  "visit-ok": {
+    "speaker": "ren",
+    "text": "はい、日曜日の午後二時ですね。"
+  },
+  "visit-door": {
+    "speaker": "ren",
+    "text": "博物館の入り口で会いましょう。"
+  },
+  "visit-friend": {
+    "speaker": "ren",
+    "text": "じゃあ、日曜の午後にしよう。"
+  },
+  "visit-late": {
+    "speaker": "aki",
+    "text": "四時はどうですか。"
+  },
+  "visit-close": {
+    "speaker": "ren",
+    "text": "四時に閉まります。二時はどうですか。"
+  },
   "bank-sketch": {
     "speaker": "ren",
     "text": "これ、湖の地図です。"

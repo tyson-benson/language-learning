@@ -55,5 +55,17 @@
   "river.route": "lessons/a-left-at-the-bridge/route.webp",
   "river.coast": "lessons/a-train-to-the-coast/coast.webp",
   "river.plan": "lessons/a-train-to-the-coast/plan.webp",
-  "river.board": "lessons/a-train-to-the-coast/board.webp"
+  "river.board": "lessons/a-train-to-the-coast/board.webp",
+  "plans.haru": "lessons/after-the-morning-show/haru.webp",
+  "plans.week": "lessons/after-the-morning-show/week.webp",
+  "plans.wall": "lessons/the-gig-poster/wall.webp",
+  "plans.poster": "lessons/the-gig-poster/poster.webp",
+  "plans.closing": "lessons/an-invitation-for-emi/closing.webp",
+  "plans.chat": "lessons/an-invitation-for-emi/chat.webp",
+  "plans.producer": "lessons/a-pause-on-the-line/producer.webp",
+  "plans.change": "lessons/a-pause-on-the-line/change.webp",
+  "plans.outside": "lessons/an-invitation-in-another-town/outside.webp",
+  "plans.hours": "lessons/an-invitation-in-another-town/hours.webp",
+  "plans.calendar": "lessons/an-invitation-in-another-town/calendar.webp",
+  "plans.dusk": "lessons/an-invitation-in-another-town/dusk.webp"
 }

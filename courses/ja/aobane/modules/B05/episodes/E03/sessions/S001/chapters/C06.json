@@ -1,0 +1,891 @@
+{
+  "id": "C06",
+  "topics": [
+    "softening",
+    "negatives",
+    "questions"
+  ],
+  "way": "B05-3",
+  "title": "A closer friend",
+  "summary": "Invite a friend, then make arrangements with Emi.",
+  "file": "06-company.mp3",
+  "duration": 49.1,
+  "audioRevision": "ffb3be9929cb",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Tom",
+      "text": "With a close friend you can keep the word for together and use the plain negative with a little lift. Listen for the rise that makes it a question."
+    },
+    {
+      "id": "Q002",
+      "at": 8.28,
+      "who": "Ren",
+      "text": "一緒に行かない？",
+      "reading": "Issho ni ikanai?",
+      "model": "ping-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            350
+          ],
+          [
+            350,
+            760
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            690
+          ],
+          [
+            924,
+            1300
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            696
+          ],
+          [
+            1010,
+            1410
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "い"
+        ],
+        [
+          177,
+          "っ"
+        ],
+        [
+          307,
+          "しょ"
+        ],
+        [
+          426,
+          "に"
+        ],
+        [
+          696,
+          null
+        ],
+        [
+          1010,
+          "い"
+        ],
+        [
+          1118,
+          "か"
+        ],
+        [
+          1226,
+          "な"
+        ],
+        [
+          1334,
+          "い"
+        ],
+        [
+          1410,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 9.46,
+      "who": "Ren",
+      "text": "一緒に行かない？",
+      "reading": "Issho ni ikanai?",
+      "model": "ping-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            350
+          ],
+          [
+            350,
+            760
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            690
+          ],
+          [
+            924,
+            1300
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            696
+          ],
+          [
+            1010,
+            1410
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "い"
+        ],
+        [
+          177,
+          "っ"
+        ],
+        [
+          307,
+          "しょ"
+        ],
+        [
+          426,
+          "に"
+        ],
+        [
+          696,
+          null
+        ],
+        [
+          1010,
+          "い"
+        ],
+        [
+          1118,
+          "か"
+        ],
+        [
+          1226,
+          "な"
+        ],
+        [
+          1334,
+          "い"
+        ],
+        [
+          1410,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q004",
+      "at": 10.64,
+      "who": "Your turn",
+      "text": "Invite a close friend."
+    },
+    {
+      "id": "Q005",
+      "at": 17.14,
+      "who": "Ren",
+      "text": "一緒に行かない？",
+      "reading": "Issho ni ikanai?",
+      "model": "ping-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            350
+          ],
+          [
+            350,
+            760
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            690
+          ],
+          [
+            924,
+            1300
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            696
+          ],
+          [
+            1010,
+            1410
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "い"
+        ],
+        [
+          177,
+          "っ"
+        ],
+        [
+          307,
+          "しょ"
+        ],
+        [
+          426,
+          "に"
+        ],
+        [
+          696,
+          null
+        ],
+        [
+          1010,
+          "い"
+        ],
+        [
+          1118,
+          "か"
+        ],
+        [
+          1226,
+          "な"
+        ],
+        [
+          1334,
+          "い"
+        ],
+        [
+          1410,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q006",
+      "at": 18.32,
+      "who": "Ellie",
+      "text": "You and Emi are still getting to know each other. Give her the polite invitation once more."
+    },
+    {
+      "id": "Q007",
+      "at": 23.55,
+      "who": "Your turn",
+      "text": "Invite Emi."
+    },
+    {
+      "id": "Q008",
+      "at": 30.05,
+      "who": "Ren",
+      "text": "一緒に行きませんか。",
+      "reading": "Issho ni ikimasen ka.",
+      "model": "ping-invite",
+      "timings": {
+        "natural": [
+          [
+            80,
+            480
+          ],
+          [
+            480,
+            900
+          ],
+          [
+            900,
+            1130
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            688
+          ],
+          [
+            901,
+            1398
+          ],
+          [
+            1398,
+            1560
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            799
+          ],
+          [
+            1011,
+            1578
+          ],
+          [
+            1578,
+            1760
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "い"
+        ],
+        [
+          201,
+          "っ"
+        ],
+        [
+          373,
+          "しょ"
+        ],
+        [
+          505,
+          "に"
+        ],
+        [
+          799,
+          null
+        ],
+        [
+          1011,
+          "い"
+        ],
+        [
+          1112,
+          "き"
+        ],
+        [
+          1213,
+          "ま"
+        ],
+        [
+          1315,
+          "せ"
+        ],
+        [
+          1446,
+          "ん"
+        ],
+        [
+          1578,
+          "か"
+        ],
+        [
+          1760,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q009",
+      "at": 31.6,
+      "who": "Tom",
+      "text": "She’d like to know where to meet. You know the front of the station from the market trip. Offer it as a suggestion."
+    },
+    {
+      "id": "Q010",
+      "at": 37.56,
+      "who": "Emi",
+      "text": "どこで会いますか。",
+      "reading": "Doko de aimasu ka.",
+      "model": "ping-where",
+      "timings": {
+        "natural": [
+          [
+            80,
+            430
+          ],
+          [
+            430,
+            540
+          ],
+          [
+            540,
+            960
+          ],
+          [
+            960,
+            1220
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            468
+          ],
+          [
+            468,
+            784
+          ],
+          [
+            886,
+            1335
+          ],
+          [
+            1335,
+            1590
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            487
+          ],
+          [
+            487,
+            841
+          ],
+          [
+            959,
+            1441
+          ],
+          [
+            1441,
+            1720
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "ど"
+        ],
+        [
+          316,
+          "こ"
+        ],
+        [
+          487,
+          "で"
+        ],
+        [
+          841,
+          null
+        ],
+        [
+          959,
+          "あ"
+        ],
+        [
+          1045,
+          "い"
+        ],
+        [
+          1152,
+          "ま"
+        ],
+        [
+          1281,
+          "す"
+        ],
+        [
+          1441,
+          "か"
+        ],
+        [
+          1720,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q011",
+      "at": 39.2,
+      "who": "Ren",
+      "text": "駅の前はどうですか。",
+      "reading": "Eki no mae wa dō desu ka.",
+      "model": "ping-gate",
+      "timings": {
+        "natural": [
+          [
+            80,
+            350
+          ],
+          [
+            350,
+            410
+          ],
+          [
+            410,
+            650
+          ],
+          [
+            650,
+            780
+          ],
+          [
+            780,
+            990
+          ],
+          [
+            990,
+            1260
+          ],
+          [
+            1260,
+            1510
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            321
+          ],
+          [
+            321,
+            475
+          ],
+          [
+            475,
+            695
+          ],
+          [
+            695,
+            1046
+          ],
+          [
+            1210,
+            1375
+          ],
+          [
+            1375,
+            1572
+          ],
+          [
+            1572,
+            1770
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            307
+          ],
+          [
+            307,
+            545
+          ],
+          [
+            545,
+            859
+          ],
+          [
+            859,
+            1281
+          ],
+          [
+            1497,
+            1670
+          ],
+          [
+            1670,
+            1909
+          ],
+          [
+            1909,
+            2060
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "え"
+        ],
+        [
+          188,
+          "き"
+        ],
+        [
+          307,
+          "の"
+        ],
+        [
+          545,
+          "ま"
+        ],
+        [
+          664,
+          "え"
+        ],
+        [
+          859,
+          "わ"
+        ],
+        [
+          1281,
+          null
+        ],
+        [
+          1497,
+          "ど"
+        ],
+        [
+          1573,
+          "う"
+        ],
+        [
+          1670,
+          "で"
+        ],
+        [
+          1811,
+          "す"
+        ],
+        [
+          1909,
+          "か"
+        ],
+        [
+          2060,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q012",
+      "at": 41.13,
+      "who": "Ellie",
+      "text": "Now hear Emi’s idea for a meeting time. Keep that separate from the time the band starts."
+    },
+    {
+      "id": "Q013",
+      "at": 46.65,
+      "who": "Emi",
+      "text": "じゃあ、六時に会いましょう。",
+      "reading": "Jā, rokuji ni aimashō.",
+      "model": "ping-six",
+      "timings": {
+        "natural": [
+          [
+            80,
+            580
+          ],
+          [
+            710,
+            1100
+          ],
+          [
+            1100,
+            1190
+          ],
+          [
+            1190,
+            1850
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            666
+          ],
+          [
+            790,
+            1117
+          ],
+          [
+            1117,
+            1218
+          ],
+          [
+            1218,
+            2210
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            746
+          ],
+          [
+            884,
+            1249
+          ],
+          [
+            1249,
+            1450
+          ],
+          [
+            1450,
+            2480
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "じゃ"
+        ],
+        [
+          356,
+          "あ"
+        ],
+        [
+          746,
+          null
+        ],
+        [
+          884,
+          "ろ"
+        ],
+        [
+          997,
+          "く"
+        ],
+        [
+          1123,
+          "じ"
+        ],
+        [
+          1249,
+          "に"
+        ],
+        [
+          1450,
+          "あ"
+        ],
+        [
+          1638,
+          "い"
+        ],
+        [
+          1801,
+          "ま"
+        ],
+        [
+          1952,
+          "しょ"
+        ],
+        [
+          2166,
+          "う"
+        ],
+        [
+          2480,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.studio",
+      "at": 0,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "plans.closing",
+      "at": 8.28,
+      "alt": "At closing time Emi smiles at a voice message on her phone beside a jar of strawberry jam."
+    },
+    {
+      "art": "station.studio",
+      "at": 18.32,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "plans.closing",
+      "at": 23.55,
+      "alt": "At closing time Emi smiles at a voice message on her phone beside a jar of strawberry jam."
+    },
+    {
+      "art": "station.studio",
+      "at": 31.6,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "plans.chat",
+      "at": 37.56,
+      "alt": "Friday the fourteenth. Tanaka suggests the front of the station. Emi replies 六時に会いましょう。"
+    },
+    {
+      "art": "station.studio",
+      "at": 41.13,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "plans.chat",
+      "at": 46.65,
+      "alt": "Friday the fourteenth. Tanaka suggests the front of the station. Emi replies 六時に会いましょう。"
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "06-company-clear.mp3",
+      "duration": 53.54,
+      "audioRevision": "d44e8e0f0ffd",
+      "at": [
+        0.16,
+        8.28,
+        10.2,
+        12.12,
+        18.62,
+        20.54,
+        25.77,
+        32.27,
+        34.45,
+        40.41,
+        42.62,
+        45.01,
+        50.53
+      ]
+    },
+    "practice": {
+      "file": "06-company-practice.mp3",
+      "duration": 55.46,
+      "audioRevision": "eea6873f6167",
+      "at": [
+        0.16,
+        8.28,
+        10.41,
+        12.54,
+        19.04,
+        21.17,
+        26.4,
+        32.9,
+        35.38,
+        41.34,
+        43.78,
+        46.56,
+        52.08
+      ]
+    },
+    "guided": {
+      "file": "06-company-guided.mp3",
+      "duration": 51.92,
+      "audioRevision": "a8eb3773bbb9",
+      "at": [
+        0.16,
+        8.28,
+        10.2,
+        12.33,
+        18.83,
+        20.01,
+        25.24,
+        31.74,
+        33.29,
+        39.25,
+        41.46,
+        43.39,
+        48.91
+      ],
+      "takes": [
+        "clear",
+        "practice",
+        "natural",
+        "natural",
+        "clear",
+        "natural",
+        "clear"
+      ]
+    }
+  }
+}

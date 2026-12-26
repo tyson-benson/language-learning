@@ -1,0 +1,916 @@
+{
+  "id": "C06",
+  "topics": [
+    "hours",
+    "softening",
+    "fillers"
+  ],
+  "way": "B05-5",
+  "title": "Deciding together",
+  "summary": "Compare making a decision with making a suggestion.",
+  "file": "06-company.mp3",
+  "duration": 53.0,
+  "audioRevision": "fa4ce670e272",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "Four is closing time. Two gives you a visit before the doors shut. Go back to the moment you decided which afternoon to choose."
+    },
+    {
+      "id": "Q002",
+      "at": 8.34,
+      "who": "Ren",
+      "text": "では、日曜日の午後にしましょう。",
+      "reading": "Dewa, nichiyōbi no gogo ni shimashō.",
+      "model": "visit-agree",
+      "timings": {
+        "natural": [
+          [
+            80,
+            530
+          ],
+          [
+            660,
+            1200
+          ],
+          [
+            1200,
+            1310
+          ],
+          [
+            1310,
+            1480
+          ],
+          [
+            1480,
+            1580
+          ],
+          [
+            1580,
+            2040
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            550
+          ],
+          [
+            713,
+            1285
+          ],
+          [
+            1285,
+            1387
+          ],
+          [
+            1387,
+            1581
+          ],
+          [
+            1581,
+            1694
+          ],
+          [
+            1694,
+            2480
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            585
+          ],
+          [
+            746,
+            1368
+          ],
+          [
+            1368,
+            1519
+          ],
+          [
+            1519,
+            1873
+          ],
+          [
+            1873,
+            1980
+          ],
+          [
+            1980,
+            2850
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "で"
+        ],
+        [
+          177,
+          "わ"
+        ],
+        [
+          585,
+          null
+        ],
+        [
+          746,
+          "に"
+        ],
+        [
+          896,
+          "ち"
+        ],
+        [
+          1003,
+          "よ"
+        ],
+        [
+          1154,
+          "う"
+        ],
+        [
+          1261,
+          "び"
+        ],
+        [
+          1368,
+          "の"
+        ],
+        [
+          1519,
+          "ご"
+        ],
+        [
+          1733,
+          "ご"
+        ],
+        [
+          1873,
+          "に"
+        ],
+        [
+          1980,
+          "し"
+        ],
+        [
+          2388,
+          "ま"
+        ],
+        [
+          2506,
+          "しょ"
+        ],
+        [
+          2646,
+          "う"
+        ],
+        [
+          2850,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 10.8,
+      "who": "Tom",
+      "text": "This ending settles a choice together. Now hear it with a close friend. The opening softens, the day gets shorter, and the ending changes."
+    },
+    {
+      "id": "Q004",
+      "at": 19.31,
+      "who": "Ren",
+      "text": "じゃあ、日曜の午後にしよう。",
+      "reading": "Jā, nichiyō no gogo ni shiyō.",
+      "model": "visit-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            550
+          ],
+          [
+            630,
+            1030
+          ],
+          [
+            1030,
+            1140
+          ],
+          [
+            1140,
+            1420
+          ],
+          [
+            1420,
+            1480
+          ],
+          [
+            1480,
+            1740
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            569
+          ],
+          [
+            645,
+            1146
+          ],
+          [
+            1146,
+            1331
+          ],
+          [
+            1331,
+            1570
+          ],
+          [
+            1570,
+            1668
+          ],
+          [
+            1668,
+            2070
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            573
+          ],
+          [
+            686,
+            1178
+          ],
+          [
+            1178,
+            1414
+          ],
+          [
+            1548,
+            1845
+          ],
+          [
+            1845,
+            1999
+          ],
+          [
+            2092,
+            2420
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "じゃ"
+        ],
+        [
+          296,
+          "あ"
+        ],
+        [
+          573,
+          null
+        ],
+        [
+          686,
+          "に"
+        ],
+        [
+          839,
+          "ち"
+        ],
+        [
+          942,
+          "よ"
+        ],
+        [
+          1065,
+          "う"
+        ],
+        [
+          1178,
+          "の"
+        ],
+        [
+          1414,
+          null
+        ],
+        [
+          1548,
+          "ご"
+        ],
+        [
+          1702,
+          "ご"
+        ],
+        [
+          1845,
+          "に"
+        ],
+        [
+          2092,
+          "し"
+        ],
+        [
+          2215,
+          "よ"
+        ],
+        [
+          2328,
+          "う"
+        ],
+        [
+          2420,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 21.47,
+      "who": "Ren",
+      "text": "じゃあ、日曜の午後にしよう。",
+      "reading": "Jā, nichiyō no gogo ni shiyō.",
+      "model": "visit-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            550
+          ],
+          [
+            630,
+            1030
+          ],
+          [
+            1030,
+            1140
+          ],
+          [
+            1140,
+            1420
+          ],
+          [
+            1420,
+            1480
+          ],
+          [
+            1480,
+            1740
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            569
+          ],
+          [
+            645,
+            1146
+          ],
+          [
+            1146,
+            1331
+          ],
+          [
+            1331,
+            1570
+          ],
+          [
+            1570,
+            1668
+          ],
+          [
+            1668,
+            2070
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            573
+          ],
+          [
+            686,
+            1178
+          ],
+          [
+            1178,
+            1414
+          ],
+          [
+            1548,
+            1845
+          ],
+          [
+            1845,
+            1999
+          ],
+          [
+            2092,
+            2420
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "じゃ"
+        ],
+        [
+          296,
+          "あ"
+        ],
+        [
+          573,
+          null
+        ],
+        [
+          686,
+          "に"
+        ],
+        [
+          839,
+          "ち"
+        ],
+        [
+          942,
+          "よ"
+        ],
+        [
+          1065,
+          "う"
+        ],
+        [
+          1178,
+          "の"
+        ],
+        [
+          1414,
+          null
+        ],
+        [
+          1548,
+          "ご"
+        ],
+        [
+          1702,
+          "ご"
+        ],
+        [
+          1845,
+          "に"
+        ],
+        [
+          2092,
+          "し"
+        ],
+        [
+          2215,
+          "よ"
+        ],
+        [
+          2328,
+          "う"
+        ],
+        [
+          2420,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q006",
+      "at": 23.63,
+      "who": "Your turn",
+      "text": "Settle on the same afternoon with a friend."
+    },
+    {
+      "id": "Q007",
+      "at": 32.63,
+      "who": "Ren",
+      "text": "じゃあ、日曜の午後にしよう。",
+      "reading": "Jā, nichiyō no gogo ni shiyō.",
+      "model": "visit-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            550
+          ],
+          [
+            630,
+            1030
+          ],
+          [
+            1030,
+            1140
+          ],
+          [
+            1140,
+            1420
+          ],
+          [
+            1420,
+            1480
+          ],
+          [
+            1480,
+            1740
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            569
+          ],
+          [
+            645,
+            1146
+          ],
+          [
+            1146,
+            1331
+          ],
+          [
+            1331,
+            1570
+          ],
+          [
+            1570,
+            1668
+          ],
+          [
+            1668,
+            2070
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            573
+          ],
+          [
+            686,
+            1178
+          ],
+          [
+            1178,
+            1414
+          ],
+          [
+            1548,
+            1845
+          ],
+          [
+            1845,
+            1999
+          ],
+          [
+            2092,
+            2420
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "じゃ"
+        ],
+        [
+          296,
+          "あ"
+        ],
+        [
+          573,
+          null
+        ],
+        [
+          686,
+          "に"
+        ],
+        [
+          839,
+          "ち"
+        ],
+        [
+          942,
+          "よ"
+        ],
+        [
+          1065,
+          "う"
+        ],
+        [
+          1178,
+          "の"
+        ],
+        [
+          1414,
+          null
+        ],
+        [
+          1548,
+          "ご"
+        ],
+        [
+          1702,
+          "ご"
+        ],
+        [
+          1845,
+          "に"
+        ],
+        [
+          2092,
+          "し"
+        ],
+        [
+          2215,
+          "よ"
+        ],
+        [
+          2328,
+          "う"
+        ],
+        [
+          2420,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q008",
+      "at": 34.79,
+      "who": "Ellie",
+      "text": "You can hear a long vowel at the end of both versions. Give it time, even when you switch back to the polite one."
+    },
+    {
+      "id": "Q009",
+      "at": 41.36,
+      "who": "Your turn",
+      "text": "Agree with your new companion."
+    },
+    {
+      "id": "Q010",
+      "at": 50.36,
+      "who": "Ren",
+      "text": "では、日曜日の午後にしましょう。",
+      "reading": "Dewa, nichiyōbi no gogo ni shimashō.",
+      "model": "visit-agree",
+      "timings": {
+        "natural": [
+          [
+            80,
+            530
+          ],
+          [
+            660,
+            1200
+          ],
+          [
+            1200,
+            1310
+          ],
+          [
+            1310,
+            1480
+          ],
+          [
+            1480,
+            1580
+          ],
+          [
+            1580,
+            2040
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            550
+          ],
+          [
+            713,
+            1285
+          ],
+          [
+            1285,
+            1387
+          ],
+          [
+            1387,
+            1581
+          ],
+          [
+            1581,
+            1694
+          ],
+          [
+            1694,
+            2480
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            585
+          ],
+          [
+            746,
+            1368
+          ],
+          [
+            1368,
+            1519
+          ],
+          [
+            1519,
+            1873
+          ],
+          [
+            1873,
+            1980
+          ],
+          [
+            1980,
+            2850
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "で"
+        ],
+        [
+          177,
+          "わ"
+        ],
+        [
+          585,
+          null
+        ],
+        [
+          746,
+          "に"
+        ],
+        [
+          896,
+          "ち"
+        ],
+        [
+          1003,
+          "よ"
+        ],
+        [
+          1154,
+          "う"
+        ],
+        [
+          1261,
+          "び"
+        ],
+        [
+          1368,
+          "の"
+        ],
+        [
+          1519,
+          "ご"
+        ],
+        [
+          1733,
+          "ご"
+        ],
+        [
+          1873,
+          "に"
+        ],
+        [
+          1980,
+          "し"
+        ],
+        [
+          2388,
+          "ま"
+        ],
+        [
+          2506,
+          "しょ"
+        ],
+        [
+          2646,
+          "う"
+        ],
+        [
+          2850,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "plans.hours",
+      "at": 0,
+      "alt": "博物館. Saturday and Sunday from 10 a.m. until 4 p.m. An arrow points to the entrance."
+    },
+    {
+      "art": "plans.calendar",
+      "at": 8.34,
+      "alt": "Tanaka’s weekend. Both mornings are booked. Free from one until four both afternoons."
+    },
+    {
+      "art": "station.studio",
+      "at": 10.8,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "plans.calendar",
+      "at": 19.31,
+      "alt": "Tanaka’s weekend. Both mornings are booked. Free from one until four both afternoons."
+    },
+    {
+      "art": "station.studio",
+      "at": 34.79,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "plans.calendar",
+      "at": 41.36,
+      "alt": "Tanaka’s weekend. Both mornings are booked. Free from one until four both afternoons."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "06-company-clear.mp3",
+      "duration": 55.87,
+      "audioRevision": "45cbc28d35b1",
+      "at": [
+        0.16,
+        8.34,
+        11.44,
+        19.95,
+        22.64,
+        25.33,
+        34.33,
+        37.02,
+        43.59,
+        52.59
+      ]
+    },
+    "practice": {
+      "file": "06-company-practice.mp3",
+      "duration": 58.16,
+      "audioRevision": "ef61d95c8110",
+      "at": [
+        0.16,
+        8.34,
+        11.91,
+        20.42,
+        23.56,
+        26.7,
+        35.7,
+        38.84,
+        45.41,
+        54.41
+      ]
+    },
+    "guided": {
+      "file": "06-company-guided.mp3",
+      "duration": 55.15,
+      "audioRevision": "9486d68df815",
+      "at": [
+        0.16,
+        8.34,
+        11.44,
+        19.95,
+        23.09,
+        25.78,
+        34.78,
+        36.94,
+        43.51,
+        52.51
+      ],
+      "takes": [
+        "clear",
+        "practice",
+        "clear",
+        "natural",
+        "natural"
+      ]
+    }
+  }
+}

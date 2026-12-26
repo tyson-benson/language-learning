@@ -1,0 +1,50 @@
+{
+  "id": "C01",
+  "topics": [
+    "routines",
+    "weekdays"
+  ],
+  "way": "B05-1",
+  "title": "Two familiar voices",
+  "summary": "Recognise the voice on the radio and listen for two routines.",
+  "file": "01-opening.mp3",
+  "duration": 25.45,
+  "audioRevision": "b115213b2307",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "The strawberries made it back across the bridge. You put them on a table at Emi’s café, just as she turns up the radio. I’m Ellie."
+    },
+    {
+      "id": "Q002",
+      "at": 8.15,
+      "who": "Tom",
+      "text": "And I’m Tom. It’s a repeat of the morning show. Remember the man who interviewed Ren at the station? He’s on the radio, and he’s just walked in."
+    },
+    {
+      "id": "Q003",
+      "at": 16.24,
+      "who": "Ellie",
+      "text": "Haru is speaking for himself. Ren will take your part as Tanaka. Who gets up first on weekdays? And listen for the change on Sunday."
+    }
+  ],
+  "slides": [
+    {
+      "art": "plans.haru",
+      "at": 0,
+      "alt": "Haru sits across the café table in his round glasses and headphones. The strawberries, radio and microphone are beside him."
+    },
+    {
+      "art": "station.studio",
+      "at": 8.15,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "plans.week",
+      "at": 16.24,
+      "alt": "Haru’s morning show. Monday to Friday from 7 to 9 a.m. No live morning show on Saturday or Sunday."
+    }
+  ]
+}

@@ -1,0 +1,832 @@
+{
+  "id": "C06",
+  "topics": [
+    "weekdays",
+    "hours",
+    "negatives"
+  ],
+  "way": "B05-1",
+  "title": "Who’s making breakfast?",
+  "summary": "Compare a housemate’s question with a radio interview.",
+  "file": "06-company.mp3",
+  "duration": 44.1,
+  "audioRevision": "62b11ea5bd8f",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "Haru’s making a programme about local mornings. You’ve only just sat down with him, so you use a polite ending."
+    },
+    {
+      "id": "Q002",
+      "at": 6.69,
+      "who": "Ren",
+      "text": "朝は七時に起きます。",
+      "reading": "Asa wa shichiji ni okimasu.",
+      "model": "air-seven",
+      "timings": {
+        "natural": [
+          [
+            80,
+            320
+          ],
+          [
+            320,
+            590
+          ],
+          [
+            590,
+            970
+          ],
+          [
+            970,
+            1130
+          ],
+          [
+            1130,
+            1620
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            316
+          ],
+          [
+            316,
+            656
+          ],
+          [
+            779,
+            1201
+          ],
+          [
+            1201,
+            1345
+          ],
+          [
+            1345,
+            1910
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            312
+          ],
+          [
+            312,
+            685
+          ],
+          [
+            937,
+            1501
+          ],
+          [
+            1501,
+            1713
+          ],
+          [
+            1955,
+            2590
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "あ"
+        ],
+        [
+          171,
+          "さ"
+        ],
+        [
+          312,
+          "わ"
+        ],
+        [
+          685,
+          null
+        ],
+        [
+          937,
+          "し"
+        ],
+        [
+          1098,
+          "ち"
+        ],
+        [
+          1249,
+          "じ"
+        ],
+        [
+          1501,
+          "に"
+        ],
+        [
+          1713,
+          null
+        ],
+        [
+          1955,
+          "お"
+        ],
+        [
+          2086,
+          "き"
+        ],
+        [
+          2197,
+          "ま"
+        ],
+        [
+          2368,
+          "す"
+        ],
+        [
+          2590,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 8.73,
+      "who": "Tom",
+      "text": "Now your housemate is deciding when to put the kettle on. Keep the hour. Let the verb end in its plain form and add a little sound to share the news."
+    },
+    {
+      "id": "Q004",
+      "at": 17.38,
+      "who": "Ren",
+      "text": "朝は七時に起きるよ。",
+      "reading": "Asa wa shichiji ni okiru yo.",
+      "model": "air-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            300
+          ],
+          [
+            300,
+            550
+          ],
+          [
+            550,
+            920
+          ],
+          [
+            920,
+            1060
+          ],
+          [
+            1060,
+            1320
+          ],
+          [
+            1320,
+            1530
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            340
+          ],
+          [
+            340,
+            612
+          ],
+          [
+            695,
+            1168
+          ],
+          [
+            1168,
+            1298
+          ],
+          [
+            1298,
+            1617
+          ],
+          [
+            1617,
+            1830
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            356
+          ],
+          [
+            356,
+            669
+          ],
+          [
+            769,
+            1296
+          ],
+          [
+            1296,
+            1534
+          ],
+          [
+            1534,
+            1872
+          ],
+          [
+            1872,
+            2060
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "あ"
+        ],
+        [
+          180,
+          "さ"
+        ],
+        [
+          356,
+          "わ"
+        ],
+        [
+          669,
+          null
+        ],
+        [
+          769,
+          "し"
+        ],
+        [
+          982,
+          "ち"
+        ],
+        [
+          1095,
+          "じ"
+        ],
+        [
+          1296,
+          "に"
+        ],
+        [
+          1534,
+          "お"
+        ],
+        [
+          1634,
+          "き"
+        ],
+        [
+          1734,
+          "る"
+        ],
+        [
+          1872,
+          "よ"
+        ],
+        [
+          2060,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 19.33,
+      "who": "Ren",
+      "text": "朝は七時に起きるよ。",
+      "reading": "Asa wa shichiji ni okiru yo.",
+      "model": "air-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            300
+          ],
+          [
+            300,
+            550
+          ],
+          [
+            550,
+            920
+          ],
+          [
+            920,
+            1060
+          ],
+          [
+            1060,
+            1320
+          ],
+          [
+            1320,
+            1530
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            340
+          ],
+          [
+            340,
+            612
+          ],
+          [
+            695,
+            1168
+          ],
+          [
+            1168,
+            1298
+          ],
+          [
+            1298,
+            1617
+          ],
+          [
+            1617,
+            1830
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            356
+          ],
+          [
+            356,
+            669
+          ],
+          [
+            769,
+            1296
+          ],
+          [
+            1296,
+            1534
+          ],
+          [
+            1534,
+            1872
+          ],
+          [
+            1872,
+            2060
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "あ"
+        ],
+        [
+          180,
+          "さ"
+        ],
+        [
+          356,
+          "わ"
+        ],
+        [
+          669,
+          null
+        ],
+        [
+          769,
+          "し"
+        ],
+        [
+          982,
+          "ち"
+        ],
+        [
+          1095,
+          "じ"
+        ],
+        [
+          1296,
+          "に"
+        ],
+        [
+          1534,
+          "お"
+        ],
+        [
+          1634,
+          "き"
+        ],
+        [
+          1734,
+          "る"
+        ],
+        [
+          1872,
+          "よ"
+        ],
+        [
+          2060,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q006",
+      "at": 21.28,
+      "who": "Your turn",
+      "text": "Tell your housemate you get up at seven."
+    },
+    {
+      "id": "Q007",
+      "at": 27.78,
+      "who": "Ren",
+      "text": "朝は七時に起きるよ。",
+      "reading": "Asa wa shichiji ni okiru yo.",
+      "model": "air-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            300
+          ],
+          [
+            300,
+            550
+          ],
+          [
+            550,
+            920
+          ],
+          [
+            920,
+            1060
+          ],
+          [
+            1060,
+            1320
+          ],
+          [
+            1320,
+            1530
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            340
+          ],
+          [
+            340,
+            612
+          ],
+          [
+            695,
+            1168
+          ],
+          [
+            1168,
+            1298
+          ],
+          [
+            1298,
+            1617
+          ],
+          [
+            1617,
+            1830
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            356
+          ],
+          [
+            356,
+            669
+          ],
+          [
+            769,
+            1296
+          ],
+          [
+            1296,
+            1534
+          ],
+          [
+            1534,
+            1872
+          ],
+          [
+            1872,
+            2060
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "あ"
+        ],
+        [
+          180,
+          "さ"
+        ],
+        [
+          356,
+          "わ"
+        ],
+        [
+          669,
+          null
+        ],
+        [
+          769,
+          "し"
+        ],
+        [
+          982,
+          "ち"
+        ],
+        [
+          1095,
+          "じ"
+        ],
+        [
+          1296,
+          "に"
+        ],
+        [
+          1534,
+          "お"
+        ],
+        [
+          1634,
+          "き"
+        ],
+        [
+          1734,
+          "る"
+        ],
+        [
+          1872,
+          "よ"
+        ],
+        [
+          2060,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q008",
+      "at": 29.73,
+      "who": "Ellie",
+      "text": "Back at the café, the microphone is on the table. Give Haru the same information politely."
+    },
+    {
+      "id": "Q009",
+      "at": 35.38,
+      "who": "Your turn",
+      "text": "Answer Haru for the programme."
+    },
+    {
+      "id": "Q010",
+      "at": 41.88,
+      "who": "Ren",
+      "text": "朝は七時に起きます。",
+      "reading": "Asa wa shichiji ni okimasu.",
+      "model": "air-seven",
+      "timings": {
+        "natural": [
+          [
+            80,
+            320
+          ],
+          [
+            320,
+            590
+          ],
+          [
+            590,
+            970
+          ],
+          [
+            970,
+            1130
+          ],
+          [
+            1130,
+            1620
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            316
+          ],
+          [
+            316,
+            656
+          ],
+          [
+            779,
+            1201
+          ],
+          [
+            1201,
+            1345
+          ],
+          [
+            1345,
+            1910
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            312
+          ],
+          [
+            312,
+            685
+          ],
+          [
+            937,
+            1501
+          ],
+          [
+            1501,
+            1713
+          ],
+          [
+            1955,
+            2590
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "あ"
+        ],
+        [
+          171,
+          "さ"
+        ],
+        [
+          312,
+          "わ"
+        ],
+        [
+          685,
+          null
+        ],
+        [
+          937,
+          "し"
+        ],
+        [
+          1098,
+          "ち"
+        ],
+        [
+          1249,
+          "じ"
+        ],
+        [
+          1501,
+          "に"
+        ],
+        [
+          1713,
+          null
+        ],
+        [
+          1955,
+          "お"
+        ],
+        [
+          2086,
+          "き"
+        ],
+        [
+          2197,
+          "ま"
+        ],
+        [
+          2368,
+          "す"
+        ],
+        [
+          2590,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.studio",
+      "at": 0,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "plans.haru",
+      "at": 6.69,
+      "alt": "Haru sits across the café table in his round glasses and headphones. The strawberries, radio and microphone are beside him."
+    },
+    {
+      "art": "station.studio",
+      "at": 8.73,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "plans.haru",
+      "at": 17.38,
+      "alt": "Haru sits across the café table in his round glasses and headphones. The strawberries, radio and microphone are beside him."
+    },
+    {
+      "art": "station.studio",
+      "at": 29.73,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "plans.haru",
+      "at": 35.38,
+      "alt": "Haru sits across the café table in his round glasses and headphones. The strawberries, radio and microphone are beside him."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "06-company-clear.mp3",
+      "duration": 46.58,
+      "audioRevision": "4d3796403db9",
+      "at": [
+        0.16,
+        6.69,
+        9.22,
+        17.87,
+        20.32,
+        22.77,
+        29.27,
+        31.72,
+        37.37,
+        43.87
+      ]
+    },
+    "practice": {
+      "file": "06-company-practice.mp3",
+      "duration": 49.13,
+      "audioRevision": "6d51fc525621",
+      "at": [
+        0.16,
+        6.69,
+        10.0,
+        18.65,
+        21.43,
+        24.21,
+        30.71,
+        33.49,
+        39.14,
+        45.64
+      ]
+    },
+    "guided": {
+      "file": "06-company-guided.mp3",
+      "duration": 45.43,
+      "audioRevision": "103065302d53",
+      "at": [
+        0.16,
+        6.69,
+        8.73,
+        17.38,
+        19.83,
+        22.61,
+        29.11,
+        31.06,
+        36.71,
+        43.21
+      ],
+      "takes": [
+        "natural",
+        "clear",
+        "practice",
+        "natural",
+        "natural"
+      ]
+    }
+  }
+}

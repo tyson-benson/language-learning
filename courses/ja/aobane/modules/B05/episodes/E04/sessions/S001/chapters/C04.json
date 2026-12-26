@@ -1,0 +1,735 @@
+{
+  "id": "C04",
+  "topics": [
+    "fillers",
+    "softening",
+    "invitations"
+  ],
+  "way": "B05-4",
+  "title": "Leave space",
+  "summary": "Recognise a soft refusal and let Haru finish.",
+  "file": "04-wait.mp3",
+  "duration": 56.38,
+  "audioRevision": "f724073e7ec5",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "Yesterday you invited someone to go with you. Keep that polite invitation ending. Change the action to meeting and put six before it."
+    },
+    {
+      "id": "Q002",
+      "at": 9.18,
+      "who": "Ren",
+      "text": "はるさん、六時に会いませんか。",
+      "reading": "Haru-san, rokuji ni aimasen ka.",
+      "model": "slot-six",
+      "timings": {
+        "natural": [
+          [
+            80,
+            300
+          ],
+          [
+            300,
+            620
+          ],
+          [
+            960,
+            1380
+          ],
+          [
+            1380,
+            1500
+          ],
+          [
+            1500,
+            2110
+          ],
+          [
+            2110,
+            2360
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            314
+          ],
+          [
+            314,
+            644
+          ],
+          [
+            1090,
+            1494
+          ],
+          [
+            1494,
+            1888
+          ],
+          [
+            2047,
+            2547
+          ],
+          [
+            2547,
+            2770
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            346
+          ],
+          [
+            346,
+            767
+          ],
+          [
+            1210,
+            1753
+          ],
+          [
+            1753,
+            2141
+          ],
+          [
+            2374,
+            2994
+          ],
+          [
+            2994,
+            3260
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "は"
+        ],
+        [
+          180,
+          "る"
+        ],
+        [
+          346,
+          "さ"
+        ],
+        [
+          512,
+          "ん"
+        ],
+        [
+          767,
+          null
+        ],
+        [
+          1210,
+          "ろ"
+        ],
+        [
+          1443,
+          "く"
+        ],
+        [
+          1543,
+          "じ"
+        ],
+        [
+          1753,
+          "に"
+        ],
+        [
+          2141,
+          null
+        ],
+        [
+          2374,
+          "あ"
+        ],
+        [
+          2518,
+          "い"
+        ],
+        [
+          2628,
+          "ま"
+        ],
+        [
+          2728,
+          "せ"
+        ],
+        [
+          2883,
+          "ん"
+        ],
+        [
+          2994,
+          "か"
+        ],
+        [
+          3260,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 11.96,
+      "who": "Tom",
+      "text": "Wait for Haru. There’s a sound to buy time, then he repeats the hour and his voice trails off. Listen twice."
+    },
+    {
+      "id": "Q004",
+      "at": 19.66,
+      "who": "Haru",
+      "text": "ええと、六時はちょっと…。",
+      "reading": "Ēto, rokuji wa chotto…",
+      "model": "slot-hmm",
+      "timings": {
+        "natural": [
+          [
+            80,
+            1260
+          ],
+          [
+            1310,
+            1920
+          ],
+          [
+            1920,
+            2150
+          ],
+          [
+            2150,
+            3090
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            1257
+          ],
+          [
+            1541,
+            2293
+          ],
+          [
+            2293,
+            2762
+          ],
+          [
+            2947,
+            3710
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1539
+          ],
+          [
+            1641,
+            2550
+          ],
+          [
+            2550,
+            3037
+          ],
+          [
+            3241,
+            4150
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "え"
+        ],
+        [
+          336,
+          "え"
+        ],
+        [
+          733,
+          "と"
+        ],
+        [
+          1539,
+          null
+        ],
+        [
+          1641,
+          "ろ"
+        ],
+        [
+          1923,
+          "く"
+        ],
+        [
+          2256,
+          "じ"
+        ],
+        [
+          2550,
+          "わ"
+        ],
+        [
+          3037,
+          null
+        ],
+        [
+          3241,
+          "ちょ"
+        ],
+        [
+          3459,
+          "っ"
+        ],
+        [
+          3715,
+          "と"
+        ],
+        [
+          4150,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 23.17,
+      "who": "Haru",
+      "text": "ええと、六時はちょっと…。",
+      "reading": "Ēto, rokuji wa chotto…",
+      "model": "slot-hmm",
+      "timings": {
+        "natural": [
+          [
+            80,
+            1260
+          ],
+          [
+            1310,
+            1920
+          ],
+          [
+            1920,
+            2150
+          ],
+          [
+            2150,
+            3090
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            1257
+          ],
+          [
+            1541,
+            2293
+          ],
+          [
+            2293,
+            2762
+          ],
+          [
+            2947,
+            3710
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1539
+          ],
+          [
+            1641,
+            2550
+          ],
+          [
+            2550,
+            3037
+          ],
+          [
+            3241,
+            4150
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "え"
+        ],
+        [
+          336,
+          "え"
+        ],
+        [
+          733,
+          "と"
+        ],
+        [
+          1539,
+          null
+        ],
+        [
+          1641,
+          "ろ"
+        ],
+        [
+          1923,
+          "く"
+        ],
+        [
+          2256,
+          "じ"
+        ],
+        [
+          2550,
+          "わ"
+        ],
+        [
+          3037,
+          null
+        ],
+        [
+          3241,
+          "ちょ"
+        ],
+        [
+          3459,
+          "っ"
+        ],
+        [
+          3715,
+          "と"
+        ],
+        [
+          4150,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q006",
+      "at": 26.68,
+      "who": "Ellie",
+      "text": "By itself, that last word can simply mean a little. Here the hesitation and the unfinished thought are clues. Give him a moment."
+    },
+    {
+      "id": "Q007",
+      "at": 35.65,
+      "who": "Haru",
+      "text": "六時半まで仕事です。",
+      "reading": "Rokuji han made shigoto desu.",
+      "model": "slot-work",
+      "timings": {
+        "natural": [
+          [
+            80,
+            430
+          ],
+          [
+            430,
+            620
+          ],
+          [
+            620,
+            830
+          ],
+          [
+            830,
+            1100
+          ],
+          [
+            1100,
+            1490
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            428
+          ],
+          [
+            428,
+            633
+          ],
+          [
+            633,
+            1073
+          ],
+          [
+            1134,
+            1441
+          ],
+          [
+            1441,
+            1820
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            453
+          ],
+          [
+            453,
+            762
+          ],
+          [
+            762,
+            1124
+          ],
+          [
+            1273,
+            1635
+          ],
+          [
+            1635,
+            2050
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "ろ"
+        ],
+        [
+          240,
+          "く"
+        ],
+        [
+          304,
+          "じ"
+        ],
+        [
+          453,
+          "は"
+        ],
+        [
+          591,
+          "ん"
+        ],
+        [
+          762,
+          "ま"
+        ],
+        [
+          879,
+          "で"
+        ],
+        [
+          1124,
+          null
+        ],
+        [
+          1273,
+          "し"
+        ],
+        [
+          1454,
+          "ご"
+        ],
+        [
+          1539,
+          "と"
+        ],
+        [
+          1635,
+          "で"
+        ],
+        [
+          1762,
+          "す"
+        ],
+        [
+          2050,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q008",
+      "at": 37.56,
+      "who": "Tom",
+      "text": "Until half past six. Remember riding as far as the station? That same little word now marks an end in time. Show you’ve heard him before offering anything else."
+    },
+    {
+      "id": "Q009",
+      "at": 47.92,
+      "who": "Your turn",
+      "text": "Acknowledge the problem."
+    },
+    {
+      "id": "Q010",
+      "at": 54.42,
+      "who": "Ren",
+      "text": "あ、そうですか。",
+      "reading": "A, sō desu ka.",
+      "model": "slot-oh",
+      "timings": {
+        "natural": [
+          [
+            80,
+            370
+          ],
+          [
+            370,
+            690
+          ],
+          [
+            690,
+            1050
+          ],
+          [
+            1050,
+            1360
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            429
+          ],
+          [
+            429,
+            791
+          ],
+          [
+            791,
+            1103
+          ],
+          [
+            1103,
+            1540
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            460
+          ],
+          [
+            460,
+            852
+          ],
+          [
+            852,
+            1194
+          ],
+          [
+            1194,
+            1650
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "あ"
+        ],
+        [
+          460,
+          "そ"
+        ],
+        [
+          713,
+          "う"
+        ],
+        [
+          852,
+          "で"
+        ],
+        [
+          1004,
+          "す"
+        ],
+        [
+          1194,
+          "か"
+        ],
+        [
+          1650,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "plans.producer",
+      "at": 0,
+      "alt": "Haru looks down at his open notebook and phone by the studio microphone."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "04-wait-clear.mp3",
+      "duration": 59.54,
+      "audioRevision": "c9419a3dfb1f",
+      "at": [
+        0.16,
+        9.18,
+        12.57,
+        20.27,
+        24.6,
+        28.93,
+        37.9,
+        40.34,
+        50.7,
+        57.2
+      ]
+    },
+    "practice": {
+      "file": "04-wait-practice.mp3",
+      "duration": 61.75,
+      "audioRevision": "e8f247df8dbc",
+      "at": [
+        0.16,
+        9.18,
+        13.16,
+        20.86,
+        25.73,
+        30.6,
+        39.57,
+        42.34,
+        52.7,
+        59.2
+      ]
+    },
+    "guided": {
+      "file": "04-wait-guided.mp3",
+      "duration": 58.88,
+      "audioRevision": "ecb6d7942b21",
+      "at": [
+        0.16,
+        9.18,
+        12.57,
+        20.27,
+        23.78,
+        28.65,
+        37.62,
+        40.06,
+        50.42,
+        56.92
+      ],
+      "takes": [
+        "clear",
+        "natural",
+        "practice",
+        "clear",
+        "natural"
+      ]
+    }
+  }
+}

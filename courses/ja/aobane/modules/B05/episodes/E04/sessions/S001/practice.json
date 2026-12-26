@@ -1,0 +1,290 @@
+{
+  "lines": [
+    {
+      "clip": "slot-six",
+      "speaker": "ren",
+      "ja": "はるさん、六時に会いませんか。",
+      "reading": "はるさん、ろくじにあいませんか。",
+      "roman": "Haru-san, rokuji ni aimasen ka.",
+      "en": "Haru, would you like to meet at six?"
+    },
+    {
+      "clip": "slot-hmm",
+      "speaker": "haru",
+      "ja": "ええと、六時はちょっと…。",
+      "reading": "ええと、ろくじはちょっと…。",
+      "roman": "Ēto, rokuji wa chotto…",
+      "en": "Um, six is a bit tricky…"
+    },
+    {
+      "clip": "slot-work",
+      "speaker": "haru",
+      "ja": "六時半まで仕事です。",
+      "reading": "ろくじはんまでしごとです。",
+      "roman": "Rokuji han made shigoto desu.",
+      "en": "I’m working until six thirty."
+    },
+    {
+      "clip": "slot-oh",
+      "speaker": "ren",
+      "ja": "あ、そうですか。",
+      "reading": "あ、そうですか。",
+      "roman": "A, sō desu ka.",
+      "en": "Oh, I see."
+    },
+    {
+      "clip": "slot-seven",
+      "speaker": "ren",
+      "ja": "じゃあ、七時はどうですか。",
+      "reading": "じゃあ、しちじはどうですか。",
+      "roman": "Jā, shichiji wa dō desu ka.",
+      "en": "How about seven, then?"
+    },
+    {
+      "clip": "slot-fine",
+      "speaker": "haru",
+      "ja": "七時なら大丈夫です。",
+      "reading": "しちじならだいじょうぶです。",
+      "roman": "Shichiji nara daijōbu desu.",
+      "en": "Seven works for me."
+    },
+    {
+      "clip": "slot-meet",
+      "speaker": "ren",
+      "ja": "では、七時に駅の前で会いましょう。",
+      "reading": "では、しちじにえきのまえであいましょう。",
+      "roman": "Dewa, shichiji ni eki no mae de aimashō.",
+      "en": "Let’s meet in front of the station at seven, then."
+    },
+    {
+      "clip": "slot-model",
+      "speaker": "ren",
+      "ja": "六時はちょっと…。七時はどうですか。",
+      "reading": "ろくじはちょっと…。しちじはどうですか。",
+      "roman": "Rokuji wa chotto… Shichiji wa dō desu ka.",
+      "en": "Six is a bit tricky. How about seven?"
+    },
+    {
+      "clip": "slot-friend",
+      "speaker": "ren",
+      "ja": "六時はちょっと…。七時はどう？",
+      "reading": "ろくじはちょっと…。しちじはどう？",
+      "roman": "Rokuji wa chotto… Shichiji wa dō?",
+      "en": "Six is a bit tricky. How about seven?"
+    },
+    {
+      "clip": "slot-early",
+      "speaker": "haru",
+      "ja": "六時で大丈夫です。",
+      "reading": "ろくじでだいじょうぶです。",
+      "roman": "Rokuji de daijōbu desu.",
+      "en": "Six works for me."
+    }
+  ],
+  "stamp": "Friday call",
+  "finishTitle": "Three people, one time",
+  "finishTopics": [
+    "fillers",
+    "softening",
+    "invitations",
+    "hours"
+  ],
+  "ending": "Haru finishes at half past six. Emi agrees to the change. Everyone can meet at seven in front of the station and walk to the hall for the seven thirty show. Try making a plan in a different town.",
+  "steps": [
+    {
+      "id": "A001",
+      "title": "Friday on the rota",
+      "prompt": "Look at the two entries for Friday evening. Which meeting gives Haru half an hour after work?",
+      "slip": [
+        "仕事",
+        "6時半まで",
+        "ライブ",
+        "7時半から"
+      ],
+      "options": [
+        "Six",
+        "Half past six",
+        "Seven"
+      ],
+      "answer": 2,
+      "hints": [
+        "Look at the time before まで. Would Haru still be at work?",
+        "That’s when work ends. Allow another half hour.",
+        ""
+      ],
+      "feedback": "仕事 means work and まで means “until”. Haru finishes at 6.30 pm, leaving half an hour before seven.",
+      "way": "B05-4"
+    },
+    {
+      "id": "A002",
+      "title": "A change in the chat",
+      "prompt": "Two people have written about six. Which message lets you keep that meeting time?",
+      "slip": [
+        "A",
+        "大丈夫です",
+        "B",
+        "ちょっと…"
+      ],
+      "options": [
+        "The first one",
+        "The second one",
+        "Both messages"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "What does the unfinished ending in the second reply suggest?",
+        "Check whether the second person has agreed."
+      ],
+      "feedback": "In reply to a proposal of six, 大丈夫です confirms that time. A trailing ちょっと… leaves a problem unspoken.",
+      "way": "B05-4"
+    },
+    {
+      "id": "A003",
+      "title": "A pause and a reason",
+      "prompt": "Haru answers your call. What does he tell you about the first suggestion?",
+      "clips": [
+        "slot-hmm",
+        "slot-work"
+      ],
+      "options": [
+        "He needs to leave the gig at six.",
+        "He’s still working then.",
+        "He’ll arrive at six thirty."
+      ],
+      "answer": 1,
+      "hints": [
+        "Is he talking about the end of work or the end of the gig?",
+        "",
+        "まで gives a limit. Listen for what continues up to that time."
+      ],
+      "feedback": "ええと gives Haru time to think. 六時はちょっと… signals a problem with six. His shift lasts until 六時半.",
+      "way": "B05-4"
+    },
+    {
+      "id": "A004",
+      "title": "Two possible Fridays",
+      "prompt": "Listen to replies from two versions of Friday. When can Haru meet in the first version and in the second?",
+      "clips": [
+        "slot-fine",
+        "slot-early"
+      ],
+      "options": [
+        "First at seven, then at six",
+        "First at six, then at seven",
+        "At seven both times"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "Listen for しちじ before なら. Which reply contains it?",
+        "The second reply has ろくじ before で. Which hour is that?"
+      ],
+      "feedback": "七時なら sets seven as a workable condition. In the changed reply 六時で大丈夫です, Haru can meet at six.",
+      "way": "B05-4"
+    },
+    {
+      "id": "A005",
+      "title": "Give Haru a moment",
+      "role": "Tanaka",
+      "clips": [
+        "slot-hmm",
+        "slot-work"
+      ],
+      "prompts": [
+        "Acknowledge Haru’s hesitation with a short “Oh, I see.” Give him space to go on.",
+        "Now allow half an hour after his shift. Offer a different meeting time politely."
+      ],
+      "models": [
+        "slot-oh",
+        "slot-seven"
+      ],
+      "feedback": "Did you let Haru explain after あ、そうですか? Check that じゃあ introduces the new idea and 七時はどうですか leaves him a choice.",
+      "way": "B05-4",
+      "alternate": {
+        "clips": [
+          "slot-hmm",
+          "slot-seven"
+        ],
+        "prompts": [
+          "This time take Haru’s part. Explain that you’re working until six thirty.",
+          "Tanaka suggests seven. Say that seven works for you."
+        ],
+        "models": [
+          "slot-work",
+          "slot-fine"
+        ],
+        "feedback": "Did you use まで for the end of work and なら to accept the new time?",
+        "way": "B05-4"
+      }
+    },
+    {
+      "id": "A006",
+      "title": "From first call to final plan",
+      "role": "Tanaka",
+      "clips": [
+        "slot-six",
+        "slot-fine"
+      ],
+      "prompts": [
+        "Shadow the first call. Address Haru by name and invite him to meet at six.",
+        "Skip ahead to the agreement. Listen for the revised hour and confirm it in front of the station."
+      ],
+      "models": [
+        "slot-six",
+        "slot-meet"
+      ],
+      "feedback": "Did you change from an invitation with 会いませんか to agreement with 会いましょう? Give the time with に and the place with で.",
+      "way": "B05-4"
+    },
+    {
+      "id": "A007",
+      "title": "A lift to the hall",
+      "role": "Passenger",
+      "clips": [
+        "slot-model",
+        "slot-friend"
+      ],
+      "prompts": [
+        "A close friend offers a lift. Keep the problem with six and the suggestion of seven. Shorten your question.",
+        "Now a new acquaintance offers the lift. Decline six gently and suggest seven politely."
+      ],
+      "models": [
+        "slot-friend",
+        "slot-model"
+      ],
+      "feedback": "Keep ちょっと… in both versions. How did you change どう？ to どうですか?",
+      "way": "B05-4"
+    },
+    {
+      "id": "A008",
+      "title": "An earlier finish",
+      "prompt": "Haru can finish early this week. Say that six works for you.",
+      "models": [
+        "slot-early"
+      ],
+      "feedback": "Did you say 六時で大丈夫です? There’s no need to ask for a later time today.",
+      "way": "B05-4"
+    },
+    {
+      "id": "A009",
+      "title": "Your turn to decline",
+      "prompt": "A new acquaintance suggests meeting at six. Gently signal that it’s difficult and ask about seven.",
+      "models": [
+        "slot-model"
+      ],
+      "feedback": "Say 六時はちょっと… with a pause. Did you end the counteroffer with 七時はどうですか?",
+      "way": "B05-4"
+    },
+    {
+      "id": "A010",
+      "title": "Send the update",
+      "prompt": "Confirm the group’s new plan. Let’s meet at seven in front of the station.",
+      "models": [
+        "slot-meet"
+      ],
+      "feedback": "Did you keep all three pieces, 七時に for the time, 駅の前で for the place and 会いましょう for the plan?",
+      "way": "B05-4"
+    }
+  ]
+}

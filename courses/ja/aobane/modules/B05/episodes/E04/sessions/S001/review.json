@@ -1,0 +1,17 @@
+[
+  {
+    "id": "R001",
+    "prompt": "Gently decline six and suggest seven to someone you’ve just met.",
+    "line": 7
+  },
+  {
+    "id": "R002",
+    "prompt": "Tell the organiser that seven would work for you.",
+    "line": 5
+  },
+  {
+    "id": "R003",
+    "prompt": "Confirm that you’ll meet in front of the station at seven. Use a polite suggestion.",
+    "line": 6
+  }
+]

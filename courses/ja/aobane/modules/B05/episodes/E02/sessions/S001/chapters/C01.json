@@ -1,0 +1,50 @@
+{
+  "id": "C01",
+  "topics": [
+    "dates",
+    "small-kana"
+  ],
+  "way": "B05-2",
+  "title": "The poster by the window",
+  "summary": "Find the name, the date and the start time.",
+  "file": "01-opening.mp3",
+  "duration": 24.57,
+  "audioRevision": "4083a1f90c50",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "Haru’s coffee is going cold. He’s spotted a poster by the café window. There’s a little drawing of a bell under a cherry blossom. I’m Ellie."
+    },
+    {
+      "id": "Q002",
+      "at": 9.32,
+      "who": "Tom",
+      "text": "I’m Tom. Haru loves this local band. He’s left his seat to see the poster, but you’re closer. Read the big name and find the date."
+    },
+    {
+      "id": "Q003",
+      "at": 18.03,
+      "who": "Ellie",
+      "text": "Then listen closely. Haru will repeat a date back to you. Can you tell whether he’s got it right?"
+    }
+  ],
+  "slides": [
+    {
+      "art": "plans.wall",
+      "at": 0,
+      "alt": "Haru looks at two gold bells hanging from a flowering branch on a teal poster."
+    },
+    {
+      "art": "station.studio",
+      "at": 9.32,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "plans.poster",
+      "at": 18.03,
+      "alt": "チェリーベル ライブ. 14日（金） 午後7時半. Two gold bells below cherry blossoms."
+    }
+  ]
+}

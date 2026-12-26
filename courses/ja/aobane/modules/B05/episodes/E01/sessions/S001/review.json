@@ -1,0 +1,17 @@
+[
+  {
+    "id": "R001",
+    "prompt": "Tell Haru politely that you get up at seven in the morning.",
+    "line": 3
+  },
+  {
+    "id": "R002",
+    "prompt": "Say politely that you don’t get up at seven on Sundays.",
+    "line": 5
+  },
+  {
+    "id": "R003",
+    "prompt": "A guest tells you their usual routine. Ask briefly if it’s the same on Sundays.",
+    "line": 4
+  }
+]

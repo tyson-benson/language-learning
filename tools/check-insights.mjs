@@ -5,9 +5,18 @@ import assert from 'node:assert/strict'
 export async function checkInsights(page, base) {
   const button = name => page.getByRole('button',{name, exact:true})
   const report = page.locator('studio-insights')
+  let requests = 0
+  await page.route('**/milestones-*.js', route => ++requests === 1 ? route.abort() : route.continue())
   await page.goto(base)
+  await button('Study insights').waitFor()
+  assert.equal(requests,0,'The dashboard must not request the skill statements')
+  await button('Study insights').click()
+  await page.getByText(/Could not load these tools/).waitFor()
+  await page.getByRole('dialog').getByRole('button',{name:'Close'}).click()
+  await page.locator('.study-dialog').waitFor({state:'detached'})
   await button('Study insights').click()
   await report.getByText(/No delayed checks in the last 30 days/).waitFor()
+  assert.equal(requests,2,'Reopening the report must retry the skill statements')
   await page.keyboard.press('Escape')
   await report.waitFor({state:'hidden'})
   await page.goto(base + '?lesson=FB02')

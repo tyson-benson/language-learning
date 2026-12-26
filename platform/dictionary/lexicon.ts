@@ -24,8 +24,8 @@ function byWord(rows: string) {
 const forms = new Map(groups(`
 phrase あ ありがとう あれ いいえ いかがでしょうか いらっしゃいませ うん お願い お願いします ください こちらこそ ごめん じゃあ すみません\
  そしたら そっか それなら では でも と申します どうかな どうぞ はい わかりました 二人とも 何とかなる 分かりました 口を挟んで 実は 承知しました\
- 気になります 結構です えっ
-name あおばね そうた なお はる ミナ 小野 山本 星川 桜台 森 田中 田辺 石井 金沢 サカイ ナカ
+ 気になります 結構です えっ いえ うーん ええと
+name あおばね そうた なお はる ミナ 小野 山本 星川 桜台 森 田中 田辺 石井 金沢 サカイ ナカ チェリーベル
 grammar いただく いただけますか お かどうか かは かもしれません が くれて くれる けど こと ことなんです ございます ごろ させていただけますか\
  さん しませんか そうに だ だから だけでも だっけ だね だよ できなくなりまして でさ でしたか でしたら でしょ でしょうか です ですか ですね\
  でもいい という ということ ときに となりました となると とは と思う と思ったら なのですね なのは なら なりそう なんです にしていただけますか の\
@@ -37,10 +37,11 @@ noun 10時 10時20分 1話 21時40分 2時 2話 3番線 3話 4週間 5分 5番�
  今 今回 今度 何号室 何話 何階 作業 作業時間 使用 便 個人情報 入力 全部 内容 再開 列車 勤務表 午前 午後 双方 可否 可能性 名前 土曜 地図\
  場合 場所 声 変更 夜間 失礼 対応 山 席 息 想定 手間 承認 方 旅行 日 日曜 曲がり角 更新 更新作業 最初 最後 最終便 本部 条件 毎晩 気持ち\
  準備 片付け 現在 現場 理由 理解 発 発車 直後 相手 矢印 確保 確認 空 答え 絵 続き 行き 視線 試験運用 話 認識 調整 負担 途中 通常 週 運行\
- 過ごし方 金曜 電話 頃 カフェ 半 向こう 四十分 宿 川 市場 帰り 海岸 湖
+ 過ごし方 金曜 電話 頃 カフェ 半 向こう 四十分 宿 川 市場 帰り 海岸 湖 バンド ライブ 入り口 博物館 朝 次
 particle か から が けど しか だけ って で でも と な に には ね の のみ は まで までに も よ より よりも を へ
-adjective あの いい しょっぱい その どの どんな よろしい 冷たく 別の 同じ 好き 心配 忙しい 忙しくて 怖かった 次の 甘い 青い 高そう
-pronoun あちら あれ お互い こちら これ それ どちら どなた みんな 何 僕 当方 私 誰
+adjective あの いい しょっぱい その どの どんな よろしい 冷たく 別の 同じ 好き 心配 忙しい 忙しくて 怖かった 次の 甘い 青い 高そう この\
+ 大丈夫
+pronoun あちら あれ お互い こちら これ それ どちら どなた みんな 何 僕 当方 私 誰 いつ
 adverb あと いかが いつ頃 そう その時に ただ どう どうも また まだ もう もう一度 やっと よろしく 一度 一番 一緒に 二度 今すぐ 先に 実は\
  改めて 本当は 毎週 特に 確かに どうやって まもなく
 verb あった あります ある いただき います いれて お伝えします お知らせ お知らせします お話しできます かけ直して して しています しております\
@@ -50,7 +51,8 @@ verb あった あります ある いただき います いれて お伝えし
  来ました 来れば 止めてください 止める 残せませんか 比べて 決めたい 決めつけてた 決められない 決める 泣き 渡ったら 申します 相談しましょう 着く\
  確認されています 確認する 空けた 突き放してる 終わる 絞れそう 継続する 考えたい 聞いて 聞かせて 聞きたい 聞こえた 聞こえなかった 聞こえる 見えれば\
  見せて 見たら 見ていません 見ました 解決して 言い切れない 言う 話したくない 話せる 話そう 誘いたかった 誘ってた 誘ってる 走る 超えた 足したら\
- 送ったら 送って 途切れる 遅れて 遅れてる 限る 会いましょう 会おう 出ます 出る 曲がって 歩いて 歩きます 歩く 渡って 着きます 行く 見えます 通って
+ 送ったら 送って 途切れる 遅れて 遅れてる 限る 会いましょう 会おう 出ます 出る 曲がって 歩いて 歩きます 歩く 渡って 着きます 行く 見えます 通って\
+ しよう 会いません 空いています 行かない 行きましょう 行きません 起きます 起きません 起きる 閉まります
 `).map(([role,words]) => [role,new Set(words)]))
 
 // These sheets teach a single primary sense per spelling and reading.
@@ -80,7 +82,7 @@ pronoun ここ
 // keys when a lesson adds a part of speech, so existing notes stay attached.
 const referenceFirst = byWord(`
 noun 鍵 お風呂 玄関 階段 食堂 右 左 今日 おにぎり コーヒー 二杯 サイズ 一杯 売り切れ 八百円 バス停 三十分 三時 九時 何曜日 十五分 十分 四時\
- 東口 橋 西口 近く 金曜日 駅 駅前
+ 東口 橋 西口 近く 金曜日 駅 駅前 七時 二十四日 二時 五時 八時 六時 十四日 四日 日曜日
 pronoun そこ あそこ どこ
 phrase おはようございます
 adjective 小さい
@@ -103,24 +105,28 @@ for (const [text,[sense,...cues]] of groups(`
  inn-misheard keys-mine keys-mountain keys-distant room-floor room-number bath-ask\
  bath-here cafe-today cafe-rice cups-tea cups-size pick-ask stall-box stall-drink\
  bank-market grid-next grid-day grid-ask leg-plan bend-stop bend-right shore-west\
- shore-time shore-meet
-か invitation LA07-reply
+ shore-time shore-meet air-ask air-sunday bell-name bell-day bell-four bell-time\
+ ping-where ping-gate slot-seven slot-model visit-ask visit-sat visit-two\
+ visit-late visit-close
+か invitation LA07-reply ping-invite slot-six
 から from A07-last SA04-last LI05-last announcer cafe-lunch leg-then leg-walk\
- leg-direct leg-change shore-bus
+ leg-direct leg-change shore-bus bell-time bell-half
 から reason LI05-alt-reply FI04-listen
 ただ however ishii kato FA01-alt-last
 ただ simply LI05-answer LI05-2-aki
 ちょっと little SB02-alt-reply LI05-last small-kana
-ちょっと hesitation A07-listen SB02-listen LB04-listen
+ちょっと hesitation A07-listen SB02-listen LB04-listen ping-pause slot-hmm slot-model\
+ slot-friend visit-no
 ちょっと briefly nao
 で basis A07-last SA04-answer:9 SA04-phrase kato
 で means SI03-last SA04-last:8 leg-ride leg-friend
 で group SA04-answer:22 SA04-last:13 LB04-answer LB04-1-ren LB04-alt-reply\
  LA07-listen
-で place LB04-alt-last FA01-alt-reply LA07-answer shore-meet shore-half shore-friend
+で place LB04-alt-last FA01-alt-reply LA07-answer shore-meet shore-half shore-friend\
+ ping-where slot-meet visit-door
 で point LI05-reply SA04-listen
 で duration LI05-alt-reply
-で choice cups-small
+で choice cups-small slot-early
 で total last-bill stall-total stall-check stall-friend stall-change
 でも suggestion LI05-alt-last
 でも even SA04-listen
@@ -128,15 +134,18 @@ for (const [text,[sense,...cues]] of groups(`
 と and SA04-answer cafe-board stall-total stall-change
 と options cups-size
 に time SB02-last SI03-alt-reply LA07-alt-last nao grid-ask grid-friend shore-time\
- shore-meet shore-half shore-friend shore-back shore-four
+ shore-meet shore-half shore-friend shore-back shore-four air-week air-ask\
+ air-seven air-no air-eight air-friend ping-show ping-six slot-six slot-meet\
+ visit-close
 に result SI03-answer SI03-phrase
 に destination I05-answer FI04-last LI05-alt-reply announcer FI04-listen\
- SI03-listen LI05-listen:6 LA07-listen bend-left shore-train
+ SI03-listen LI05-listen:6 LA07-listen bend-left shore-train visit-ask
 に limit SA04-answer SA04-phrase SA04-alt-last
 に role A07-listen
 に response LI05-listen:1
-に choice pick-sandwich
-は contrast dispatcher LA07-answer A07-phrase LA07-2-aki nao stall-gone bend-red
+に choice pick-sandwich visit-agree visit-friend
+は contrast dispatcher LA07-answer A07-phrase LA07-2-aki nao stall-gone bend-red\
+ air-no ping-pause slot-hmm slot-model slot-friend visit-no
 は topic question intro-8 intro-11 intro-17 FB01-reply SB02-alt-reply\
  SI03-alt-last LB04-reply viewer LB04-listen bus-no bus-other I05-answer\
  A07-answer A07-last SA04-answer SA04-last FA01-answer LA07-alt-reply\
@@ -146,9 +155,10 @@ for (const [text,[sense,...cues]] of groups(`
  cafe-today cafe-rice cafe-lunch cups-offer cups-tea cups-ren cups-size pick-back\
  pick-salty stall-box stall-drink bank-market bank-home grid-next grid-ask\
  grid-half grid-yes grid-friday leg-plan leg-then leg-change shore-bus shore-time\
- shore-back
+ shore-back air-week air-ask air-seven air-friend bell-day bell-date bell-friend\
+ bell-other ping-gate slot-seven visit-sat visit-two visit-late visit-close
 まで distance second-driver leg-ride leg-walk leg-friend
-まで until attendant FI04-answer FI04-phrase FB02-phrase viewer
+まで until attendant FI04-answer FI04-phrase FB02-phrase viewer slot-work
 もう another intro-12
 もう anymore LA07-alt-reply
 を path FB02-alt-last hostel-turn bend-no bend-left bend-check bend-friend
@@ -158,7 +168,7 @@ for (const [text,[sense,...cues]] of groups(`
  FI04-alt-last LI05-reply FI04-listen nao LI05-listen LA07-listen hostel-offer\
  cups-two cups-confirm cups-one last-order last-swap stall-rice stall-tea
 前 before A07-answer A07-listen nao
-前 front locations bend-no
+前 front locations bend-no ping-gate slot-meet
 って 1 FA01-phrase LA07-listen
 って topic grid-friend
 の:grammar 1 cups-size nao
@@ -166,6 +176,10 @@ for (const [text,[sense,...cues]] of groups(`
 に position bank-station bank-near bank-friend bank-left
 と if leg-direct
 を departure shore-back shore-four
+あります 1 bank-station bank-near bank-left cafe-today cafe-rice cafe-yes cups-tea\
+ cups-choice last-toast last-available stall-box stall-gone SI03-listen
+あります event ping-show
+か response slot-oh
 `)) {
   const byCue = contextual.get(text) ?? new Map<string,string>()
   for (const cue of cues) byCue.set(cue,'@'+sense)
@@ -175,11 +189,11 @@ for (const [text,[sense,...cues]] of groups(`
 const register = byWord(`
 Polite こんにちは すみません お願いします はじめまして こちらこそ どうぞ 分かりました わかりました 結構です です ですか ですね ございます\
  行きます 来ます いいえ はい どなた しています います しました お名前 お部屋 おはようございます お飲み物 ください いかが あります 売り切れました\
- しましょう 会いましょう 会います 出ます 歩きます 着きます 見えます
+ しましょう 会いましょう 会います 出ます 歩きます 着きます 見えます 会いません 空いています 行きましょう 行きません 起きます 起きません 閉まります
 Respectful いらっしゃいませ 様
 Formal 承知しました いかがでしょうか いただけますか させていただけますか ご連絡 ご承認 ご検討 当方
 Humble 申します いただく お伝えします お知らせします と申します しております
-Casual ごめん うん そっか じゃあ そしたら どうかな だよ だね だっけ って でしょ 僕 だ お願い 会おう
+Casual ごめん うん そっか じゃあ そしたら どうかな だよ だね だっけ って でしょ 僕 だ お願い 会おう しよう 行かない
 Familiar ありがとう
 `)
 

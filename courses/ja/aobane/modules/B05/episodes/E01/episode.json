@@ -1,0 +1,8 @@
+{
+  "id": "B05-E01",
+  "sourceSlot": 1,
+  "targetMinutes": 240,
+  "sessions": [
+    "B05-E01-S001"
+  ]
+}

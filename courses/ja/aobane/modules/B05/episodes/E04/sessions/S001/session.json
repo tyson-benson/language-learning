@@ -1,0 +1,36 @@
+{
+  "id": "B05-E04-S001",
+  "kind": "sequence",
+  "title": "A pause on the line",
+  "goal": "Give Haru time to decline, then confirm an arrangement he can make.",
+  "topics": [
+    "fillers",
+    "softening",
+    "invitations",
+    "hours"
+  ],
+  "way": "B05-4",
+  "audio": {
+    "id": "a-pause-on-the-line",
+    "track": "core",
+    "title": "A pause on the line",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/a-pause-on-the-line/",
+    "invitation": "Can everyone get to the station by six?",
+    "finish": "Listen for a change of plan.",
+    "cast": "Haru and Ren as Tanaka",
+    "guidance": "Follow Ellie and Tom’s cues",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "plans.producer"
+  }
+}

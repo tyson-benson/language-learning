@@ -1,0 +1,17 @@
+[
+  {
+    "id": "R001",
+    "prompt": "Your partner can do Sunday. Politely settle on Sunday afternoon.",
+    "line": 4
+  },
+  {
+    "id": "R002",
+    "prompt": "Your partner suggests four. Explain that the museum closes then and offer two instead.",
+    "line": 10
+  },
+  {
+    "id": "R003",
+    "prompt": "Suggest meeting at the museum entrance politely.",
+    "line": 7
+  }
+]
