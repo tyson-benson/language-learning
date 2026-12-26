@@ -132,7 +132,8 @@
   .pod-now { min-height:176px; --caption-extra:186px; --caption-both:186px }
 }
 @media(max-width:360px) {
-  .pod-transcript { padding-inline:0 }
+  /* Let long Japanese greetings use the trailing gutter without moving the controls. */
+  .pod-transcript .wg-row .wg-ja { margin-inline-end:-12px }
   .pod-takes button { font-size:13px }
   .pod-replay { margin-inline:0 }
   .pod-replay button { padding-inline:4px; font-size:13px }
