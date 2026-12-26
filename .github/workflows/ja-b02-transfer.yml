@@ -1,0 +1,32 @@
+name: Store verified Aobane B02 episodes 2 through 5 in Git LFS
+on:
+  push:
+    branches: ['ops/ja-b02-e02-e05-lfs-20261226']
+    paths: ['.transfer/**']
+permissions:
+  contents: write
+jobs:
+  transfer:
+    if: github.repository == 'tyson-benson/language-learning' && github.event.before == 'fd268a06b3890ef57ecd3a1c236e4b9b449c40a9'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          lfs: false
+          sparse-checkout: .transfer
+      - name: Check the archive and the 147 individual lesson assets before pushing
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install --local
+          cd .transfer
+          cat piece?? > objects.tar.xz
+          echo '772a4a79ec43536c914c4e938f931ef5e88848f3937b487ee05c99083656b73c  objects.tar.xz' | sha256sum --check -
+          tar -xJf objects.tar.xz --no-same-owner
+          sha256sum --check manifest
+          while read -r oid file; do
+            git lfs clean "$file" < "$file" > "$RUNNER_TEMP/pointer"
+            grep -Fxq "oid sha256:$oid" "$RUNNER_TEMP/pointer"
+          done < manifest
+          cut -c1-64 manifest | git lfs push --object-id origin --stdin
