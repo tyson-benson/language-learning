@@ -1,0 +1,1115 @@
+{
+  "id": "C04",
+  "topics": [
+    "shopping",
+    "money",
+    "hours"
+  ],
+  "way": "B06-4",
+  "title": "Read the small print",
+  "summary": "Match the tag to the morning rate and hear a wish for longer.",
+  "file": "04-price.mp3",
+  "duration": 61.85,
+  "audioRevision": "c6b4f22a2930",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "You know the word for package. This time add a question about how much it costs. On the tag, look for the character for yen after the amount."
+    },
+    {
+      "id": "Q002",
+      "at": 9.44,
+      "who": "Ren",
+      "text": "このセットはいくらですか。",
+      "reading": "Kono setto wa ikura desu ka.",
+      "model": "rate-ask",
+      "timings": {
+        "natural": [
+          [
+            80,
+            280
+          ],
+          [
+            280,
+            870
+          ],
+          [
+            870,
+            1010
+          ],
+          [
+            1010,
+            1330
+          ],
+          [
+            1330,
+            1480
+          ],
+          [
+            1480,
+            1740
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            330
+          ],
+          [
+            330,
+            930
+          ],
+          [
+            930,
+            1160
+          ],
+          [
+            1360,
+            1700
+          ],
+          [
+            1700,
+            1880
+          ],
+          [
+            1880,
+            2160
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            680
+          ],
+          [
+            920,
+            1670
+          ],
+          [
+            1670,
+            1970
+          ],
+          [
+            2300,
+            2690
+          ],
+          [
+            2690,
+            2890
+          ],
+          [
+            2890,
+            3170
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "こ"
+        ],
+        [
+          243,
+          "の"
+        ],
+        [
+          680,
+          null
+        ],
+        [
+          920,
+          "せ"
+        ],
+        [
+          1278,
+          "っ"
+        ],
+        [
+          1518,
+          "と"
+        ],
+        [
+          1670,
+          "わ"
+        ],
+        [
+          1970,
+          null
+        ],
+        [
+          2300,
+          "い"
+        ],
+        [
+          2461,
+          "く"
+        ],
+        [
+          2553,
+          "ら"
+        ],
+        [
+          2690,
+          "で"
+        ],
+        [
+          2782,
+          "す"
+        ],
+        [
+          2890,
+          "か"
+        ],
+        [
+          3170,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 11.62,
+      "who": "Rental owner",
+      "text": "午前中は三千五百円です。",
+      "reading": "Gozenchū wa sanzen gohyaku en desu.",
+      "model": "rate-am",
+      "timings": {
+        "natural": [
+          [
+            80,
+            730
+          ],
+          [
+            730,
+            1060
+          ],
+          [
+            1060,
+            2130
+          ],
+          [
+            2130,
+            2430
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            790
+          ],
+          [
+            790,
+            1060
+          ],
+          [
+            1290,
+            2540
+          ],
+          [
+            2540,
+            2850
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            920
+          ],
+          [
+            920,
+            1320
+          ],
+          [
+            1720,
+            3310
+          ],
+          [
+            3570,
+            4010
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "ご"
+        ],
+        [
+          197,
+          "ぜ"
+        ],
+        [
+          363,
+          "ん"
+        ],
+        [
+          568,
+          "ちゅ"
+        ],
+        [
+          744,
+          "う"
+        ],
+        [
+          920,
+          "わ"
+        ],
+        [
+          1320,
+          null
+        ],
+        [
+          1720,
+          "さ"
+        ],
+        [
+          1919,
+          "ん"
+        ],
+        [
+          2108,
+          "ぜ"
+        ],
+        [
+          2297,
+          "ん"
+        ],
+        [
+          2484,
+          "ご"
+        ],
+        [
+          2624,
+          "ひゃ"
+        ],
+        [
+          2793,
+          "く"
+        ],
+        [
+          2922,
+          "え"
+        ],
+        [
+          3032,
+          "ん"
+        ],
+        [
+          3310,
+          null
+        ],
+        [
+          3570,
+          "で"
+        ],
+        [
+          3727,
+          "す"
+        ],
+        [
+          4010,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q004",
+      "at": 14.49,
+      "who": "Tom",
+      "text": "Three thousand, then five hundred. The beginning of “thousand” changes its sound after three. Hear how the price runs straight into yen. Now catch the deadline."
+    },
+    {
+      "id": "Q005",
+      "at": 25.3,
+      "who": "Rental owner",
+      "text": "午前中は三千五百円です。",
+      "reading": "Gozenchū wa sanzen gohyaku en desu.",
+      "model": "rate-am",
+      "timings": {
+        "natural": [
+          [
+            80,
+            730
+          ],
+          [
+            730,
+            1060
+          ],
+          [
+            1060,
+            2130
+          ],
+          [
+            2130,
+            2430
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            790
+          ],
+          [
+            790,
+            1060
+          ],
+          [
+            1290,
+            2540
+          ],
+          [
+            2540,
+            2850
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            920
+          ],
+          [
+            920,
+            1320
+          ],
+          [
+            1720,
+            3310
+          ],
+          [
+            3570,
+            4010
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "ご"
+        ],
+        [
+          197,
+          "ぜ"
+        ],
+        [
+          363,
+          "ん"
+        ],
+        [
+          568,
+          "ちゅ"
+        ],
+        [
+          744,
+          "う"
+        ],
+        [
+          920,
+          "わ"
+        ],
+        [
+          1320,
+          null
+        ],
+        [
+          1720,
+          "さ"
+        ],
+        [
+          1919,
+          "ん"
+        ],
+        [
+          2108,
+          "ぜ"
+        ],
+        [
+          2297,
+          "ん"
+        ],
+        [
+          2484,
+          "ご"
+        ],
+        [
+          2624,
+          "ひゃ"
+        ],
+        [
+          2793,
+          "く"
+        ],
+        [
+          2922,
+          "え"
+        ],
+        [
+          3032,
+          "ん"
+        ],
+        [
+          3310,
+          null
+        ],
+        [
+          3570,
+          "で"
+        ],
+        [
+          3727,
+          "す"
+        ],
+        [
+          4010,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q006",
+      "at": 28.17,
+      "who": "Rental owner",
+      "text": "十二時までに返してください。",
+      "reading": "Jūniji made ni kaeshite kudasai.",
+      "model": "rate-noon",
+      "timings": {
+        "natural": [
+          [
+            80,
+            530
+          ],
+          [
+            530,
+            950
+          ],
+          [
+            950,
+            1280
+          ],
+          [
+            1280,
+            1720
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            640
+          ],
+          [
+            640,
+            1090
+          ],
+          [
+            1230,
+            1620
+          ],
+          [
+            1620,
+            2090
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            700
+          ],
+          [
+            700,
+            1200
+          ],
+          [
+            1470,
+            2170
+          ],
+          [
+            2240,
+            2740
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "じゅ"
+        ],
+        [
+          174,
+          "う"
+        ],
+        [
+          363,
+          "に"
+        ],
+        [
+          525,
+          "じ"
+        ],
+        [
+          700,
+          "ま"
+        ],
+        [
+          881,
+          "で"
+        ],
+        [
+          1052,
+          "に"
+        ],
+        [
+          1200,
+          null
+        ],
+        [
+          1470,
+          "か"
+        ],
+        [
+          1630,
+          null
+        ],
+        [
+          1835,
+          "え"
+        ],
+        [
+          1934,
+          "し"
+        ],
+        [
+          2018,
+          "て"
+        ],
+        [
+          2240,
+          "く"
+        ],
+        [
+          2434,
+          "だ"
+        ],
+        [
+          2496,
+          "さ"
+        ],
+        [
+          2577,
+          "い"
+        ],
+        [
+          2740,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q007",
+      "at": 30.33,
+      "who": "Ellie",
+      "text": "Noon comes too soon. Tell the owner you want to use the gear in the afternoon as well. The ending for “want to” is back. See what that does to the price."
+    },
+    {
+      "id": "Q008",
+      "at": 40.38,
+      "who": "Ren",
+      "text": "午後も使いたいです。",
+      "reading": "Gogo mo tsukaitai desu.",
+      "model": "rate-long",
+      "timings": {
+        "natural": [
+          [
+            80,
+            290
+          ],
+          [
+            290,
+            510
+          ],
+          [
+            510,
+            820
+          ],
+          [
+            820,
+            990
+          ],
+          [
+            990,
+            1310
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            320
+          ],
+          [
+            320,
+            770
+          ],
+          [
+            870,
+            1170
+          ],
+          [
+            1170,
+            1320
+          ],
+          [
+            1320,
+            1650
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            340
+          ],
+          [
+            340,
+            800
+          ],
+          [
+            1020,
+            1460
+          ],
+          [
+            1460,
+            1800
+          ],
+          [
+            1990,
+            2330
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "ご"
+        ],
+        [
+          182,
+          "ご"
+        ],
+        [
+          340,
+          "も"
+        ],
+        [
+          800,
+          null
+        ],
+        [
+          1020,
+          "つ"
+        ],
+        [
+          1196,
+          "か"
+        ],
+        [
+          1304,
+          "い"
+        ],
+        [
+          1460,
+          "た"
+        ],
+        [
+          1620,
+          "い"
+        ],
+        [
+          1800,
+          null
+        ],
+        [
+          1990,
+          "で"
+        ],
+        [
+          2160,
+          "す"
+        ],
+        [
+          2330,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q009",
+      "at": 42.13,
+      "who": "Rental owner",
+      "text": "一日なら五千円です。",
+      "reading": "Ichinichi nara gosen en desu.",
+      "model": "rate-full",
+      "timings": {
+        "natural": [
+          [
+            80,
+            570
+          ],
+          [
+            570,
+            920
+          ],
+          [
+            970,
+            1570
+          ],
+          [
+            1570,
+            1890
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            560
+          ],
+          [
+            560,
+            1020
+          ],
+          [
+            1170,
+            1900
+          ],
+          [
+            1900,
+            2230
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            540
+          ],
+          [
+            540,
+            960
+          ],
+          [
+            1250,
+            2050
+          ],
+          [
+            2220,
+            2610
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "い"
+        ],
+        [
+          218,
+          "ち"
+        ],
+        [
+          298,
+          "に"
+        ],
+        [
+          413,
+          "ち"
+        ],
+        [
+          540,
+          "な"
+        ],
+        [
+          760,
+          "ら"
+        ],
+        [
+          960,
+          null
+        ],
+        [
+          1250,
+          "ご"
+        ],
+        [
+          1402,
+          null
+        ],
+        [
+          1632,
+          "せ"
+        ],
+        [
+          1740,
+          "ん"
+        ],
+        [
+          1855,
+          "え"
+        ],
+        [
+          1956,
+          "ん"
+        ],
+        [
+          2050,
+          null
+        ],
+        [
+          2220,
+          "で"
+        ],
+        [
+          2395,
+          "す"
+        ],
+        [
+          2610,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q010",
+      "at": 44.46,
+      "who": "Tom",
+      "text": "Five thousand covers the whole day. You already know how to add “too” when you ask about boots. Try putting it after “afternoon” instead."
+    },
+    {
+      "id": "Q011",
+      "at": 53.12,
+      "who": "Your turn",
+      "text": "Tell the owner what you want after lunch."
+    },
+    {
+      "id": "Q012",
+      "at": 59.92,
+      "who": "Ren",
+      "text": "午後も使いたいです。",
+      "reading": "Gogo mo tsukaitai desu.",
+      "model": "rate-long",
+      "timings": {
+        "natural": [
+          [
+            80,
+            290
+          ],
+          [
+            290,
+            510
+          ],
+          [
+            510,
+            820
+          ],
+          [
+            820,
+            990
+          ],
+          [
+            990,
+            1310
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            320
+          ],
+          [
+            320,
+            770
+          ],
+          [
+            870,
+            1170
+          ],
+          [
+            1170,
+            1320
+          ],
+          [
+            1320,
+            1650
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            340
+          ],
+          [
+            340,
+            800
+          ],
+          [
+            1020,
+            1460
+          ],
+          [
+            1460,
+            1800
+          ],
+          [
+            1990,
+            2330
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "ご"
+        ],
+        [
+          182,
+          "ご"
+        ],
+        [
+          340,
+          "も"
+        ],
+        [
+          800,
+          null
+        ],
+        [
+          1020,
+          "つ"
+        ],
+        [
+          1196,
+          "か"
+        ],
+        [
+          1304,
+          "い"
+        ],
+        [
+          1460,
+          "た"
+        ],
+        [
+          1620,
+          "い"
+        ],
+        [
+          1800,
+          null
+        ],
+        [
+          1990,
+          "で"
+        ],
+        [
+          2160,
+          "す"
+        ],
+        [
+          2330,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "hire.desk",
+      "at": 0,
+      "alt": "Two tags lie beside the calculator. The black boots and ivory helmet are ready on the counter."
+    },
+    {
+      "art": "hire.rates",
+      "at": 11.62,
+      "alt": "Set rates. Morning, 3,500 yen, return by noon. Full day, 5,000 yen, return by 5 p.m."
+    },
+    {
+      "art": "hire.desk",
+      "at": 40.38,
+      "alt": "Two tags lie beside the calculator. The black boots and ivory helmet are ready on the counter."
+    },
+    {
+      "art": "hire.rates",
+      "at": 42.13,
+      "alt": "Set rates. Morning, 3,500 yen, return by noon. Full day, 5,000 yen, return by 5 p.m."
+    },
+    {
+      "art": "hire.desk",
+      "at": 53.12,
+      "alt": "Two tags lie beside the calculator. The black boots and ivory helmet are ready on the counter."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "04-price-clear.mp3",
+      "duration": 65.55,
+      "audioRevision": "69195eea2ed2",
+      "at": [
+        0.16,
+        9.44,
+        12.19,
+        15.63,
+        26.44,
+        29.88,
+        32.56,
+        42.61,
+        44.85,
+        47.67,
+        56.33,
+        63.13
+      ]
+    },
+    "practice": {
+      "file": "04-price-practice.mp3",
+      "duration": 72.32,
+      "audioRevision": "6ef4e39a09ed",
+      "at": [
+        0.16,
+        9.44,
+        13.35,
+        18.1,
+        28.91,
+        33.66,
+        37.14,
+        47.19,
+        50.26,
+        53.61,
+        62.27,
+        69.07
+      ]
+    },
+    "guided": {
+      "file": "04-price-guided.mp3",
+      "duration": 65.85,
+      "audioRevision": "46ab62dd5b4c",
+      "at": [
+        0.16,
+        9.44,
+        12.19,
+        15.63,
+        26.44,
+        31.19,
+        33.35,
+        43.4,
+        45.64,
+        48.46,
+        57.12,
+        63.92
+      ],
+      "takes": [
+        "clear",
+        "clear",
+        "practice",
+        "natural",
+        "clear",
+        "clear",
+        "natural"
+      ]
+    }
+  }
+}

@@ -1,0 +1,636 @@
+{
+  "id": "C06",
+  "topics": [
+    "shopping",
+    "preferences",
+    "small-kana"
+  ],
+  "way": "B06-1",
+  "title": "Over your shoulder",
+  "summary": "Ask a friend the same thing without the counter voice.",
+  "file": "06-company.mp3",
+  "duration": 44.9,
+  "audioRevision": "5211daeecfb7",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "You lean over to a close friend who has rented here before. You still want to know about the boots. Listen to the full question first."
+    },
+    {
+      "id": "Q002",
+      "at": 7.88,
+      "who": "Ren",
+      "text": "ブーツも付いていますか。",
+      "reading": "Būtsu mo tsuite imasu ka.",
+      "model": "kit-boots",
+      "timings": {
+        "natural": [
+          [
+            80,
+            430
+          ],
+          [
+            430,
+            700
+          ],
+          [
+            700,
+            1180
+          ],
+          [
+            1180,
+            1380
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            450
+          ],
+          [
+            450,
+            800
+          ],
+          [
+            880,
+            1400
+          ],
+          [
+            1400,
+            1640
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            500
+          ],
+          [
+            500,
+            950
+          ],
+          [
+            1020,
+            1650
+          ],
+          [
+            1650,
+            1900
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "ぶ"
+        ],
+        [
+          179,
+          "ー"
+        ],
+        [
+          401,
+          "つ"
+        ],
+        [
+          500,
+          "も"
+        ],
+        [
+          1020,
+          "つ"
+        ],
+        [
+          1315,
+          "い"
+        ],
+        [
+          1387,
+          "て"
+        ],
+        [
+          1467,
+          "い"
+        ],
+        [
+          1507,
+          "ま"
+        ],
+        [
+          1579,
+          "す"
+        ],
+        [
+          1650,
+          "か"
+        ],
+        [
+          1900,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 9.7,
+      "who": "Tom",
+      "text": "With your friend, the long polite ending falls away. Even the short form loses a vowel in conversation. Can you hear how the question rises?"
+    },
+    {
+      "id": "Q004",
+      "at": 18.52,
+      "who": "Ren",
+      "text": "ブーツも付いてる？",
+      "reading": "Būtsu mo tsuiteru?",
+      "model": "kit-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            370
+          ],
+          [
+            370,
+            520
+          ],
+          [
+            520,
+            990
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            370
+          ],
+          [
+            370,
+            670
+          ],
+          [
+            710,
+            1190
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            410
+          ],
+          [
+            410,
+            770
+          ],
+          [
+            810,
+            1350
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "ぶ"
+        ],
+        [
+          153,
+          "ー"
+        ],
+        [
+          287,
+          "つ"
+        ],
+        [
+          410,
+          "も"
+        ],
+        [
+          810,
+          "つ"
+        ],
+        [
+          1016,
+          "い"
+        ],
+        [
+          1073,
+          "て"
+        ],
+        [
+          1137,
+          "る"
+        ],
+        [
+          1350,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 19.95,
+      "who": "Ren",
+      "text": "ブーツも付いてる？",
+      "reading": "Būtsu mo tsuiteru?",
+      "model": "kit-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            370
+          ],
+          [
+            370,
+            520
+          ],
+          [
+            520,
+            990
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            370
+          ],
+          [
+            370,
+            670
+          ],
+          [
+            710,
+            1190
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            410
+          ],
+          [
+            410,
+            770
+          ],
+          [
+            810,
+            1350
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "ぶ"
+        ],
+        [
+          153,
+          "ー"
+        ],
+        [
+          287,
+          "つ"
+        ],
+        [
+          410,
+          "も"
+        ],
+        [
+          810,
+          "つ"
+        ],
+        [
+          1016,
+          "い"
+        ],
+        [
+          1073,
+          "て"
+        ],
+        [
+          1137,
+          "る"
+        ],
+        [
+          1350,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q006",
+      "at": 21.38,
+      "who": "Your turn",
+      "text": "Check the boots with your friend."
+    },
+    {
+      "id": "Q007",
+      "at": 28.18,
+      "who": "Ren",
+      "text": "ブーツも付いてる？",
+      "reading": "Būtsu mo tsuiteru?",
+      "model": "kit-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            370
+          ],
+          [
+            370,
+            520
+          ],
+          [
+            520,
+            990
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            370
+          ],
+          [
+            370,
+            670
+          ],
+          [
+            710,
+            1190
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            410
+          ],
+          [
+            410,
+            770
+          ],
+          [
+            810,
+            1350
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "ぶ"
+        ],
+        [
+          153,
+          "ー"
+        ],
+        [
+          287,
+          "つ"
+        ],
+        [
+          410,
+          "も"
+        ],
+        [
+          810,
+          "つ"
+        ],
+        [
+          1016,
+          "い"
+        ],
+        [
+          1073,
+          "て"
+        ],
+        [
+          1137,
+          "る"
+        ],
+        [
+          1350,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q008",
+      "at": 29.61,
+      "who": "Ellie",
+      "text": "Your friend shrugs. Turn back to the owner. Restore the polite ending and keep the little word for “too”."
+    },
+    {
+      "id": "Q009",
+      "at": 36.1,
+      "who": "Your turn",
+      "text": "Ask the owner."
+    },
+    {
+      "id": "Q010",
+      "at": 42.9,
+      "who": "Ren",
+      "text": "ブーツも付いていますか。",
+      "reading": "Būtsu mo tsuite imasu ka.",
+      "model": "kit-boots",
+      "timings": {
+        "natural": [
+          [
+            80,
+            430
+          ],
+          [
+            430,
+            700
+          ],
+          [
+            700,
+            1180
+          ],
+          [
+            1180,
+            1380
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            450
+          ],
+          [
+            450,
+            800
+          ],
+          [
+            880,
+            1400
+          ],
+          [
+            1400,
+            1640
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            500
+          ],
+          [
+            500,
+            950
+          ],
+          [
+            1020,
+            1650
+          ],
+          [
+            1650,
+            1900
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "ぶ"
+        ],
+        [
+          179,
+          "ー"
+        ],
+        [
+          401,
+          "つ"
+        ],
+        [
+          500,
+          "も"
+        ],
+        [
+          1020,
+          "つ"
+        ],
+        [
+          1315,
+          "い"
+        ],
+        [
+          1387,
+          "て"
+        ],
+        [
+          1467,
+          "い"
+        ],
+        [
+          1507,
+          "ま"
+        ],
+        [
+          1579,
+          "す"
+        ],
+        [
+          1650,
+          "か"
+        ],
+        [
+          1900,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.studio",
+      "at": 0,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "hire.counter",
+      "at": 7.88,
+      "alt": "Emi wears a teal jacket over her yellow cardigan. A board display and helmet stand on the counter beside the rental owner."
+    },
+    {
+      "art": "station.studio",
+      "at": 9.7,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "hire.counter",
+      "at": 18.52,
+      "alt": "Emi wears a teal jacket over her yellow cardigan. A board display and helmet stand on the counter beside the rental owner."
+    },
+    {
+      "art": "station.studio",
+      "at": 29.61,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "hire.counter",
+      "at": 36.1,
+      "alt": "Emi wears a teal jacket over her yellow cardigan. A board display and helmet stand on the counter beside the rental owner."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "06-company-clear.mp3",
+      "duration": 46.77,
+      "audioRevision": "50459d52bcc1",
+      "at": [
+        0.16,
+        7.88,
+        10.11,
+        18.93,
+        20.71,
+        22.49,
+        29.29,
+        31.07,
+        37.56,
+        44.36
+      ]
+    },
+    "practice": {
+      "file": "06-company-practice.mp3",
+      "duration": 48.52,
+      "audioRevision": "85e05ae36001",
+      "at": [
+        0.16,
+        7.88,
+        10.52,
+        19.34,
+        21.43,
+        23.52,
+        30.32,
+        32.41,
+        38.9,
+        45.7
+      ]
+    },
+    "guided": {
+      "file": "06-company-guided.mp3",
+      "duration": 45.91,
+      "audioRevision": "3fbf150fe75b",
+      "at": [
+        0.16,
+        7.88,
+        9.7,
+        18.52,
+        20.3,
+        22.39,
+        29.19,
+        30.62,
+        37.11,
+        43.91
+      ],
+      "takes": [
+        "natural",
+        "clear",
+        "practice",
+        "natural",
+        "natural"
+      ]
+    }
+  }
+}

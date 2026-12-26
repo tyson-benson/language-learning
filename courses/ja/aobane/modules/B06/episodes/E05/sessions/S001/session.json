@@ -1,0 +1,37 @@
+{
+  "id": "B06-E05-S001",
+  "kind": "sequence",
+  "title": "Bikes by the lake",
+  "goal": "Change bikes at a new shop, check the price and tell a friend when to return.",
+  "topics": [
+    "comparison",
+    "requests",
+    "money",
+    "hours",
+    "adjectives"
+  ],
+  "way": "B06-5",
+  "audio": {
+    "id": "bikes-by-the-lake",
+    "track": "core",
+    "title": "Bikes by the lake",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/bikes-by-the-lake/",
+    "invitation": "Can you change bikes and pass on the terms?",
+    "finish": "Choose another bike and pass on the terms.",
+    "cast": "Nao as the bike clerk and Ren as Tanaka",
+    "guidance": "Answer before the model exchange",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "hire.lake"
+  }
+}

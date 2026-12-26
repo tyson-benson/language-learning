@@ -1,0 +1,849 @@
+{
+  "id": "C07",
+  "topics": [
+    "adjectives",
+    "mimetics",
+    "clothes"
+  ],
+  "way": "B06-3",
+  "title": "The other direction",
+  "summary": "Change the size request, then make the original choice unaided.",
+  "file": "07-turn.mp3",
+  "duration": 79.79,
+  "audioRevision": "f6b97461efa4",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Tom",
+      "text": "Try the opposite problem. The pair in front of you is too big. Keep the frame for your request. Change just the describing word."
+    },
+    {
+      "id": "Q002",
+      "at": 8.11,
+      "who": "Ren",
+      "text": "もう少し小さいのはありますか。",
+      "reading": "Mō sukoshi chiisai no wa arimasu ka.",
+      "model": "fit-small",
+      "timings": {
+        "natural": [
+          [
+            80,
+            250
+          ],
+          [
+            250,
+            600
+          ],
+          [
+            600,
+            1000
+          ],
+          [
+            1000,
+            1090
+          ],
+          [
+            1090,
+            1180
+          ],
+          [
+            1180,
+            1670
+          ],
+          [
+            1670,
+            1880
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            290
+          ],
+          [
+            290,
+            800
+          ],
+          [
+            870,
+            1250
+          ],
+          [
+            1250,
+            1340
+          ],
+          [
+            1340,
+            1420
+          ],
+          [
+            1420,
+            1990
+          ],
+          [
+            1990,
+            2210
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            290
+          ],
+          [
+            290,
+            920
+          ],
+          [
+            990,
+            1390
+          ],
+          [
+            1390,
+            1490
+          ],
+          [
+            1490,
+            1550
+          ],
+          [
+            1550,
+            2330
+          ],
+          [
+            2330,
+            2590
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "も"
+        ],
+        [
+          191,
+          "う"
+        ],
+        [
+          290,
+          "す"
+        ],
+        [
+          500,
+          "こ"
+        ],
+        [
+          710,
+          "し"
+        ],
+        [
+          990,
+          "ち"
+        ],
+        [
+          1203,
+          "い"
+        ],
+        [
+          1271,
+          "さ"
+        ],
+        [
+          1321,
+          "い"
+        ],
+        [
+          1390,
+          "の"
+        ],
+        [
+          1490,
+          "わ"
+        ],
+        [
+          1550,
+          "あ"
+        ],
+        [
+          1688,
+          "り"
+        ],
+        [
+          1880,
+          "ま"
+        ],
+        [
+          2106,
+          "す"
+        ],
+        [
+          2330,
+          "か"
+        ],
+        [
+          2590,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 10.43,
+      "who": "Your turn",
+      "text": "Ask for a slightly smaller pair."
+    },
+    {
+      "id": "Q004",
+      "at": 19.63,
+      "who": "Ren",
+      "text": "もう少し小さいのはありますか。",
+      "reading": "Mō sukoshi chiisai no wa arimasu ka.",
+      "model": "fit-small",
+      "timings": {
+        "natural": [
+          [
+            80,
+            250
+          ],
+          [
+            250,
+            600
+          ],
+          [
+            600,
+            1000
+          ],
+          [
+            1000,
+            1090
+          ],
+          [
+            1090,
+            1180
+          ],
+          [
+            1180,
+            1670
+          ],
+          [
+            1670,
+            1880
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            290
+          ],
+          [
+            290,
+            800
+          ],
+          [
+            870,
+            1250
+          ],
+          [
+            1250,
+            1340
+          ],
+          [
+            1340,
+            1420
+          ],
+          [
+            1420,
+            1990
+          ],
+          [
+            1990,
+            2210
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            290
+          ],
+          [
+            290,
+            920
+          ],
+          [
+            990,
+            1390
+          ],
+          [
+            1390,
+            1490
+          ],
+          [
+            1490,
+            1550
+          ],
+          [
+            1550,
+            2330
+          ],
+          [
+            2330,
+            2590
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "も"
+        ],
+        [
+          191,
+          "う"
+        ],
+        [
+          290,
+          "す"
+        ],
+        [
+          500,
+          "こ"
+        ],
+        [
+          710,
+          "し"
+        ],
+        [
+          990,
+          "ち"
+        ],
+        [
+          1203,
+          "い"
+        ],
+        [
+          1271,
+          "さ"
+        ],
+        [
+          1321,
+          "い"
+        ],
+        [
+          1390,
+          "の"
+        ],
+        [
+          1490,
+          "わ"
+        ],
+        [
+          1550,
+          "あ"
+        ],
+        [
+          1688,
+          "り"
+        ],
+        [
+          1880,
+          "ま"
+        ],
+        [
+          2106,
+          "す"
+        ],
+        [
+          2330,
+          "か"
+        ],
+        [
+          2590,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 21.95,
+      "who": "Ellie",
+      "text": "Now go back to the tight twenty-six. Speak to the owner. When he tells you what’s left, ask to see it, then give your verdict."
+    },
+    {
+      "id": "Q006",
+      "at": 30.09,
+      "who": "Rental owner",
+      "text": "サイズはどうですか。",
+      "reading": "Saizu wa dō desu ka.",
+      "model": "fit-ask",
+      "timings": {
+        "natural": [
+          [
+            80,
+            550
+          ],
+          [
+            550,
+            790
+          ],
+          [
+            790,
+            1010
+          ],
+          [
+            1010,
+            1140
+          ],
+          [
+            1140,
+            1440
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            620
+          ],
+          [
+            620,
+            1060
+          ],
+          [
+            1260,
+            1510
+          ],
+          [
+            1510,
+            1710
+          ],
+          [
+            1710,
+            2010
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            700
+          ],
+          [
+            700,
+            1170
+          ],
+          [
+            1490,
+            2140
+          ],
+          [
+            2400,
+            2850
+          ],
+          [
+            2850,
+            3190
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "さ"
+        ],
+        [
+          283,
+          "い"
+        ],
+        [
+          578,
+          "ず"
+        ],
+        [
+          700,
+          "わ"
+        ],
+        [
+          1170,
+          null
+        ],
+        [
+          1490,
+          "ど"
+        ],
+        [
+          1764,
+          "う"
+        ],
+        [
+          2140,
+          null
+        ],
+        [
+          2400,
+          "で"
+        ],
+        [
+          2580,
+          "す"
+        ],
+        [
+          2850,
+          "か"
+        ],
+        [
+          3190,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q007",
+      "at": 31.97,
+      "who": "Your turn",
+      "text": "Explain the fit and request the next size."
+    },
+    {
+      "id": "Q008",
+      "at": 44.97,
+      "who": "Rental owner",
+      "text": "二十七センチは黒だけです。",
+      "reading": "Nijūnana senchi wa kuro dake desu.",
+      "model": "fit-black",
+      "timings": {
+        "natural": [
+          [
+            80,
+            710
+          ],
+          [
+            710,
+            1050
+          ],
+          [
+            1050,
+            1340
+          ],
+          [
+            1420,
+            1690
+          ],
+          [
+            1690,
+            1900
+          ],
+          [
+            1900,
+            2240
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            780
+          ],
+          [
+            780,
+            1040
+          ],
+          [
+            1040,
+            1500
+          ],
+          [
+            1690,
+            1990
+          ],
+          [
+            1990,
+            2270
+          ],
+          [
+            2270,
+            2630
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            890
+          ],
+          [
+            890,
+            1190
+          ],
+          [
+            1190,
+            1590
+          ],
+          [
+            1980,
+            2400
+          ],
+          [
+            2400,
+            2860
+          ],
+          [
+            3050,
+            3510
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "に"
+        ],
+        [
+          236,
+          "じゅ"
+        ],
+        [
+          391,
+          "う"
+        ],
+        [
+          548,
+          "な"
+        ],
+        [
+          719,
+          "な"
+        ],
+        [
+          890,
+          "せ"
+        ],
+        [
+          1019,
+          "ん"
+        ],
+        [
+          1088,
+          "ち"
+        ],
+        [
+          1190,
+          "わ"
+        ],
+        [
+          1590,
+          null
+        ],
+        [
+          1980,
+          "く"
+        ],
+        [
+          2088,
+          "ろ"
+        ],
+        [
+          2400,
+          "だ"
+        ],
+        [
+          2556,
+          "け"
+        ],
+        [
+          2860,
+          null
+        ],
+        [
+          3050,
+          "で"
+        ],
+        [
+          3217,
+          "す"
+        ],
+        [
+          3510,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q009",
+      "at": 47.65,
+      "who": "Your turn",
+      "text": "Ask to see what’s left."
+    },
+    {
+      "id": "Q010",
+      "at": 56.85,
+      "who": "Rental owner",
+      "text": "はい、どうぞ。",
+      "reading": "Hai, dōzo.",
+      "model": "fit-here",
+      "timings": {
+        "natural": [
+          [
+            80,
+            270
+          ],
+          [
+            430,
+            850
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            354
+          ],
+          [
+            595,
+            1000
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            392
+          ],
+          [
+            666,
+            1140
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "は"
+        ],
+        [
+          217,
+          "い"
+        ],
+        [
+          392,
+          null
+        ],
+        [
+          666,
+          "ど"
+        ],
+        [
+          791,
+          "う"
+        ],
+        [
+          903,
+          "ぞ"
+        ],
+        [
+          1140,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q011",
+      "at": 58.14,
+      "who": "Your turn",
+      "text": "Compare the pairs and say how the new one fits."
+    },
+    {
+      "id": "Q012",
+      "at": 71.14,
+      "who": "Tom",
+      "text": "The black boots stay beside your board. The owner slides two prices across the counter. Before you choose, listen again to how you found your pair."
+    }
+  ],
+  "slides": [
+    {
+      "art": "hire.bench",
+      "at": 0,
+      "alt": "The owner crouches to listen at the fitting bench. The black boots have bright green laces."
+    },
+    {
+      "art": "hire.stock",
+      "at": 8.11,
+      "alt": "Boot stock. 26 cm in grey. 27 cm in black only."
+    },
+    {
+      "art": "hire.bench",
+      "at": 19.63,
+      "alt": "The owner crouches to listen at the fitting bench. The black boots have bright green laces."
+    },
+    {
+      "art": "hire.stock",
+      "at": 44.97,
+      "alt": "Boot stock. 26 cm in grey. 27 cm in black only."
+    },
+    {
+      "art": "hire.bench",
+      "at": 56.85,
+      "alt": "The owner crouches to listen at the fitting bench. The black boots have bright green laces."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "07-turn-clear.mp3",
+      "duration": 82.31,
+      "audioRevision": "2387ff4a12c3",
+      "at": [
+        0.16,
+        8.11,
+        10.91,
+        20.11,
+        22.91,
+        31.05,
+        33.65,
+        46.65,
+        49.87,
+        59.07,
+        60.66,
+        73.66
+      ]
+    },
+    "practice": {
+      "file": "07-turn-practice.mp3",
+      "duration": 86.02,
+      "audioRevision": "f8c00364eb9e",
+      "at": [
+        0.16,
+        8.11,
+        11.44,
+        20.64,
+        23.97,
+        32.11,
+        36.04,
+        49.04,
+        53.29,
+        62.49,
+        64.37,
+        77.37
+      ]
+    },
+    "guided": {
+      "file": "07-turn-guided.mp3",
+      "duration": 80.27,
+      "audioRevision": "b0041805bcfb",
+      "at": [
+        0.16,
+        8.11,
+        10.91,
+        20.11,
+        22.43,
+        30.57,
+        32.45,
+        45.45,
+        48.13,
+        57.33,
+        58.62,
+        71.62
+      ],
+      "takes": [
+        "clear",
+        "natural",
+        "natural",
+        "natural",
+        "natural"
+      ]
+    }
+  }
+}

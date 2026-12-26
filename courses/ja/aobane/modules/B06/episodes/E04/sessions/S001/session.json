@@ -1,0 +1,36 @@
+{
+  "id": "B06-E04-S001",
+  "kind": "sequence",
+  "title": "Back by five",
+  "goal": "Choose a rate for an afternoon on the mountain and confirm the deadline.",
+  "topics": [
+    "shopping",
+    "money",
+    "hours",
+    "requests"
+  ],
+  "way": "B06-4",
+  "audio": {
+    "id": "back-by-five",
+    "track": "core",
+    "title": "Back by five",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/back-by-five/",
+    "invitation": "Which rate takes you past lunch?",
+    "finish": "Compare the return times.",
+    "cast": "The rental owner and Ren as Tanaka",
+    "guidance": "Follow Ellie and Tom’s cues",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "hire.desk"
+  }
+}

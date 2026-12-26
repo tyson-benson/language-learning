@@ -1,0 +1,894 @@
+{
+  "id": "C07",
+  "topics": [
+    "money",
+    "hours",
+    "adjectives"
+  ],
+  "way": "B06-5",
+  "title": "Out by the water",
+  "summary": "Try the exchange again, including the message for your friend.",
+  "file": "07-turn.mp3",
+  "duration": 89.53,
+  "audioRevision": "139bd9d1c511",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Tom",
+      "text": "We’re back to the original deal. Remember the four things you needed to do. End with a message to your friend, even if you need a moment to find the words."
+    },
+    {
+      "id": "Q002",
+      "at": 8.61,
+      "who": "Nao",
+      "text": "青い自転車はどうですか。",
+      "reading": "Aoi jitensha wa dō desu ka.",
+      "model": "ride-blue",
+      "timings": {
+        "natural": [
+          [
+            80,
+            480
+          ],
+          [
+            480,
+            960
+          ],
+          [
+            960,
+            1100
+          ],
+          [
+            1100,
+            1200
+          ],
+          [
+            1200,
+            1590
+          ],
+          [
+            1590,
+            1920
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            580
+          ],
+          [
+            580,
+            1200
+          ],
+          [
+            1200,
+            1610
+          ],
+          [
+            1800,
+            2020
+          ],
+          [
+            2020,
+            2280
+          ],
+          [
+            2280,
+            2610
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            780
+          ],
+          [
+            1000,
+            1800
+          ],
+          [
+            1800,
+            2130
+          ],
+          [
+            2400,
+            2700
+          ],
+          [
+            2700,
+            2960
+          ],
+          [
+            2960,
+            3230
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "あ"
+        ],
+        [
+          272,
+          "お"
+        ],
+        [
+          466,
+          "い"
+        ],
+        [
+          780,
+          null
+        ],
+        [
+          1000,
+          "じ"
+        ],
+        [
+          1312,
+          "て"
+        ],
+        [
+          1488,
+          "ん"
+        ],
+        [
+          1637,
+          "しゃ"
+        ],
+        [
+          1800,
+          "わ"
+        ],
+        [
+          2130,
+          null
+        ],
+        [
+          2400,
+          "ど"
+        ],
+        [
+          2577,
+          "う"
+        ],
+        [
+          2700,
+          "で"
+        ],
+        [
+          2760,
+          "す"
+        ],
+        [
+          2960,
+          "か"
+        ],
+        [
+          3230,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 10.97,
+      "who": "Your turn",
+      "text": "Explain and ask to switch."
+    },
+    {
+      "id": "Q004",
+      "at": 23.97,
+      "who": "Nao",
+      "text": "はい、乗ってみてください。",
+      "reading": "Hai, notte mite kudasai.",
+      "model": "ride-try",
+      "timings": {
+        "natural": [
+          [
+            80,
+            350
+          ],
+          [
+            560,
+            890
+          ],
+          [
+            890,
+            1070
+          ],
+          [
+            1070,
+            1570
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            468
+          ],
+          [
+            672,
+            1050
+          ],
+          [
+            1050,
+            1440
+          ],
+          [
+            1520,
+            1990
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            406
+          ],
+          [
+            732,
+            1190
+          ],
+          [
+            1190,
+            1600
+          ],
+          [
+            1700,
+            2210
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "は"
+        ],
+        [
+          212,
+          "い"
+        ],
+        [
+          406,
+          null
+        ],
+        [
+          732,
+          "の"
+        ],
+        [
+          918,
+          "っ"
+        ],
+        [
+          1070,
+          "て"
+        ],
+        [
+          1190,
+          "み"
+        ],
+        [
+          1285,
+          "て"
+        ],
+        [
+          1600,
+          null
+        ],
+        [
+          1700,
+          "く"
+        ],
+        [
+          1813,
+          "だ"
+        ],
+        [
+          1935,
+          "さ"
+        ],
+        [
+          2047,
+          "い"
+        ],
+        [
+          2210,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 25.98,
+      "who": "Your turn",
+      "text": "Compare the ride."
+    },
+    {
+      "id": "Q006",
+      "at": 38.98,
+      "who": "Nao",
+      "text": "赤は一時間で八百円です。",
+      "reading": "Aka wa ichijikan de happyaku en desu.",
+      "model": "ride-time",
+      "timings": {
+        "natural": [
+          [
+            80,
+            380
+          ],
+          [
+            380,
+            710
+          ],
+          [
+            760,
+            1330
+          ],
+          [
+            1330,
+            1440
+          ],
+          [
+            1440,
+            2150
+          ],
+          [
+            2150,
+            2490
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            380
+          ],
+          [
+            380,
+            700
+          ],
+          [
+            880,
+            1640
+          ],
+          [
+            1640,
+            1840
+          ],
+          [
+            1990,
+            2750
+          ],
+          [
+            2750,
+            3060
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            410
+          ],
+          [
+            410,
+            760
+          ],
+          [
+            1040,
+            1820
+          ],
+          [
+            1820,
+            2060
+          ],
+          [
+            2200,
+            3070
+          ],
+          [
+            3070,
+            3440
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "あ"
+        ],
+        [
+          261,
+          "か"
+        ],
+        [
+          410,
+          "わ"
+        ],
+        [
+          760,
+          null
+        ],
+        [
+          1040,
+          "い"
+        ],
+        [
+          1188,
+          "ち"
+        ],
+        [
+          1305,
+          "じ"
+        ],
+        [
+          1471,
+          "か"
+        ],
+        [
+          1637,
+          "ん"
+        ],
+        [
+          1820,
+          "で"
+        ],
+        [
+          2060,
+          null
+        ],
+        [
+          2200,
+          "は"
+        ],
+        [
+          2363,
+          "っ"
+        ],
+        [
+          2527,
+          "ぴゃ"
+        ],
+        [
+          2700,
+          "く"
+        ],
+        [
+          2831,
+          "え"
+        ],
+        [
+          2972,
+          "ん"
+        ],
+        [
+          3070,
+          "で"
+        ],
+        [
+          3216,
+          "す"
+        ],
+        [
+          3440,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q007",
+      "at": 41.91,
+      "who": "Nao",
+      "text": "四時までに返してください。",
+      "reading": "Yoji made ni kaeshite kudasai.",
+      "model": "ride-end",
+      "timings": {
+        "natural": [
+          [
+            80,
+            390
+          ],
+          [
+            390,
+            800
+          ],
+          [
+            800,
+            1180
+          ],
+          [
+            1180,
+            1640
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            410
+          ],
+          [
+            410,
+            990
+          ],
+          [
+            1060,
+            1530
+          ],
+          [
+            1530,
+            1990
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            450
+          ],
+          [
+            450,
+            1000
+          ],
+          [
+            1130,
+            1790
+          ],
+          [
+            1880,
+            2390
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "よ"
+        ],
+        [
+          281,
+          "じ"
+        ],
+        [
+          450,
+          "ま"
+        ],
+        [
+          589,
+          "で"
+        ],
+        [
+          680,
+          "に"
+        ],
+        [
+          1000,
+          null
+        ],
+        [
+          1130,
+          "か"
+        ],
+        [
+          1270,
+          "え"
+        ],
+        [
+          1370,
+          "し"
+        ],
+        [
+          1501,
+          "て"
+        ],
+        [
+          1880,
+          "く"
+        ],
+        [
+          1973,
+          "だ"
+        ],
+        [
+          2094,
+          "さ"
+        ],
+        [
+          2186,
+          "い"
+        ],
+        [
+          2390,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q008",
+      "at": 43.99,
+      "who": "Your turn",
+      "text": "Confirm both terms."
+    },
+    {
+      "id": "Q009",
+      "at": 56.99,
+      "who": "Your turn",
+      "text": "Pass the two details on."
+    },
+    {
+      "id": "Q010",
+      "at": 69.99,
+      "who": "Ren",
+      "text": "八百円だよ。四時までに返そう。",
+      "reading": "Happyaku en da yo. Yoji made ni kaesō.",
+      "model": "ride-relay",
+      "timings": {
+        "natural": [
+          [
+            80,
+            520
+          ],
+          [
+            520,
+            610
+          ],
+          [
+            610,
+            780
+          ],
+          [
+            1110,
+            1310
+          ],
+          [
+            1310,
+            1560
+          ],
+          [
+            1560,
+            1940
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            600
+          ],
+          [
+            600,
+            710
+          ],
+          [
+            710,
+            860
+          ],
+          [
+            1290,
+            1510
+          ],
+          [
+            1510,
+            1850
+          ],
+          [
+            1850,
+            2270
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            710
+          ],
+          [
+            710,
+            840
+          ],
+          [
+            840,
+            1060
+          ],
+          [
+            1500,
+            1730
+          ],
+          [
+            1730,
+            2200
+          ],
+          [
+            2200,
+            2680
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "は"
+        ],
+        [
+          228,
+          "っ"
+        ],
+        [
+          315,
+          "ぴゃ"
+        ],
+        [
+          401,
+          "く"
+        ],
+        [
+          488,
+          "え"
+        ],
+        [
+          637,
+          "ん"
+        ],
+        [
+          710,
+          "だ"
+        ],
+        [
+          840,
+          "よ"
+        ],
+        [
+          1060,
+          null
+        ],
+        [
+          1500,
+          "よ"
+        ],
+        [
+          1609,
+          "じ"
+        ],
+        [
+          1730,
+          "ま"
+        ],
+        [
+          1841,
+          "で"
+        ],
+        [
+          1953,
+          "に"
+        ],
+        [
+          2200,
+          "か"
+        ],
+        [
+          2274,
+          "え"
+        ],
+        [
+          2361,
+          "そ"
+        ],
+        [
+          2435,
+          "う"
+        ],
+        [
+          2680,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q011",
+      "at": 72.37,
+      "who": "Ellie",
+      "text": "Back in Aobane, the next morning, you reach for the mountain key in room two oh three. Something’s different. You can barely see the roofs across the street."
+    },
+    {
+      "id": "Q012",
+      "at": 82.04,
+      "who": "Tom",
+      "text": "Downstairs, someone turns up the radio. We’ll find out why next time. For now, here’s the whole conversation by the lake."
+    }
+  ],
+  "slides": [
+    {
+      "art": "hire.lake",
+      "at": 0,
+      "alt": "Nao plays the lakeside clerk beside two bikes. A tall blue bike stands behind a smaller red one."
+    },
+    {
+      "art": "hire.bikes",
+      "at": 38.98,
+      "alt": "One hour. Large blue bike 1,000 yen. Small red bike 800 yen."
+    },
+    {
+      "art": "hire.rules",
+      "at": 41.91,
+      "alt": "Bike hire. Check out at 3 p.m. Use for one hour. Return here at the same shop."
+    },
+    {
+      "art": "hire.bikes",
+      "at": 43.99,
+      "alt": "One hour. Large blue bike 1,000 yen. Small red bike 800 yen."
+    },
+    {
+      "art": "hire.lake",
+      "at": 56.99,
+      "alt": "Nao plays the lakeside clerk beside two bikes. A tall blue bike stands behind a smaller red one."
+    },
+    {
+      "art": "hire.radio",
+      "at": 72.37,
+      "alt": "A single room key with a wooden mountain tag and a cup beside the radio. Snow is falling on the blossom and rooftops outside."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "07-turn-clear.mp3",
+      "duration": 92.64,
+      "audioRevision": "e42b960e8727",
+      "at": [
+        0.16,
+        8.61,
+        11.81,
+        24.81,
+        27.39,
+        40.39,
+        44.04,
+        46.62,
+        59.62,
+        72.62,
+        75.48,
+        85.15
+      ]
+    },
+    "practice": {
+      "file": "07-turn-practice.mp3",
+      "duration": 95.42,
+      "audioRevision": "53b53b957bca",
+      "at": [
+        0.16,
+        8.61,
+        12.58,
+        25.58,
+        28.53,
+        41.53,
+        45.71,
+        48.84,
+        61.84,
+        74.84,
+        78.26,
+        87.93
+      ]
+    },
+    "guided": {
+      "file": "07-turn-guided.mp3",
+      "duration": 90.01,
+      "audioRevision": "836f9418c3e1",
+      "at": [
+        0.16,
+        8.61,
+        10.97,
+        23.97,
+        25.98,
+        38.98,
+        41.91,
+        43.99,
+        56.99,
+        69.99,
+        72.85,
+        82.52
+      ],
+      "takes": [
+        "natural",
+        "natural",
+        "natural",
+        "natural",
+        "clear"
+      ]
+    }
+  }
+}

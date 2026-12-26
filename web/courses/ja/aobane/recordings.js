@@ -31,6 +31,14 @@ const cast = {
     "voice_id": "M7yNn2Ev4SskxM3JS3OC",
     "model_id": "eleven_v4"
   },
+  "rental-owner": {
+    "name": "Rental owner",
+    "kana": "レンタル店の店主",
+    "role": "Equipment hire · Core & Snow partnerships",
+    "voice": "Koji - Friendly Japanese Narrator",
+    "voice_id": "YtLXDp1ffXOa1EhXx19q",
+    "model_id": "eleven_v4"
+  },
   "nao": {
     "name": "Nao",
     "kana": "なお",
@@ -528,6 +536,214 @@ const recordings = {
   "hostel-verify": {
     "speaker": "ren",
     "text": "二〇三号室ですね。"
+  },
+  "kit-invite": {
+    "speaker": "emi",
+    "text": "一緒にスノーボードをしませんか。"
+  },
+  "kit-rent": {
+    "speaker": "ren",
+    "text": "スノーボードを借りたいです。"
+  },
+  "kit-set": {
+    "speaker": "rental-owner",
+    "text": "こちらのセットはいかがですか。"
+  },
+  "kit-ask": {
+    "speaker": "ren",
+    "text": "何が付いていますか。"
+  },
+  "kit-pair": {
+    "speaker": "rental-owner",
+    "text": "ボードとヘルメットが付いています。"
+  },
+  "kit-boots": {
+    "speaker": "ren",
+    "text": "ブーツも付いていますか。"
+  },
+  "kit-yes": {
+    "speaker": "rental-owner",
+    "text": "はい、ブーツも付いています。"
+  },
+  "kit-apart": {
+    "speaker": "rental-owner",
+    "text": "手袋は別です。"
+  },
+  "kit-friend": {
+    "speaker": "ren",
+    "text": "ブーツも付いてる？"
+  },
+  "kit-gloves": {
+    "speaker": "ren",
+    "text": "手袋も付いていますか。"
+  },
+  "size-both": {
+    "speaker": "rental-owner",
+    "text": "二十六センチと二十七センチがあります。"
+  },
+  "size-first": {
+    "speaker": "rental-owner",
+    "text": "まず、二十六センチはどうですか。"
+  },
+  "size-check": {
+    "speaker": "ren",
+    "text": "すみません、二十七センチですか。"
+  },
+  "size-fix": {
+    "speaker": "rental-owner",
+    "text": "いえ、二十六センチです。"
+  },
+  "size-take": {
+    "speaker": "ren",
+    "text": "じゃあ、二十六センチをお願いします。"
+  },
+  "size-try": {
+    "speaker": "ren",
+    "text": "試着してもいいですか。"
+  },
+  "size-bench": {
+    "speaker": "rental-owner",
+    "text": "はい、こちらでどうぞ。"
+  },
+  "size-jacket": {
+    "speaker": "ren",
+    "text": "これ、着てみてもいい？"
+  },
+  "size-other": {
+    "speaker": "ren",
+    "text": "二十七センチを履いてみてもいいですか。"
+  },
+  "fit-ask": {
+    "speaker": "rental-owner",
+    "text": "サイズはどうですか。"
+  },
+  "fit-tight": {
+    "speaker": "ren",
+    "text": "少しきついです。"
+  },
+  "fit-larger": {
+    "speaker": "ren",
+    "text": "もう少し大きいのはありますか。"
+  },
+  "fit-black": {
+    "speaker": "rental-owner",
+    "text": "二十七センチは黒だけです。"
+  },
+  "fit-please": {
+    "speaker": "ren",
+    "text": "黒いのを見せてください。"
+  },
+  "fit-here": {
+    "speaker": "rental-owner",
+    "text": "はい、どうぞ。"
+  },
+  "fit-better": {
+    "speaker": "ren",
+    "text": "さっきのより、こっちのほうがいいです。"
+  },
+  "fit-perfect": {
+    "speaker": "ren",
+    "text": "ぴったりです。"
+  },
+  "fit-friend": {
+    "speaker": "ren",
+    "text": "ちょっときつい。もう少し大きいの、ある？"
+  },
+  "fit-small": {
+    "speaker": "ren",
+    "text": "もう少し小さいのはありますか。"
+  },
+  "rate-ask": {
+    "speaker": "ren",
+    "text": "このセットはいくらですか。"
+  },
+  "rate-am": {
+    "speaker": "rental-owner",
+    "text": "午前中は三千五百円です。"
+  },
+  "rate-noon": {
+    "speaker": "rental-owner",
+    "text": "十二時までに返してください。"
+  },
+  "rate-long": {
+    "speaker": "ren",
+    "text": "午後も使いたいです。"
+  },
+  "rate-full": {
+    "speaker": "rental-owner",
+    "text": "一日なら五千円です。"
+  },
+  "rate-five": {
+    "speaker": "rental-owner",
+    "text": "五時までに返してください。"
+  },
+  "rate-pick": {
+    "speaker": "ren",
+    "text": "じゃあ、一日でお願いします。"
+  },
+  "rate-check": {
+    "speaker": "ren",
+    "text": "五時までに返すんですね。"
+  },
+  "rate-yes": {
+    "speaker": "rental-owner",
+    "text": "はい、お願いします。"
+  },
+  "rate-friend": {
+    "speaker": "ren",
+    "text": "五時までに返すんだよね？"
+  },
+  "rate-cheap": {
+    "speaker": "ren",
+    "text": "午前中のほうが安いです。"
+  },
+  "ride-blue": {
+    "speaker": "nao",
+    "text": "青い自転車はどうですか。"
+  },
+  "ride-high": {
+    "speaker": "ren",
+    "text": "サドルが少し高いです。"
+  },
+  "ride-switch": {
+    "speaker": "ren",
+    "text": "赤い自転車に替えてもいいですか。"
+  },
+  "ride-try": {
+    "speaker": "nao",
+    "text": "はい、乗ってみてください。"
+  },
+  "ride-easy": {
+    "speaker": "ren",
+    "text": "こっちのほうが乗りやすいです。"
+  },
+  "ride-time": {
+    "speaker": "nao",
+    "text": "赤は一時間で八百円です。"
+  },
+  "ride-end": {
+    "speaker": "nao",
+    "text": "四時までに返してください。"
+  },
+  "ride-check": {
+    "speaker": "ren",
+    "text": "八百円で、四時までに返すんですね。"
+  },
+  "ride-relay": {
+    "speaker": "ren",
+    "text": "八百円だよ。四時までに返そう。"
+  },
+  "ride-friend": {
+    "speaker": "ren",
+    "text": "こっちのほうが乗りやすいよ。"
+  },
+  "ride-change": {
+    "speaker": "nao",
+    "text": "今日は三時半までです。"
+  },
+  "ride-early": {
+    "speaker": "ren",
+    "text": "三時半までに返すんですね。"
   },
   "air-week": {
     "speaker": "haru",

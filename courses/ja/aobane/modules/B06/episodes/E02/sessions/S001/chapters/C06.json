@@ -1,0 +1,708 @@
+{
+  "id": "C06",
+  "topics": [
+    "clothes",
+    "requests",
+    "clarification"
+  ],
+  "way": "B06-2",
+  "title": "A borrowed jacket",
+  "summary": "Change the verb as well as the level of politeness.",
+  "file": "06-company.mp3",
+  "duration": 46.82,
+  "audioRevision": "59920b0b537b",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "Let’s step outside the shop for a moment. A close friend has a spare jacket. Start with the polite shop question in your ear."
+    },
+    {
+      "id": "Q002",
+      "at": 7.68,
+      "who": "Ren",
+      "text": "試着してもいいですか。",
+      "reading": "Shichaku shite mo ii desu ka.",
+      "model": "size-try",
+      "timings": {
+        "natural": [
+          [
+            80,
+            580
+          ],
+          [
+            580,
+            830
+          ],
+          [
+            830,
+            990
+          ],
+          [
+            990,
+            1230
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            580
+          ],
+          [
+            580,
+            1100
+          ],
+          [
+            1100,
+            1290
+          ],
+          [
+            1290,
+            1500
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            620
+          ],
+          [
+            620,
+            1260
+          ],
+          [
+            1260,
+            1450
+          ],
+          [
+            1450,
+            1690
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "し"
+        ],
+        [
+          194,
+          "ちゃ"
+        ],
+        [
+          316,
+          "く"
+        ],
+        [
+          383,
+          "し"
+        ],
+        [
+          554,
+          "て"
+        ],
+        [
+          620,
+          "も"
+        ],
+        [
+          1118,
+          "い"
+        ],
+        [
+          1194,
+          "い"
+        ],
+        [
+          1260,
+          "で"
+        ],
+        [
+          1336,
+          "す"
+        ],
+        [
+          1450,
+          "か"
+        ],
+        [
+          1690,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 9.35,
+      "who": "Tom",
+      "text": "This time point and say “this”. Use the verb for wearing something on your upper body, then add the idea of trying it out."
+    },
+    {
+      "id": "Q004",
+      "at": 17.14,
+      "who": "Ren",
+      "text": "これ、着てみてもいい？",
+      "reading": "Kore, kite mite mo ii?",
+      "model": "size-jacket",
+      "timings": {
+        "natural": [
+          [
+            80,
+            470
+          ],
+          [
+            510,
+            700
+          ],
+          [
+            700,
+            890
+          ],
+          [
+            890,
+            1310
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            479
+          ],
+          [
+            602,
+            800
+          ],
+          [
+            800,
+            1020
+          ],
+          [
+            1020,
+            1890
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            506
+          ],
+          [
+            677,
+            870
+          ],
+          [
+            870,
+            1110
+          ],
+          [
+            1110,
+            2040
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "こ"
+        ],
+        [
+          176,
+          "れ"
+        ],
+        [
+          506,
+          null
+        ],
+        [
+          677,
+          "き"
+        ],
+        [
+          778,
+          "て"
+        ],
+        [
+          870,
+          "み"
+        ],
+        [
+          970,
+          "て"
+        ],
+        [
+          1110,
+          "も"
+        ],
+        [
+          1537,
+          null
+        ],
+        [
+          1687,
+          "い"
+        ],
+        [
+          1847,
+          "い"
+        ],
+        [
+          2040,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 18.89,
+      "who": "Ren",
+      "text": "これ、着てみてもいい？",
+      "reading": "Kore, kite mite mo ii?",
+      "model": "size-jacket",
+      "timings": {
+        "natural": [
+          [
+            80,
+            470
+          ],
+          [
+            510,
+            700
+          ],
+          [
+            700,
+            890
+          ],
+          [
+            890,
+            1310
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            479
+          ],
+          [
+            602,
+            800
+          ],
+          [
+            800,
+            1020
+          ],
+          [
+            1020,
+            1890
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            506
+          ],
+          [
+            677,
+            870
+          ],
+          [
+            870,
+            1110
+          ],
+          [
+            1110,
+            2040
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "こ"
+        ],
+        [
+          176,
+          "れ"
+        ],
+        [
+          506,
+          null
+        ],
+        [
+          677,
+          "き"
+        ],
+        [
+          778,
+          "て"
+        ],
+        [
+          870,
+          "み"
+        ],
+        [
+          970,
+          "て"
+        ],
+        [
+          1110,
+          "も"
+        ],
+        [
+          1537,
+          null
+        ],
+        [
+          1687,
+          "い"
+        ],
+        [
+          1847,
+          "い"
+        ],
+        [
+          2040,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q006",
+      "at": 20.64,
+      "who": "Ellie",
+      "text": "Notice the question still asks permission, even with the polite ending gone. Try the jacket question. Then come back to the owner and the boots."
+    },
+    {
+      "id": "Q007",
+      "at": 29.62,
+      "who": "Your turn",
+      "text": "Ask your friend about the jacket."
+    },
+    {
+      "id": "Q008",
+      "at": 36.42,
+      "who": "Ren",
+      "text": "これ、着てみてもいい？",
+      "reading": "Kore, kite mite mo ii?",
+      "model": "size-jacket",
+      "timings": {
+        "natural": [
+          [
+            80,
+            470
+          ],
+          [
+            510,
+            700
+          ],
+          [
+            700,
+            890
+          ],
+          [
+            890,
+            1310
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            479
+          ],
+          [
+            602,
+            800
+          ],
+          [
+            800,
+            1020
+          ],
+          [
+            1020,
+            1890
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            506
+          ],
+          [
+            677,
+            870
+          ],
+          [
+            870,
+            1110
+          ],
+          [
+            1110,
+            2040
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "こ"
+        ],
+        [
+          176,
+          "れ"
+        ],
+        [
+          506,
+          null
+        ],
+        [
+          677,
+          "き"
+        ],
+        [
+          778,
+          "て"
+        ],
+        [
+          870,
+          "み"
+        ],
+        [
+          970,
+          "て"
+        ],
+        [
+          1110,
+          "も"
+        ],
+        [
+          1537,
+          null
+        ],
+        [
+          1687,
+          "い"
+        ],
+        [
+          1847,
+          "い"
+        ],
+        [
+          2040,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q009",
+      "at": 38.17,
+      "who": "Your turn",
+      "text": "Ask the owner about trying the boots."
+    },
+    {
+      "id": "Q010",
+      "at": 44.97,
+      "who": "Ren",
+      "text": "試着してもいいですか。",
+      "reading": "Shichaku shite mo ii desu ka.",
+      "model": "size-try",
+      "timings": {
+        "natural": [
+          [
+            80,
+            580
+          ],
+          [
+            580,
+            830
+          ],
+          [
+            830,
+            990
+          ],
+          [
+            990,
+            1230
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            580
+          ],
+          [
+            580,
+            1100
+          ],
+          [
+            1100,
+            1290
+          ],
+          [
+            1290,
+            1500
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            620
+          ],
+          [
+            620,
+            1260
+          ],
+          [
+            1260,
+            1450
+          ],
+          [
+            1450,
+            1690
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "し"
+        ],
+        [
+          194,
+          "ちゃ"
+        ],
+        [
+          316,
+          "く"
+        ],
+        [
+          383,
+          "し"
+        ],
+        [
+          554,
+          "て"
+        ],
+        [
+          620,
+          "も"
+        ],
+        [
+          1118,
+          "い"
+        ],
+        [
+          1194,
+          "い"
+        ],
+        [
+          1260,
+          "で"
+        ],
+        [
+          1336,
+          "す"
+        ],
+        [
+          1450,
+          "か"
+        ],
+        [
+          1690,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.studio",
+      "at": 0,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "hire.rack",
+      "at": 7.68,
+      "alt": "Two pairs in the boot rack beside the owner. The black pair is on a shelf above the grey pair."
+    },
+    {
+      "art": "station.studio",
+      "at": 9.35,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "hire.rack",
+      "at": 17.14,
+      "alt": "Two pairs in the boot rack beside the owner. The black pair is on a shelf above the grey pair."
+    },
+    {
+      "art": "station.studio",
+      "at": 20.64,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "hire.rack",
+      "at": 29.62,
+      "alt": "Two pairs in the boot rack beside the owner. The black pair is on a shelf above the grey pair."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "06-company-clear.mp3",
+      "duration": 49.85,
+      "audioRevision": "b2c66243f388",
+      "at": [
+        0.16,
+        7.68,
+        9.77,
+        17.56,
+        20.04,
+        22.52,
+        31.5,
+        38.3,
+        40.78,
+        47.58
+      ]
+    },
+    "practice": {
+      "file": "06-company-practice.mp3",
+      "duration": 51.43,
+      "audioRevision": "53337259c553",
+      "at": [
+        0.16,
+        7.68,
+        10.11,
+        17.9,
+        20.68,
+        23.46,
+        32.44,
+        39.24,
+        42.02,
+        48.82
+      ]
+    },
+    "guided": {
+      "file": "06-company-guided.mp3",
+      "duration": 49.0,
+      "audioRevision": "a03bb2886f6d",
+      "at": [
+        0.16,
+        7.68,
+        9.77,
+        17.56,
+        20.04,
+        22.82,
+        31.8,
+        38.6,
+        40.35,
+        47.15
+      ],
+      "takes": [
+        "clear",
+        "clear",
+        "practice",
+        "natural",
+        "natural"
+      ]
+    }
+  }
+}

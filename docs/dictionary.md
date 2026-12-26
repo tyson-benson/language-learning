@@ -8,7 +8,7 @@ Guest saves stay in this browser. Account saves, edits and archive actions use t
 
 ## Identity and maintenance
 
-The registry in [lexicon.ts](../platform/dictionary/lexicon.ts) assigns Aobane forms to stable language-scoped identities.
+The registry in [lexicon.ts](../platform/dictionary/lexicon.ts) assigns Aobane forms to stable language-scoped identities. The tools bundle supplies the spelling lists in [forms.ts](../platform/dictionary/forms.ts). Opening My words loads [lookup.ts](../platform/dictionary/lookup.ts) with the usage and pronunciation tables. Keep this split when adding forms so the dashboard does not load the full dictionary.
 
 - A lexeme uses the language, normalized spelling and editorial role. A reading adds normalized kana. The original spelling and pronunciation stay in each saved example.
 - A sense adds a fixed identifier. The primary sense is `@1` for a reviewed spelling, role and reading. Existing greetings retain `@hello` and `@thanks`. A model or topic can select a specific meaning such as `@time` or `@result` for に. Use a slot only when the same line contains multiple meanings.

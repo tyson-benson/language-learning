@@ -35,9 +35,10 @@ require('./load-packages.cjs')(context,course)
 const data = vm.runInContext('({cast,recordings,scenes,lessonAudio,chapters,arrivals,curriculum,tracks})',context)
 const {cast,recordings,scenes,lessonAudio,chapters,arrivals,curriculum,tracks}=data
 test('approved Japanese cast and recorded lines are consistent',()=>{
-  assert.equal(Object.keys(cast).length,20)
+  assert.equal(Object.keys(cast).length,21)
+  assert.equal(cast['rental-owner'].voice_id,'YtLXDp1ffXOa1EhXx19q')
   assert.equal(cast['guesthouse-host'].voice_id,'xE6NbKmUvY3BhBzNAYsV')
-  assert.equal(new Set(Object.values(cast).map(x=>x.voice_id)).size,20)
+  assert.equal(new Set(Object.values(cast).map(x=>x.voice_id)).size,21)
   assert.equal(cast.kato.voice_id,'bEg9geTboP3ghzJ9Rt3L')
   assert.equal(cast.driver.voice_id,'8FuuqoKHuM48hIEwni5e')
   assert.equal(cast.aki.voice_id,'Lc6d6j9AnAejyJIv0caK')
@@ -48,7 +49,7 @@ test('approved Japanese cast and recorded lines are consistent',()=>{
     const buffer=fs.readFileSync(path.join(dir,'audio',id+'.mp3'))
     assert.ok(buffer.length>1000 && (buffer.toString('ascii',0,3)==='ID3'||buffer[0]===255),id)
   }
-  assert.equal(new Set(Object.values(recordings).map(x=>x.speaker)).size,20)
+  assert.equal(new Set(Object.values(recordings).map(x=>x.speaker)).size,21)
 })
 test('the manifest and player expose the same sessions and retain every public key',()=>{
   const {sessions,courseMap}=vm.runInContext('CourseReader',context)

@@ -1,0 +1,1018 @@
+{
+  "id": "C06",
+  "topics": [
+    "money",
+    "hours",
+    "adjectives"
+  ],
+  "way": "B06-5",
+  "title": "Easier to ride",
+  "summary": "Keep the comparison and change who hears it.",
+  "file": "06-company.mp3",
+  "duration": 64.53,
+  "audioRevision": "5284a9e896f9",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "Go back to the moment you tried the red bike. Hear the verb for riding in the clerk’s request. Then find it in your comparison."
+    },
+    {
+      "id": "Q002",
+      "at": 7.83,
+      "who": "Nao",
+      "text": "はい、乗ってみてください。",
+      "reading": "Hai, notte mite kudasai.",
+      "model": "ride-try",
+      "timings": {
+        "natural": [
+          [
+            80,
+            350
+          ],
+          [
+            560,
+            890
+          ],
+          [
+            890,
+            1070
+          ],
+          [
+            1070,
+            1570
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            468
+          ],
+          [
+            672,
+            1050
+          ],
+          [
+            1050,
+            1440
+          ],
+          [
+            1520,
+            1990
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            406
+          ],
+          [
+            732,
+            1190
+          ],
+          [
+            1190,
+            1600
+          ],
+          [
+            1700,
+            2210
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "は"
+        ],
+        [
+          212,
+          "い"
+        ],
+        [
+          406,
+          null
+        ],
+        [
+          732,
+          "の"
+        ],
+        [
+          918,
+          "っ"
+        ],
+        [
+          1070,
+          "て"
+        ],
+        [
+          1190,
+          "み"
+        ],
+        [
+          1285,
+          "て"
+        ],
+        [
+          1600,
+          null
+        ],
+        [
+          1700,
+          "く"
+        ],
+        [
+          1813,
+          "だ"
+        ],
+        [
+          1935,
+          "さ"
+        ],
+        [
+          2047,
+          "い"
+        ],
+        [
+          2210,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 9.84,
+      "who": "Ren",
+      "text": "こっちのほうが乗りやすいです。",
+      "reading": "Kotchi no hō ga noriyasui desu.",
+      "model": "ride-easy",
+      "timings": {
+        "natural": [
+          [
+            80,
+            410
+          ],
+          [
+            410,
+            520
+          ],
+          [
+            520,
+            850
+          ],
+          [
+            850,
+            1050
+          ],
+          [
+            1050,
+            1340
+          ],
+          [
+            1340,
+            1650
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            440
+          ],
+          [
+            440,
+            560
+          ],
+          [
+            560,
+            1040
+          ],
+          [
+            1100,
+            1310
+          ],
+          [
+            1310,
+            1630
+          ],
+          [
+            1630,
+            1970
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            470
+          ],
+          [
+            470,
+            630
+          ],
+          [
+            630,
+            1110
+          ],
+          [
+            1380,
+            1590
+          ],
+          [
+            1590,
+            1960
+          ],
+          [
+            1960,
+            2280
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "こ"
+        ],
+        [
+          221,
+          "っ"
+        ],
+        [
+          340,
+          "ち"
+        ],
+        [
+          470,
+          "の"
+        ],
+        [
+          630,
+          "ほ"
+        ],
+        [
+          745,
+          "う"
+        ],
+        [
+          849,
+          "が"
+        ],
+        [
+          1110,
+          null
+        ],
+        [
+          1380,
+          "の"
+        ],
+        [
+          1496,
+          "り"
+        ],
+        [
+          1590,
+          "や"
+        ],
+        [
+          1705,
+          "す"
+        ],
+        [
+          1820,
+          "い"
+        ],
+        [
+          1960,
+          "で"
+        ],
+        [
+          2046,
+          "す"
+        ],
+        [
+          2280,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q004",
+      "at": 11.93,
+      "who": "Tom",
+      "text": "When that verb joins the ending for “easy to”, the result means easy to ride. On its own, the word for cheap sounds similar. Listen for the riding part."
+    },
+    {
+      "id": "Q005",
+      "at": 21.43,
+      "who": "Ren",
+      "text": "こっちのほうが乗りやすいです。",
+      "reading": "Kotchi no hō ga noriyasui desu.",
+      "model": "ride-easy",
+      "timings": {
+        "natural": [
+          [
+            80,
+            410
+          ],
+          [
+            410,
+            520
+          ],
+          [
+            520,
+            850
+          ],
+          [
+            850,
+            1050
+          ],
+          [
+            1050,
+            1340
+          ],
+          [
+            1340,
+            1650
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            440
+          ],
+          [
+            440,
+            560
+          ],
+          [
+            560,
+            1040
+          ],
+          [
+            1100,
+            1310
+          ],
+          [
+            1310,
+            1630
+          ],
+          [
+            1630,
+            1970
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            470
+          ],
+          [
+            470,
+            630
+          ],
+          [
+            630,
+            1110
+          ],
+          [
+            1380,
+            1590
+          ],
+          [
+            1590,
+            1960
+          ],
+          [
+            1960,
+            2280
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "こ"
+        ],
+        [
+          221,
+          "っ"
+        ],
+        [
+          340,
+          "ち"
+        ],
+        [
+          470,
+          "の"
+        ],
+        [
+          630,
+          "ほ"
+        ],
+        [
+          745,
+          "う"
+        ],
+        [
+          849,
+          "が"
+        ],
+        [
+          1110,
+          null
+        ],
+        [
+          1380,
+          "の"
+        ],
+        [
+          1496,
+          "り"
+        ],
+        [
+          1590,
+          "や"
+        ],
+        [
+          1705,
+          "す"
+        ],
+        [
+          1820,
+          "い"
+        ],
+        [
+          1960,
+          "で"
+        ],
+        [
+          2046,
+          "す"
+        ],
+        [
+          2280,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q006",
+      "at": 23.52,
+      "who": "Ren",
+      "text": "こっちのほうが乗りやすいよ。",
+      "reading": "Kotchi no hō ga noriyasui yo.",
+      "model": "ride-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            410
+          ],
+          [
+            410,
+            520
+          ],
+          [
+            520,
+            830
+          ],
+          [
+            830,
+            1050
+          ],
+          [
+            1050,
+            1370
+          ],
+          [
+            1370,
+            1600
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            450
+          ],
+          [
+            450,
+            580
+          ],
+          [
+            580,
+            1000
+          ],
+          [
+            1000,
+            1210
+          ],
+          [
+            1210,
+            1550
+          ],
+          [
+            1550,
+            1880
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            480
+          ],
+          [
+            480,
+            620
+          ],
+          [
+            620,
+            1170
+          ],
+          [
+            1250,
+            1470
+          ],
+          [
+            1470,
+            1740
+          ],
+          [
+            1740,
+            2090
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "こ"
+        ],
+        [
+          242,
+          "っ"
+        ],
+        [
+          342,
+          "ち"
+        ],
+        [
+          480,
+          "の"
+        ],
+        [
+          620,
+          "ほ"
+        ],
+        [
+          757,
+          "う"
+        ],
+        [
+          882,
+          "が"
+        ],
+        [
+          1250,
+          "の"
+        ],
+        [
+          1366,
+          "り"
+        ],
+        [
+          1470,
+          "や"
+        ],
+        [
+          1544,
+          "す"
+        ],
+        [
+          1642,
+          "い"
+        ],
+        [
+          1740,
+          "よ"
+        ],
+        [
+          2090,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q007",
+      "at": 25.56,
+      "who": "Your turn",
+      "text": "Tell your friend which one feels easier."
+    },
+    {
+      "id": "Q008",
+      "at": 38.56,
+      "who": "Ren",
+      "text": "こっちのほうが乗りやすいよ。",
+      "reading": "Kotchi no hō ga noriyasui yo.",
+      "model": "ride-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            410
+          ],
+          [
+            410,
+            520
+          ],
+          [
+            520,
+            830
+          ],
+          [
+            830,
+            1050
+          ],
+          [
+            1050,
+            1370
+          ],
+          [
+            1370,
+            1600
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            450
+          ],
+          [
+            450,
+            580
+          ],
+          [
+            580,
+            1000
+          ],
+          [
+            1000,
+            1210
+          ],
+          [
+            1210,
+            1550
+          ],
+          [
+            1550,
+            1880
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            480
+          ],
+          [
+            480,
+            620
+          ],
+          [
+            620,
+            1170
+          ],
+          [
+            1250,
+            1470
+          ],
+          [
+            1470,
+            1740
+          ],
+          [
+            1740,
+            2090
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "こ"
+        ],
+        [
+          242,
+          "っ"
+        ],
+        [
+          342,
+          "ち"
+        ],
+        [
+          480,
+          "の"
+        ],
+        [
+          620,
+          "ほ"
+        ],
+        [
+          757,
+          "う"
+        ],
+        [
+          882,
+          "が"
+        ],
+        [
+          1250,
+          "の"
+        ],
+        [
+          1366,
+          "り"
+        ],
+        [
+          1470,
+          "や"
+        ],
+        [
+          1544,
+          "す"
+        ],
+        [
+          1642,
+          "い"
+        ],
+        [
+          1740,
+          "よ"
+        ],
+        [
+          2090,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q009",
+      "at": 40.6,
+      "who": "Ellie",
+      "text": "You can point and say “this one” to either person. Your friend hears a short ending that shares your discovery. Change it back for the clerk."
+    },
+    {
+      "id": "Q010",
+      "at": 49.26,
+      "who": "Your turn",
+      "text": "Give the clerk your verdict."
+    },
+    {
+      "id": "Q011",
+      "at": 62.26,
+      "who": "Ren",
+      "text": "こっちのほうが乗りやすいです。",
+      "reading": "Kotchi no hō ga noriyasui desu.",
+      "model": "ride-easy",
+      "timings": {
+        "natural": [
+          [
+            80,
+            410
+          ],
+          [
+            410,
+            520
+          ],
+          [
+            520,
+            850
+          ],
+          [
+            850,
+            1050
+          ],
+          [
+            1050,
+            1340
+          ],
+          [
+            1340,
+            1650
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            440
+          ],
+          [
+            440,
+            560
+          ],
+          [
+            560,
+            1040
+          ],
+          [
+            1100,
+            1310
+          ],
+          [
+            1310,
+            1630
+          ],
+          [
+            1630,
+            1970
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            470
+          ],
+          [
+            470,
+            630
+          ],
+          [
+            630,
+            1110
+          ],
+          [
+            1380,
+            1590
+          ],
+          [
+            1590,
+            1960
+          ],
+          [
+            1960,
+            2280
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "こ"
+        ],
+        [
+          221,
+          "っ"
+        ],
+        [
+          340,
+          "ち"
+        ],
+        [
+          470,
+          "の"
+        ],
+        [
+          630,
+          "ほ"
+        ],
+        [
+          745,
+          "う"
+        ],
+        [
+          849,
+          "が"
+        ],
+        [
+          1110,
+          null
+        ],
+        [
+          1380,
+          "の"
+        ],
+        [
+          1496,
+          "り"
+        ],
+        [
+          1590,
+          "や"
+        ],
+        [
+          1705,
+          "す"
+        ],
+        [
+          1820,
+          "い"
+        ],
+        [
+          1960,
+          "で"
+        ],
+        [
+          2046,
+          "す"
+        ],
+        [
+          2280,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.studio",
+      "at": 0,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "hire.lake",
+      "at": 7.83,
+      "alt": "Nao plays the lakeside clerk beside two bikes. A tall blue bike stands behind a smaller red one."
+    },
+    {
+      "art": "station.studio",
+      "at": 11.93,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "hire.lake",
+      "at": 21.43,
+      "alt": "Nao plays the lakeside clerk beside two bikes. A tall blue bike stands behind a smaller red one."
+    },
+    {
+      "art": "station.studio",
+      "at": 40.6,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "hire.lake",
+      "at": 49.26,
+      "alt": "Nao plays the lakeside clerk beside two bikes. A tall blue bike stands behind a smaller red one."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "06-company-clear.mp3",
+      "duration": 67.37,
+      "audioRevision": "19c213338c99",
+      "at": [
+        0.16,
+        7.83,
+        10.41,
+        12.97,
+        22.47,
+        25.03,
+        27.5,
+        40.5,
+        42.97,
+        51.63,
+        64.63
+      ]
+    },
+    "practice": {
+      "file": "06-company-practice.mp3",
+      "duration": 69.84,
+      "audioRevision": "79d808b7ebc3",
+      "at": [
+        0.16,
+        7.83,
+        10.78,
+        13.8,
+        23.3,
+        26.32,
+        29.15,
+        42.15,
+        44.98,
+        53.64,
+        66.64
+      ]
+    },
+    "guided": {
+      "file": "06-company-guided.mp3",
+      "duration": 66.36,
+      "audioRevision": "09ccbd78fbb7",
+      "at": [
+        0.16,
+        7.83,
+        9.84,
+        12.4,
+        21.9,
+        24.92,
+        26.96,
+        39.96,
+        42.43,
+        51.09,
+        64.09
+      ],
+      "takes": [
+        "natural",
+        "clear",
+        "practice",
+        "natural",
+        "clear",
+        "natural"
+      ]
+    }
+  }
+}

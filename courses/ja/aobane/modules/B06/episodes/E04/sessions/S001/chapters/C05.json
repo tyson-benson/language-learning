@@ -1,0 +1,1020 @@
+{
+  "id": "C05",
+  "topics": [
+    "money",
+    "hours",
+    "requests"
+  ],
+  "way": "B06-4",
+  "title": "The little sound after until",
+  "summary": "Ask for the longer option and confirm when to bring it back.",
+  "file": "05-deadline.mp3",
+  "duration": 55.39,
+  "audioRevision": "1319e9147aa8",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "Listen for one small sound just after “until”. With that sound you’re marking a deadline. The return needs to happen by five. Earlier is fine."
+    },
+    {
+      "id": "Q002",
+      "at": 10.24,
+      "who": "Rental owner",
+      "text": "五時までに返してください。",
+      "reading": "Goji made ni kaeshite kudasai.",
+      "model": "rate-five",
+      "timings": {
+        "natural": [
+          [
+            80,
+            390
+          ],
+          [
+            390,
+            770
+          ],
+          [
+            770,
+            1150
+          ],
+          [
+            1150,
+            1590
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            420
+          ],
+          [
+            420,
+            920
+          ],
+          [
+            950,
+            1390
+          ],
+          [
+            1390,
+            1870
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            450
+          ],
+          [
+            450,
+            900
+          ],
+          [
+            1130,
+            1750
+          ],
+          [
+            1850,
+            2330
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "ご"
+        ],
+        [
+          257,
+          "じ"
+        ],
+        [
+          450,
+          "ま"
+        ],
+        [
+          618,
+          "で"
+        ],
+        [
+          753,
+          "に"
+        ],
+        [
+          900,
+          null
+        ],
+        [
+          1130,
+          "か"
+        ],
+        [
+          1260,
+          null
+        ],
+        [
+          1436,
+          "え"
+        ],
+        [
+          1528,
+          "し"
+        ],
+        [
+          1597,
+          "て"
+        ],
+        [
+          1750,
+          null
+        ],
+        [
+          1850,
+          "く"
+        ],
+        [
+          2032,
+          "だ"
+        ],
+        [
+          2093,
+          "さ"
+        ],
+        [
+          2148,
+          "い"
+        ],
+        [
+          2330,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 12.27,
+      "who": "Rental owner",
+      "text": "五時までに返してください。",
+      "reading": "Goji made ni kaeshite kudasai.",
+      "model": "rate-five",
+      "timings": {
+        "natural": [
+          [
+            80,
+            390
+          ],
+          [
+            390,
+            770
+          ],
+          [
+            770,
+            1150
+          ],
+          [
+            1150,
+            1590
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            420
+          ],
+          [
+            420,
+            920
+          ],
+          [
+            950,
+            1390
+          ],
+          [
+            1390,
+            1870
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            450
+          ],
+          [
+            450,
+            900
+          ],
+          [
+            1130,
+            1750
+          ],
+          [
+            1850,
+            2330
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "ご"
+        ],
+        [
+          257,
+          "じ"
+        ],
+        [
+          450,
+          "ま"
+        ],
+        [
+          618,
+          "で"
+        ],
+        [
+          753,
+          "に"
+        ],
+        [
+          900,
+          null
+        ],
+        [
+          1130,
+          "か"
+        ],
+        [
+          1260,
+          null
+        ],
+        [
+          1436,
+          "え"
+        ],
+        [
+          1528,
+          "し"
+        ],
+        [
+          1597,
+          "て"
+        ],
+        [
+          1750,
+          null
+        ],
+        [
+          1850,
+          "く"
+        ],
+        [
+          2032,
+          "だ"
+        ],
+        [
+          2093,
+          "さ"
+        ],
+        [
+          2148,
+          "い"
+        ],
+        [
+          2330,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q004",
+      "at": 14.3,
+      "who": "Tom",
+      "text": "The owner asks you to return the gear. You don’t have to repeat every item. Pick the whole day and finish with a polite request."
+    },
+    {
+      "id": "Q005",
+      "at": 22.15,
+      "who": "Ren",
+      "text": "じゃあ、一日でお願いします。",
+      "reading": "Jā, ichinichi de onegai shimasu.",
+      "model": "rate-pick",
+      "timings": {
+        "natural": [
+          [
+            80,
+            590
+          ],
+          [
+            740,
+            1150
+          ],
+          [
+            1150,
+            1250
+          ],
+          [
+            1250,
+            1980
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            653
+          ],
+          [
+            851,
+            1320
+          ],
+          [
+            1320,
+            1530
+          ],
+          [
+            1530,
+            2340
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            662
+          ],
+          [
+            935,
+            1500
+          ],
+          [
+            1500,
+            1740
+          ],
+          [
+            1740,
+            2740
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "じゃ"
+        ],
+        [
+          222,
+          "あ"
+        ],
+        [
+          662,
+          null
+        ],
+        [
+          935,
+          "い"
+        ],
+        [
+          1092,
+          "ち"
+        ],
+        [
+          1249,
+          "に"
+        ],
+        [
+          1376,
+          "ち"
+        ],
+        [
+          1500,
+          "で"
+        ],
+        [
+          1740,
+          "お"
+        ],
+        [
+          1828,
+          "ね"
+        ],
+        [
+          2024,
+          "が"
+        ],
+        [
+          2122,
+          "い"
+        ],
+        [
+          2201,
+          "し"
+        ],
+        [
+          2299,
+          "ま"
+        ],
+        [
+          2416,
+          "す"
+        ],
+        [
+          2740,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q006",
+      "at": 24.57,
+      "who": "Ellie",
+      "text": "Now say the rule back to him. The verb for “return” changes shape, and the last few beats invite him to check your understanding."
+    },
+    {
+      "id": "Q007",
+      "at": 32.29,
+      "who": "Ren",
+      "text": "五時までに返すんですね。",
+      "reading": "Goji made ni kaesu n desu ne.",
+      "model": "rate-check",
+      "timings": {
+        "natural": [
+          [
+            80,
+            360
+          ],
+          [
+            360,
+            740
+          ],
+          [
+            740,
+            1010
+          ],
+          [
+            1010,
+            1240
+          ],
+          [
+            1240,
+            1450
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            400
+          ],
+          [
+            400,
+            920
+          ],
+          [
+            950,
+            1200
+          ],
+          [
+            1200,
+            1480
+          ],
+          [
+            1480,
+            1720
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            440
+          ],
+          [
+            440,
+            1050
+          ],
+          [
+            1090,
+            1410
+          ],
+          [
+            1410,
+            1740
+          ],
+          [
+            1740,
+            2000
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "ご"
+        ],
+        [
+          234,
+          "じ"
+        ],
+        [
+          440,
+          "ま"
+        ],
+        [
+          650,
+          "で"
+        ],
+        [
+          840,
+          "に"
+        ],
+        [
+          1090,
+          "か"
+        ],
+        [
+          1290,
+          "え"
+        ],
+        [
+          1363,
+          "す"
+        ],
+        [
+          1410,
+          "ん"
+        ],
+        [
+          1520,
+          "で"
+        ],
+        [
+          1610,
+          "す"
+        ],
+        [
+          1740,
+          "ね"
+        ],
+        [
+          2000,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q008",
+      "at": 34.18,
+      "who": "Ren",
+      "text": "五時までに返すんですね。",
+      "reading": "Goji made ni kaesu n desu ne.",
+      "model": "rate-check",
+      "timings": {
+        "natural": [
+          [
+            80,
+            360
+          ],
+          [
+            360,
+            740
+          ],
+          [
+            740,
+            1010
+          ],
+          [
+            1010,
+            1240
+          ],
+          [
+            1240,
+            1450
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            400
+          ],
+          [
+            400,
+            920
+          ],
+          [
+            950,
+            1200
+          ],
+          [
+            1200,
+            1480
+          ],
+          [
+            1480,
+            1720
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            440
+          ],
+          [
+            440,
+            1050
+          ],
+          [
+            1090,
+            1410
+          ],
+          [
+            1410,
+            1740
+          ],
+          [
+            1740,
+            2000
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "ご"
+        ],
+        [
+          234,
+          "じ"
+        ],
+        [
+          440,
+          "ま"
+        ],
+        [
+          650,
+          "で"
+        ],
+        [
+          840,
+          "に"
+        ],
+        [
+          1090,
+          "か"
+        ],
+        [
+          1290,
+          "え"
+        ],
+        [
+          1363,
+          "す"
+        ],
+        [
+          1410,
+          "ん"
+        ],
+        [
+          1520,
+          "で"
+        ],
+        [
+          1610,
+          "す"
+        ],
+        [
+          1740,
+          "ね"
+        ],
+        [
+          2000,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q009",
+      "at": 36.07,
+      "who": "Tom",
+      "text": "You can hear this as “So I bring it back by five, right?” Leave a little space for a reply. If you’ve got it wrong, this is the moment to find out."
+    },
+    {
+      "id": "Q010",
+      "at": 44.74,
+      "who": "Your turn",
+      "text": "Confirm the deadline."
+    },
+    {
+      "id": "Q011",
+      "at": 51.54,
+      "who": "Ren",
+      "text": "五時までに返すんですね。",
+      "reading": "Goji made ni kaesu n desu ne.",
+      "model": "rate-check",
+      "timings": {
+        "natural": [
+          [
+            80,
+            360
+          ],
+          [
+            360,
+            740
+          ],
+          [
+            740,
+            1010
+          ],
+          [
+            1010,
+            1240
+          ],
+          [
+            1240,
+            1450
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            400
+          ],
+          [
+            400,
+            920
+          ],
+          [
+            950,
+            1200
+          ],
+          [
+            1200,
+            1480
+          ],
+          [
+            1480,
+            1720
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            440
+          ],
+          [
+            440,
+            1050
+          ],
+          [
+            1090,
+            1410
+          ],
+          [
+            1410,
+            1740
+          ],
+          [
+            1740,
+            2000
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "ご"
+        ],
+        [
+          234,
+          "じ"
+        ],
+        [
+          440,
+          "ま"
+        ],
+        [
+          650,
+          "で"
+        ],
+        [
+          840,
+          "に"
+        ],
+        [
+          1090,
+          "か"
+        ],
+        [
+          1290,
+          "え"
+        ],
+        [
+          1363,
+          "す"
+        ],
+        [
+          1410,
+          "ん"
+        ],
+        [
+          1520,
+          "で"
+        ],
+        [
+          1610,
+          "す"
+        ],
+        [
+          1740,
+          "ね"
+        ],
+        [
+          2000,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q012",
+      "at": 53.43,
+      "who": "Rental owner",
+      "text": "はい、お願いします。",
+      "reading": "Hai, onegai shimasu.",
+      "model": "rate-yes",
+      "timings": {
+        "natural": [
+          [
+            80,
+            400
+          ],
+          [
+            570,
+            1340
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            460
+          ],
+          [
+            662,
+            1540
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            429
+          ],
+          [
+            691,
+            1590
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "は"
+        ],
+        [
+          192,
+          "い"
+        ],
+        [
+          429,
+          null
+        ],
+        [
+          691,
+          "お"
+        ],
+        [
+          791,
+          "ね"
+        ],
+        [
+          891,
+          "が"
+        ],
+        [
+          979,
+          "い"
+        ],
+        [
+          1066,
+          "し"
+        ],
+        [
+          1191,
+          "ま"
+        ],
+        [
+          1340,
+          "す"
+        ],
+        [
+          1590,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "hire.rates",
+      "at": 0,
+      "alt": "Set rates. Morning, 3,500 yen, return by noon. Full day, 5,000 yen, return by 5 p.m."
+    },
+    {
+      "art": "hire.desk",
+      "at": 14.3,
+      "alt": "Two tags lie beside the calculator. The black boots and ivory helmet are ready on the counter."
+    },
+    {
+      "art": "hire.rates",
+      "at": 24.57,
+      "alt": "Set rates. Morning, 3,500 yen, return by noon. Full day, 5,000 yen, return by 5 p.m."
+    },
+    {
+      "art": "hire.desk",
+      "at": 32.29,
+      "alt": "Two tags lie beside the calculator. The black boots and ivory helmet are ready on the counter."
+    },
+    {
+      "art": "hire.rates",
+      "at": 44.74,
+      "alt": "Set rates. Morning, 3,500 yen, return by noon. Full day, 5,000 yen, return by 5 p.m."
+    },
+    {
+      "art": "hire.desk",
+      "at": 51.54,
+      "alt": "Two tags lie beside the calculator. The black boots and ivory helmet are ready on the counter."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "05-deadline-clear.mp3",
+      "duration": 58.37,
+      "audioRevision": "a7aa1100fcc4",
+      "at": [
+        0.16,
+        10.24,
+        12.7,
+        15.16,
+        23.01,
+        25.94,
+        33.66,
+        35.97,
+        38.28,
+        46.95,
+        53.75,
+        56.06
+      ]
+    },
+    "practice": {
+      "file": "05-deadline-practice.mp3",
+      "duration": 61.63,
+      "audioRevision": "2f1209e818a8",
+      "at": [
+        0.16,
+        10.24,
+        13.31,
+        16.38,
+        24.23,
+        27.71,
+        35.43,
+        38.17,
+        40.91,
+        49.58,
+        56.38,
+        59.12
+      ]
+    },
+    "guided": {
+      "file": "05-deadline-guided.mp3",
+      "duration": 58.64,
+      "audioRevision": "0fc9de48ecd4",
+      "at": [
+        0.16,
+        10.24,
+        12.7,
+        15.77,
+        23.62,
+        26.55,
+        34.27,
+        37.01,
+        39.32,
+        47.99,
+        54.79,
+        56.68
+      ],
+      "takes": [
+        "clear",
+        "practice",
+        "clear",
+        "practice",
+        "clear",
+        "natural",
+        "natural"
+      ]
+    }
+  }
+}

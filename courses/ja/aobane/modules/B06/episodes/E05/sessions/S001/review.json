@@ -1,0 +1,17 @@
+[
+  {
+    "id": "R001",
+    "prompt": "Ask the clerk for permission to switch to the red bike.",
+    "line": 2
+  },
+  {
+    "id": "R002",
+    "prompt": "Tell the clerk politely that this bike is easier to ride.",
+    "line": 4
+  },
+  {
+    "id": "R003",
+    "prompt": "Tell a friend it’s 800 yen and suggest returning the bike by four.",
+    "line": 8
+  }
+]

@@ -1,0 +1,277 @@
+{
+  "lines": [
+    {
+      "clip": "size-both",
+      "speaker": "rental-owner",
+      "ja": "二十六センチと二十七センチがあります。",
+      "reading": "にじゅうろくせんちとにじゅうななせんちがあります。",
+      "roman": "Nijūroku senchi to nijūnana senchi ga arimasu.",
+      "en": "We have twenty-six and twenty-seven centimetres."
+    },
+    {
+      "clip": "size-first",
+      "speaker": "rental-owner",
+      "ja": "まず、二十六センチはどうですか。",
+      "reading": "まず、にじゅうろくせんちはどうですか。",
+      "roman": "Mazu, nijūroku senchi wa dō desu ka.",
+      "en": "How about trying twenty-six first?"
+    },
+    {
+      "clip": "size-check",
+      "speaker": "ren",
+      "ja": "すみません、二十七センチですか。",
+      "reading": "すみません、にじゅうななせんちですか。",
+      "roman": "Sumimasen, nijūnana senchi desu ka.",
+      "en": "Sorry, did you say twenty-seven?"
+    },
+    {
+      "clip": "size-fix",
+      "speaker": "rental-owner",
+      "ja": "いえ、二十六センチです。",
+      "reading": "いえ、にじゅうろくせんちです。",
+      "roman": "Ie, nijūroku senchi desu.",
+      "en": "No, twenty-six."
+    },
+    {
+      "clip": "size-take",
+      "speaker": "ren",
+      "ja": "じゃあ、二十六センチをお願いします。",
+      "reading": "じゃあ、にじゅうろくせんちをおねがいします。",
+      "roman": "Jā, nijūroku senchi o onegai shimasu.",
+      "en": "I’ll try the twenty-six, please."
+    },
+    {
+      "clip": "size-try",
+      "speaker": "ren",
+      "ja": "試着してもいいですか。",
+      "reading": "しちゃくしてもいいですか。",
+      "roman": "Shichaku shite mo ii desu ka.",
+      "en": "May I try this on?"
+    },
+    {
+      "clip": "size-bench",
+      "speaker": "rental-owner",
+      "ja": "はい、こちらでどうぞ。",
+      "reading": "はい、こちらでどうぞ。",
+      "roman": "Hai, kochira de dōzo.",
+      "en": "Of course. Right here."
+    },
+    {
+      "clip": "size-jacket",
+      "speaker": "ren",
+      "ja": "これ、着てみてもいい？",
+      "reading": "これ、きてみてもいい？",
+      "roman": "Kore, kite mite mo ii?",
+      "en": "Can I try this on?"
+    },
+    {
+      "clip": "size-other",
+      "speaker": "ren",
+      "ja": "二十七センチを履いてみてもいいですか。",
+      "reading": "にじゅうななせんちをはいてみてもいいですか。",
+      "roman": "Nijūnana senchi o haite mite mo ii desu ka.",
+      "en": "May I try on the twenty-seven?"
+    }
+  ],
+  "stamp": "Boot sizes",
+  "finishTitle": "One digit apart",
+  "finishTopics": [
+    "numbers",
+    "clothes",
+    "requests",
+    "clarification"
+  ],
+  "ending": "The owner points to the fitting bench. You’ll start with the pale boots in size 26. Now you can find out how they feel.",
+  "steps": [
+    {
+      "id": "A001",
+      "title": "The rack labels",
+      "prompt": "The numbers on this chart are in centimetres. Where should you look for a pair marked にじゅうろく?",
+      "slip": [
+        "A",
+        "二十七",
+        "B",
+        "二十六"
+      ],
+      "options": [
+        "The lower shelf",
+        "The upper shelf",
+        "Either shelf"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "Look for 六 after 二十. Which row has that last digit?",
+        "Both start with 二十. Compare the last characters."
+      ],
+      "feedback": "二十 gives twenty. Add 六 for twenty-six, or 七 for twenty-seven. The labels are in descending order on this rack.",
+      "way": "B06-2"
+    },
+    {
+      "id": "A002",
+      "title": "At the fitting bench",
+      "prompt": "Imagine you’re looking at a jacket in the shop. Which line would you use to ask the owner politely for permission to try it on?",
+      "options": [
+        "二十七センチですか。",
+        "これ、着てみてもいい？",
+        "試着してもいいですか。"
+      ],
+      "answer": 2,
+      "hints": [
+        "センチ is a clue that this question checks a measurement.",
+        "That question works with a friend. Look for a polite ending here.",
+        ""
+      ],
+      "feedback": "試着 means trying clothes on. The ending してもいいですか asks permission politely. With a friend you can ask これ、着てみてもいい？",
+      "way": "B06-2"
+    },
+    {
+      "id": "A003",
+      "title": "Which pair first?",
+      "prompt": "Listen to the owner list the sizes and suggest a starting point. Which size goes to the bench first?",
+      "clips": [
+        "size-both",
+        "size-first"
+      ],
+      "options": [
+        "27 cm",
+        "26 cm",
+        "Both at once"
+      ],
+      "answer": 1,
+      "hints": [
+        "You hear that size in the list. Which number follows まず?",
+        "",
+        "There are two sizes in stock. Listen again for the one singled out in the second sentence."
+      ],
+      "feedback": "まず means first. After it the owner says 二十六センチ. Listen for ろく immediately before センチ.",
+      "way": "B06-2"
+    },
+    {
+      "id": "A004",
+      "title": "A different request",
+      "prompt": "A second customer is waiting. What does this person want to do?",
+      "clips": [
+        "size-other"
+      ],
+      "options": [
+        "Try on the 27 cm boots.",
+        "Try on the 26 cm boots.",
+        "Check whether the shop said 27 cm."
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "Listen for なな or ろく just before センチ.",
+        "Does the question end just after the number? Listen for the action that follows."
+      ],
+      "feedback": "二十七センチ gives 27 cm. 履いてみてもいいですか asks permission to try on something worn on the feet or lower body.",
+      "way": "B06-2"
+    },
+    {
+      "id": "A005",
+      "title": "Clear up the number",
+      "role": "Tanaka",
+      "clips": [
+        "size-first",
+        "size-fix"
+      ],
+      "prompts": [
+        "You thought you heard twenty-seven. Say “Sorry” and check that number politely.",
+        "You’ve heard the correction. Ask for the corrected size, including centimetres."
+      ],
+      "models": [
+        "size-check",
+        "size-take"
+      ],
+      "feedback": "Did you start with すみません and ask 二十七センチですか? After いえ, switch to 二十六センチをお願いします.",
+      "way": "B06-2",
+      "alternate": {
+        "clips": [
+          "size-first",
+          "size-fix"
+        ],
+        "prompts": [
+          "Check whether the owner said twenty-seven centimetres.",
+          "You understand the owner’s suggestion but prefer to start with twenty-seven. Ask permission to try that pair on."
+        ],
+        "models": [
+          "size-check",
+          "size-other"
+        ],
+        "feedback": "Keep 二十七センチ both times. Change a question about the number into a request with を履いてみてもいいですか.",
+        "way": "B06-2"
+      }
+    },
+    {
+      "id": "A006",
+      "title": "Mind the last digit",
+      "role": "Rental owner",
+      "clips": [
+        "size-check",
+        "size-try"
+      ],
+      "prompts": [
+        "Correct the customer gently. You said twenty-six centimetres.",
+        "Give permission and indicate that they can try it on right here."
+      ],
+      "models": [
+        "size-fix",
+        "size-bench"
+      ],
+      "feedback": "Did you use いえ and ろく in the correction? In the second reply, point to the spot with こちらでどうぞ.",
+      "way": "B06-2"
+    },
+    {
+      "id": "A007",
+      "title": "A borrowed jacket",
+      "role": "Tanaka",
+      "clips": [
+        "size-try",
+        "size-jacket"
+      ],
+      "prompts": [
+        "A friend lends you a jacket. Ask if you can try it on, as you would with a friend.",
+        "Now you’re back at a shop. Ask the same thing politely using the word for a fitting."
+      ],
+      "models": [
+        "size-jacket",
+        "size-try"
+      ],
+      "feedback": "A jacket takes 着る. Try これ、着てみてもいい？ with your friend. Did you use 試着してもいいですか in the shop?",
+      "way": "B06-2"
+    },
+    {
+      "id": "A008",
+      "title": "Two sizes in stock",
+      "prompt": "As the owner, list twenty-six and twenty-seven centimetres. Suggest the smaller one first.",
+      "models": [
+        "size-both",
+        "size-first"
+      ],
+      "feedback": "Join the two sizes with と and finish with があります. Did you use まず before the first size you recommend?",
+      "way": "B06-2"
+    },
+    {
+      "id": "A009",
+      "title": "Your first fitting",
+      "prompt": "Ask for the twenty-six centimetre pair. Then politely ask if you may try it on.",
+      "models": [
+        "size-take",
+        "size-try"
+      ],
+      "feedback": "Try 二十六センチをお願いします, then 試着してもいいですか. Did you switch from requesting the item to asking permission?",
+      "way": "B06-2"
+    },
+    {
+      "id": "A010",
+      "title": "One size up",
+      "prompt": "Ask to try on the twenty-seven centimetre boots. Give the size and ask permission in one question.",
+      "models": [
+        "size-other"
+      ],
+      "feedback": "Did you say にじゅうなな before センチ? Use を after the size and 履いてみてもいいですか for the request.",
+      "way": "B06-2"
+    }
+  ]
+}

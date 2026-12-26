@@ -1,0 +1,301 @@
+{
+  "lines": [
+    {
+      "clip": "rate-ask",
+      "speaker": "ren",
+      "ja": "このセットはいくらですか。",
+      "reading": "このせっとはいくらですか。",
+      "roman": "Kono setto wa ikura desu ka.",
+      "en": "How much is this package?"
+    },
+    {
+      "clip": "rate-am",
+      "speaker": "rental-owner",
+      "ja": "午前中は三千五百円です。",
+      "reading": "ごぜんちゅうはさんぜんごひゃくえんです。",
+      "roman": "Gozenchū wa sanzen gohyaku en desu.",
+      "en": "It’s three thousand five hundred yen for the morning."
+    },
+    {
+      "clip": "rate-noon",
+      "speaker": "rental-owner",
+      "ja": "十二時までに返してください。",
+      "reading": "じゅうにじまでにかえしてください。",
+      "roman": "Jūniji made ni kaeshite kudasai.",
+      "en": "Please return it by noon."
+    },
+    {
+      "clip": "rate-long",
+      "speaker": "ren",
+      "ja": "午後も使いたいです。",
+      "reading": "ごごもつかいたいです。",
+      "roman": "Gogo mo tsukaitai desu.",
+      "en": "I’d like to use it in the afternoon too."
+    },
+    {
+      "clip": "rate-full",
+      "speaker": "rental-owner",
+      "ja": "一日なら五千円です。",
+      "reading": "いちにちならごせんえんです。",
+      "roman": "Ichinichi nara gosen en desu.",
+      "en": "It’s five thousand yen for the day."
+    },
+    {
+      "clip": "rate-five",
+      "speaker": "rental-owner",
+      "ja": "五時までに返してください。",
+      "reading": "ごじまでにかえしてください。",
+      "roman": "Goji made ni kaeshite kudasai.",
+      "en": "Please return it by five."
+    },
+    {
+      "clip": "rate-pick",
+      "speaker": "ren",
+      "ja": "じゃあ、一日でお願いします。",
+      "reading": "じゃあ、いちにちでおねがいします。",
+      "roman": "Jā, ichinichi de onegai shimasu.",
+      "en": "The full day, please."
+    },
+    {
+      "clip": "rate-check",
+      "speaker": "ren",
+      "ja": "五時までに返すんですね。",
+      "reading": "ごじまでにかえすんですね。",
+      "roman": "Goji made ni kaesu n desu ne.",
+      "en": "So I need to return it by five, right?"
+    },
+    {
+      "clip": "rate-yes",
+      "speaker": "rental-owner",
+      "ja": "はい、お願いします。",
+      "reading": "はい、おねがいします。",
+      "roman": "Hai, onegai shimasu.",
+      "en": "Yes, please."
+    },
+    {
+      "clip": "rate-friend",
+      "speaker": "ren",
+      "ja": "五時までに返すんだよね？",
+      "reading": "ごじまでにかえすんだよね？",
+      "roman": "Goji made ni kaesu n da yo ne?",
+      "en": "We have to take it back by five, right?"
+    },
+    {
+      "clip": "rate-cheap",
+      "speaker": "ren",
+      "ja": "午前中のほうが安いです。",
+      "reading": "ごぜんちゅうのほうがやすいです。",
+      "roman": "Gozenchū no hō ga yasui desu.",
+      "en": "The morning option is cheaper."
+    }
+  ],
+  "stamp": "Rental rates",
+  "finishTitle": "The full-day rate",
+  "finishTopics": [
+    "shopping",
+    "money",
+    "hours",
+    "requests"
+  ],
+  "ending": "You’ve chosen the full day for 5,000 yen. The gear must be back by five. Now take the same questions about price and time to a bike shop by the lake.",
+  "steps": [
+    {
+      "id": "A001",
+      "title": "Two price notes",
+      "prompt": "The numbers have rubbed off a price card. Someone has written a note about the cost beside each package. Which is the cheaper one?",
+      "slip": [
+        "一日",
+        "高い",
+        "午前",
+        "安い"
+      ],
+      "options": [
+        "The full day",
+        "They cost the same",
+        "The morning"
+      ],
+      "answer": 2,
+      "hints": [
+        "Check 高い. It describes the higher price here.",
+        "The two notes use different adjectives. Look for 安.",
+        ""
+      ],
+      "feedback": "安い means inexpensive. 午前 is the morning. 高い means expensive here, and it’s written beside 一日, the full day.",
+      "way": "B06-4"
+    },
+    {
+      "id": "A002",
+      "title": "Holiday prices",
+      "prompt": "A holiday rate card has replaced the one you saw earlier. You’ll stay until mid-afternoon and have 5,000 yen. What does the new full-day rate mean for you?",
+      "slip": [
+        "午前",
+        "3,500円",
+        "一日",
+        "5,500円"
+      ],
+      "options": [
+        "You have exactly enough.",
+        "You’re 500 yen short.",
+        "You’ll have 1,500 yen left."
+      ],
+      "answer": 1,
+      "hints": [
+        "Read all four digits on the 一日 row. Is the second one a zero?",
+        "",
+        "That leaves you with the morning package. Will it cover the afternoon?"
+      ],
+      "feedback": "一日 now costs 5,500円. Your 5,000円 is 500円 short. The 3,500円 rate only covers 午前.",
+      "way": "B06-4"
+    },
+    {
+      "id": "A003",
+      "title": "A short visit",
+      "prompt": "Back at the original counter, a friend can return the gear at 11.45 am. Listen for the morning price and deadline. Which note should you send?",
+      "clips": [
+        "rate-am",
+        "rate-noon"
+      ],
+      "options": [
+        "3,500 yen, back by noon.",
+        "5,000 yen, back by noon.",
+        "3,500 yen, back by five."
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "Listen for 三千 before 五百. What’s the total?",
+        "The owner says 十二時. Which hour is that?"
+      ],
+      "feedback": "三千五百円 is 3,500 yen. 十二時までに sets noon as the deadline. Your friend can hand it back fifteen minutes early.",
+      "way": "B06-4"
+    },
+    {
+      "id": "A004",
+      "title": "After lunch",
+      "prompt": "You plan to stay until mid-afternoon. Your note says 5,000 yen and a return time of six. Check it against the full-day offer. What needs changing?",
+      "clips": [
+        "rate-full",
+        "rate-five"
+      ],
+      "options": [
+        "Only the price",
+        "Only the return time",
+        "Both details"
+      ],
+      "answer": 1,
+      "hints": [
+        "Listen for 五千円. Does the price already match?",
+        "",
+        "You hear ご in each sentence. Listen for the units after it."
+      ],
+      "feedback": "五千円 confirms the price. 五時までに means by five, an hour earlier than your note. Keep 千円 and 時 apart.",
+      "way": "B06-4"
+    },
+    {
+      "id": "A005",
+      "title": "Room for the afternoon",
+      "role": "Tanaka",
+      "clips": [
+        "rate-am",
+        "rate-full"
+      ],
+      "prompts": [
+        "The owner gives you the morning rate. Say you’d like to use the gear in the afternoon too.",
+        "The full-day rate suits you. Choose that plan politely."
+      ],
+      "models": [
+        "rate-long",
+        "rate-pick"
+      ],
+      "feedback": "Did you add も after 午後 and use 使いたいです for your wish? A short じゃあ introduces your choice of 一日.",
+      "way": "B06-4",
+      "alternate": {
+        "clips": [
+          "rate-am",
+          "rate-noon"
+        ],
+        "prompts": [
+          "You’ve seen the full-day price of 5,000 yen. Tell your companion which option is cheaper.",
+          "You hear the morning deadline. Tell the owner you’d like to use the gear in the afternoon too."
+        ],
+        "models": [
+          "rate-cheap",
+          "rate-long"
+        ],
+        "feedback": "午前中のほうが安いです compares the prices. Did you switch to 午後も when you explained why the cheaper plan won’t work?",
+        "way": "B06-4"
+      }
+    },
+    {
+      "id": "A006",
+      "title": "Explain the full day",
+      "role": "Rental owner",
+      "clips": [
+        "rate-ask",
+        "rate-pick"
+      ],
+      "prompts": [
+        "A customer asks the price. Give the full-day rate of 5,000 yen.",
+        "They’ve chosen that package. Ask them to bring it back by five."
+      ],
+      "models": [
+        "rate-full",
+        "rate-five"
+      ],
+      "feedback": "Try 一日なら before the price. Follow 五時までに with 返してください to ask for the return.",
+      "way": "B06-4"
+    },
+    {
+      "id": "A007",
+      "title": "Did I remember correctly?",
+      "role": "Tanaka",
+      "clips": [
+        "rate-check",
+        "rate-friend"
+      ],
+      "prompts": [
+        "A friend booked the gear. Check the five o’clock deadline casually.",
+        "Check again with the rental owner, keeping the same deadline."
+      ],
+      "models": [
+        "rate-friend",
+        "rate-check"
+      ],
+      "feedback": "Can you hear に after まで both times? Use 返すんだよね？ with a friend and 返すんですね with the owner.",
+      "way": "B06-4"
+    },
+    {
+      "id": "A008",
+      "title": "Before you decide",
+      "prompt": "Ask the price of this package. Then give the owner’s morning rate of 3,500 yen.",
+      "models": [
+        "rate-ask",
+        "rate-am"
+      ],
+      "feedback": "Did you put いくらですか after このセットは? Try さんぜんごひゃくえん for 3,500 yen.",
+      "way": "B06-4"
+    },
+    {
+      "id": "A009",
+      "title": "Two deadlines",
+      "prompt": "As the owner, ask for the gear back by noon. Then give the full-day customer a deadline of five.",
+      "models": [
+        "rate-noon",
+        "rate-five"
+      ],
+      "feedback": "Change 十二時 to 五時 and keep までに返してください. Did each customer hear the deadline and what to do?",
+      "way": "B06-4"
+    },
+    {
+      "id": "A010",
+      "title": "One last check",
+      "prompt": "Check politely that you have to return the gear by five. Then give the owner’s short confirmation.",
+      "models": [
+        "rate-check",
+        "rate-yes"
+      ],
+      "feedback": "Use 返すんですね to check the rule. Answer with はい、お願いします to confirm what you want the customer to do.",
+      "way": "B06-4"
+    }
+  ]
+}
