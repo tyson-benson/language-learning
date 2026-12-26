@@ -1,0 +1,32 @@
+name: Store verified Aobane B02 opening and bus check in Git LFS
+on:
+  push:
+    branches: ['ops/ja-b02-e01-lfs-20261226']
+    paths: ['.transfer/**']
+permissions:
+  contents: write
+jobs:
+  transfer:
+    if: github.repository == 'tyson-benson/language-learning' && github.event.before == '7f35ad6c357dfcf5d9146a377c51cb0f3f0a73bb'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          lfs: false
+          sparse-checkout: .transfer
+      - name: Check the archive and the 39 individual lesson assets before pushing
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install --local
+          cd .transfer
+          cat piece?? > objects.tar.xz
+          echo 'a23594f9dfd311142903ab67cc3b1feb260fa2a47f787c6c891420aec7de0094  objects.tar.xz' | sha256sum --check -
+          tar -xJf objects.tar.xz --no-same-owner
+          sha256sum --check manifest
+          while read -r oid file; do
+            git lfs clean "$file" < "$file" > "$RUNNER_TEMP/pointer"
+            grep -Fxq "oid sha256:$oid" "$RUNNER_TEMP/pointer"
+          done < manifest
+          cut -c1-64 manifest | git lfs push --object-id origin --stdin
