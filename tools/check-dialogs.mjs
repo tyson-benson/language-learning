@@ -1,4 +1,4 @@
-import {referenceProgress} from './check-course-fixtures.mjs'
+import {referenceProgress, referenceVoices, voiceNames} from './check-course-fixtures.mjs'
 import assert from 'node:assert/strict'
 import {mkdir, writeFile} from 'node:fs/promises'
 
@@ -38,7 +38,10 @@ export async function checkDialogs(browser, engine, base, serveMedia, classicBas
     await page.addStyleTag({content:'* {animation:none!important;transition:none!important;scroll-behavior:auto!important}'})
     await page.locator('[data-page="progress"]').click()
     await page.locator(view==='classic'?'.metric':'studio-progress .metric').first().waitFor()
-    if (!reference && view==='classic') await referenceProgress(page)
+    if (!reference && view==='classic') {
+      await referenceProgress(page)
+      await referenceVoices(page)
+    }
   }
   async function sample(page,name,id) {
     const [response] = await Promise.all([
@@ -90,10 +93,16 @@ export async function checkDialogs(browser, engine, base, serveMedia, classicBas
       await sample(page,'Hear Ren','intro-0')
       await speed(page).check()
       await dialog(page).locator('summary').click()
-      assert.equal(await dialog(page).locator('.cast-list button').count(),19)
+      const names = await dialog(page).locator('.cast-list button').allTextContents()
+      const expected = reference && view==='classic'
+        ? await page.evaluate(()=>Object.values(cast).map(actor=>actor.name))
+        : voiceNames
+      assert.deepEqual(names.map(name=>name.trim()),expected)
+      assert.equal(await dialog(page).locator('summary').innerText(),'Meet the '+expected.length+' voices')
     })
     await compare('cast')
     await both(async (page,view)=>{
+      if (view==='dashboard') await sample(page,'Guesthouse host','inn-welcome')
       const aki = await page.evaluate(()=>Object.keys(recordings).find(id=>recordings[id].speaker==='aki'))
       await sample(page,'Aki',aki)
       await page.keyboard.press('Escape')
