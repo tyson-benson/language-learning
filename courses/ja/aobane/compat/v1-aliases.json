@@ -39,5 +39,9 @@
   "lesson:right-bus": "B01-E03-S001",
   "lesson:when-the-answer-is-no": "B01-E04-S001",
   "lesson:different-destination": "B01-E05-S001",
-  "lesson:whose-booking": "B02-E01-S001"
+  "lesson:whose-booking": "B02-E01-S001",
+  "lesson:two-keys": "B02-E02-S001",
+  "lesson:room-or-floor": "B02-E03-S001",
+  "lesson:before-you-unpack": "B02-E04-S001",
+  "lesson:the-hostel-next-door": "B02-E05-S001"
 }

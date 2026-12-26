@@ -1,0 +1,290 @@
+{
+  "lines": [
+    {
+      "speaker": "ishii",
+      "ja": "いらっしゃいませ。お名前は？",
+      "reading": "いらっしゃいませ。おなまえは？",
+      "en": "Welcome. Your name, please?",
+      "roman": "Irasshaimase. Onamae wa?",
+      "clip": "hostel-welcome"
+    },
+    {
+      "speaker": "ren",
+      "ja": "山本です。予約しています。",
+      "reading": "やまもとです。よやくしています。",
+      "en": "I’m Yamamoto. I have a reservation.",
+      "roman": "Yamamoto desu. Yoyaku shite imasu.",
+      "clip": "hostel-name"
+    },
+    {
+      "speaker": "ishii",
+      "ja": "二階の二〇五号室です。鍵をどうぞ。",
+      "reading": "にかいのにいまるごごうしつです。かぎをどうぞ。",
+      "en": "Room two oh five on the second floor. Here’s your key.",
+      "roman": "Nikai no niimaru-go-gōshitsu desu. Kagi o dōzo.",
+      "clip": "hostel-offer"
+    },
+    {
+      "speaker": "ren",
+      "ja": "すみません。これは三〇一号室の鍵です。",
+      "reading": "すみません。これはさんまるいちごうしつのかぎです。",
+      "en": "Excuse me. This is the key for room three oh one.",
+      "roman": "Sumimasen. Kore wa sanmaru-ichi-gōshitsu no kagi desu.",
+      "clip": "hostel-wrong"
+    },
+    {
+      "speaker": "ishii",
+      "ja": "失礼しました。こちらです。",
+      "reading": "しつれいしました。こちらです。",
+      "en": "My apologies. Here you are.",
+      "roman": "Shitsurei shimashita. Kochira desu.",
+      "clip": "hostel-sorry"
+    },
+    {
+      "speaker": "ren",
+      "ja": "二〇五号室ですね。",
+      "reading": "にいまるごごうしつですね。",
+      "en": "Room two oh five, right?",
+      "roman": "Niimaru-go-gōshitsu desu ne.",
+      "clip": "hostel-check"
+    },
+    {
+      "speaker": "ishii",
+      "ja": "はい。階段を上がって、左です。",
+      "reading": "はい。かいだんをあがって、ひだりです。",
+      "en": "Yes. Go up the stairs and turn left.",
+      "roman": "Hai. Kaidan o agatte, hidari desu.",
+      "clip": "hostel-turn"
+    },
+    {
+      "speaker": "ren",
+      "ja": "どうもありがとうございます。",
+      "reading": "どうもありがとうございます。",
+      "en": "Thank you very much.",
+      "roman": "Dōmo arigatō gozaimasu.",
+      "clip": "hostel-thanks"
+    },
+    {
+      "speaker": "ren",
+      "ja": "あれ、これ三〇一号室の鍵だよ。",
+      "reading": "あれ、これさんまるいちごうしつのかぎだよ。",
+      "en": "Hang on, this is the key for room three oh one.",
+      "roman": "Are, kore sanmaru-ichi-gōshitsu no kagi da yo.",
+      "clip": "hostel-casual"
+    },
+    {
+      "speaker": "ishii",
+      "ja": "二階の二〇三号室です。右です。",
+      "reading": "にかいのにいまるさんごうしつです。みぎです。",
+      "en": "Room two oh three on the second floor. It’s on the right.",
+      "roman": "Nikai no niimaru-san-gōshitsu desu. Migi desu.",
+      "clip": "hostel-other"
+    },
+    {
+      "speaker": "ren",
+      "ja": "二〇三号室ですね。",
+      "reading": "にいまるさんごうしつですね。",
+      "en": "Room two oh three, right?",
+      "roman": "Niimaru-san-gōshitsu desu ne.",
+      "clip": "hostel-verify"
+    }
+  ],
+  "stamp": "Hostel register",
+  "finishTitle": "Back in Aobane",
+  "finishTopics": [
+    "names",
+    "numbers",
+    "locations",
+    "politeness"
+  ],
+  "ending": "Leave the practice cards at the hostel. Back at the guesthouse, you’re Tanaka, with the mountain key for room 203. In the morning you head to Emi’s café. Can you match what she says to the breakfast menu?",
+  "steps": [
+    {
+      "id": "A001",
+      "title": "Draw another card",
+      "prompt": "This time your practice card says たなべ. The hostel clerk shows you two entries. Which line do you point to?",
+      "slip": [
+        "Top",
+        "田辺",
+        "Bottom",
+        "田中"
+      ],
+      "options": [
+        "The upper line",
+        "The lower line"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "Check the last beat. You need べ, even if the first two beats match."
+      ],
+      "feedback": "田辺 is the booking for this round. Read to the end before you point.",
+      "way": "B02-5"
+    },
+    {
+      "id": "A002",
+      "title": "The teal tag",
+      "prompt": "A key slides across the desk. Its tag reads 三〇一. Which number will you need to compare with the clerk’s reply?",
+      "options": [
+        "310",
+        "301",
+        "103"
+      ],
+      "answer": 1,
+      "hints": [
+        "Check the middle digit. Can you see 〇?",
+        "",
+        "Read the tag from left to right. Which digit comes first?"
+      ],
+      "feedback": "The tag gives the digits 3, 0, 1. Wait to hear the room assignment before you take the key.",
+      "way": "B02-5"
+    },
+    {
+      "id": "A003",
+      "title": "A new assignment",
+      "prompt": "The key on the desk says 301. Listen to the clerk. What should you do, and where will you go once you have the correct key?",
+      "clips": [
+        "hostel-other"
+      ],
+      "options": [
+        "Keep it and find 301.",
+        "Exchange it for 205 and turn left upstairs.",
+        "Exchange it for 203 and turn right upstairs."
+      ],
+      "answer": 2,
+      "hints": [
+        "Which floor did the clerk give? Check the first digit on the key.",
+        "Leave the last guest’s route behind. Listen for the last digit and the direction.",
+        ""
+      ],
+      "feedback": "You heard 二階, 二〇三号室 and 右. The correct key is for 203, on the right at the second-floor landing.",
+      "way": "B02-5"
+    },
+    {
+      "id": "A004",
+      "title": "Change guests",
+      "prompt": "You’re back on the Yamamoto card with the right key for room 205. Listen to the final direction. Trace it from the lobby.",
+      "clips": [
+        "hostel-turn"
+      ],
+      "options": [
+        "Go upstairs and turn left.",
+        "Go upstairs and turn right.",
+        "Turn left before the stairs."
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "Listen to the last word before です. Did you hear みぎ?",
+        "The stairs come first. Listen for 上がって."
+      ],
+      "feedback": "階段を上がって tells you to go up the stairs. Take the left turn at the landing when you hear 左.",
+      "way": "B02-5"
+    },
+    {
+      "id": "A005",
+      "title": "One key out of place",
+      "role": "New guest card",
+      "clips": [
+        "hostel-welcome",
+        "hostel-other"
+      ],
+      "prompts": [
+        "Use the Tanabe card. Answer the clerk and mention your reservation.",
+        "Listen to your assignment. The key in your hand says 301. If there’s a mistake, get the clerk’s attention and say which key you have."
+      ],
+      "models": [
+        "inn-other",
+        "hostel-wrong"
+      ],
+      "feedback": "Did you give the name on the new card? The clerk said 203. To explain the mix-up, name the key in your hand, 301.",
+      "way": "B02-5",
+      "alternate": {
+        "clips": [
+          "hostel-welcome",
+          "hostel-offer"
+        ],
+        "prompts": [
+          "Use the Yamamoto card now. Check in without a script.",
+          "Compare what the clerk says with the key marked 301. Respond politely before leaving."
+        ],
+        "models": [
+          "hostel-name",
+          "hostel-wrong"
+        ],
+        "feedback": "Listen for 205. Did you notice the mismatch and use すみません before explaining the number on the key?",
+        "way": "B02-5"
+      }
+    },
+    {
+      "id": "A006",
+      "title": "Check the replacement",
+      "role": "Yamamoto",
+      "clips": [
+        "hostel-sorry",
+        "hostel-turn"
+      ],
+      "prompts": [
+        "You’re Yamamoto. Your booking is for 205. The clerk offers another key. Check the room number aloud.",
+        "Listen to the directions, point to the correct side of the landing and thank the clerk warmly."
+      ],
+      "models": [
+        "hostel-check",
+        "hostel-thanks"
+      ],
+      "feedback": "Did you say 205 with ですね and point left after the stairs? A simple ありがとうございます also works here.",
+      "way": "B02-5"
+    },
+    {
+      "id": "A007",
+      "title": "At the sorting tray",
+      "role": "Friend and clerk",
+      "clips": [
+        "hostel-wrong",
+        "hostel-casual"
+      ],
+      "prompts": [
+        "Ren tells the clerk about a mix-up. Imagine you spot that same key while sorting keys with a friend. Say what you’ve noticed.",
+        "Now tell the clerk what’s wrong. Get their attention gently and identify the key."
+      ],
+      "models": [
+        "hostel-casual",
+        "hostel-wrong"
+      ],
+      "feedback": "Listen for the surprised あれ with your friend. At the counter, すみません gives the clerk a chance to help.",
+      "way": "B02-5"
+    },
+    {
+      "id": "A008",
+      "title": "No register in sight",
+      "prompt": "Use the name Yamamoto. Say who you are and why you’re here, without looking at a card.",
+      "models": [
+        "hostel-name"
+      ],
+      "feedback": "Give や・ま・も・と four beats. Did you also say you have a reservation?",
+      "way": "B02-5"
+    },
+    {
+      "id": "A009",
+      "title": "Read the tag back",
+      "prompt": "You should have 205. The clerk gives you the key for 301. Explain the mistake politely. After the exchange, confirm your own room.",
+      "models": [
+        "hostel-wrong",
+        "hostel-check"
+      ],
+      "feedback": "Did you say 301 first, then 205? Use の鍵 for the key in your hand and ですね when you check the replacement.",
+      "way": "B02-5"
+    },
+    {
+      "id": "A010",
+      "title": "One last turn",
+      "prompt": "Return to the Tanabe card. At the desk, confirm the room on the right of the second-floor landing. Then thank the clerk.",
+      "models": [
+        "hostel-verify",
+        "hostel-thanks"
+      ],
+      "feedback": "The room on the right is 203. Did you keep まる in the middle and finish by thanking the clerk?",
+      "way": "B02-5"
+    }
+  ]
+}

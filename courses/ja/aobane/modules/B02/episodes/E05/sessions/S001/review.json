@@ -1,0 +1,17 @@
+[
+  {
+    "id": "R001",
+    "prompt": "Check in at the hostel as Yamamoto. Mention your reservation.",
+    "line": 1
+  },
+  {
+    "id": "R002",
+    "prompt": "You were assigned room 205. Tell the clerk politely that the key in your hand belongs to room 301.",
+    "line": 3
+  },
+  {
+    "id": "R003",
+    "prompt": "The clerk replaces the key. Confirm room 205 politely.",
+    "line": 5
+  }
+]

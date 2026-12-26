@@ -2,5 +2,7 @@
   "id": "B02-E02",
   "sourceSlot": 2,
   "targetMinutes": 240,
-  "sessions": []
+  "sessions": [
+    "B02-E02-S001"
+  ]
 }

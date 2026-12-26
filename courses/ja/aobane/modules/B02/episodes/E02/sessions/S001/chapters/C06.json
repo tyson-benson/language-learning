@@ -1,0 +1,502 @@
+{
+  "id": "C06",
+  "topics": [
+    "politeness",
+    "questions"
+  ],
+  "way": "B02-2",
+  "title": "Same thought, different company",
+  "summary": "Ask a roommate, then ask at reception.",
+  "file": "06-roommate.mp3",
+  "duration": 41.09,
+  "audioRevision": "a37763c9cf40",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "Same thought, different company. Your roommate is holding both keys. You’re close enough to touch the tag. Listen to the pause after this one."
+    },
+    {
+      "id": "Q002",
+      "at": 9.28,
+      "who": "Ren",
+      "text": "これ、私の鍵？",
+      "reading": "Kore, watashi no kagi?",
+      "model": "keys-casual",
+      "timings": {
+        "natural": [
+          [
+            80,
+            410
+          ],
+          [
+            700,
+            1020
+          ],
+          [
+            1020,
+            1155
+          ],
+          [
+            1155,
+            1410
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            440
+          ],
+          [
+            760,
+            1100
+          ],
+          [
+            1100,
+            1250
+          ],
+          [
+            1250,
+            1530
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            480
+          ],
+          [
+            920,
+            1340
+          ],
+          [
+            1340,
+            1510
+          ],
+          [
+            1510,
+            1820
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "こ"
+        ],
+        [
+          170,
+          "れ"
+        ],
+        [
+          400,
+          null
+        ],
+        [
+          840,
+          "わ"
+        ],
+        [
+          1020,
+          "た"
+        ],
+        [
+          1110,
+          "し"
+        ],
+        [
+          1260,
+          "の"
+        ],
+        [
+          1430,
+          "か"
+        ],
+        [
+          1600,
+          "ぎ"
+        ],
+        [
+          1740,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 11.17,
+      "who": "Tom",
+      "text": "With a friend, a pause can do the work of the topic marker. The rising voice does the asking. At reception, keep the polite ending."
+    },
+    {
+      "id": "Q004",
+      "at": 19.82,
+      "who": "Ellie",
+      "text": "Try both. Ask your roommate first. Now imagine the guesthouse host looking up at you."
+    },
+    {
+      "id": "Q005",
+      "at": 25.68,
+      "who": "Your turn",
+      "text": "Ask your roommate."
+    },
+    {
+      "id": "Q006",
+      "at": 30.78,
+      "who": "Ren",
+      "text": "これ、私の鍵？",
+      "reading": "Kore, watashi no kagi?",
+      "model": "keys-casual",
+      "timings": {
+        "natural": [
+          [
+            80,
+            410
+          ],
+          [
+            700,
+            1020
+          ],
+          [
+            1020,
+            1155
+          ],
+          [
+            1155,
+            1410
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            440
+          ],
+          [
+            760,
+            1100
+          ],
+          [
+            1100,
+            1250
+          ],
+          [
+            1250,
+            1530
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            480
+          ],
+          [
+            920,
+            1340
+          ],
+          [
+            1340,
+            1510
+          ],
+          [
+            1510,
+            1820
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "こ"
+        ],
+        [
+          170,
+          "れ"
+        ],
+        [
+          400,
+          null
+        ],
+        [
+          840,
+          "わ"
+        ],
+        [
+          1020,
+          "た"
+        ],
+        [
+          1110,
+          "し"
+        ],
+        [
+          1260,
+          "の"
+        ],
+        [
+          1430,
+          "か"
+        ],
+        [
+          1600,
+          "ぎ"
+        ],
+        [
+          1740,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q007",
+      "at": 32.67,
+      "who": "Your turn",
+      "text": "Ask the host politely."
+    },
+    {
+      "id": "Q008",
+      "at": 38.77,
+      "who": "Ren",
+      "text": "これは私の鍵ですか。",
+      "reading": "Kore wa watashi no kagi desu ka.",
+      "model": "keys-mine",
+      "timings": {
+        "natural": [
+          [
+            80,
+            265
+          ],
+          [
+            265,
+            610
+          ],
+          [
+            760,
+            1093
+          ],
+          [
+            1093,
+            1220
+          ],
+          [
+            1220,
+            1436
+          ],
+          [
+            1436,
+            1600
+          ],
+          [
+            1635,
+            1840
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            400
+          ],
+          [
+            400,
+            765
+          ],
+          [
+            765,
+            1205
+          ],
+          [
+            1205,
+            1390
+          ],
+          [
+            1390,
+            1665
+          ],
+          [
+            1665,
+            1800
+          ],
+          [
+            1870,
+            2090
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            444
+          ],
+          [
+            444,
+            760
+          ],
+          [
+            1180,
+            1680
+          ],
+          [
+            1680,
+            1990
+          ],
+          [
+            2240,
+            2570
+          ],
+          [
+            2570,
+            2760
+          ],
+          [
+            2820,
+            3040
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "こ"
+        ],
+        [
+          175,
+          "れ"
+        ],
+        [
+          364,
+          "は"
+        ],
+        [
+          680,
+          null
+        ],
+        [
+          1100,
+          "わ"
+        ],
+        [
+          1310,
+          "た"
+        ],
+        [
+          1420,
+          "し"
+        ],
+        [
+          1600,
+          "の"
+        ],
+        [
+          1910,
+          null
+        ],
+        [
+          2160,
+          "か"
+        ],
+        [
+          2340,
+          "ぎ"
+        ],
+        [
+          2490,
+          "で"
+        ],
+        [
+          2580,
+          "す"
+        ],
+        [
+          2680,
+          null
+        ],
+        [
+          2740,
+          "か"
+        ],
+        [
+          2960,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.ellie",
+      "at": 0,
+      "alt": "Ellie counts the beats on her fingers."
+    },
+    {
+      "art": "inn.host",
+      "at": 9.28,
+      "alt": "The host smiles across the counter. The brass key on the left has two flowers. The one on the right has a mountain."
+    },
+    {
+      "art": "station.tom",
+      "at": 11.17,
+      "alt": "Tom turns to Ellie in the recording studio."
+    },
+    {
+      "art": "station.ellie",
+      "at": 19.82,
+      "alt": "Ellie counts the beats on her fingers."
+    },
+    {
+      "art": "inn.host",
+      "at": 25.68,
+      "alt": "The host smiles across the counter. The brass key on the left has two flowers. The one on the right has a mountain."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "06-roommate-clear.mp3",
+      "duration": 41.58,
+      "audioRevision": "30d49cfd86ab",
+      "at": [
+        0.16,
+        9.28,
+        11.29,
+        19.94,
+        25.8,
+        30.9,
+        32.91,
+        39.01
+      ]
+    },
+    "practice": {
+      "file": "06-roommate-practice.mp3",
+      "duration": 43.11,
+      "audioRevision": "de50e597e369",
+      "at": [
+        0.16,
+        9.28,
+        11.58,
+        20.23,
+        26.09,
+        31.19,
+        33.49,
+        39.59
+      ]
+    },
+    "guided": {
+      "file": "06-roommate-guided.mp3",
+      "duration": 42.41,
+      "audioRevision": "82d40465bf28",
+      "at": [
+        0.16,
+        9.28,
+        11.17,
+        19.82,
+        25.68,
+        30.78,
+        32.79,
+        38.89
+      ],
+      "takes": [
+        "natural",
+        "clear",
+        "practice"
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "C01",
+  "topics": [
+    "names"
+  ],
+  "way": "B02-5",
+  "title": "A different guest card",
+  "summary": "Check the name and get ready to answer aloud.",
+  "file": "01-opening.mp3",
+  "duration": 18.18,
+  "audioRevision": "61b447f5b5cb",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Tom",
+      "text": "You’re still staying at the guesthouse. For this challenge, step into another traveller’s shoes at the hostel next door. I’m Tom, and Ellie’s got your guest card."
+    },
+    {
+      "id": "Q002",
+      "at": 10.0,
+      "who": "Ellie",
+      "text": "Read your new name. Yamamoto. You have a reservation. Leave the transcript closed, and check in when the clerk asks."
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.studio",
+      "at": 0,
+      "alt": "Ellie and Tom at their microphones in the studio."
+    },
+    {
+      "art": "inn.ishii",
+      "at": 10.0,
+      "alt": "The hostel clerk waits beside a guest card marked 山本."
+    }
+  ]
+}

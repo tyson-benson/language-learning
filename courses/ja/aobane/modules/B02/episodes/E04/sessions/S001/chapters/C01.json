@@ -1,0 +1,50 @@
+{
+  "id": "C01",
+  "topics": [
+    "home",
+    "locations"
+  ],
+  "way": "B02-4",
+  "title": "One more question",
+  "summary": "Find a landmark before you turn.",
+  "file": "01-opening.mp3",
+  "duration": 20.95,
+  "audioRevision": "fe60566c66f0",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "Your bag is at the foot of the stairs. You’re about to carry it up to room two oh three when you remember the bath."
+    },
+    {
+      "id": "Q002",
+      "at": 7.13,
+      "who": "Tom",
+      "text": "I’m Tom. Ellie and I want you to picture the lobby from the entrance. You’re facing the stairs. Which way do you turn?"
+    },
+    {
+      "id": "Q003",
+      "at": 14.58,
+      "who": "Ellie",
+      "text": "The host opens a little plan. Listen for where she points and which curtain she wants you to find."
+    }
+  ],
+  "slides": [
+    {
+      "art": "inn.stairs",
+      "at": 0,
+      "alt": "Seen from the entrance, the stairs are straight ahead. The dining room is on the left and a blue bath curtain hangs on the right."
+    },
+    {
+      "art": "station.tom",
+      "at": 7.13,
+      "alt": "Tom turns to Ellie in the recording studio."
+    },
+    {
+      "art": "inn.leaflet",
+      "at": 14.58,
+      "alt": "The guesthouse host opens a leaflet and gestures towards the stairs."
+    }
+  ]
+}

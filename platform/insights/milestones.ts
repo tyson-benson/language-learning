@@ -183,7 +183,58 @@ const checkIn = new Map<string, [Skill, string]>([
   ['A009', ['recall','recall how to correct Tanabe to Tanaka politely']],
   ['A010', ['recall','repeat my surname slowly and confirm it when the host reads it back']]
 ])
-const sequences = new Map([['B01-E01-S009',badge],['B01-E05-S001',routes],['B02-E01-S001',checkIn]])
+const keys = new Map<string, [Skill, string]>([
+  ['A001', ['read','match a key tag to Tanabe’s written surname']],
+  ['A002', ['read','recognise the words for “my key” in a caption']],
+  ['A003', ['listen','identify whose key the host means when she says それ']],
+  ['A004', ['listen','act on a host’s confirmation as she points to a key']],
+  ['A005', ['speak','check which key to take after the host corrects me']],
+  ['A006', ['speak','ask about keys near me and across the room']],
+  ['A007', ['speak','change how I ask about a key with a roommate and a host']],
+  ['A008', ['recall','recall how to ask politely if the key beside me is mine']],
+  ['A009', ['recall','ask from memory if a distant key belongs to Tanabe']],
+  ['A010', ['recall','check the mountain key and thank the host from memory']]
+])
+const room = new Map<string, [Skill, string]>([
+  ['A001', ['read','find the second floor on a Japanese guesthouse directory']],
+  ['A002', ['read','match 二〇三号室 on a room list to door 203']],
+  ['A003', ['listen','tell when I have heard only the floor of my room']],
+  ['A004', ['listen','pick out room 205 when another guest gets their assignment']],
+  ['A005', ['speak','ask separately about my floor and my room number']],
+  ['A006', ['speak','confirm the floor and room together before leaving reception']],
+  ['A007', ['speak','check my room details with a friend and a receptionist']],
+  ['A008', ['recall','ask from memory which floor my room is on']],
+  ['A009', ['recall','ask for the room number when I already know the floor']],
+  ['A010', ['recall','recall how to check room 203 on the second floor politely']]
+])
+const bath = new Map<string, [Skill, string]>([
+  ['A001', ['read','distinguish the entrance and exit signs on a plan']],
+  ['A002', ['read','pick out the bath and dining room signs by the stairs']],
+  ['A003', ['listen','use a spoken direction to find the bath on a plan']],
+  ['A004', ['listen','direct another guest to the dining room after hearing the host']],
+  ['A005', ['speak','check the stairs on a plan by pointing and asking in Japanese']],
+  ['A006', ['speak','confirm the floor of the bath and respond to a landmark']],
+  ['A007', ['speak','ask a friend and a member of staff where to find the bath']],
+  ['A008', ['recall','recall a polite way to get the host’s attention and ask about the bath']],
+  ['A009', ['recall','check the stairs and first floor from memory']],
+  ['A010', ['recall','recall both a short and a polite question about the bath']]
+])
+const hostel = new Map<string, [Skill, string]>([
+  ['A001', ['read','use a new guest card to choose the matching hostel booking']],
+  ['A002', ['read','read the room number on a key marked 三〇一']],
+  ['A003', ['listen','catch a key mismatch and find the correct room on the right']],
+  ['A004', ['listen','follow the clerk’s directions upstairs and to the left']],
+  ['A005', ['speak','check in under a guest card name and flag a misplaced key']],
+  ['A006', ['speak','check the replacement key for 205 and thank the clerk after directions']],
+  ['A007', ['speak','point out a key mix-up to a friend and a hostel clerk']],
+  ['A008', ['recall','recall how to check in as Yamamoto']],
+  ['A009', ['recall','explain a wrong key for 301 and confirm 205 from memory']],
+  ['A010', ['recall','recall how to confirm the room on the right and thank the clerk']]
+])
+const sequences = new Map([
+  ['B01-E01-S009',badge],['B01-E05-S001',routes],['B02-E01-S001',checkIn],
+  ['B02-E02-S001',keys],['B02-E03-S001',room],['B02-E04-S001',bath],['B02-E05-S001',hostel]
+])
 
 function prompt(event: Extract<LearningEvent, {type:'attempt'}>, vowels: Set<string>): [Skill, string] | undefined {
   const {sessionId, skillId, activityId, turnId} = event

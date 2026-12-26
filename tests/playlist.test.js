@@ -62,6 +62,22 @@ test('recorded scenes keep the same Japanese lines, speakers and glosses through
       assert.deepEqual(cast,[clean[1],clean[4]],id)
       assert.deepEqual(glosses('C03'),first.map(([model])=>model),id)
       assert.deepEqual(glosses('C04'),second.map(([model])=>model),id)
+    } else if (id==='the-hostel-next-door') {
+      // The learner checks in before hearing a model. Only Ishii speaks
+      // Japanese during the challenge. Each reply must have its own window.
+      const scene=cues('C02')
+      assert.equal(clean.length,8)
+      assert.deepEqual(clean.map(row=>row[1]),['Ishii','Ren','Ishii','Ren','Ishii','Ren','Ishii','Ren'])
+      assert.deepEqual(cast,[...clean.filter((_,i)=>i%2===0),...clean],id)
+      const start=scene.length-clean.length
+      assert.deepEqual(Array.from(scene.slice(start),line),clean)
+      assert.deepEqual(Array.from(scene.slice(0,start).filter(c=>c.model || c.who==='Your turn'),c=>c.who),
+        ['Ishii','Your turn','Ishii','Your turn','Ishii','Your turn','Ishii','Your turn'])
+      for (const [i,cue] of scene.slice(0,start).entries()) {
+        if (cue.who==='Your turn') assert.ok(scene[i+1].at-cue.at>=6)
+      }
+      assert.deepEqual(models('C03'),clean,id)
+      assert.deepEqual(glosses('C03'),clean.map(([model])=>model),id)
     } else {
       assert.deepEqual(clean,cast,id)
       assert.deepEqual(models('C03'),cast,id)
@@ -104,6 +120,14 @@ test(lesson.title+' preserves host speech, reply windows and slide cuts on each 
               .replaceAll('星川','ほしかわ').replaceAll('行き','ゆき')
               .replaceAll('田中','たなか').replaceAll('田辺','たなべ').replaceAll('様','さま')
               .replaceAll('予約','よやく').replaceAll('申','もう')
+              .replaceAll('部屋','へや').replaceAll('私','わたし').replaceAll('鍵','かぎ')
+              .replaceAll('山本','やまもと').replaceAll('山','やま')
+              .replaceAll('何階','なんがい').replaceAll('二階','にかい').replaceAll('一階','いっかい')
+              .replaceAll('何号室','なんごうしつ').replaceAll('号室','ごうしつ')
+              .replaceAll('二〇三','にいまるさん').replaceAll('二〇五','にいまるご').replaceAll('三〇一','さんまるいち')
+              .replaceAll('階段','かいだん').replaceAll('風呂','ふろ').replaceAll('玄関','げんかん')
+              .replaceAll('右','みぎ').replaceAll('左','ひだり').replaceAll('青い','あおい')
+              .replaceAll('食堂','しょくどう').replaceAll('失礼','しつれい').replaceAll('上がって','あがって')
             assert.equal(c.beats.map(b=>b[1]).join(''),spoken,t.file+' '+c.text)
           } else assert.ok(!c.marks)
         } else {

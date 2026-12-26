@@ -7,15 +7,15 @@ const forms = new Map([
   ['phrase',new Set([
     'こんにちは ありがとう はい すみません いいえ お願いします はじめまして こちらこそ あ どうぞ 何とかなる では じゃあ ごめん 二人とも うん',
     '分かりました 気になります いかがでしょうか 結構です 実は 承知しました でも わかりました 口を挟んで それなら そっか そしたら どうかな',
-    'いらっしゃいませ と申します'
+    'いらっしゃいませ と申します あれ'
   ].join(' ').split(' '))],
-  ['name',new Set('レン えみ 青羽 桜台 星川 はる 小野 あおばね 金沢 森 石井 ミナ なお そうた 田中 田辺'.split(' '))],
+  ['name',new Set('レン えみ 青羽 桜台 星川 はる 小野 あおばね 金沢 森 石井 ミナ なお そうた 田中 田辺 山本'.split(' '))],
   ['grammar',new Set([
     'です お ございます さん ということ ですか ですね ので だけでも できなくなりまして なら かもしれません いただけますか でしたか のは だっけ',
     'だよ くれる ごろ なりそう のでしょうか なのですね のか という でしょうか 保留とし 形で ときに 次第 にしていただけますか までは',
     'させていただけますか しませんか なんです ほうが くれて ほしかった んじゃなくて んだ と思ったら でさ そうに もいい けど のを 見ると のかも',
     'のために のかもしれない かは だね とは みない でもいい と思う ほうがいい のかな わけじゃない となりました 難しくても となると でしたら',
-    'いただく こと ようにも でしょ の んじゃないかな なのは ことなんです が かどうか 様'
+    'いただく こと ようにも でしょ の んじゃないかな なのは ことなんです が かどうか 様 だ'
   ].join(' ').split(' '))],
   ['noun',new Set([
     '名前 ゲーム 行き バス 絵 3番線 発車 5分 片付け 頃 通常 便 前 週 金曜 人数 上演日 21時40分 土曜 運転手 確保 日曜 ご検討 運行',
@@ -23,14 +23,15 @@ const forms = new Map([
     '手間 二重予約 一番 ご心配 更新作業 個人情報 形 入力 夜間 変更 とき 対応 現在 今回 ご承認 試験運用 理解 一般公開 予約受付 ロゴ 使用',
     '双方 作業時間 認識 負担 再開 本部 承認 準備 確認 二人 お茶 土曜日 仕事 午後 2時 クラブ 途中 続き 最初 家 間 かばん 席 人 直後',
     '視線 カット 相手 可能性 理由 気持ち 場所 勤務表 平日 過ごし方 その後 日 乗り場 10時20分 発 列車 5番線 毎晩 最終便 条件 調整 何話',
-    '2話 3話 声 ○ 息 更新 部屋 予約 二つ 4週間 現場 想定 場合 その時点 電話 地図 曲がり角 矢印 答え ひとり'
+    '2話 3話 声 ○ 息 更新 部屋 予約 二つ 4週間 現場 想定 場合 その時点 電話 地図 曲がり角 矢印 答え ひとり',
+    'お部屋 鍵 山 何階 二階 何号室 二〇三号室 階段 二〇五号室 お風呂 玄関 右 一階 のれん 食堂 左 お名前 三〇一号室 失礼'
   ].join(' ').split(' '))],
   ['particle',new Set('は が か と の ね まで よ に には までに を だけ で から しか も よりも より でも な のみ って けど'.split(' '))],
   ['adjective',new Set('好き あの どんな 青い よろしい 忙しくて どの 同じ 心配 その 大きい いい 冷たく 別の 次の 高そう 怖かった 忙しい'.split(' '))],
-  ['pronoun',new Set('これ あちら こちら どなた 私 それ 誰 当方 みんな お互い あれ 僕 ここ'.split(' '))],
+  ['pronoun',new Set('これ あちら こちら どなた 私 それ 誰 当方 みんな お互い あれ 僕 ここ そこ あそこ どこ'.split(' '))],
   ['adverb',new Set([
     'そう もう 一度 よろしく あと 実は いつ頃 どう まだ 少し また ちょっと 一番 二度 ただ 毎週 先に 改めて やっと 本当は 確かに もう少し',
-    '一緒に 今すぐ もう一度 その時に'
+    '一緒に 今すぐ もう一度 その時に どうも'
   ].join(' ').split(' '))],
   ['sound',new Set('あ い う え お'.split(' '))],
   ['verb',new Set([
@@ -41,7 +42,7 @@ const forms = new Map([
     '絞れそう 呼んでた 誘ってた 暮らしたい ある 言い切れない する 考えたい 急がせちゃった 出たら 話そう 比べて 決める 暮らす しない 話したくない',
     '決められない 話せる お知らせ できる 見ました 途切れる 送って 来れば 誘ってる 突き放してる 聞こえる 聞こえた 言う 吸った 断られる 入力する',
     'あります 遅れて 入ってしまう 予定しています 超えた 止めてください 継続する 相談しましょう 出られなくて 足したら 戻る 出さなきゃ 決めつけてた',
-    '来ました しています しております'
+    '来ました しています しております して います しました 上がって'
   ].join(' ').split(' '))]
 ])
 
@@ -70,6 +71,12 @@ for (const [role,words] of [
   ['adjective','大きい'],
   ['pronoun','ここ']
 ] as const) for (const text of words.split(' ')) shared.set(text,role)
+
+// These words first appeared in Foundations. Keep their saved reference
+// keys when a lesson adds a part of speech, so existing notes stay attached.
+const referenceFirst = new Map<string,string>()
+for (const text of '鍵 お風呂 玄関 階段 食堂 右 左'.split(' ')) referenceFirst.set(text,'noun')
+for (const text of 'そこ あそこ どこ'.split(' ')) referenceFirst.set(text,'pronoun')
 
 // The course model selects the sense, but isn't part of its identity.
 // Use a slot only when a line uses the same word in two different senses.
@@ -117,19 +124,26 @@ assign('まで','until','attendant FI04-answer FI04-phrase FB02-phrase viewer')
 assign('か','question','bus-check bus-short bus-sakura bus-hoshi intro-14 intro-17 FB01-reply SB02-answer SI03-answer SI03-alt-last LB04-answer LB04-reply LB04-last B01-phrase I05-phrase FB02-phrase SB02-phrase SI03-phrase LB04-listen LB01-phrase inn-misheard')
 assign('か','invitation','LA07-reply')
 
+// At the hostel the clerk offers the key, then gives a route up the stairs.
+assign('を','object','hostel-offer')
+assign('を','path','hostel-turn')
+assign('は','topic','keys-mine keys-flower keys-distant room-floor room-stairs bath-ask bath-here bath-beside bath-left hostel-welcome hostel-wrong')
+assign('か','question','keys-mine keys-mountain keys-distant room-floor room-number bath-ask bath-here')
+
 const register = new Map<string,string>()
 for (const [label,words] of [
-  ['Polite','こんにちは すみません お願いします はじめまして こちらこそ どうぞ 分かりました わかりました 結構です です ですか ですね ございます 行きます 来ます いいえ はい どなた しています'],
+  ['Polite','こんにちは すみません お願いします はじめまして こちらこそ どうぞ 分かりました わかりました 結構です です ですか ですね ございます 行きます 来ます いいえ はい どなた しています います しました お名前 お部屋'],
   ['Respectful','いらっしゃいませ 様'],
   ['Formal','承知しました いかがでしょうか いただけますか させていただけますか ご連絡 ご承認 ご検討 当方'],
   ['Humble','申します いただく お伝えします お知らせします と申します しております'],
-  ['Casual','ごめん うん そっか じゃあ そしたら どうかな だよ だね だっけ って でしょ 僕'],
+  ['Casual','ごめん うん そっか じゃあ そしたら どうかな だよ だね だっけ って でしょ 僕 だ'],
   ['Familiar','ありがとう']
 ] as const) for (const form of words.split(' ')) register.set(form,label)
 
 const readings = new Map([
   ['明日',['あした','あす','みょうにち']],
   ['私',['わたし','わたくし']],
+  ['何階',['なんがい','なんかい']],
   ['行き',['ゆき','いき']],
   ['家',['いえ','うち']],
   ['間',['ま','あいだ']],
@@ -155,7 +169,8 @@ export function editorial(language: string, {word,source}: Encounter) {
   const sheet = source.kind==='reference' && word.role==='reference' &&
     source.course==='ja-aobane' && sheets.has(source.reference)
   if (!sheet && !forms.get(word.role)?.has(text)) return
-  const role = sheet ? shared.get(text) ?? word.role : word.role
+  const original = referenceFirst.get(text)
+  const role = sheet ? shared.get(text) ?? original ?? word.role : word.role
   const context = role==='reference' || (text==='でも' && role==='phrase') ? undefined : contextual.get(text)
   const cue = source.kind==='reference' ? source.reference : source.model
   const id = context
@@ -166,7 +181,7 @@ export function editorial(language: string, {word,source}: Encounter) {
   const topic = source.kind==='reference' ? source.reference : ''
   const partOfSpeech = role!=='reference' ? role : nounTopics.has(topic) ? 'noun' : topic==='verbs' ? 'verb' : undefined
   return {
-    role,id,partOfSpeech,
+    role:original===role ? 'reference' : role,id,partOfSpeech,
     register:register.get(text) ?? topicRegisters.get(topic),
     alternateReadings:readings.get(text)?.filter(kana=>kana!==word.kana)
   }

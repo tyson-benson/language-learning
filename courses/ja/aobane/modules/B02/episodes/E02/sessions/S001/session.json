@@ -1,0 +1,36 @@
+{
+  "id": "B02-E02-S001",
+  "kind": "sequence",
+  "title": "Two keys",
+  "goal": "Find your key by following a gesture and checking who it belongs to.",
+  "topics": [
+    "particles",
+    "questions",
+    "locations",
+    "politeness"
+  ],
+  "way": "B02-2",
+  "audio": {
+    "id": "two-keys",
+    "track": "core",
+    "title": "Two keys",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/two-keys/",
+    "invitation": "The flower tag is nearer. Is it yours?",
+    "finish": "Check the tag from the other side of the counter.",
+    "cast": "The guesthouse host and Ren as the guest",
+    "guidance": "Follow Ellie and Tom’s cues",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "inn.host"
+  }
+}

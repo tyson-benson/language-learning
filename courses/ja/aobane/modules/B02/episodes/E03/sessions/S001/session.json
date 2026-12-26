@@ -1,0 +1,36 @@
+{
+  "id": "B02-E03-S001",
+  "kind": "sequence",
+  "title": "Room or floor?",
+  "goal": "Hear the difference between a floor and a room number, then confirm both aloud.",
+  "topics": [
+    "numbers",
+    "counters",
+    "beats",
+    "clarification"
+  ],
+  "way": "B02-3",
+  "audio": {
+    "id": "room-or-floor",
+    "track": "core",
+    "title": "Room or floor?",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/room-or-floor/",
+    "invitation": "You have the right key. How many flights will you climb?",
+    "finish": "Match the spoken number to a door.",
+    "cast": "The guesthouse host and Ren as the guest",
+    "guidance": "Follow Ellie and Tom’s cues",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "inn.stairs"
+  }
+}

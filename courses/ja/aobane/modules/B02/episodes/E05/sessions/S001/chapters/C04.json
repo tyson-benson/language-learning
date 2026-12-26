@@ -1,0 +1,1008 @@
+{
+  "id": "C04",
+  "topics": [
+    "particles",
+    "clarification",
+    "numbers"
+  ],
+  "way": "B02-5",
+  "title": "One detail out of place",
+  "summary": "Tell the clerk what you can see on the key.",
+  "file": "04-correction.mp3",
+  "duration": 67.01,
+  "audioRevision": "60680c7b78fd",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "How did you get on? Give yourself credit for the name, the correction, the new number and the turn at the stairs separately."
+    },
+    {
+      "id": "Q002",
+      "at": 7.44,
+      "who": "Tom",
+      "text": "Your name came from the card. Your room came from the clerk. The first key told you something else. Let’s hear the assignment."
+    },
+    {
+      "id": "Q003",
+      "at": 15.15,
+      "who": "Ishii",
+      "text": "二階の二〇五号室です。鍵をどうぞ。",
+      "reading": "Nikai no niimaru-go-gōshitsu desu. Kagi o dōzo.",
+      "model": "hostel-offer",
+      "timings": {
+        "natural": [
+          [
+            80,
+            490
+          ],
+          [
+            490,
+            730
+          ],
+          [
+            730,
+            1850
+          ],
+          [
+            1850,
+            2210
+          ],
+          [
+            2760,
+            2990
+          ],
+          [
+            2990,
+            3115
+          ],
+          [
+            3115,
+            3520
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            567
+          ],
+          [
+            567,
+            857
+          ],
+          [
+            857,
+            2140
+          ],
+          [
+            2140,
+            2540
+          ],
+          [
+            3120,
+            3380
+          ],
+          [
+            3380,
+            3530
+          ],
+          [
+            3530,
+            3980
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            614
+          ],
+          [
+            614,
+            900
+          ],
+          [
+            1080,
+            2500
+          ],
+          [
+            2500,
+            2840
+          ],
+          [
+            3410,
+            3720
+          ],
+          [
+            3720,
+            3830
+          ],
+          [
+            3830,
+            4320
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "に"
+        ],
+        [
+          210,
+          "か"
+        ],
+        [
+          356,
+          "い"
+        ],
+        [
+          534,
+          "の"
+        ],
+        [
+          820,
+          null
+        ],
+        [
+          1000,
+          "に"
+        ],
+        [
+          1170,
+          "い"
+        ],
+        [
+          1330,
+          "ま"
+        ],
+        [
+          1480,
+          "る"
+        ],
+        [
+          1710,
+          "ご"
+        ],
+        [
+          1930,
+          "ご"
+        ],
+        [
+          2060,
+          "う"
+        ],
+        [
+          2170,
+          "し"
+        ],
+        [
+          2340,
+          "つ"
+        ],
+        [
+          2420,
+          "で"
+        ],
+        [
+          2550,
+          "す"
+        ],
+        [
+          2760,
+          null
+        ],
+        [
+          3330,
+          "か"
+        ],
+        [
+          3500,
+          "ぎ"
+        ],
+        [
+          3640,
+          "を"
+        ],
+        [
+          3750,
+          "ど"
+        ],
+        [
+          3900,
+          "う"
+        ],
+        [
+          4020,
+          "ぞ"
+        ],
+        [
+          4240,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q004",
+      "at": 19.15,
+      "who": "Ellie",
+      "text": "Did you catch the five before the room ending? The key in front of you ends in one. Say what’s actually on it, politely."
+    },
+    {
+      "id": "Q005",
+      "at": 26.44,
+      "who": "Your turn",
+      "text": "Explain what is on the tag."
+    },
+    {
+      "id": "Q006",
+      "at": 34.54,
+      "who": "Ren",
+      "text": "すみません。これは三〇一号室の鍵です。",
+      "reading": "Sumimasen. Kore wa sanmaru-ichi-gōshitsu no kagi desu.",
+      "model": "hostel-wrong",
+      "timings": {
+        "natural": [
+          [
+            80,
+            700
+          ],
+          [
+            1200,
+            1390
+          ],
+          [
+            1390,
+            1600
+          ],
+          [
+            1600,
+            2740
+          ],
+          [
+            2740,
+            2875
+          ],
+          [
+            2875,
+            3090
+          ],
+          [
+            3090,
+            3390
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            890
+          ],
+          [
+            1350,
+            1570
+          ],
+          [
+            1570,
+            1750
+          ],
+          [
+            1750,
+            2910
+          ],
+          [
+            2910,
+            3060
+          ],
+          [
+            3060,
+            3260
+          ],
+          [
+            3260,
+            3590
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            880
+          ],
+          [
+            1350,
+            1590
+          ],
+          [
+            1590,
+            1770
+          ],
+          [
+            1940,
+            3110
+          ],
+          [
+            3110,
+            3250
+          ],
+          [
+            3250,
+            3500
+          ],
+          [
+            3500,
+            3770
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "す"
+        ],
+        [
+          146,
+          "み"
+        ],
+        [
+          290,
+          "ま"
+        ],
+        [
+          435,
+          "せ"
+        ],
+        [
+          620,
+          "ん"
+        ],
+        [
+          800,
+          null
+        ],
+        [
+          1270,
+          "こ"
+        ],
+        [
+          1400,
+          "れ"
+        ],
+        [
+          1510,
+          "は"
+        ],
+        [
+          1690,
+          null
+        ],
+        [
+          1860,
+          "さ"
+        ],
+        [
+          2050,
+          "ん"
+        ],
+        [
+          2130,
+          "ま"
+        ],
+        [
+          2230,
+          "る"
+        ],
+        [
+          2350,
+          "い"
+        ],
+        [
+          2510,
+          "ち"
+        ],
+        [
+          2620,
+          "ご"
+        ],
+        [
+          2750,
+          "う"
+        ],
+        [
+          2860,
+          "し"
+        ],
+        [
+          2970,
+          "つ"
+        ],
+        [
+          3030,
+          "の"
+        ],
+        [
+          3170,
+          "か"
+        ],
+        [
+          3270,
+          "ぎ"
+        ],
+        [
+          3420,
+          "で"
+        ],
+        [
+          3540,
+          "す"
+        ],
+        [
+          3690,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q007",
+      "at": 38.41,
+      "who": "Tom",
+      "text": "Listen to how Ren names the room before the key. The link between them is the one you used for my key."
+    },
+    {
+      "id": "Q008",
+      "at": 44.76,
+      "who": "Ren",
+      "text": "すみません。これは三〇一号室の鍵です。",
+      "reading": "Sumimasen. Kore wa sanmaru-ichi-gōshitsu no kagi desu.",
+      "model": "hostel-wrong",
+      "timings": {
+        "natural": [
+          [
+            80,
+            700
+          ],
+          [
+            1200,
+            1390
+          ],
+          [
+            1390,
+            1600
+          ],
+          [
+            1600,
+            2740
+          ],
+          [
+            2740,
+            2875
+          ],
+          [
+            2875,
+            3090
+          ],
+          [
+            3090,
+            3390
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            890
+          ],
+          [
+            1350,
+            1570
+          ],
+          [
+            1570,
+            1750
+          ],
+          [
+            1750,
+            2910
+          ],
+          [
+            2910,
+            3060
+          ],
+          [
+            3060,
+            3260
+          ],
+          [
+            3260,
+            3590
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            880
+          ],
+          [
+            1350,
+            1590
+          ],
+          [
+            1590,
+            1770
+          ],
+          [
+            1940,
+            3110
+          ],
+          [
+            3110,
+            3250
+          ],
+          [
+            3250,
+            3500
+          ],
+          [
+            3500,
+            3770
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "す"
+        ],
+        [
+          146,
+          "み"
+        ],
+        [
+          290,
+          "ま"
+        ],
+        [
+          435,
+          "せ"
+        ],
+        [
+          620,
+          "ん"
+        ],
+        [
+          800,
+          null
+        ],
+        [
+          1270,
+          "こ"
+        ],
+        [
+          1400,
+          "れ"
+        ],
+        [
+          1510,
+          "は"
+        ],
+        [
+          1690,
+          null
+        ],
+        [
+          1860,
+          "さ"
+        ],
+        [
+          2050,
+          "ん"
+        ],
+        [
+          2130,
+          "ま"
+        ],
+        [
+          2230,
+          "る"
+        ],
+        [
+          2350,
+          "い"
+        ],
+        [
+          2510,
+          "ち"
+        ],
+        [
+          2620,
+          "ご"
+        ],
+        [
+          2750,
+          "う"
+        ],
+        [
+          2860,
+          "し"
+        ],
+        [
+          2970,
+          "つ"
+        ],
+        [
+          3030,
+          "の"
+        ],
+        [
+          3170,
+          "か"
+        ],
+        [
+          3270,
+          "ぎ"
+        ],
+        [
+          3420,
+          "で"
+        ],
+        [
+          3540,
+          "す"
+        ],
+        [
+          3690,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q009",
+      "at": 48.63,
+      "who": "Ellie",
+      "text": "You can fix a mistake without blaming anyone. Get the clerk’s attention and say what you see. Wait for the replacement and check it back."
+    },
+    {
+      "id": "Q010",
+      "at": 56.53,
+      "who": "Ishii",
+      "text": "失礼しました。こちらです。",
+      "reading": "Shitsurei shimashita. Kochira desu.",
+      "model": "hostel-sorry",
+      "timings": {
+        "natural": [
+          [
+            80,
+            384
+          ],
+          [
+            384,
+            910
+          ],
+          [
+            1150,
+            1460
+          ],
+          [
+            1460,
+            1810
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            459
+          ],
+          [
+            459,
+            1070
+          ],
+          [
+            1370,
+            1745
+          ],
+          [
+            1745,
+            2130
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            503
+          ],
+          [
+            503,
+            1080
+          ],
+          [
+            1550,
+            1935
+          ],
+          [
+            1935,
+            2340
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "し"
+        ],
+        [
+          114,
+          "つ"
+        ],
+        [
+          237,
+          "れ"
+        ],
+        [
+          331,
+          "い"
+        ],
+        [
+          423,
+          "し"
+        ],
+        [
+          576,
+          "ま"
+        ],
+        [
+          635,
+          "し"
+        ],
+        [
+          795,
+          "た"
+        ],
+        [
+          1000,
+          null
+        ],
+        [
+          1470,
+          "こ"
+        ],
+        [
+          1600,
+          "ち"
+        ],
+        [
+          1730,
+          "ら"
+        ],
+        [
+          1855,
+          "で"
+        ],
+        [
+          1970,
+          "す"
+        ],
+        [
+          2260,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q011",
+      "at": 58.82,
+      "who": "Your turn",
+      "text": "Check your replacement."
+    },
+    {
+      "id": "Q012",
+      "at": 64.92,
+      "who": "Ren",
+      "text": "二〇五号室ですね。",
+      "reading": "Niimaru-go-gōshitsu desu ne.",
+      "model": "hostel-check",
+      "timings": {
+        "natural": [
+          [
+            80,
+            1250
+          ],
+          [
+            1250,
+            1410
+          ],
+          [
+            1410,
+            1610
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            1430
+          ],
+          [
+            1430,
+            1610
+          ],
+          [
+            1610,
+            1830
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1470
+          ],
+          [
+            1470,
+            1680
+          ],
+          [
+            1680,
+            1860
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "に"
+        ],
+        [
+          163,
+          "い"
+        ],
+        [
+          363,
+          "ま"
+        ],
+        [
+          489,
+          "る"
+        ],
+        [
+          765,
+          "ご"
+        ],
+        [
+          970,
+          "ご"
+        ],
+        [
+          1080,
+          "う"
+        ],
+        [
+          1190,
+          "し"
+        ],
+        [
+          1290,
+          "つ"
+        ],
+        [
+          1390,
+          "で"
+        ],
+        [
+          1485,
+          "す"
+        ],
+        [
+          1600,
+          "ね"
+        ],
+        [
+          1780,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.ellie",
+      "at": 0,
+      "alt": "Ellie counts the beats on her fingers."
+    },
+    {
+      "art": "station.tom",
+      "at": 7.44,
+      "alt": "Tom turns to Ellie in the recording studio."
+    },
+    {
+      "art": "inn.ishii",
+      "at": 15.15,
+      "alt": "The hostel clerk waits beside a guest card marked 山本."
+    },
+    {
+      "art": "inn.tray",
+      "at": 19.15,
+      "alt": "The card says 山本. The number on the teal key tag is 301."
+    },
+    {
+      "art": "station.tom",
+      "at": 38.41,
+      "alt": "Tom turns to Ellie in the recording studio."
+    },
+    {
+      "art": "inn.tray",
+      "at": 44.76,
+      "alt": "The card says 山本. The number on the teal key tag is 301."
+    },
+    {
+      "art": "station.ellie",
+      "at": 48.63,
+      "alt": "Ellie counts the beats on her fingers."
+    },
+    {
+      "art": "inn.ishii",
+      "at": 56.53,
+      "alt": "The hostel clerk waits beside a guest card marked 山本."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "04-correction-clear.mp3",
+      "duration": 68.41,
+      "audioRevision": "fd9ee987d5a0",
+      "at": [
+        0.16,
+        7.44,
+        15.15,
+        19.61,
+        26.9,
+        35.0,
+        39.07,
+        45.42,
+        49.49,
+        57.39,
+        60.0,
+        66.1
+      ]
+    },
+    "practice": {
+      "file": "04-correction-practice.mp3",
+      "duration": 69.35,
+      "audioRevision": "c6ec7e0d1010",
+      "at": [
+        0.16,
+        7.44,
+        15.15,
+        19.95,
+        27.24,
+        35.34,
+        39.59,
+        45.94,
+        50.19,
+        58.09,
+        60.91,
+        67.01
+      ]
+    },
+    "guided": {
+      "file": "04-correction-guided.mp3",
+      "duration": 68.27,
+      "audioRevision": "3776cdf35638",
+      "at": [
+        0.16,
+        7.44,
+        15.15,
+        19.61,
+        26.9,
+        35.0,
+        39.25,
+        45.6,
+        49.67,
+        57.57,
+        59.86,
+        65.96
+      ],
+      "takes": [
+        "clear",
+        "practice",
+        "clear",
+        "natural",
+        "clear"
+      ]
+    }
+  }
+}
