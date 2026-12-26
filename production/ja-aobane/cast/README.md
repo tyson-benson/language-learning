@@ -2,7 +2,7 @@
 
 [Production guide](../README.md) · [Voice cast](../../../web/courses/ja/aobane/recordings.js) · [Host direction](../../../docs/courses.md#directing-voices-across-lessons) · [Station references](../../../docs/meet-ren.md#visual-continuity)
 
-The 18 sheets show 52 distinct characters across the four tracks. The transport worker Ren appears twice, in uniform and off duty. The set includes every entry in the 19-role Japanese voice cast, both hosts, the other named story characters and selected supporting roles. Keep the learner in first person. Sample booking names, badge distractors and passing crowds do not establish recurring identities.
+The 18 sheets show 52 distinct characters across the four tracks. The transport worker Ren appears twice, in uniform and off duty. The set includes every entry in the 20-role Japanese voice cast, both hosts, the other named story characters and selected supporting roles. Keep the learner in first person. Sample booking names, badge distractors and passing crowds do not establish recurring identities.
 
 ## Meet the cast in Learn
 
@@ -89,7 +89,7 @@ Record the sheet, cast keys and any wardrobe change in the episode handoff. Reco
 | --- | --- | --- | --- | --- |
 | Station announcer | `announcer` | I05 | Proposal | The train disruption reaches travellers over the PA. A teal scarf and headset distinguish the announcer. |
 | Gate attendant | `attendant` | I05 | Proposal | The traveller asks for clarification at the gate. The green cap and ticket punch identify the railway role. |
-| Guesthouse host | `guesthouse-host` | B02 | Proposal | Two similar names and two keys continue the checking task. Give both tags equal prominence until the learner chooses. |
+| Guesthouse host | `guesthouse-host` | B02 | Scene | [Guesthouse counter](../../../web/courses/ja/aobane/lessons/whose-booking/host.webp) · Pearls and indigo kimono. Flower tag left, mountain right. Keep both keys on the counter at the [handoff](../B02.md). Voice under review. |
 
 ### 05 · New neighbours
 

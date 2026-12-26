@@ -135,6 +135,14 @@ const cast = {
     "voice_id": "08ARkELVwcws1XCOTdmT",
     "model_id": "eleven_v4"
   },
+  "guesthouse-host": {
+    "name": "Guesthouse host",
+    "kana": "宿の受付係",
+    "role": "Guesthouse reception · Core",
+    "voice": "Chieko - Warm, Witty Grandma",
+    "voice_id": "xE6NbKmUvY3BhBzNAYsV",
+    "model_id": "eleven_v4"
+  },
   "second-driver": {
     "name": "Second driver",
     "kana": "次のバスの運転手",
@@ -341,6 +349,46 @@ const recordings = {
     "speaker": "haru",
     "text": "レンさんはどなたですか。"
   },
+  "inn-welcome": {
+    "speaker": "guesthouse-host",
+    "text": "いらっしゃいませ。"
+  },
+  "inn-book": {
+    "speaker": "ren",
+    "text": "田中です。予約しています。"
+  },
+  "inn-misheard": {
+    "speaker": "guesthouse-host",
+    "text": "田辺様ですか。"
+  },
+  "inn-correct": {
+    "speaker": "ren",
+    "text": "いいえ、田中です。"
+  },
+  "inn-again": {
+    "speaker": "guesthouse-host",
+    "text": "すみません。もう一度お願いします。"
+  },
+  "inn-name": {
+    "speaker": "ren",
+    "text": "田中です。"
+  },
+  "inn-confirm": {
+    "speaker": "guesthouse-host",
+    "text": "田中様ですね。"
+  },
+  "inn-yes": {
+    "speaker": "ren",
+    "text": "はい、そうです。"
+  },
+  "inn-formal": {
+    "speaker": "ren",
+    "text": "予約しております田中と申します。"
+  },
+  "inn-other": {
+    "speaker": "ren",
+    "text": "田辺です。予約しています。"
+  },
   "bus-town": {
     "speaker": "ren",
     "text": "青羽。"
@@ -376,6 +424,10 @@ const recordings = {
   "bus-there": {
     "speaker": "driver",
     "text": "あちらです。"
+  },
+  "bus-redirect": {
+    "speaker": "driver",
+    "text": "いいえ。あちらです。"
   },
   "bus-yes": {
     "speaker": "second-driver",

@@ -1,0 +1,36 @@
+{
+  "id": "B02-E01-S001",
+  "kind": "sequence",
+  "title": "Whose booking?",
+  "goal": "Check in under the right surname, correct a similar name and repeat yours clearly.",
+  "topics": [
+    "names",
+    "beats",
+    "questions",
+    "politeness"
+  ],
+  "way": "B02-1",
+  "audio": {
+    "id": "whose-booking",
+    "track": "core",
+    "title": "Whose booking?",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/whose-booking/",
+    "invitation": "Two names start the same way. Did the host hear yours?",
+    "finish": "Try the other booking, then check in without a script.",
+    "cast": "The guesthouse host and Ren as the guest",
+    "guidance": "Follow Ellie and Tom’s cues",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "inn.host"
+  }
+}

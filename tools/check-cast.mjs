@@ -78,6 +78,11 @@ export async function checkCast(page,entry) {
   await page.locator('studio-practice [data-session="B01-01"]').waitFor()
 
   await open()
+  await select('Guesthouse host')
+  await dialog.getByRole('button',{name:'Listen to Whose booking?',exact:true}).click()
+  await page.locator('studio-player h1').filter({hasText:'Whose booking?'}).waitFor()
+
+  await open()
   await select('Aki')
   await dialog.getByRole('button',{name:'Chapters · 50'}).click()
   await dialog.locator('.jump').first().click()

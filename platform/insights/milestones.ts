@@ -171,7 +171,19 @@ const routes = new Map<string, [Skill, string]>([
   ['A009', ['recall','recall how to ask for a repeat and check another bus for Sakuradai']],
   ['A010', ['recall','recall how to get a driver’s attention, check the Aobane bus and say thanks']]
 ])
-const sequences = new Map([['B01-E01-S009',badge],['B01-E05-S001',routes]])
+const checkIn = new Map<string, [Skill, string]>([
+  ['A001', ['read','find Tanaka on a guest register with two similar surnames']],
+  ['A002', ['read','match the kana label for Tanabe to the name on a booking']],
+  ['A003', ['listen','hear when a host checks the wrong surname']],
+  ['A004', ['listen','recognise a request to repeat my name at check-in']],
+  ['A005', ['speak','respond to a guesthouse host’s name check as Tanaka']],
+  ['A006', ['speak','check in as Tanabe and confirm the booking name']],
+  ['A007', ['speak','introduce myself formally at a hotel and confirm my surname']],
+  ['A008', ['recall','recall a two-sentence introduction for a guesthouse booking']],
+  ['A009', ['recall','recall how to correct Tanabe to Tanaka politely']],
+  ['A010', ['recall','repeat my surname slowly and confirm it when the host reads it back']]
+])
+const sequences = new Map([['B01-E01-S009',badge],['B01-E05-S001',routes],['B02-E01-S001',checkIn]])
 
 function prompt(event: Extract<LearningEvent, {type:'attempt'}>, vowels: Set<string>): [Skill, string] | undefined {
   const {sessionId, skillId, activityId, turnId} = event

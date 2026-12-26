@@ -1,0 +1,552 @@
+{
+  "id": "C07",
+  "topics": [
+    "names",
+    "questions",
+    "politeness"
+  ],
+  "way": "B02-1",
+  "title": "Your turn at reception",
+  "summary": "Check in as Tanaka without the guest’s recorded answers.",
+  "file": "07-check-in.mp3",
+  "duration": 60.22,
+  "audioRevision": "e293d26dc9e4",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "Back to your own booking. It’s Tanaka. Close the transcript and take Ren’s place. Give your name and say you’ve booked."
+    },
+    {
+      "id": "Q002",
+      "at": 7.57,
+      "who": "Guesthouse host",
+      "text": "いらっしゃいませ。",
+      "reading": "Irasshaimase.",
+      "model": "inn-welcome",
+      "timings": {
+        "natural": [
+          [
+            80,
+            1070
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            1470
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1520
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "い"
+        ],
+        [
+          158,
+          "ら"
+        ],
+        [
+          345,
+          "っ"
+        ],
+        [
+          510,
+          "しゃ"
+        ],
+        [
+          760,
+          "い"
+        ],
+        [
+          855,
+          "ま"
+        ],
+        [
+          1130,
+          "せ"
+        ],
+        [
+          1440,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 9.12,
+      "who": "Your turn",
+      "text": "Say who you are and why you’re here."
+    },
+    {
+      "id": "Q004",
+      "at": 16.22,
+      "who": "Guesthouse host",
+      "text": "田辺様ですか。",
+      "reading": "Tanabe-sama desu ka?",
+      "model": "inn-misheard",
+      "timings": {
+        "natural": [
+          [
+            80,
+            465
+          ],
+          [
+            465,
+            780
+          ],
+          [
+            780,
+            950
+          ],
+          [
+            1010,
+            1240
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            580
+          ],
+          [
+            580,
+            945
+          ],
+          [
+            945,
+            1190
+          ],
+          [
+            1260,
+            1540
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            645
+          ],
+          [
+            645,
+            1070
+          ],
+          [
+            1070,
+            1330
+          ],
+          [
+            1410,
+            1720
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "た"
+        ],
+        [
+          205,
+          "な"
+        ],
+        [
+          422,
+          "べ"
+        ],
+        [
+          565,
+          "さ"
+        ],
+        [
+          785,
+          "ま"
+        ],
+        [
+          990,
+          "で"
+        ],
+        [
+          1125,
+          "す"
+        ],
+        [
+          1330,
+          "か"
+        ],
+        [
+          1640,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 17.94,
+      "who": "Your turn",
+      "text": "Answer the host. Make sure the name matches."
+    },
+    {
+      "id": "Q006",
+      "at": 22.84,
+      "who": "Guesthouse host",
+      "text": "すみません。もう一度お願いします。",
+      "reading": "Sumimasen. Mō ichido onegai shimasu.",
+      "model": "inn-again",
+      "timings": {
+        "natural": [
+          [
+            80,
+            950
+          ],
+          [
+            1470,
+            2055
+          ],
+          [
+            2055,
+            2910
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            1040
+          ],
+          [
+            1590,
+            2225
+          ],
+          [
+            2225,
+            3170
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1130
+          ],
+          [
+            1770,
+            2500
+          ],
+          [
+            2500,
+            3530
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "す"
+        ],
+        [
+          220,
+          "み"
+        ],
+        [
+          505,
+          "ま"
+        ],
+        [
+          640,
+          "せ"
+        ],
+        [
+          890,
+          "ん"
+        ],
+        [
+          1050,
+          null
+        ],
+        [
+          1690,
+          "も"
+        ],
+        [
+          1800,
+          "う"
+        ],
+        [
+          1910,
+          "い"
+        ],
+        [
+          2110,
+          "ち"
+        ],
+        [
+          2290,
+          "ど"
+        ],
+        [
+          2420,
+          "お"
+        ],
+        [
+          2560,
+          "ね"
+        ],
+        [
+          2690,
+          "が"
+        ],
+        [
+          2780,
+          "い"
+        ],
+        [
+          2910,
+          "し"
+        ],
+        [
+          3070,
+          "ま"
+        ],
+        [
+          3250,
+          "す"
+        ],
+        [
+          3450,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q007",
+      "at": 26.23,
+      "who": "Your turn",
+      "text": "Repeat your name slowly."
+    },
+    {
+      "id": "Q008",
+      "at": 31.13,
+      "who": "Guesthouse host",
+      "text": "田中様ですね。",
+      "reading": "Tanaka-sama desu ne?",
+      "model": "inn-confirm",
+      "timings": {
+        "natural": [
+          [
+            80,
+            498
+          ],
+          [
+            498,
+            820
+          ],
+          [
+            820,
+            1000
+          ],
+          [
+            1000,
+            1330
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            585
+          ],
+          [
+            585,
+            960
+          ],
+          [
+            960,
+            1180
+          ],
+          [
+            1180,
+            1500
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            640
+          ],
+          [
+            640,
+            1060
+          ],
+          [
+            1060,
+            1300
+          ],
+          [
+            1300,
+            1660
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "た"
+        ],
+        [
+          170,
+          "な"
+        ],
+        [
+          410,
+          "か"
+        ],
+        [
+          560,
+          "さ"
+        ],
+        [
+          790,
+          "ま"
+        ],
+        [
+          980,
+          "で"
+        ],
+        [
+          1100,
+          "す"
+        ],
+        [
+          1220,
+          "ね"
+        ],
+        [
+          1580,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q009",
+      "at": 32.94,
+      "who": "Your turn",
+      "text": "Confirm if she has the right name."
+    },
+    {
+      "id": "Q010",
+      "at": 37.04,
+      "who": "Ellie",
+      "text": "Did you catch the change and put it right? If you said your name a second time, you’ve done exactly what the host needed."
+    },
+    {
+      "id": "Q011",
+      "at": 43.55,
+      "who": "Ellie",
+      "text": "She’s found the right name. One key has flowers on it. The other has a mountain. Which one is yours? We’ll ask her next time."
+    },
+    {
+      "id": "Q012",
+      "at": 51.44,
+      "who": "Tom",
+      "text": "One more time, without the key sounds or our voices. See if you can hear the moment the host goes from asking a question to checking that she’s got it right."
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.studio",
+      "at": 0,
+      "alt": "Ellie and Tom at their microphones in the studio."
+    },
+    {
+      "art": "inn.host",
+      "at": 7.57,
+      "alt": "The guesthouse host welcomes you. Two brass keys with flower and mountain tags rest on the wooden counter."
+    },
+    {
+      "art": "inn.register",
+      "at": 16.22,
+      "alt": "The register shows two names. The top line reads 田辺 and the bottom line reads 田中."
+    },
+    {
+      "art": "inn.host",
+      "at": 22.84,
+      "alt": "The guesthouse host welcomes you. Two brass keys with flower and mountain tags rest on the wooden counter."
+    },
+    {
+      "art": "station.tom",
+      "at": 51.44,
+      "alt": "Tom turns to Ellie in the recording studio."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "07-check-in-clear.mp3",
+      "duration": 61.35,
+      "audioRevision": "e5afb00fd86e",
+      "at": [
+        0.16,
+        7.57,
+        9.52,
+        16.62,
+        18.64,
+        23.54,
+        27.19,
+        32.09,
+        34.07,
+        38.17,
+        44.68,
+        52.57
+      ]
+    },
+    "practice": {
+      "file": "07-check-in-practice.mp3",
+      "duration": 62.1,
+      "audioRevision": "d0f7f0318dd7",
+      "at": [
+        0.16,
+        7.57,
+        9.57,
+        16.67,
+        18.87,
+        23.77,
+        27.78,
+        32.68,
+        34.82,
+        38.92,
+        45.43,
+        53.32
+      ]
+    },
+    "guided": {
+      "file": "07-check-in-guided.mp3",
+      "duration": 60.78,
+      "audioRevision": "4230a65d8a58",
+      "at": [
+        0.16,
+        7.57,
+        9.12,
+        16.22,
+        18.24,
+        23.14,
+        26.79,
+        31.69,
+        33.5,
+        37.6,
+        44.11,
+        52.0
+      ],
+      "takes": [
+        "natural",
+        "clear",
+        "clear",
+        "natural"
+      ]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+[
+  {
+    "id": "R001",
+    "prompt": "Check in at the guesthouse as Tanaka. Give your name and mention your booking.",
+    "line": 1
+  },
+  {
+    "id": "R002",
+    "prompt": "The host asks if you’re Tanabe. Correct the name to Tanaka politely.",
+    "line": 3
+  },
+  {
+    "id": "R003",
+    "prompt": "Your booking is under Tanabe this time. Introduce yourself and say you have a reservation.",
+    "line": 9
+  }
+]

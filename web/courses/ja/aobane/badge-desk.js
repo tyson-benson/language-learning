@@ -11,8 +11,24 @@ function sequenceFor(session) {
   const ratings = {independent:'On my own', supported:'With help', later:'Saved for later'}
   let d, index, activity, active = false
   let reportAudio
+  // Separate from the guided score, review deck and completion record. A learner
+  // coming back to the first step after finishing can go straight to the check.
+  const check = session.sessionId==='B01-E05-S001' && createBusCheck({
+    play:(clip,ended)=>playRecorded(clip,false,ended),
+    changed:()=>render(),
+    guesthouse() {
+      const next = CourseReader.sessions.get('B02-E01-S001')
+      return next && activityAction(next)
+    },
+    practise(id) {
+      const item = CourseReader.sessions.get(id)
+      if (item.kind==='arrival') openArrival(item.index)
+      else start(item.index)
+    }
+  },Math.random,busCheckDeck)
   function stop() {
     activity?.cancelPlayback()
+    if (check) check.cancelPlayback()
     active = false
     reportAudio = undefined
   }
@@ -95,14 +111,17 @@ function sequenceFor(session) {
     const state = activity.current()
     const done = !state
     const {round:r,task:q,stage=labels.length} = state ?? {}
-    const screen = screenFor(state)
-    const showTools = !done && !!(screen.audio?.transcript ||
+    const route = check && check.screen()
+    const screen = route || screenFor(state)
+    const showTools = route ? !!route.transcript : !done && !!(screen.audio?.transcript ||
       (screen.kind==='question' ? screen.answer?.model : screen.examples.length))
     const way = done ? Ways.arrivalsKeys[index] : r.correct || r.checked ? q.way : ''
     const topics = done ? finishTopics : Foundations.arrivals[index]
     const previous = !done && !!(d.step || r.turn)
     renderPractice('badge',{
       id,title:arrivals[index].title,stage,labels,screen,previous,showTools,act,focus,
+      beginCheck:check && !route && (done || (d.done && d.step===0)) ? check.begin : undefined,
+      closeCheck:()=>check.close(),
       onAudioComplete:notify=>{ reportAudio=notify },
       links:practiceReferences(topics,way),menu:()=>arrivalMenu(session),review:()=>go('review'),
       continue:nextActivity(session,true).open
@@ -123,3 +142,161 @@ function sequenceFor(session) {
   }
   return {open,stop}
 }
+
+// Keep the next draw fresh even when the learner leaves for targeted practice.
+const busCheckDeck = {}
+
+// Optional assessment after the ten guided tasks. Keep both first attempts
+// separate and withhold all model questions until both trips are over.
+function createBusCheck(ports, random = Math.random, deck = {}) {
+  const pairs = [
+    ['松原','まつばら','松島'], ['白浜','しらはま','白川'],
+    ['山口','やまぐち','山川'], ['三島','みしま','三原'],
+    ['高松','たかまつ','高田'], ['小川','おがわ','小野'],
+    ['竹山','たけやま','竹田'], ['秋田','あきた','秋山']
+  ]
+  let routes, stage, position, secondDoor, playback = 0
+  function cancelPlayback() { playback++ }
+  function show(next) {
+    cancelPlayback()
+    stage = next
+    ports.changed()
+  }
+  function begin() {
+    // Draw without replacement. Even across the shuffle boundary the two
+    // immediately preceding cards stay out of the new pair.
+    if (!deck.cards?.length) {
+      const recent = deck.recent || []
+      const cards = pairs.filter(pair=>!recent.some(old=>old[0]===pair[0]))
+      for (let i=cards.length-1;i>0;i--) {
+        const k = Math.floor(random()*(i+1))
+        ;[cards[i],cards[k]] = [cards[k],cards[i]]
+      }
+      deck.cards = cards.concat(recent)
+    }
+    const side = Math.floor(random()*2)
+    const changedBay = Math.floor(random()*2)
+    deck.recent = deck.cards.splice(0,2)
+    routes = deck.recent.map((pair,i)=>({
+      pair, side:i===side ? 0 : 1, moved:i===changedBay,
+      listen:true, act:true, repeats:0
+    }))
+    position = 0
+    secondDoor = false
+    show('read')
+  }
+  function screen() {
+    if (!stage) return
+    const actions = []
+    const view = {kind:'route',label:'Independent check · Journey '+(position+1)+' of 2',actions}
+    function add(label, run, style='choice', japanese=false) {
+      actions.push({label,run,style,japanese})
+    }
+    if (stage==='results') {
+      const score = ok => ok ? 'First try' : 'Review'
+      view.label = 'Independent check · Both journeys'
+      view.title = 'How did you get there?'
+      view.prompt = 'Share this checklist before leaving. It stays on this screen. You rated the questions yourself. Asking for a repeat counts as a success.'
+      view.results = routes.map(r=>({
+        name:r.pair[0]+'行き',
+        feedback:(!r.read ? 'You chose '+r.pair[2]+'行き. Check the second character. ' : '')+
+          (r.moved ? 'After いいえ。あちらです。 stay off and check at the other door before boarding.'
+            : 'When you hear はい、そうです。 say ありがとうございます。 and board.'),
+        scores:[
+          ['Display',score(r.read)],
+          ['Question',r.asked ? 'On my own' : 'Review'],
+          ['Reply',!r.listen ? r.help ? 'Review · text' : 'Review' : r.help ? 'Transcript' : r.repeats ? 'With repeat' : 'First try'],
+          ['Action',score(r.act)]
+        ]
+      }))
+      if (routes.some(r=>!r.read))
+        add('Practise signs · E02',()=>ports.practise('B01-E02-S001'),'link')
+      if (routes.some(r=>!r.asked || !r.moved && (!r.act || !r.listen || r.help)))
+        add('Practise asking and confirming · E03',()=>ports.practise('B01-E03-S001'),'link')
+      if (routes.some(r=>r.moved && (!r.act || !r.listen || r.help)))
+        add('Practise a correction · E04',()=>ports.practise('B01-E04-S001'),'link')
+      add('Try fresh cards',begin,'btn')
+      const next = ports.guesthouse?.()
+      if (next) add(next.label,next.open,'btn')
+      return view
+    }
+    const route = routes[position]
+    const [name,kana,other] = route.pair
+    view.card = [name,kana]
+    const yes = !route.moved || secondDoor
+    const clip = yes ? 'bus-yes' : 'bus-redirect'
+    function hear() {
+      const ticket = ++playback
+      ports.play(clip,()=>{
+        if (ticket!==playback) return
+        if (stage==='listen') route.repeats++
+        show('listen')
+      })
+    }
+    switch (stage) {
+      case 'read':
+        view.title = 'Find your departure'
+        view.prompt = 'At a new station, which display matches your card?'
+        for (let i=0;i<2;i++) {
+          const correct = i===route.side
+          add((correct ? name : other)+'行き',()=>{route.read=correct; show('ask')},'choice',true)
+        }
+        break
+      case 'ask':
+      case 'listen':
+        view.title = stage==='listen' ? 'What did the driver tell you?' : secondDoor ? 'At the other door' : 'At the kerb'
+        view.prompt = stage==='listen' ? 'If you missed a word, ask for a repeat aloud and listen again.'
+          : secondDoor ? 'Ask the next driver about your destination aloud.'
+          : 'The buses have moved since you saw the board. Ask the nearest driver aloud if this is your bus.'
+        if (stage==='listen') {
+          for (const reply of [true,false]) {
+            add(reply ? 'My bus is here.' : 'My bus is over there.',()=>{
+              route.listen &&= reply===yes
+              show('act')
+            })
+          }
+        }
+        add(stage==='ask' ? 'I asked · Hear the reply' : 'Hear it again',hear,'btn')
+        if (route.text) view.transcript = clip
+        else add(stage==='ask' ? 'I asked · Read instead' : 'Show transcript',()=>{
+          route.text = route.help = true
+          show('listen')
+        },'link')
+        break
+      case 'act':
+        view.title = 'What will you do?'
+        view.prompt = 'Say your next words aloud, then choose your action.'
+        for (const board of [false,true]) {
+          add(board ? 'Thank the driver and board.' : 'Stay off and check at the other door.',()=>{
+            route.act &&= board===yes
+            if (!yes && !board) {
+              secondDoor = true
+              route.text = false
+              show('ask')
+            } else if (!position) {
+              position++
+              secondDoor = false
+              show('read')
+            } else {
+              position = 0
+              show('rate')
+            }
+          })
+        }
+        break
+      case 'rate':
+        view.title = 'Compare your question'
+        view.prompt = 'One polite version is '+name+'行きですか。 ('+kana+'ゆきですか。) Did you clearly ask about this destination in polite Japanese at each door you tried?'
+        for (const asked of [true,false]) {
+          add(asked ? 'Yes, on my own' : 'With help or still practising',()=>{
+            route.asked = asked
+            show(++position===routes.length ? 'results' : 'rate')
+          })
+        }
+        break
+    }
+    return view
+  }
+  return {begin,screen,cancelPlayback,close:()=>show(undefined)}
+}
+if (typeof module!=='undefined') module.exports = {createBusCheck}

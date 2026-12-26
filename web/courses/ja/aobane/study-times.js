@@ -13,6 +13,7 @@ const studyTimes = {
     "B01-E02-S001": "6 min",
     "B01-E04-S001": "7 min",
     "B01-E05-S001": "15 min",
+    "B02-E01-S001": "15 min",
     "B01": "7 min",
     "I05": "4 min",
     "A07": "4 min",
@@ -47,6 +48,10 @@ const studyTimes = {
       "complete": false
     },
     "B01-E05": {
+      "time": "15 min",
+      "complete": false
+    },
+    "B02-E01": {
       "time": "15 min",
       "complete": false
     },
@@ -112,6 +117,10 @@ const studyTimes = {
       "time": "1 h 45 min",
       "complete": false
     },
+    "B02": {
+      "time": "15 min",
+      "complete": false
+    },
     "I05": {
       "time": "4 min",
       "complete": false
@@ -171,7 +180,7 @@ const studyTimes = {
   },
   "tracks": {
     "core": {
-      "time": "2 h",
+      "time": "2 h 15 min",
       "complete": false
     },
     "fandom": {
@@ -189,7 +198,7 @@ const studyTimes = {
   },
   "levels": {
     "core-Beginner": {
-      "time": "1 h 45 min",
+      "time": "2 h",
       "complete": false
     },
     "core-Intermediate": {

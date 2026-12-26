@@ -22,5 +22,7 @@
   "station.sign": "lessons/name-on-the-sign/sign.webp",
   "station.bus": "lessons/right-bus/bus.webp",
   "station.point": "lessons/when-the-answer-is-no/point.webp",
-  "station.transfer": "lessons/different-destination/transfer.webp"
+  "station.transfer": "lessons/different-destination/transfer.webp",
+  "inn.host": "lessons/whose-booking/host.webp",
+  "inn.register": "lessons/whose-booking/register.webp"
 }
