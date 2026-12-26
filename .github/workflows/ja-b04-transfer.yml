@@ -1,0 +1,38 @@
+name: Store Aobane B04 recordings and illustrations in Git LFS
+on:
+  push:
+    branches: ['ops/ja-b04-lfs-20261226']
+    paths: ['.transfer/**']
+permissions:
+  contents: write
+jobs:
+  transfer:
+    if: github.repository == 'tyson-benson/language-learning' && github.event.before == 'c8621d06ec2594a9285518c84bdbe4ea59aa5065'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          lfs: false
+          sparse-checkout: .transfer
+      - name: Verify two archives and all 185 lesson assets before uploading
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install --local
+          cd .transfer
+          cat audiopart??? > audio.tar.xz
+          cat artpart??? > art.tar.xz
+          echo 'c5354e25c2980514b934c70d70fc3891c2de395eeda424f3273f93958bdd62ef  audio.tar.xz' | sha256sum --check -
+          echo 'e868d37db229c24e35fb79810e9a454d684083d795defd92b412a6995f10177c  art.tar.xz' | sha256sum --check -
+          echo '88caf743caa02838a8fa2d93df3acb2170d186ece9425e77ed2f714aac5d4787  manifest' | sha256sum --check -
+          for name in art audio; do
+            tar -xJf "$name.tar.xz" --no-same-owner
+          done
+          test "$(wc -l < manifest)" -eq 185
+          sha256sum --check manifest
+          while read -r oid file; do
+            git lfs clean "$file" < "$file" > "$RUNNER_TEMP/pointer"
+            grep -Fxq "oid sha256:$oid" "$RUNNER_TEMP/pointer"
+          done < manifest
+          cut -c1-64 manifest | git lfs push --object-id origin --stdin
