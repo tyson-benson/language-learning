@@ -4,13 +4,13 @@ Generated from the course map and timed activities. [Production guide](README.md
 
 **47 arcs · 212 modules · 1060 episodes · 3900 planned hours**
 
-47 playable sessions across 39 episodes. The standard route is 489.32 minutes. 0 minutes have full episode sign-off. Partial pilots still count towards playable time.
+47 playable sessions across 39 episodes. The standard route is 489.36 minutes. 0 minutes have full episode sign-off. Partial pilots still count towards playable time.
 
 ## Coverage by track and level
 
 | Track | Level | Arcs | Modules | Episodes | Target h | Playable min | Signed off min | Next action |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Aobane | Beginner | 2 | 10 | 50 | 200 | 434.4 | 0 | Finish planned work |
+| Aobane | Beginner | 2 | 10 | 50 | 200 | 434.44 | 0 | Finish planned work |
 | Aobane | Intermediate | 4 | 20 | 100 | 500 | 3.64 | 0 | Finish planned work |
 | Aobane | Advanced | 8 | 40 | 200 | 1000 | 4.11 | 0 | Finish planned work |
 | Anime & gaming | Beginner | 2 | 10 | 50 | 100 | 7.96 | 0 | Finish planned work |
@@ -58,7 +58,7 @@ The final column rounds only for display. The preceding columns use seconds. Act
 | B04-E05 | A train to the coast | 405.1 | 22.9 | 19.7 | 285.0 | 380.0 | 1112.7 | 20 min |
 | B05-E01 | After the morning show | 306.3 | 18.1 | 16.8 | 256.9 | 380.0 | 978.1 | 15 min |
 | B05-E02 | The gig poster | 320.2 | 18.9 | 14.2 | 267.3 | 380.0 | 1000.6 | 15 min |
-| B05-E03 | An invitation for Emi | 307.0 | 16.7 | 14.3 | 264.0 | 380.0 | 982.0 | 15 min |
+| B05-E03 | An invitation for Emi | 309.3 | 16.7 | 14.3 | 264.0 | 380.0 | 984.3 | 15 min |
 | B05-E04 | A pause on the line | 318.6 | 19.9 | 22.7 | 269.3 | 380.0 | 1010.4 | 15 min |
 | B05-E05 | An invitation in another town | 408.3 | 23.1 | 18.9 | 269.8 | 380.0 | 1100.1 | 20 min |
 | B01-E03 | The bus to Aobane | 159.9 | 7.6 | 8.8 | 99.4 | 115.0 | 390.7 | 7 min |
@@ -89,7 +89,7 @@ Each row refers to a module and all of its episodes. The CSV contains both level
 | B02 | A first week in Aobane | A key for the night | 20 h | 78.8 | 0 / 5 |
 | B03 | A first week in Aobane | Breakfast at Emi’s | 20 h | 82.5 | 0 / 5 |
 | B04 | A first week in Aobane | Across the bridge | 20 h | 83.05 | 0 / 5 |
-| B05 | A first week in Aobane | A free afternoon | 20 h | 84.52 | 0 / 5 |
+| B05 | A first week in Aobane | A free afternoon | 20 h | 84.56 | 0 / 5 |
 | B06 | From guest to host | The rental counter | 20 h | 0 | 0 / 5 |
 | B07 | From guest to host | When the snow comes | 20 h | 0 | 0 / 5 |
 | B08 | From guest to host | A table of memories | 20 h | 0 | 0 / 5 |
