@@ -1,0 +1,17 @@
+[
+  {
+    "id": "R001",
+    "prompt": "Ask Ren if you catch the return bus in front of the station too.",
+    "line": 0
+  },
+  {
+    "id": "R002",
+    "prompt": "Check politely that you cross the bridge and then turn left.",
+    "line": 5
+  },
+  {
+    "id": "R003",
+    "prompt": "Ask a friend to jog your memory. Was it left after crossing the bridge?",
+    "line": 7
+  }
+]

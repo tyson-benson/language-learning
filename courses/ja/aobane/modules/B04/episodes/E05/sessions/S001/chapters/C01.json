@@ -1,0 +1,56 @@
+{
+  "id": "C01",
+  "topics": [
+    "signs",
+    "hours"
+  ],
+  "way": "B04-5",
+  "title": "A train to the coast",
+  "summary": "Check the new station plan and the connection time.",
+  "file": "01-opening.mp3",
+  "duration": 30.41,
+  "audioRevision": "d0155b74e887",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "Imagine you’re on a train to the coast with someone you’ve just met. There’s one bus connection left to make. I’m Ellie."
+    },
+    {
+      "id": "Q002",
+      "at": 7.36,
+      "who": "Tom",
+      "text": "And I’m Tom. Leave the transcript closed. Read the departure board. If you’re listening without a screen, the coastal bus leaves at three forty."
+    },
+    {
+      "id": "Q003",
+      "at": 16.11,
+      "who": "Ellie",
+      "text": "Agree to meet ten minutes before it leaves. The announcement will tell you where. Your companion may have heard it differently."
+    },
+    {
+      "id": "Q004",
+      "at": 22.96,
+      "who": "Tom",
+      "text": "You answer first. Correct the exit if you need to, give the departure time, then suggest when and where to meet."
+    }
+  ],
+  "slides": [
+    {
+      "art": "river.coast",
+      "at": 0,
+      "alt": "Emi listens to the announcement as the train runs along the coast."
+    },
+    {
+      "art": "station.studio",
+      "at": 7.36,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "river.board",
+      "at": 16.11,
+      "alt": "The board at サカイ駅 shows the departure for 海岸行き at 3時40分."
+    }
+  ]
+}

@@ -1,0 +1,722 @@
+{
+  "id": "C07",
+  "topics": [
+    "duration",
+    "particles",
+    "places"
+  ],
+  "way": "B04-3",
+  "title": "Change at Naka",
+  "summary": "Explain both legs and try a change of plan.",
+  "file": "07-turn.mp3",
+  "duration": 60.3,
+  "audioRevision": "fa7af0c4c910",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Tom",
+      "text": "Take Haru’s place. Give Ren both parts of the journey, one answer at a time."
+    },
+    {
+      "id": "Q002",
+      "at": 5.35,
+      "who": "Ren",
+      "text": "市場へはどうやって行きますか。",
+      "reading": "Ichiba e wa dō yatte ikimasu ka.",
+      "model": "leg-plan",
+      "timings": {
+        "natural": [
+          [
+            80,
+            590
+          ],
+          [
+            590,
+            720
+          ],
+          [
+            720,
+            1080
+          ],
+          [
+            1270,
+            1720
+          ],
+          [
+            1720,
+            2180
+          ],
+          [
+            2180,
+            2330
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            618
+          ],
+          [
+            618,
+            761
+          ],
+          [
+            761,
+            1106
+          ],
+          [
+            1390,
+            2173
+          ],
+          [
+            2173,
+            3006
+          ],
+          [
+            3006,
+            3280
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            830
+          ],
+          [
+            830,
+            972
+          ],
+          [
+            972,
+            1245
+          ],
+          [
+            1711,
+            2715
+          ],
+          [
+            2988,
+            3616
+          ],
+          [
+            3616,
+            3890
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "い"
+        ],
+        [
+          293,
+          "ち"
+        ],
+        [
+          587,
+          "ば"
+        ],
+        [
+          830,
+          "え"
+        ],
+        [
+          972,
+          "わ"
+        ],
+        [
+          1245,
+          null
+        ],
+        [
+          1711,
+          "ど"
+        ],
+        [
+          1863,
+          "う"
+        ],
+        [
+          1995,
+          "や"
+        ],
+        [
+          2228,
+          "っ"
+        ],
+        [
+          2532,
+          "て"
+        ],
+        [
+          2715,
+          null
+        ],
+        [
+          2988,
+          "い"
+        ],
+        [
+          3140,
+          "き"
+        ],
+        [
+          3241,
+          "ま"
+        ],
+        [
+          3434,
+          "す"
+        ],
+        [
+          3616,
+          "か"
+        ],
+        [
+          3890,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 8.1,
+      "who": "Your turn",
+      "text": "Describe the bus ride."
+    },
+    {
+      "id": "Q004",
+      "at": 16.3,
+      "who": "Ren",
+      "text": "駅からは？",
+      "reading": "Eki kara wa?",
+      "model": "leg-then",
+      "timings": {
+        "natural": [
+          [
+            80,
+            320
+          ],
+          [
+            320,
+            570
+          ],
+          [
+            570,
+            780
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            387
+          ],
+          [
+            387,
+            671
+          ],
+          [
+            671,
+            910
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            611
+          ],
+          [
+            938,
+            1235
+          ],
+          [
+            1235,
+            1480
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "え"
+        ],
+        [
+          295,
+          "き"
+        ],
+        [
+          611,
+          null
+        ],
+        [
+          938,
+          "か"
+        ],
+        [
+          1071,
+          "ら"
+        ],
+        [
+          1235,
+          "わ"
+        ],
+        [
+          1480,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 17.5,
+      "who": "Your turn",
+      "text": "Describe the walk."
+    },
+    {
+      "id": "Q006",
+      "at": 25.7,
+      "who": "Ren",
+      "text": "歩いて十分ですよ。",
+      "reading": "Aruite juppun desu yo.",
+      "model": "leg-ten",
+      "timings": {
+        "natural": [
+          [
+            80,
+            630
+          ],
+          [
+            630,
+            1000
+          ],
+          [
+            1000,
+            1170
+          ],
+          [
+            1170,
+            1340
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            694
+          ],
+          [
+            935,
+            1328
+          ],
+          [
+            1328,
+            1509
+          ],
+          [
+            1509,
+            1690
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            742
+          ],
+          [
+            1047,
+            1617
+          ],
+          [
+            1923,
+            2137
+          ],
+          [
+            2137,
+            2330
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "あ"
+        ],
+        [
+          212,
+          "る"
+        ],
+        [
+          314,
+          "い"
+        ],
+        [
+          477,
+          "て"
+        ],
+        [
+          742,
+          null
+        ],
+        [
+          1047,
+          "じゅ"
+        ],
+        [
+          1190,
+          "っ"
+        ],
+        [
+          1383,
+          "ぷ"
+        ],
+        [
+          1495,
+          "ん"
+        ],
+        [
+          1617,
+          null
+        ],
+        [
+          1923,
+          "で"
+        ],
+        [
+          2004,
+          "す"
+        ],
+        [
+          2137,
+          "よ"
+        ],
+        [
+          2330,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q007",
+      "at": 27.46,
+      "who": "Ellie",
+      "text": "Try a different day. You’ve got plenty of time and decide to walk from the inn. How long should you allow?"
+    },
+    {
+      "id": "Q008",
+      "at": 33.8,
+      "who": "Haru",
+      "text": "今日は宿から歩きます。",
+      "reading": "Kyō wa yado kara arukimasu.",
+      "model": "leg-change",
+      "timings": {
+        "natural": [
+          [
+            80,
+            330
+          ],
+          [
+            330,
+            490
+          ],
+          [
+            680,
+            920
+          ],
+          [
+            920,
+            1150
+          ],
+          [
+            1150,
+            1750
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            350
+          ],
+          [
+            350,
+            553
+          ],
+          [
+            868,
+            1127
+          ],
+          [
+            1127,
+            1397
+          ],
+          [
+            1397,
+            2050
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            403
+          ],
+          [
+            403,
+            588
+          ],
+          [
+            946,
+            1270
+          ],
+          [
+            1270,
+            1558
+          ],
+          [
+            1685,
+            2390
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "きょ"
+        ],
+        [
+          276,
+          "う"
+        ],
+        [
+          403,
+          "は"
+        ],
+        [
+          588,
+          null
+        ],
+        [
+          946,
+          "や"
+        ],
+        [
+          1108,
+          "ど"
+        ],
+        [
+          1270,
+          "か"
+        ],
+        [
+          1397,
+          "ら"
+        ],
+        [
+          1558,
+          null
+        ],
+        [
+          1685,
+          "あ"
+        ],
+        [
+          1847,
+          "る"
+        ],
+        [
+          1916,
+          "き"
+        ],
+        [
+          1997,
+          "ま"
+        ],
+        [
+          2136,
+          "す"
+        ],
+        [
+          2390,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q009",
+      "at": 35.97,
+      "who": "Your turn",
+      "text": "Say the walking time."
+    },
+    {
+      "id": "Q010",
+      "at": 44.17,
+      "who": "Ren",
+      "text": "三十分です。",
+      "reading": "Sanjuppun desu.",
+      "model": "leg-thirty",
+      "timings": {
+        "natural": [
+          [
+            80,
+            690
+          ],
+          [
+            690,
+            960
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            803
+          ],
+          [
+            803,
+            1130
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            881
+          ],
+          [
+            1115,
+            1490
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "さ"
+        ],
+        [
+          192,
+          "ん"
+        ],
+        [
+          394,
+          "じゅ"
+        ],
+        [
+          496,
+          "っ"
+        ],
+        [
+          658,
+          "ぷ"
+        ],
+        [
+          760,
+          "ん"
+        ],
+        [
+          881,
+          null
+        ],
+        [
+          1115,
+          "で"
+        ],
+        [
+          1257,
+          "す"
+        ],
+        [
+          1490,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q011",
+      "at": 45.55,
+      "who": "Tom",
+      "text": "Thirty minutes. Today, though, you catch the bus, walk past the station and find a stall selling those strawberries Ren likes."
+    },
+    {
+      "id": "Q012",
+      "at": 53.1,
+      "who": "Ellie",
+      "text": "As you leave the market, you get a voice message. You’ll need that second pencil mark. Here’s the journey out, once more."
+    }
+  ],
+  "slides": [
+    {
+      "art": "river.paths",
+      "at": 0,
+      "alt": "The upper route runs from 宿 to ナカ駅 by bus, then on foot to 市場 in 10 minutes. Walking all the way from the inn takes 30 minutes."
+    },
+    {
+      "art": "river.ride",
+      "at": 44.17,
+      "alt": "Ren waits at the open door of the cream and red bus on Saturday morning."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "07-turn-clear.mp3",
+      "duration": 63.2,
+      "audioRevision": "47075d6b6557",
+      "at": [
+        0.16,
+        5.35,
+        9.25,
+        17.45,
+        18.98,
+        27.18,
+        29.49,
+        35.83,
+        38.5,
+        46.7,
+        48.45,
+        56.0
+      ]
+    },
+    "practice": {
+      "file": "07-turn-practice.mp3",
+      "duration": 66.22,
+      "audioRevision": "57196145810d",
+      "at": [
+        0.16,
+        5.35,
+        9.96,
+        18.16,
+        20.36,
+        28.56,
+        31.61,
+        37.95,
+        41.06,
+        49.26,
+        51.47,
+        59.02
+      ]
+    },
+    "guided": {
+      "file": "07-turn-guided.mp3",
+      "duration": 60.8,
+      "audioRevision": "ba923992661b",
+      "at": [
+        0.16,
+        5.35,
+        8.1,
+        16.3,
+        17.5,
+        25.7,
+        27.46,
+        33.8,
+        36.47,
+        44.67,
+        46.05,
+        53.6
+      ],
+      "takes": [
+        "natural",
+        "natural",
+        "natural",
+        "clear",
+        "natural"
+      ]
+    }
+  }
+}

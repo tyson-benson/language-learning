@@ -1,0 +1,714 @@
+{
+  "id": "C06",
+  "topics": [
+    "hours",
+    "minutes",
+    "transport"
+  ],
+  "way": "B04-2",
+  "title": "Someone who rides with you",
+  "summary": "Ask a regular travel buddy, then the dispatcher.",
+  "file": "06-company.mp3",
+  "duration": 42.27,
+  "audioRevision": "a0c830f354bc",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "A friend who takes this bus every week knows the timetable. Notice how you can shorten Saturday and still make it the topic."
+    },
+    {
+      "id": "Q002",
+      "at": 7.78,
+      "who": "Haru",
+      "text": "土曜って何時に出るの？",
+      "reading": "Doyō tte nanji ni deru no?",
+      "model": "grid-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            500
+          ],
+          [
+            500,
+            720
+          ],
+          [
+            720,
+            1120
+          ],
+          [
+            1120,
+            1220
+          ],
+          [
+            1220,
+            1450
+          ],
+          [
+            1450,
+            1760
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            554
+          ],
+          [
+            554,
+            843
+          ],
+          [
+            843,
+            1352
+          ],
+          [
+            1352,
+            1444
+          ],
+          [
+            1444,
+            1675
+          ],
+          [
+            1675,
+            2080
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            610
+          ],
+          [
+            610,
+            909
+          ],
+          [
+            909,
+            1496
+          ],
+          [
+            1496,
+            1703
+          ],
+          [
+            1703,
+            2003
+          ],
+          [
+            2003,
+            2440
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "ど"
+        ],
+        [
+          184,
+          "よ"
+        ],
+        [
+          379,
+          "う"
+        ],
+        [
+          610,
+          "っ"
+        ],
+        [
+          771,
+          "て"
+        ],
+        [
+          909,
+          "な"
+        ],
+        [
+          1047,
+          "ん"
+        ],
+        [
+          1185,
+          "じ"
+        ],
+        [
+          1496,
+          "に"
+        ],
+        [
+          1703,
+          "で"
+        ],
+        [
+          1887,
+          "る"
+        ],
+        [
+          2003,
+          "の"
+        ],
+        [
+          2440,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 9.96,
+      "who": "Tom",
+      "text": "Hear that catch just after the shortened day? Then a question ending that sounds as if you’re asking them to fill you in. Give it a go."
+    },
+    {
+      "id": "Q004",
+      "at": 17.31,
+      "who": "Haru",
+      "text": "土曜って何時に出るの？",
+      "reading": "Doyō tte nanji ni deru no?",
+      "model": "grid-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            500
+          ],
+          [
+            500,
+            720
+          ],
+          [
+            720,
+            1120
+          ],
+          [
+            1120,
+            1220
+          ],
+          [
+            1220,
+            1450
+          ],
+          [
+            1450,
+            1760
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            554
+          ],
+          [
+            554,
+            843
+          ],
+          [
+            843,
+            1352
+          ],
+          [
+            1352,
+            1444
+          ],
+          [
+            1444,
+            1675
+          ],
+          [
+            1675,
+            2080
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            610
+          ],
+          [
+            610,
+            909
+          ],
+          [
+            909,
+            1496
+          ],
+          [
+            1496,
+            1703
+          ],
+          [
+            1703,
+            2003
+          ],
+          [
+            2003,
+            2440
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "ど"
+        ],
+        [
+          184,
+          "よ"
+        ],
+        [
+          379,
+          "う"
+        ],
+        [
+          610,
+          "っ"
+        ],
+        [
+          771,
+          "て"
+        ],
+        [
+          909,
+          "な"
+        ],
+        [
+          1047,
+          "ん"
+        ],
+        [
+          1185,
+          "じ"
+        ],
+        [
+          1496,
+          "に"
+        ],
+        [
+          1703,
+          "で"
+        ],
+        [
+          1887,
+          "る"
+        ],
+        [
+          2003,
+          "の"
+        ],
+        [
+          2440,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 19.49,
+      "who": "Your turn",
+      "text": "Ask your travel buddy."
+    },
+    {
+      "id": "Q006",
+      "at": 25.99,
+      "who": "Haru",
+      "text": "土曜って何時に出るの？",
+      "reading": "Doyō tte nanji ni deru no?",
+      "model": "grid-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            500
+          ],
+          [
+            500,
+            720
+          ],
+          [
+            720,
+            1120
+          ],
+          [
+            1120,
+            1220
+          ],
+          [
+            1220,
+            1450
+          ],
+          [
+            1450,
+            1760
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            554
+          ],
+          [
+            554,
+            843
+          ],
+          [
+            843,
+            1352
+          ],
+          [
+            1352,
+            1444
+          ],
+          [
+            1444,
+            1675
+          ],
+          [
+            1675,
+            2080
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            610
+          ],
+          [
+            610,
+            909
+          ],
+          [
+            909,
+            1496
+          ],
+          [
+            1496,
+            1703
+          ],
+          [
+            1703,
+            2003
+          ],
+          [
+            2003,
+            2440
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "ど"
+        ],
+        [
+          184,
+          "よ"
+        ],
+        [
+          379,
+          "う"
+        ],
+        [
+          610,
+          "っ"
+        ],
+        [
+          771,
+          "て"
+        ],
+        [
+          909,
+          "な"
+        ],
+        [
+          1047,
+          "ん"
+        ],
+        [
+          1185,
+          "じ"
+        ],
+        [
+          1496,
+          "に"
+        ],
+        [
+          1703,
+          "で"
+        ],
+        [
+          1887,
+          "る"
+        ],
+        [
+          2003,
+          "の"
+        ],
+        [
+          2440,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q007",
+      "at": 28.17,
+      "who": "Ellie",
+      "text": "The dispatcher is waiting at the window. Use the full day and the polite ending again."
+    },
+    {
+      "id": "Q008",
+      "at": 33.4,
+      "who": "Your turn",
+      "text": "Ask at the ticket window."
+    },
+    {
+      "id": "Q009",
+      "at": 39.9,
+      "who": "Haru",
+      "text": "土曜日は何時に出ますか。",
+      "reading": "Doyōbi wa nanji ni demasu ka.",
+      "model": "grid-ask",
+      "timings": {
+        "natural": [
+          [
+            80,
+            590
+          ],
+          [
+            590,
+            770
+          ],
+          [
+            770,
+            1100
+          ],
+          [
+            1100,
+            1220
+          ],
+          [
+            1220,
+            1590
+          ],
+          [
+            1590,
+            1770
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            650
+          ],
+          [
+            650,
+            906
+          ],
+          [
+            1052,
+            1476
+          ],
+          [
+            1476,
+            1543
+          ],
+          [
+            1543,
+            1889
+          ],
+          [
+            1889,
+            2090
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            690
+          ],
+          [
+            690,
+            954
+          ],
+          [
+            1137,
+            1605
+          ],
+          [
+            1605,
+            1859
+          ],
+          [
+            1961,
+            2368
+          ],
+          [
+            2368,
+            2520
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "ど"
+        ],
+        [
+          172,
+          "よ"
+        ],
+        [
+          324,
+          "う"
+        ],
+        [
+          527,
+          "び"
+        ],
+        [
+          690,
+          "わ"
+        ],
+        [
+          954,
+          null
+        ],
+        [
+          1137,
+          "な"
+        ],
+        [
+          1290,
+          "ん"
+        ],
+        [
+          1422,
+          "じ"
+        ],
+        [
+          1605,
+          "に"
+        ],
+        [
+          1859,
+          null
+        ],
+        [
+          1961,
+          "で"
+        ],
+        [
+          2083,
+          "ま"
+        ],
+        [
+          2286,
+          "す"
+        ],
+        [
+          2368,
+          "か"
+        ],
+        [
+          2520,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "river.desk",
+      "at": 0,
+      "alt": "The dispatcher in a navy and teal jacket listens at the bus desk. His radio and timetable are on the counter."
+    },
+    {
+      "art": "river.hours",
+      "at": 7.78,
+      "alt": "ナカ駅行き. The column marked 平日 lists Monday to Friday at 9時15分. 土・日 shows 9時半."
+    },
+    {
+      "art": "station.studio",
+      "at": 9.96,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "river.hours",
+      "at": 17.31,
+      "alt": "ナカ駅行き. The column marked 平日 lists Monday to Friday at 9時15分. 土・日 shows 9時半."
+    },
+    {
+      "art": "station.studio",
+      "at": 28.17,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "river.hours",
+      "at": 33.4,
+      "alt": "ナカ駅行き. The column marked 平日 lists Monday to Friday at 9時15分. 土・日 shows 9時半."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "06-company-clear.mp3",
+      "duration": 44.35,
+      "audioRevision": "7a9c52fd6514",
+      "at": [
+        0.16,
+        7.78,
+        10.48,
+        17.83,
+        20.53,
+        27.03,
+        29.73,
+        34.96,
+        41.46
+      ]
+    },
+    "practice": {
+      "file": "06-company-practice.mp3",
+      "duration": 46.26,
+      "audioRevision": "2a37c8d0600c",
+      "at": [
+        0.16,
+        7.78,
+        10.94,
+        18.29,
+        21.45,
+        27.95,
+        31.11,
+        36.34,
+        42.84
+      ]
+    },
+    "guided": {
+      "file": "06-company-guided.mp3",
+      "duration": 43.77,
+      "audioRevision": "0f48a487671b",
+      "at": [
+        0.16,
+        7.78,
+        10.48,
+        17.83,
+        20.99,
+        27.49,
+        29.67,
+        34.9,
+        41.4
+      ],
+      "takes": [
+        "clear",
+        "practice",
+        "natural",
+        "natural"
+      ]
+    }
+  }
+}

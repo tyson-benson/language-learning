@@ -1,0 +1,50 @@
+{
+  "id": "C01",
+  "topics": [
+    "directions",
+    "locations"
+  ],
+  "way": "B04-4",
+  "title": "A message from Ren",
+  "summary": "Start at the strawberry stall. Find the stop for home.",
+  "file": "01-opening.mp3",
+  "duration": 24.01,
+  "audioRevision": "e3e88f7856f3",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "The paper bag smells of strawberries. Your bus home is due soon, and the stop where you got off is right outside the station. I’m Ellie."
+    },
+    {
+      "id": "Q002",
+      "at": 9.49,
+      "who": "Tom",
+      "text": "And I’m Tom. Before you go back to that stop, listen to the voice messages between you and Ren. Haru reads yours."
+    },
+    {
+      "id": "Q003",
+      "at": 17.32,
+      "who": "Ellie",
+      "text": "Put your finger on the market. Walk towards the station. Which way are you facing as you cross the river?"
+    }
+  ],
+  "slides": [
+    {
+      "art": "river.market",
+      "at": 0,
+      "alt": "Baskets of fresh strawberries at the lakeside market."
+    },
+    {
+      "art": "station.studio",
+      "at": 9.49,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "river.cross",
+      "at": 17.32,
+      "alt": "View across a wooden bridge. A round blue stop sign stands on the left and a red-roofed café on the right."
+    }
+  ]
+}

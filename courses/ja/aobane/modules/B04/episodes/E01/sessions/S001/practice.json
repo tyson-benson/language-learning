@@ -1,0 +1,276 @@
+{
+  "lines": [
+    {
+      "clip": "bank-sketch",
+      "speaker": "ren",
+      "ja": "これ、湖の地図です。",
+      "reading": "これ、みずうみのちずです。",
+      "roman": "Kore, mizūmi no chizu desu.",
+      "en": "Here’s a map of the lake."
+    },
+    {
+      "clip": "bank-market",
+      "speaker": "haru",
+      "ja": "市場はどこですか。",
+      "reading": "いちばはどこですか。",
+      "roman": "Ichiba wa doko desu ka.",
+      "en": "Where’s the market?"
+    },
+    {
+      "clip": "bank-station",
+      "speaker": "ren",
+      "ja": "駅の右にあります。",
+      "reading": "えきのみぎにあります。",
+      "roman": "Eki no migi ni arimasu.",
+      "en": "It’s to the right of the station."
+    },
+    {
+      "clip": "bank-home",
+      "speaker": "haru",
+      "ja": "帰りのバス停は？",
+      "reading": "かえりのばすていは？",
+      "roman": "Kaeri no basutei wa?",
+      "en": "What about the bus stop for the trip back?"
+    },
+    {
+      "clip": "bank-across",
+      "speaker": "ren",
+      "ja": "川の向こうです。",
+      "reading": "かわのむこうです。",
+      "roman": "Kawa no mukō desu.",
+      "en": "It’s across the river."
+    },
+    {
+      "clip": "bank-near",
+      "speaker": "haru",
+      "ja": "橋の近くにバス停があります。",
+      "reading": "はしのちかくにばすていがあります。",
+      "roman": "Hashi no chikaku ni basutei ga arimasu.",
+      "en": "There’s a bus stop near the bridge."
+    },
+    {
+      "clip": "bank-yes",
+      "speaker": "ren",
+      "ja": "そうです。そこです。",
+      "reading": "そうです。そこです。",
+      "roman": "Sō desu. Soko desu.",
+      "en": "That’s right. That’s the one."
+    },
+    {
+      "clip": "bank-friend",
+      "speaker": "haru",
+      "ja": "橋の近くにバス停があるよ。",
+      "reading": "はしのちかくにばすていがあるよ。",
+      "roman": "Hashi no chikaku ni basutei ga aru yo.",
+      "en": "There’s a bus stop near the bridge, you know."
+    },
+    {
+      "clip": "bank-left",
+      "speaker": "ren",
+      "ja": "駅の左にあります。",
+      "reading": "えきのひだりにあります。",
+      "roman": "Eki no hidari ni arimasu.",
+      "en": "It’s to the left of the station."
+    }
+  ],
+  "stamp": "Lakeside map",
+  "finishTitle": "Two pencil marks",
+  "finishTopics": [
+    "locations",
+    "directions",
+    "places"
+  ],
+  "ending": "Your map has two marks now. The market is to the right of Naka Station. The stop for the ride home is near the bridge, across the river. Ren sends you to check the Saturday timetable.",
+  "steps": [
+    {
+      "id": "A001",
+      "title": "A pin for Naka",
+      "prompt": "You hear the station name as “Naka”. Which label on the map gets your station pin?",
+      "options": [
+        "カナ駅",
+        "ナカ駅",
+        "タカ駅"
+      ],
+      "answer": 1,
+      "hints": [
+        "Both sounds are there. Read them from the left. Which one comes first?",
+        "",
+        "That station starts with タ, ta. Look for ナ, na."
+      ],
+      "feedback": "ナ gives you na, カ gives you ka and 駅 means station. Start at ナカ駅 to find the market.",
+      "way": "B04-1"
+    },
+    {
+      "id": "A002",
+      "title": "The station signpost",
+      "prompt": "You’re at the station. Trace the two arrows. Which way is the market and which way is the bridge?",
+      "slip": [
+        "← 左",
+        "橋",
+        "右 →",
+        "市場"
+      ],
+      "options": [
+        "Left for the market, right for the bridge",
+        "Right for both",
+        "Right for the market, left for the bridge"
+      ],
+      "answer": 2,
+      "hints": [
+        "Find 市場 first. Which way does its arrow point?",
+        "The arrows on these two signs face different ways. Look for 橋.",
+        ""
+      ],
+      "feedback": "市場 points right. 橋 points left towards the river. The two places are on opposite sides of the station.",
+      "way": "B04-1"
+    },
+    {
+      "id": "A003",
+      "title": "Two blank circles",
+      "prompt": "On your copy of the map, one circle sits on either side of the station. Listen to Ren. Which one gets the market pin?",
+      "clips": [
+        "bank-station"
+      ],
+      "options": [
+        "The circle on the right",
+        "The circle on the left",
+        "Neither. Put the pin inside the station."
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "Listen for みぎ or ひだり just after 駅の.",
+        "駅 gives you a starting point. Listen to the next word to find the side."
+      ],
+      "feedback": "駅の右 means to the right of the station. Keep that first mark on the same side of the river as the station.",
+      "way": "B04-1"
+    },
+    {
+      "id": "A004",
+      "title": "A second pin",
+      "prompt": "Your finger is on the market. Ren tells you where to look for the return stop. What do you do next?",
+      "clips": [
+        "bank-across",
+        "bank-near",
+        "bank-yes"
+      ],
+      "options": [
+        "Stay on the market bank.",
+        "Move across the river.",
+        "Move to the far side of the lake."
+      ],
+      "answer": 1,
+      "hints": [
+        "Listen for 向こう. Which feature separates you from the stop?",
+        "",
+        "湖 is the lake. Does Ren say みずうみ or かわ?"
+      ],
+      "feedback": "川 is the river. 川の向こう puts the stop on the other bank. Tanaka spots the stop near the bridge and Ren confirms it.",
+      "way": "B04-1"
+    },
+    {
+      "id": "A005",
+      "title": "A map on your lap",
+      "role": "Tanaka",
+      "clips": [
+        "bank-sketch",
+        "bank-station"
+      ],
+      "prompts": [
+        "Ren opens a map. Ask where the market is.",
+        "Keep your finger on the market. Ask about the bus stop for the way back in one short question."
+      ],
+      "models": [
+        "bank-market",
+        "bank-home"
+      ],
+      "feedback": "Did you ask 市場はどこですか, then shorten your next question to 帰りのバス停は？ Lift your voice on the last は.",
+      "way": "B04-1",
+      "alternate": {
+        "clips": [
+          "bank-sketch",
+          "bank-across"
+        ],
+        "prompts": [
+          "On your second visit you already know the market. Ask directly about the bus stop for the trip back.",
+          "You can see a stop by the bridge on the bank Ren names. Tell him what you see."
+        ],
+        "models": [
+          "bank-home",
+          "bank-near"
+        ],
+        "feedback": "Did you ask about 帰り, then use 橋の近くに to put the stop near the bridge?",
+        "way": "B04-1"
+      }
+    },
+    {
+      "id": "A006",
+      "title": "The market moves",
+      "role": "Map guide",
+      "clips": [
+        "bank-market",
+        "bank-market"
+      ],
+      "prompts": [
+        "Today the market is in its usual place. Tell a visitor it’s on the right of the station.",
+        "Next week work blocks that site. The stalls move to the other side of the station. Answer the visitor again."
+      ],
+      "models": [
+        "bank-station",
+        "bank-left"
+      ],
+      "feedback": "Keep 駅の and にあります. Could the visitor hear the change from 右, right, to 左, left?",
+      "way": "B04-1"
+    },
+    {
+      "id": "A007",
+      "title": "A stop hidden by the fold",
+      "role": "Friend and guide",
+      "clips": [
+        "bank-near",
+        "bank-friend"
+      ],
+      "prompts": [
+        "Listen to the polite description. Point out the same stop to a friend who has missed it on the map.",
+        "Now tell Ren about the stop in a polite sentence."
+      ],
+      "models": [
+        "bank-friend",
+        "bank-near"
+      ],
+      "feedback": "Did you keep 橋の近くに and change あるよ to あります? With a friend, よ draws attention to the stop.",
+      "way": "B04-1"
+    },
+    {
+      "id": "A008",
+      "title": "Find the stalls",
+      "prompt": "Without pointing, ask a guide where the market is.",
+      "models": [
+        "bank-market"
+      ],
+      "feedback": "Start with 市場, pronounced いちば here. Did you ask はどこですか with a polite ending?",
+      "way": "B04-1"
+    },
+    {
+      "id": "A009",
+      "title": "After shopping",
+      "prompt": "You already asked where the market is. Ask about the bus stop for the trip back, then answer as Ren. It’s across the river.",
+      "models": [
+        "bank-home",
+        "bank-across"
+      ],
+      "feedback": "Did you use 帰りの to specify the trip home and 川の向こう to identify the other bank?",
+      "way": "B04-1"
+    },
+    {
+      "id": "A010",
+      "title": "The bridge as a landmark",
+      "prompt": "Tell Ren politely that there’s a bus stop near the bridge. Can you say the whole sentence without the map?",
+      "models": [
+        "bank-near"
+      ],
+      "feedback": "Start with the place, 橋の近くに. Then name what’s there with バス停があります.",
+      "way": "B04-1"
+    }
+  ]
+}

@@ -1,0 +1,694 @@
+{
+  "id": "C06",
+  "topics": [
+    "duration",
+    "particles",
+    "places"
+  ],
+  "way": "B04-3",
+  "title": "Tell a companion",
+  "summary": "Make the plan sound natural with a friend.",
+  "file": "06-company.mp3",
+  "duration": 36.7,
+  "audioRevision": "c45345033982",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "A friend asks how you’re getting to the station. The route stays the same. Listen for the change at the end."
+    },
+    {
+      "id": "Q002",
+      "at": 6.55,
+      "who": "Haru",
+      "text": "駅までバスで行くよ。",
+      "reading": "Eki made basu de iku yo.",
+      "model": "leg-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            300
+          ],
+          [
+            300,
+            620
+          ],
+          [
+            620,
+            880
+          ],
+          [
+            880,
+            950
+          ],
+          [
+            950,
+            1140
+          ],
+          [
+            1140,
+            1280
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            326
+          ],
+          [
+            326,
+            721
+          ],
+          [
+            849,
+            1084
+          ],
+          [
+            1084,
+            1169
+          ],
+          [
+            1169,
+            1361
+          ],
+          [
+            1361,
+            1500
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            346
+          ],
+          [
+            346,
+            744
+          ],
+          [
+            989,
+            1275
+          ],
+          [
+            1275,
+            1418
+          ],
+          [
+            1613,
+            1827
+          ],
+          [
+            1827,
+            1960
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "え"
+        ],
+        [
+          233,
+          "き"
+        ],
+        [
+          346,
+          "ま"
+        ],
+        [
+          509,
+          "で"
+        ],
+        [
+          744,
+          null
+        ],
+        [
+          989,
+          "ば"
+        ],
+        [
+          1102,
+          "す"
+        ],
+        [
+          1275,
+          "で"
+        ],
+        [
+          1418,
+          null
+        ],
+        [
+          1613,
+          "い"
+        ],
+        [
+          1715,
+          "く"
+        ],
+        [
+          1827,
+          "よ"
+        ],
+        [
+          1960,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 8.25,
+      "who": "Tom",
+      "text": "You can hear the short verb and one last sound that shares your decision. Let your friend know."
+    },
+    {
+      "id": "Q004",
+      "at": 13.65,
+      "who": "Haru",
+      "text": "駅までバスで行くよ。",
+      "reading": "Eki made basu de iku yo.",
+      "model": "leg-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            300
+          ],
+          [
+            300,
+            620
+          ],
+          [
+            620,
+            880
+          ],
+          [
+            880,
+            950
+          ],
+          [
+            950,
+            1140
+          ],
+          [
+            1140,
+            1280
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            326
+          ],
+          [
+            326,
+            721
+          ],
+          [
+            849,
+            1084
+          ],
+          [
+            1084,
+            1169
+          ],
+          [
+            1169,
+            1361
+          ],
+          [
+            1361,
+            1500
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            346
+          ],
+          [
+            346,
+            744
+          ],
+          [
+            989,
+            1275
+          ],
+          [
+            1275,
+            1418
+          ],
+          [
+            1613,
+            1827
+          ],
+          [
+            1827,
+            1960
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "え"
+        ],
+        [
+          233,
+          "き"
+        ],
+        [
+          346,
+          "ま"
+        ],
+        [
+          509,
+          "で"
+        ],
+        [
+          744,
+          null
+        ],
+        [
+          989,
+          "ば"
+        ],
+        [
+          1102,
+          "す"
+        ],
+        [
+          1275,
+          "で"
+        ],
+        [
+          1418,
+          null
+        ],
+        [
+          1613,
+          "い"
+        ],
+        [
+          1715,
+          "く"
+        ],
+        [
+          1827,
+          "よ"
+        ],
+        [
+          1960,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 15.35,
+      "who": "Your turn",
+      "text": "Tell a friend about the bus."
+    },
+    {
+      "id": "Q006",
+      "at": 21.85,
+      "who": "Haru",
+      "text": "駅までバスで行くよ。",
+      "reading": "Eki made basu de iku yo.",
+      "model": "leg-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            300
+          ],
+          [
+            300,
+            620
+          ],
+          [
+            620,
+            880
+          ],
+          [
+            880,
+            950
+          ],
+          [
+            950,
+            1140
+          ],
+          [
+            1140,
+            1280
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            326
+          ],
+          [
+            326,
+            721
+          ],
+          [
+            849,
+            1084
+          ],
+          [
+            1084,
+            1169
+          ],
+          [
+            1169,
+            1361
+          ],
+          [
+            1361,
+            1500
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            346
+          ],
+          [
+            346,
+            744
+          ],
+          [
+            989,
+            1275
+          ],
+          [
+            1275,
+            1418
+          ],
+          [
+            1613,
+            1827
+          ],
+          [
+            1827,
+            1960
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "え"
+        ],
+        [
+          233,
+          "き"
+        ],
+        [
+          346,
+          "ま"
+        ],
+        [
+          509,
+          "で"
+        ],
+        [
+          744,
+          null
+        ],
+        [
+          989,
+          "ば"
+        ],
+        [
+          1102,
+          "す"
+        ],
+        [
+          1275,
+          "で"
+        ],
+        [
+          1418,
+          null
+        ],
+        [
+          1613,
+          "い"
+        ],
+        [
+          1715,
+          "く"
+        ],
+        [
+          1827,
+          "よ"
+        ],
+        [
+          1960,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q007",
+      "at": 23.55,
+      "who": "Ellie",
+      "text": "Now it’s Ren again, organising the trip. Come back to the polite form."
+    },
+    {
+      "id": "Q008",
+      "at": 27.98,
+      "who": "Your turn",
+      "text": "Give Ren the plan."
+    },
+    {
+      "id": "Q009",
+      "at": 34.48,
+      "who": "Haru",
+      "text": "駅までバスで行きます。",
+      "reading": "Eki made basu de ikimasu.",
+      "model": "leg-ride",
+      "timings": {
+        "natural": [
+          [
+            80,
+            350
+          ],
+          [
+            350,
+            730
+          ],
+          [
+            730,
+            990
+          ],
+          [
+            990,
+            1060
+          ],
+          [
+            1060,
+            1620
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            386
+          ],
+          [
+            386,
+            752
+          ],
+          [
+            1170,
+            1496
+          ],
+          [
+            1496,
+            1577
+          ],
+          [
+            1577,
+            2260
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            424
+          ],
+          [
+            424,
+            848
+          ],
+          [
+            1273,
+            1697
+          ],
+          [
+            1697,
+            1859
+          ],
+          [
+            2172,
+            2870
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "え"
+        ],
+        [
+          262,
+          "き"
+        ],
+        [
+          424,
+          "ま"
+        ],
+        [
+          646,
+          "で"
+        ],
+        [
+          848,
+          null
+        ],
+        [
+          1273,
+          "ば"
+        ],
+        [
+          1414,
+          "す"
+        ],
+        [
+          1697,
+          "で"
+        ],
+        [
+          1859,
+          null
+        ],
+        [
+          2172,
+          "い"
+        ],
+        [
+          2314,
+          "き"
+        ],
+        [
+          2435,
+          "ま"
+        ],
+        [
+          2607,
+          "す"
+        ],
+        [
+          2870,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "river.ride",
+      "at": 0,
+      "alt": "Ren waits at the open door of the cream and red bus on Saturday morning."
+    },
+    {
+      "art": "river.paths",
+      "at": 6.55,
+      "alt": "The upper route runs from 宿 to ナカ駅 by bus, then on foot to 市場 in 10 minutes. Walking all the way from the inn takes 30 minutes."
+    },
+    {
+      "art": "station.studio",
+      "at": 8.25,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "river.paths",
+      "at": 13.65,
+      "alt": "The upper route runs from 宿 to ナカ駅 by bus, then on foot to 市場 in 10 minutes. Walking all the way from the inn takes 30 minutes."
+    },
+    {
+      "art": "station.studio",
+      "at": 23.55,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "river.paths",
+      "at": 27.98,
+      "alt": "The upper route runs from 宿 to ナカ駅 by bus, then on foot to 市場 in 10 minutes. Walking all the way from the inn takes 30 minutes."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "06-company-clear.mp3",
+      "duration": 38.8,
+      "audioRevision": "0d1e10e9847d",
+      "at": [
+        0.16,
+        6.55,
+        8.67,
+        14.07,
+        16.19,
+        22.69,
+        24.81,
+        29.24,
+        35.74
+      ]
+    },
+    "practice": {
+      "file": "06-company-practice.mp3",
+      "duration": 41.19,
+      "audioRevision": "a812a2b377b7",
+      "at": [
+        0.16,
+        6.55,
+        9.23,
+        14.63,
+        17.31,
+        23.81,
+        26.49,
+        30.92,
+        37.42
+      ]
+    },
+    "guided": {
+      "file": "06-company-guided.mp3",
+      "duration": 38.94,
+      "audioRevision": "94e473f6e56c",
+      "at": [
+        0.16,
+        6.55,
+        8.67,
+        14.07,
+        16.75,
+        23.25,
+        24.95,
+        29.38,
+        35.88
+      ],
+      "takes": [
+        "clear",
+        "practice",
+        "natural",
+        "clear"
+      ]
+    }
+  }
+}

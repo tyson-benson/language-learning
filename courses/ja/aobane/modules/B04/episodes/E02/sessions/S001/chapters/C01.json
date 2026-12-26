@@ -1,0 +1,50 @@
+{
+  "id": "C01",
+  "topics": [
+    "weekdays",
+    "hours"
+  ],
+  "way": "B04-2",
+  "title": "Two times, one stop",
+  "summary": "Find Saturday’s bus from the inn to Naka Station.",
+  "file": "01-opening.mp3",
+  "duration": 21.64,
+  "audioRevision": "f39d74796dc0",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "Your folded map has two pencil marks on it. Now you need a departure time. I’m Ellie."
+    },
+    {
+      "id": "Q002",
+      "at": 6.54,
+      "who": "Tom",
+      "text": "And I’m Tom. The dispatcher has two columns on his board. Both buses go to Naka Station. Only one time works for Saturday."
+    },
+    {
+      "id": "Q003",
+      "at": 14.98,
+      "who": "Ellie",
+      "text": "Haru will ask for you. Listen for the way the dispatcher says the time, and the different way Haru gives it back."
+    }
+  ],
+  "slides": [
+    {
+      "art": "river.desk",
+      "at": 0,
+      "alt": "The dispatcher in a navy and teal jacket listens at the bus desk. His radio and timetable are on the counter."
+    },
+    {
+      "art": "station.studio",
+      "at": 6.54,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "river.hours",
+      "at": 14.98,
+      "alt": "ナカ駅行き. The column marked 平日 lists Monday to Friday at 9時15分. 土・日 shows 9時半."
+    }
+  ]
+}

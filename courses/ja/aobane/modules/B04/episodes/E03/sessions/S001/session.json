@@ -1,0 +1,36 @@
+{
+  "id": "B04-E03-S001",
+  "kind": "sequence",
+  "title": "On foot or by bus?",
+  "goal": "Tell Ren where the bus ride ends and how to reach the market on foot.",
+  "topics": [
+    "transport",
+    "duration",
+    "particles",
+    "places"
+  ],
+  "way": "B04-3",
+  "audio": {
+    "id": "on-foot-or-by-bus",
+    "track": "core",
+    "title": "On foot or by bus?",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/on-foot-or-by-bus/",
+    "invitation": "How far can you go by bus?",
+    "finish": "Explain the route from a new starting point.",
+    "cast": "Ren and Haru as Tanaka",
+    "guidance": "Follow Ellie and Tom’s cues",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "river.ride"
+  }
+}

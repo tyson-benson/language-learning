@@ -1,0 +1,748 @@
+{
+  "id": "C06",
+  "topics": [
+    "minutes",
+    "directions",
+    "transport"
+  ],
+  "way": "B04-5",
+  "title": "One plan, two listeners",
+  "summary": "Make a suggestion to a friend, then a new companion.",
+  "file": "06-company.mp3",
+  "duration": 47.53,
+  "audioRevision": "dddb64ea6f32",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "Four thirty from the coast. For now you’re still at the station. Imagine you’re making the original plan with an old friend."
+    },
+    {
+      "id": "Q002",
+      "at": 7.56,
+      "who": "Haru",
+      "text": "三時半に東口で会おう。",
+      "reading": "Sanji han ni higashiguchi de aō.",
+      "model": "shore-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            410
+          ],
+          [
+            410,
+            580
+          ],
+          [
+            580,
+            670
+          ],
+          [
+            670,
+            1200
+          ],
+          [
+            1200,
+            1270
+          ],
+          [
+            1270,
+            1770
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            495
+          ],
+          [
+            495,
+            702
+          ],
+          [
+            702,
+            795
+          ],
+          [
+            795,
+            1486
+          ],
+          [
+            1486,
+            1578
+          ],
+          [
+            1578,
+            2120
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            520
+          ],
+          [
+            520,
+            753
+          ],
+          [
+            753,
+            850
+          ],
+          [
+            850,
+            1645
+          ],
+          [
+            1645,
+            1755
+          ],
+          [
+            1755,
+            2440
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "さ"
+        ],
+        [
+          202,
+          "ん"
+        ],
+        [
+          398,
+          "じ"
+        ],
+        [
+          520,
+          "は"
+        ],
+        [
+          642,
+          "ん"
+        ],
+        [
+          753,
+          "に"
+        ],
+        [
+          850,
+          "ひ"
+        ],
+        [
+          1119,
+          "が"
+        ],
+        [
+          1217,
+          "し"
+        ],
+        [
+          1425,
+          "ぐ"
+        ],
+        [
+          1523,
+          "ち"
+        ],
+        [
+          1645,
+          "で"
+        ],
+        [
+          1755,
+          "あ"
+        ],
+        [
+          1878,
+          "お"
+        ],
+        [
+          2122,
+          "う"
+        ],
+        [
+          2440,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 9.75,
+      "who": "Tom",
+      "text": "At the end you can hear the vowels opening out. Give that last long sound room. Say the invitation as you would to a friend."
+    },
+    {
+      "id": "Q004",
+      "at": 17.96,
+      "who": "Haru",
+      "text": "三時半に東口で会おう。",
+      "reading": "Sanji han ni higashiguchi de aō.",
+      "model": "shore-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            410
+          ],
+          [
+            410,
+            580
+          ],
+          [
+            580,
+            670
+          ],
+          [
+            670,
+            1200
+          ],
+          [
+            1200,
+            1270
+          ],
+          [
+            1270,
+            1770
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            495
+          ],
+          [
+            495,
+            702
+          ],
+          [
+            702,
+            795
+          ],
+          [
+            795,
+            1486
+          ],
+          [
+            1486,
+            1578
+          ],
+          [
+            1578,
+            2120
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            520
+          ],
+          [
+            520,
+            753
+          ],
+          [
+            753,
+            850
+          ],
+          [
+            850,
+            1645
+          ],
+          [
+            1645,
+            1755
+          ],
+          [
+            1755,
+            2440
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "さ"
+        ],
+        [
+          202,
+          "ん"
+        ],
+        [
+          398,
+          "じ"
+        ],
+        [
+          520,
+          "は"
+        ],
+        [
+          642,
+          "ん"
+        ],
+        [
+          753,
+          "に"
+        ],
+        [
+          850,
+          "ひ"
+        ],
+        [
+          1119,
+          "が"
+        ],
+        [
+          1217,
+          "し"
+        ],
+        [
+          1425,
+          "ぐ"
+        ],
+        [
+          1523,
+          "ち"
+        ],
+        [
+          1645,
+          "で"
+        ],
+        [
+          1755,
+          "あ"
+        ],
+        [
+          1878,
+          "お"
+        ],
+        [
+          2122,
+          "う"
+        ],
+        [
+          2440,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 20.15,
+      "who": "Your turn",
+      "text": "Invite a close friend."
+    },
+    {
+      "id": "Q006",
+      "at": 28.35,
+      "who": "Haru",
+      "text": "三時半に東口で会おう。",
+      "reading": "Sanji han ni higashiguchi de aō.",
+      "model": "shore-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            410
+          ],
+          [
+            410,
+            580
+          ],
+          [
+            580,
+            670
+          ],
+          [
+            670,
+            1200
+          ],
+          [
+            1200,
+            1270
+          ],
+          [
+            1270,
+            1770
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            495
+          ],
+          [
+            495,
+            702
+          ],
+          [
+            702,
+            795
+          ],
+          [
+            795,
+            1486
+          ],
+          [
+            1486,
+            1578
+          ],
+          [
+            1578,
+            2120
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            520
+          ],
+          [
+            520,
+            753
+          ],
+          [
+            753,
+            850
+          ],
+          [
+            850,
+            1645
+          ],
+          [
+            1645,
+            1755
+          ],
+          [
+            1755,
+            2440
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "さ"
+        ],
+        [
+          202,
+          "ん"
+        ],
+        [
+          398,
+          "じ"
+        ],
+        [
+          520,
+          "は"
+        ],
+        [
+          642,
+          "ん"
+        ],
+        [
+          753,
+          "に"
+        ],
+        [
+          850,
+          "ひ"
+        ],
+        [
+          1119,
+          "が"
+        ],
+        [
+          1217,
+          "し"
+        ],
+        [
+          1425,
+          "ぐ"
+        ],
+        [
+          1523,
+          "ち"
+        ],
+        [
+          1645,
+          "で"
+        ],
+        [
+          1755,
+          "あ"
+        ],
+        [
+          1878,
+          "お"
+        ],
+        [
+          2122,
+          "う"
+        ],
+        [
+          2440,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q007",
+      "at": 30.54,
+      "who": "Ellie",
+      "text": "Same place, same time. Use the longer, polite invitation with the person you’ve just met."
+    },
+    {
+      "id": "Q008",
+      "at": 36.73,
+      "who": "Your turn",
+      "text": "Suggest meeting at the east exit."
+    },
+    {
+      "id": "Q009",
+      "at": 44.93,
+      "who": "Haru",
+      "text": "三時半に東口で会いましょう。",
+      "reading": "Sanji han ni higashiguchi de aimashō.",
+      "model": "shore-half",
+      "timings": {
+        "natural": [
+          [
+            80,
+            420
+          ],
+          [
+            420,
+            580
+          ],
+          [
+            580,
+            680
+          ],
+          [
+            680,
+            1260
+          ],
+          [
+            1260,
+            1340
+          ],
+          [
+            1340,
+            2000
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            485
+          ],
+          [
+            485,
+            698
+          ],
+          [
+            698,
+            788
+          ],
+          [
+            788,
+            1541
+          ],
+          [
+            1541,
+            1620
+          ],
+          [
+            1620,
+            2350
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            510
+          ],
+          [
+            510,
+            738
+          ],
+          [
+            738,
+            833
+          ],
+          [
+            833,
+            1658
+          ],
+          [
+            1658,
+            1778
+          ],
+          [
+            1778,
+            2770
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "さ"
+        ],
+        [
+          200,
+          "ん"
+        ],
+        [
+          391,
+          "じ"
+        ],
+        [
+          510,
+          "は"
+        ],
+        [
+          618,
+          "ん"
+        ],
+        [
+          738,
+          "に"
+        ],
+        [
+          833,
+          "ひ"
+        ],
+        [
+          1108,
+          "が"
+        ],
+        [
+          1216,
+          "し"
+        ],
+        [
+          1455,
+          "ぐ"
+        ],
+        [
+          1562,
+          "ち"
+        ],
+        [
+          1658,
+          "で"
+        ],
+        [
+          1778,
+          "あ"
+        ],
+        [
+          1885,
+          "い"
+        ],
+        [
+          1993,
+          "ま"
+        ],
+        [
+          2148,
+          "しょ"
+        ],
+        [
+          2459,
+          "う"
+        ],
+        [
+          2770,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "river.coast",
+      "at": 0,
+      "alt": "Emi listens to the announcement as the train runs along the coast."
+    },
+    {
+      "art": "river.plan",
+      "at": 7.56,
+      "alt": "At サカイ駅 the ticket gates are in the centre. 西口 on the left leads to taxis. 東口 on the right leads to buses."
+    },
+    {
+      "art": "river.coast",
+      "at": 9.75,
+      "alt": "Emi listens to the announcement as the train runs along the coast."
+    },
+    {
+      "art": "river.plan",
+      "at": 17.96,
+      "alt": "At サカイ駅 the ticket gates are in the centre. 西口 on the left leads to taxis. 東口 on the right leads to buses."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "06-company-clear.mp3",
+      "duration": 49.73,
+      "audioRevision": "d6c12cb10c2a",
+      "at": [
+        0.16,
+        7.56,
+        10.3,
+        18.51,
+        21.25,
+        29.45,
+        32.19,
+        38.38,
+        46.58
+      ]
+    },
+    "practice": {
+      "file": "06-company-practice.mp3",
+      "duration": 51.51,
+      "audioRevision": "457aa7018329",
+      "at": [
+        0.16,
+        7.56,
+        10.72,
+        18.93,
+        22.09,
+        30.29,
+        33.45,
+        39.64,
+        47.84
+      ]
+    },
+    "guided": {
+      "file": "06-company-guided.mp3",
+      "duration": 49.6,
+      "audioRevision": "37dc08a95487",
+      "at": [
+        0.16,
+        7.56,
+        10.3,
+        18.51,
+        21.67,
+        29.87,
+        32.06,
+        38.25,
+        46.45
+      ],
+      "takes": [
+        "clear",
+        "practice",
+        "natural",
+        "clear"
+      ]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+[
+  {
+    "id": "R001",
+    "prompt": "Ask a local guide where the market is.",
+    "line": 1
+  },
+  {
+    "id": "R002",
+    "prompt": "Someone asks about the return stop. Say it’s across the river.",
+    "line": 4
+  },
+  {
+    "id": "R003",
+    "prompt": "Point out politely that there’s a bus stop near the bridge.",
+    "line": 5
+  }
+]

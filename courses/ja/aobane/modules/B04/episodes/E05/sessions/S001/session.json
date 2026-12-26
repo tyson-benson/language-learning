@@ -1,0 +1,37 @@
+{
+  "id": "B04-E05-S001",
+  "kind": "sequence",
+  "title": "A train to the coast",
+  "goal": "Correct a mistaken exit and agree on a meeting time before the last connection.",
+  "topics": [
+    "signs",
+    "hours",
+    "minutes",
+    "directions",
+    "transport"
+  ],
+  "way": "B04-5",
+  "audio": {
+    "id": "a-train-to-the-coast",
+    "track": "core",
+    "title": "A train to the coast",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/a-train-to-the-coast/",
+    "invitation": "Where will you meet ten minutes before the bus leaves?",
+    "finish": "Plan a connection with a different departure.",
+    "cast": "Station announcer, Emi as a fellow traveller and Haru as the learner",
+    "guidance": "Answer before the model exchange",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "river.coast"
+  }
+}

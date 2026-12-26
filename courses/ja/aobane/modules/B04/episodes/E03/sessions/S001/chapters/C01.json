@@ -1,0 +1,50 @@
+{
+  "id": "C01",
+  "topics": [
+    "transport",
+    "duration"
+  ],
+  "way": "B04-3",
+  "title": "Saturday morning",
+  "summary": "Choose between a direct walk and a ride with a walk.",
+  "file": "01-opening.mp3",
+  "duration": 22.51,
+  "audioRevision": "35bd17aefa23",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "It’s Saturday. The nine thirty bus has pulled up outside the inn. Ren is by the open door. I’m Ellie."
+    },
+    {
+      "id": "Q002",
+      "at": 7.36,
+      "who": "Tom",
+      "text": "And I’m Tom. Ren’s helping people get to the market. Here’s the choice. Walk all the way, or ride part of the way and then walk."
+    },
+    {
+      "id": "Q003",
+      "at": 15.65,
+      "who": "Ellie",
+      "text": "Haru speaks for you first. Follow the route he chooses with your finger. Where do your feet take over?"
+    }
+  ],
+  "slides": [
+    {
+      "art": "river.ride",
+      "at": 0,
+      "alt": "Ren waits at the open door of the cream and red bus on Saturday morning."
+    },
+    {
+      "art": "station.studio",
+      "at": 7.36,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "river.paths",
+      "at": 15.65,
+      "alt": "The upper route runs from 宿 to ナカ駅 by bus, then on foot to 市場 in 10 minutes. Walking all the way from the inn takes 30 minutes."
+    }
+  ]
+}

@@ -1,0 +1,834 @@
+{
+  "id": "C05",
+  "topics": [
+    "duration",
+    "particles",
+    "places"
+  ],
+  "way": "B04-3",
+  "title": "From there on foot",
+  "summary": "Use the station as a starting point. Compare two walks.",
+  "file": "05-walk.mp3",
+  "duration": 57.07,
+  "audioRevision": "38074579f5f1",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Tom",
+      "text": "Now the station is the start of something. Ren needs only a few sounds after the station name to ask what happens next."
+    },
+    {
+      "id": "Q002",
+      "at": 7.42,
+      "who": "Ren",
+      "text": "駅からは？",
+      "reading": "Eki kara wa?",
+      "model": "leg-then",
+      "timings": {
+        "natural": [
+          [
+            80,
+            320
+          ],
+          [
+            320,
+            570
+          ],
+          [
+            570,
+            780
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            387
+          ],
+          [
+            387,
+            671
+          ],
+          [
+            671,
+            910
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            611
+          ],
+          [
+            938,
+            1235
+          ],
+          [
+            1235,
+            1480
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "え"
+        ],
+        [
+          295,
+          "き"
+        ],
+        [
+          611,
+          null
+        ],
+        [
+          938,
+          "か"
+        ],
+        [
+          1071,
+          "ら"
+        ],
+        [
+          1235,
+          "わ"
+        ],
+        [
+          1480,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 8.62,
+      "who": "Ellie",
+      "text": "From the station, as far as the market. Put those places in that order, then tell him you’ll walk."
+    },
+    {
+      "id": "Q004",
+      "at": 15.16,
+      "who": "Haru",
+      "text": "駅から市場まで歩きます。",
+      "reading": "Eki kara ichiba made arukimasu.",
+      "model": "leg-walk",
+      "timings": {
+        "natural": [
+          [
+            80,
+            340
+          ],
+          [
+            340,
+            690
+          ],
+          [
+            770,
+            1110
+          ],
+          [
+            1110,
+            1300
+          ],
+          [
+            1300,
+            1920
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            363
+          ],
+          [
+            363,
+            706
+          ],
+          [
+            988,
+            1392
+          ],
+          [
+            1392,
+            1584
+          ],
+          [
+            1584,
+            2260
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            375
+          ],
+          [
+            375,
+            722
+          ],
+          [
+            1078,
+            1526
+          ],
+          [
+            1526,
+            1832
+          ],
+          [
+            2076,
+            2830
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "え"
+        ],
+        [
+          243,
+          "き"
+        ],
+        [
+          375,
+          "か"
+        ],
+        [
+          508,
+          "ら"
+        ],
+        [
+          722,
+          null
+        ],
+        [
+          1078,
+          "い"
+        ],
+        [
+          1211,
+          "ち"
+        ],
+        [
+          1394,
+          "ば"
+        ],
+        [
+          1526,
+          "ま"
+        ],
+        [
+          1679,
+          "で"
+        ],
+        [
+          1832,
+          null
+        ],
+        [
+          2076,
+          "あ"
+        ],
+        [
+          2168,
+          "る"
+        ],
+        [
+          2331,
+          "き"
+        ],
+        [
+          2443,
+          "ま"
+        ],
+        [
+          2575,
+          "す"
+        ],
+        [
+          2830,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 17.5,
+      "who": "Tom",
+      "text": "Say the whole walking section. Where from, how far, and what you’ll do."
+    },
+    {
+      "id": "Q006",
+      "at": 22.64,
+      "who": "Your turn",
+      "text": "Describe the walk from the station."
+    },
+    {
+      "id": "Q007",
+      "at": 29.14,
+      "who": "Haru",
+      "text": "駅から市場まで歩きます。",
+      "reading": "Eki kara ichiba made arukimasu.",
+      "model": "leg-walk",
+      "timings": {
+        "natural": [
+          [
+            80,
+            340
+          ],
+          [
+            340,
+            690
+          ],
+          [
+            770,
+            1110
+          ],
+          [
+            1110,
+            1300
+          ],
+          [
+            1300,
+            1920
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            363
+          ],
+          [
+            363,
+            706
+          ],
+          [
+            988,
+            1392
+          ],
+          [
+            1392,
+            1584
+          ],
+          [
+            1584,
+            2260
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            375
+          ],
+          [
+            375,
+            722
+          ],
+          [
+            1078,
+            1526
+          ],
+          [
+            1526,
+            1832
+          ],
+          [
+            2076,
+            2830
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "え"
+        ],
+        [
+          243,
+          "き"
+        ],
+        [
+          375,
+          "か"
+        ],
+        [
+          508,
+          "ら"
+        ],
+        [
+          722,
+          null
+        ],
+        [
+          1078,
+          "い"
+        ],
+        [
+          1211,
+          "ち"
+        ],
+        [
+          1394,
+          "ば"
+        ],
+        [
+          1526,
+          "ま"
+        ],
+        [
+          1679,
+          "で"
+        ],
+        [
+          1832,
+          null
+        ],
+        [
+          2076,
+          "あ"
+        ],
+        [
+          2168,
+          "る"
+        ],
+        [
+          2331,
+          "き"
+        ],
+        [
+          2443,
+          "ま"
+        ],
+        [
+          2575,
+          "す"
+        ],
+        [
+          2830,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q008",
+      "at": 31.48,
+      "who": "Ren",
+      "text": "歩いて十分ですよ。",
+      "reading": "Aruite juppun desu yo.",
+      "model": "leg-ten",
+      "timings": {
+        "natural": [
+          [
+            80,
+            630
+          ],
+          [
+            630,
+            1000
+          ],
+          [
+            1000,
+            1170
+          ],
+          [
+            1170,
+            1340
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            694
+          ],
+          [
+            935,
+            1328
+          ],
+          [
+            1328,
+            1509
+          ],
+          [
+            1509,
+            1690
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            742
+          ],
+          [
+            1047,
+            1617
+          ],
+          [
+            1923,
+            2137
+          ],
+          [
+            2137,
+            2330
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "あ"
+        ],
+        [
+          212,
+          "る"
+        ],
+        [
+          314,
+          "い"
+        ],
+        [
+          477,
+          "て"
+        ],
+        [
+          742,
+          null
+        ],
+        [
+          1047,
+          "じゅ"
+        ],
+        [
+          1190,
+          "っ"
+        ],
+        [
+          1383,
+          "ぷ"
+        ],
+        [
+          1495,
+          "ん"
+        ],
+        [
+          1617,
+          null
+        ],
+        [
+          1923,
+          "で"
+        ],
+        [
+          2004,
+          "す"
+        ],
+        [
+          2137,
+          "よ"
+        ],
+        [
+          2330,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q009",
+      "at": 33.24,
+      "who": "Ellie",
+      "text": "Ten minutes on foot. What if you skipped the bus and walked all the way from the inn? Listen to the question and the answer."
+    },
+    {
+      "id": "Q010",
+      "at": 40.85,
+      "who": "Haru",
+      "text": "宿から歩くと？",
+      "reading": "Yado kara aruku to?",
+      "model": "leg-direct",
+      "timings": {
+        "natural": [
+          [
+            80,
+            360
+          ],
+          [
+            360,
+            560
+          ],
+          [
+            560,
+            860
+          ],
+          [
+            860,
+            1070
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            384
+          ],
+          [
+            384,
+            577
+          ],
+          [
+            1073,
+            1387
+          ],
+          [
+            1387,
+            1590
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            419
+          ],
+          [
+            419,
+            627
+          ],
+          [
+            1130,
+            1490
+          ],
+          [
+            1490,
+            1720
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "や"
+        ],
+        [
+          266,
+          "ど"
+        ],
+        [
+          419,
+          "か"
+        ],
+        [
+          539,
+          "ら"
+        ],
+        [
+          627,
+          null
+        ],
+        [
+          1130,
+          "あ"
+        ],
+        [
+          1228,
+          "る"
+        ],
+        [
+          1370,
+          "く"
+        ],
+        [
+          1490,
+          "と"
+        ],
+        [
+          1720,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q011",
+      "at": 42.34,
+      "who": "Ren",
+      "text": "三十分です。",
+      "reading": "Sanjuppun desu.",
+      "model": "leg-thirty",
+      "timings": {
+        "natural": [
+          [
+            80,
+            690
+          ],
+          [
+            690,
+            960
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            803
+          ],
+          [
+            803,
+            1130
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            881
+          ],
+          [
+            1115,
+            1490
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "さ"
+        ],
+        [
+          192,
+          "ん"
+        ],
+        [
+          394,
+          "じゅ"
+        ],
+        [
+          496,
+          "っ"
+        ],
+        [
+          658,
+          "ぷ"
+        ],
+        [
+          760,
+          "ん"
+        ],
+        [
+          881,
+          null
+        ],
+        [
+          1115,
+          "で"
+        ],
+        [
+          1257,
+          "す"
+        ],
+        [
+          1490,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q012",
+      "at": 43.72,
+      "who": "Your turn",
+      "text": "Which walk is twenty minutes longer?"
+    },
+    {
+      "id": "Q013",
+      "at": 50.22,
+      "who": "Tom",
+      "text": "The walk from the inn. We don’t have the length of the bus ride, so those two numbers only compare time on foot."
+    }
+  ],
+  "slides": [
+    {
+      "art": "river.ride",
+      "at": 0,
+      "alt": "Ren waits at the open door of the cream and red bus on Saturday morning."
+    },
+    {
+      "art": "river.paths",
+      "at": 7.42,
+      "alt": "The upper route runs from 宿 to ナカ駅 by bus, then on foot to 市場 in 10 minutes. Walking all the way from the inn takes 30 minutes."
+    },
+    {
+      "art": "river.ride",
+      "at": 40.85,
+      "alt": "Ren waits at the open door of the cream and red bus on Saturday morning."
+    },
+    {
+      "art": "river.paths",
+      "at": 43.72,
+      "alt": "The upper route runs from 宿 to ナカ駅 by bus, then on foot to 市場 in 10 minutes. Walking all the way from the inn takes 30 minutes."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "05-walk-clear.mp3",
+      "duration": 60.12,
+      "audioRevision": "845629a3bec9",
+      "at": [
+        0.16,
+        7.42,
+        8.95,
+        15.49,
+        18.37,
+        23.51,
+        30.01,
+        32.89,
+        35.2,
+        42.81,
+        45.02,
+        46.77,
+        53.27
+      ]
+    },
+    "practice": {
+      "file": "05-walk-practice.mp3",
+      "duration": 63.56,
+      "audioRevision": "3104f8d0e476",
+      "at": [
+        0.16,
+        7.42,
+        9.62,
+        16.16,
+        19.71,
+        24.85,
+        31.35,
+        34.9,
+        37.95,
+        45.56,
+        48.0,
+        50.21,
+        56.71
+      ]
+    },
+    "guided": {
+      "file": "05-walk-guided.mp3",
+      "duration": 59.16,
+      "audioRevision": "df475a467324",
+      "at": [
+        0.16,
+        7.42,
+        8.95,
+        15.49,
+        19.04,
+        24.18,
+        30.68,
+        33.02,
+        35.33,
+        42.94,
+        44.43,
+        45.81,
+        52.31
+      ],
+      "takes": [
+        "clear",
+        "practice",
+        "natural",
+        "clear",
+        "natural",
+        "natural"
+      ]
+    }
+  }
+}

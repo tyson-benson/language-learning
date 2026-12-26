@@ -1,0 +1,17 @@
+[
+  {
+    "id": "R001",
+    "prompt": "Tell the organiser you’ll go as far as the station by bus.",
+    "line": 1
+  },
+  {
+    "id": "R002",
+    "prompt": "Explain that you’ll walk from the station to the market.",
+    "line": 3
+  },
+  {
+    "id": "R003",
+    "prompt": "Today you’re setting out on foot from the inn. Tell your guide politely.",
+    "line": 8
+  }
+]

@@ -1,0 +1,297 @@
+{
+  "lines": [
+    {
+      "clip": "shore-train",
+      "speaker": "announcer",
+      "ja": "まもなく、サカイ駅に着きます。",
+      "reading": "まもなく、さかいえきにつきます。",
+      "roman": "Mamonaku, Sakai-eki ni tsukimasu.",
+      "en": "We’ll soon arrive at Sakai Station."
+    },
+    {
+      "clip": "shore-bus",
+      "speaker": "announcer",
+      "ja": "海岸行きのバスは、東口から出ます。",
+      "reading": "かいがんゆきのばすは、ひがしぐちからでます。",
+      "roman": "Kaigan yuki no basu wa, higashiguchi kara demasu.",
+      "en": "Buses for the coast leave from the east exit."
+    },
+    {
+      "clip": "shore-west",
+      "speaker": "emi",
+      "ja": "西口ですか。",
+      "reading": "にしぐちですか。",
+      "roman": "Nishiguchi desu ka.",
+      "en": "The west exit?"
+    },
+    {
+      "clip": "shore-east",
+      "speaker": "haru",
+      "ja": "いいえ、東口です。",
+      "reading": "いいえ、ひがしぐちです。",
+      "roman": "Iie, higashiguchi desu.",
+      "en": "No, the east exit."
+    },
+    {
+      "clip": "shore-time",
+      "speaker": "emi",
+      "ja": "バスは何時に出ますか。",
+      "reading": "ばすはなんじにでますか。",
+      "roman": "Basu wa nanji ni demasu ka.",
+      "en": "What time does the bus leave?"
+    },
+    {
+      "clip": "shore-forty",
+      "speaker": "haru",
+      "ja": "三時四十分です。",
+      "reading": "さんじよんじゅっぷんです。",
+      "roman": "Sanji yonjuppun desu.",
+      "en": "At three forty."
+    },
+    {
+      "clip": "shore-meet",
+      "speaker": "emi",
+      "ja": "じゃあ、何時にどこで会いますか。",
+      "reading": "じゃあ、なんじにどこであいますか。",
+      "roman": "Jā, nanji ni doko de aimasu ka.",
+      "en": "Then when and where shall we meet?"
+    },
+    {
+      "clip": "shore-half",
+      "speaker": "haru",
+      "ja": "三時半に東口で会いましょう。",
+      "reading": "さんじはんにひがしぐちであいましょう。",
+      "roman": "Sanji han ni higashiguchi de aimashō.",
+      "en": "Let’s meet at the east exit at half past three."
+    },
+    {
+      "clip": "shore-friend",
+      "speaker": "haru",
+      "ja": "三時半に東口で会おう。",
+      "reading": "さんじはんにひがしぐちであおう。",
+      "roman": "Sanji han ni higashiguchi de aō.",
+      "en": "Let’s meet at the east exit at three thirty."
+    },
+    {
+      "clip": "shore-back",
+      "speaker": "announcer",
+      "ja": "帰りのバスは、四時半に海岸を出ます。",
+      "reading": "かえりのばすは、よじはんにかいがんをでます。",
+      "roman": "Kaeri no basu wa, yoji han ni kaigan o demasu.",
+      "en": "The return bus leaves the coast at half past four."
+    },
+    {
+      "clip": "shore-four",
+      "speaker": "haru",
+      "ja": "四時半に海岸を出ますね。",
+      "reading": "よじはんにかいがんをでますね。",
+      "roman": "Yoji han ni kaigan o demasu ne.",
+      "en": "We leave the coast at half past four, right?"
+    }
+  ],
+  "stamp": "Coast connection",
+  "finishTitle": "An exit, a time and a ride home",
+  "finishTopics": [
+    "signs",
+    "hours",
+    "minutes"
+  ],
+  "ending": "Your companion knows where to meet and you’ve checked the bus home from the coast. Back in Aobane, a familiar voice is on the morning radio. How early does Haru start his day?",
+  "steps": [
+    {
+      "id": "A001",
+      "title": "The interchange",
+      "prompt": "Use the plan at サカイ駅. It’s a new day and a friend needs a taxi. Which exit and direction from the ticket gates should you give?",
+      "slip": [
+        "← 西口",
+        "タクシー",
+        "東口 →",
+        "バス"
+      ],
+      "options": [
+        "East exit, right",
+        "West exit, left",
+        "East exit, left"
+      ],
+      "answer": 1,
+      "hints": [
+        "What does the row for 東口 list? Look for タクシー.",
+        "",
+        "The arrow is correct. Check the character before 口 in that row."
+      ],
+      "feedback": "サカイ reads Sa-ka-i. タクシー means taxi. The arrow beside 西口 points left. Keep that separate from the buses at 東口.",
+      "way": "B04-5"
+    },
+    {
+      "id": "A002",
+      "title": "A later connection",
+      "prompt": "A later service is posted. You want to meet ten minutes before the bus leaves. Read the departure marked 発. Which meeting time gives exactly ten minutes?",
+      "slip": [
+        "駅 発",
+        "四時半",
+        "海岸 着",
+        "五時"
+      ],
+      "options": [
+        "Half past three",
+        "Half past four",
+        "Twenty past four"
+      ],
+      "answer": 2,
+      "hints": [
+        "Check the hour on the first line. This is a later service.",
+        "That’s the departure. Give yourselves ten minutes before it.",
+        ""
+      ],
+      "feedback": "四時半 is half past four. Meeting at twenty past four gives you ten minutes. 五時 is the arrival at the coast, marked 着.",
+      "way": "B04-5"
+    },
+    {
+      "id": "A003",
+      "title": "A word through the noise",
+      "prompt": "You’re on the original trip. A passenger remembers the exit but is unsure which station to get off at. Listen to the announcement. Which sign do you look for?",
+      "clips": [
+        "shore-train",
+        "shore-bus"
+      ],
+      "options": [
+        "サカイ駅",
+        "ナカ駅",
+        "サイカ駅"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "That station was on the market route. Listen to the first sound again.",
+        "You have the first character. Is the next sound か or い?"
+      ],
+      "feedback": "まもなく means “soon”. Then you hear サカイ駅. The next line gives the exit for the bus to 海岸, the coast.",
+      "way": "B04-5"
+    },
+    {
+      "id": "A004",
+      "title": "The ride home",
+      "prompt": "Listen to the return announcement. Which message gets your companion to the right place in time for the bus?",
+      "clips": [
+        "shore-back"
+      ],
+      "options": [
+        "Be at the east exit by four twenty.",
+        "Be at the coast by four twenty.",
+        "Be at the coast by four forty."
+      ],
+      "answer": 1,
+      "hints": [
+        "You heard the time correctly. Which place comes just before を出ます?",
+        "",
+        "Did you hear 半 or 四十分? Which one puts you on the bus before it leaves?"
+      ],
+      "feedback": "帰り means the journey back. The bus leaves 海岸, the coast, at 四時半. Arriving at the coast at four twenty leaves you ten minutes.",
+      "way": "B04-5"
+    },
+    {
+      "id": "A005",
+      "title": "At the ticket gates",
+      "role": "Traveller",
+      "clips": [
+        "shore-west",
+        "shore-time"
+      ],
+      "prompts": [
+        "Your companion checks an exit with you. You heard the announcement. Correct any misunderstanding politely.",
+        "Use the original departure board. The coast bus leaves ten minutes after half past three. Give its departure time."
+      ],
+      "models": [
+        "shore-east",
+        "shore-forty"
+      ],
+      "feedback": "Did you correct 西口 to 東口? The meeting is at 三時半 and the bus leaves at 三時四十分.",
+      "way": "B04-5",
+      "alternate": {
+        "clips": [
+          "shore-meet",
+          "shore-back"
+        ],
+        "prompts": [
+          "A different companion joins you. Tell them where to meet for the coast bus, ten minutes before the three forty departure.",
+          "Now check the return announcement aloud. Give both the time and the place the bus leaves."
+        ],
+        "models": [
+          "shore-half",
+          "shore-four"
+        ],
+        "feedback": "Did you name 東口 for the meeting, then 海岸 for the return departure? Check 四時半 with the reading よじはん.",
+        "way": "B04-5"
+      }
+    },
+    {
+      "id": "A006",
+      "title": "Agree on a meeting",
+      "role": "Traveller",
+      "clips": [
+        "shore-time",
+        "shore-meet"
+      ],
+      "prompts": [
+        "Tell your new companion when the original bus to the coast leaves. You have tickets for 3:40 pm.",
+        "Suggest meeting at the correct exit ten minutes before departure. Include both the time and the place."
+      ],
+      "models": [
+        "shore-forty",
+        "shore-half"
+      ],
+      "feedback": "Did you distinguish 三時四十分 from 三時半? Use に for the meeting time and で for the meeting place.",
+      "way": "B04-5"
+    },
+    {
+      "id": "A007",
+      "title": "Make the same plan twice",
+      "role": "Traveller",
+      "clips": [
+        "shore-half",
+        "shore-friend"
+      ],
+      "prompts": [
+        "Listen to the proposal. Give the same time and place to a close friend using a casual invitation.",
+        "Your new travelling companion joins you. Make the same proposal politely."
+      ],
+      "models": [
+        "shore-friend",
+        "shore-half"
+      ],
+      "feedback": "Did the meeting stay at 三時半 and 東口? Use 会おう with a close friend and 会いましょう with the new companion.",
+      "way": "B04-5"
+    },
+    {
+      "id": "A008",
+      "title": "Someone is heading west",
+      "prompt": "Correct your companion politely. The coast bus leaves from the east exit.",
+      "models": [
+        "shore-east"
+      ],
+      "feedback": "Start with a gentle いいえ. Did you give 東口 its full ひがしぐち sound?",
+      "way": "B04-5"
+    },
+    {
+      "id": "A009",
+      "title": "Back at the gates",
+      "prompt": "The bus leaves from the east exit at three forty. Suggest a meeting there ten minutes earlier, then repeat the plan to a close friend.",
+      "models": [
+        "shore-half",
+        "shore-friend"
+      ],
+      "feedback": "Did you work out 三時半, add に and give 東口で? Keep the details the same as you change 会いましょう to 会おう.",
+      "way": "B04-5"
+    },
+    {
+      "id": "A010",
+      "title": "The bus back",
+      "prompt": "You have a note that says “coast, half past four”. Confirm where and when the return bus leaves.",
+      "models": [
+        "shore-four"
+      ],
+      "feedback": "Did you say よじはんに for the time and 海岸を出ますね to check the departure point?",
+      "way": "B04-5"
+    }
+  ]
+}

@@ -43,5 +43,17 @@
   "breakfast.toast": "lessons/the-last-sandwich/toast.webp",
   "breakfast.kiosk": "lessons/lunch-on-the-platform/kiosk.webp",
   "breakfast.prices": "lessons/lunch-on-the-platform/prices.webp",
-  "breakfast.meal": "lessons/lunch-on-the-platform/meal.webp"
+  "breakfast.meal": "lessons/lunch-on-the-platform/meal.webp",
+  "river.ren": "lessons/which-side-of-the-river/ren.webp",
+  "river.map": "lessons/which-side-of-the-river/map.webp",
+  "river.desk": "lessons/the-weekend-column/desk.webp",
+  "river.hours": "lessons/the-weekend-column/hours.webp",
+  "river.ride": "lessons/on-foot-or-by-bus/ride.webp",
+  "river.paths": "lessons/on-foot-or-by-bus/paths.webp",
+  "river.market": "lessons/a-left-at-the-bridge/market.webp",
+  "river.cross": "lessons/a-left-at-the-bridge/cross.webp",
+  "river.route": "lessons/a-left-at-the-bridge/route.webp",
+  "river.coast": "lessons/a-train-to-the-coast/coast.webp",
+  "river.plan": "lessons/a-train-to-the-coast/plan.webp",
+  "river.board": "lessons/a-train-to-the-coast/board.webp"
 }

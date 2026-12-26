@@ -1,6 +1,6 @@
 # Producing Aobane Japanese
 
-[Module board](https://github.com/users/tyson-benson/projects/4/views/1) · [Episode queue](https://github.com/users/tyson-benson/projects/4/views/2) · [Timing register](register.md) · [Complete backlog](backlog.csv) · [The bus to Aobane](B01.md) · [A key for the night](B02.md)
+[Module board](https://github.com/users/tyson-benson/projects/4/views/1) · [Episode queue](https://github.com/users/tyson-benson/projects/4/views/2) · [Timing register](register.md) · [Complete backlog](backlog.csv) · [The bus to Aobane](B01.md) · [A key for the night](B02.md) · [Breakfast at Emi’s](B03.md) · [Across the bridge](B04.md)
 
 Start with [The bus to Aobane](https://github.com/tyson-benson/language-learning/issues/6). Finish one whole journey from hearing a name at the station to handling an unfamiliar driver's reply. Check how long it takes a beginner to do that independently. Use the result to plan the next production batch.
 

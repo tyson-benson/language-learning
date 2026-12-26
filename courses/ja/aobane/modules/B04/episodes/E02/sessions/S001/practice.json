@@ -1,0 +1,274 @@
+{
+  "lines": [
+    {
+      "clip": "grid-next",
+      "speaker": "haru",
+      "ja": "すみません。ナカ駅行きは何時ですか。",
+      "reading": "すみません。なかえきゆきはなんじですか。",
+      "roman": "Sumimasen. Naka-eki yuki wa nanji desu ka.",
+      "en": "Excuse me. What time is the bus to Naka Station?"
+    },
+    {
+      "clip": "grid-day",
+      "speaker": "dispatcher",
+      "ja": "何曜日ですか。",
+      "reading": "なんようびですか。",
+      "roman": "Nan'yōbi desu ka.",
+      "en": "Which day of the week?"
+    },
+    {
+      "clip": "grid-ask",
+      "speaker": "haru",
+      "ja": "土曜日は何時に出ますか。",
+      "reading": "どようびはなんじにでますか。",
+      "roman": "Doyōbi wa nanji ni demasu ka.",
+      "en": "What time does it leave on Saturdays?"
+    },
+    {
+      "clip": "grid-half",
+      "speaker": "dispatcher",
+      "ja": "土曜日は九時半です。",
+      "reading": "どようびはくじはんです。",
+      "roman": "Doyōbi wa kuji han desu.",
+      "en": "On Saturdays it’s half past nine."
+    },
+    {
+      "clip": "grid-confirm",
+      "speaker": "haru",
+      "ja": "九時三十分ですね。",
+      "reading": "くじさんじゅっぷんですね。",
+      "roman": "Kuji sanjuppun desu ne.",
+      "en": "Nine thirty, right?"
+    },
+    {
+      "clip": "grid-yes",
+      "speaker": "dispatcher",
+      "ja": "はい。平日は九時十五分です。",
+      "reading": "はい。へいじつはくじじゅうごふんです。",
+      "roman": "Hai. Heijitsu wa kuji jūgofun desu.",
+      "en": "Yes. On weekdays it’s nine fifteen."
+    },
+    {
+      "clip": "grid-friend",
+      "speaker": "haru",
+      "ja": "土曜って何時に出るの？",
+      "reading": "どようってなんじにでるの？",
+      "roman": "Doyō tte nanji ni deru no?",
+      "en": "What time does it leave on Saturday?"
+    },
+    {
+      "clip": "grid-friday",
+      "speaker": "dispatcher",
+      "ja": "金曜日は九時十五分です。",
+      "reading": "きんようびはくじじゅうごふんです。",
+      "roman": "Kin'yōbi wa kuji jūgofun desu.",
+      "en": "On Fridays it’s nine fifteen."
+    },
+    {
+      "clip": "grid-quarter",
+      "speaker": "haru",
+      "ja": "九時十五分ですね。",
+      "reading": "くじじゅうごふんですね。",
+      "roman": "Kuji jūgofun desu ne.",
+      "en": "Nine fifteen, right?"
+    }
+  ],
+  "stamp": "Naka bus desk",
+  "finishTitle": "Saturday in pencil",
+  "finishTopics": [
+    "weekdays",
+    "hours",
+    "minutes"
+  ],
+  "ending": "You’ve circled the half past nine bus on Saturday. It takes you as far as Naka Station. Ren taps the stretch of map between the station and the market.",
+  "steps": [
+    {
+      "id": "A001",
+      "title": "Which heading?",
+      "prompt": "The sign has two headings, 平日 and 土・日. You plan to travel on 土曜日. Which heading should you follow?",
+      "options": [
+        "土・日",
+        "平日",
+        "Both headings"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "A Friday traveller would use 平日. Match the first character of Saturday.",
+        "The two headings divide the week. Which one has a character for Saturday on its own?"
+      ],
+      "feedback": "土 stands for Saturday and 日 for Sunday here. In 平日 the two characters together mean weekdays.",
+      "way": "B04-2"
+    },
+    {
+      "id": "A002",
+      "title": "A later service",
+      "prompt": "It’s Saturday and you’ve missed the first bus. The desk shows the next service for each day group. Which time should you write down?",
+      "slip": [
+        "平日",
+        "十時十五分",
+        "土・日",
+        "十時半"
+      ],
+      "options": [
+        "Ten fifteen",
+        "Nine thirty",
+        "Ten thirty"
+      ],
+      "answer": 2,
+      "hints": [
+        "Look again at the day heading on the row with 十五分.",
+        "That was the first bus. Which hour comes before 時 on this card?",
+        ""
+      ],
+      "feedback": "土・日 puts you on the weekend service. 十時半 means ten thirty. The last character, 半, adds half an hour.",
+      "way": "B04-2"
+    },
+    {
+      "id": "A003",
+      "title": "The first departure",
+      "prompt": "Back at the desk, the clerk gives you the first Saturday time. Which note matches?",
+      "clips": [
+        "grid-half"
+      ],
+      "options": [
+        "9時15分",
+        "9時30分",
+        "10時30分"
+      ],
+      "answer": 1,
+      "hints": [
+        "Listen for 半. How many minutes does it add?",
+        "",
+        "Listen to the hour before 半. Is it くじ or じゅうじ?"
+      ],
+      "feedback": "九時半 and 九時三十分 both mean nine thirty. 九時 starts with く, then じ.",
+      "way": "B04-2"
+    },
+    {
+      "id": "A004",
+      "title": "One day earlier",
+      "prompt": "You could go on Friday instead. Listen to the clerk. What would happen if you arrived at the stop at nine twenty on Friday?",
+      "clips": [
+        "grid-friday"
+      ],
+      "options": [
+        "You’d be ten minutes early.",
+        "The bus would be leaving just then.",
+        "You’d miss it by five minutes."
+      ],
+      "answer": 2,
+      "hints": [
+        "That would fit the Saturday departure. Listen for 金曜日.",
+        "Does the clerk say 二十分 or 十五分?",
+        ""
+      ],
+      "feedback": "金曜日 is Friday. The bus leaves at 九時十五分, five minutes before you arrive.",
+      "way": "B04-2"
+    },
+    {
+      "id": "A005",
+      "title": "The Saturday run",
+      "role": "Tanaka",
+      "clips": [
+        "grid-day",
+        "grid-half"
+      ],
+      "prompts": [
+        "You’ve asked about the Naka bus. Give your travel day, Saturday, and ask when it leaves.",
+        "Repeat the clerk’s answer in hours and minutes. Invite the clerk to confirm it."
+      ],
+      "models": [
+        "grid-ask",
+        "grid-confirm"
+      ],
+      "feedback": "Did you start with 土曜日 and finish the check with ですね? Say 三十分 for the half hour you heard.",
+      "way": "B04-2",
+      "alternate": {
+        "clips": [
+          "grid-friday",
+          "grid-day"
+        ],
+        "prompts": [
+          "You’re checking a Friday bus for someone else. Repeat the time you hear and check it politely.",
+          "The clerk asks which day you want for your own trip. Ask for the Saturday departure."
+        ],
+        "models": [
+          "grid-quarter",
+          "grid-ask"
+        ],
+        "feedback": "Did your first check use 九時十五分? Make the change of day clear with 土曜日 in the next question.",
+        "way": "B04-2"
+      }
+    },
+    {
+      "id": "A006",
+      "title": "Behind the desk",
+      "role": "Dispatcher",
+      "clips": [
+        "grid-next",
+        "grid-confirm"
+      ],
+      "prompts": [
+        "A passenger asks about Naka. You need one detail first. Ask which day of the week they mean.",
+        "They point to Saturday and repeat a time. Confirm it, then tell them when the bus runs on weekdays."
+      ],
+      "models": [
+        "grid-day",
+        "grid-yes"
+      ],
+      "feedback": "Ask 何曜日ですか to learn the day. Did you signal the new information with 平日は before 九時十五分?",
+      "way": "B04-2"
+    },
+    {
+      "id": "A007",
+      "title": "Who has the timetable?",
+      "role": "Travel companion",
+      "clips": [
+        "grid-ask",
+        "grid-friend"
+      ],
+      "prompts": [
+        "You’ve just asked the clerk. Put the same question to a friend. Ask about Saturday.",
+        "Your friend can’t remember. Ask the clerk at the desk politely."
+      ],
+      "models": [
+        "grid-friend",
+        "grid-ask"
+      ],
+      "feedback": "With a friend, 土曜って introduces the day and 出るの？ asks for the detail. At the desk, use 土曜日は and 出ますか.",
+      "way": "B04-2"
+    },
+    {
+      "id": "A008",
+      "title": "At the window",
+      "prompt": "Get the clerk’s attention politely. Ask what time the bus to Naka Station is.",
+      "models": [
+        "grid-next"
+      ],
+      "feedback": "Did you say すみません before your question? ナカ駅行き gives the destination. Say ゆき for 行き here.",
+      "way": "B04-2"
+    },
+    {
+      "id": "A009",
+      "title": "The whole question",
+      "prompt": "Ask for Saturday’s departure, then confirm nine thirty in hours and minutes.",
+      "models": [
+        "grid-ask",
+        "grid-confirm"
+      ],
+      "feedback": "Did you put に after 何時 in your question? Listen for the small catch before ぷん in 三十分.",
+      "way": "B04-2"
+    },
+    {
+      "id": "A010",
+      "title": "A weekday check",
+      "prompt": "You heard a quarter past nine for Friday. Repeat that time back for confirmation.",
+      "models": [
+        "grid-quarter"
+      ],
+      "feedback": "Did you keep くじ for the hour and use じゅうごふん for fifteen minutes?",
+      "way": "B04-2"
+    }
+  ]
+}
