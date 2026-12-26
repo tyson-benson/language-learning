@@ -1,0 +1,281 @@
+{
+  "lines": [
+    {
+      "clip": "bend-stop",
+      "speaker": "haru",
+      "ja": "レンさん、帰りも駅前ですか。",
+      "reading": "れんさん、かえりもえきまえですか。",
+      "roman": "Ren-san, kaeri mo ekimae desu ka.",
+      "en": "Ren, is it in front of the station on the way back too?"
+    },
+    {
+      "clip": "bend-no",
+      "speaker": "ren",
+      "ja": "いいえ。駅の前を通ってください。",
+      "reading": "いいえ。えきのまえをとおってください。",
+      "roman": "Iie. Eki no mae o tōtte kudasai.",
+      "en": "No. Please go past the front of the station."
+    },
+    {
+      "clip": "bend-left",
+      "speaker": "ren",
+      "ja": "橋を渡って、左に曲がってください。",
+      "reading": "はしをわたって、ひだりにまがってください。",
+      "roman": "Hashi o watatte, hidari ni magatte kudasai.",
+      "en": "Cross the bridge and turn left."
+    },
+    {
+      "clip": "bend-right",
+      "speaker": "haru",
+      "ja": "えっ、右ですか。",
+      "reading": "えっ、みぎですか。",
+      "roman": "E, migi desu ka.",
+      "en": "Wait, right?"
+    },
+    {
+      "clip": "bend-red",
+      "speaker": "ren",
+      "ja": "右はカフェです。左ですよ。",
+      "reading": "みぎはかふぇです。ひだりですよ。",
+      "roman": "Migi wa kafe desu. Hidari desu yo.",
+      "en": "The café is on the right. It’s left."
+    },
+    {
+      "clip": "bend-check",
+      "speaker": "haru",
+      "ja": "橋を渡って、左ですね。",
+      "reading": "はしをわたって、ひだりですね。",
+      "roman": "Hashi o watatte, hidari desu ne.",
+      "en": "Across the bridge, then left, right?"
+    },
+    {
+      "clip": "bend-see",
+      "speaker": "ren",
+      "ja": "はい。バス停が見えますよ。",
+      "reading": "はい。ばすていがみえますよ。",
+      "roman": "Hai. Basutei ga miemasu yo.",
+      "en": "Yes. You’ll see the bus stop."
+    },
+    {
+      "clip": "bend-friend",
+      "speaker": "haru",
+      "ja": "橋を渡って、左だっけ？",
+      "reading": "はしをわたって、ひだりだっけ？",
+      "roman": "Hashi o watatte, hidari dakke?",
+      "en": "Was it left after the bridge?"
+    },
+    {
+      "clip": "bend-cafe",
+      "speaker": "ren",
+      "ja": "カフェなら、右です。",
+      "reading": "かふぇなら、みぎです。",
+      "roman": "Kafe nara, migi desu.",
+      "en": "For the café, it’s right."
+    }
+  ],
+  "stamp": "Market guide",
+  "finishTitle": "A different stop",
+  "finishTopics": [
+    "directions",
+    "locations",
+    "transport"
+  ],
+  "ending": "The bus you took to the market dropped you at the station. The bus home picks you up across the bridge. You catch it on the café’s side of the river. Next, try a new connection on the coast.",
+  "steps": [
+    {
+      "id": "A001",
+      "title": "Two stops on one map",
+      "prompt": "A guide has labelled the journey out as 行き and the journey home as 帰り. Which label should you follow after shopping?",
+      "slip": [
+        "行き",
+        "駅前",
+        "帰り",
+        "橋の近く"
+      ],
+      "options": [
+        "行き · 駅前",
+        "帰り · 橋の近く",
+        "帰り · 駅前"
+      ],
+      "answer": 1,
+      "hints": [
+        "This is where you got off on the way out. Find 帰り.",
+        "",
+        "You have the right journey. Check which landmark sits beside 帰り."
+      ],
+      "feedback": "行き ends at 駅前, in front of the station. The stop for 帰り is 橋の近く, near the bridge.",
+      "way": "B04-4"
+    },
+    {
+      "id": "A002",
+      "title": "A new sign beyond the bridge",
+      "prompt": "You’re at the far end of the bridge, facing the left edge of a north-up map. Read the sign. Which way on the page leads to the bus?",
+      "slip": [
+        "左",
+        "バス停",
+        "右",
+        "カフェ"
+      ],
+      "options": [
+        "Towards the bottom",
+        "Towards the top",
+        "Straight on towards the left edge"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "Point towards the left edge. Your right hand points up to the café.",
+        "That would mean carrying straight on. Read the character next to バス停."
+      ],
+      "feedback": "左 is left. Trace the turn as a walker coming over the bridge. When you face the left edge of the map, your left hand points towards the bottom.",
+      "way": "B04-4"
+    },
+    {
+      "id": "A003",
+      "title": "Ren’s voice note",
+      "prompt": "You’re approaching the station from the market. Follow Ren’s voice note. Which route do you take?",
+      "clips": [
+        "bend-no",
+        "bend-left"
+      ],
+      "options": [
+        "Stop at the station.",
+        "Pass the station and turn left before the bridge.",
+        "Pass the station, cross the bridge and turn left."
+      ],
+      "answer": 2,
+      "hints": [
+        "Listen to the action after 駅の前を. Should you wait or keep walking?",
+        "The first turn comes after 渡って. Trace the whole crossing.",
+        ""
+      ],
+      "feedback": "通って takes you past the station. 渡って gets you across the bridge. Only then do you turn left at 左に曲がってください.",
+      "way": "B04-4"
+    },
+    {
+      "id": "A004",
+      "title": "One more stop for coffee",
+      "prompt": "Imagine your companion has time to pick up coffee after crossing. Hear the destination first. Which direction should they take?",
+      "clips": [
+        "bend-cafe"
+      ],
+      "options": [
+        "Right, towards the café",
+        "Left, towards the bus stop",
+        "Back across to the station"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "That turn would put you at the stop. What comes after カフェなら?",
+        "Listen for a direction after the pause. Does Ren mention the station?"
+      ],
+      "feedback": "カフェなら means “if it’s the café you want”. The direction is 右, right. Your bus stop is the other way.",
+      "way": "B04-4"
+    },
+    {
+      "id": "A005",
+      "title": "The word you missed",
+      "role": "Tanaka",
+      "clips": [
+        "bend-left",
+        "bend-red"
+      ],
+      "prompts": [
+        "You catch the part about the bridge but think you heard “right”. Check that one word in surprise.",
+        "Listen to Ren’s correction. Confirm both the crossing and the correct turn."
+      ],
+      "models": [
+        "bend-right",
+        "bend-check"
+      ],
+      "feedback": "Did you ask 右ですか, then change to 左ですね? Include 橋を渡って so Ren knows exactly where you’ll turn.",
+      "way": "B04-4",
+      "alternate": {
+        "clips": [
+          "bend-see",
+          "bend-no"
+        ],
+        "prompts": [
+          "Ren says you’ll see the stop. You remember getting off outside the station. Ask Ren whether you also catch the bus home there.",
+          "Ren tells you to pass the station. Check the next two actions, crossing the bridge and turning left."
+        ],
+        "models": [
+          "bend-stop",
+          "bend-check"
+        ],
+        "feedback": "Did you use 帰りも to ask about the journey home too? Repeat both parts of the new direction before ですね.",
+        "way": "B04-4"
+      }
+    },
+    {
+      "id": "A006",
+      "title": "Give directions by phone",
+      "role": "Guide",
+      "clips": [
+        "bend-right",
+        "bend-check"
+      ],
+      "prompts": [
+        "A visitor has the turn wrong. Tell them what’s on the right, then point them left.",
+        "They repeat the corrected turn. Confirm it and tell them what they’ll see."
+      ],
+      "models": [
+        "bend-red",
+        "bend-see"
+      ],
+      "feedback": "Did you put the café on the right and the turn on the left? Listen for はい and the bus stop before 見えますよ.",
+      "way": "B04-4"
+    },
+    {
+      "id": "A007",
+      "title": "A call from the bridge",
+      "role": "Walker",
+      "clips": [
+        "bend-check",
+        "bend-friend"
+      ],
+      "prompts": [
+        "Your friend explained the route earlier. Ask if you remember it correctly. Was it left after crossing?",
+        "Now confirm the crossing and left turn politely with the guide."
+      ],
+      "models": [
+        "bend-friend",
+        "bend-check"
+      ],
+      "feedback": "Use だっけ for the memory check with a friend. With the guide, did you confirm the direction with ですね?",
+      "way": "B04-4"
+    },
+    {
+      "id": "A008",
+      "title": "Where we got off",
+      "prompt": "Call Ren. Ask if the bus home also stops in front of the station.",
+      "models": [
+        "bend-stop"
+      ],
+      "feedback": "Did you use も after 帰り to ask if it’s the same place? 駅前 means in front of the station.",
+      "way": "B04-4"
+    },
+    {
+      "id": "A009",
+      "title": "Read the route back",
+      "prompt": "Tell someone to cross the bridge and turn left. Then take the visitor’s part and check the instruction politely.",
+      "models": [
+        "bend-left",
+        "bend-check"
+      ],
+      "feedback": "Did you put 橋を渡って first both times? Give the direction with 左に曲がってください and check it with 左ですね.",
+      "way": "B04-4"
+    },
+    {
+      "id": "A010",
+      "title": "One landmark in sight",
+      "prompt": "A visitor has understood the turn. Say yes and reassure them they’ll see the bus stop.",
+      "models": [
+        "bend-see"
+      ],
+      "feedback": "Name the thing that will come into view with バス停が. Did you finish with 見えますよ?",
+      "way": "B04-4"
+    }
+  ]
+}

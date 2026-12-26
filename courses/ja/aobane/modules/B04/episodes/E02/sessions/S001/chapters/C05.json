@@ -1,0 +1,942 @@
+{
+  "id": "C05",
+  "topics": [
+    "hours",
+    "minutes",
+    "transport"
+  ],
+  "way": "B04-2",
+  "title": "Half past or fifteen past",
+  "summary": "Hear the same time in two forms, then change days.",
+  "file": "05-clock.mp3",
+  "duration": 61.77,
+  "audioRevision": "0aa7db72e22b",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Tom",
+      "text": "Half comes after the hour. Look at the Saturday column. The character for half stands where you might expect to see the minutes."
+    },
+    {
+      "id": "Q002",
+      "at": 7.74,
+      "who": "Dispatcher",
+      "text": "土曜日は九時半です。",
+      "reading": "Doyōbi wa kuji han desu.",
+      "model": "grid-half",
+      "timings": {
+        "natural": [
+          [
+            80,
+            600
+          ],
+          [
+            600,
+            860
+          ],
+          [
+            920,
+            1240
+          ],
+          [
+            1240,
+            1420
+          ],
+          [
+            1420,
+            1670
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            629
+          ],
+          [
+            629,
+            954
+          ],
+          [
+            1086,
+            1370
+          ],
+          [
+            1370,
+            1604
+          ],
+          [
+            1604,
+            1980
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            750
+          ],
+          [
+            750,
+            1014
+          ],
+          [
+            1339,
+            1694
+          ],
+          [
+            1694,
+            2070
+          ],
+          [
+            2354,
+            2720
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "ど"
+        ],
+        [
+          171,
+          "よ"
+        ],
+        [
+          364,
+          "う"
+        ],
+        [
+          588,
+          "び"
+        ],
+        [
+          750,
+          "わ"
+        ],
+        [
+          1014,
+          null
+        ],
+        [
+          1339,
+          "く"
+        ],
+        [
+          1522,
+          "じ"
+        ],
+        [
+          1694,
+          "は"
+        ],
+        [
+          1826,
+          "ん"
+        ],
+        [
+          2070,
+          null
+        ],
+        [
+          2354,
+          "で"
+        ],
+        [
+          2466,
+          "す"
+        ],
+        [
+          2720,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 9.83,
+      "who": "Ellie",
+      "text": "Half an hour is thirty minutes. Listen to Haru give the same time back in full. Catch the tiny hold before the P sound in minutes."
+    },
+    {
+      "id": "Q004",
+      "at": 19.12,
+      "who": "Haru",
+      "text": "九時三十分ですね。",
+      "reading": "Kuji sanjuppun desu ne.",
+      "model": "grid-confirm",
+      "timings": {
+        "natural": [
+          [
+            80,
+            530
+          ],
+          [
+            640,
+            1240
+          ],
+          [
+            1240,
+            1420
+          ],
+          [
+            1420,
+            1600
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            643
+          ],
+          [
+            748,
+            1498
+          ],
+          [
+            1498,
+            1674
+          ],
+          [
+            1674,
+            1920
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            644
+          ],
+          [
+            727,
+            1632
+          ],
+          [
+            1726,
+            1973
+          ],
+          [
+            1973,
+            2220
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "く"
+        ],
+        [
+          221,
+          "じ"
+        ],
+        [
+          727,
+          "さ"
+        ],
+        [
+          915,
+          "ん"
+        ],
+        [
+          1079,
+          "じゅ"
+        ],
+        [
+          1209,
+          "っ"
+        ],
+        [
+          1350,
+          "ぷ"
+        ],
+        [
+          1456,
+          "ん"
+        ],
+        [
+          1726,
+          "で"
+        ],
+        [
+          1867,
+          "す"
+        ],
+        [
+          1973,
+          "ね"
+        ],
+        [
+          2220,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 21.14,
+      "who": "Tom",
+      "text": "Your turn. Confirm the Saturday time using thirty minutes."
+    },
+    {
+      "id": "Q006",
+      "at": 25.24,
+      "who": "Your turn",
+      "text": "Confirm the Saturday time in full."
+    },
+    {
+      "id": "Q007",
+      "at": 31.74,
+      "who": "Haru",
+      "text": "九時三十分ですね。",
+      "reading": "Kuji sanjuppun desu ne.",
+      "model": "grid-confirm",
+      "timings": {
+        "natural": [
+          [
+            80,
+            530
+          ],
+          [
+            640,
+            1240
+          ],
+          [
+            1240,
+            1420
+          ],
+          [
+            1420,
+            1600
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            643
+          ],
+          [
+            748,
+            1498
+          ],
+          [
+            1498,
+            1674
+          ],
+          [
+            1674,
+            1920
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            644
+          ],
+          [
+            727,
+            1632
+          ],
+          [
+            1726,
+            1973
+          ],
+          [
+            1973,
+            2220
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "く"
+        ],
+        [
+          221,
+          "じ"
+        ],
+        [
+          727,
+          "さ"
+        ],
+        [
+          915,
+          "ん"
+        ],
+        [
+          1079,
+          "じゅ"
+        ],
+        [
+          1209,
+          "っ"
+        ],
+        [
+          1350,
+          "ぷ"
+        ],
+        [
+          1456,
+          "ん"
+        ],
+        [
+          1726,
+          "で"
+        ],
+        [
+          1867,
+          "す"
+        ],
+        [
+          1973,
+          "ね"
+        ],
+        [
+          2220,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q008",
+      "at": 33.76,
+      "who": "Dispatcher",
+      "text": "はい。平日は九時十五分です。",
+      "reading": "Hai. Heijitsu wa kuji jūgofun desu.",
+      "model": "grid-yes",
+      "timings": {
+        "natural": [
+          [
+            80,
+            260
+          ],
+          [
+            850,
+            1230
+          ],
+          [
+            1230,
+            1500
+          ],
+          [
+            1620,
+            1810
+          ],
+          [
+            1810,
+            2440
+          ],
+          [
+            2440,
+            2800
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            347
+          ],
+          [
+            1007,
+            1436
+          ],
+          [
+            1436,
+            1807
+          ],
+          [
+            1923,
+            2201
+          ],
+          [
+            2201,
+            2942
+          ],
+          [
+            2942,
+            3290
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            351
+          ],
+          [
+            1107,
+            1558
+          ],
+          [
+            1558,
+            2055
+          ],
+          [
+            2246,
+            2709
+          ],
+          [
+            2912,
+            3521
+          ],
+          [
+            3521,
+            3860
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "は"
+        ],
+        [
+          170,
+          "い"
+        ],
+        [
+          351,
+          null
+        ],
+        [
+          1107,
+          "へ"
+        ],
+        [
+          1231,
+          "い"
+        ],
+        [
+          1299,
+          "じ"
+        ],
+        [
+          1479,
+          "つ"
+        ],
+        [
+          1558,
+          "わ"
+        ],
+        [
+          2055,
+          null
+        ],
+        [
+          2246,
+          "く"
+        ],
+        [
+          2450,
+          "じ"
+        ],
+        [
+          2709,
+          null
+        ],
+        [
+          2912,
+          "じゅ"
+        ],
+        [
+          3036,
+          "う"
+        ],
+        [
+          3160,
+          "ご"
+        ],
+        [
+          3273,
+          "ふ"
+        ],
+        [
+          3397,
+          "ん"
+        ],
+        [
+          3521,
+          "で"
+        ],
+        [
+          3612,
+          "す"
+        ],
+        [
+          3860,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q009",
+      "at": 36.98,
+      "who": "Ellie",
+      "text": "A weekday bus goes fifteen minutes earlier. See the difference? If you were travelling on Friday, which time would you repeat?"
+    },
+    {
+      "id": "Q010",
+      "at": 44.64,
+      "who": "Dispatcher",
+      "text": "金曜日は九時十五分です。",
+      "reading": "Kin'yōbi wa kuji jūgofun desu.",
+      "model": "grid-friday",
+      "timings": {
+        "natural": [
+          [
+            80,
+            610
+          ],
+          [
+            610,
+            860
+          ],
+          [
+            930,
+            1190
+          ],
+          [
+            1190,
+            1760
+          ],
+          [
+            1760,
+            2070
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            715
+          ],
+          [
+            715,
+            971
+          ],
+          [
+            1105,
+            1394
+          ],
+          [
+            1394,
+            2051
+          ],
+          [
+            2051,
+            2430
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            731
+          ],
+          [
+            731,
+            1073
+          ],
+          [
+            1294,
+            1669
+          ],
+          [
+            1835,
+            2508
+          ],
+          [
+            2508,
+            2850
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "き"
+        ],
+        [
+          179,
+          "ん"
+        ],
+        [
+          345,
+          "よ"
+        ],
+        [
+          477,
+          "う"
+        ],
+        [
+          610,
+          "び"
+        ],
+        [
+          731,
+          "わ"
+        ],
+        [
+          1073,
+          null
+        ],
+        [
+          1294,
+          "く"
+        ],
+        [
+          1471,
+          "じ"
+        ],
+        [
+          1669,
+          null
+        ],
+        [
+          1835,
+          "じゅ"
+        ],
+        [
+          1989,
+          "う"
+        ],
+        [
+          2144,
+          "ご"
+        ],
+        [
+          2287,
+          "ふ"
+        ],
+        [
+          2364,
+          "ん"
+        ],
+        [
+          2508,
+          "で"
+        ],
+        [
+          2596,
+          "す"
+        ],
+        [
+          2850,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q011",
+      "at": 47.13,
+      "who": "Your turn",
+      "text": "Confirm the Friday departure."
+    },
+    {
+      "id": "Q012",
+      "at": 53.63,
+      "who": "Haru",
+      "text": "九時十五分ですね。",
+      "reading": "Kuji jūgofun desu ne.",
+      "model": "grid-quarter",
+      "timings": {
+        "natural": [
+          [
+            80,
+            440
+          ],
+          [
+            440,
+            960
+          ],
+          [
+            960,
+            1160
+          ],
+          [
+            1160,
+            1340
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            546
+          ],
+          [
+            546,
+            1149
+          ],
+          [
+            1149,
+            1354
+          ],
+          [
+            1354,
+            1570
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            596
+          ],
+          [
+            596,
+            1257
+          ],
+          [
+            1257,
+            1526
+          ],
+          [
+            1526,
+            1840
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "く"
+        ],
+        [
+          215,
+          "じ"
+        ],
+        [
+          596,
+          "じゅ"
+        ],
+        [
+          708,
+          "う"
+        ],
+        [
+          831,
+          "ご"
+        ],
+        [
+          977,
+          "ふ"
+        ],
+        [
+          1078,
+          "ん"
+        ],
+        [
+          1257,
+          "で"
+        ],
+        [
+          1403,
+          "す"
+        ],
+        [
+          1526,
+          "ね"
+        ],
+        [
+          1840,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q013",
+      "at": 55.39,
+      "who": "Tom",
+      "text": "Nine fifteen. That belongs in the weekday column. Go back to Saturday before you put your ticket away."
+    }
+  ],
+  "slides": [
+    {
+      "art": "river.desk",
+      "at": 0,
+      "alt": "The dispatcher in a navy and teal jacket listens at the bus desk. His radio and timetable are on the counter."
+    },
+    {
+      "art": "river.hours",
+      "at": 7.74,
+      "alt": "ナカ駅行き. The column marked 平日 lists Monday to Friday at 9時15分. 土・日 shows 9時半."
+    },
+    {
+      "art": "river.desk",
+      "at": 44.64,
+      "alt": "The dispatcher in a navy and teal jacket listens at the bus desk. His radio and timetable are on the counter."
+    },
+    {
+      "art": "river.hours",
+      "at": 47.13,
+      "alt": "ナカ駅行き. The column marked 平日 lists Monday to Friday at 9時15分. 土・日 shows 9時半."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "05-clock-clear.mp3",
+      "duration": 65.0,
+      "audioRevision": "c691bf30b64a",
+      "at": [
+        0.16,
+        7.74,
+        10.34,
+        19.63,
+        22.17,
+        26.27,
+        32.77,
+        35.31,
+        39.22,
+        46.88,
+        49.93,
+        56.43,
+        58.62
+      ]
+    },
+    "practice": {
+      "file": "05-clock-practice.mp3",
+      "duration": 68.2,
+      "audioRevision": "d1549a41f4dd",
+      "at": [
+        0.16,
+        7.74,
+        11.18,
+        20.47,
+        23.41,
+        27.51,
+        34.01,
+        36.95,
+        41.53,
+        49.19,
+        52.76,
+        59.26,
+        61.82
+      ]
+    },
+    "guided": {
+      "file": "05-clock-guided.mp3",
+      "duration": 64.32,
+      "audioRevision": "cead38dc408b",
+      "at": [
+        0.16,
+        7.74,
+        10.34,
+        19.63,
+        22.57,
+        26.67,
+        33.17,
+        35.19,
+        39.1,
+        46.76,
+        49.25,
+        55.75,
+        57.94
+      ],
+      "takes": [
+        "clear",
+        "practice",
+        "natural",
+        "clear",
+        "natural",
+        "clear"
+      ]
+    }
+  }
+}

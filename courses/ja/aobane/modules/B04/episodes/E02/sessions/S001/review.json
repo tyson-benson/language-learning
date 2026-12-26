@@ -1,0 +1,17 @@
+[
+  {
+    "id": "R001",
+    "prompt": "At the timetable desk, ask what time the bus leaves on Saturdays.",
+    "line": 2
+  },
+  {
+    "id": "R002",
+    "prompt": "The clerk says half past nine. Confirm nine thirty using minutes.",
+    "line": 4
+  },
+  {
+    "id": "R003",
+    "prompt": "Your weekday bus leaves at a quarter past nine. Check the time politely.",
+    "line": 8
+  }
+]

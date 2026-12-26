@@ -1,0 +1,36 @@
+{
+  "id": "B04-E01-S001",
+  "kind": "sequence",
+  "title": "Which side of the river?",
+  "goal": "Locate the market and report where to catch the bus home.",
+  "topics": [
+    "directions",
+    "locations",
+    "places",
+    "particles"
+  ],
+  "way": "B04-1",
+  "audio": {
+    "id": "which-side-of-the-river",
+    "track": "core",
+    "title": "Which side of the river?",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/which-side-of-the-river/",
+    "invitation": "Which side of the river do you need for the journey back?",
+    "finish": "Read the map with a different landmark.",
+    "cast": "Ren and Haru as Tanaka",
+    "guidance": "Follow Ellie and Tom’s cues",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "river.ren"
+  }
+}

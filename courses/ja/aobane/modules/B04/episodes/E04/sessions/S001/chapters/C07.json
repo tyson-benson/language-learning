@@ -1,0 +1,825 @@
+{
+  "id": "C07",
+  "topics": [
+    "locations",
+    "questions",
+    "transport"
+  ],
+  "way": "B04-4",
+  "title": "The ride home",
+  "summary": "Check the stop, repair a mishearing and find the pole.",
+  "file": "07-turn.mp3",
+  "duration": 53.46,
+  "audioRevision": "3321f4a07c2b",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "Send the first message. Ask if you leave from the same place. Then check the word you missed."
+    },
+    {
+      "id": "Q002",
+      "at": 6.04,
+      "who": "Your turn",
+      "text": "Ask about the stop by the station."
+    },
+    {
+      "id": "Q003",
+      "at": 14.24,
+      "who": "Ren",
+      "text": "いいえ。駅の前を通ってください。",
+      "reading": "Iie. Eki no mae o tōtte kudasai.",
+      "model": "bend-no",
+      "timings": {
+        "natural": [
+          [
+            80,
+            590
+          ],
+          [
+            990,
+            1220
+          ],
+          [
+            1220,
+            1310
+          ],
+          [
+            1310,
+            1500
+          ],
+          [
+            1500,
+            1650
+          ],
+          [
+            1720,
+            2010
+          ],
+          [
+            2010,
+            2400
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            557
+          ],
+          [
+            1066,
+            1284
+          ],
+          [
+            1284,
+            1346
+          ],
+          [
+            1346,
+            1636
+          ],
+          [
+            1636,
+            1917
+          ],
+          [
+            2083,
+            2373
+          ],
+          [
+            2373,
+            2840
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            627
+          ],
+          [
+            1306,
+            1610
+          ],
+          [
+            1610,
+            1843
+          ],
+          [
+            2188,
+            2492
+          ],
+          [
+            2492,
+            2755
+          ],
+          [
+            3221,
+            3769
+          ],
+          [
+            3769,
+            4640
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "い"
+        ],
+        [
+          252,
+          "い"
+        ],
+        [
+          455,
+          "え"
+        ],
+        [
+          627,
+          null
+        ],
+        [
+          1306,
+          "え"
+        ],
+        [
+          1468,
+          "き"
+        ],
+        [
+          1610,
+          "の"
+        ],
+        [
+          1843,
+          null
+        ],
+        [
+          2188,
+          "ま"
+        ],
+        [
+          2319,
+          "え"
+        ],
+        [
+          2492,
+          "お"
+        ],
+        [
+          2755,
+          null
+        ],
+        [
+          3221,
+          "と"
+        ],
+        [
+          3313,
+          "お"
+        ],
+        [
+          3404,
+          "っ"
+        ],
+        [
+          3495,
+          "て"
+        ],
+        [
+          3769,
+          "く"
+        ],
+        [
+          4174,
+          "だ"
+        ],
+        [
+          4387,
+          "さ"
+        ],
+        [
+          4488,
+          "い"
+        ],
+        [
+          4640,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q004",
+      "at": 17.06,
+      "who": "Ren",
+      "text": "橋を渡って、左に曲がってください。",
+      "reading": "Hashi o watatte, hidari ni magatte kudasai.",
+      "model": "bend-left",
+      "timings": {
+        "natural": [
+          [
+            80,
+            300
+          ],
+          [
+            300,
+            440
+          ],
+          [
+            440,
+            1030
+          ],
+          [
+            1200,
+            1500
+          ],
+          [
+            1500,
+            1600
+          ],
+          [
+            1600,
+            2050
+          ],
+          [
+            2050,
+            2420
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            303
+          ],
+          [
+            303,
+            435
+          ],
+          [
+            435,
+            1054
+          ],
+          [
+            1247,
+            1561
+          ],
+          [
+            1561,
+            1663
+          ],
+          [
+            1663,
+            2393
+          ],
+          [
+            2393,
+            2860
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            353
+          ],
+          [
+            353,
+            635
+          ],
+          [
+            908,
+            1564
+          ],
+          [
+            1998,
+            2321
+          ],
+          [
+            2321,
+            2634
+          ],
+          [
+            2987,
+            3704
+          ],
+          [
+            3906,
+            4340
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "は"
+        ],
+        [
+          191,
+          "し"
+        ],
+        [
+          353,
+          "お"
+        ],
+        [
+          635,
+          null
+        ],
+        [
+          908,
+          "わ"
+        ],
+        [
+          1089,
+          "た"
+        ],
+        [
+          1201,
+          "っ"
+        ],
+        [
+          1413,
+          "て"
+        ],
+        [
+          1564,
+          null
+        ],
+        [
+          1998,
+          "ひ"
+        ],
+        [
+          2129,
+          "だ"
+        ],
+        [
+          2170,
+          "り"
+        ],
+        [
+          2321,
+          "に"
+        ],
+        [
+          2634,
+          null
+        ],
+        [
+          2987,
+          "ま"
+        ],
+        [
+          3078,
+          "が"
+        ],
+        [
+          3209,
+          "っ"
+        ],
+        [
+          3543,
+          "て"
+        ],
+        [
+          3704,
+          null
+        ],
+        [
+          3906,
+          "く"
+        ],
+        [
+          4017,
+          "だ"
+        ],
+        [
+          4138,
+          "さ"
+        ],
+        [
+          4209,
+          "い"
+        ],
+        [
+          4340,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 19.9,
+      "who": "Your turn",
+      "text": "You thought you heard right. Ask."
+    },
+    {
+      "id": "Q006",
+      "at": 28.1,
+      "who": "Ren",
+      "text": "右はカフェです。左ですよ。",
+      "reading": "Migi wa kafe desu. Hidari desu yo.",
+      "model": "bend-red",
+      "timings": {
+        "natural": [
+          [
+            80,
+            370
+          ],
+          [
+            370,
+            530
+          ],
+          [
+            530,
+            740
+          ],
+          [
+            740,
+            1130
+          ],
+          [
+            1650,
+            1910
+          ],
+          [
+            1910,
+            2110
+          ],
+          [
+            2110,
+            2300
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            418
+          ],
+          [
+            418,
+            616
+          ],
+          [
+            616,
+            849
+          ],
+          [
+            849,
+            1291
+          ],
+          [
+            1920,
+            2246
+          ],
+          [
+            2246,
+            2455
+          ],
+          [
+            2455,
+            2700
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            405
+          ],
+          [
+            405,
+            667
+          ],
+          [
+            845,
+            1033
+          ],
+          [
+            1033,
+            1431
+          ],
+          [
+            2028,
+            2521
+          ],
+          [
+            2751,
+            2971
+          ],
+          [
+            2971,
+            3170
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "み"
+        ],
+        [
+          269,
+          "ぎ"
+        ],
+        [
+          405,
+          "わ"
+        ],
+        [
+          667,
+          null
+        ],
+        [
+          845,
+          "か"
+        ],
+        [
+          928,
+          "ふぇ"
+        ],
+        [
+          1033,
+          "で"
+        ],
+        [
+          1159,
+          "す"
+        ],
+        [
+          1431,
+          null
+        ],
+        [
+          2028,
+          "ひ"
+        ],
+        [
+          2154,
+          "だ"
+        ],
+        [
+          2353,
+          "り"
+        ],
+        [
+          2521,
+          null
+        ],
+        [
+          2751,
+          "で"
+        ],
+        [
+          2824,
+          "す"
+        ],
+        [
+          2971,
+          "よ"
+        ],
+        [
+          3170,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q007",
+      "at": 30.82,
+      "who": "Your turn",
+      "text": "Confirm the corrected direction."
+    },
+    {
+      "id": "Q008",
+      "at": 39.02,
+      "who": "Ren",
+      "text": "はい。バス停が見えますよ。",
+      "reading": "Hai. Basutei ga miemasu yo.",
+      "model": "bend-see",
+      "timings": {
+        "natural": [
+          [
+            80,
+            400
+          ],
+          [
+            750,
+            1100
+          ],
+          [
+            1100,
+            1210
+          ],
+          [
+            1210,
+            1530
+          ],
+          [
+            1530,
+            1740
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            383
+          ],
+          [
+            767,
+            1201
+          ],
+          [
+            1201,
+            1383
+          ],
+          [
+            1534,
+            1918
+          ],
+          [
+            1918,
+            2110
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            432
+          ],
+          [
+            877,
+            1381
+          ],
+          [
+            1381,
+            1627
+          ],
+          [
+            1744,
+            2213
+          ],
+          [
+            2213,
+            2400
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "は"
+        ],
+        [
+          267,
+          "い"
+        ],
+        [
+          432,
+          null
+        ],
+        [
+          877,
+          "ば"
+        ],
+        [
+          971,
+          "す"
+        ],
+        [
+          1146,
+          "て"
+        ],
+        [
+          1287,
+          "い"
+        ],
+        [
+          1381,
+          "が"
+        ],
+        [
+          1627,
+          null
+        ],
+        [
+          1744,
+          "み"
+        ],
+        [
+          1838,
+          "え"
+        ],
+        [
+          1966,
+          "ま"
+        ],
+        [
+          2084,
+          "す"
+        ],
+        [
+          2213,
+          "よ"
+        ],
+        [
+          2400,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q009",
+      "at": 41.18,
+      "who": "Tom",
+      "text": "The blue stop sign is right there. You get on, strawberries and all."
+    },
+    {
+      "id": "Q010",
+      "at": 45.65,
+      "who": "Ellie",
+      "text": "What happens when the directions come over a loudspeaker and you can’t ask Ren? One last listen, then we’ll try that on a train."
+    }
+  ],
+  "slides": [
+    {
+      "art": "river.cross",
+      "at": 0,
+      "alt": "View across a wooden bridge. A round blue stop sign stands on the left and a red-roofed café on the right."
+    },
+    {
+      "art": "river.map",
+      "at": 6.04,
+      "alt": "On the lake map the market is to the right of Naka Station. A café and a bus stop stand across the bridge on opposite sides of the path."
+    },
+    {
+      "art": "river.cross",
+      "at": 17.06,
+      "alt": "View across a wooden bridge. A round blue stop sign stands on the left and a red-roofed café on the right."
+    },
+    {
+      "art": "river.route",
+      "at": 28.1,
+      "alt": "The red line runs left across the map, past the station and over the bridge, then down to the stop. The turn towards the café is marked 右."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "07-turn-clear.mp3",
+      "duration": 55.91,
+      "audioRevision": "8bf69cc87ddf",
+      "at": [
+        0.16,
+        6.04,
+        14.24,
+        17.7,
+        21.18,
+        29.38,
+        32.7,
+        40.9,
+        43.63,
+        48.1
+      ]
+    },
+    "practice": {
+      "file": "07-turn-practice.mp3",
+      "duration": 60.35,
+      "audioRevision": "f367717984df",
+      "at": [
+        0.16,
+        6.04,
+        14.24,
+        19.6,
+        24.66,
+        32.86,
+        36.75,
+        44.95,
+        48.07,
+        52.54
+      ]
+    },
+    "guided": {
+      "file": "07-turn-guided.mp3",
+      "duration": 53.46,
+      "audioRevision": "3321f4a07c2b",
+      "at": [
+        0.16,
+        6.04,
+        14.24,
+        17.06,
+        19.9,
+        28.1,
+        30.82,
+        39.02,
+        41.18,
+        45.65
+      ],
+      "takes": [
+        "natural",
+        "natural",
+        "natural",
+        "natural"
+      ]
+    }
+  }
+}

@@ -67,9 +67,9 @@ Record the sheet, cast keys and any wardrobe change in the episode handoff. Reco
 
 | Character | Key | Story | Art basis | Continuity |
 | --- | --- | --- | --- | --- |
-| Ren | `ren` | B01 · B03 · LB01 | Scene | Keep the tousled black hair, teal tie, wing pin and navy uniform at [breakfast](../../../web/courses/ja/aobane/lessons/sweet-or-savoury/ren.webp). See sheet 13 for his off-duty look. |
-| Emi | `emi` | B01 · B03 | Scene | The café owner has a chestnut bob, gold studs and a yellow cardigan. She already knows Ren at the station. At [the café](../../../web/courses/ja/aobane/lessons/what-is-on-today/welcome.webp), add a moss-green apron over the cardigan and cream blouse. Leave her bag off. |
-| Haru | `haru` | B01 · B03 · B05 | Scene | In B03 he voices Tanaka’s lines while Ren speaks as himself. The radio producer carries a microphone and wears round glasses. His later lost bag has a red strap. |
+| Ren | `ren` | B01 · B03 · B04 · LB01 | Scene | Keep the tousled black hair, teal tie, wing pin and navy uniform at [breakfast](../../../web/courses/ja/aobane/lessons/sweet-or-savoury/ren.webp). At [the desk](../../../web/courses/ja/aobane/lessons/which-side-of-the-river/ren.webp), keep the uniform and add the map and red pencil. See sheet 13 for his off-duty look. |
+| Emi | `emi` | B01 · B03 · B04 | Scene | The café owner has a chestnut bob, gold studs and a yellow cardigan. She already knows Ren at the station. At [the café](../../../web/courses/ja/aobane/lessons/what-is-on-today/welcome.webp), add a moss-green apron over the cardigan and cream blouse. Leave her bag off. On [the train](../../../web/courses/ja/aobane/lessons/a-train-to-the-coast/coast.webp) she plays a new companion without the work apron. |
+| Haru | `haru` | B01 · B03 · B04 · B05 | Scene | In B03 and B04 he voices Tanaka’s lines while Ren speaks as himself. The radio producer carries a microphone and wears round glasses. His later lost bag has a red strap. |
 
 ### 03 · Two bus doors
 
@@ -79,7 +79,7 @@ Record the sheet, cast keys and any wardrobe change in the episode handoff. Reco
 | --- | --- | --- | --- | --- |
 | Bus driver | `driver` | B01-E04 | Scene | The silver-haired driver grips the rail with his right glove and redirects the traveller with his open left palm. Keep the striped tie and winged cap. |
 | Second driver | `second-driver` | B01-E03 · E04 | Proposal | He confirms the route. A squarer jaw and silver glasses distinguish him from the older driver in future shots. |
-| Dispatcher | `dispatcher` | B01-E05 · A07 | Proposal | A radio and clipboard identify the dispatcher. The two practice destinations belong to a rehearsal. |
+| Dispatcher | `dispatcher` | B01-E05 · B04-E02 · A07 | Scene | At [the timetable desk](../../../web/courses/ja/aobane/lessons/the-weekend-column/desk.webp), keep the greying hair, navy jacket with teal stripe, radio and clipboard. The two practice destinations belong to a rehearsal. |
 
 ### 04 · Arrivals
 
@@ -87,7 +87,7 @@ Record the sheet, cast keys and any wardrobe change in the episode handoff. Reco
 
 | Character | Key | Story | Art basis | Continuity |
 | --- | --- | --- | --- | --- |
-| Station announcer | `announcer` | I05 | Proposal | The train disruption reaches travellers over the PA. A teal scarf and headset distinguish the announcer. |
+| Station announcer | `announcer` | B04-E05 · I05 | Proposal | Voice only in the Sakai rehearsal. The train disruption reaches travellers over the PA. A teal scarf and headset distinguish the announcer. |
 | Gate attendant | `attendant` | B03 · I05 | Scene | Plays the [platform cashier](../../../web/courses/ja/aobane/lessons/lunch-on-the-platform/kiosk.webp) in B03-E05 with a green cap and apron over a cream shirt. The traveller later asks for clarification at the gate. The green cap and ticket punch identify the railway role. |
 | Guesthouse host | `guesthouse-host` | B02-E01–E04 | Scene | [Guesthouse counter](../../../web/courses/ja/aobane/lessons/whose-booking/host.webp) · Pearls and indigo kimono. Flower tag left, mountain right. Chieko approved 26 December 2026. Both keys remain on the counter through E01. Tanaka keeps the mountain key to room 203 after [the handoff](../B02.md). |
 

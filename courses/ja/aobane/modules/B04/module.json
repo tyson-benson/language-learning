@@ -1,0 +1,13 @@
+{
+  "id": "B04",
+  "theme": "Getting around",
+  "targetMinutes": 1200,
+  "checkpoint": "B04-E05",
+  "episodes": [
+    "B04-E01",
+    "B04-E02",
+    "B04-E03",
+    "B04-E04",
+    "B04-E05"
+  ]
+}

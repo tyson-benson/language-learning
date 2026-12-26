@@ -159,143 +159,292 @@ const badge = new Map<string, [Skill, string]>([
   ['A014', ['recall','recall how to ask which person is Ren']],
   ['A015', ['recall','recall how to introduce Ren to an interviewer']]
 ])
-const routes = new Map<string, [Skill, string]>([
-  ['A001', ['read','match the name on a route card to the bus for Sakuradai']],
-  ['A002', ['read','find Hoshikawa on a board of bus destinations']],
-  ['A003', ['listen','tell when a dispatcher directs me to a different bus for Hoshikawa']],
-  ['A004', ['listen','recognise confirmation that the bus goes to Sakuradai']],
-  ['A005', ['speak','ask about Sakuradai and thank the person who confirms the route']],
-  ['A006', ['speak','ask to hear a direction again and check the next bus for Hoshikawa']],
-  ['A007', ['speak','ask about the same route casually with family and politely with a driver']],
-  ['A008', ['recall','recall how to ask if a bus goes to Hoshikawa']],
-  ['A009', ['recall','recall how to ask for a repeat and check another bus for Sakuradai']],
-  ['A010', ['recall','recall how to get a driver’s attention, check the Aobane bus and say thanks']]
-])
-const checkIn = new Map<string, [Skill, string]>([
-  ['A001', ['read','find Tanaka on a guest register with two similar surnames']],
-  ['A002', ['read','match the kana label for Tanabe to the name on a booking']],
-  ['A003', ['listen','hear when a host checks the wrong surname']],
-  ['A004', ['listen','recognise a request to repeat my name at check-in']],
-  ['A005', ['speak','respond to a guesthouse host’s name check as Tanaka']],
-  ['A006', ['speak','check in as Tanabe and confirm the booking name']],
-  ['A007', ['speak','introduce myself formally at a hotel and confirm my surname']],
-  ['A008', ['recall','recall a two-sentence introduction for a guesthouse booking']],
-  ['A009', ['recall','recall how to correct Tanabe to Tanaka politely']],
-  ['A010', ['recall','repeat my surname slowly and confirm it when the host reads it back']]
-])
-const keys = new Map<string, [Skill, string]>([
-  ['A001', ['read','match a key tag to Tanabe’s written surname']],
-  ['A002', ['read','recognise the words for “my key” in a caption']],
-  ['A003', ['listen','identify whose key the host means when she says それ']],
-  ['A004', ['listen','act on a host’s confirmation as she points to a key']],
-  ['A005', ['speak','check which key to take after the host corrects me']],
-  ['A006', ['speak','ask about keys near me and across the room']],
-  ['A007', ['speak','change how I ask about a key with a roommate and a host']],
-  ['A008', ['recall','recall how to ask politely if the key beside me is mine']],
-  ['A009', ['recall','ask from memory if a distant key belongs to Tanabe']],
-  ['A010', ['recall','check the mountain key and thank the host from memory']]
-])
-const room = new Map<string, [Skill, string]>([
-  ['A001', ['read','find the second floor on a Japanese guesthouse directory']],
-  ['A002', ['read','match 二〇三号室 on a room list to door 203']],
-  ['A003', ['listen','tell when I have heard only the floor of my room']],
-  ['A004', ['listen','pick out room 205 when another guest gets their assignment']],
-  ['A005', ['speak','ask separately about my floor and my room number']],
-  ['A006', ['speak','confirm the floor and room together before leaving reception']],
-  ['A007', ['speak','check my room details with a friend and a receptionist']],
-  ['A008', ['recall','ask from memory which floor my room is on']],
-  ['A009', ['recall','ask for the room number when I already know the floor']],
-  ['A010', ['recall','recall how to check room 203 on the second floor politely']]
-])
-const bath = new Map<string, [Skill, string]>([
-  ['A001', ['read','distinguish the entrance and exit signs on a plan']],
-  ['A002', ['read','pick out the bath and dining room signs by the stairs']],
-  ['A003', ['listen','use a spoken direction to find the bath on a plan']],
-  ['A004', ['listen','direct another guest to the dining room after hearing the host']],
-  ['A005', ['speak','check the stairs on a plan by pointing and asking in Japanese']],
-  ['A006', ['speak','confirm the floor of the bath and respond to a landmark']],
-  ['A007', ['speak','ask a friend and a member of staff where to find the bath']],
-  ['A008', ['recall','recall a polite way to get the host’s attention and ask about the bath']],
-  ['A009', ['recall','check the stairs and first floor from memory']],
-  ['A010', ['recall','recall both a short and a polite question about the bath']]
-])
-const hostel = new Map<string, [Skill, string]>([
-  ['A001', ['read','use a new guest card to choose the matching hostel booking']],
-  ['A002', ['read','read the room number on a key marked 三〇一']],
-  ['A003', ['listen','catch a key mismatch and find the correct room on the right']],
-  ['A004', ['listen','follow the clerk’s directions upstairs and to the left']],
-  ['A005', ['speak','check in under a guest card name and flag a misplaced key']],
-  ['A006', ['speak','check the replacement key for 205 and thank the clerk after directions']],
-  ['A007', ['speak','point out a key mix-up to a friend and a hostel clerk']],
-  ['A008', ['recall','recall how to check in as Yamamoto']],
-  ['A009', ['recall','explain a wrong key for 301 and confirm 205 from memory']],
-  ['A010', ['recall','recall how to confirm the room on the right and thank the clerk']]
-])
-const specials = new Map<string, [Skill, string]>([
-  ['A001', ['read','match a picture of a rice ball to おにぎり']],
-  ['A002', ['read','find the price of toast with jam on a handwritten menu']],
-  ['A003', ['listen','pick out the second special when Emi lists two breakfast dishes']],
-  ['A004', ['listen','hear when the café will start serving rice balls']],
-  ['A005', ['speak','take part in a café exchange about the specials and rice balls']],
-  ['A006', ['speak','tell a customer when rice balls are available on two different visits']],
-  ['A007', ['speak','ask a friend and a café owner about the same food']],
-  ['A008', ['recall','recall how to ask about today’s specials without naming a dish']],
-  ['A009', ['recall','recall a polite and a casual way to ask about rice balls']],
-  ['A010', ['recall','tell a customer from memory that rice balls are available from lunchtime']]
-])
-const coffees = new Map<string, [Skill, string]>([
-  ['A001', ['read','spot both long vowel marks in コーヒー']],
-  ['A002', ['read','read a ticket for one cup of tea']],
-  ['A003', ['listen','hear that a café serves coffee as well as tea']],
-  ['A004', ['listen','pick out the drink, size and number of cups for another table']],
-  ['A005', ['speak','order two coffees after hearing the choices']],
-  ['A006', ['speak','offer two sizes and check a customer’s coffee order']],
-  ['A007', ['speak','ask a friend and a café server for two cups of coffee']],
-  ['A008', ['recall','recall how to ask whether the café has tea']],
-  ['A009', ['recall','order two small coffees from memory']],
-  ['A010', ['recall','recall the counters for one large tea and two small coffees']]
-])
-const fillings = new Map<string, [Skill, string]>([
-  ['A001', ['read','tell the strawberry and egg labels apart']],
-  ['A002', ['read','pick out a savoury taste on a kitchen label']],
-  ['A003', ['listen','choose a sandwich after hearing which fruit Ren likes']],
-  ['A004', ['listen','recognise a change from a sweet to a savoury preference']],
-  ['A005', ['speak','discuss a breakfast preference and a choice of filling']],
-  ['A006', ['speak','agree about sweet food and respond to a breakfast suggestion']],
-  ['A007', ['speak','tell a close friend and a new companion that I like sweet things']],
-  ['A008', ['recall','recall how to share a preference and ask about Ren’s in return']],
-  ['A009', ['recall','explain from memory why I chose the strawberry filling']],
-  ['A010', ['recall','recall how to suggest that we both have fruit sandwiches']]
-])
-const toast = new Map<string, [Skill, string]>([
-  ['A001', ['read','identify which breakfast is still available beside a sold-out sign']],
-  ['A002', ['read','work out the cost of two breakfasts from a counter slip']],
-  ['A003', ['listen','hear which alternative Emi offers when a sandwich sells out']],
-  ['A004', ['listen','recognise that only one sandwich is left']],
-  ['A005', ['speak','adjust my sandwich order when Emi cannot supply two']],
-  ['A006', ['speak','order one toast and check the total including both coffees']],
-  ['A007', ['speak','point to the replacement I want and ask a friend and a café owner for one']],
-  ['A008', ['recall','recall how to ask politely for two fruit sandwiches']],
-  ['A009', ['recall','recall how to point to a replacement and ask for one']],
-  ['A010', ['recall','recall how to check a bill of 900 yen']]
-])
-const kiosk = new Map<string, [Skill, string]>([
-  ['A001', ['read','read a sold-out sign beside the boxed lunches at a station kiosk']],
-  ['A002', ['read','use a price list to buy tea and a snack with 550 yen']],
-  ['A003', ['listen','match another passenger’s spoken order to the right bag and payment']],
-  ['A004', ['listen','choose the coins to pay a kiosk total I hear']],
-  ['A005', ['speak','respond to a kiosk cashier and stay within a lunch budget']],
-  ['A006', ['speak','add a tea and check the total for three items']],
-  ['A007', ['speak','check a shared bill with a friend and a cashier']],
-  ['A008', ['recall','recall how to switch from a boxed lunch to two rice balls']],
-  ['A009', ['recall','add one tea and confirm a total of 800 yen from memory']],
-  ['A010', ['recall','recall how to check the price of a smaller lunch order']]
-])
+
+// The ten-activity sessions share these permanent IDs. Keep the mapping
+// independent of activity order so inserting a new task cannot shift a rating.
+type Pair = [string, string]
+type Triple = [string, string, string]
+function sequence(read: Pair, listen: Pair, speak: Triple, recall: Triple) {
+  return new Map<string, [Skill, string]>([
+    ['A001',['read',read[0]]], ['A002',['read',read[1]]],
+    ['A003',['listen',listen[0]]], ['A004',['listen',listen[1]]],
+    ['A005',['speak',speak[0]]], ['A006',['speak',speak[1]]], ['A007',['speak',speak[2]]],
+    ['A008',['recall',recall[0]]], ['A009',['recall',recall[1]]], ['A010',['recall',recall[2]]]
+  ])
+}
+const routes = sequence(
+  [
+    'match the name on a route card to the bus for Sakuradai',
+    'find Hoshikawa on a board of bus destinations'
+  ],
+  [
+    'tell when a dispatcher directs me to a different bus for Hoshikawa',
+    'recognise confirmation that the bus goes to Sakuradai'
+  ],
+  [
+    'ask about Sakuradai and thank the person who confirms the route',
+    'ask to hear a direction again and check the next bus for Hoshikawa',
+    'ask about the same route casually with family and politely with a driver'
+  ],
+  [
+    'recall how to ask if a bus goes to Hoshikawa',
+    'recall how to ask for a repeat and check another bus for Sakuradai',
+    'recall how to get a driver’s attention, check the Aobane bus and say thanks'
+  ]
+)
+const checkIn = sequence(
+  [
+    'find Tanaka on a guest list',
+    'match the kana label for Tanabe to the name on a booking'
+  ],
+  ['hear when a host checks the wrong surname', 'hear a request to repeat my name'],
+  [
+    'answer a name check as Tanaka',
+    'check in and confirm my name as Tanabe',
+    'introduce myself formally at a hotel and confirm my surname'
+  ],
+  [
+    'introduce myself to claim a booking',
+    'recall how to correct Tanabe to Tanaka politely',
+    'repeat and confirm my surname'
+  ]
+)
+const keys = sequence(
+  ['match a key tag to Tanabe’s written surname', 'recognise the words for “my key” in a caption'],
+  [
+    'tell whose key the host means by それ',
+    'follow a host’s cue to take a key'
+  ],
+  [
+    'check my key after a correction',
+    'ask about keys near me and across the room',
+    'ask a roommate and a host about a key'
+  ],
+  [
+    'ask if a nearby key is mine',
+    'ask if a distant key is Tanabe’s',
+    'check the mountain key and say thanks'
+  ]
+)
+const room = sequence(
+  [
+    'find the second floor on a directory',
+    'match 二〇三号室 to door 203'
+  ],
+  [
+    'tell when I hear only a floor number',
+    'hear another guest’s room number, 205'
+  ],
+  [
+    'ask separately about my floor and my room number',
+    'confirm my floor and room together',
+    'check my room with a friend and a clerk'
+  ],
+  [
+    'ask from memory which floor my room is on',
+    'ask which room on my floor is mine',
+    'recall how to check room 203 on the second floor politely'
+  ]
+)
+const bath = sequence(
+  [
+    'read entrance and exit signs',
+    'read bath and dining room signs'
+  ],
+  [
+    'follow directions to the bath',
+    'direct another guest to the dining room after hearing the host'
+  ],
+  [
+    'point out the stairs on a plan',
+    'check which floor the bath is on',
+    'ask a friend and a host where the bath is'
+  ],
+  [
+    'ask a host where the bath is',
+    'check the stairs and first floor from memory',
+    'ask about the bath casually and politely'
+  ]
+)
+const hostel = sequence(
+  [
+    'match a guest card to a hostel booking',
+    'read 三〇一 on a key'
+  ],
+  [
+    'catch a key mismatch and find the correct room on the right',
+    'follow directions upstairs and left'
+  ],
+  [
+    'check in and flag a wrong key',
+    'check the key to 205 and say thanks',
+    'point out a key mix-up to a friend and a hostel clerk'
+  ],
+  [
+    'recall how to check in as Yamamoto',
+    'correct room 301 to 205',
+    'confirm the room on the right and say thanks'
+  ]
+)
+const specials = sequence(
+  [
+    'match a picture of a rice ball to おにぎり',
+    'find the price of jam toast'
+  ],
+  [
+    'pick out Emi’s second special',
+    'hear when rice balls are available'
+  ],
+  [
+    'ask about specials and rice balls',
+    'explain when rice balls are available',
+    'ask a friend and a server about food'
+  ],
+  [
+    'ask about today’s specials',
+    'ask about rice balls two ways',
+    'say rice balls are available from lunch'
+  ]
+)
+const coffees = sequence(
+  ['spot both long vowels in コーヒー', 'read a ticket for one tea'],
+  [
+    'hear that a café serves coffee as well as tea',
+    'hear the drink, size and cup count'
+  ],
+  [
+    'order coffee for two',
+    'offer two sizes and check a coffee order',
+    'ask a friend and a server for two coffees'
+  ],
+  [
+    'ask if tea is available',
+    'order two small coffees from memory',
+    'count one large tea and two small coffees'
+  ]
+)
+const fillings = sequence(
+  ['read strawberry and egg labels', 'find a savoury food label'],
+  [
+    'choose a sandwich after hearing which fruit Ren likes',
+    'recognise a change from a sweet to a savoury preference'
+  ],
+  [
+    'discuss a breakfast preference and a choice of filling',
+    'agree on a sweet breakfast',
+    'tell a close friend and a new companion that I like sweet things'
+  ],
+  [
+    'recall how to share a preference and ask about Ren’s in return',
+    'explain from memory why I chose the strawberry filling',
+    'suggest fruit sandwiches for two'
+  ]
+)
+const toast = sequence(
+  [
+    'read a sold-out sign at breakfast',
+    'total two breakfasts from a slip'
+  ],
+  [
+    'hear Emi offer a replacement',
+    'recognise that only one sandwich is left'
+  ],
+  [
+    'change a sandwich order',
+    'order toast and check the full bill',
+    'ask a friend and a server for a replacement'
+  ],
+  [
+    'recall how to ask politely for two fruit sandwiches',
+    'recall how to point to a replacement and ask for one',
+    'recall how to check a bill of 900 yen'
+  ]
+)
+const kiosk = sequence(
+  [
+    'read a sold-out sign at a kiosk',
+    'plan lunch for 550 yen'
+  ],
+  [
+    'match another passenger’s spoken order to the right bag and payment',
+    'choose coins for a spoken total'
+  ],
+  [
+    'order lunch within a budget',
+    'add tea and check a three-item order',
+    'check a shared bill with a friend and a cashier'
+  ],
+  [
+    'switch to two rice balls',
+    'add tea and confirm 800 yen',
+    'recall how to check the price of a smaller lunch order'
+  ]
+)
+const lake = sequence(
+  ['find Naka Station in katakana', 'read arrows for the bridge and market'],
+  ['place the market to the right of the station', 'locate a stop across the river'],
+  [
+    'ask Ren about the market and return stop',
+    'give both left and right directions',
+    'point out a stop to a friend and a guide'
+  ],
+  [
+    'ask where the market is',
+    'say the bus stop is across the river',
+    'say there’s a stop near the bridge'
+  ]
+)
+const weekend = sequence(
+  ['find Saturday on a timetable', 'read the weekend departure'],
+  ['match half past nine to 9時30分', 'spot a missed Friday bus'],
+  [
+    'ask about Saturday and confirm a departure',
+    'ask which day and give the weekday time',
+    'ask a clerk and a friend about Saturday'
+  ],
+  ['ask when the Naka bus runs', 'check the nine thirty departure', 'confirm a quarter past nine']
+)
+const outing = sequence(
+  ['trace a walk from station to market', 'read two walking times'],
+  ['hear where a bus ride ends', 'hear when someone plans to walk from the inn'],
+  [
+    'explain a route or a change of plan',
+    'compare two walks aloud',
+    'explain a bus ride to a guide and a friend'
+  ],
+  ['ask how to reach the market', 'describe a bus ride and a walk', 'say I’ll walk from the inn']
+)
+const bridge = sequence(
+  ['find the return stop on a plan', 'trace a left turn facing west'],
+  ['follow a voice note across a bridge', 'hear which turn leads to the café'],
+  [
+    'check and correct a turn',
+    'guide a visitor past a wrong turn',
+    'check a turn with a guide and a friend'
+  ],
+  [
+    'ask about the stop outside the station',
+    'give and check a left turn',
+    'say a bus stop will come into view'
+  ]
+)
+const coast = sequence(
+  ['find the taxi exit', 'read a departure and plan a meeting'],
+  ['recognise Sakai in an announcement', 'hear when to leave the coast'],
+  [
+    'check the exit and departure time',
+    'agree on a meeting before the bus leaves',
+    'suggest a meeting casually and politely'
+  ],
+  ['correct west to east', 'suggest meeting at the east exit', 'check a departure from the coast at four thirty']
+)
 const sequences = new Map([
   ['B01-E01-S009',badge],['B01-E05-S001',routes],['B02-E01-S001',checkIn],
   ['B02-E02-S001',keys],['B02-E03-S001',room],['B02-E04-S001',bath],['B02-E05-S001',hostel],
   ['B03-E01-S001',specials],['B03-E02-S001',coffees],
-  ['B03-E03-S001',fillings],['B03-E04-S001',toast],['B03-E05-S001',kiosk]
+  ['B03-E03-S001',fillings],['B03-E04-S001',toast],['B03-E05-S001',kiosk],
+  ['B04-E01-S001',lake],['B04-E02-S001',weekend],['B04-E03-S001',outing],
+  ['B04-E04-S001',bridge],['B04-E05-S001',coast]
 ])
 
 function prompt(event: Extract<LearningEvent, {type:'attempt'}>, vowels: Set<string>): [Skill, string] | undefined {

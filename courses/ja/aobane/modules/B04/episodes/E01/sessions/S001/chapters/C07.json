@@ -1,0 +1,599 @@
+{
+  "id": "C07",
+  "topics": [
+    "locations",
+    "places",
+    "particles"
+  ],
+  "way": "B04-1",
+  "title": "Your two marks",
+  "summary": "Ask about the market, follow the reply and report your find.",
+  "file": "07-turn.mp3",
+  "duration": 51.41,
+  "audioRevision": "ff761bfa4773",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Tom",
+      "text": "Take the pencil again. Ask about the market, then the stop for the trip back. Finish by telling Ren what’s near the bridge."
+    },
+    {
+      "id": "Q002",
+      "at": 7.55,
+      "who": "Ren",
+      "text": "これ、湖の地図です。",
+      "reading": "Kore, mizūmi no chizu desu.",
+      "model": "bank-sketch",
+      "timings": {
+        "natural": [
+          [
+            80,
+            510
+          ],
+          [
+            690,
+            1100
+          ],
+          [
+            1100,
+            1320
+          ],
+          [
+            1320,
+            1600
+          ],
+          [
+            1600,
+            1950
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            536
+          ],
+          [
+            810,
+            1254
+          ],
+          [
+            1254,
+            1573
+          ],
+          [
+            1573,
+            1813
+          ],
+          [
+            1813,
+            2280
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            545
+          ],
+          [
+            929,
+            1566
+          ],
+          [
+            1566,
+            1930
+          ],
+          [
+            2202,
+            2536
+          ],
+          [
+            2536,
+            2910
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "こ"
+        ],
+        [
+          201,
+          "れ"
+        ],
+        [
+          545,
+          null
+        ],
+        [
+          929,
+          "み"
+        ],
+        [
+          1020,
+          "ず"
+        ],
+        [
+          1192,
+          "う"
+        ],
+        [
+          1323,
+          "み"
+        ],
+        [
+          1566,
+          "の"
+        ],
+        [
+          1930,
+          null
+        ],
+        [
+          2202,
+          "ち"
+        ],
+        [
+          2364,
+          "ず"
+        ],
+        [
+          2536,
+          "で"
+        ],
+        [
+          2688,
+          "す"
+        ],
+        [
+          2910,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 9.92,
+      "who": "Your turn",
+      "text": "Ask where the market is."
+    },
+    {
+      "id": "Q004",
+      "at": 18.12,
+      "who": "Ren",
+      "text": "駅の右にあります。",
+      "reading": "Eki no migi ni arimasu.",
+      "model": "bank-station",
+      "timings": {
+        "natural": [
+          [
+            80,
+            340
+          ],
+          [
+            340,
+            440
+          ],
+          [
+            440,
+            630
+          ],
+          [
+            630,
+            760
+          ],
+          [
+            760,
+            1380
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            362
+          ],
+          [
+            362,
+            452
+          ],
+          [
+            452,
+            674
+          ],
+          [
+            674,
+            1016
+          ],
+          [
+            1217,
+            1760
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            423
+          ],
+          [
+            423,
+            686
+          ],
+          [
+            857,
+            1241
+          ],
+          [
+            1241,
+            1513
+          ],
+          [
+            1695,
+            2270
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "え"
+        ],
+        [
+          252,
+          "き"
+        ],
+        [
+          423,
+          "の"
+        ],
+        [
+          686,
+          null
+        ],
+        [
+          857,
+          "み"
+        ],
+        [
+          1059,
+          "ぎ"
+        ],
+        [
+          1241,
+          "に"
+        ],
+        [
+          1513,
+          null
+        ],
+        [
+          1695,
+          "あ"
+        ],
+        [
+          1816,
+          "り"
+        ],
+        [
+          1917,
+          "ま"
+        ],
+        [
+          2028,
+          "す"
+        ],
+        [
+          2270,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 19.92,
+      "who": "Your turn",
+      "text": "Ask about the stop for the return trip."
+    },
+    {
+      "id": "Q006",
+      "at": 28.12,
+      "who": "Ren",
+      "text": "川の向こうです。",
+      "reading": "Kawa no mukō desu.",
+      "model": "bank-across",
+      "timings": {
+        "natural": [
+          [
+            80,
+            300
+          ],
+          [
+            300,
+            400
+          ],
+          [
+            400,
+            790
+          ],
+          [
+            790,
+            1120
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            335
+          ],
+          [
+            335,
+            682
+          ],
+          [
+            825,
+            1213
+          ],
+          [
+            1213,
+            1550
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            383
+          ],
+          [
+            383,
+            687
+          ],
+          [
+            875,
+            1283
+          ],
+          [
+            1283,
+            1670
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "か"
+        ],
+        [
+          185,
+          "わ"
+        ],
+        [
+          383,
+          "の"
+        ],
+        [
+          687,
+          null
+        ],
+        [
+          875,
+          "む"
+        ],
+        [
+          1042,
+          "こ"
+        ],
+        [
+          1157,
+          "う"
+        ],
+        [
+          1283,
+          "で"
+        ],
+        [
+          1440,
+          "す"
+        ],
+        [
+          1670,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q007",
+      "at": 29.66,
+      "who": "Your turn",
+      "text": "Tell Ren what you found near the bridge."
+    },
+    {
+      "id": "Q008",
+      "at": 37.86,
+      "who": "Ren",
+      "text": "そうです。そこです。",
+      "reading": "Sō desu. Soko desu.",
+      "model": "bank-yes",
+      "timings": {
+        "natural": [
+          [
+            80,
+            300
+          ],
+          [
+            300,
+            580
+          ],
+          [
+            820,
+            1090
+          ],
+          [
+            1090,
+            1400
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            334
+          ],
+          [
+            334,
+            657
+          ],
+          [
+            945,
+            1291
+          ],
+          [
+            1291,
+            1660
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            356
+          ],
+          [
+            356,
+            708
+          ],
+          [
+            1022,
+            1398
+          ],
+          [
+            1398,
+            1800
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "そ"
+        ],
+        [
+          218,
+          "う"
+        ],
+        [
+          356,
+          "で"
+        ],
+        [
+          469,
+          "す"
+        ],
+        [
+          708,
+          null
+        ],
+        [
+          1022,
+          "そ"
+        ],
+        [
+          1273,
+          "こ"
+        ],
+        [
+          1398,
+          "で"
+        ],
+        [
+          1486,
+          "す"
+        ],
+        [
+          1800,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q009",
+      "at": 39.68,
+      "who": "Ellie",
+      "text": "Two marks on opposite banks. Keep the map folded with the station showing."
+    },
+    {
+      "id": "Q010",
+      "at": 44.65,
+      "who": "Tom",
+      "text": "There are two departure times on the board next door. Which one will get you there on Saturday? First, hear Ren again."
+    }
+  ],
+  "slides": [
+    {
+      "art": "river.map",
+      "at": 0,
+      "alt": "On the lake map the market is to the right of Naka Station. A café and a bus stop stand across the bridge on opposite sides of the path."
+    },
+    {
+      "art": "river.ren",
+      "at": 37.86,
+      "alt": "Ren unfolds a map beside a red pencil at the bus desk overlooking the lake."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "07-turn-clear.mp3",
+      "duration": 53.61,
+      "audioRevision": "daddf6ed622b",
+      "at": [
+        0.16,
+        7.55,
+        10.45,
+        18.65,
+        21.03,
+        29.23,
+        31.4,
+        39.6,
+        41.88,
+        46.85
+      ]
+    },
+    "practice": {
+      "file": "07-turn-practice.mp3",
+      "duration": 55.41,
+      "audioRevision": "1efba1aa2f53",
+      "at": [
+        0.16,
+        7.55,
+        11.18,
+        19.38,
+        22.37,
+        30.57,
+        32.96,
+        41.16,
+        43.68,
+        48.65
+      ]
+    },
+    "guided": {
+      "file": "07-turn-guided.mp3",
+      "duration": 51.41,
+      "audioRevision": "ff761bfa4773",
+      "at": [
+        0.16,
+        7.55,
+        9.92,
+        18.12,
+        19.92,
+        28.12,
+        29.66,
+        37.86,
+        39.68,
+        44.65
+      ],
+      "takes": [
+        "natural",
+        "natural",
+        "natural",
+        "natural"
+      ]
+    }
+  }
+}

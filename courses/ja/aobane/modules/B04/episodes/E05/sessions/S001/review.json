@@ -1,0 +1,17 @@
+[
+  {
+    "id": "R001",
+    "prompt": "Someone says the west exit. Correct them politely. You need the east exit.",
+    "line": 3
+  },
+  {
+    "id": "R002",
+    "prompt": "Suggest meeting a new travelling companion at the east exit at three thirty.",
+    "line": 7
+  },
+  {
+    "id": "R003",
+    "prompt": "Confirm the departure from the coast at half past four.",
+    "line": 10
+  }
+]

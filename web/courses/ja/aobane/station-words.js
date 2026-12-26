@@ -507,6 +507,268 @@ const stationWords = (() => {
     'This is the changed total after counting just one rice ball with the tea. Check the final amount before paying.',
     'Hear 五百 for 500, then 五十 for 50 and 円 for yen. Count ご・ひゃ・く・ご・じゅ・う・え・ん.']
 
+  // Find the stop on the map.
+  const routeThis = ['これ','pronoun','これ','kore','This · here you are',
+    'Ren shows Haru what he has in his hand. これ can introduce an object before you say what it is.',
+    'Count こ・れ. Listen for the pause before Ren names the map.']
+  const routeLake = ['湖','noun','みずうみ','mizūmi','Lake',
+    'The lake gives the map its name. Put 湖 before の地図 to say what area the map shows.',
+    'Count み・ず・う・み. Hold the vowel in ず for the extra beat written う.']
+  const routeLink = ['の','particle','の','no','Of · linking two nouns',
+    'Start with the landmark. In 駅の右 the station comes first, then its right side. In 帰りのバス, 帰り tells you which bus.',
+    'Listen for a short の between the two nouns. English often puts them in the opposite order.']
+  const routeMap = ['地図','noun','ちず','chizu','Map',
+    'A 地図 shows places and the way between them. Use 湖の地図 to ask for a map of the lake.',
+    'Count ち・ず. Keep the second beat voiced, as in みず.']
+  const routeMarket = ['市場','noun','いちば','ichiba','Market · place to shop',
+    'A place with stalls where you can buy food. 市場はどこですか asks where to find it.',
+    'Here 市場 is い・ち・ば. The reading しじょう is common for a market in the economic sense.']
+  const routeWhere = ['どこ','pronoun','どこ','doko','Where?',
+    'Use どこですか when you are looking for a place. To ask where to meet, add で after どこ.',
+    'Count ど・こ. Listen for そこ in a reply that points the place out to you.']
+  const routeKa = ['か','particle','か','ka','Question marker',
+    'Add か after a polite ending to ask for information or check a detail. 右ですか checks the direction.',
+    'Listen past です or ます for the last short か. It can carry the question even when the voice stays level.']
+  const routeStation = ['駅','noun','えき','eki','Station',
+    '駅 can stand alone as a landmark. After a place name, as in ナカ駅, it tells you which station.',
+    'Count え・き. You can hear the え immediately after the last vowel in the place name.']
+  const routePlace = ['に','particle','に','ni','At · marking a location',
+    'Say where something is before にあります. In 橋の近くにバス停があります, に fixes the spot on the map.',
+    'Catch the short に after the whole location, including 近く or 右.']
+  const routeThere = ['あります','verb','あります','arimasu','Is there · there is',
+    'Use あります to locate a thing or a place. When you already know you are looking for the market, 駅の右にあります is enough.',
+    'Count あ・り・ま・す. With a friend the ending can shorten to ある.']
+  const routeReturn = ['帰り','noun','かえり','kaeri','The way back · return trip',
+    '帰りのバス停 is the stop for the trip back. 帰りも asks whether the same detail applies on the way back too.',
+    'Give each of the first two vowels its own beat. Count か・え・り.']
+  const routeStop = ['バス停','noun','ばすてい','basutei','Bus stop',
+    'Look for the sign where people wait to board. バス停 combines the vehicle バス with 停 for the stop.',
+    'Count ば・す・て・い. The last two beats usually sound like a long tē.']
+  const routeRiver = ['川','noun','かわ','kawa','River',
+    'Find 川 on the map first. 川の向こう puts the stop on the bank across from you.',
+    'Count か・わ. The last sound is written わ in this word.']
+  const routeBeyond = ['向こう','noun','むこう','mukō','The other side · beyond',
+    '川の向こう uses the river as a dividing line. Look beyond it for the stop.',
+    'Count む・こ・う. Let the final う lengthen the o sound.']
+  const routeBridge = ['橋','noun','はし','hashi','Bridge',
+    'The bridge serves as a landmark in 橋の近く. In 橋を渡って it becomes part of the route.',
+    'Count は・し. The next word helps you identify 橋 when はし could also mean chopsticks.']
+  const routeNear = ['近く','noun','ちかく','chikaku','Nearby · the area close by',
+    'Put の近く after a landmark to narrow down the search. 橋の近く means near the bridge.',
+    'Count ち・か・く. Listen through the quiet final く for the location marker に.']
+  const routeSubject = ['が','particle','が','ga','Marking the subject',
+    'The thing you find or see comes before が. Listen for バス停が with both あります and 見えます.',
+    'Keep が short. It comes after the long vowel at the end of バス停.']
+  const routeRightly = ['そう','adverb','そう','sō','Right · that’s so',
+    'そうです confirms that the other person has understood. Ren follows up by pointing out the exact spot.',
+    'Count そ・う. Hold the vowel for two beats before です.']
+  const routeThat = ['そこ','pronoun','そこ','soko','There · that spot',
+    'Use そこ to confirm a spot the other person is indicating. そこです means “That’s the place.”',
+    'Listen for そ・こ. The second beat changes そうです into a reply about a place.']
+  const routeExists = ['ある','verb','ある','aru','There is · plain form',
+    'ある tells a friend that something is there. Add よ when you are pointing out a useful landmark.',
+    'Compare あ・る with the longer polite form あ・り・ま・す.']
+  const routeInfo = ['よ','particle','よ','yo','Pointing something out',
+    'Use よ to give someone a detail they might need. 左ですよ gently sets the direction straight.',
+    'Listen for one extra beat after ある, です or ます. Compare ね when the speaker wants confirmation.']
+
+  // Read the timetable.
+  const routeNaka = ['ナカ','name','なか','Naka','Naka · a station name',
+    'ナカ is the name on the timetable. Listen for 駅 and then 行き to hear the whole destination.',
+    'Two short beats, な・か. The next え belongs to 駅.']
+  const routeWhen = ['何時','noun','なんじ','nanji','What time?',
+    '何時ですか asks for the time. 何時に出ますか asks when something leaves.',
+    'Count な・ん・じ. Give ん a beat before じ.']
+  const routeWeekday = ['何曜日','noun','なんようび','nan’yōbi','Which day of the week?',
+    'The dispatcher needs a day to pick the right timetable. Answer with a day such as 土曜日.',
+    'Count な・ん・よ・う・び. Keep the nasal ん separate from よ.']
+  const routeSaturday = ['土曜日','noun','どようび','doyōbi','Saturday',
+    '土曜日は sets up the Saturday schedule. Check the day before you repeat the departure time.',
+    'Count ど・よ・う・び. Hold よ for two beats and finish with び.']
+  const routeAt = ['に','particle','に','ni','At · marking a time',
+    'Put に after the whole time. 三時半に means at half past three and 何時に asks at what time.',
+    'Listen for に just after 時 or 半. The verb that follows tells you what happens then.']
+  const routeDepart = ['出ます','verb','でます','demasu','Leaves · departs',
+    'A bus or train 出ます when it leaves. Listen for から to find its starting point or に to find the departure time.',
+    'Count で・ま・す. With a friend you may hear the shorter 出る.']
+  const routeNine = ['九時','noun','くじ','kuji','Nine o’clock',
+    '九時 sets the hour. Listen for 半 or a number of minutes after it to get the exact departure.',
+    'Say く・じ for nine o’clock. The number 九 takes its short reading く here.']
+  const routeHalf = ['半','noun','はん','han','Half past · thirty minutes',
+    'Put 半 right after the hour. 九時半 and 九時三十分 give the same time.',
+    'Count は・ん. Keep the nasal beat before a following に.']
+  const routeThirty = ['三十分','noun','さんじゅっぷん','sanjuppun','Thirty minutes',
+    'After 九時 this gives the minutes past nine. On its own it can answer how long a walk takes.',
+    'Count さ・ん・じゅ・っ・ぷ・ん. Hold the small っ before the p in ぷん.']
+  const routeBusinessDay = ['平日','noun','へいじつ','heijitsu','Weekdays',
+    '平日は introduces the regular weekday timetable. The dispatcher gives a different time for Saturday.',
+    'Count へ・い・じ・つ. The first two beats usually sound like a long hē.']
+  const routeQuarter = ['十五分','noun','じゅうごふん','jūgofun','Fifteen minutes',
+    '九時十五分 is a quarter past nine. Japanese gives the hour first, then the number of minutes.',
+    'Count じゅ・う・ご・ふ・ん. After 五 the minute counter is ふん.']
+  const routeSat = ['土曜','noun','どよう','doyō','Saturday · short form',
+    'You can drop 日 from 土曜日 when the day is clear. 土曜って brings up Saturday with a friend.',
+    'Count ど・よ・う. Keep the long vowel before って.']
+  const routeInformal = ['って','particle','って','tte','Speaking of · casual topic',
+    '土曜って brings the conversation back to Saturday. With the dispatcher Haru uses 土曜日は.',
+    'Hold the small っ for one beat before て. It belongs to the topic marker.']
+  const routeLeaves = ['出る','verb','でる','deru','Leaves · plain form',
+    '出る is the plain form of 出ます. Ask a friend 何時に出るの to check a departure.',
+    'Hear で・る before the final の. The first beat matches 出ます.']
+  const routeAsk = ['の','grammar','の','no','Asking for an explanation',
+    'After a plain verb, a rising の invites an answer from someone you know. 出るの asks about the departure.',
+    'Listen for の at the very end. The voice lifts as the speaker hands the turn over.']
+  const routeFriday = ['金曜日','noun','きんようび','kin’yōbi','Friday',
+    '金曜日は picks out the Friday row. On this timetable Friday follows the weekday schedule.',
+    'Count き・ん・よ・う・び. Give ん a beat before the long よう.']
+
+  // Describe one leg of the trip at a time.
+  const routeToward = ['へ','particle','え','e','To · towards',
+    'Put へ after the destination. 市場へは sets up the trip to the market as the topic.',
+    'The particle へ sounds like え. Listen for え・わ when は comes after it.']
+  const routeHow = ['どうやって','adverb','どうやって','dō yatte','How · by what means?',
+    'Ask どうやって行きますか when you know where someone is going and want to hear their route or transport.',
+    'Count ど・う・や・っ・て. Hold the first vowel, then leave a beat before て.']
+  const routeGo = ['行きます','verb','いきます','ikimasu','Go · get there',
+    'Use 行きます for going somewhere. Add バスで to explain how you will get there.',
+    'Count い・き・ま・す. 行 starts with い here, while the destination ending 行き on this route is ゆき.']
+  const routeUntil = ['まで','particle','まで','made','To · as far as',
+    'まで marks the end of one part of a journey. 駅まで leaves room for another part after the station.',
+    'Count ま・で. The last で belongs to まで.']
+  const routeBus = ['バス','noun','ばす','basu','Bus',
+    'バスで names the way you travel. バスは makes the bus itself the topic of a question.',
+    'Count ば・す. Listen for the extra two beats て・い in バス停.']
+  const routeBy = ['で','particle','で','de','By · on a vehicle',
+    'Put で after the transport. バスで行きます means you will go by bus.',
+    'Listen for one short で after バス. Compare で after a place when two people meet.']
+  const routeFrom = ['から','particle','から','kara','From · starting point',
+    'から marks the start of a journey. Pair 駅から with 市場まで to give both ends of the walk.',
+    'Count か・ら. In 駅からは, a final わ brings up the next part of the trip.']
+  const routeWalk = ['歩きます','verb','あるきます','arukimasu','Walk · go on foot',
+    'Say where you start with から and where you finish with まで. Then add 歩きます to say how you travel.',
+    'Count あ・る・き・ま・す. The plain form 歩く changes to 歩き before ます.']
+  const routeOnFoot = ['歩いて','verb','あるいて','aruite','On foot · by walking',
+    '歩いて before a length of time gives the walking time. 歩いて十分です means it takes ten minutes on foot.',
+    'Listen for あ・る・い・て. The く in 歩く changes to いて in this form.']
+  const routeTen = ['十分','noun','じゅっぷん','juppun','Ten minutes',
+    'After 歩いて, 十分 tells you the length of the walk. You can also add it after an hour to say ten past.',
+    'Count じゅ・っ・ぷ・ん. Hold the small っ before ぷん. In this time expression 十分 is read じゅっぷん.']
+  const routeInn = ['宿','noun','やど','yado','Inn · where you’re staying',
+    'Use 宿 when the people talking know the accommodation. 宿から starts the route at the inn.',
+    'Count や・ど. Keep the second beat voiced.']
+  const routeWalking = ['歩く','verb','あるく','aruku','Walk · plain form',
+    'Use the plain form before と. 歩くと asks what happens if you take the route on foot.',
+    'Count あ・る・く. The く may sound very light before と.']
+  const routeIf = ['と','particle','と','to','If · when',
+    'Put と after a plain verb to ask about the result. Haru leaves the question open so Ren can supply the walking time.',
+    'Listen for a single と just after 歩く. The pause gives the other person a turn.']
+  const routeGoing = ['行く','verb','いく','iku','Go · plain form',
+    '行くよ tells a friend your plan. The destination and the transport stay in the same order as in the polite version.',
+    'Count い・く. Compare い・き・ま・す for the same verb in polite speech.']
+  const routeToday = ['今日','noun','きょう','kyō','Today',
+    '今日は sets apart today’s plan. Haru decides to start walking at the inn this time.',
+    'Count きょ・う. The small ょ joins き in one beat and う lengthens the vowel.']
+
+  // Follow the return route.
+  const routeToo = ['も','particle','も','mo','Also · too',
+    '帰りも checks whether the same place works for the trip back. Use も in place of the topic marker は.',
+    'Listen for one beat も at the end of かえり.']
+  const routeOutside = ['駅前','noun','えきまえ','ekimae','In front of the station · station forecourt',
+    '駅前 names the area outside the station. Haru wants to know if this is also where the return bus stops.',
+    'Count え・き・ま・え. You can also hear the two parts separated by の in 駅の前.']
+  const routeNo = ['いいえ','phrase','いいえ','iie','No · correcting a guess',
+    'When someone checks the wrong stop or exit, start with いいえ. Follow with the right direction.',
+    'The first vowel lasts two beats. Count い・い・え.']
+  const routeFront = ['前','noun','まえ','mae','Front · the area in front',
+    '駅の前 is the space in front of the station. Here 前 tells you where to walk.',
+    'Give both vowels a beat. Listen for ま・え between の and を.']
+  const routePath = ['を','particle','お','o','Through · along a route',
+    'Use を after the space you move through. 橋を渡って takes you across the bridge.',
+    'The particle を sounds like お. It can follow a vowel directly, as in まえを.']
+  const routePass = ['通って','verb','とおって','tōtte','Go past · pass through',
+    '駅の前を通って takes you past the front of the station. Add ください to make it a polite direction.',
+    'Count と・お・っ・て. Sustain the first vowel, then hold a beat before て.']
+  const routePlease = ['ください','phrase','ください','kudasai','Please do this',
+    'After a verb ending in て, ください makes a polite request. It can cover a sequence of steps joined with て.',
+    'Count く・だ・さ・い. Listen for it after the last action in a set of directions.']
+  const routeCross = ['渡って','verb','わたって','watatte','Cross · go across',
+    'Say 橋を渡って before giving the next direction. The て form connects crossing the bridge to the next action.',
+    'Count わ・た・っ・て. Hold the small っ for one beat before て.']
+  const routeDirection = ['に','particle','に','ni','Towards · direction of a turn',
+    'Put に after the side you want someone to turn towards. 左に曲がって means turn left.',
+    'Catch the single に after ひだり and before まがって.']
+  const routeTurn = ['曲がって','verb','まがって','magatte','Turn · change direction',
+    'Use 曲がって after 左に or 右に. Add ください to ask someone politely to make the turn.',
+    'Count ま・が・っ・て. Hold the consonant before the last て.']
+  const routeWait = ['えっ','phrase','えっ','e','Wait · a surprised reaction',
+    'Haru thinks he has heard a different direction. えっ gives him a moment to check it.',
+    'The small っ marks an abrupt stop after the vowel え. Listen for a pause before 右.']
+  const routeContrast = ['は','particle','わ','wa','Setting one side against the other',
+    '右は singles out the right side so Ren can say what is there before giving the correct turn.',
+    'The particle は sounds like わ. Listen for it after みぎ.']
+  const routeCafe = ['カフェ','noun','かふぇ','kafe','Café',
+    'The café helps distinguish the two turns. カフェなら shifts the directions to someone heading there.',
+    'Count か・ふぇ. The small ェ joins フ to make one beat, fe.']
+  const routeSee = ['見えます','verb','みえます','miemasu','Comes into view · can see',
+    'バス停が見えます tells someone what will come into view. Put the landmark before が.',
+    'Count み・え・ま・す. Give み and え a beat each.']
+  const routeRecall = ['だっけ','grammar','だっけ','dakke','Was it…? · checking a memory',
+    'Add だっけ to a noun when you want a friend to remind you of a detail. 左だっけ checks a turn.',
+    'Count だ・っ・け. Leave a beat before け and listen for the questioning tone.']
+  const routeAsFor = ['なら','grammar','なら','nara','If you mean · for',
+    'カフェなら allows the guide to give directions for the café when you have been discussing a different destination.',
+    'Count な・ら. Listen for the short pause before the answer.']
+
+  // Agree on a meeting place and check the last departure.
+  const routeSoon = ['まもなく','adverb','まもなく','mamonaku','Soon · shortly',
+    'A station announcement may start with まもなく. Listen for the name of the next stop.',
+    'Count ま・も・な・く. Keep the first two vowels distinct.']
+  const routeSakai = ['サカイ','name','さかい','Sakai','Sakai · a station name',
+    'Listen for サカイ before 駅. The next part of the announcement tells you about arrival.',
+    'Count さ・か・い. The い belongs to the name and the next え starts 駅.']
+  const routeDestination = ['に','particle','に','ni','At · point of arrival',
+    'Say the place before に着きます. サカイ駅に identifies the station the train will reach.',
+    'Listen for one に between the end of えき and the beginning of つきます.']
+  const routeArrive = ['着きます','verb','つきます','tsukimasu','Arrive · reach',
+    '着きます tells you that the train is arriving. Listen for the place before に to hear where.',
+    'Count つ・き・ま・す. The vowel in the first つ can be very light.']
+  const routeCoast = ['海岸','noun','かいがん','kaigan','Coast · seashore',
+    '海岸行き is the service towards the coast. In 海岸を出ます the same place is the departure point.',
+    'Count か・い・が・ん. Keep the final ん before the next word.']
+  const routeEast = ['東口','noun','ひがしぐち','higashiguchi','East exit',
+    'Look for 東 on the sign. The bus leaves from 東口 and the travellers agree to meet there.',
+    'Count ひ・が・し・ぐ・ち. 口 sounds like ぐち at the end of this word.']
+  const routeWest = ['西口','noun','にしぐち','nishiguchi','West exit',
+    '西口 and 東口 both end with the exit sign 口. Listen for the direction at the beginning before choosing your exit.',
+    'Count に・し・ぐ・ち. Compare にし for west with ひがし for east.']
+  const routeThree = ['三時','noun','さんじ','sanji','Three o’clock',
+    '三時 starts both the meeting time and the departure time. Listen to the minutes to tell them apart.',
+    'Count さ・ん・じ. Keep the nasal beat before じ.']
+  const routeForty = ['四十分','noun','よんじゅっぷん','yonjuppun','Forty minutes',
+    'After 三時 this gives the departure time, 3.40. The travellers meet ten minutes earlier.',
+    'Count よ・ん・じゅ・っ・ぷ・ん. 四 is よん here, followed by the familiar じゅっぷん.']
+  const routeThen = ['じゃあ','phrase','じゃあ','jā','Then · in that case',
+    'じゃあ takes the conversation from the bus time to making a plan together.',
+    'Count じゃ・あ. The small ゃ joins じ, then あ extends the vowel.']
+  const routeActivity = ['で','particle','で','de','At · place of an action',
+    'Use で after the place where you do something. Ask どこで and answer 東口で to agree on a meeting point.',
+    'Listen for a single で between ひがしぐち and the verb 会う in its different forms.']
+  const routeMeet = ['会います','verb','あいます','aimasu','Meet · get together',
+    'Use 何時に for the time and どこで for the place. 会いますか invites the other person to supply both.',
+    'Give あ and い separate beats. Count あ・い・ま・す.']
+  const routeSuggest = ['会いましょう','verb','あいましょう','aimashō','Let’s meet · polite suggestion',
+    'Offer a meeting time and place, then end with 会いましょう. The ending ましょう makes it a shared plan.',
+    'Count あ・い・ま・しょ・う. Hold the last vowel for two beats.']
+  const routeInvite = ['会おう','verb','あおう','aō','Let’s meet · with a friend',
+    'Use 会おう for a relaxed suggestion to someone you know. The time and meeting place stay the same.',
+    'Count あ・お・う. Open with あ and hold the following o sound for two beats.']
+  const routeFour = ['四時','noun','よじ','yoji','Four o’clock',
+    '四時半 sets the return departure at half past four. Check the place after the time too.',
+    'Say よ・じ for four o’clock. Compare the longer よん at the start of 四十分.']
+  const routeDeparture = ['を','particle','お','o','From · place being left',
+    'Use を with 出ます to mark the place you leave. 海岸を出ます tells you the return trip starts at the coast.',
+    'Read を as お. Listen for it between the nasal ん in 海岸 and 出ます.']
+
   const stay = (ja,en,cuts,readings=[]) => ({
     ja,en,cuts,ruby:new Map(readings.map(([at,base,reading])=>[at,{base,reading}]))
   })
@@ -754,6 +1016,240 @@ const stationWords = (() => {
       [['Room two oh three',0],', ',['right',2],'?'],
       [[80,1250],[1250,1460],[1460,1670]],
       [[0,'二〇三','にいまるさん'],[3,'号室','ごうしつ']]),
+    'bank-sketch':stay(
+      [routeThis,routeLake,routeLink,routeMap,politeEnd],
+      [['Here',0],['’s',4],' ',['a map',3],' ',['of',2],' ',['the lake',1],'.'],
+      [[80,510],[690,1100],[1100,1320],[1320,1600],[1600,1950]],
+      [[3,'湖','みずうみ'],[5,'地図','ちず']]),
+    'bank-market':stay(
+      [routeMarket,topic,routeWhere,politeEnd,routeKa],
+      [['Where',2],['’s',3],' ',['the market',0],'?'],
+      [[80,520],[520,780],[780,1070],[1070,1320],[1320,1500]],
+      [[0,'市場','いちば']]),
+    'bank-station':stay(
+      [routeStation,routeLink,rightSide,routePlace,routeThere],
+      [['It',-1],['’s',4],' ',['to the right',2],' ',['of',1],' ',['the station',0],'.'],
+      [[80,340],[340,440],[440,630],[630,760],[760,1380]],
+      [[0,'駅','えき'],[2,'右','みぎ']]),
+    'bank-home':stay(
+      [routeReturn,routeLink,routeStop,topic],
+      [['What about',3],' ',['the bus stop',2],' ',['for',1],' ',['the trip back',0],'?'],
+      [[80,410],[410,560],[560,960],[960,1140]],
+      [[0,'帰','かえ'],[5,'停','てい']]),
+    'bank-across':stay(
+      [routeRiver,routeLink,routeBeyond,politeEnd],
+      [['It',-1],['’s',3],' ',['across',2],' ',['the river',0],'.'],
+      [[80,300],[300,400],[400,790],[790,1120]],
+      [[0,'川','かわ'],[2,'向','む']]),
+    'bank-near':stay(
+      [routeBridge,routeLink,routeNear,routePlace,routeStop,routeSubject,routeThere],
+      [['There’s',6],' ',['a bus stop',4],' ',['near',2],' ',['the bridge',0],'.'],
+      [[80,330],[330,490],[490,840],[840,1030],[1030,1460],[1460,1570],[1570,2090]],
+      [[0,'橋','はし'],[2,'近','ちか'],[7,'停','てい']]),
+    'bank-yes':stay(
+      [routeRightly,politeEnd,routeThat,politeEnd],
+      [['That',-1],['’s',1],' ',['right',0],'. ',['That',2],['’s',3],' ',['the one',-1],'.'],
+      [[80,300],[300,580],[820,1090],[1090,1400]]),
+    'bank-friend':stay(
+      [routeBridge,routeLink,routeNear,routePlace,routeStop,routeSubject,routeExists,routeInfo],
+      [['There’s',6],' ',['a bus stop',4],' ',['near',2],' ',['the bridge',0],', ',['you know',7],'.'],
+      [[80,330],[330,460],[460,780],[780,990],[990,1400],[1400,1510],[1510,1700],[1700,1890]],
+      [[0,'橋','はし'],[2,'近','ちか'],[7,'停','てい']]),
+    'bank-left':stay(
+      [routeStation,routeLink,leftSide,routePlace,routeThere],
+      [['It',-1],['’s',4],' ',['to the left',2],' ',['of',1],' ',['the station',0],'.'],
+      [[80,340],[340,430],[430,760],[760,860],[860,1430]],
+      [[0,'駅','えき'],[2,'左','ひだり']]),
+    'grid-next':stay(
+      [attention,routeNaka,routeStation,bound,topic,routeWhen,politeEnd,routeKa],
+      [['Excuse me',0],'. ',['What time',5],' ',['is',6],' ',['the bus',-1],' ',['to',3],' ',['Naka',1],' ',['Station',2],'?'],
+      [[80,840],[1410,1810],[1810,2180],[2180,2450],[2450,2580],[2580,2800],[2800,3030],[3030,3120]],
+      [[8,'駅','えき'],[9,'行','ゆ'],[12,'何時','なんじ']]),
+    'grid-day':stay(
+      [routeWeekday,politeEnd,routeKa],
+      [['Which day of the week',0],'?'],
+      [[80,590],[590,760],[760,1050]],
+      [[0,'何曜日','なんようび']]),
+    'grid-ask':stay(
+      [routeSaturday,topic,routeWhen,routeAt,routeDepart,routeKa],
+      [['What time',2],' ',['does it',-1],' ',['leave',4],' ',['on Saturdays',0],'?'],
+      [[80,590],[590,770],[770,1100],[1100,1220],[1220,1590],[1590,1770]],
+      [[0,'土曜日','どようび'],[4,'何時','なんじ'],[7,'出','で']]),
+    'grid-half':stay(
+      [routeSaturday,topic,routeNine,routeHalf,politeEnd],
+      [['On Saturdays',0],' ',['it',-1],['’s',4],' ',['half past',3],' ',['nine',2],'.'],
+      [[80,600],[600,860],[920,1240],[1240,1420],[1420,1670]],
+      [[0,'土曜日','どようび'],[4,'九時','くじ'],[6,'半','はん']]),
+    'grid-confirm':stay(
+      [routeNine,routeThirty,politeEnd,check],
+      [['Nine',0],' ',['thirty',1],', ',['right',3],'?'],
+      [[80,530],[640,1240],[1240,1420],[1420,1600]],
+      [[0,'九時','くじ'],[2,'三十分','さんじゅっぷん']]),
+    'grid-yes':stay(
+      ['yes',routeBusinessDay,topic,routeNine,routeQuarter,politeEnd],
+      [['Yes',0],'. ',['On weekdays',1],' ',['it',-1],['’s',5],' ',['nine',3],' ',['fifteen',4],'.'],
+      [[80,260],[850,1230],[1230,1500],[1620,1810],[1810,2440],[2440,2800]],
+      [[3,'平日','へいじつ'],[6,'九時','くじ'],[8,'十五分','じゅうごふん']]),
+    'grid-friend':stay(
+      [routeSat,routeInformal,routeWhen,routeAt,routeLeaves,routeAsk],
+      [['What time',2],' ',['does it',-1],' ',['leave',4],' ',['on Saturday',0],'?'],
+      [[80,500],[500,720],[720,1120],[1120,1220],[1220,1450],[1450,1760]],
+      [[0,'土曜','どよう'],[4,'何時','なんじ'],[7,'出','で']]),
+    'grid-friday':stay(
+      [routeFriday,topic,routeNine,routeQuarter,politeEnd],
+      [['On Fridays',0],' ',['it',-1],['’s',4],' ',['nine',2],' ',['fifteen',3],'.'],
+      [[80,610],[610,860],[930,1190],[1190,1760],[1760,2070]],
+      [[0,'金曜日','きんようび'],[4,'九時','くじ'],[6,'十五分','じゅうごふん']]),
+    'grid-quarter':stay(
+      [routeNine,routeQuarter,politeEnd,check],
+      [['Nine',0],' ',['fifteen',1],', ',['right',3],'?'],
+      [[80,440],[440,960],[960,1160],[1160,1340]],
+      [[0,'九時','くじ'],[2,'十五分','じゅうごふん']]),
+    'leg-plan':stay(
+      [routeMarket,routeToward,topic,routeHow,routeGo,routeKa],
+      [['How',3],' ',['will you',-1],' ',['get',4],' ',['to',1],' ',['the market',0],'?'],
+      [[80,590],[590,720],[720,1080],[1270,1720],[1720,2180],[2180,2330]],
+      [[0,'市場','いちば'],[9,'行','い']]),
+    'leg-ride':stay(
+      [routeStation,routeUntil,routeBus,routeBy,routeGo],
+      [['I’ll',-1],' ',['take',4],' ',['the bus',2],' ',['to',1],' ',['the station',0],'.'],
+      [[80,350],[350,730],[730,990],[990,1060],[1060,1620]],
+      [[0,'駅','えき'],[6,'行','い']]),
+    'leg-then':stay(
+      [routeStation,routeFrom,topic],
+      [['And',-1],' ',['from',1],' ',['the station',0],'?'],
+      [[80,320],[320,570],[570,780]],
+      [[0,'駅','えき']]),
+    'leg-walk':stay(
+      [routeStation,routeFrom,routeMarket,routeUntil,routeWalk],
+      [['I’ll',-1],' ',['walk',4],' ',['from',1],' ',['the station',0],' ',['to',3],' ',['the market',2],'.'],
+      [[80,340],[340,690],[770,1110],[1110,1300],[1300,1920]],
+      [[0,'駅','えき'],[3,'市場','いちば'],[7,'歩','ある']]),
+    'leg-ten':stay(
+      [routeOnFoot,routeTen,politeEnd,routeInfo],
+      [['It',-1],['’s',2],' ',['a ten-minute',1],' ',['walk',0],'.'],
+      [[80,630],[630,1000],[1000,1170],[1170,1340]],
+      [[0,'歩','ある'],[3,'十分','じゅっぷん']]),
+    'leg-direct':stay(
+      [routeInn,routeFrom,routeWalking,routeIf],
+      [['What if',3],' ',['I',-1],' ',['walk',2],' ',['from',1],' ',['the inn',0],'?'],
+      [[80,360],[360,560],[560,860],[860,1070]],
+      [[0,'宿','やど'],[3,'歩','ある']]),
+    'leg-thirty':stay(
+      [routeThirty,politeEnd],
+      [['It takes',-1],' ',['thirty minutes',0],'.'],
+      [[80,690],[690,960]],
+      [[0,'三十分','さんじゅっぷん']]),
+    'leg-friend':stay(
+      [routeStation,routeUntil,routeBus,routeBy,routeGoing,routeInfo],
+      [['I’ll',-1],' ',['take',4],' ',['the bus',2],' ',['to',1],' ',['the station',0],'.'],
+      [[80,300],[300,620],[620,880],[880,950],[950,1140],[1140,1280]],
+      [[0,'駅','えき'],[6,'行','い']]),
+    'leg-change':stay(
+      [routeToday,topic,routeInn,routeFrom,routeWalk],
+      [['Today',0],' ',['I’ll',-1],' ',['walk',4],' ',['from',3],' ',['the inn',2],'.'],
+      [[80,330],[330,490],[680,920],[920,1150],[1150,1750]],
+      [[0,'今日','きょう'],[3,'宿','やど'],[6,'歩','ある']]),
+    'bend-stop':stay(
+      ['ren','san',routeReturn,routeToo,routeOutside,politeEnd,routeKa],
+      [['Ren',0],', ',['is',5],' ',['it',-1],' ',['in front of the station',4],' ',['on the way back',2],' ',['too',3],'?'],
+      [[80,270],[270,640],[910,1240],[1240,1320],[1320,1720],[1720,1960],[1960,2160]],
+      [[5,'帰','かえ'],[8,'駅前','えきまえ']]),
+    'bend-no':stay(
+      [routeNo,routeStation,routeLink,routeFront,routePath,routePass,routePlease],
+      [['No',0],'. ',['Please',6],' ',['go past',5],' ',['the front',3],' ',['of',2],' ',['the station',1],'.'],
+      [[80,590],[990,1220],[1220,1310],[1310,1500],[1500,1650],[1720,2010],[2010,2400]],
+      [[4,'駅','えき'],[6,'前','まえ'],[8,'通','とお']]),
+    'bend-left':stay(
+      [routeBridge,routePath,routeCross,leftSide,routeDirection,routeTurn,routePlease],
+      [['Cross',2],' ',['the bridge',0],' ',['and',-1],' ',['turn',5],' ',['left',3],'.'],
+      [[80,300],[300,440],[440,1030],[1200,1500],[1500,1600],[1600,2050],[2050,2420]],
+      [[0,'橋','はし'],[2,'渡','わた'],[6,'左','ひだり'],[8,'曲','ま']]),
+    'bend-right':stay(
+      [routeWait,rightSide,politeEnd,routeKa],
+      [['Wait',0],', ',['right',1],'?'],
+      [[80,250],[550,770],[770,1050],[1050,1200]],
+      [[3,'右','みぎ']]),
+    'bend-red':stay(
+      [rightSide,routeContrast,routeCafe,politeEnd,leftSide,politeEnd,routeInfo],
+      [['The café',2],' ',['is',3],' ',['on the right',0],'. ',['It',-1],['’s',5],' ',['left',4],'.'],
+      [[80,370],[370,530],[530,740],[740,1130],[1650,1910],[1910,2110],[2110,2300]],
+      [[0,'右','みぎ'],[8,'左','ひだり']]),
+    'bend-check':stay(
+      [routeBridge,routePath,routeCross,leftSide,politeEnd,check],
+      [['Across',2],' ',['the bridge',0],', ',['then',-1],' ',['left',3],', ',['right',5],'?'],
+      [[80,440],[440,540],[540,930],[1150,1660],[1660,1980],[1980,2220]],
+      [[0,'橋','はし'],[2,'渡','わた'],[6,'左','ひだり']]),
+    'bend-see':stay(
+      ['yes',routeStop,routeSubject,routeSee,routeInfo],
+      [['Yes',0],'. ',['You’ll',-1],' ',['see',3],' ',['the bus stop',1],'.'],
+      [[80,400],[750,1100],[1100,1210],[1210,1530],[1530,1740]],
+      [[5,'停','てい'],[7,'見','み']]),
+    'bend-friend':stay(
+      [routeBridge,routePath,routeCross,leftSide,routeRecall],
+      [['Was it',4],' ',['left',3],' ',['after',2],' ',['the bridge',0],'?'],
+      [[80,410],[410,490],[490,840],[950,1600],[1600,2140]],
+      [[0,'橋','はし'],[2,'渡','わた'],[6,'左','ひだり']]),
+    'bend-cafe':stay(
+      [routeCafe,routeAsFor,rightSide,politeEnd],
+      [['For',1],' ',['the café',0],', ',['it',-1],['’s',3],' ',['right',2],'.'],
+      [[80,380],[380,720],[860,1120],[1120,1430]],
+      [[6,'右','みぎ']]),
+    'shore-train':stay(
+      [routeSoon,routeSakai,routeStation,routeDestination,routeArrive],
+      [['We’ll',-1],' ',['soon',0],' ',['arrive',4],' ',['at',3],' ',['Sakai',1],' ',['Station',2],'.'],
+      [[80,510],[870,1290],[1290,1570],[1570,1660],[1660,2290]],
+      [[8,'駅','えき'],[10,'着','つ']]),
+    'shore-bus':stay(
+      [routeCoast,bound,routeLink,routeBus,topic,routeEast,routeFrom,routeDepart],
+      [['Buses',3],' ',['for',1],' ',['the coast',0],' ',['leave',7],' ',['from',6],' ',['the east exit',5],'.'],
+      [[80,600],[600,760],[760,880],[880,1070],[1070,1270],[1510,2110],[2110,2330],[2330,2790]],
+      [[0,'海岸','かいがん'],[2,'行','ゆ'],[9,'東口','ひがしぐち'],[13,'出','で']]),
+    'shore-west':stay(
+      [routeWest,politeEnd,routeKa],
+      [['The west exit',0],'?'],
+      [[80,710],[710,950],[950,1240]],
+      [[0,'西口','にしぐち']]),
+    'shore-east':stay(
+      [routeNo,routeEast,politeEnd],
+      [['No',0],', ',['the east exit',1],'.'],
+      [[80,560],[780,1400],[1400,1680]],
+      [[4,'東口','ひがしぐち']]),
+    'shore-time':stay(
+      [routeBus,topic,routeWhen,routeAt,routeDepart,routeKa],
+      [['What time',2],' ',['does',-1],' ',['the bus',0],' ',['leave',4],'?'],
+      [[80,350],[350,570],[570,900],[900,940],[940,1500],[1500,1750]],
+      [[3,'何時','なんじ'],[6,'出','で']]),
+    'shore-forty':stay(
+      [routeThree,routeForty,politeEnd],
+      [['At',-1],' ',['three',0],' ',['forty',1],'.'],
+      [[80,510],[510,1180],[1180,1470]],
+      [[0,'三時','さんじ'],[2,'四十分','よんじゅっぷん']]),
+    'shore-meet':stay(
+      [routeThen,routeWhen,routeAt,routeWhere,routeActivity,routeMeet,routeKa],
+      [['Then',0],' ',['when',1],' ',['and',-1],' ',['where',3],' ',['shall we',-1],' ',['meet',5],'?'],
+      [[80,610],[760,1120],[1120,1380],[1380,1660],[1660,1760],[1760,2130],[2130,2370]],
+      [[4,'何時','なんじ'],[10,'会','あ']]),
+    'shore-half':stay(
+      [routeThree,routeHalf,routeAt,routeEast,routeActivity,routeSuggest],
+      [['Let’s meet',5],' ',['at',4],' ',['the east exit',3],' ',['at',2],' ',['half past',1],' ',['three',0],'.'],
+      [[80,420],[420,580],[580,680],[680,1260],[1260,1340],[1340,2000]],
+      [[0,'三時','さんじ'],[2,'半','はん'],[4,'東口','ひがしぐち'],[7,'会','あ']]),
+    'shore-friend':stay(
+      [routeThree,routeHalf,routeAt,routeEast,routeActivity,routeInvite],
+      [['Let’s meet',5],' ',['at',4],' ',['the east exit',3],' ',['at',2],' ',['three',0],' ',['thirty',1],'.'],
+      [[80,410],[410,580],[580,670],[670,1200],[1200,1270],[1270,1770]],
+      [[0,'三時','さんじ'],[2,'半','はん'],[4,'東口','ひがしぐち'],[7,'会','あ']]),
+    'shore-back':stay(
+      [routeReturn,routeLink,routeBus,topic,routeFour,routeHalf,routeAt,routeCoast,routeDeparture,routeDepart],
+      [['The',2],' ',['return',0],' ',['bus',2],' ',['leaves',9],' ',['the coast',7],' ',['at',6],' ',['half past',5],' ',['four',4],'.'],
+      [[80,460],[460,570],[570,770],[770,980],[1300,1500],[1500,1680],[1680,1830],[1920,2340],[2340,2440],[2440,3020]],
+      [[0,'帰','かえ'],[7,'四時','よじ'],[9,'半','はん'],[11,'海岸','かいがん'],[14,'出','で']]),
+    'shore-four':stay(
+      [routeFour,routeHalf,routeAt,routeCoast,routeDeparture,routeDepart,check],
+      [['We',-1],' ',['leave',5],' ',['the coast',3],' ',['at',2],' ',['half past',1],' ',['four',0],', ',['right',6],'?'],
+      [[80,330],[330,580],[580,800],[850,1160],[1160,1270],[1270,1560],[1560,1750]],
+      [[0,'四時','よじ'],[2,'半','はん'],[4,'海岸','かいがん'],[7,'出','で']]),
     'cafe-intro':stay(
       [menuEmi,'san',menuPerson,topic,menuTanaka,'san',menuIntroduction],
       [['Emi',0],', ',['this',2],' ',['is',6],' ',['Tanaka',4],'.'],

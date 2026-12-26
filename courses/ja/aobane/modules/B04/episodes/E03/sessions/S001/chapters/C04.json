@@ -1,0 +1,669 @@
+{
+  "id": "C04",
+  "topics": [
+    "transport",
+    "duration",
+    "particles"
+  ],
+  "way": "B04-3",
+  "title": "As far as the station",
+  "summary": "Use the destination and the means of travel together.",
+  "file": "04-ride.mp3",
+  "duration": 42.7,
+  "audioRevision": "488ce468a6ff",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "Ren starts with the market. Notice the sound after it. The character is the one you learned for heh, but here you say eh. It points towards a destination."
+    },
+    {
+      "id": "Q002",
+      "at": 11.16,
+      "who": "Ren",
+      "text": "市場へはどうやって行きますか。",
+      "reading": "Ichiba e wa dō yatte ikimasu ka.",
+      "model": "leg-plan",
+      "timings": {
+        "natural": [
+          [
+            80,
+            590
+          ],
+          [
+            590,
+            720
+          ],
+          [
+            720,
+            1080
+          ],
+          [
+            1270,
+            1720
+          ],
+          [
+            1720,
+            2180
+          ],
+          [
+            2180,
+            2330
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            618
+          ],
+          [
+            618,
+            761
+          ],
+          [
+            761,
+            1106
+          ],
+          [
+            1390,
+            2173
+          ],
+          [
+            2173,
+            3006
+          ],
+          [
+            3006,
+            3280
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            830
+          ],
+          [
+            830,
+            972
+          ],
+          [
+            972,
+            1245
+          ],
+          [
+            1711,
+            2715
+          ],
+          [
+            2988,
+            3616
+          ],
+          [
+            3616,
+            3890
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "い"
+        ],
+        [
+          293,
+          "ち"
+        ],
+        [
+          587,
+          "ば"
+        ],
+        [
+          830,
+          "え"
+        ],
+        [
+          972,
+          "わ"
+        ],
+        [
+          1245,
+          null
+        ],
+        [
+          1711,
+          "ど"
+        ],
+        [
+          1863,
+          "う"
+        ],
+        [
+          1995,
+          "や"
+        ],
+        [
+          2228,
+          "っ"
+        ],
+        [
+          2532,
+          "て"
+        ],
+        [
+          2715,
+          null
+        ],
+        [
+          2988,
+          "い"
+        ],
+        [
+          3140,
+          "き"
+        ],
+        [
+          3241,
+          "ま"
+        ],
+        [
+          3434,
+          "す"
+        ],
+        [
+          3616,
+          "か"
+        ],
+        [
+          3890,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 13.91,
+      "who": "Tom",
+      "text": "How will you get there? Listen to where the bus part ends. Then listen for what you ride."
+    },
+    {
+      "id": "Q004",
+      "at": 19.71,
+      "who": "Haru",
+      "text": "駅までバスで行きます。",
+      "reading": "Eki made basu de ikimasu.",
+      "model": "leg-ride",
+      "timings": {
+        "natural": [
+          [
+            80,
+            350
+          ],
+          [
+            350,
+            730
+          ],
+          [
+            730,
+            990
+          ],
+          [
+            990,
+            1060
+          ],
+          [
+            1060,
+            1620
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            386
+          ],
+          [
+            386,
+            752
+          ],
+          [
+            1170,
+            1496
+          ],
+          [
+            1496,
+            1577
+          ],
+          [
+            1577,
+            2260
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            424
+          ],
+          [
+            424,
+            848
+          ],
+          [
+            1273,
+            1697
+          ],
+          [
+            1697,
+            1859
+          ],
+          [
+            2172,
+            2870
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "え"
+        ],
+        [
+          262,
+          "き"
+        ],
+        [
+          424,
+          "ま"
+        ],
+        [
+          646,
+          "で"
+        ],
+        [
+          848,
+          null
+        ],
+        [
+          1273,
+          "ば"
+        ],
+        [
+          1414,
+          "す"
+        ],
+        [
+          1697,
+          "で"
+        ],
+        [
+          1859,
+          null
+        ],
+        [
+          2172,
+          "い"
+        ],
+        [
+          2314,
+          "き"
+        ],
+        [
+          2435,
+          "ま"
+        ],
+        [
+          2607,
+          "す"
+        ],
+        [
+          2870,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 21.75,
+      "who": "Ellie",
+      "text": "The station comes first. The next two beats mean as far as. Then the bus, followed by a little sound that marks how you travel. Tell Ren your plan."
+    },
+    {
+      "id": "Q006",
+      "at": 31.94,
+      "who": "Haru",
+      "text": "駅までバスで行きます。",
+      "reading": "Eki made basu de ikimasu.",
+      "model": "leg-ride",
+      "timings": {
+        "natural": [
+          [
+            80,
+            350
+          ],
+          [
+            350,
+            730
+          ],
+          [
+            730,
+            990
+          ],
+          [
+            990,
+            1060
+          ],
+          [
+            1060,
+            1620
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            386
+          ],
+          [
+            386,
+            752
+          ],
+          [
+            1170,
+            1496
+          ],
+          [
+            1496,
+            1577
+          ],
+          [
+            1577,
+            2260
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            424
+          ],
+          [
+            424,
+            848
+          ],
+          [
+            1273,
+            1697
+          ],
+          [
+            1697,
+            1859
+          ],
+          [
+            2172,
+            2870
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "え"
+        ],
+        [
+          262,
+          "き"
+        ],
+        [
+          424,
+          "ま"
+        ],
+        [
+          646,
+          "で"
+        ],
+        [
+          848,
+          null
+        ],
+        [
+          1273,
+          "ば"
+        ],
+        [
+          1414,
+          "す"
+        ],
+        [
+          1697,
+          "で"
+        ],
+        [
+          1859,
+          null
+        ],
+        [
+          2172,
+          "い"
+        ],
+        [
+          2314,
+          "き"
+        ],
+        [
+          2435,
+          "ま"
+        ],
+        [
+          2607,
+          "す"
+        ],
+        [
+          2870,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q007",
+      "at": 33.98,
+      "who": "Your turn",
+      "text": "Tell Ren you’ll take the bus to the station."
+    },
+    {
+      "id": "Q008",
+      "at": 40.48,
+      "who": "Haru",
+      "text": "駅までバスで行きます。",
+      "reading": "Eki made basu de ikimasu.",
+      "model": "leg-ride",
+      "timings": {
+        "natural": [
+          [
+            80,
+            350
+          ],
+          [
+            350,
+            730
+          ],
+          [
+            730,
+            990
+          ],
+          [
+            990,
+            1060
+          ],
+          [
+            1060,
+            1620
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            386
+          ],
+          [
+            386,
+            752
+          ],
+          [
+            1170,
+            1496
+          ],
+          [
+            1496,
+            1577
+          ],
+          [
+            1577,
+            2260
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            424
+          ],
+          [
+            424,
+            848
+          ],
+          [
+            1273,
+            1697
+          ],
+          [
+            1697,
+            1859
+          ],
+          [
+            2172,
+            2870
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "え"
+        ],
+        [
+          262,
+          "き"
+        ],
+        [
+          424,
+          "ま"
+        ],
+        [
+          646,
+          "で"
+        ],
+        [
+          848,
+          null
+        ],
+        [
+          1273,
+          "ば"
+        ],
+        [
+          1414,
+          "す"
+        ],
+        [
+          1697,
+          "で"
+        ],
+        [
+          1859,
+          null
+        ],
+        [
+          2172,
+          "い"
+        ],
+        [
+          2314,
+          "き"
+        ],
+        [
+          2435,
+          "ま"
+        ],
+        [
+          2607,
+          "す"
+        ],
+        [
+          2870,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "river.ride",
+      "at": 0,
+      "alt": "Ren waits at the open door of the cream and red bus on Saturday morning."
+    },
+    {
+      "art": "river.paths",
+      "at": 11.16,
+      "alt": "The upper route runs from 宿 to ナカ駅 by bus, then on foot to 市場 in 10 minutes. Walking all the way from the inn takes 30 minutes."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "04-ride-clear.mp3",
+      "duration": 46.37,
+      "audioRevision": "dc7ace771014",
+      "at": [
+        0.16,
+        11.16,
+        15.06,
+        20.86,
+        23.74,
+        33.93,
+        36.81,
+        43.31
+      ]
+    },
+    "practice": {
+      "file": "04-ride-practice.mp3",
+      "duration": 49.21,
+      "audioRevision": "59d10a2e109c",
+      "at": [
+        0.16,
+        11.16,
+        15.77,
+        21.57,
+        25.16,
+        35.35,
+        38.94,
+        45.44
+      ]
+    },
+    "guided": {
+      "file": "04-ride-guided.mp3",
+      "duration": 46.24,
+      "audioRevision": "eadf836841e0",
+      "at": [
+        0.16,
+        11.16,
+        15.06,
+        20.86,
+        24.45,
+        34.64,
+        37.52,
+        44.02
+      ],
+      "takes": [
+        "clear",
+        "practice",
+        "clear",
+        "natural"
+      ]
+    }
+  }
+}

@@ -1,0 +1,527 @@
+{
+  "id": "C07",
+  "topics": [
+    "hours",
+    "minutes",
+    "transport"
+  ],
+  "way": "B04-2",
+  "title": "No finger on the board",
+  "summary": "Get the right time without following the columns.",
+  "file": "07-turn.mp3",
+  "duration": 52.09,
+  "audioRevision": "4337d8c5bdbf",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Tom",
+      "text": "Look away from the timetable. Ask about the bus to the station. Answer the dispatcher’s question with a question of your own."
+    },
+    {
+      "id": "Q002",
+      "at": 7.2,
+      "who": "Your turn",
+      "text": "Ask about the Naka Station bus."
+    },
+    {
+      "id": "Q003",
+      "at": 15.4,
+      "who": "Dispatcher",
+      "text": "何曜日ですか。",
+      "reading": "Nan'yōbi desu ka.",
+      "model": "grid-day",
+      "timings": {
+        "natural": [
+          [
+            80,
+            590
+          ],
+          [
+            590,
+            760
+          ],
+          [
+            760,
+            1050
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            722
+          ],
+          [
+            722,
+            950
+          ],
+          [
+            950,
+            1250
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1378
+          ],
+          [
+            1726,
+            2033
+          ],
+          [
+            2033,
+            2370
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "な"
+        ],
+        [
+          223,
+          "ん"
+        ],
+        [
+          376,
+          "よ"
+        ],
+        [
+          622,
+          "う"
+        ],
+        [
+          1123,
+          "び"
+        ],
+        [
+          1378,
+          null
+        ],
+        [
+          1726,
+          "で"
+        ],
+        [
+          1869,
+          "す"
+        ],
+        [
+          2033,
+          "か"
+        ],
+        [
+          2370,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q004",
+      "at": 16.87,
+      "who": "Your turn",
+      "text": "Specify Saturday and ask when it leaves."
+    },
+    {
+      "id": "Q005",
+      "at": 25.07,
+      "who": "Dispatcher",
+      "text": "土曜日は九時半です。",
+      "reading": "Doyōbi wa kuji han desu.",
+      "model": "grid-half",
+      "timings": {
+        "natural": [
+          [
+            80,
+            600
+          ],
+          [
+            600,
+            860
+          ],
+          [
+            920,
+            1240
+          ],
+          [
+            1240,
+            1420
+          ],
+          [
+            1420,
+            1670
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            629
+          ],
+          [
+            629,
+            954
+          ],
+          [
+            1086,
+            1370
+          ],
+          [
+            1370,
+            1604
+          ],
+          [
+            1604,
+            1980
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            750
+          ],
+          [
+            750,
+            1014
+          ],
+          [
+            1339,
+            1694
+          ],
+          [
+            1694,
+            2070
+          ],
+          [
+            2354,
+            2720
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "ど"
+        ],
+        [
+          171,
+          "よ"
+        ],
+        [
+          364,
+          "う"
+        ],
+        [
+          588,
+          "び"
+        ],
+        [
+          750,
+          "わ"
+        ],
+        [
+          1014,
+          null
+        ],
+        [
+          1339,
+          "く"
+        ],
+        [
+          1522,
+          "じ"
+        ],
+        [
+          1694,
+          "は"
+        ],
+        [
+          1826,
+          "ん"
+        ],
+        [
+          2070,
+          null
+        ],
+        [
+          2354,
+          "で"
+        ],
+        [
+          2466,
+          "す"
+        ],
+        [
+          2720,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q006",
+      "at": 27.16,
+      "who": "Your turn",
+      "text": "Confirm the time in minutes."
+    },
+    {
+      "id": "Q007",
+      "at": 35.36,
+      "who": "Dispatcher",
+      "text": "はい。平日は九時十五分です。",
+      "reading": "Hai. Heijitsu wa kuji jūgofun desu.",
+      "model": "grid-yes",
+      "timings": {
+        "natural": [
+          [
+            80,
+            260
+          ],
+          [
+            850,
+            1230
+          ],
+          [
+            1230,
+            1500
+          ],
+          [
+            1620,
+            1810
+          ],
+          [
+            1810,
+            2440
+          ],
+          [
+            2440,
+            2800
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            347
+          ],
+          [
+            1007,
+            1436
+          ],
+          [
+            1436,
+            1807
+          ],
+          [
+            1923,
+            2201
+          ],
+          [
+            2201,
+            2942
+          ],
+          [
+            2942,
+            3290
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            351
+          ],
+          [
+            1107,
+            1558
+          ],
+          [
+            1558,
+            2055
+          ],
+          [
+            2246,
+            2709
+          ],
+          [
+            2912,
+            3521
+          ],
+          [
+            3521,
+            3860
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "は"
+        ],
+        [
+          170,
+          "い"
+        ],
+        [
+          351,
+          null
+        ],
+        [
+          1107,
+          "へ"
+        ],
+        [
+          1231,
+          "い"
+        ],
+        [
+          1299,
+          "じ"
+        ],
+        [
+          1479,
+          "つ"
+        ],
+        [
+          1558,
+          "わ"
+        ],
+        [
+          2055,
+          null
+        ],
+        [
+          2246,
+          "く"
+        ],
+        [
+          2450,
+          "じ"
+        ],
+        [
+          2709,
+          null
+        ],
+        [
+          2912,
+          "じゅ"
+        ],
+        [
+          3036,
+          "う"
+        ],
+        [
+          3160,
+          "ご"
+        ],
+        [
+          3273,
+          "ふ"
+        ],
+        [
+          3397,
+          "ん"
+        ],
+        [
+          3521,
+          "で"
+        ],
+        [
+          3612,
+          "す"
+        ],
+        [
+          3860,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q008",
+      "at": 38.58,
+      "who": "Ellie",
+      "text": "Hold on to nine thirty. Saturday morning, the stop by the inn. That still leaves a stretch between the station and the market."
+    },
+    {
+      "id": "Q009",
+      "at": 46.29,
+      "who": "Tom",
+      "text": "Ren wants to know how you’re going to cover it. First, listen to the two times one last time."
+    }
+  ],
+  "slides": [
+    {
+      "art": "river.hours",
+      "at": 0,
+      "alt": "ナカ駅行き. The column marked 平日 lists Monday to Friday at 9時15分. 土・日 shows 9時半."
+    },
+    {
+      "art": "river.desk",
+      "at": 35.36,
+      "alt": "The dispatcher in a navy and teal jacket listens at the bus desk. His radio and timetable are on the counter."
+    },
+    {
+      "art": "river.hours",
+      "at": 38.58,
+      "alt": "ナカ駅行き. The column marked 平日 lists Monday to Friday at 9時15分. 土・日 shows 9時半."
+    },
+    {
+      "art": "river.desk",
+      "at": 46.29,
+      "alt": "The dispatcher in a navy and teal jacket listens at the bus desk. His radio and timetable are on the counter."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "07-turn-clear.mp3",
+      "duration": 53.69,
+      "audioRevision": "26f159e69573",
+      "at": [
+        0.16,
+        7.2,
+        15.4,
+        17.27,
+        25.47,
+        28.07,
+        36.27,
+        40.18,
+        47.89
+      ]
+    },
+    "practice": {
+      "file": "07-turn-practice.mp3",
+      "duration": 56.42,
+      "audioRevision": "95eaf6634479",
+      "at": [
+        0.16,
+        7.2,
+        15.4,
+        18.49,
+        26.69,
+        30.13,
+        38.33,
+        42.91,
+        50.62
+      ]
+    },
+    "guided": {
+      "file": "07-turn-guided.mp3",
+      "duration": 52.09,
+      "audioRevision": "4337d8c5bdbf",
+      "at": [
+        0.16,
+        7.2,
+        15.4,
+        16.87,
+        25.07,
+        27.16,
+        35.36,
+        38.58,
+        46.29
+      ],
+      "takes": [
+        "natural",
+        "natural",
+        "natural"
+      ]
+    }
+  }
+}

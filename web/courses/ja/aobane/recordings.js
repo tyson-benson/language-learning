@@ -529,6 +529,194 @@ const recordings = {
     "speaker": "ren",
     "text": "二〇三号室ですね。"
   },
+  "bank-sketch": {
+    "speaker": "ren",
+    "text": "これ、湖の地図です。"
+  },
+  "bank-market": {
+    "speaker": "haru",
+    "text": "市場はどこですか。"
+  },
+  "bank-station": {
+    "speaker": "ren",
+    "text": "駅の右にあります。"
+  },
+  "bank-home": {
+    "speaker": "haru",
+    "text": "帰りのバス停は？"
+  },
+  "bank-across": {
+    "speaker": "ren",
+    "text": "川の向こうです。"
+  },
+  "bank-near": {
+    "speaker": "haru",
+    "text": "橋の近くにバス停があります。"
+  },
+  "bank-yes": {
+    "speaker": "ren",
+    "text": "そうです。そこです。"
+  },
+  "bank-friend": {
+    "speaker": "haru",
+    "text": "橋の近くにバス停があるよ。"
+  },
+  "bank-left": {
+    "speaker": "ren",
+    "text": "駅の左にあります。"
+  },
+  "grid-next": {
+    "speaker": "haru",
+    "text": "すみません。ナカ駅行きは何時ですか。"
+  },
+  "grid-day": {
+    "speaker": "dispatcher",
+    "text": "何曜日ですか。"
+  },
+  "grid-ask": {
+    "speaker": "haru",
+    "text": "土曜日は何時に出ますか。"
+  },
+  "grid-half": {
+    "speaker": "dispatcher",
+    "text": "土曜日は九時半です。"
+  },
+  "grid-confirm": {
+    "speaker": "haru",
+    "text": "九時三十分ですね。"
+  },
+  "grid-yes": {
+    "speaker": "dispatcher",
+    "text": "はい。平日は九時十五分です。"
+  },
+  "grid-friend": {
+    "speaker": "haru",
+    "text": "土曜って何時に出るの？"
+  },
+  "grid-friday": {
+    "speaker": "dispatcher",
+    "text": "金曜日は九時十五分です。"
+  },
+  "grid-quarter": {
+    "speaker": "haru",
+    "text": "九時十五分ですね。"
+  },
+  "leg-plan": {
+    "speaker": "ren",
+    "text": "市場へはどうやって行きますか。"
+  },
+  "leg-ride": {
+    "speaker": "haru",
+    "text": "駅までバスで行きます。"
+  },
+  "leg-then": {
+    "speaker": "ren",
+    "text": "駅からは？"
+  },
+  "leg-walk": {
+    "speaker": "haru",
+    "text": "駅から市場まで歩きます。"
+  },
+  "leg-ten": {
+    "speaker": "ren",
+    "text": "歩いて十分ですよ。"
+  },
+  "leg-direct": {
+    "speaker": "haru",
+    "text": "宿から歩くと？"
+  },
+  "leg-thirty": {
+    "speaker": "ren",
+    "text": "三十分です。"
+  },
+  "leg-friend": {
+    "speaker": "haru",
+    "text": "駅までバスで行くよ。"
+  },
+  "leg-change": {
+    "speaker": "haru",
+    "text": "今日は宿から歩きます。"
+  },
+  "bend-stop": {
+    "speaker": "haru",
+    "text": "レンさん、帰りも駅前ですか。"
+  },
+  "bend-no": {
+    "speaker": "ren",
+    "text": "いいえ。駅の前を通ってください。"
+  },
+  "bend-left": {
+    "speaker": "ren",
+    "text": "橋を渡って、左に曲がってください。"
+  },
+  "bend-right": {
+    "speaker": "haru",
+    "text": "えっ、右ですか。"
+  },
+  "bend-red": {
+    "speaker": "ren",
+    "text": "右はカフェです。左ですよ。"
+  },
+  "bend-check": {
+    "speaker": "haru",
+    "text": "橋を渡って、左ですね。"
+  },
+  "bend-see": {
+    "speaker": "ren",
+    "text": "はい。バス停が見えますよ。"
+  },
+  "bend-friend": {
+    "speaker": "haru",
+    "text": "橋を渡って、左だっけ？"
+  },
+  "bend-cafe": {
+    "speaker": "ren",
+    "text": "カフェなら、右です。"
+  },
+  "shore-train": {
+    "speaker": "announcer",
+    "text": "まもなく、サカイ駅に着きます。"
+  },
+  "shore-bus": {
+    "speaker": "announcer",
+    "text": "海岸行きのバスは、東口から出ます。"
+  },
+  "shore-west": {
+    "speaker": "emi",
+    "text": "西口ですか。"
+  },
+  "shore-east": {
+    "speaker": "haru",
+    "text": "いいえ、東口です。"
+  },
+  "shore-time": {
+    "speaker": "emi",
+    "text": "バスは何時に出ますか。"
+  },
+  "shore-forty": {
+    "speaker": "haru",
+    "text": "三時四十分です。"
+  },
+  "shore-meet": {
+    "speaker": "emi",
+    "text": "じゃあ、何時にどこで会いますか。"
+  },
+  "shore-half": {
+    "speaker": "haru",
+    "text": "三時半に東口で会いましょう。"
+  },
+  "shore-friend": {
+    "speaker": "haru",
+    "text": "三時半に東口で会おう。"
+  },
+  "shore-back": {
+    "speaker": "announcer",
+    "text": "帰りのバスは、四時半に海岸を出ます。"
+  },
+  "shore-four": {
+    "speaker": "haru",
+    "text": "四時半に海岸を出ますね。"
+  },
   "cafe-intro": {
     "speaker": "ren",
     "text": "えみさん、こちらは田中さんです。"

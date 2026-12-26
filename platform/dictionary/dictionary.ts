@@ -2,7 +2,8 @@ import {Component, computed, EventEmitter, input, Output, signal, type OnDestroy
 import type {Studio} from '../studio.ts'
 import {StudioIcon} from '../shared/icon.ts'
 import type {Book, Encounter, Source} from './contract.ts'
-import {annotate, conflicts, includesWord, readWords, sourceLink, wordExport, type SavedWord} from './notebook.ts'
+import type {editorial} from './lexicon.ts'
+import {annotate, conflicts, includesWord, readWithGlossary, sourceLink, wordExport, type SavedWord} from './entries.ts'
 
 @Component({
   selector:'studio-dictionary',
@@ -11,6 +12,7 @@ import {annotate, conflicts, includesWord, readWords, sourceLink, wordExport, ty
   styleUrl:'./dictionary.css'
 })
 export class DictionaryComponent implements OnInit, OnDestroy {
+  readonly glossary = input.required<typeof editorial>()
   readonly studio = input.required<Studio>()
   @Output() readonly dismiss = new EventEmitter<void>()
   readonly account = computed(()=>!!this.studio().progress.accountKey || this.studio().sync.status()==='account')
@@ -55,7 +57,7 @@ export class DictionaryComponent implements OnInit, OnDestroy {
   private refresh() {
     if (!this.store) return
     try {
-      const {words,damaged} = readWords(this.store,this.language)
+      const {words,damaged} = readWithGlossary(this.store,this.language,this.glossary())
       this.collisions.set(conflicts(this.store,this.language))
       this.words.set(words)
       this.error.set(damaged ? 'Some entries could not be read. Only readable words are shown and exported.' : '')

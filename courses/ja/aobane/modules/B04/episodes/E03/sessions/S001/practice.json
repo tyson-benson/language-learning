@@ -1,0 +1,276 @@
+{
+  "lines": [
+    {
+      "clip": "leg-plan",
+      "speaker": "ren",
+      "ja": "市場へはどうやって行きますか。",
+      "reading": "いちばへはどうやっていきますか。",
+      "roman": "Ichiba e wa dō yatte ikimasu ka.",
+      "en": "How will you get to the market?"
+    },
+    {
+      "clip": "leg-ride",
+      "speaker": "haru",
+      "ja": "駅までバスで行きます。",
+      "reading": "えきまでばすでいきます。",
+      "roman": "Eki made basu de ikimasu.",
+      "en": "I’ll take the bus to the station."
+    },
+    {
+      "clip": "leg-then",
+      "speaker": "ren",
+      "ja": "駅からは？",
+      "reading": "えきからは？",
+      "roman": "Eki kara wa?",
+      "en": "And from the station?"
+    },
+    {
+      "clip": "leg-walk",
+      "speaker": "haru",
+      "ja": "駅から市場まで歩きます。",
+      "reading": "えきからいちばまであるきます。",
+      "roman": "Eki kara ichiba made arukimasu.",
+      "en": "I’ll walk from the station to the market."
+    },
+    {
+      "clip": "leg-ten",
+      "speaker": "ren",
+      "ja": "歩いて十分ですよ。",
+      "reading": "あるいてじゅっぷんですよ。",
+      "roman": "Aruite juppun desu yo.",
+      "en": "It’s a ten-minute walk."
+    },
+    {
+      "clip": "leg-direct",
+      "speaker": "haru",
+      "ja": "宿から歩くと？",
+      "reading": "やどからあるくと？",
+      "roman": "Yado kara aruku to?",
+      "en": "What if I walk from the inn?"
+    },
+    {
+      "clip": "leg-thirty",
+      "speaker": "ren",
+      "ja": "三十分です。",
+      "reading": "さんじゅっぷんです。",
+      "roman": "Sanjuppun desu.",
+      "en": "It takes thirty minutes."
+    },
+    {
+      "clip": "leg-friend",
+      "speaker": "haru",
+      "ja": "駅までバスで行くよ。",
+      "reading": "えきまでばすでいくよ。",
+      "roman": "Eki made basu de iku yo.",
+      "en": "I’ll take the bus to the station."
+    },
+    {
+      "clip": "leg-change",
+      "speaker": "haru",
+      "ja": "今日は宿から歩きます。",
+      "reading": "きょうはやどからあるきます。",
+      "roman": "Kyō wa yado kara arukimasu.",
+      "en": "Today I’ll walk from the inn."
+    }
+  ],
+  "stamp": "Route card",
+  "finishTitle": "The last ten minutes",
+  "finishTopics": [
+    "transport",
+    "directions",
+    "particles"
+  ],
+  "ending": "You take the Saturday bus to Naka Station and walk to the market. Later, you recognise the station sign on your way out. Is that where you catch the bus back? A voice note arrives from Ren.",
+  "steps": [
+    {
+      "id": "A001",
+      "title": "Follow the arrow",
+      "prompt": "Your first bus drops you at 駅. Which route on the walking sign takes you from there to the market?",
+      "options": [
+        "市場 → 駅",
+        "宿 → 駅",
+        "駅 → 市場"
+      ],
+      "answer": 2,
+      "hints": [
+        "That walk starts at the market. Follow the arrow from the station.",
+        "宿 is the inn. Your bus trip ends at 駅.",
+        ""
+      ],
+      "feedback": "駅 is the start of the walk. 市場 is the destination. Say 駅から市場まで as you trace the arrow.",
+      "way": "B04-3"
+    },
+    {
+      "id": "A002",
+      "title": "A choice of walks",
+      "prompt": "The inn has two walking routes to the same market. You’re starting at 宿 today. How much walking time should you allow?",
+      "slip": [
+        "駅から",
+        "十分",
+        "宿から",
+        "三十分"
+      ],
+      "options": [
+        "Thirty minutes",
+        "Ten minutes",
+        "Forty minutes"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "The shorter trail begins at 駅. Which row starts at the inn?",
+        "Both paths end at the market. You only need one."
+      ],
+      "feedback": "宿から means from the inn. 三十分 is thirty minutes. 駅から starts the shorter walk from the station.",
+      "way": "B04-3"
+    },
+    {
+      "id": "A003",
+      "title": "A friend joins halfway",
+      "prompt": "Listen to the whole plan. At what point should your friend join you to walk the last part together?",
+      "clips": [
+        "leg-ride",
+        "leg-then",
+        "leg-walk"
+      ],
+      "options": [
+        "At the inn before the bus ride",
+        "At the station after the bus ride",
+        "At the market before boarding the bus"
+      ],
+      "answer": 1,
+      "hints": [
+        "Listen for the place before まで on the bus ride.",
+        "",
+        "The market comes after the walking section. Listen to the place before から."
+      ],
+      "feedback": "駅まで ends the bus ride at the station. 駅から starts the walk from that same place.",
+      "way": "B04-3"
+    },
+    {
+      "id": "A004",
+      "title": "Shoes on at the door",
+      "prompt": "Someone has changed their travel plan. What will they do today?",
+      "clips": [
+        "leg-change"
+      ],
+      "options": [
+        "Walk to the inn from the market.",
+        "Start walking at the station.",
+        "Walk from the inn."
+      ],
+      "answer": 2,
+      "hints": [
+        "Did you hear まで or から right after 宿?",
+        "Listen for えき or やど just before から.",
+        ""
+      ],
+      "feedback": "今日は introduces today’s change. 宿から tells you where the walk begins. 歩きます tells you the person will go on foot.",
+      "way": "B04-3"
+    },
+    {
+      "id": "A005",
+      "title": "Explain the two legs",
+      "role": "Tanaka",
+      "clips": [
+        "leg-plan",
+        "leg-then"
+      ],
+      "prompts": [
+        "Answer Ren. Describe the first part, by bus as far as the station.",
+        "Now explain how you’ll get from the station to the market."
+      ],
+      "models": [
+        "leg-ride",
+        "leg-walk"
+      ],
+      "feedback": "Did you put で after バス for the transport? To describe the walk, start at 駅から and finish at 市場まで.",
+      "way": "B04-3",
+      "alternate": {
+        "clips": [
+          "leg-ten",
+          "leg-thirty"
+        ],
+        "prompts": [
+          "Ren gives you the walking time from the station. Ask how long it would take if you walked from the inn.",
+          "Today you have time for that longer route. Tell Ren you’ll walk from the inn."
+        ],
+        "models": [
+          "leg-direct",
+          "leg-change"
+        ],
+        "feedback": "Did you use 宿から in both turns? Pause with a rise on 歩くと？ to invite Ren’s answer. Then finish your decision with 歩きます.",
+        "way": "B04-3"
+      }
+    },
+    {
+      "id": "A006",
+      "title": "Help a visitor compare",
+      "role": "Guide",
+      "clips": [
+        "leg-walk",
+        "leg-direct"
+      ],
+      "prompts": [
+        "A visitor tells you the walking route from the station. Let them know it takes ten minutes on foot.",
+        "They ask about starting at the inn instead. Tell them the new duration."
+      ],
+      "models": [
+        "leg-ten",
+        "leg-thirty"
+      ],
+      "feedback": "Did you give the short walk as 歩いて十分 and the longer one as 三十分? Leave a beat before ぷん both times.",
+      "way": "B04-3"
+    },
+    {
+      "id": "A007",
+      "title": "Share the ride",
+      "role": "Passenger",
+      "clips": [
+        "leg-ride",
+        "leg-friend"
+      ],
+      "prompts": [
+        "Listen to the polite plan. Tell a close friend you’ll take the bus as far as the station.",
+        "Now give the same plan to the person organising the outing."
+      ],
+      "models": [
+        "leg-friend",
+        "leg-ride"
+      ],
+      "feedback": "Keep 駅まで and バスで. Did you use 行くよ with your friend and 行きます with the organiser?",
+      "way": "B04-3"
+    },
+    {
+      "id": "A008",
+      "title": "One question for the guide",
+      "prompt": "Ask how someone will get to the market.",
+      "models": [
+        "leg-plan"
+      ],
+      "feedback": "Did you name the market before へ and は? Read 市場へは as いちばえわ. Then ask どうやって行きますか.",
+      "way": "B04-3"
+    },
+    {
+      "id": "A009",
+      "title": "Trace the journey",
+      "prompt": "Explain both legs from memory. Take the bus as far as the station and walk from there to the market.",
+      "models": [
+        "leg-ride",
+        "leg-walk"
+      ],
+      "feedback": "Did your listener hear 駅 once with まで and once with から? Name the bus first, then finish the walk with 歩きます.",
+      "way": "B04-3"
+    },
+    {
+      "id": "A010",
+      "title": "A morning without the bus",
+      "prompt": "Today you want to walk the whole way. Tell the organiser where you’ll start and how you’ll travel.",
+      "models": [
+        "leg-change"
+      ],
+      "feedback": "Did you start with 今日は and make it clear you’ll set off on foot from the inn with 宿から歩きます?",
+      "way": "B04-3"
+    }
+  ]
+}
