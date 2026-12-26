@@ -1,0 +1,25 @@
+name: Store corrected B05 introduction in Git LFS
+on:
+  push:
+    branches: ['ops/ja-b05-toast-20261226']
+    paths: ['.transfer/**']
+permissions:
+  contents: write
+jobs:
+  transfer:
+    if: github.repository == 'tyson-benson/language-learning' && github.event.before == '4ce00f95ae7e915b0f8013bd07143dcb8dc4dd1a'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          lfs: false
+          sparse-checkout: .transfer
+      - name: Check the opening and store the matching object
+        run: |
+          set -euo pipefail
+          git lfs install --local
+          cd .transfer
+          echo '5990d128e1028577471e11b62aac4a3f5c1dad01a69340e6a62aa1497549cb7c  opening.bin' | sha256sum --check -
+          git lfs clean opening.bin < opening.bin | grep -Fx 'oid sha256:5990d128e1028577471e11b62aac4a3f5c1dad01a69340e6a62aa1497549cb7c'
+          git lfs push --object-id origin 5990d128e1028577471e11b62aac4a3f5c1dad01a69340e6a62aa1497549cb7c
