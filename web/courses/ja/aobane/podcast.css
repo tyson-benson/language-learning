@@ -60,7 +60,7 @@
 .pod-takes button:last-child { flex:1.28 }
 .pod-takes button[aria-pressed=true] { background:var(--teal); color:white }
 .pod-takes button[aria-pressed=false]:hover { background:white }
-#pod-beats { display:flex; justify-content:center; font-size:clamp(16px,3.8vw,20px); gap:2px; margin:4px 0; line-height:1.5; color:#ebf8f5 }
+#pod-beats { display:flex; flex-wrap:wrap; max-width:100%; justify-content:center; font-size:clamp(16px,3.8vw,20px); gap:2px; margin:4px 0; line-height:1.5; color:#ebf8f5 }
 #pod-beats span { width:1.4em; border-radius:6px; background:#25475a }
 #pod-beats .sounding { background:#a2edd9; color:var(--ink); font-weight:bold; box-shadow:inset 0 -3px #54cbb0 }
 .pod-rail { padding:20px 12px 12px }
@@ -132,6 +132,8 @@
   .pod-now { min-height:176px; --caption-extra:186px; --caption-both:186px }
 }
 @media(max-width:360px) {
+  /* Let long Japanese greetings use the trailing gutter without moving the controls. */
+  .pod-transcript .wg-row .wg-ja { margin-inline-end:-12px }
   .pod-takes button { font-size:13px }
   .pod-replay { margin-inline:0 }
   .pod-replay button { padding-inline:4px; font-size:13px }

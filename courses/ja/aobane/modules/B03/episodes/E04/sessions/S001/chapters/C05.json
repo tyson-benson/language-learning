@@ -1,0 +1,1041 @@
+{
+  "id": "C05",
+  "topics": [
+    "money",
+    "counters",
+    "food",
+    "ordering"
+  ],
+  "way": "B03-4",
+  "title": "Add the coffees",
+  "summary": "Point to a replacement and check the whole bill.",
+  "file": "05-bill.mp3",
+  "duration": 58.01,
+  "audioRevision": "9a581dfbe859",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "Toast with jam. Start with in that case. Point to the toast as you say this one. Then add the number of items and your request."
+    },
+    {
+      "id": "Q002",
+      "at": 9.28,
+      "who": "Haru",
+      "text": "じゃあ、これをひとつお願いします。",
+      "reading": "Jā, kore o hitotsu onegai shimasu.",
+      "model": "last-swap",
+      "timings": {
+        "natural": [
+          [
+            80,
+            650
+          ],
+          [
+            760,
+            951
+          ],
+          [
+            951,
+            1077
+          ],
+          [
+            1077,
+            1393
+          ],
+          [
+            1393,
+            2130
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            785
+          ],
+          [
+            985,
+            1290
+          ],
+          [
+            1290,
+            1510
+          ],
+          [
+            1510,
+            1900
+          ],
+          [
+            1900,
+            2750
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            725
+          ],
+          [
+            990,
+            1340
+          ],
+          [
+            1340,
+            1600
+          ],
+          [
+            1860,
+            2490
+          ],
+          [
+            2890,
+            3820
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "じゃ"
+        ],
+        [
+          229,
+          "あ"
+        ],
+        [
+          645,
+          null
+        ],
+        [
+          910,
+          "こ"
+        ],
+        [
+          1080,
+          "れ"
+        ],
+        [
+          1260,
+          "お"
+        ],
+        [
+          1520,
+          null
+        ],
+        [
+          1780,
+          "ひ"
+        ],
+        [
+          1960,
+          "と"
+        ],
+        [
+          2100,
+          "つ"
+        ],
+        [
+          2410,
+          null
+        ],
+        [
+          2810,
+          "お"
+        ],
+        [
+          2930,
+          "ね"
+        ],
+        [
+          3060,
+          "が"
+        ],
+        [
+          3190,
+          "い"
+        ],
+        [
+          3270,
+          "し"
+        ],
+        [
+          3400,
+          "ま"
+        ],
+        [
+          3470,
+          "す"
+        ],
+        [
+          3740,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 11.99,
+      "who": "Tom",
+      "text": "You asked for one. Here comes Ren. Listen for that tiny word meaning too."
+    },
+    {
+      "id": "Q004",
+      "at": 17.75,
+      "who": "Ren",
+      "text": "僕もひとつお願いします。",
+      "reading": "Boku mo hitotsu onegai shimasu.",
+      "model": "last-ren",
+      "timings": {
+        "natural": [
+          [
+            80,
+            346
+          ],
+          [
+            346,
+            675
+          ],
+          [
+            675,
+            1117
+          ],
+          [
+            1117,
+            1985
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            418
+          ],
+          [
+            418,
+            1000
+          ],
+          [
+            1000,
+            1740
+          ],
+          [
+            1995,
+            2930
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            426
+          ],
+          [
+            426,
+            820
+          ],
+          [
+            1200,
+            1855
+          ],
+          [
+            2195,
+            3265
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "ぼ"
+        ],
+        [
+          169,
+          "く"
+        ],
+        [
+          346,
+          "も"
+        ],
+        [
+          740,
+          null
+        ],
+        [
+          1120,
+          "ひ"
+        ],
+        [
+          1318,
+          "と"
+        ],
+        [
+          1480,
+          "つ"
+        ],
+        [
+          1775,
+          null
+        ],
+        [
+          2115,
+          "お"
+        ],
+        [
+          2250,
+          "ね"
+        ],
+        [
+          2400,
+          "が"
+        ],
+        [
+          2470,
+          "い"
+        ],
+        [
+          2531,
+          "し"
+        ],
+        [
+          2685,
+          "ま"
+        ],
+        [
+          2831,
+          "す"
+        ],
+        [
+          3185,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 20.31,
+      "who": "Ellie",
+      "text": "So that’s two slices at two hundred and fifty yen each. Add the two coffees from earlier. Say the total before Emi does."
+    },
+    {
+      "id": "Q006",
+      "at": 28.78,
+      "who": "Your turn",
+      "text": "Work out the whole bill."
+    },
+    {
+      "id": "Q007",
+      "at": 34.38,
+      "who": "Emi",
+      "text": "コーヒーも入れて、全部で九百円です。",
+      "reading": "Kōhī mo irete, zenbu de kyūhyaku en desu.",
+      "model": "last-bill",
+      "timings": {
+        "natural": [
+          [
+            80,
+            490
+          ],
+          [
+            490,
+            633
+          ],
+          [
+            633,
+            1170
+          ],
+          [
+            1325,
+            1690
+          ],
+          [
+            1690,
+            1845
+          ],
+          [
+            1905,
+            2544
+          ],
+          [
+            2544,
+            2895
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            620
+          ],
+          [
+            620,
+            832
+          ],
+          [
+            832,
+            1600
+          ],
+          [
+            1815,
+            2265
+          ],
+          [
+            2265,
+            2450
+          ],
+          [
+            2540,
+            3325
+          ],
+          [
+            3325,
+            3665
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            708
+          ],
+          [
+            708,
+            1115
+          ],
+          [
+            1295,
+            2020
+          ],
+          [
+            2380,
+            2840
+          ],
+          [
+            2840,
+            3120
+          ],
+          [
+            3310,
+            4110
+          ],
+          [
+            4110,
+            4560
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "こ"
+        ],
+        [
+          130,
+          "ー"
+        ],
+        [
+          296,
+          "ひ"
+        ],
+        [
+          443,
+          "ー"
+        ],
+        [
+          628,
+          "も"
+        ],
+        [
+          1035,
+          null
+        ],
+        [
+          1215,
+          "い"
+        ],
+        [
+          1360,
+          "れ"
+        ],
+        [
+          1515,
+          null
+        ],
+        [
+          1615,
+          "て"
+        ],
+        [
+          1940,
+          null
+        ],
+        [
+          2300,
+          "ぜ"
+        ],
+        [
+          2500,
+          "ん"
+        ],
+        [
+          2625,
+          "ぶ"
+        ],
+        [
+          2760,
+          "で"
+        ],
+        [
+          3040,
+          null
+        ],
+        [
+          3230,
+          "きゅ"
+        ],
+        [
+          3340,
+          "う"
+        ],
+        [
+          3450,
+          "ひゃ"
+        ],
+        [
+          3610,
+          "く"
+        ],
+        [
+          3745,
+          "え"
+        ],
+        [
+          3890,
+          "ん"
+        ],
+        [
+          4030,
+          "で"
+        ],
+        [
+          4140,
+          "す"
+        ],
+        [
+          4480,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q008",
+      "at": 37.86,
+      "who": "Tom",
+      "text": "The first part tells you she’s included the coffee. The last part gives the price in yen. Say the price back with a checking tone."
+    },
+    {
+      "id": "Q009",
+      "at": 45.63,
+      "who": "Haru",
+      "text": "九百円ですね。",
+      "reading": "Kyūhyaku en desu ne.",
+      "model": "last-check",
+      "timings": {
+        "natural": [
+          [
+            80,
+            610
+          ],
+          [
+            610,
+            759
+          ],
+          [
+            759,
+            970
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            696
+          ],
+          [
+            696,
+            896
+          ],
+          [
+            896,
+            1190
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1195
+          ],
+          [
+            1510,
+            1830
+          ],
+          [
+            1830,
+            2090
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "きゅ"
+        ],
+        [
+          178,
+          "う"
+        ],
+        [
+          335,
+          "ひゃ"
+        ],
+        [
+          559,
+          "く"
+        ],
+        [
+          696,
+          "え"
+        ],
+        [
+          849,
+          "ん"
+        ],
+        [
+          1115,
+          null
+        ],
+        [
+          1430,
+          "で"
+        ],
+        [
+          1600,
+          "す"
+        ],
+        [
+          1750,
+          "ね"
+        ],
+        [
+          2010,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q010",
+      "at": 47.18,
+      "who": "Your turn",
+      "text": "Confirm the full amount."
+    },
+    {
+      "id": "Q011",
+      "at": 52.78,
+      "who": "Emi",
+      "text": "コーヒーも入れて、全部で九百円です。",
+      "reading": "Kōhī mo irete, zenbu de kyūhyaku en desu.",
+      "model": "last-bill",
+      "timings": {
+        "natural": [
+          [
+            80,
+            490
+          ],
+          [
+            490,
+            633
+          ],
+          [
+            633,
+            1170
+          ],
+          [
+            1325,
+            1690
+          ],
+          [
+            1690,
+            1845
+          ],
+          [
+            1905,
+            2544
+          ],
+          [
+            2544,
+            2895
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            620
+          ],
+          [
+            620,
+            832
+          ],
+          [
+            832,
+            1600
+          ],
+          [
+            1815,
+            2265
+          ],
+          [
+            2265,
+            2450
+          ],
+          [
+            2540,
+            3325
+          ],
+          [
+            3325,
+            3665
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            708
+          ],
+          [
+            708,
+            1115
+          ],
+          [
+            1295,
+            2020
+          ],
+          [
+            2380,
+            2840
+          ],
+          [
+            2840,
+            3120
+          ],
+          [
+            3310,
+            4110
+          ],
+          [
+            4110,
+            4560
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "こ"
+        ],
+        [
+          130,
+          "ー"
+        ],
+        [
+          296,
+          "ひ"
+        ],
+        [
+          443,
+          "ー"
+        ],
+        [
+          628,
+          "も"
+        ],
+        [
+          1035,
+          null
+        ],
+        [
+          1215,
+          "い"
+        ],
+        [
+          1360,
+          "れ"
+        ],
+        [
+          1515,
+          null
+        ],
+        [
+          1615,
+          "て"
+        ],
+        [
+          1940,
+          null
+        ],
+        [
+          2300,
+          "ぜ"
+        ],
+        [
+          2500,
+          "ん"
+        ],
+        [
+          2625,
+          "ぶ"
+        ],
+        [
+          2760,
+          "で"
+        ],
+        [
+          3040,
+          null
+        ],
+        [
+          3230,
+          "きゅ"
+        ],
+        [
+          3340,
+          "う"
+        ],
+        [
+          3450,
+          "ひゃ"
+        ],
+        [
+          3610,
+          "く"
+        ],
+        [
+          3745,
+          "え"
+        ],
+        [
+          3890,
+          "ん"
+        ],
+        [
+          4030,
+          "で"
+        ],
+        [
+          4140,
+          "す"
+        ],
+        [
+          4480,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q012",
+      "at": 56.26,
+      "who": "Haru",
+      "text": "九百円ですね。",
+      "reading": "Kyūhyaku en desu ne.",
+      "model": "last-check",
+      "timings": {
+        "natural": [
+          [
+            80,
+            610
+          ],
+          [
+            610,
+            759
+          ],
+          [
+            759,
+            970
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            696
+          ],
+          [
+            696,
+            896
+          ],
+          [
+            896,
+            1190
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1195
+          ],
+          [
+            1510,
+            1830
+          ],
+          [
+            1830,
+            2090
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "きゅ"
+        ],
+        [
+          178,
+          "う"
+        ],
+        [
+          335,
+          "ひゃ"
+        ],
+        [
+          559,
+          "く"
+        ],
+        [
+          696,
+          "え"
+        ],
+        [
+          849,
+          "ん"
+        ],
+        [
+          1115,
+          null
+        ],
+        [
+          1430,
+          "で"
+        ],
+        [
+          1600,
+          "す"
+        ],
+        [
+          1750,
+          "ね"
+        ],
+        [
+          2010,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.ellie",
+      "at": 0,
+      "alt": "Ellie faces the learner at her microphone."
+    },
+    {
+      "art": "breakfast.sold",
+      "at": 9.28,
+      "alt": "A red 売り切れ tag now covers the fruit sandwich price. Jam toast is still available."
+    },
+    {
+      "art": "breakfast.ren",
+      "at": 17.75,
+      "alt": "Ren turns towards you at the café, with the bus stop visible through the window."
+    },
+    {
+      "art": "breakfast.sold",
+      "at": 20.31,
+      "alt": "A red 売り切れ tag now covers the fruit sandwich price. Jam toast is still available."
+    },
+    {
+      "art": "breakfast.toast",
+      "at": 34.38,
+      "alt": "Emi at the counter with two separate slices of jam toast and the two coffees."
+    },
+    {
+      "art": "breakfast.sold",
+      "at": 37.86,
+      "alt": "A red 売り切れ tag now covers the fruit sandwich price. Jam toast is still available."
+    },
+    {
+      "art": "breakfast.toast",
+      "at": 45.63,
+      "alt": "Emi at the counter with two separate slices of jam toast and the two coffees."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "05-bill-clear.mp3",
+      "duration": 61.54,
+      "audioRevision": "2ee39ad36539",
+      "at": [
+        0.16,
+        9.28,
+        12.61,
+        18.37,
+        21.88,
+        30.35,
+        35.95,
+        40.19,
+        47.96,
+        49.73,
+        55.33,
+        59.57
+      ]
+    },
+    "practice": {
+      "file": "05-bill-practice.mp3",
+      "duration": 66.55,
+      "audioRevision": "1b892715450f",
+      "at": [
+        0.16,
+        9.28,
+        13.68,
+        19.44,
+        23.29,
+        31.76,
+        37.36,
+        42.5,
+        50.27,
+        52.94,
+        58.54,
+        63.68
+      ]
+    },
+    "guided": {
+      "file": "05-bill-guided.mp3",
+      "duration": 61.63,
+      "audioRevision": "9f57c851efe5",
+      "at": [
+        0.16,
+        9.28,
+        13.68,
+        19.44,
+        22.95,
+        31.42,
+        37.02,
+        41.26,
+        49.03,
+        50.8,
+        56.4,
+        59.88
+      ],
+      "takes": [
+        "practice",
+        "clear",
+        "clear",
+        "clear",
+        "natural",
+        "natural"
+      ]
+    }
+  }
+}

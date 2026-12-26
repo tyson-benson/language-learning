@@ -1,0 +1,50 @@
+{
+  "id": "C01",
+  "topics": [
+    "preferences",
+    "food"
+  ],
+  "way": "B03-3",
+  "title": "Two triangles",
+  "summary": "Look at the fillings. Which one will you both enjoy?",
+  "file": "01-opening.mp3",
+  "duration": 23.18,
+  "audioRevision": "d44a7b3f87ae",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "The coffees are here. Two sandwiches on the menu have exactly the same shape. One has egg inside. The other has strawberries and cream."
+    },
+    {
+      "id": "Q002",
+      "at": 9.39,
+      "who": "Tom",
+      "text": "I’m Tom. Ellie and I want you to listen for the point where two people realise they like the same thing."
+    },
+    {
+      "id": "Q003",
+      "at": 16.03,
+      "who": "Ellie",
+      "text": "Ren turns to you. Listen to Haru answer for you first. Which sandwich would you choose for the two of you?"
+    }
+  ],
+  "slides": [
+    {
+      "art": "breakfast.ren",
+      "at": 0,
+      "alt": "Ren turns towards you at the café, with the bus stop visible through the window."
+    },
+    {
+      "art": "station.studio",
+      "at": 9.39,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "breakfast.fillings",
+      "at": 16.03,
+      "alt": "Two labels show a strawberry and cream sandwich and a savoury egg sandwich."
+    }
+  ]
+}

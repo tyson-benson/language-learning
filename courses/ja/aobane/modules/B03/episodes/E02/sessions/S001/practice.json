@@ -1,0 +1,282 @@
+{
+  "lines": [
+    {
+      "speaker": "emi",
+      "ja": "お飲み物は？",
+      "reading": "おのみものは？",
+      "en": "What would you like to drink?",
+      "roman": "Onomimono wa?",
+      "clip": "cups-offer"
+    },
+    {
+      "speaker": "haru",
+      "ja": "お茶はありますか。",
+      "reading": "おちゃはありますか。",
+      "en": "Do you have tea?",
+      "roman": "Ocha wa arimasu ka.",
+      "clip": "cups-tea"
+    },
+    {
+      "speaker": "emi",
+      "ja": "はい。コーヒーもあります。",
+      "reading": "はい。こーひーもあります。",
+      "en": "Yes. We have coffee too.",
+      "roman": "Hai. Kōhī mo arimasu.",
+      "clip": "cups-choice"
+    },
+    {
+      "speaker": "ren",
+      "ja": "僕はコーヒーがいいです。",
+      "reading": "ぼくはこーひーがいいです。",
+      "en": "I’d like coffee.",
+      "roman": "Boku wa kōhī ga ii desu.",
+      "clip": "cups-ren"
+    },
+    {
+      "speaker": "haru",
+      "ja": "コーヒーを二杯ください。",
+      "reading": "こーひーをにはいください。",
+      "en": "Two coffees, please.",
+      "roman": "Kōhī o nihai kudasai.",
+      "clip": "cups-two"
+    },
+    {
+      "speaker": "emi",
+      "ja": "サイズは大きいのと小さいの、どちらですか。",
+      "reading": "さいずはおおきいのとちいさいの、どちらですか。",
+      "en": "Which size, large or small?",
+      "roman": "Saizu wa ōkii no to chiisai no, dochira desu ka.",
+      "clip": "cups-size"
+    },
+    {
+      "speaker": "haru",
+      "ja": "小さい方でお願いします。",
+      "reading": "ちいさいほうでおねがいします。",
+      "en": "Small, please.",
+      "roman": "Chiisai hō de onegai shimasu.",
+      "clip": "cups-small"
+    },
+    {
+      "speaker": "emi",
+      "ja": "小さいコーヒーを二杯ですね。",
+      "reading": "ちいさいこーひーをにはいですね。",
+      "en": "Two small coffees, right?",
+      "roman": "Chiisai kōhī o nihai desu ne.",
+      "clip": "cups-confirm"
+    },
+    {
+      "speaker": "haru",
+      "ja": "コーヒー、二杯お願い。",
+      "reading": "こーひー、にはいおねがい。",
+      "en": "Two coffees, please.",
+      "roman": "Kōhī, nihai onegai.",
+      "clip": "cups-friend"
+    },
+    {
+      "speaker": "emi",
+      "ja": "大きいお茶を一杯ですね。",
+      "reading": "おおきいおちゃをいっぱいですね。",
+      "en": "One large tea, right?",
+      "roman": "Ōkii ocha o ippai desu ne.",
+      "clip": "cups-one"
+    }
+  ],
+  "stamp": "Drinks",
+  "finishTitle": "Two small cups",
+  "finishTopics": [
+    "drinks",
+    "counters",
+    "beats",
+    "small-kana"
+  ],
+  "ending": "Two small coffees are on the order, one for you and one for Ren. While Emi makes them, Ren points to the sandwich labels. What would you both enjoy?",
+  "steps": [
+    {
+      "id": "A001",
+      "title": "Two long sounds",
+      "prompt": "A splash of water has blurred the coffee label. Which spelling should Emi write on the drinks menu?",
+      "options": [
+        "コヒー",
+        "コーヒ",
+        "コーヒー"
+      ],
+      "answer": 2,
+      "hints": [
+        "That spelling stretches only the last sound. Give the first vowel time as well.",
+        "The first vowel is long. Listen for the length of the last one too.",
+        ""
+      ],
+      "feedback": "Each ー carries the vowel for one more beat. Tap コ・ー・ヒ・ー as you read the whole word.",
+      "way": "B03-2"
+    },
+    {
+      "id": "A002",
+      "title": "Cups for the window table",
+      "prompt": "At the next table only one person wants tea. Which ticket goes with one cup of tea?",
+      "slip": [
+        "A",
+        "お茶 一杯",
+        "B",
+        "お茶 二杯"
+      ],
+      "options": [
+        "Ticket A",
+        "Ticket B"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "The two strokes in 二 tell you how many cups that table wants."
+      ],
+      "feedback": "お茶 is おちゃ. The small ゃ joins ち in a single beat. 一杯 is one cup, read いっぱい with a short hold at っ.",
+      "way": "B03-2"
+    },
+    {
+      "id": "A003",
+      "title": "What else is there?",
+      "prompt": "You’ve asked if Emi has tea. Listen to her reply. What choice can you offer Ren?",
+      "clips": [
+        "cups-choice"
+      ],
+      "options": [
+        "Coffee only",
+        "Either tea or coffee",
+        "Tea only"
+      ],
+      "answer": 1,
+      "hints": [
+        "Before the word for coffee, how does Emi answer your question about tea?",
+        "",
+        "Listen for the extra drink before も."
+      ],
+      "feedback": "はい answers the question about tea. コーヒーもあります adds coffee to the choices. The little も means “too”.",
+      "way": "B03-2"
+    },
+    {
+      "id": "A004",
+      "title": "The next table’s tray",
+      "prompt": "Emi checks a different order. Which tray matches every detail you hear?",
+      "clips": [
+        "cups-one"
+      ],
+      "options": [
+        "Two small coffees",
+        "One small tea",
+        "One large tea"
+      ],
+      "answer": 2,
+      "hints": [
+        "That’s your order. Listen for the drink and the counter in this one.",
+        "You heard the right drink and number. Is the first word 大きい or 小さい?",
+        ""
+      ],
+      "feedback": "大きい gives the size, お茶 gives the drink and 一杯 gives the count. Listen for the catch before ぱ in いっぱい.",
+      "way": "B03-2"
+    },
+    {
+      "id": "A005",
+      "title": "One for each of you",
+      "role": "Tanaka",
+      "clips": [
+        "cups-ren",
+        "cups-size"
+      ],
+      "prompts": [
+        "You’ll have the same drink as Ren. Listen to his choice, then order one cup each from Emi.",
+        "Emi needs one more detail. Choose the smaller size for both cups."
+      ],
+      "models": [
+        "cups-two",
+        "cups-small"
+      ],
+      "feedback": "Did you order two cups with 二杯 and choose 小さい even though Emi mentioned the large size first?",
+      "way": "B03-2",
+      "alternate": {
+        "clips": [
+          "cups-offer",
+          "cups-choice"
+        ],
+        "prompts": [
+          "Go back to the start. Before ordering, ask Emi if she has tea.",
+          "Ren wants the other drink Emi mentions. Order two cups of that drink politely."
+        ],
+        "models": [
+          "cups-tea",
+          "cups-two"
+        ],
+        "feedback": "The first question checks availability. For the second turn, name the coffee and say にはい for two cups.",
+        "way": "B03-2"
+      }
+    },
+    {
+      "id": "A006",
+      "title": "Behind the counter",
+      "role": "Emi",
+      "clips": [
+        "cups-two",
+        "cups-small"
+      ],
+      "prompts": [
+        "You’re serving the pair. The order is missing a size. Offer large or small.",
+        "Listen for their choice. Check back the size, the drink and how many cups to make."
+      ],
+      "models": [
+        "cups-size",
+        "cups-confirm"
+      ],
+      "feedback": "Did you give both sizes before asking どちらですか? Check the full order back with 小さい, コーヒー and 二杯.",
+      "way": "B03-2"
+    },
+    {
+      "id": "A007",
+      "title": "Someone offers to pour",
+      "role": "Friend and server",
+      "clips": [
+        "cups-two",
+        "cups-friend"
+      ],
+      "prompts": [
+        "You hear the café order. Imagine a friend has the coffee pot ready. Ask for the same number of cups.",
+        "Now place that order at the counter with Emi."
+      ],
+      "models": [
+        "cups-friend",
+        "cups-two"
+      ],
+      "feedback": "With a friend who has offered, お願い is enough. At the café, bring back を and ください. Keep both long sounds in コーヒー.",
+      "way": "B03-2"
+    },
+    {
+      "id": "A008",
+      "title": "Tea before coffee",
+      "prompt": "Use the question from the breakfast menu to ask whether Emi has tea.",
+      "models": [
+        "cups-tea"
+      ],
+      "feedback": "Say おちゃ in two beats. Did you put は between the drink and ありますか?",
+      "way": "B03-2"
+    },
+    {
+      "id": "A009",
+      "title": "An order for Ren and you",
+      "prompt": "Order two coffees at the café. Then tell Emi that you’d like the smaller size.",
+      "models": [
+        "cups-two",
+        "cups-small"
+      ],
+      "feedback": "Did you say に・は・い for the two cups? In 小さい, let the first vowel last two beats.",
+      "way": "B03-2"
+    },
+    {
+      "id": "A010",
+      "title": "Which counter sound?",
+      "prompt": "Repeat the next table’s one large tea, then check your table’s two small coffees. Take Emi’s part.",
+      "models": [
+        "cups-one",
+        "cups-confirm"
+      ],
+      "feedback": "Listen for the change from いっぱい to にはい. Say both again, tapping the beats.",
+      "way": "B03-2"
+    }
+  ]
+}

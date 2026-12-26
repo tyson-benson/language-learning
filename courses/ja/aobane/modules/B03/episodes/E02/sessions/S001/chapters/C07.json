@@ -1,0 +1,889 @@
+{
+  "id": "C07",
+  "topics": [
+    "drinks",
+    "counters",
+    "ordering"
+  ],
+  "way": "B03-2",
+  "title": "Your drinks order",
+  "summary": "Check what is available, order for two and choose a size.",
+  "file": "07-turn.mp3",
+  "duration": 52.23,
+  "audioRevision": "017e92564fcc",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "Take Haru’s place. Ask about tea. Then let Ren choose the drink. You decide the size."
+    },
+    {
+      "id": "Q002",
+      "at": 6.7,
+      "who": "Emi",
+      "text": "お飲み物は？",
+      "reading": "Onomimono wa?",
+      "model": "cups-offer",
+      "timings": {
+        "natural": [
+          [
+            80,
+            750
+          ],
+          [
+            750,
+            1040
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            1005
+          ],
+          [
+            1005,
+            1370
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1030
+          ],
+          [
+            1030,
+            1405
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "お"
+        ],
+        [
+          183,
+          "の"
+        ],
+        [
+          394,
+          "み"
+        ],
+        [
+          588,
+          "も"
+        ],
+        [
+          773,
+          "の"
+        ],
+        [
+          950,
+          "わ"
+        ],
+        [
+          1325,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 8.31,
+      "who": "Your turn",
+      "text": "Ask whether there’s tea."
+    },
+    {
+      "id": "Q004",
+      "at": 14.81,
+      "who": "Emi",
+      "text": "はい。コーヒーもあります。",
+      "reading": "Hai. Kōhī mo arimasu.",
+      "model": "cups-choice",
+      "timings": {
+        "natural": [
+          [
+            80,
+            360
+          ],
+          [
+            705,
+            1100
+          ],
+          [
+            1100,
+            1195
+          ],
+          [
+            1195,
+            1845
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            410
+          ],
+          [
+            840,
+            1350
+          ],
+          [
+            1350,
+            1465
+          ],
+          [
+            1465,
+            2220
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            550
+          ],
+          [
+            920,
+            1490
+          ],
+          [
+            1490,
+            1920
+          ],
+          [
+            2120,
+            2855
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "は"
+        ],
+        [
+          159,
+          "い"
+        ],
+        [
+          470,
+          null
+        ],
+        [
+          840,
+          "こ"
+        ],
+        [
+          980,
+          "ー"
+        ],
+        [
+          1110,
+          "ひ"
+        ],
+        [
+          1272,
+          "ー"
+        ],
+        [
+          1410,
+          "も"
+        ],
+        [
+          1840,
+          null
+        ],
+        [
+          2040,
+          "あ"
+        ],
+        [
+          2180,
+          "り"
+        ],
+        [
+          2300,
+          "ま"
+        ],
+        [
+          2440,
+          "す"
+        ],
+        [
+          2775,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 17.24,
+      "who": "Ren",
+      "text": "僕はコーヒーがいいです。",
+      "reading": "Boku wa kōhī ga ii desu.",
+      "model": "cups-ren",
+      "timings": {
+        "natural": [
+          [
+            80,
+            300
+          ],
+          [
+            300,
+            605
+          ],
+          [
+            670,
+            1048
+          ],
+          [
+            1048,
+            1150
+          ],
+          [
+            1150,
+            1325
+          ],
+          [
+            1325,
+            1700
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            405
+          ],
+          [
+            405,
+            955
+          ],
+          [
+            1130,
+            1710
+          ],
+          [
+            1710,
+            1930
+          ],
+          [
+            1930,
+            2070
+          ],
+          [
+            2070,
+            2530
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            428
+          ],
+          [
+            428,
+            920
+          ],
+          [
+            1395,
+            1990
+          ],
+          [
+            1990,
+            2355
+          ],
+          [
+            2725,
+            2930
+          ],
+          [
+            2930,
+            3440
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "ぼ"
+        ],
+        [
+          221,
+          "く"
+        ],
+        [
+          348,
+          "わ"
+        ],
+        [
+          840,
+          null
+        ],
+        [
+          1315,
+          "こ"
+        ],
+        [
+          1460,
+          "ー"
+        ],
+        [
+          1580,
+          "ひ"
+        ],
+        [
+          1730,
+          "ー"
+        ],
+        [
+          1910,
+          "が"
+        ],
+        [
+          2275,
+          null
+        ],
+        [
+          2645,
+          "い"
+        ],
+        [
+          2750,
+          "い"
+        ],
+        [
+          2850,
+          "で"
+        ],
+        [
+          2990,
+          "す"
+        ],
+        [
+          3360,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q006",
+      "at": 19.53,
+      "who": "Your turn",
+      "text": "Order the same drink for both of you."
+    },
+    {
+      "id": "Q007",
+      "at": 26.03,
+      "who": "Emi",
+      "text": "サイズは大きいのと小さいの、どちらですか。",
+      "reading": "Saizu wa ōkii no to chiisai no, dochira desu ka.",
+      "model": "cups-size",
+      "timings": {
+        "natural": [
+          [
+            80,
+            557
+          ],
+          [
+            557,
+            715
+          ],
+          [
+            715,
+            1270
+          ],
+          [
+            1270,
+            1460
+          ],
+          [
+            1510,
+            1625
+          ],
+          [
+            1625,
+            2200
+          ],
+          [
+            2200,
+            2470
+          ],
+          [
+            2550,
+            2900
+          ],
+          [
+            2900,
+            3080
+          ],
+          [
+            3080,
+            3400
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            555
+          ],
+          [
+            555,
+            709
+          ],
+          [
+            709,
+            1370
+          ],
+          [
+            1370,
+            1735
+          ],
+          [
+            1800,
+            1960
+          ],
+          [
+            2035,
+            2630
+          ],
+          [
+            2630,
+            2945
+          ],
+          [
+            3110,
+            3560
+          ],
+          [
+            3560,
+            3790
+          ],
+          [
+            3840,
+            4145
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            698
+          ],
+          [
+            698,
+            1055
+          ],
+          [
+            1340,
+            1960
+          ],
+          [
+            1960,
+            2125
+          ],
+          [
+            2215,
+            2520
+          ],
+          [
+            2710,
+            3340
+          ],
+          [
+            3340,
+            3675
+          ],
+          [
+            3935,
+            4360
+          ],
+          [
+            4360,
+            4600
+          ],
+          [
+            4600,
+            4935
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "さ"
+        ],
+        [
+          251,
+          "い"
+        ],
+        [
+          398,
+          "ず"
+        ],
+        [
+          618,
+          "わ"
+        ],
+        [
+          975,
+          null
+        ],
+        [
+          1260,
+          "お"
+        ],
+        [
+          1390,
+          "お"
+        ],
+        [
+          1605,
+          "き"
+        ],
+        [
+          1735,
+          "い"
+        ],
+        [
+          1880,
+          "の"
+        ],
+        [
+          2135,
+          "と"
+        ],
+        [
+          2440,
+          null
+        ],
+        [
+          2630,
+          "ち"
+        ],
+        [
+          2790,
+          "い"
+        ],
+        [
+          2940,
+          "さ"
+        ],
+        [
+          3125,
+          "い"
+        ],
+        [
+          3260,
+          "の"
+        ],
+        [
+          3595,
+          null
+        ],
+        [
+          3855,
+          "ど"
+        ],
+        [
+          4010,
+          "ち"
+        ],
+        [
+          4150,
+          "ら"
+        ],
+        [
+          4280,
+          "で"
+        ],
+        [
+          4375,
+          "す"
+        ],
+        [
+          4520,
+          "か"
+        ],
+        [
+          4855,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q008",
+      "at": 30.01,
+      "who": "Your turn",
+      "text": "Choose small."
+    },
+    {
+      "id": "Q009",
+      "at": 35.61,
+      "who": "Emi",
+      "text": "小さいコーヒーを二杯ですね。",
+      "reading": "Chiisai kōhī o nihai desu ne.",
+      "model": "cups-confirm",
+      "timings": {
+        "natural": [
+          [
+            80,
+            555
+          ],
+          [
+            610,
+            1040
+          ],
+          [
+            1040,
+            1240
+          ],
+          [
+            1240,
+            1628
+          ],
+          [
+            1628,
+            1812
+          ],
+          [
+            1812,
+            2140
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            635
+          ],
+          [
+            695,
+            1170
+          ],
+          [
+            1170,
+            1440
+          ],
+          [
+            1440,
+            1846
+          ],
+          [
+            1846,
+            2185
+          ],
+          [
+            2185,
+            2520
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            920
+          ],
+          [
+            1120,
+            1740
+          ],
+          [
+            1740,
+            2130
+          ],
+          [
+            2400,
+            2900
+          ],
+          [
+            2900,
+            3210
+          ],
+          [
+            3210,
+            3480
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "ち"
+        ],
+        [
+          174,
+          "い"
+        ],
+        [
+          300,
+          "さ"
+        ],
+        [
+          475,
+          "い"
+        ],
+        [
+          840,
+          null
+        ],
+        [
+          1040,
+          "こ"
+        ],
+        [
+          1180,
+          "ー"
+        ],
+        [
+          1320,
+          "ひ"
+        ],
+        [
+          1470,
+          "ー"
+        ],
+        [
+          1660,
+          "お"
+        ],
+        [
+          2050,
+          null
+        ],
+        [
+          2320,
+          "に"
+        ],
+        [
+          2488,
+          "は"
+        ],
+        [
+          2640,
+          "い"
+        ],
+        [
+          2820,
+          "で"
+        ],
+        [
+          2930,
+          "す"
+        ],
+        [
+          3130,
+          "ね"
+        ],
+        [
+          3400,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q010",
+      "at": 38.33,
+      "who": "Tom",
+      "text": "Two small coffees. Two hundred yen each. Keep that four hundred yen in mind when the bill comes."
+    },
+    {
+      "id": "Q011",
+      "at": 44.6,
+      "who": "Ellie",
+      "text": "Ren is studying two sandwich labels. Which one will you both like? First, listen to the drinks order once more."
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.ellie",
+      "at": 0,
+      "alt": "Ellie faces the learner at her microphone."
+    },
+    {
+      "art": "breakfast.welcome",
+      "at": 6.7,
+      "alt": "Emi, in her yellow cardigan and green apron, greets you at the café. Ren is at the counter."
+    },
+    {
+      "art": "breakfast.drinks",
+      "at": 14.81,
+      "alt": "The drinks card lists small and large tea and coffee."
+    },
+    {
+      "art": "breakfast.ren",
+      "at": 17.24,
+      "alt": "Ren turns towards you at the café, with the bus stop visible through the window."
+    },
+    {
+      "art": "breakfast.drinks",
+      "at": 19.53,
+      "alt": "The drinks card lists small and large tea and coffee."
+    },
+    {
+      "art": "breakfast.cups",
+      "at": 35.61,
+      "alt": "Two small dark green cups of coffee on the wooden counter."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "07-turn-clear.mp3",
+      "duration": 54.86,
+      "audioRevision": "445b1788f3e7",
+      "at": [
+        0.16,
+        6.7,
+        8.64,
+        15.14,
+        17.93,
+        21.04,
+        27.54,
+        32.26,
+        37.86,
+        40.96,
+        47.23
+      ]
+    },
+    "practice": {
+      "file": "07-turn-practice.mp3",
+      "duration": 58.2,
+      "audioRevision": "3e37c8e326a7",
+      "at": [
+        0.16,
+        6.7,
+        8.68,
+        15.18,
+        18.61,
+        22.63,
+        29.13,
+        34.64,
+        40.24,
+        44.3,
+        50.57
+      ]
+    },
+    "guided": {
+      "file": "07-turn-guided.mp3",
+      "duration": 52.23,
+      "audioRevision": "017e92564fcc",
+      "at": [
+        0.16,
+        6.7,
+        8.31,
+        14.81,
+        17.24,
+        19.53,
+        26.03,
+        30.01,
+        35.61,
+        38.33,
+        44.6
+      ],
+      "takes": [
+        "natural",
+        "natural",
+        "natural",
+        "natural",
+        "natural"
+      ]
+    }
+  }
+}

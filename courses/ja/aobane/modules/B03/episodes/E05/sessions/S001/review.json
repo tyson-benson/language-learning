@@ -1,0 +1,17 @@
+[
+  {
+    "id": "R001",
+    "prompt": "At a station kiosk, ask if there are any boxed lunches.",
+    "line": 1
+  },
+  {
+    "id": "R002",
+    "prompt": "The boxed lunches have sold out. Switch to two rice balls.",
+    "line": 3
+  },
+  {
+    "id": "R003",
+    "prompt": "At the till, check that the whole order comes to 800 yen.",
+    "line": 7
+  }
+]

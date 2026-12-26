@@ -1,0 +1,519 @@
+{
+  "id": "C06",
+  "topics": [
+    "politeness",
+    "food"
+  ],
+  "way": "B03-1",
+  "title": "Same thought, different company",
+  "summary": "Try the question with a friend, then at the counter.",
+  "file": "06-company.mp3",
+  "duration": 40.48,
+  "audioRevision": "f5a80d27c751",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "Yes, that later reply said they had some now. Here’s a friend making lunch at home. You just want to know if there are any rice balls."
+    },
+    {
+      "id": "Q002",
+      "at": 8.22,
+      "who": "Haru",
+      "text": "おにぎり、ある？",
+      "reading": "Onigiri, aru?",
+      "model": "cafe-casual",
+      "timings": {
+        "natural": [
+          [
+            80,
+            710
+          ],
+          [
+            945,
+            1275
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            690
+          ],
+          [
+            1025,
+            1360
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            800
+          ],
+          [
+            1160,
+            1515
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "お"
+        ],
+        [
+          158,
+          "に"
+        ],
+        [
+          288,
+          "ぎ"
+        ],
+        [
+          427,
+          "り"
+        ],
+        [
+          720,
+          null
+        ],
+        [
+          1080,
+          "あ"
+        ],
+        [
+          1210,
+          "る"
+        ],
+        [
+          1435,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 10.07,
+      "who": "Tom",
+      "text": "The polite ending has gone. The upward turn at the end carries the question. Listen, then copy it."
+    },
+    {
+      "id": "Q004",
+      "at": 17.0,
+      "who": "Haru",
+      "text": "おにぎり、ある？",
+      "reading": "Onigiri, aru?",
+      "model": "cafe-casual",
+      "timings": {
+        "natural": [
+          [
+            80,
+            710
+          ],
+          [
+            945,
+            1275
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            690
+          ],
+          [
+            1025,
+            1360
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            800
+          ],
+          [
+            1160,
+            1515
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "お"
+        ],
+        [
+          158,
+          "に"
+        ],
+        [
+          288,
+          "ぎ"
+        ],
+        [
+          427,
+          "り"
+        ],
+        [
+          720,
+          null
+        ],
+        [
+          1080,
+          "あ"
+        ],
+        [
+          1210,
+          "る"
+        ],
+        [
+          1435,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 18.85,
+      "who": "Your turn",
+      "text": "Ask your friend."
+    },
+    {
+      "id": "Q006",
+      "at": 24.45,
+      "who": "Haru",
+      "text": "おにぎりはありますか。",
+      "reading": "Onigiri wa arimasu ka.",
+      "model": "cafe-rice",
+      "timings": {
+        "natural": [
+          [
+            80,
+            562
+          ],
+          [
+            562,
+            783
+          ],
+          [
+            783,
+            1178
+          ],
+          [
+            1178,
+            1400
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            612
+          ],
+          [
+            612,
+            935
+          ],
+          [
+            1025,
+            1390
+          ],
+          [
+            1390,
+            1610
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            731
+          ],
+          [
+            731,
+            1125
+          ],
+          [
+            1290,
+            1775
+          ],
+          [
+            1775,
+            2080
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "お"
+        ],
+        [
+          156,
+          "に"
+        ],
+        [
+          338,
+          "ぎ"
+        ],
+        [
+          520,
+          "り"
+        ],
+        [
+          651,
+          "わ"
+        ],
+        [
+          1045,
+          null
+        ],
+        [
+          1210,
+          "あ"
+        ],
+        [
+          1340,
+          "り"
+        ],
+        [
+          1460,
+          "ま"
+        ],
+        [
+          1570,
+          "す"
+        ],
+        [
+          1695,
+          "か"
+        ],
+        [
+          2000,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q007",
+      "at": 26.43,
+      "who": "Ellie",
+      "text": "Back at the counter, keep the longer ending. Say the polite question once before you hear it again."
+    },
+    {
+      "id": "Q008",
+      "at": 32.7,
+      "who": "Your turn",
+      "text": "Ask Emi politely."
+    },
+    {
+      "id": "Q009",
+      "at": 38.3,
+      "who": "Haru",
+      "text": "おにぎりはありますか。",
+      "reading": "Onigiri wa arimasu ka.",
+      "model": "cafe-rice",
+      "timings": {
+        "natural": [
+          [
+            80,
+            562
+          ],
+          [
+            562,
+            783
+          ],
+          [
+            783,
+            1178
+          ],
+          [
+            1178,
+            1400
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            612
+          ],
+          [
+            612,
+            935
+          ],
+          [
+            1025,
+            1390
+          ],
+          [
+            1390,
+            1610
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            731
+          ],
+          [
+            731,
+            1125
+          ],
+          [
+            1290,
+            1775
+          ],
+          [
+            1775,
+            2080
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "お"
+        ],
+        [
+          156,
+          "に"
+        ],
+        [
+          338,
+          "ぎ"
+        ],
+        [
+          520,
+          "り"
+        ],
+        [
+          651,
+          "わ"
+        ],
+        [
+          1045,
+          null
+        ],
+        [
+          1210,
+          "あ"
+        ],
+        [
+          1340,
+          "り"
+        ],
+        [
+          1460,
+          "ま"
+        ],
+        [
+          1570,
+          "す"
+        ],
+        [
+          1695,
+          "か"
+        ],
+        [
+          2000,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.ellie",
+      "at": 0,
+      "alt": "Ellie faces the learner at her microphone."
+    },
+    {
+      "art": "breakfast.welcome",
+      "at": 8.22,
+      "alt": "Emi, in her yellow cardigan and green apron, greets you at the café. Ren is at the counter."
+    },
+    {
+      "art": "station.tom",
+      "at": 10.07,
+      "alt": "Tom at his microphone."
+    },
+    {
+      "art": "breakfast.welcome",
+      "at": 17.0,
+      "alt": "Emi, in her yellow cardigan and green apron, greets you at the café. Ren is at the counter."
+    },
+    {
+      "art": "breakfast.morning",
+      "at": 24.45,
+      "alt": "Today’s board shows a fruit sandwich, jam toast and a rice ball."
+    },
+    {
+      "art": "station.ellie",
+      "at": 26.43,
+      "alt": "Ellie faces the learner at her microphone."
+    },
+    {
+      "art": "breakfast.welcome",
+      "at": 32.7,
+      "alt": "Emi, in her yellow cardigan and green apron, greets you at the café. Ren is at the counter."
+    },
+    {
+      "art": "breakfast.morning",
+      "at": 38.3,
+      "alt": "Today’s board shows a fruit sandwich, jam toast and a rice ball."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "06-company-clear.mp3",
+      "duration": 41.08,
+      "audioRevision": "e0cb335bd5ab",
+      "at": [
+        0.16,
+        8.22,
+        10.16,
+        17.09,
+        19.03,
+        24.63,
+        26.82,
+        33.09,
+        38.69
+      ]
+    },
+    "practice": {
+      "file": "06-company-practice.mp3",
+      "duration": 42.32,
+      "audioRevision": "d14bce039fb3",
+      "at": [
+        0.16,
+        8.22,
+        10.31,
+        17.24,
+        19.33,
+        24.93,
+        27.59,
+        33.86,
+        39.46
+      ]
+    },
+    "guided": {
+      "file": "06-company-guided.mp3",
+      "duration": 40.93,
+      "audioRevision": "733b47cec70a",
+      "at": [
+        0.16,
+        8.22,
+        10.07,
+        17.0,
+        19.09,
+        24.69,
+        26.88,
+        33.15,
+        38.75
+      ],
+      "takes": [
+        "natural",
+        "practice",
+        "clear",
+        "natural"
+      ]
+    }
+  }
+}

@@ -1,0 +1,280 @@
+{
+  "lines": [
+    {
+      "speaker": "haru",
+      "ja": "フルーツサンドをふたつください。",
+      "reading": "ふるーつさんどをふたつください。",
+      "en": "Two fruit sandwiches, please.",
+      "roman": "Furūtsu sando o futatsu kudasai.",
+      "clip": "last-order"
+    },
+    {
+      "speaker": "emi",
+      "ja": "すみません。今、売り切れました。",
+      "reading": "すみません。いま、うりきれました。",
+      "en": "Sorry. We just sold out.",
+      "roman": "Sumimasen. Ima, urikiremashita.",
+      "clip": "last-gone"
+    },
+    {
+      "speaker": "emi",
+      "ja": "ジャムトーストなら、ありますよ。",
+      "reading": "じゃむとーすとなら、ありますよ。",
+      "en": "We do have toast with jam.",
+      "roman": "Jamu tōsuto nara, arimasu yo.",
+      "clip": "last-toast"
+    },
+    {
+      "speaker": "haru",
+      "ja": "じゃあ、これをひとつお願いします。",
+      "reading": "じゃあ、これをひとつおねがいします。",
+      "en": "In that case, I’ll have one of these, please.",
+      "roman": "Jā, kore o hitotsu onegai shimasu.",
+      "clip": "last-swap"
+    },
+    {
+      "speaker": "ren",
+      "ja": "僕もひとつお願いします。",
+      "reading": "ぼくもひとつおねがいします。",
+      "en": "One for me too, please.",
+      "roman": "Boku mo hitotsu onegai shimasu.",
+      "clip": "last-ren"
+    },
+    {
+      "speaker": "emi",
+      "ja": "コーヒーも入れて、全部で九百円です。",
+      "reading": "こーひーもいれて、ぜんぶできゅうひゃくえんです。",
+      "en": "Including the coffees, that’s 900 yen altogether.",
+      "roman": "Kōhī mo irete, zenbu de kyūhyaku en desu.",
+      "clip": "last-bill"
+    },
+    {
+      "speaker": "haru",
+      "ja": "九百円ですね。",
+      "reading": "きゅうひゃくえんですね。",
+      "en": "That’s 900 yen, right?",
+      "roman": "Kyūhyaku en desu ne.",
+      "clip": "last-check"
+    },
+    {
+      "speaker": "haru",
+      "ja": "じゃあ、これひとつお願い。",
+      "reading": "じゃあ、これひとつおねがい。",
+      "en": "Then one of these, please.",
+      "roman": "Jā, kore hitotsu onegai.",
+      "clip": "last-friend"
+    },
+    {
+      "speaker": "emi",
+      "ja": "あとひとつあります。",
+      "reading": "あとひとつあります。",
+      "en": "There’s one left.",
+      "roman": "Ato hitotsu arimasu.",
+      "clip": "last-available"
+    }
+  ],
+  "stamp": "At the till",
+  "finishTitle": "A new breakfast order",
+  "finishTopics": [
+    "ordering",
+    "counters",
+    "money"
+  ],
+  "ending": "Two slices of toast with jam and two small coffees come to 900 yen. You pay Emi. At lunchtime, try ordering from a different menu at the station kiosk with only 800 yen.",
+  "steps": [
+    {
+      "id": "A001",
+      "title": "The turned card",
+      "prompt": "The fruit sandwich tray is on the left and the jam toast is on the right. Which item can you still order?",
+      "slip": [
+        "Left",
+        "売り切れ",
+        "Right",
+        "250円"
+      ],
+      "options": [
+        "The fruit sandwich",
+        "The toast with jam",
+        "Both items"
+      ],
+      "answer": 1,
+      "hints": [
+        "The left card says 売り切れ. Can you find a card with a price instead?",
+        "",
+        "One card has changed since you first looked. Check the left side again."
+      ],
+      "feedback": "売り切れ means sold out. It replaces the price by the fruit sandwiches. The toast still has a price.",
+      "way": "B03-4"
+    },
+    {
+      "id": "A002",
+      "title": "Keep the drinks on the bill",
+      "prompt": "Check the counter slip. You and Ren want one toast and one small coffee each. Both prices are for one serving. What should you expect to pay altogether?",
+      "slip": [
+        "Toast",
+        "250円",
+        "Coffee",
+        "200円"
+      ],
+      "options": [
+        "450 yen",
+        "650 yen",
+        "900 yen"
+      ],
+      "answer": 2,
+      "hints": [
+        "That covers one person. Whose breakfast is missing?",
+        "You counted both coffees. Each of you also needs toast.",
+        ""
+      ],
+      "feedback": "Two servings of toast cost 500円 and two coffees cost 400円. That comes to 900円.",
+      "way": "B03-4"
+    },
+    {
+      "id": "A003",
+      "title": "After the apology",
+      "prompt": "You ask for fruit sandwiches. Listen to both parts of Emi’s reply. What can she make instead?",
+      "clips": [
+        "last-gone",
+        "last-toast"
+      ],
+      "options": [
+        "Toast with jam",
+        "One last fruit sandwich",
+        "Only coffee"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "Did she say there’s one left or that the last one has gone?",
+        "There’s another offer after すみません. Listen for the food before なら."
+      ],
+      "feedback": "売り切れました tells you the sandwiches have sold out. ジャムトーストなら introduces the option she still has.",
+      "way": "B03-4"
+    },
+    {
+      "id": "A004",
+      "title": "One customer earlier",
+      "prompt": "Imagine you got to the counter a little sooner. You still need two sandwiches. What does Emi’s answer mean for you?",
+      "clips": [
+        "last-available"
+      ],
+      "options": [
+        "Both of you can have a fruit sandwich.",
+        "One is left, so ask Ren about sharing or choose another item.",
+        "They have already sold out."
+      ],
+      "answer": 1,
+      "hints": [
+        "Listen to the count before あります. How many are left?",
+        "",
+        "Do you hear 売り切れ or あります?"
+      ],
+      "feedback": "あとひとつ means one left. You can still order one. It’s a different problem from a sold-out tray.",
+      "way": "B03-4"
+    },
+    {
+      "id": "A005",
+      "title": "A change at the counter",
+      "role": "Tanaka",
+      "clips": [
+        "pick-agree",
+        "last-gone"
+      ],
+      "prompts": [
+        "Ren agrees with your choice. Turn to Emi and order two fruit sandwiches.",
+        "Wait for Emi’s reply. Point to the jam toast and ask for one for yourself instead."
+      ],
+      "models": [
+        "last-order",
+        "last-swap"
+      ],
+      "feedback": "Did you use ふたつ for the original order? Once it sold out, did you point to the replacement and change the count to ひとつ?",
+      "way": "B03-4",
+      "alternate": {
+        "clips": [
+          "pick-agree",
+          "last-available"
+        ],
+        "prompts": [
+          "Ask Emi for the same two fruit sandwiches.",
+          "This time you and Ren decide to share the last sandwich if there’s one left. Point to it and adjust your order."
+        ],
+        "models": [
+          "last-order",
+          "last-swap"
+        ],
+        "feedback": "After あとひとつ, the word これ points to the sandwich still available. Did you ask for just one?",
+        "way": "B03-4"
+      }
+    },
+    {
+      "id": "A006",
+      "title": "Include both coffees",
+      "role": "Tanaka",
+      "clips": [
+        "last-toast",
+        "last-bill"
+      ],
+      "prompts": [
+        "Emi offers a replacement. Point to it and order one for yourself. Ren orders his own.",
+        "Listen for what the total includes. Check the full amount aloud before you pay."
+      ],
+      "models": [
+        "last-swap",
+        "last-check"
+      ],
+      "feedback": "Did you accept one toast? コーヒーも入れて includes the coffees, so confirm the 900 yen once, without adding drinks again.",
+      "way": "B03-4"
+    },
+    {
+      "id": "A007",
+      "title": "A friend takes orders",
+      "role": "Friend and café owner",
+      "clips": [
+        "last-swap",
+        "last-friend"
+      ],
+      "prompts": [
+        "A friend is ordering for the table. Point to the toast and change your choice to one of those.",
+        "Now ask Emi directly for the same replacement."
+      ],
+      "models": [
+        "last-friend",
+        "last-swap"
+      ],
+      "feedback": "Keep ひとつ clear both times. With a friend you can shorten the ending to お願い. Use を and お願いします with Emi.",
+      "way": "B03-4"
+    },
+    {
+      "id": "A008",
+      "title": "Two at the start",
+      "prompt": "The sandwiches are back on the menu. Ask politely for two fruit sandwiches.",
+      "models": [
+        "last-order"
+      ],
+      "feedback": "Did you count the food with ふたつ? Use を after the item and ください at the end.",
+      "way": "B03-4"
+    },
+    {
+      "id": "A009",
+      "title": "The last one is gone",
+      "prompt": "Your first choice has sold out. Point to another item and ask the server for one of those instead.",
+      "models": [
+        "last-swap"
+      ],
+      "feedback": "Start the change with じゃあ. Did you put ひとつ between これを and お願いします?",
+      "way": "B03-4"
+    },
+    {
+      "id": "A010",
+      "title": "Ready to pay",
+      "prompt": "Without looking at the slip, check the total for two small coffees and two jam toasts, 900 yen.",
+      "models": [
+        "last-check"
+      ],
+      "feedback": "Say きゅうひゃくえん, then use ですね to give Emi a chance to correct the amount.",
+      "way": "B03-4"
+    }
+  ]
+}

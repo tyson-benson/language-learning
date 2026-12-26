@@ -1,0 +1,271 @@
+{
+  "lines": [
+    {
+      "speaker": "ren",
+      "ja": "田中さん、何が好きですか。",
+      "reading": "たなかさん、なにがすきですか。",
+      "en": "Tanaka, what do you like?",
+      "roman": "Tanaka-san, nani ga suki desu ka.",
+      "clip": "pick-ask"
+    },
+    {
+      "speaker": "haru",
+      "ja": "甘いものが好きです。",
+      "reading": "あまいものがすきです。",
+      "en": "I like sweet things.",
+      "roman": "Amai mono ga suki desu.",
+      "clip": "pick-sweet"
+    },
+    {
+      "speaker": "haru",
+      "ja": "レンさんは？",
+      "reading": "れんさんは？",
+      "en": "How about you, Ren?",
+      "roman": "Ren-san wa?",
+      "clip": "pick-back"
+    },
+    {
+      "speaker": "ren",
+      "ja": "僕も。特に、いちごが好きです。",
+      "reading": "ぼくも。とくに、いちごがすきです。",
+      "en": "Me too. I especially like strawberries.",
+      "roman": "Boku mo. Toku ni, ichigo ga suki desu.",
+      "clip": "pick-same"
+    },
+    {
+      "speaker": "haru",
+      "ja": "じゃあ、フルーツサンドにしましょう。",
+      "reading": "じゃあ、ふるーつさんどにしましょう。",
+      "en": "Then let’s have the fruit sandwiches.",
+      "roman": "Jā, furūtsu sando ni shimashō.",
+      "clip": "pick-sandwich"
+    },
+    {
+      "speaker": "ren",
+      "ja": "いいですね。",
+      "reading": "いいですね。",
+      "en": "Sounds good.",
+      "roman": "Ii desu ne.",
+      "clip": "pick-agree"
+    },
+    {
+      "speaker": "haru",
+      "ja": "甘いもの、好きだよ。",
+      "reading": "あまいもの、すきだよ。",
+      "en": "I like sweet things.",
+      "roman": "Amai mono, suki da yo.",
+      "clip": "pick-friend"
+    },
+    {
+      "speaker": "ren",
+      "ja": "今日は、しょっぱいものがいいです。",
+      "reading": "きょうは、しょっぱいものがいいです。",
+      "en": "Today I’d prefer something savoury.",
+      "roman": "Kyō wa, shoppai mono ga ii desu.",
+      "clip": "pick-salty"
+    },
+    {
+      "speaker": "haru",
+      "ja": "いちごが好きだからです。",
+      "reading": "いちごがすきだからです。",
+      "en": "Because I like strawberries.",
+      "roman": "Ichigo ga suki dakara desu.",
+      "clip": "pick-why"
+    }
+  ],
+  "stamp": "Sandwich fillings",
+  "finishTitle": "Strawberries for two",
+  "finishTopics": [
+    "food",
+    "preferences",
+    "small-kana"
+  ],
+  "ending": "You both like strawberries. You decide to ask for two fruit sandwiches. Just as you reach the counter, Emi turns a small card around in the display case.",
+  "steps": [
+    {
+      "id": "A001",
+      "title": "Two fillings",
+      "prompt": "Emi writes the main filling on each tray. Which tray has the strawberry sandwiches?",
+      "slip": [
+        "Top",
+        "たまご",
+        "Bottom",
+        "いちご"
+      ],
+      "options": [
+        "The upper tray",
+        "The lower tray"
+      ],
+      "answer": 1,
+      "hints": [
+        "Read the second character. たまご is egg. Both labels end in ご.",
+        ""
+      ],
+      "feedback": "いちご is strawberry. Check all three beats before you choose. The upper tray has the savoury egg option.",
+      "way": "B03-3"
+    },
+    {
+      "id": "A002",
+      "title": "A note from the kitchen",
+      "prompt": "The kitchen has marked one plate sweet and one savoury. Which label goes on the savoury plate?",
+      "options": [
+        "しょっぱい",
+        "甘い"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "甘い is read あまい. It describes the taste of the jam."
+      ],
+      "feedback": "しょっぱい means salty. Here it points to the savoury choice. Say しょ in one beat, hold a beat for っ and release into ぱ. Look for the little circle.",
+      "way": "B03-3"
+    },
+    {
+      "id": "A003",
+      "title": "Ren’s favourite",
+      "prompt": "You’ve just said you like sweet things. Listen to Ren. One tray has strawberries and the other has egg. What can you suggest?",
+      "clips": [
+        "pick-same"
+      ],
+      "model": "pick-sandwich",
+      "options": [
+        "Egg sandwiches, because he wants something salty.",
+        "Toast, because he says he wants jam.",
+        "Fruit sandwiches, because you agree on sweet things and he likes strawberries."
+      ],
+      "answer": 2,
+      "hints": [
+        "Listen to the word after 特に. Does he mention eggs?",
+        "Jam is sweet, but what particular fruit did he mention?",
+        ""
+      ],
+      "feedback": "僕も means “me too”. 特に singles out the strawberries. That gives you a reason to suggest the fruit sandwich.",
+      "way": "B03-3"
+    },
+    {
+      "id": "A004",
+      "title": "A different morning",
+      "prompt": "Imagine the two trays are back tomorrow. Listen for what Ren wants this time. Which plate should you point to first?",
+      "clips": [
+        "pick-salty"
+      ],
+      "options": [
+        "The egg sandwich",
+        "The fruit sandwich",
+        "The toast with jam"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "Check his choice for today before relying on yesterday’s favourite.",
+        "Jam is sweet. Can you hear the pause before ぱ in the taste he names?"
+      ],
+      "feedback": "今日は narrows the choice to today. しょっぱいもの means something salty, so offer the savoury egg sandwich.",
+      "way": "B03-3"
+    },
+    {
+      "id": "A005",
+      "title": "Breakfast with Ren",
+      "role": "Tanaka",
+      "clips": [
+        "pick-ask",
+        "pick-same"
+      ],
+      "prompts": [
+        "Back at the window table, tell Ren politely that you like sweet things.",
+        "Listen to what you have in common. Suggest the sandwich that suits you both."
+      ],
+      "models": [
+        "pick-sweet",
+        "pick-sandwich"
+      ],
+      "feedback": "Did you use が before 好きです? Did you listen for いちご and invite Ren to choose with you by ending in ましょう?",
+      "way": "B03-3",
+      "alternate": {
+        "clips": [
+          "pick-sweet",
+          "pick-same"
+        ],
+        "prompts": [
+          "You’ve said you like sweet things. Finish your turn by asking Ren what he likes. Use his name.",
+          "You’ve chosen the fruit sandwich too. Explain why, using the fruit you both like."
+        ],
+        "models": [
+          "pick-back",
+          "pick-why"
+        ],
+        "feedback": "A rising レンさんは？ hands the question back. いちごが好きだからです gives the reason for your choice.",
+        "way": "B03-3"
+      }
+    },
+    {
+      "id": "A006",
+      "title": "Take Ren’s seat",
+      "role": "Ren",
+      "clips": [
+        "pick-back",
+        "pick-sandwich"
+      ],
+      "prompts": [
+        "Tanaka likes sweet things and asks about you. Agree and name strawberries as your favourite.",
+        "Listen to the suggestion and say it sounds good."
+      ],
+      "models": [
+        "pick-same",
+        "pick-agree"
+      ],
+      "feedback": "Did you use も to show you agree? A short いいですね accepts the suggestion without placing an order.",
+      "way": "B03-3"
+    },
+    {
+      "id": "A007",
+      "title": "Cake with a friend",
+      "role": "Friend and new companion",
+      "clips": [
+        "pick-sweet",
+        "pick-friend"
+      ],
+      "prompts": [
+        "You hear the polite version. Now tell a close friend choosing cake that you like sweet things.",
+        "Give that answer to someone you’ve just met over breakfast."
+      ],
+      "models": [
+        "pick-friend",
+        "pick-sweet"
+      ],
+      "feedback": "Keep 甘いもの together. 好きだよ shares your preference with a friend. With a new companion, use が好きです.",
+      "way": "B03-3"
+    },
+    {
+      "id": "A008",
+      "title": "Pass the question back",
+      "prompt": "Say politely that you like sweet things. Ask Ren what he likes in return, using just his name, a title and a particle.",
+      "models": [
+        "pick-sweet",
+        "pick-back"
+      ],
+      "feedback": "Did you let your voice rise on は in レンさんは？ It sounds like wa.",
+      "way": "B03-3"
+    },
+    {
+      "id": "A009",
+      "title": "Give a reason",
+      "prompt": "A new companion asks why you chose the fruit sandwich. Explain that it’s because you like strawberries.",
+      "models": [
+        "pick-why"
+      ],
+      "feedback": "Did you attach だからです to 好き? It turns your preference into a reason.",
+      "way": "B03-3"
+    },
+    {
+      "id": "A010",
+      "title": "Make a suggestion",
+      "prompt": "Your companion likes the same fruit. Suggest that the two of you have the fruit sandwiches.",
+      "models": [
+        "pick-sandwich"
+      ],
+      "feedback": "じゃあ connects your idea to the reply you heard. Did you invite the other person with にしましょう?",
+      "way": "B03-3"
+    }
+  ]
+}

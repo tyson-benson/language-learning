@@ -1,0 +1,297 @@
+{
+  "lines": [
+    {
+      "speaker": "attendant",
+      "ja": "いらっしゃいませ。",
+      "reading": "いらっしゃいませ。",
+      "en": "Welcome.",
+      "roman": "Irasshaimase.",
+      "clip": "stall-welcome"
+    },
+    {
+      "speaker": "haru",
+      "ja": "お弁当はありますか。",
+      "reading": "おべんとうはありますか。",
+      "en": "Do you have boxed lunches?",
+      "roman": "Obentō wa arimasu ka.",
+      "clip": "stall-box"
+    },
+    {
+      "speaker": "attendant",
+      "ja": "お弁当は売り切れです。おにぎりはありますよ。",
+      "reading": "おべんとうはうりきれです。おにぎりはありますよ。",
+      "en": "The boxed lunches are sold out. We do have rice balls.",
+      "roman": "Obentō wa urikire desu. Onigiri wa arimasu yo.",
+      "clip": "stall-gone"
+    },
+    {
+      "speaker": "haru",
+      "ja": "じゃあ、おにぎりをふたつください。",
+      "reading": "じゃあ、おにぎりをふたつください。",
+      "en": "Then two rice balls, please.",
+      "roman": "Jā, onigiri o futatsu kudasai.",
+      "clip": "stall-rice"
+    },
+    {
+      "speaker": "attendant",
+      "ja": "お飲み物はいかがですか。",
+      "reading": "おのみものはいかがですか。",
+      "en": "Would you like a drink?",
+      "roman": "Onomimono wa ikaga desu ka.",
+      "clip": "stall-drink"
+    },
+    {
+      "speaker": "haru",
+      "ja": "お茶を一杯お願いします。",
+      "reading": "おちゃをいっぱいおねがいします。",
+      "en": "One cup of tea, please.",
+      "roman": "Ocha o ippai onegai shimasu.",
+      "clip": "stall-tea"
+    },
+    {
+      "speaker": "attendant",
+      "ja": "おにぎりふたつとお茶一杯で、八百円です。",
+      "reading": "おにぎりふたつとおちゃいっぱいで、はっぴゃくえんです。",
+      "en": "Two rice balls and one tea come to 800 yen.",
+      "roman": "Onigiri futatsu to ocha ippai de, happyaku en desu.",
+      "clip": "stall-total"
+    },
+    {
+      "speaker": "haru",
+      "ja": "全部で八百円ですね。",
+      "reading": "ぜんぶではっぴゃくえんですね。",
+      "en": "That’s 800 yen altogether, right?",
+      "roman": "Zenbu de happyaku en desu ne.",
+      "clip": "stall-check"
+    },
+    {
+      "speaker": "haru",
+      "ja": "全部で八百円だよね？",
+      "reading": "ぜんぶではっぴゃくえんだよね？",
+      "en": "It’s 800 yen in all, right?",
+      "roman": "Zenbu de happyaku en da yo ne?",
+      "clip": "stall-friend"
+    },
+    {
+      "speaker": "attendant",
+      "ja": "おにぎりひとつとお茶一杯で、五百五十円です。",
+      "reading": "おにぎりひとつとおちゃいっぱいで、ごひゃくごじゅうえんです。",
+      "en": "One rice ball and one tea come to 550 yen.",
+      "roman": "Onigiri hitotsu to ocha ippai de, gohyaku gojū en desu.",
+      "clip": "stall-change"
+    },
+    {
+      "speaker": "haru",
+      "ja": "五百五十円ですね。",
+      "reading": "ごひゃくごじゅうえんですね。",
+      "en": "That’s 550 yen, right?",
+      "roman": "Gohyaku gojū en desu ne.",
+      "clip": "stall-less"
+    }
+  ],
+  "stamp": "Platform kiosk",
+  "finishTitle": "Lunch before the bus",
+  "finishTopics": [
+    "money",
+    "counters",
+    "ordering"
+  ],
+  "ending": "You leave the kiosk with lunch. Back at the bus stop, Ren unfolds a map of the lakeside market. Which stop will you need for the ride back?",
+  "steps": [
+    {
+      "id": "A001",
+      "title": "The shutter lifts",
+      "prompt": "At another kiosk, read the two signs before you speak. Which lunch can you buy now?",
+      "slip": [
+        "お弁当",
+        "売り切れ",
+        "おにぎり",
+        "250円"
+      ],
+      "options": [
+        "A boxed lunch",
+        "A rice ball",
+        "Either lunch"
+      ],
+      "answer": 1,
+      "hints": [
+        "Find the 売り切れ sign. Which item has it?",
+        "",
+        "Only one row still shows a price. Check the other sign."
+      ],
+      "feedback": "お弁当 is a boxed lunch and it’s marked 売り切れ. The rice balls are available at 250円 each.",
+      "way": "B03-5"
+    },
+    {
+      "id": "A002",
+      "title": "A smaller purse",
+      "prompt": "This time you have 550 yen. You want tea and as many rice balls as the remaining money allows. Which order fits?",
+      "slip": [
+        "おにぎり",
+        "250円",
+        "お茶",
+        "300円"
+      ],
+      "options": [
+        "おにぎり ふたつ、お茶 一杯",
+        "おにぎり ふたつ",
+        "おにぎり ひとつ、お茶 一杯"
+      ],
+      "answer": 2,
+      "hints": [
+        "Take the price of one tea from your budget. How many rice balls can you still buy?",
+        "That fits your budget but leaves out the drink. Set aside the tea money first.",
+        ""
+      ],
+      "feedback": "Start with one tea at 300円. The remaining 250円 covers one rice ball. Count the food with ひとつ and the cup with 一杯.",
+      "way": "B03-5"
+    },
+    {
+      "id": "A003",
+      "title": "Two orders waiting",
+      "prompt": "The cashier calls out an order for the next passenger. Which bag and payment match what you hear?",
+      "clips": [
+        "stall-change"
+      ],
+      "options": [
+        "One rice ball and one tea for 550 yen",
+        "Two rice balls and one tea for 800 yen",
+        "One rice ball and one tea for 500 yen"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "Listen closely to the quantity right after おにぎり. Did you hear ふたつ?",
+        "You have the right bag. Listen for the extra 五十 just before 円."
+      ],
+      "feedback": "ひとつ and 一杯 mean one of each. 五百五十円 is 550 yen. The second 五 is part of the fifty.",
+      "way": "B03-5"
+    },
+    {
+      "id": "A004",
+      "title": "Count the coins",
+      "prompt": "Return to your original order. Listen to the whole reply. Which coins pay the exact amount?",
+      "clips": [
+        "stall-total"
+      ],
+      "options": [
+        "Five 100-yen coins",
+        "One 500-yen coin and three 100-yen coins",
+        "One 500-yen coin and four 100-yen coins"
+      ],
+      "answer": 1,
+      "hints": [
+        "That covers just the two rice balls. Listen for the drink as well.",
+        "",
+        "That would cover the café breakfast. Which sound starts the kiosk total?"
+      ],
+      "feedback": "The cashier says 八百円, 800 yen, for two rice balls and one tea. Keep the brief hold in はっぴゃく.",
+      "way": "B03-5"
+    },
+    {
+      "id": "A005",
+      "title": "A queue at the till",
+      "role": "Traveller",
+      "clips": [
+        "stall-welcome",
+        "stall-gone"
+      ],
+      "prompts": [
+        "You have 800 yen again. Ask the cashier if boxed lunches are available.",
+        "Listen to the answer. Keep 300 yen for tea. Order as many of the available 250-yen items as you can."
+      ],
+      "models": [
+        "stall-box",
+        "stall-rice"
+      ],
+      "feedback": "Did you notice which lunch sold out? With 500 yen left for food, ask for two rice balls using ふたつ.",
+      "way": "B03-5",
+      "alternate": {
+        "clips": [
+          "stall-drink",
+          "stall-change"
+        ],
+        "prompts": [
+          "Try the 550-yen budget. You already have one rice ball. Accept the offer of a drink and ask for one cup of tea.",
+          "Check the two quantities on your fingers, then repeat the amount back to the cashier."
+        ],
+        "models": [
+          "stall-tea",
+          "stall-less"
+        ],
+        "feedback": "One 250-yen rice ball plus one 300-yen tea fits exactly. Did you say いっぱい and confirm 五百五十円?",
+        "way": "B03-5"
+      }
+    },
+    {
+      "id": "A006",
+      "title": "Before the train arrives",
+      "role": "Traveller",
+      "clips": [
+        "stall-drink",
+        "stall-total"
+      ],
+      "prompts": [
+        "Two rice balls are in your bag. You have 300 yen left for a drink. Ask politely for one cup of tea.",
+        "Listen for the count of each item and the price. Check the total aloud, using the word for “altogether”."
+      ],
+      "models": [
+        "stall-tea",
+        "stall-check"
+      ],
+      "feedback": "Did you hear ふたつ for the food and 一杯 for the tea? Confirm the full 800 yen with 全部で and ですね.",
+      "way": "B03-5"
+    },
+    {
+      "id": "A007",
+      "title": "One bill, two listeners",
+      "role": "Friend and cashier",
+      "clips": [
+        "stall-check",
+        "stall-friend"
+      ],
+      "prompts": [
+        "You hear a polite check at the till. Before splitting the cost with a friend, check that same total casually.",
+        "Now make the check directly with the cashier."
+      ],
+      "models": [
+        "stall-friend",
+        "stall-check"
+      ],
+      "feedback": "The figure stays the same. Did you change だよね with your friend to ですね with the cashier?",
+      "way": "B03-5"
+    },
+    {
+      "id": "A008",
+      "title": "One last try",
+      "prompt": "Ask about a boxed lunch. Imagine it’s sold out. Change your order to two rice balls.",
+      "models": [
+        "stall-box",
+        "stall-rice"
+      ],
+      "feedback": "Did you use はありますか to check availability, then じゃあ to introduce your replacement?",
+      "way": "B03-5"
+    },
+    {
+      "id": "A009",
+      "title": "A drink and the full bill",
+      "prompt": "The food is already ordered. Ask for one tea, then confirm the total of 800 yen with the cashier.",
+      "models": [
+        "stall-tea",
+        "stall-check"
+      ],
+      "feedback": "Say いっぱい with a hold before ぱ and はっぴゃく with a hold before ぴゃ. Did you use ですね at the till?",
+      "way": "B03-5"
+    },
+    {
+      "id": "A010",
+      "title": "A smaller order",
+      "prompt": "Now you have just one rice ball at 250 yen and one tea at 300 yen. Confirm the new amount without looking at the board.",
+      "models": [
+        "stall-less"
+      ],
+      "feedback": "Did you get 550 yen? Say ごひゃく, then ごじゅう, then えんですね.",
+      "way": "B03-5"
+    }
+  ]
+}

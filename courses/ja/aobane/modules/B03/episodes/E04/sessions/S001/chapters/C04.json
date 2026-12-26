@@ -1,0 +1,914 @@
+{
+  "id": "C04",
+  "topics": [
+    "ordering",
+    "money"
+  ],
+  "way": "B03-4",
+  "title": "One left or none?",
+  "summary": "Compare two answers before changing your order.",
+  "file": "04-sold.mp3",
+  "duration": 65.92,
+  "audioRevision": "17e446c4bfea",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Tom",
+      "text": "Start with the order. Hear the word for two things, right where the cup count used to go."
+    },
+    {
+      "id": "Q002",
+      "at": 5.77,
+      "who": "Haru",
+      "text": "フルーツサンドをふたつください。",
+      "reading": "Furūtsu sando o futatsu kudasai.",
+      "model": "last-order",
+      "timings": {
+        "natural": [
+          [
+            80,
+            454
+          ],
+          [
+            454,
+            823
+          ],
+          [
+            823,
+            1006
+          ],
+          [
+            1006,
+            1346
+          ],
+          [
+            1346,
+            1878
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            591
+          ],
+          [
+            591,
+            1080
+          ],
+          [
+            1080,
+            1330
+          ],
+          [
+            1525,
+            1990
+          ],
+          [
+            1990,
+            2570
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            686
+          ],
+          [
+            686,
+            1265
+          ],
+          [
+            1265,
+            1585
+          ],
+          [
+            1840,
+            2590
+          ],
+          [
+            2940,
+            3510
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "ふ"
+        ],
+        [
+          207,
+          "る"
+        ],
+        [
+          334,
+          "ー"
+        ],
+        [
+          445,
+          "つ"
+        ],
+        [
+          606,
+          "さ"
+        ],
+        [
+          853,
+          "ん"
+        ],
+        [
+          1026,
+          "ど"
+        ],
+        [
+          1185,
+          "お"
+        ],
+        [
+          1505,
+          null
+        ],
+        [
+          1760,
+          "ふ"
+        ],
+        [
+          1980,
+          "た"
+        ],
+        [
+          2190,
+          "つ"
+        ],
+        [
+          2510,
+          null
+        ],
+        [
+          2860,
+          "く"
+        ],
+        [
+          2960,
+          "だ"
+        ],
+        [
+          3070,
+          "さ"
+        ],
+        [
+          3222,
+          "い"
+        ],
+        [
+          3430,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 8.23,
+      "who": "Ellie",
+      "text": "First comes an apology. Then the word for now. Match the last part of the reply to the red sold out label."
+    },
+    {
+      "id": "Q004",
+      "at": 16.22,
+      "who": "Emi",
+      "text": "すみません。今、売り切れました。",
+      "reading": "Sumimasen. Ima, urikiremashita.",
+      "model": "last-gone",
+      "timings": {
+        "natural": [
+          [
+            80,
+            1290
+          ],
+          [
+            1420,
+            1890
+          ],
+          [
+            1890,
+            2995
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            1300
+          ],
+          [
+            1580,
+            2115
+          ],
+          [
+            2265,
+            3380
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1345
+          ],
+          [
+            1685,
+            2190
+          ],
+          [
+            2415,
+            3550
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "す"
+        ],
+        [
+          260,
+          "み"
+        ],
+        [
+          441,
+          "ま"
+        ],
+        [
+          615,
+          "せ"
+        ],
+        [
+          878,
+          "ん"
+        ],
+        [
+          1265,
+          null
+        ],
+        [
+          1605,
+          "い"
+        ],
+        [
+          1790,
+          "ま"
+        ],
+        [
+          2110,
+          null
+        ],
+        [
+          2335,
+          "う"
+        ],
+        [
+          2460,
+          "り"
+        ],
+        [
+          2590,
+          "き"
+        ],
+        [
+          2690,
+          "れ"
+        ],
+        [
+          2820,
+          "ま"
+        ],
+        [
+          2980,
+          "し"
+        ],
+        [
+          3140,
+          "た"
+        ],
+        [
+          3470,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 19.79,
+      "who": "Tom",
+      "text": "With a friend, you could point and change your order straight away. But wait for the whole reply. Here’s what that short request sounds like."
+    },
+    {
+      "id": "Q006",
+      "at": 27.9,
+      "who": "Haru",
+      "text": "じゃあ、これひとつお願い。",
+      "reading": "Jā, kore hitotsu onegai.",
+      "model": "last-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            595
+          ],
+          [
+            745,
+            920
+          ],
+          [
+            920,
+            1191
+          ],
+          [
+            1191,
+            1565
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            655
+          ],
+          [
+            820,
+            990
+          ],
+          [
+            990,
+            1320
+          ],
+          [
+            1320,
+            1675
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            735
+          ],
+          [
+            985,
+            1325
+          ],
+          [
+            1645,
+            2230
+          ],
+          [
+            2565,
+            3000
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "じゃ"
+        ],
+        [
+          223,
+          "あ"
+        ],
+        [
+          655,
+          null
+        ],
+        [
+          905,
+          "こ"
+        ],
+        [
+          1060,
+          "れ"
+        ],
+        [
+          1245,
+          null
+        ],
+        [
+          1565,
+          "ひ"
+        ],
+        [
+          1738,
+          "と"
+        ],
+        [
+          1903,
+          "つ"
+        ],
+        [
+          2150,
+          null
+        ],
+        [
+          2485,
+          "お"
+        ],
+        [
+          2580,
+          "ね"
+        ],
+        [
+          2700,
+          "が"
+        ],
+        [
+          2810,
+          "い"
+        ],
+        [
+          2920,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q007",
+      "at": 30.04,
+      "who": "Ellie",
+      "text": "Imagine getting to the counter a minute earlier. How many sandwiches would be left if you heard this?"
+    },
+    {
+      "id": "Q008",
+      "at": 36.04,
+      "who": "Emi",
+      "text": "あとひとつあります。",
+      "reading": "Ato hitotsu arimasu.",
+      "model": "last-available",
+      "timings": {
+        "natural": [
+          [
+            80,
+            391
+          ],
+          [
+            391,
+            760
+          ],
+          [
+            760,
+            1390
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            410
+          ],
+          [
+            410,
+            840
+          ],
+          [
+            840,
+            1540
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            525
+          ],
+          [
+            745,
+            1455
+          ],
+          [
+            1755,
+            2475
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "あ"
+        ],
+        [
+          200,
+          "と"
+        ],
+        [
+          445,
+          null
+        ],
+        [
+          665,
+          "ひ"
+        ],
+        [
+          862,
+          "と"
+        ],
+        [
+          1095,
+          "つ"
+        ],
+        [
+          1375,
+          null
+        ],
+        [
+          1675,
+          "あ"
+        ],
+        [
+          1820,
+          "り"
+        ],
+        [
+          1970,
+          "ま"
+        ],
+        [
+          2080,
+          "す"
+        ],
+        [
+          2395,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q009",
+      "at": 38.01,
+      "who": "Your turn",
+      "text": "Can you have both sandwiches?"
+    },
+    {
+      "id": "Q010",
+      "at": 44.51,
+      "who": "Emi",
+      "text": "すみません。今、売り切れました。",
+      "reading": "Sumimasen. Ima, urikiremashita.",
+      "model": "last-gone",
+      "timings": {
+        "natural": [
+          [
+            80,
+            1290
+          ],
+          [
+            1420,
+            1890
+          ],
+          [
+            1890,
+            2995
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            1300
+          ],
+          [
+            1580,
+            2115
+          ],
+          [
+            2265,
+            3380
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1345
+          ],
+          [
+            1685,
+            2190
+          ],
+          [
+            2415,
+            3550
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "す"
+        ],
+        [
+          260,
+          "み"
+        ],
+        [
+          441,
+          "ま"
+        ],
+        [
+          615,
+          "せ"
+        ],
+        [
+          878,
+          "ん"
+        ],
+        [
+          1265,
+          null
+        ],
+        [
+          1605,
+          "い"
+        ],
+        [
+          1790,
+          "ま"
+        ],
+        [
+          2110,
+          null
+        ],
+        [
+          2335,
+          "う"
+        ],
+        [
+          2460,
+          "り"
+        ],
+        [
+          2590,
+          "き"
+        ],
+        [
+          2690,
+          "れ"
+        ],
+        [
+          2820,
+          "ま"
+        ],
+        [
+          2980,
+          "し"
+        ],
+        [
+          3140,
+          "た"
+        ],
+        [
+          3470,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q011",
+      "at": 48.08,
+      "who": "Your turn",
+      "text": "How many are left now?"
+    },
+    {
+      "id": "Q012",
+      "at": 53.68,
+      "who": "Tom",
+      "text": "One left in the first reply, none in the second. What can Emi still offer you? Listen for the food just before the word meaning if it’s that."
+    },
+    {
+      "id": "Q013",
+      "at": 63.12,
+      "who": "Emi",
+      "text": "ジャムトーストなら、ありますよ。",
+      "reading": "Jamu tōsuto nara, arimasu yo.",
+      "model": "last-toast",
+      "timings": {
+        "natural": [
+          [
+            80,
+            395
+          ],
+          [
+            395,
+            788
+          ],
+          [
+            788,
+            1270
+          ],
+          [
+            1345,
+            1753
+          ],
+          [
+            1753,
+            2025
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            445
+          ],
+          [
+            445,
+            907
+          ],
+          [
+            907,
+            1395
+          ],
+          [
+            1590,
+            2050
+          ],
+          [
+            2050,
+            2330
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            485
+          ],
+          [
+            485,
+            1025
+          ],
+          [
+            1025,
+            1530
+          ],
+          [
+            1745,
+            2260
+          ],
+          [
+            2260,
+            2585
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "じゃ"
+        ],
+        [
+          193,
+          "む"
+        ],
+        [
+          405,
+          "と"
+        ],
+        [
+          555,
+          "ー"
+        ],
+        [
+          670,
+          "す"
+        ],
+        [
+          765,
+          "と"
+        ],
+        [
+          945,
+          "な"
+        ],
+        [
+          1120,
+          "ら"
+        ],
+        [
+          1450,
+          null
+        ],
+        [
+          1665,
+          "あ"
+        ],
+        [
+          1800,
+          "り"
+        ],
+        [
+          1925,
+          "ま"
+        ],
+        [
+          2040,
+          "す"
+        ],
+        [
+          2180,
+          "よ"
+        ],
+        [
+          2505,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.tom",
+      "at": 0,
+      "alt": "Tom at his microphone."
+    },
+    {
+      "art": "breakfast.fillings",
+      "at": 5.77,
+      "alt": "Two labels show a strawberry and cream sandwich and a savoury egg sandwich."
+    },
+    {
+      "art": "breakfast.sold",
+      "at": 8.23,
+      "alt": "A red 売り切れ tag now covers the fruit sandwich price. Jam toast is still available."
+    },
+    {
+      "art": "breakfast.fillings",
+      "at": 36.04,
+      "alt": "Two labels show a strawberry and cream sandwich and a savoury egg sandwich."
+    },
+    {
+      "art": "breakfast.sold",
+      "at": 38.01,
+      "alt": "A red 売り切れ tag now covers the fruit sandwich price. Jam toast is still available."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "04-sold-clear.mp3",
+      "duration": 67.94,
+      "audioRevision": "b1083f2ea1f1",
+      "at": [
+        0.16,
+        5.77,
+        8.93,
+        16.92,
+        20.87,
+        28.98,
+        31.23,
+        37.23,
+        39.34,
+        45.84,
+        49.79,
+        55.39,
+        64.83
+      ]
+    },
+    "practice": {
+      "file": "04-sold-practice.mp3",
+      "duration": 71.75,
+      "audioRevision": "f8ec38b387db",
+      "at": [
+        0.16,
+        5.77,
+        9.86,
+        17.85,
+        21.98,
+        30.09,
+        33.67,
+        39.67,
+        42.72,
+        49.22,
+        53.35,
+        58.95,
+        68.39
+      ]
+    },
+    "guided": {
+      "file": "04-sold-guided.mp3",
+      "duration": 67.74,
+      "audioRevision": "a0c792d22be9",
+      "at": [
+        0.16,
+        5.77,
+        8.93,
+        16.92,
+        21.05,
+        29.16,
+        31.41,
+        37.41,
+        39.52,
+        46.02,
+        49.59,
+        55.19,
+        64.63
+      ],
+      "takes": [
+        "clear",
+        "practice",
+        "clear",
+        "clear",
+        "natural",
+        "clear"
+      ]
+    }
+  }
+}

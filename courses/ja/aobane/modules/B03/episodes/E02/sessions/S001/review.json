@@ -1,0 +1,17 @@
+[
+  {
+    "id": "R001",
+    "prompt": "A friend and you want coffee. Order a cup each politely.",
+    "line": 4
+  },
+  {
+    "id": "R002",
+    "prompt": "The server offers large or small. Ask for the smaller one.",
+    "line": 6
+  },
+  {
+    "id": "R003",
+    "prompt": "A friend offers to pour. Ask casually for two coffees.",
+    "line": 8
+  }
+]

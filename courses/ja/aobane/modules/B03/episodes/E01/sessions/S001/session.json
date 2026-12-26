@@ -1,0 +1,36 @@
+{
+  "id": "B03-E01-S001",
+  "kind": "sequence",
+  "title": "What is on today?",
+  "goal": "Find the morning specials and check when a pictured item is available.",
+  "topics": [
+    "food",
+    "questions",
+    "ordering",
+    "particles"
+  ],
+  "way": "B03-1",
+  "audio": {
+    "id": "what-is-on-today",
+    "track": "core",
+    "title": "What is on today?",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/what-is-on-today/",
+    "invitation": "The rice balls are on the menu. Can you have one now?",
+    "finish": "Check when another item is available.",
+    "cast": "Emi, Ren and Haru as Tanaka",
+    "guidance": "Follow Ellie and Tom’s cues",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "breakfast.welcome"
+  }
+}

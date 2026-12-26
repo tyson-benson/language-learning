@@ -1,0 +1,17 @@
+[
+  {
+    "id": "R001",
+    "prompt": "The café has enough fruit sandwiches today. Ask for two.",
+    "line": 0
+  },
+  {
+    "id": "R002",
+    "prompt": "Your first choice is gone. Point out a replacement and ask Emi for one.",
+    "line": 3
+  },
+  {
+    "id": "R003",
+    "prompt": "Emi includes both coffees. Check that the bill is 900 yen.",
+    "line": 6
+  }
+]

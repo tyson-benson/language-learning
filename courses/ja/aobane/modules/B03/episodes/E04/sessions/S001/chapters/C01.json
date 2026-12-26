@@ -1,0 +1,50 @@
+{
+  "id": "C01",
+  "topics": [
+    "ordering",
+    "money"
+  ],
+  "way": "B03-4",
+  "title": "The empty plate",
+  "summary": "A red tag has appeared. What can you order instead?",
+  "file": "01-opening.mp3",
+  "duration": 22.82,
+  "audioRevision": "998f70699f44",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Tom",
+      "text": "The customer ahead of you walks away with a little paper bag. Emi turns a red tag over on the counter."
+    },
+    {
+      "id": "Q002",
+      "at": 7.04,
+      "who": "Ellie",
+      "text": "I’m Ellie. Tom and I have been keeping track of your breakfast bill. Remember the two small coffees? Four hundred yen so far."
+    },
+    {
+      "id": "Q003",
+      "at": 15.29,
+      "who": "Tom",
+      "text": "You’re about to ask for two fruit sandwiches. Listen for the change of plan, then check whether the coffees are included."
+    }
+  ],
+  "slides": [
+    {
+      "art": "breakfast.sold",
+      "at": 0,
+      "alt": "A red 売り切れ tag now covers the fruit sandwich price. Jam toast is still available."
+    },
+    {
+      "art": "station.studio",
+      "at": 7.04,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "breakfast.drinks",
+      "at": 15.29,
+      "alt": "The drinks card lists small and large tea and coffee."
+    }
+  ]
+}

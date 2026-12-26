@@ -1,0 +1,50 @@
+{
+  "id": "C01",
+  "topics": [
+    "drinks",
+    "counters"
+  ],
+  "way": "B03-2",
+  "title": "Two empty places",
+  "summary": "Listen for Ren’s choice and the size Emi checks.",
+  "file": "01-opening.mp3",
+  "duration": 19.9,
+  "audioRevision": "d22c407b64ee",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Tom",
+      "text": "A green teapot, two empty places at the counter, and a drinks list. It looks like tea for two."
+    },
+    {
+      "id": "Q002",
+      "at": 7.43,
+      "who": "Ellie",
+      "text": "I’m Ellie. Tom and I want you to listen for a change of plan. Which drink does Ren actually want?"
+    },
+    {
+      "id": "Q003",
+      "at": 14.43,
+      "who": "Tom",
+      "text": "Haru will order for both of you. Listen for the number of cups and the size."
+    }
+  ],
+  "slides": [
+    {
+      "art": "breakfast.drinks",
+      "at": 0,
+      "alt": "The drinks card lists small and large tea and coffee."
+    },
+    {
+      "art": "station.studio",
+      "at": 7.43,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "breakfast.welcome",
+      "at": 14.43,
+      "alt": "Emi, in her yellow cardigan and green apron, greets you at the café. Ren is at the counter."
+    }
+  ]
+}

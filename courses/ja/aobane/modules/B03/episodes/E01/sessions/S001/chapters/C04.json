@@ -1,0 +1,875 @@
+{
+  "id": "C04",
+  "topics": [
+    "food",
+    "questions"
+  ],
+  "way": "B03-1",
+  "title": "Whose name comes last?",
+  "summary": "Make an introduction and ask about today’s specials.",
+  "file": "04-today.mp3",
+  "duration": 48.88,
+  "audioRevision": "500eadfad8d7",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "Hear two names in the first line. Which person is Ren talking to?"
+    },
+    {
+      "id": "Q002",
+      "at": 4.93,
+      "who": "Ren",
+      "text": "えみさん、こちらは田中さんです。",
+      "reading": "Emi-san, kochira wa Tanaka-san desu.",
+      "model": "cafe-intro",
+      "timings": {
+        "natural": [
+          [
+            80,
+            220
+          ],
+          [
+            220,
+            525
+          ],
+          [
+            1025,
+            1350
+          ],
+          [
+            1350,
+            1595
+          ],
+          [
+            1665,
+            1940
+          ],
+          [
+            1940,
+            2190
+          ],
+          [
+            2190,
+            2500
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            292
+          ],
+          [
+            292,
+            620
+          ],
+          [
+            1085,
+            1500
+          ],
+          [
+            1500,
+            1740
+          ],
+          [
+            2030,
+            2420
+          ],
+          [
+            2420,
+            2700
+          ],
+          [
+            2700,
+            3075
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            280
+          ],
+          [
+            280,
+            620
+          ],
+          [
+            1190,
+            1650
+          ],
+          [
+            1650,
+            1935
+          ],
+          [
+            2185,
+            2620
+          ],
+          [
+            2620,
+            2980
+          ],
+          [
+            2980,
+            3430
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "え"
+        ],
+        [
+          99,
+          "み"
+        ],
+        [
+          200,
+          "さ"
+        ],
+        [
+          392,
+          "ん"
+        ],
+        [
+          540,
+          null
+        ],
+        [
+          1110,
+          "こ"
+        ],
+        [
+          1280,
+          "ち"
+        ],
+        [
+          1430,
+          "ら"
+        ],
+        [
+          1570,
+          "わ"
+        ],
+        [
+          1855,
+          null
+        ],
+        [
+          2105,
+          "た"
+        ],
+        [
+          2240,
+          "な"
+        ],
+        [
+          2420,
+          "か"
+        ],
+        [
+          2540,
+          "さ"
+        ],
+        [
+          2720,
+          "ん"
+        ],
+        [
+          2900,
+          "で"
+        ],
+        [
+          2990,
+          "す"
+        ],
+        [
+          3350,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 8.01,
+      "who": "Tom",
+      "text": "Emi comes first. Ren gets her attention, then introduces you. Now hear your own surname coming back."
+    },
+    {
+      "id": "Q004",
+      "at": 15.68,
+      "who": "Emi",
+      "text": "田中さん、おはようございます。",
+      "reading": "Tanaka-san, ohayō gozaimasu.",
+      "model": "cafe-welcome",
+      "timings": {
+        "natural": [
+          [
+            80,
+            396
+          ],
+          [
+            396,
+            760
+          ],
+          [
+            1015,
+            2055
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            535
+          ],
+          [
+            535,
+            900
+          ],
+          [
+            1435,
+            3260
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            623
+          ],
+          [
+            623,
+            1125
+          ],
+          [
+            1755,
+            3695
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "た"
+        ],
+        [
+          213,
+          "な"
+        ],
+        [
+          377,
+          "か"
+        ],
+        [
+          543,
+          "さ"
+        ],
+        [
+          829,
+          "ん"
+        ],
+        [
+          1045,
+          null
+        ],
+        [
+          1675,
+          "お"
+        ],
+        [
+          1810,
+          "は"
+        ],
+        [
+          2080,
+          "よ"
+        ],
+        [
+          2300,
+          "う"
+        ],
+        [
+          2540,
+          "ご"
+        ],
+        [
+          2690,
+          "ざ"
+        ],
+        [
+          2890,
+          "い"
+        ],
+        [
+          3050,
+          "ま"
+        ],
+        [
+          3290,
+          "す"
+        ],
+        [
+          3615,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 18.32,
+      "who": "Ellie",
+      "text": "That little ending after your name is a courtesy. Leave it off your own name. Now you’ve said good morning. How do you find out what’s on today?"
+    },
+    {
+      "id": "Q006",
+      "at": 26.26,
+      "who": "Haru",
+      "text": "今日は何がありますか。",
+      "reading": "Kyō wa nani ga arimasu ka.",
+      "model": "cafe-today",
+      "timings": {
+        "natural": [
+          [
+            80,
+            323
+          ],
+          [
+            323,
+            645
+          ],
+          [
+            755,
+            979
+          ],
+          [
+            979,
+            1090
+          ],
+          [
+            1090,
+            1430
+          ],
+          [
+            1430,
+            1635
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            355
+          ],
+          [
+            355,
+            600
+          ],
+          [
+            850,
+            1225
+          ],
+          [
+            1225,
+            1455
+          ],
+          [
+            1550,
+            1920
+          ],
+          [
+            1920,
+            2160
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            493
+          ],
+          [
+            493,
+            1035
+          ],
+          [
+            1315,
+            1740
+          ],
+          [
+            1740,
+            1940
+          ],
+          [
+            1940,
+            2420
+          ],
+          [
+            2420,
+            2750
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "きょ"
+        ],
+        [
+          208,
+          "う"
+        ],
+        [
+          413,
+          "わ"
+        ],
+        [
+          955,
+          null
+        ],
+        [
+          1235,
+          "な"
+        ],
+        [
+          1490,
+          "に"
+        ],
+        [
+          1660,
+          "が"
+        ],
+        [
+          1860,
+          "あ"
+        ],
+        [
+          1975,
+          "り"
+        ],
+        [
+          2120,
+          "ま"
+        ],
+        [
+          2220,
+          "す"
+        ],
+        [
+          2340,
+          "か"
+        ],
+        [
+          2670,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q007",
+      "at": 28.49,
+      "who": "Tom",
+      "text": "The first word sets the time. Today. Then comes what, followed by a polite question about what’s available. Try the whole question."
+    },
+    {
+      "id": "Q008",
+      "at": 37.72,
+      "who": "Haru",
+      "text": "今日は何がありますか。",
+      "reading": "Kyō wa nani ga arimasu ka.",
+      "model": "cafe-today",
+      "timings": {
+        "natural": [
+          [
+            80,
+            323
+          ],
+          [
+            323,
+            645
+          ],
+          [
+            755,
+            979
+          ],
+          [
+            979,
+            1090
+          ],
+          [
+            1090,
+            1430
+          ],
+          [
+            1430,
+            1635
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            355
+          ],
+          [
+            355,
+            600
+          ],
+          [
+            850,
+            1225
+          ],
+          [
+            1225,
+            1455
+          ],
+          [
+            1550,
+            1920
+          ],
+          [
+            1920,
+            2160
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            493
+          ],
+          [
+            493,
+            1035
+          ],
+          [
+            1315,
+            1740
+          ],
+          [
+            1740,
+            1940
+          ],
+          [
+            1940,
+            2420
+          ],
+          [
+            2420,
+            2750
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "きょ"
+        ],
+        [
+          208,
+          "う"
+        ],
+        [
+          413,
+          "わ"
+        ],
+        [
+          955,
+          null
+        ],
+        [
+          1235,
+          "な"
+        ],
+        [
+          1490,
+          "に"
+        ],
+        [
+          1660,
+          "が"
+        ],
+        [
+          1860,
+          "あ"
+        ],
+        [
+          1975,
+          "り"
+        ],
+        [
+          2120,
+          "ま"
+        ],
+        [
+          2220,
+          "す"
+        ],
+        [
+          2340,
+          "か"
+        ],
+        [
+          2670,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q009",
+      "at": 39.95,
+      "who": "Your turn",
+      "text": "Ask what’s on today."
+    },
+    {
+      "id": "Q010",
+      "at": 46.45,
+      "who": "Haru",
+      "text": "今日は何がありますか。",
+      "reading": "Kyō wa nani ga arimasu ka.",
+      "model": "cafe-today",
+      "timings": {
+        "natural": [
+          [
+            80,
+            323
+          ],
+          [
+            323,
+            645
+          ],
+          [
+            755,
+            979
+          ],
+          [
+            979,
+            1090
+          ],
+          [
+            1090,
+            1430
+          ],
+          [
+            1430,
+            1635
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            355
+          ],
+          [
+            355,
+            600
+          ],
+          [
+            850,
+            1225
+          ],
+          [
+            1225,
+            1455
+          ],
+          [
+            1550,
+            1920
+          ],
+          [
+            1920,
+            2160
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            493
+          ],
+          [
+            493,
+            1035
+          ],
+          [
+            1315,
+            1740
+          ],
+          [
+            1740,
+            1940
+          ],
+          [
+            1940,
+            2420
+          ],
+          [
+            2420,
+            2750
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "きょ"
+        ],
+        [
+          208,
+          "う"
+        ],
+        [
+          413,
+          "わ"
+        ],
+        [
+          955,
+          null
+        ],
+        [
+          1235,
+          "な"
+        ],
+        [
+          1490,
+          "に"
+        ],
+        [
+          1660,
+          "が"
+        ],
+        [
+          1860,
+          "あ"
+        ],
+        [
+          1975,
+          "り"
+        ],
+        [
+          2120,
+          "ま"
+        ],
+        [
+          2220,
+          "す"
+        ],
+        [
+          2340,
+          "か"
+        ],
+        [
+          2670,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.ellie",
+      "at": 0,
+      "alt": "Ellie faces the learner at her microphone."
+    },
+    {
+      "art": "breakfast.welcome",
+      "at": 4.93,
+      "alt": "Emi, in her yellow cardigan and green apron, greets you at the café. Ren is at the counter."
+    },
+    {
+      "art": "breakfast.morning",
+      "at": 8.01,
+      "alt": "Today’s board shows a fruit sandwich, jam toast and a rice ball."
+    },
+    {
+      "art": "breakfast.welcome",
+      "at": 15.68,
+      "alt": "Emi, in her yellow cardigan and green apron, greets you at the café. Ren is at the counter."
+    },
+    {
+      "art": "breakfast.morning",
+      "at": 18.32,
+      "alt": "Today’s board shows a fruit sandwich, jam toast and a rice ball."
+    },
+    {
+      "art": "breakfast.welcome",
+      "at": 26.26,
+      "alt": "Emi, in her yellow cardigan and green apron, greets you at the café. Ren is at the counter."
+    },
+    {
+      "art": "breakfast.morning",
+      "at": 28.49,
+      "alt": "Today’s board shows a fruit sandwich, jam toast and a rice ball."
+    },
+    {
+      "art": "breakfast.welcome",
+      "at": 37.72,
+      "alt": "Emi, in her yellow cardigan and green apron, greets you at the café. Ren is at the counter."
+    },
+    {
+      "art": "breakfast.morning",
+      "at": 39.95,
+      "alt": "Today’s board shows a fruit sandwich, jam toast and a rice ball."
+    },
+    {
+      "art": "breakfast.welcome",
+      "at": 46.45,
+      "alt": "Emi, in her yellow cardigan and green apron, greets you at the café. Ren is at the counter."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "04-today-clear.mp3",
+      "duration": 52.18,
+      "audioRevision": "329232527048",
+      "at": [
+        0.16,
+        4.93,
+        8.58,
+        16.25,
+        20.09,
+        28.03,
+        30.77,
+        40.0,
+        42.74,
+        49.24
+      ]
+    },
+    "practice": {
+      "file": "04-today-practice.mp3",
+      "duration": 54.74,
+      "audioRevision": "95153504f7cb",
+      "at": [
+        0.16,
+        4.93,
+        8.94,
+        16.61,
+        20.88,
+        28.82,
+        32.15,
+        41.38,
+        44.71,
+        51.21
+      ]
+    },
+    "guided": {
+      "file": "04-today-guided.mp3",
+      "duration": 51.06,
+      "audioRevision": "d343aa07ce06",
+      "at": [
+        0.16,
+        4.93,
+        8.58,
+        16.25,
+        18.89,
+        26.83,
+        30.16,
+        39.39,
+        42.13,
+        48.63
+      ],
+      "takes": [
+        "clear",
+        "natural",
+        "practice",
+        "clear",
+        "natural"
+      ]
+    }
+  }
+}

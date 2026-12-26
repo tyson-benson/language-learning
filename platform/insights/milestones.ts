@@ -231,9 +231,71 @@ const hostel = new Map<string, [Skill, string]>([
   ['A009', ['recall','explain a wrong key for 301 and confirm 205 from memory']],
   ['A010', ['recall','recall how to confirm the room on the right and thank the clerk']]
 ])
+const specials = new Map<string, [Skill, string]>([
+  ['A001', ['read','match a picture of a rice ball to おにぎり']],
+  ['A002', ['read','find the price of toast with jam on a handwritten menu']],
+  ['A003', ['listen','pick out the second special when Emi lists two breakfast dishes']],
+  ['A004', ['listen','hear when the café will start serving rice balls']],
+  ['A005', ['speak','take part in a café exchange about the specials and rice balls']],
+  ['A006', ['speak','tell a customer when rice balls are available on two different visits']],
+  ['A007', ['speak','ask a friend and a café owner about the same food']],
+  ['A008', ['recall','recall how to ask about today’s specials without naming a dish']],
+  ['A009', ['recall','recall a polite and a casual way to ask about rice balls']],
+  ['A010', ['recall','tell a customer from memory that rice balls are available from lunchtime']]
+])
+const coffees = new Map<string, [Skill, string]>([
+  ['A001', ['read','spot both long vowel marks in コーヒー']],
+  ['A002', ['read','read a ticket for one cup of tea']],
+  ['A003', ['listen','hear that a café serves coffee as well as tea']],
+  ['A004', ['listen','pick out the drink, size and number of cups for another table']],
+  ['A005', ['speak','order two coffees after hearing the choices']],
+  ['A006', ['speak','offer two sizes and check a customer’s coffee order']],
+  ['A007', ['speak','ask a friend and a café server for two cups of coffee']],
+  ['A008', ['recall','recall how to ask whether the café has tea']],
+  ['A009', ['recall','order two small coffees from memory']],
+  ['A010', ['recall','recall the counters for one large tea and two small coffees']]
+])
+const fillings = new Map<string, [Skill, string]>([
+  ['A001', ['read','tell the strawberry and egg labels apart']],
+  ['A002', ['read','pick out a savoury taste on a kitchen label']],
+  ['A003', ['listen','choose a sandwich after hearing which fruit Ren likes']],
+  ['A004', ['listen','recognise a change from a sweet to a savoury preference']],
+  ['A005', ['speak','discuss a breakfast preference and a choice of filling']],
+  ['A006', ['speak','agree about sweet food and respond to a breakfast suggestion']],
+  ['A007', ['speak','tell a close friend and a new companion that I like sweet things']],
+  ['A008', ['recall','recall how to share a preference and ask about Ren’s in return']],
+  ['A009', ['recall','explain from memory why I chose the strawberry filling']],
+  ['A010', ['recall','recall how to suggest that we both have fruit sandwiches']]
+])
+const toast = new Map<string, [Skill, string]>([
+  ['A001', ['read','identify which breakfast is still available beside a sold-out sign']],
+  ['A002', ['read','work out the cost of two breakfasts from a counter slip']],
+  ['A003', ['listen','hear which alternative Emi offers when a sandwich sells out']],
+  ['A004', ['listen','recognise that only one sandwich is left']],
+  ['A005', ['speak','adjust my sandwich order when Emi cannot supply two']],
+  ['A006', ['speak','order one toast and check the total including both coffees']],
+  ['A007', ['speak','point to the replacement I want and ask a friend and a café owner for one']],
+  ['A008', ['recall','recall how to ask politely for two fruit sandwiches']],
+  ['A009', ['recall','recall how to point to a replacement and ask for one']],
+  ['A010', ['recall','recall how to check a bill of 900 yen']]
+])
+const kiosk = new Map<string, [Skill, string]>([
+  ['A001', ['read','read a sold-out sign beside the boxed lunches at a station kiosk']],
+  ['A002', ['read','use a price list to buy tea and a snack with 550 yen']],
+  ['A003', ['listen','match another passenger’s spoken order to the right bag and payment']],
+  ['A004', ['listen','choose the coins to pay a kiosk total I hear']],
+  ['A005', ['speak','respond to a kiosk cashier and stay within a lunch budget']],
+  ['A006', ['speak','add a tea and check the total for three items']],
+  ['A007', ['speak','check a shared bill with a friend and a cashier']],
+  ['A008', ['recall','recall how to switch from a boxed lunch to two rice balls']],
+  ['A009', ['recall','add one tea and confirm a total of 800 yen from memory']],
+  ['A010', ['recall','recall how to check the price of a smaller lunch order']]
+])
 const sequences = new Map([
   ['B01-E01-S009',badge],['B01-E05-S001',routes],['B02-E01-S001',checkIn],
-  ['B02-E02-S001',keys],['B02-E03-S001',room],['B02-E04-S001',bath],['B02-E05-S001',hostel]
+  ['B02-E02-S001',keys],['B02-E03-S001',room],['B02-E04-S001',bath],['B02-E05-S001',hostel],
+  ['B03-E01-S001',specials],['B03-E02-S001',coffees],
+  ['B03-E03-S001',fillings],['B03-E04-S001',toast],['B03-E05-S001',kiosk]
 ])
 
 function prompt(event: Extract<LearningEvent, {type:'attempt'}>, vowels: Set<string>): [Skill, string] | undefined {

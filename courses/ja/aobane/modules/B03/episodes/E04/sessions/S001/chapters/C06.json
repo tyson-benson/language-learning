@@ -1,0 +1,693 @@
+{
+  "id": "C06",
+  "topics": [
+    "politeness",
+    "ordering"
+  ],
+  "way": "B03-4",
+  "title": "Same thought, different company",
+  "summary": "Keep the quantity clear even in a short request.",
+  "file": "06-company.mp3",
+  "duration": 38.65,
+  "audioRevision": "0c692c6233e0",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "Here’s the whole request you used with Emi. This time focus on how it ends."
+    },
+    {
+      "id": "Q002",
+      "at": 5.36,
+      "who": "Haru",
+      "text": "じゃあ、これをひとつお願いします。",
+      "reading": "Jā, kore o hitotsu onegai shimasu.",
+      "model": "last-swap",
+      "timings": {
+        "natural": [
+          [
+            80,
+            650
+          ],
+          [
+            760,
+            951
+          ],
+          [
+            951,
+            1077
+          ],
+          [
+            1077,
+            1393
+          ],
+          [
+            1393,
+            2130
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            785
+          ],
+          [
+            985,
+            1290
+          ],
+          [
+            1290,
+            1510
+          ],
+          [
+            1510,
+            1900
+          ],
+          [
+            1900,
+            2750
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            725
+          ],
+          [
+            990,
+            1340
+          ],
+          [
+            1340,
+            1600
+          ],
+          [
+            1860,
+            2490
+          ],
+          [
+            2890,
+            3820
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "じゃ"
+        ],
+        [
+          229,
+          "あ"
+        ],
+        [
+          645,
+          null
+        ],
+        [
+          910,
+          "こ"
+        ],
+        [
+          1080,
+          "れ"
+        ],
+        [
+          1260,
+          "お"
+        ],
+        [
+          1520,
+          null
+        ],
+        [
+          1780,
+          "ひ"
+        ],
+        [
+          1960,
+          "と"
+        ],
+        [
+          2100,
+          "つ"
+        ],
+        [
+          2410,
+          null
+        ],
+        [
+          2810,
+          "お"
+        ],
+        [
+          2930,
+          "ね"
+        ],
+        [
+          3060,
+          "が"
+        ],
+        [
+          3190,
+          "い"
+        ],
+        [
+          3270,
+          "し"
+        ],
+        [
+          3400,
+          "ま"
+        ],
+        [
+          3470,
+          "す"
+        ],
+        [
+          3740,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 8.07,
+      "who": "Tom",
+      "text": "Now a friend is ordering for everyone. Notice what disappears, and how clearly you can still hear one."
+    },
+    {
+      "id": "Q004",
+      "at": 14.89,
+      "who": "Haru",
+      "text": "じゃあ、これひとつお願い。",
+      "reading": "Jā, kore hitotsu onegai.",
+      "model": "last-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            595
+          ],
+          [
+            745,
+            920
+          ],
+          [
+            920,
+            1191
+          ],
+          [
+            1191,
+            1565
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            655
+          ],
+          [
+            820,
+            990
+          ],
+          [
+            990,
+            1320
+          ],
+          [
+            1320,
+            1675
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            735
+          ],
+          [
+            985,
+            1325
+          ],
+          [
+            1645,
+            2230
+          ],
+          [
+            2565,
+            3000
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "じゃ"
+        ],
+        [
+          223,
+          "あ"
+        ],
+        [
+          655,
+          null
+        ],
+        [
+          905,
+          "こ"
+        ],
+        [
+          1060,
+          "れ"
+        ],
+        [
+          1245,
+          null
+        ],
+        [
+          1565,
+          "ひ"
+        ],
+        [
+          1738,
+          "と"
+        ],
+        [
+          1903,
+          "つ"
+        ],
+        [
+          2150,
+          null
+        ],
+        [
+          2485,
+          "お"
+        ],
+        [
+          2580,
+          "ね"
+        ],
+        [
+          2700,
+          "が"
+        ],
+        [
+          2810,
+          "い"
+        ],
+        [
+          2920,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 17.03,
+      "who": "Ellie",
+      "text": "First ask your friend to add one. Then ask Emi yourself, politely."
+    },
+    {
+      "id": "Q006",
+      "at": 22.4,
+      "who": "Your turn",
+      "text": "Ask the friend who’s ordering."
+    },
+    {
+      "id": "Q007",
+      "at": 28.0,
+      "who": "Haru",
+      "text": "じゃあ、これひとつお願い。",
+      "reading": "Jā, kore hitotsu onegai.",
+      "model": "last-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            595
+          ],
+          [
+            745,
+            920
+          ],
+          [
+            920,
+            1191
+          ],
+          [
+            1191,
+            1565
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            655
+          ],
+          [
+            820,
+            990
+          ],
+          [
+            990,
+            1320
+          ],
+          [
+            1320,
+            1675
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            735
+          ],
+          [
+            985,
+            1325
+          ],
+          [
+            1645,
+            2230
+          ],
+          [
+            2565,
+            3000
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "じゃ"
+        ],
+        [
+          223,
+          "あ"
+        ],
+        [
+          655,
+          null
+        ],
+        [
+          905,
+          "こ"
+        ],
+        [
+          1060,
+          "れ"
+        ],
+        [
+          1245,
+          null
+        ],
+        [
+          1565,
+          "ひ"
+        ],
+        [
+          1738,
+          "と"
+        ],
+        [
+          1903,
+          "つ"
+        ],
+        [
+          2150,
+          null
+        ],
+        [
+          2485,
+          "お"
+        ],
+        [
+          2580,
+          "ね"
+        ],
+        [
+          2700,
+          "が"
+        ],
+        [
+          2810,
+          "い"
+        ],
+        [
+          2920,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q008",
+      "at": 30.14,
+      "who": "Your turn",
+      "text": "Request the replacement at the counter."
+    },
+    {
+      "id": "Q009",
+      "at": 35.74,
+      "who": "Haru",
+      "text": "じゃあ、これをひとつお願いします。",
+      "reading": "Jā, kore o hitotsu onegai shimasu.",
+      "model": "last-swap",
+      "timings": {
+        "natural": [
+          [
+            80,
+            650
+          ],
+          [
+            760,
+            951
+          ],
+          [
+            951,
+            1077
+          ],
+          [
+            1077,
+            1393
+          ],
+          [
+            1393,
+            2130
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            785
+          ],
+          [
+            985,
+            1290
+          ],
+          [
+            1290,
+            1510
+          ],
+          [
+            1510,
+            1900
+          ],
+          [
+            1900,
+            2750
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            725
+          ],
+          [
+            990,
+            1340
+          ],
+          [
+            1340,
+            1600
+          ],
+          [
+            1860,
+            2490
+          ],
+          [
+            2890,
+            3820
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "じゃ"
+        ],
+        [
+          229,
+          "あ"
+        ],
+        [
+          645,
+          null
+        ],
+        [
+          910,
+          "こ"
+        ],
+        [
+          1080,
+          "れ"
+        ],
+        [
+          1260,
+          "お"
+        ],
+        [
+          1520,
+          null
+        ],
+        [
+          1780,
+          "ひ"
+        ],
+        [
+          1960,
+          "と"
+        ],
+        [
+          2100,
+          "つ"
+        ],
+        [
+          2410,
+          null
+        ],
+        [
+          2810,
+          "お"
+        ],
+        [
+          2930,
+          "ね"
+        ],
+        [
+          3060,
+          "が"
+        ],
+        [
+          3190,
+          "い"
+        ],
+        [
+          3270,
+          "し"
+        ],
+        [
+          3400,
+          "ま"
+        ],
+        [
+          3470,
+          "す"
+        ],
+        [
+          3740,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.ellie",
+      "at": 0,
+      "alt": "Ellie faces the learner at her microphone."
+    },
+    {
+      "art": "breakfast.sold",
+      "at": 5.36,
+      "alt": "A red 売り切れ tag now covers the fruit sandwich price. Jam toast is still available."
+    },
+    {
+      "art": "station.tom",
+      "at": 8.07,
+      "alt": "Tom at his microphone."
+    },
+    {
+      "art": "breakfast.sold",
+      "at": 14.89,
+      "alt": "A red 売り切れ tag now covers the fruit sandwich price. Jam toast is still available."
+    },
+    {
+      "art": "station.ellie",
+      "at": 17.03,
+      "alt": "Ellie faces the learner at her microphone."
+    },
+    {
+      "art": "breakfast.sold",
+      "at": 22.4,
+      "alt": "A red 売り切れ tag now covers the fruit sandwich price. Jam toast is still available."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "06-company-clear.mp3",
+      "duration": 40.11,
+      "audioRevision": "ee80cb9b7216",
+      "at": [
+        0.16,
+        5.36,
+        8.69,
+        15.51,
+        17.76,
+        23.13,
+        28.73,
+        30.98,
+        36.58
+      ]
+    },
+    "practice": {
+      "file": "06-company-practice.mp3",
+      "duration": 44.91,
+      "audioRevision": "b7cd27af28b3",
+      "at": [
+        0.16,
+        5.36,
+        9.76,
+        16.58,
+        20.16,
+        25.53,
+        31.13,
+        34.71,
+        40.31
+      ]
+    },
+    "guided": {
+      "file": "06-company-guided.mp3",
+      "duration": 40.71,
+      "audioRevision": "2f9dade4d44f",
+      "at": [
+        0.16,
+        5.36,
+        8.69,
+        15.51,
+        19.09,
+        24.46,
+        30.06,
+        32.2,
+        37.8
+      ],
+      "takes": [
+        "clear",
+        "practice",
+        "natural",
+        "natural"
+      ]
+    }
+  }
+}
