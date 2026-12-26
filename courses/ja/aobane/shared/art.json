@@ -79,5 +79,8 @@
   "hire.lake": "lessons/bikes-by-the-lake/lake.webp",
   "hire.bikes": "lessons/bikes-by-the-lake/bikes.webp",
   "hire.rules": "lessons/bikes-by-the-lake/rules.webp",
-  "hire.radio": "lessons/bikes-by-the-lake/radio.webp"
+  "hire.radio": "lessons/bikes-by-the-lake/radio.webp",
+  "snow.report": "lessons/weather-on-the-radio/report.webp",
+  "snow.window": "lessons/weather-on-the-radio/window.webp",
+  "snow.forecast": "lessons/weather-on-the-radio/forecast.webp"
 }

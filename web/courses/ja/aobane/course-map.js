@@ -108,7 +108,6 @@ const courseMap = (function assemble(index,curriculum,tracks,levels,chapters,mod
     "ARC047":{"title":"The return journey","focus":"Imagine an ordinary Tuesday, protect individual ambitions and meet again in Aobane. At Emi’s window table, the little bus has one more stop.","modules":["LA09","LA23","LA24","LA10"]}
   },
   modules:{
-    "B07":["Weather",1200,"B07-E05",[["B07-E01",1,240],["B07-E02",2,240],["B07-E03",3,240],["B07-E04",4,240],["B07-E05",5,240]]],
     "B08":["Family and memories",1200,"B08-E05",[["B08-E01",1,240],["B08-E02",2,240],["B08-E03",3,240],["B08-E04",4,240],["B08-E05",5,240]]],
     "B09":["Lost property",1200,"B09-E05",[["B09-E01",1,240],["B09-E02",2,240],["B09-E03",3,240],["B09-E04",4,240],["B09-E05",5,240]]],
     "B10":["Hosting visitors",1200,"B10-E05",[["B10-E01",1,240],["B10-E02",2,240],["B10-E03",3,240],["B10-E04",4,240],["B10-E05",5,240]]],
@@ -319,7 +318,8 @@ const courseMap = (function assemble(index,curriculum,tracks,levels,chapters,mod
     "B03":["Food and drink",1200,"B03-E05",[["B03-E01",1,240,"B03-E01-S001"],["B03-E02",2,240,"B03-E02-S001"],["B03-E03",3,240,"B03-E03-S001"],["B03-E04",4,240,"B03-E04-S001"],["B03-E05",5,240,"B03-E05-S001"]]],
     "B04":["Getting around",1200,"B04-E05",[["B04-E01",1,240,"B04-E01-S001"],["B04-E02",2,240,"B04-E02-S001"],["B04-E03",3,240,"B04-E03-S001"],["B04-E04",4,240,"B04-E04-S001"],["B04-E05",5,240,"B04-E05-S001"]]],
     "B05":["Making plans",1200,"B05-E05",[["B05-E01",1,240,"B05-E01-S001"],["B05-E02",2,240,"B05-E02-S001"],["B05-E03",3,240,"B05-E03-S001"],["B05-E04",4,240,"B05-E04-S001"],["B05-E05",5,240,"B05-E05-S001"]]],
-    "B06":["Shopping and rentals",1200,"B06-E05",[["B06-E01",1,240,"B06-E01-S001"],["B06-E02",2,240,"B06-E02-S001"],["B06-E03",3,240,"B06-E03-S001"],["B06-E04",4,240,"B06-E04-S001"],["B06-E05",5,240,"B06-E05-S001"]]]
+    "B06":["Shopping and rentals",1200,"B06-E05",[["B06-E01",1,240,"B06-E01-S001"],["B06-E02",2,240,"B06-E02-S001"],["B06-E03",3,240,"B06-E03-S001"],["B06-E04",4,240,"B06-E04-S001"],["B06-E05",5,240,"B06-E05-S001"]]],
+    "B07":["Weather",1200,"B07-E05",[["B07-E01",1,240,"B07-E01-S001"],["B07-E02",2,240],["B07-E03",3,240],["B07-E04",4,240],["B07-E05",5,240]]]
   },
   aliases:{
     "session:B01-01":"B01-E01-S001",
@@ -386,6 +386,7 @@ const courseMap = (function assemble(index,curriculum,tracks,levels,chapters,mod
     "lesson:twenty-six-or-twenty-seven":"B06-E02-S001",
     "lesson:too-tight":"B06-E03-S001",
     "lesson:back-by-five":"B06-E04-S001",
-    "lesson:bikes-by-the-lake":"B06-E05-S001"
+    "lesson:bikes-by-the-lake":"B06-E05-S001",
+    "lesson:weather-on-the-radio":"B07-E01-S001"
   }
 },curriculum,tracks,levels,chapters,modulePace)

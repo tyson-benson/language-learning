@@ -1,0 +1,13 @@
+{
+  "id": "B07",
+  "theme": "Weather",
+  "targetMinutes": 1200,
+  "checkpoint": "B07-E05",
+  "episodes": [
+    "B07-E01",
+    "B07-E02",
+    "B07-E03",
+    "B07-E04",
+    "B07-E05"
+  ]
+}

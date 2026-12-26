@@ -46,7 +46,8 @@ pronoun ここ
 // keys when a lesson adds a part of speech, so existing notes stay attached.
 const referenceFirst = byWord(`
 noun 鍵 お風呂 玄関 階段 食堂 右 左 今日 おにぎり コーヒー 二杯 サイズ 一杯 売り切れ 八百円 バス停 三十分 三時 九時 何曜日 十五分 十分 四時\
- 東口 橋 西口 近く 金曜日 駅 駅前 七時 二十四日 二時 五時 八時 六時 十四日 四日 日曜日 ブーツ ヘルメット 一日 一時間 五千円 十二時 手袋 黒
+ 東口 橋 西口 近く 金曜日 駅 駅前 七時 二十四日 二時 五時 八時 六時 十四日 四日 日曜日 ブーツ ヘルメット 一日 一時間 五千円 十二時 手袋 黒 外\
+ 月曜日 雨 雪
 pronoun そこ あそこ どこ いくら
 phrase おはようございます
 adjective 小さい きつい 安い 高い
@@ -73,7 +74,8 @@ for (const [text,[sense,...cues]] of groups(`
  shore-time shore-meet air-ask air-sunday bell-name bell-day bell-four bell-time\
  ping-where ping-gate slot-seven slot-model visit-ask visit-sat visit-two\
  visit-late visit-close kit-set kit-ask kit-boots kit-gloves size-first size-check\
- size-try size-other fit-ask fit-larger fit-small rate-ask ride-blue ride-switch
+ size-try size-other fit-ask fit-larger fit-small rate-ask ride-blue ride-switch\
+ snow-ask snow-see snow-volume
 か invitation LA07-reply ping-invite slot-six kit-invite
 から from A07-last SA04-last LI05-last announcer cafe-lunch leg-then leg-walk\
  leg-direct leg-change shore-bus bell-time bell-half
@@ -124,7 +126,7 @@ for (const [text,[sense,...cues]] of groups(`
  shore-back air-week air-ask air-seven air-friend bell-day bell-date bell-friend\
  bell-other ping-gate slot-seven visit-sat visit-two visit-late visit-close kit-set\
  size-first fit-ask fit-larger fit-black fit-small rate-ask rate-am ride-blue\
- ride-time ride-change
+ ride-time ride-change snow-town snow-coast snow-ask snow-see snow-turn
 まで distance second-driver leg-ride leg-walk leg-friend
 まで until attendant FI04-answer FI04-phrase FB02-phrase viewer slot-work ride-change
 もう another intro-12 fit-larger fit-friend fit-small
@@ -135,7 +137,7 @@ for (const [text,[sense,...cues]] of groups(`
  A07-phrase A07-listen FI04-phrase SA04-listen FB02-last FI04-answer FI04-last\
  FI04-alt-last LI05-reply FI04-listen nao LI05-listen LA07-listen hostel-offer\
  cups-two cups-confirm cups-one last-order last-swap stall-rice stall-tea\
- kit-invite kit-rent size-take size-other fit-please
+ kit-invite kit-rent size-take size-other fit-please snow-volume
 前 before A07-answer A07-listen nao
 前 front locations bend-no ping-gate slot-meet
 って 1 FA01-phrase LA07-listen
@@ -154,6 +156,10 @@ for (const [text,[sense,...cues]] of groups(`
 スノーボード equipment kit-rent
 で rate ride-time
 で:grammar link ride-check
+も 1 kit-boots kit-yes kit-friend kit-gloves rate-long air-sunday air-same bend-stop\
+ cups-choice pick-same last-ren last-bill sota SI03-answer FA01-answer LA07-answer\
+ SI03-listen
+も even snow-roofs
 `)) {
   const byCue = contextual.get(text) ?? new Map<string,string>()
   for (const cue of cues) byCue.set(cue,'@'+sense)
@@ -164,11 +170,11 @@ const register = byWord(`
 Polite こんにちは すみません お願いします はじめまして こちらこそ どうぞ 分かりました わかりました 結構です です ですか ですね ございます\
  行きます 来ます いいえ はい どなた しています います しました お名前 お部屋 おはようございます お飲み物 ください いかが あります 売り切れました\
  しましょう 会いましょう 会います 出ます 歩きます 着きます 見えます 会いません 空いています 行きましょう 行きません 起きます 起きません 閉まります\
- しません んです 付いています
+ しません んです 付いています 見えません 降っています
 Respectful いらっしゃいませ 様
 Formal 承知しました いかがでしょうか いただけますか させていただけますか ご連絡 ご承認 ご検討 当方
 Humble 申します いただく お伝えします お知らせします と申します しております
-Casual ごめん うん そっか じゃあ そしたら どうかな だよ だね だっけ って でしょ 僕 だ お願い 会おう しよう 行かない 付いてる 返そう
+Casual ごめん うん そっか じゃあ そしたら どうかな だよ だね だっけ って でしょ 僕 だ お願い 会おう しよう 行かない 付いてる 返そう 降ってる
 Familiar ありがとう
 `)
 

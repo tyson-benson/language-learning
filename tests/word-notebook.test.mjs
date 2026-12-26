@@ -311,3 +311,19 @@ test('a single line can teach two senses of に even with identical edited gloss
   annotate(storage,'ja',response,'Answer a call','',false)
   assert.equal(readWords(storage,'ja').words[0].personal.notes,'')
 })
+
+test('the forecast shares Foundations notes and keeps the two senses of も separate',()=>{
+  const lookup = (model,text)=>{
+    const words = course.GuideData.lines.get(model).ja
+    const slot = words.findIndex(word=>word.text===text)
+    return editorial('ja',{word:words[slot],source:{course:'ja-aobane',kind:'transcript',model,slot}})
+  }
+  for (const [model,text] of [['snow-town','雪'],['snow-coast','雨'],['snow-coast','月曜日'],['snow-ask','外']]) {
+    const entry = lookup(model,text)
+    assert.equal(entry.role,'reference')
+    assert.equal(entry.partOfSpeech,'noun')
+    assert.equal(entry.id,'@1')
+  }
+  assert.equal(lookup('kit-boots','も').id,'@1')
+  assert.equal(lookup('snow-roofs','も').id,'@even')
+})

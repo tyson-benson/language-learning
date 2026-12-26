@@ -1350,6 +1350,109 @@ const stationWords = (() => {
     '三時半までです tells you today’s hours run until three thirty. Use までに before 返す to give the deadline for returning the bicycle.',
     'Count ま・で. Listen for です straight after まで here, then compare までに in the reply.']
 
+  // Match the two forecasts before describing the view.
+  const weatherToday = ['今日','noun','きょう','kyō','Today',
+    'Haru names the day twice. 今日 and 日曜日 point to the same day in this bulletin.',
+    'Count きょ・う. Small ょ joins き, then う extends the vowel for a second beat.']
+  const weatherSunday = ['日曜日','noun','にちようび','nichiyōbi','Sunday',
+    'Listen for the place after 日曜日の. The forecast for Sunday covers the town where you woke up.',
+    'Count に・ち・よ・う・び. The first 日 reads にち and the final 日 reads び.']
+  const weatherLink = ['の','particle','の','no','Linking a day to a place',
+    '日曜日の青羽 means Aobane on Sunday. In 月曜日の海沿い, listen for Monday first and the coast second.',
+    'One short の connects the last beat of the weekday to the start of the place name.']
+  const weatherTown = ['青羽','name','あおばね','Aobane','Aobane · the town',
+    'The name you first saw on the bus sign now comes over the radio. Listen for the weather after 青羽は.',
+    'Count あ・お・ば・ね. Give あ and お a beat each at the start.']
+  const weatherSnow = ['雪','noun','ゆき','yuki','Snow',
+    'Haru gives the forecast with 雪です. At the window, add が降っています to report the snow falling.',
+    'Count ゆ・き. The bus sign’s 行き can sound the same. Listen for what comes next.']
+  const weatherTomorrow = ['明日','noun','あした','ashita','Tomorrow',
+    'Tomorrow is Monday in this bulletin. Haru gives the day of the week immediately after 明日.',
+    'Count あ・し・た. You may also hear あす in a weather report.']
+  const weatherMonday = ['月曜日','noun','げつようび','getsuyōbi','Monday',
+    'Pick out 月曜日 before you listen for the second place. This is the forecast for the following day.',
+    'Count げ・つ・よ・う・び. The first two beats distinguish Monday from に・ち in Sunday.']
+  const weatherCoast = ['海沿い','noun','うみぞい','umizoi','Along the coast',
+    '海 means sea. 海沿い refers to the strip of land beside it, so this part of the forecast covers the coast.',
+    'Count う・み・ぞ・い. 沿い starts with a voiced ぞ after 海.']
+  const weatherRain = ['雨','noun','あめ','ame','Rain',
+    '雨です gives the forecast for the coast. To describe drops falling outside, use 雨が降っています.',
+    'Count あ・め. In writing, look for four drops inside 雨. 雪 has the rain shape at the top.']
+  const weatherTanaka = ['田中','name','たなか','Tanaka','Tanaka · the guest’s surname',
+    'Your host recognises you from check-in and addresses you as 田中さん. Leave off さん when giving your own name.',
+    'Count た・な・か. The last beat belongs to the name, before さん.']
+  const weatherOutside = ['外','noun','そと','soto','Outside',
+    'The host makes 外 the topic with は. Look through the guesthouse window to answer.',
+    'Count そ・と. Keep both vowels short before は.']
+  const weatherHow = ['どう','adverb','どう','dō','What’s it like?',
+    'The host asks about the conditions outside with 外はどうですか. A short description answers the question.',
+    'Count ど・う. Hold the first vowel across both beats before です.']
+  const weatherNow = ['今','noun','いま','ima','Now',
+    '今 shifts your answer from the forecast to what you can see at this moment. Try a short pause after it.',
+    'Count い・ま. Both vowels are short.']
+  const weatherSubject = ['が','particle','が','ga','Marking what’s falling',
+    'Put が after 雪 or 雨 to say what is falling. Change just that noun to report different weather.',
+    'Listen for one short が between the weather word and 降っています.']
+  const weatherFalling = ['降っています','verb','ふっています','futte imasu','Is falling · polite',
+    '降る becomes 降って in the て form. Add います to report what’s happening now. 雪が降っています means it’s snowing.',
+    'Count ふ・っ・て・い・ま・す. Pause for one beat at the small っ before て. Give the い after て its own beat.']
+  const weatherMountain = ['山','noun','やま','yama','Mountain',
+    '山 was the picture on the key to room 203. Now the host is asking about the mountain itself.',
+    'Count や・ま. Listen for は, pronounced わ, after the name of the landmark.']
+  const weatherSee = ['見えます','verb','みえます','miemasu','Can see · is visible',
+    'Use 見えますか to ask whether something is in view. 山は見えますか asks about the mountain through the snow.',
+    'Count み・え・ま・す. Give み and え separate beats and listen for か at the end.']
+  const weatherNo = ['いいえ','phrase','いいえ','iie','No',
+    'Tanaka starts with いいえ to answer the host’s question, then explains just how little is visible.',
+    'Count い・い・え. Hold the first vowel for two beats and open to え for the third.']
+  const weatherRoofs = ['屋根','noun','やね','yane','Roof · roofs',
+    'The roofs across the street are much closer than the mountain. 屋根も tells the host how thick the snow has become.',
+    'Count や・ね. Compare や・ま for mountain. Listen closely to the second beat.']
+  const weatherEven = ['も','particle','も','mo','Even · an unexpected example',
+    'With 見えません, 屋根も means even the nearby roofs are out of sight. Compare ブーツも when you simply add boots to a list.',
+    'One short も follows ね. Listen for the negative ending ません.']
+  const weatherUnseen = ['見えません','verb','みえません','miemasen','Can’t see · out of sight',
+    'Change the polite ending ます to ません. 屋根も見えません means you can’t even see the roofs.',
+    'Count み・え・ま・せ・ん. The final nasal ん takes a full beat.']
+
+  // Hear the announcement coming and ask before changing the volume.
+  const weatherOh = ['あ','phrase','あ','a','Oh!',
+    'The host has caught something on the radio. あ draws your attention back from the window.',
+    'One quick あ, then a pause before 次.']
+  const weatherNext = ['次','noun','つぎ','tsugi','Next · coming up',
+    '次は introduces the next item on the radio. You know an announcement is coming, but its contents are still unknown.',
+    'Count つ・ぎ. The two marks on き give the second beat a g sound.']
+  const weatherNotice = ['お知らせ','noun','おしらせ','oshirase','Announcement · notice',
+    'Here お知らせ names the item coming up on the radio. Listen for です after it.',
+    'Count お・し・ら・せ. The first お is followed by し, the reading of 知 here.']
+  const weatherTell = ['よ','particle','よ','yo','Drawing someone’s attention',
+    'The host ends politely with ですよ. A friend can use よ after 降ってる to draw someone’s attention to the snow.',
+    'Give よ one beat at the end. In 降ってるよ, listen for る・よ after て.']
+  const weatherLittle = ['少し','adverb','すこし','sukoshi','A little · slightly',
+    'Start the request with 少し to ask for a small change in volume. You used the same word to describe a tight fit.',
+    'Count す・こ・し. The first vowel can sound faint before こ.']
+  const weatherSound = ['音','noun','おと','oto','Sound · volume here',
+    '音を大きくする means to turn up the sound. Both people know which radio Tanaka means.',
+    'Count お・と. The particle を sounds like another お after と.']
+  const weatherObject = ['を','particle','お','o','Marking what changes',
+    'Put を after 音 to identify what you want to make louder. Follow it with the change and the verb.',
+    'Write を and say お. Listen for three beats in お・と・を.']
+  const weatherLouder = ['大きく','adjective','おおきく','ōkiku','Louder · to a greater volume',
+    'Change 大きい to 大きく before する. With 音 this describes a change in volume.',
+    'Count お・お・き・く. Hold お for two beats and listen for く at the end.']
+  const weatherMake = ['して','verb','して','shite','Make · change something',
+    'する becomes して before a permission question. In 音を大きくして, the change is to make the radio louder.',
+    'Count し・て. The て joins directly to もいい in the question.']
+  const weatherPermission = ['もいい','grammar','もいい','mo ii','May I…? · asking permission',
+    'Add もいいですか to a verb in the て form. Compare 試着してもいいですか at the rental shop and 大きくしてもいいですか here.',
+    'Count も・い・い. Hold the vowel after も for two beats before ですか.']
+  const weatherShort = ['降ってる','verb','ふってる','futteru','Is falling · casual contraction',
+    'When telling a close friend, drop the い from 降っている. Keep the small っ and add よ to get your friend’s attention.',
+    'Count ふ・っ・て・る. The last two beats are て・る. Compare て・い・る in the full form.']
+  const weatherPlain = ['降っている','verb','ふっている','futte iru','Is falling · full plain form',
+    'Change the polite います to plain いる. Practise 降っている slowly before shortening it to 降ってる.',
+    'Count ふ・っ・て・い・る. Listen for the い between て and る. It takes one beat.']
+
   const stay = (ja,en,cuts,readings=[]) => ({
     ja,en,cuts,ruby:new Map(readings.map(([at,base,reading])=>[at,{base,reading}]))
   })
@@ -1597,6 +1700,61 @@ const stationWords = (() => {
       [['Room two oh three',0],', ',['right',2],'?'],
       [[80,1250],[1250,1460],[1460,1670]],
       [[0,'二〇三','にいまるさん'],[3,'号室','ごうしつ']]),
+    'snow-town':stay(
+      [weatherToday,weatherSunday,weatherLink,weatherTown,topic,weatherSnow,politeEnd],
+      [['Today',0],', ',['Sunday',1],', ',['it',-1],['’s',6],' ',['snow',5],' ',['for',4],' ',['Aobane.',3]],
+      [[80,440],[650,1220],[1220,1320],[1320,1740],[1740,1980],[2070,2360],[2360,2710]],
+      [[0,'今日','きょう'],[3,'日','にち'],[4,'曜','よう'],[5,'日','び'],[7,'青羽','あおばね'],[10,'雪','ゆき']]),
+    'snow-coast':stay(
+      [weatherTomorrow,weatherMonday,weatherLink,weatherCoast,topic,weatherRain,politeEnd],
+      [['Tomorrow',0],', ',['Monday',1],', ',['expect',-1],' ',['rain',5],' ',['along the coast.',3]],
+      [[80,540],[730,1350],[1350,1460],[1460,1890],[1890,2120],[2280,2510],[2510,2850]],
+      [[0,'明日','あした'],[3,'月','げつ'],[4,'曜','よう'],[5,'日','び'],[7,'海','うみ'],[8,'沿','ぞ'],[11,'雨','あめ']]),
+    'snow-ask':stay(
+      [weatherTanaka,'san',weatherOutside,topic,weatherHow,politeEnd,ask],
+      [['Tanaka',0],', ',['what',4],['’s',5],' ',['it',-1],' ',['like',4],' ',['outside?',2]],
+      [[80,430],[430,810],[1260,1610],[1610,1810],[1810,1990],[1990,2210],[2210,2500]],
+      [[0,'田中','たなか'],[5,'外','そと']]),
+    'snow-now':stay(
+      [weatherNow,weatherSnow,weatherSubject,weatherFalling],
+      [['It',-1],['’s',3],' ',['snowing',1],' ',['now.',0]],
+      [[80,580],[630,910],[910,1010],[1010,1750]],
+      [[0,'今','いま'],[2,'雪','ゆき'],[4,'降','ふ']]),
+    'snow-see':stay(
+      [weatherMountain,topic,weatherSee,ask],
+      [['Can',2],' ',['you',-1],' ',['see',2],' ',['the mountain?',0]],
+      [[80,480],[480,700],[700,1220],[1220,1490]],
+      [[0,'山','やま'],[2,'見','み']]),
+    'snow-roofs':stay(
+      [weatherNo,weatherRoofs,weatherEven,weatherUnseen],
+      [['No',0],', ',['I',-1],' ',['can’t',3],' ',['even',2],' ',['see',3],' ',['the roofs.',1]],
+      [[80,700],[800,1080],[1080,1220],[1220,1880]],
+      [[4,'屋根','やね'],[7,'見','み']]),
+    'snow-turn':stay(
+      [weatherOh,weatherNext,topic,weatherNotice,politeEnd,weatherTell],
+      [['Oh',0],', ',['there’s',4],' ',['an announcement',3],' ',['coming up.',1]],
+      [[80,250],[740,1020],[1020,1190],[1190,1730],[1730,1920],[1920,2240]],
+      [[2,'次','つぎ'],[5,'知','し']]),
+    'snow-volume':stay(
+      [weatherLittle,weatherSound,weatherObject,weatherLouder,weatherMake,weatherPermission,politeEnd,ask],
+      [['May',5],' ',['I',-1],' ',['turn',4],' ',['it',1],' ',['up',3],' ',['a little?',0]],
+      [[80,670],[750,990],[990,1070],[1070,1525],[1525,1745],[1745,1940],[1940,2110],[2110,2340]],
+      [[0,'少','すこ'],[2,'音','おと'],[4,'大','おお']]),
+    'snow-friend':stay(
+      [weatherNow,weatherSnow,weatherSubject,weatherShort,weatherTell],
+      [['Hey',4],', ',['it',-1],['’s',3],' ',['snowing',1],' ',['now!',0]],
+      [[80,510],[680,890],[890,1000],[1000,1360],[1360,1600]],
+      [[0,'今','いま'],[2,'雪','ゆき'],[4,'降','ふ']]),
+    'snow-rain':stay(
+      [weatherNow,weatherRain,weatherSubject,weatherFalling],
+      [['It',-1],['’s',3],' ',['raining',1],' ',['now.',0]],
+      [[80,520],[730,970],[970,1070],[1070,1740]],
+      [[0,'今','いま'],[2,'雨','あめ'],[4,'降','ふ']]),
+    'snow-plain':stay(
+      [weatherNow,weatherSnow,weatherSubject,weatherPlain],
+      [['It',-1],['’s',3],' ',['snowing',1],' ',['now.',0]],
+      [[80,510],[730,990],[990,1100],[1100,1630]],
+      [[0,'今','いま'],[2,'雪','ゆき'],[4,'降','ふ']]),
     'kit-invite':stay(
       [gearTogether,gearSport,gearObject,gearInviteDo,gearInvite],
       [['Would you like to',4],' ',['go',3],' ',['snowboarding',1],' ',['together',0],'?'],
