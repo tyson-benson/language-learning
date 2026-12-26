@@ -537,6 +537,50 @@ const recordings = {
     "speaker": "ren",
     "text": "二〇三号室ですね。"
   },
+  "snow-town": {
+    "speaker": "haru",
+    "text": "今日、日曜日の青羽は雪です。"
+  },
+  "snow-coast": {
+    "speaker": "haru",
+    "text": "明日、月曜日の海沿いは雨です。"
+  },
+  "snow-ask": {
+    "speaker": "guesthouse-host",
+    "text": "田中さん、外はどうですか。"
+  },
+  "snow-now": {
+    "speaker": "ren",
+    "text": "今、雪が降っています。"
+  },
+  "snow-see": {
+    "speaker": "guesthouse-host",
+    "text": "山は見えますか。"
+  },
+  "snow-roofs": {
+    "speaker": "ren",
+    "text": "いいえ、屋根も見えません。"
+  },
+  "snow-turn": {
+    "speaker": "guesthouse-host",
+    "text": "あ、次はお知らせですよ。"
+  },
+  "snow-volume": {
+    "speaker": "ren",
+    "text": "少し音を大きくしてもいいですか。"
+  },
+  "snow-friend": {
+    "speaker": "ren",
+    "text": "今、雪が降ってるよ。"
+  },
+  "snow-rain": {
+    "speaker": "ren",
+    "text": "今、雨が降っています。"
+  },
+  "snow-plain": {
+    "speaker": "ren",
+    "text": "今、雪が降っている。"
+  },
   "kit-invite": {
     "speaker": "emi",
     "text": "一緒にスノーボードをしませんか。"

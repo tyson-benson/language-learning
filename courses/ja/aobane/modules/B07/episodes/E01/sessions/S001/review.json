@@ -1,0 +1,17 @@
+[
+  {
+    "id": "R001",
+    "prompt": "Tell the guesthouse host politely that it’s snowing now.",
+    "line": 3
+  },
+  {
+    "id": "R002",
+    "prompt": "Point outside and tell a sleepy roommate it’s snowing now. Use the short, friendly form.",
+    "line": 8
+  },
+  {
+    "id": "R003",
+    "prompt": "The host asks if you can see the mountain. Say no, you can’t even see the roofs.",
+    "line": 5
+  }
+]

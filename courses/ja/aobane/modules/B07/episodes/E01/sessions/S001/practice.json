@@ -1,0 +1,299 @@
+{
+  "lines": [
+    {
+      "clip": "snow-town",
+      "speaker": "haru",
+      "ja": "今日、日曜日の青羽は雪です。",
+      "reading": "きょう、にちようびのあおばねはゆきです。",
+      "roman": "Kyō, nichiyōbi no Aobane wa yuki desu.",
+      "en": "Today, Sunday, it’s snow for Aobane."
+    },
+    {
+      "clip": "snow-coast",
+      "speaker": "haru",
+      "ja": "明日、月曜日の海沿いは雨です。",
+      "reading": "あした、げつようびのうみぞいはあめです。",
+      "roman": "Ashita, getsuyōbi no umizoi wa ame desu.",
+      "en": "Tomorrow, Monday, expect rain along the coast."
+    },
+    {
+      "clip": "snow-ask",
+      "speaker": "guesthouse-host",
+      "ja": "田中さん、外はどうですか。",
+      "reading": "たなかさん、そとはどうですか。",
+      "roman": "Tanaka-san, soto wa dō desu ka.",
+      "en": "Tanaka, what’s it like outside?"
+    },
+    {
+      "clip": "snow-now",
+      "speaker": "ren",
+      "ja": "今、雪が降っています。",
+      "reading": "いま、ゆきがふっています。",
+      "roman": "Ima, yuki ga futte imasu.",
+      "en": "It’s snowing now."
+    },
+    {
+      "clip": "snow-see",
+      "speaker": "guesthouse-host",
+      "ja": "山は見えますか。",
+      "reading": "やまはみえますか。",
+      "roman": "Yama wa miemasu ka.",
+      "en": "Can you see the mountain?"
+    },
+    {
+      "clip": "snow-roofs",
+      "speaker": "ren",
+      "ja": "いいえ、屋根も見えません。",
+      "reading": "いいえ、やねもみえません。",
+      "roman": "Iie, yane mo miemasen.",
+      "en": "No, I can’t even see the roofs."
+    },
+    {
+      "clip": "snow-turn",
+      "speaker": "guesthouse-host",
+      "ja": "あ、次はお知らせですよ。",
+      "reading": "あ、つぎはおしらせですよ。",
+      "roman": "A, tsugi wa oshirase desu yo.",
+      "en": "Oh, there’s an announcement coming up."
+    },
+    {
+      "clip": "snow-volume",
+      "speaker": "ren",
+      "ja": "少し音を大きくしてもいいですか。",
+      "reading": "すこしおとをおおきくしてもいいですか。",
+      "roman": "Sukoshi oto o ōkiku shite mo ii desu ka.",
+      "en": "May I turn it up a little?"
+    },
+    {
+      "clip": "snow-friend",
+      "speaker": "ren",
+      "ja": "今、雪が降ってるよ。",
+      "reading": "いま、ゆきがふってるよ。",
+      "roman": "Ima, yuki ga futteru yo.",
+      "en": "Hey, it’s snowing now!"
+    },
+    {
+      "clip": "snow-rain",
+      "speaker": "ren",
+      "ja": "今、雨が降っています。",
+      "reading": "いま、あめがふっています。",
+      "roman": "Ima, ame ga futte imasu.",
+      "en": "It’s raining now."
+    },
+    {
+      "clip": "snow-plain",
+      "speaker": "ren",
+      "ja": "今、雪が降っている。",
+      "reading": "いま、ゆきがふっている。",
+      "roman": "Ima, yuki ga futte iru.",
+      "en": "It’s snowing now."
+    }
+  ],
+  "stamp": "Weather desk",
+  "finishTitle": "Back to the radio",
+  "finishTopics": [
+    "weather",
+    "weekdays",
+    "relative-time",
+    "te-form",
+    "small-kana"
+  ],
+  "ending": "Snow hides even the roofs across the street. You ask to turn up the radio. An announcement is about to begin.",
+  "steps": [
+    {
+      "id": "A001",
+      "title": "A friend’s forecast",
+      "prompt": "A friend sends a forecast from another town. When should they look out for snow?",
+      "slip": [
+        "1",
+        "今日　雨",
+        "2",
+        "明日　雪"
+      ],
+      "options": [
+        "Today",
+        "Tomorrow",
+        "Both days"
+      ],
+      "answer": 1,
+      "hints": [
+        "Look closely at 雨. Do you see any strokes underneath it?",
+        "",
+        "The two weather symbols look similar at the top. Which one has an extra part below?"
+      ],
+      "feedback": "Look for the ヨ shape at the bottom of 雪, snow. It’s beside 明日, tomorrow.",
+      "way": "B07-1"
+    },
+    {
+      "id": "A002",
+      "title": "A photo walk",
+      "prompt": "Here’s a forecast for next week. You want pictures of falling snow. Where should you go?",
+      "slip": [
+        "1",
+        "海沿い　雪",
+        "2",
+        "青羽　雨"
+      ],
+      "options": [
+        "The coast",
+        "Aobane",
+        "Either place"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "青羽 is Aobane. Which weather symbol follows it?",
+        "Check the bottoms of the two weather symbols. Do both say snow?"
+      ],
+      "feedback": "海沿い means along the coast. It’s the row with 雪. On this forecast, 青羽 has rain.",
+      "way": "B07-1"
+    },
+    {
+      "id": "A003",
+      "title": "A label for the clip",
+      "prompt": "Back at the guesthouse, listen to Haru. Which day and place belong on this recording?",
+      "clips": [
+        "snow-town"
+      ],
+      "options": [
+        "Sunday on the coast",
+        "Monday in Aobane",
+        "Sunday in Aobane"
+      ],
+      "answer": 2,
+      "hints": [
+        "The day fits. Listen to the place just before は.",
+        "The place fits. Listen for the first sound of the weekday after 今日.",
+        ""
+      ],
+      "feedback": "今日 is today. Haru says 日曜日 for Sunday, then 青羽. He forecasts snow there.",
+      "way": "B07-1"
+    },
+    {
+      "id": "A004",
+      "title": "Another recording",
+      "prompt": "Haru gives a second forecast. Which label goes on this clip?",
+      "clips": [
+        "snow-coast"
+      ],
+      "options": [
+        "Monday in Aobane",
+        "Monday on the coast",
+        "Sunday on the coast"
+      ],
+      "answer": 1,
+      "hints": [
+        "The weekday fits. Listen for うみ, the sea.",
+        "",
+        "The place fits. What weekday do you hear after 明日?"
+      ],
+      "feedback": "明日 means tomorrow. 月曜日 is Monday. 海沿い tells you the rain is forecast for the coast.",
+      "way": "B07-1"
+    },
+    {
+      "id": "A005",
+      "title": "At the window",
+      "role": "Tanaka",
+      "clips": [
+        "snow-ask",
+        "snow-see"
+      ],
+      "prompts": [
+        "Look through the window. Tell the host politely that it’s snowing now.",
+        "Answer her follow-up. You can’t even see the roofs across the street."
+      ],
+      "models": [
+        "snow-now",
+        "snow-roofs"
+      ],
+      "feedback": "Did you use 雪が for what’s falling and ています for the polite ending? Put も after 屋根 to show that even the roofs are out of sight.",
+      "way": "B07-1",
+      "alternate": {
+        "clips": [
+          "snow-ask",
+          "snow-turn"
+        ],
+        "prompts": [
+          "Tell the host it’s snowing now. This time she notices something on the radio.",
+          "You can barely hear it. Ask permission to turn it up a little."
+        ],
+        "models": [
+          "snow-now",
+          "snow-volume"
+        ],
+        "feedback": "Did you change from a report to a question? 少し means a little. Finish with してもいいですか to ask permission.",
+        "way": "B07-1"
+      }
+    },
+    {
+      "id": "A006",
+      "title": "Behind the counter",
+      "role": "Guesthouse host",
+      "clips": [
+        "snow-now",
+        "snow-roofs"
+      ],
+      "prompts": [
+        "Tanaka is by the window. Ask if the mountain is visible.",
+        "The radio catches your ear. Let Tanaka know an announcement is up next."
+      ],
+      "models": [
+        "snow-see",
+        "snow-turn"
+      ],
+      "feedback": "Did your question end in 見えますか? Try a quiet あ as you turn to the radio, then use 次は to say what’s next.",
+      "way": "B07-1"
+    },
+    {
+      "id": "A007",
+      "title": "A sleepy listener",
+      "role": "Tanaka",
+      "clips": [
+        "snow-ask",
+        "snow-plain"
+      ],
+      "prompts": [
+        "Tell the host politely that it’s snowing now.",
+        "Imagine sharing a room with a friend. You hear the full plain form. Shorten it and tell your sleepy roommate the news."
+      ],
+      "models": [
+        "snow-now",
+        "snow-friend"
+      ],
+      "feedback": "Did you use 降っています with the host? With a friend, 降っている loses its い to become 降ってる. Add よ to draw attention to the snow.",
+      "way": "B07-1"
+    },
+    {
+      "id": "A008",
+      "title": "Your turn on air",
+      "prompt": "Give today’s forecast for Sunday in Aobane, then tomorrow’s for Monday on the coast. Start with snow, then rain.",
+      "models": [
+        "snow-town",
+        "snow-coast"
+      ],
+      "feedback": "Did you pair 日曜日 with 青羽 and 月曜日 with 海沿い? Replay each line and speak just behind Haru, keeping the day and place together.",
+      "way": "B07-1"
+    },
+    {
+      "id": "A009",
+      "title": "A quiet radio",
+      "prompt": "You hear that an announcement is coming. Ask politely if you can turn the radio up a little.",
+      "models": [
+        "snow-volume"
+      ],
+      "feedback": "Listen for 音を followed by 大きくしてもいいですか. Did you add 少し to ask for just a small change?",
+      "way": "B07-1"
+    },
+    {
+      "id": "A010",
+      "title": "A different view",
+      "prompt": "Try a new scene. Raindrops streak the glass. Tell the host what’s falling now. She asks if you can see the mountain. Say no and explain that you can’t even see the roofs.",
+      "models": [
+        "snow-rain",
+        "snow-roofs"
+      ],
+      "feedback": "Did you switch to 雨が and keep 降っています? Check for も after 屋根 and the negative ending in 見えません.",
+      "way": "B07-1"
+    }
+  ]
+}

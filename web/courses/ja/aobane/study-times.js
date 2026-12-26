@@ -38,6 +38,7 @@ const studyTimes = {
     "B06-E03-S001": "20 min",
     "B06-E04-S001": "20 min",
     "B06-E05-S001": "20 min",
+    "B07-E01-S001": "15 min",
     "B01": "7 min",
     "I05": "4 min",
     "A07": "4 min",
@@ -175,6 +176,10 @@ const studyTimes = {
       "time": "20 min",
       "complete": false
     },
+    "B07-E01": {
+      "time": "15 min",
+      "complete": false
+    },
     "I05-E02": {
       "time": "4 min",
       "complete": false
@@ -255,6 +260,10 @@ const studyTimes = {
     },
     "B06": {
       "time": "1 h 30 min",
+      "complete": false
+    },
+    "B07": {
+      "time": "15 min",
       "complete": false
     },
     "I05": {

@@ -570,6 +570,20 @@ const bikes = sequence(
     'recall the cost and deadline for a bike and tell a friend'
   ]
 )
+const forecast = sequence(
+  ['find the day snow is forecast', 'use a weather report to choose where to photograph snow'],
+  ['identify the day and town in a radio forecast', 'match a second forecast to its day and location'],
+  [
+    'report falling snow and answer a follow-up question',
+    'ask about the view and point out an upcoming announcement',
+    'tell a host and a sleepy roommate that it’s snowing'
+  ],
+  [
+    'give two forecasts with the day, place and weather',
+    'ask permission to turn up the radio',
+    'describe falling rain and say what I can’t see'
+  ]
+)
 const sequences = new Map([
   ['B01-E01-S009',badge],['B01-E05-S001',routes],['B02-E01-S001',checkIn],
   ['B02-E02-S001',keys],['B02-E03-S001',room],['B02-E04-S001',bath],['B02-E05-S001',hostel],
@@ -580,7 +594,8 @@ const sequences = new Map([
   ['B05-E01-S001',morning],['B05-E02-S001',poster],['B05-E03-S001',invitation],
   ['B05-E04-S001',call],['B05-E05-S001',museum],
   ['B06-E01-S001',snowboard],['B06-E02-S001',sizes],['B06-E03-S001',fit],
-  ['B06-E04-S001',deadline],['B06-E05-S001',bikes]
+  ['B06-E04-S001',deadline],['B06-E05-S001',bikes],
+  ['B07-E01-S001',forecast]
 ])
 
 function prompt(event: Extract<LearningEvent, {type:'attempt'}>, vowels: Set<string>): [Skill, string] | undefined {

@@ -4,13 +4,13 @@ Generated from the course map and timed activities. [Production guide](README.md
 
 **47 arcs · 212 modules · 1060 episodes · 3900 planned hours**
 
-52 playable sessions across 44 episodes. The standard route is 579.97 minutes. 0 minutes have full episode sign-off. Partial pilots still count towards playable time.
+53 playable sessions across 45 episodes. The standard route is 597.1 minutes. 0 minutes have full episode sign-off. Partial pilots still count towards playable time.
 
 ## Coverage by track and level
 
 | Track | Level | Arcs | Modules | Episodes | Target h | Playable min | Signed off min | Next action |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Aobane | Beginner | 2 | 10 | 50 | 200 | 525.05 | 0 | Finish planned work |
+| Aobane | Beginner | 2 | 10 | 50 | 200 | 542.19 | 0 | Finish planned work |
 | Aobane | Intermediate | 4 | 20 | 100 | 500 | 3.64 | 0 | Finish planned work |
 | Aobane | Advanced | 8 | 40 | 200 | 1000 | 4.11 | 0 | Finish planned work |
 | Anime & gaming | Beginner | 2 | 10 | 50 | 100 | 7.96 | 0 | Finish planned work |
@@ -66,6 +66,7 @@ The final column rounds only for display. The preceding columns use seconds. Act
 | B06-E03 | Too tight | 371.9 | 19.6 | 15.4 | 275.5 | 380.0 | 1062.4 | 20 min |
 | B06-E04 | Back by five | 358.9 | 23.3 | 19.4 | 288.5 | 380.0 | 1070.1 | 20 min |
 | B06-E05 | Bikes by the lake | 492.1 | 27.4 | 17.5 | 283.7 | 380.0 | 1200.8 | 20 min |
+| B07-E01 | Weather on the radio | 362.6 | 27.6 | 17.9 | 240.2 | 380.0 | 1028.2 | 15 min |
 | B01-E03 | The bus to Aobane | 159.9 | 7.6 | 8.8 | 99.4 | 115.0 | 390.7 | 7 min |
 | I05-E02 | A change of platform | 0.0 | 0.0 | 13.0 | 90.5 | 115.0 | 218.4 | 4 min |
 | A07-E04 | After the curtain falls | 0.0 | 0.0 | 22.1 | 109.3 | 115.0 | 246.4 | 4 min |
@@ -96,7 +97,7 @@ Each row refers to a module and all of its episodes. The CSV contains both level
 | B04 | A first week in Aobane | Across the bridge | 20 h | 83.05 | 0 / 5 |
 | B05 | A first week in Aobane | A free afternoon | 20 h | 84.56 | 0 / 5 |
 | B06 | From guest to host | The rental counter | 20 h | 90.61 | 0 / 5 |
-| B07 | From guest to host | When the snow comes | 20 h | 0 | 0 / 5 |
+| B07 | From guest to host | When the snow comes | 20 h | 17.14 | 0 / 5 |
 | B08 | From guest to host | A table of memories | 20 h | 0 | 0 / 5 |
 | B09 | From guest to host | The missing bag | 20 h | 0 | 0 / 5 |
 | B10 | From guest to host | Winter festival hosts | 20 h | 0 | 0 / 5 |

@@ -140,6 +140,15 @@ test('recorded scenes keep the same Japanese lines, speakers and glosses through
   }
 })
 // Breakfast captions display the written forms. The beat strip follows speech.
+function weatherReading(text) {
+  return text.replace(/[、。？！]/g,'').replaceAll('を','お').replaceAll('は','わ')
+    .replaceAll('今日','きょう').replaceAll('日曜日','にちようび').replaceAll('青羽','あおばね')
+    .replaceAll('雪','ゆき').replaceAll('明日','あした').replaceAll('月曜日','げつようび')
+    .replaceAll('海沿い','うみぞい').replaceAll('雨','あめ').replaceAll('田中','たなか')
+    .replaceAll('外','そと').replaceAll('今','いま').replaceAll('降','ふ').replaceAll('山','やま')
+    .replaceAll('見','み').replaceAll('屋根','やね').replaceAll('次','つぎ').replaceAll('知','し')
+    .replaceAll('少','すこ').replaceAll('音','おと').replaceAll('大','おお')
+}
 function rentalReading(text) {
   return text.replace(/[、。？！…]/g,'').replaceAll('を','お')
     .replace(/(セット|手袋|センチ|サイズ|の|午前中|自転車|赤|今日)は/g,'$1わ')
@@ -219,7 +228,8 @@ test(lesson.title+' preserves host speech, reply windows and slide cuts on each 
           if (t.mode!=='guided') assert.equal(c.take,t.mode)
           if (c.take==='practice') {
             assert.ok(c.marks.every((s,k)=>s>(c.marks[k-1]||0) && s < span(t,j)))
-            const spoken = lesson.sessionId?.startsWith('B06-') ? rentalReading(c.text) :
+            const spoken = lesson.sessionId?.startsWith('B07-E01-') ? weatherReading(c.text) :
+              lesson.sessionId?.startsWith('B06-') ? rentalReading(c.text) :
               lesson.sessionId?.startsWith('B05-') ? afternoonReading(c.text) :
               lesson.sessionId?.startsWith('B04-') ? riverReading(c.text) :
               lesson.sessionId?.startsWith('B03-') ? breakfastReading(c.text) :
