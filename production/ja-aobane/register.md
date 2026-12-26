@@ -4,13 +4,13 @@ Generated from the course map and timed activities. [Production guide](README.md
 
 **47 arcs · 212 modules · 1060 episodes · 3900 planned hours**
 
-32 playable sessions across 24 episodes. The standard route is 239.25 minutes. 0 minutes have full episode sign-off. Partial pilots still count towards playable time.
+37 playable sessions across 29 episodes. The standard route is 321.75 minutes. 0 minutes have full episode sign-off. Partial pilots still count towards playable time.
 
 ## Coverage by track and level
 
 | Track | Level | Arcs | Modules | Episodes | Target h | Playable min | Signed off min | Next action |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Aobane | Beginner | 2 | 10 | 50 | 200 | 184.34 | 0 | Finish planned work |
+| Aobane | Beginner | 2 | 10 | 50 | 200 | 266.84 | 0 | Finish planned work |
 | Aobane | Intermediate | 4 | 20 | 100 | 500 | 3.64 | 0 | Finish planned work |
 | Aobane | Advanced | 8 | 40 | 200 | 1000 | 4.11 | 0 | Finish planned work |
 | Anime & gaming | Beginner | 2 | 10 | 50 | 100 | 7.96 | 0 | Finish planned work |
@@ -46,6 +46,11 @@ The final column rounds only for display. The preceding columns use seconds. Act
 | B02-E03 | Room or floor? | 269.0 | 14.3 | 14.7 | 222.3 | 380.0 | 900.3 | 15 min |
 | B02-E04 | Before you unpack | 292.7 | 19.1 | 23.1 | 224.7 | 380.0 | 939.6 | 15 min |
 | B02-E05 | The hostel next door | 421.4 | 24.4 | 22.1 | 216.6 | 380.0 | 1064.5 | 20 min |
+| B03-E01 | What is on today? | 296.6 | 18.9 | 15.0 | 237.4 | 380.0 | 947.9 | 15 min |
+| B03-E02 | Tea for two | 317.1 | 21.9 | 16.0 | 234.5 | 380.0 | 969.4 | 15 min |
+| B03-E03 | Sweet or savoury? | 308.1 | 14.7 | 16.2 | 220.5 | 380.0 | 939.4 | 15 min |
+| B03-E04 | The last sandwich | 325.4 | 21.6 | 19.8 | 241.9 | 380.0 | 988.6 | 15 min |
+| B03-E05 | Lunch on the platform | 393.0 | 23.3 | 19.9 | 288.4 | 380.0 | 1104.5 | 20 min |
 | B01-E03 | The bus to Aobane | 159.9 | 7.6 | 8.8 | 99.4 | 115.0 | 390.7 | 7 min |
 | I05-E02 | A change of platform | 0.0 | 0.0 | 13.0 | 90.5 | 115.0 | 218.4 | 4 min |
 | A07-E04 | After the curtain falls | 0.0 | 0.0 | 22.1 | 109.3 | 115.0 | 246.4 | 4 min |
@@ -72,7 +77,7 @@ Each row refers to a module and all of its episodes. The CSV contains both level
 | --- | --- | --- | ---: | ---: | ---: |
 | B01 | A first week in Aobane | The bus to Aobane | 20 h | 105.53 | 0 / 5 |
 | B02 | A first week in Aobane | A key for the night | 20 h | 78.8 | 0 / 5 |
-| B03 | A first week in Aobane | Breakfast at Emi’s | 20 h | 0 | 0 / 5 |
+| B03 | A first week in Aobane | Breakfast at Emi’s | 20 h | 82.5 | 0 / 5 |
 | B04 | A first week in Aobane | Across the bridge | 20 h | 0 | 0 / 5 |
 | B05 | A first week in Aobane | A free afternoon | 20 h | 0 | 0 / 5 |
 | B06 | From guest to host | The rental counter | 20 h | 0 | 0 / 5 |

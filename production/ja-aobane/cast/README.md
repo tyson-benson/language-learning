@@ -67,9 +67,9 @@ Record the sheet, cast keys and any wardrobe change in the episode handoff. Reco
 
 | Character | Key | Story | Art basis | Continuity |
 | --- | --- | --- | --- | --- |
-| Ren | `ren` | B01 · LB01 | Scene | Keep the tousled black hair, teal tie, wing pin and navy uniform. See sheet 13 for his off-duty look. |
-| Emi | `emi` | B01 · B03 | Scene | The café owner has a chestnut bob, gold studs and a yellow cardigan. She already knows Ren at the station. |
-| Haru | `haru` | B01 · B05 | Scene | The radio producer carries a microphone and wears round glasses. His later lost bag has a red strap. |
+| Ren | `ren` | B01 · B03 · LB01 | Scene | Keep the tousled black hair, teal tie, wing pin and navy uniform at [breakfast](../../../web/courses/ja/aobane/lessons/sweet-or-savoury/ren.webp). See sheet 13 for his off-duty look. |
+| Emi | `emi` | B01 · B03 | Scene | The café owner has a chestnut bob, gold studs and a yellow cardigan. She already knows Ren at the station. At [the café](../../../web/courses/ja/aobane/lessons/what-is-on-today/welcome.webp), add a moss-green apron over the cardigan and cream blouse. Leave her bag off. |
+| Haru | `haru` | B01 · B03 · B05 | Scene | In B03 he voices Tanaka’s lines while Ren speaks as himself. The radio producer carries a microphone and wears round glasses. His later lost bag has a red strap. |
 
 ### 03 · Two bus doors
 
@@ -88,7 +88,7 @@ Record the sheet, cast keys and any wardrobe change in the episode handoff. Reco
 | Character | Key | Story | Art basis | Continuity |
 | --- | --- | --- | --- | --- |
 | Station announcer | `announcer` | I05 | Proposal | The train disruption reaches travellers over the PA. A teal scarf and headset distinguish the announcer. |
-| Gate attendant | `attendant` | I05 | Proposal | The traveller asks for clarification at the gate. The green cap and ticket punch identify the railway role. |
+| Gate attendant | `attendant` | B03 · I05 | Scene | Plays the [platform cashier](../../../web/courses/ja/aobane/lessons/lunch-on-the-platform/kiosk.webp) in B03-E05 with a green cap and apron over a cream shirt. The traveller later asks for clarification at the gate. The green cap and ticket punch identify the railway role. |
 | Guesthouse host | `guesthouse-host` | B02-E01–E04 | Scene | [Guesthouse counter](../../../web/courses/ja/aobane/lessons/whose-booking/host.webp) · Pearls and indigo kimono. Flower tag left, mountain right. Chieko approved 26 December 2026. Both keys remain on the counter through E01. Tanaka keeps the mountain key to room 203 after [the handoff](../B02.md). |
 
 ### 05 · New neighbours

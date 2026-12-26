@@ -1,0 +1,729 @@
+{
+  "id": "C07",
+  "topics": [
+    "food",
+    "questions",
+    "ordering"
+  ],
+  "way": "B03-1",
+  "title": "Back before noon",
+  "summary": "Ask two questions and decide whether to wait.",
+  "file": "07-turn.mp3",
+  "duration": 48.98,
+  "audioRevision": "692121c96440",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Tom",
+      "text": "Your turn, from the beginning. Ask about today’s specials, then check the picture. Listen all the way to the end."
+    },
+    {
+      "id": "Q002",
+      "at": 7.77,
+      "who": "Ren",
+      "text": "えみさん、こちらは田中さんです。",
+      "reading": "Emi-san, kochira wa Tanaka-san desu.",
+      "model": "cafe-intro",
+      "timings": {
+        "natural": [
+          [
+            80,
+            220
+          ],
+          [
+            220,
+            525
+          ],
+          [
+            1025,
+            1350
+          ],
+          [
+            1350,
+            1595
+          ],
+          [
+            1665,
+            1940
+          ],
+          [
+            1940,
+            2190
+          ],
+          [
+            2190,
+            2500
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            292
+          ],
+          [
+            292,
+            620
+          ],
+          [
+            1085,
+            1500
+          ],
+          [
+            1500,
+            1740
+          ],
+          [
+            2030,
+            2420
+          ],
+          [
+            2420,
+            2700
+          ],
+          [
+            2700,
+            3075
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            280
+          ],
+          [
+            280,
+            620
+          ],
+          [
+            1190,
+            1650
+          ],
+          [
+            1650,
+            1935
+          ],
+          [
+            2185,
+            2620
+          ],
+          [
+            2620,
+            2980
+          ],
+          [
+            2980,
+            3430
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "え"
+        ],
+        [
+          99,
+          "み"
+        ],
+        [
+          200,
+          "さ"
+        ],
+        [
+          392,
+          "ん"
+        ],
+        [
+          540,
+          null
+        ],
+        [
+          1110,
+          "こ"
+        ],
+        [
+          1280,
+          "ち"
+        ],
+        [
+          1430,
+          "ら"
+        ],
+        [
+          1570,
+          "わ"
+        ],
+        [
+          1855,
+          null
+        ],
+        [
+          2105,
+          "た"
+        ],
+        [
+          2240,
+          "な"
+        ],
+        [
+          2420,
+          "か"
+        ],
+        [
+          2540,
+          "さ"
+        ],
+        [
+          2720,
+          "ん"
+        ],
+        [
+          2900,
+          "で"
+        ],
+        [
+          2990,
+          "す"
+        ],
+        [
+          3350,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 10.85,
+      "who": "Emi",
+      "text": "田中さん、おはようございます。",
+      "reading": "Tanaka-san, ohayō gozaimasu.",
+      "model": "cafe-welcome",
+      "timings": {
+        "natural": [
+          [
+            80,
+            396
+          ],
+          [
+            396,
+            760
+          ],
+          [
+            1015,
+            2055
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            535
+          ],
+          [
+            535,
+            900
+          ],
+          [
+            1435,
+            3260
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            623
+          ],
+          [
+            623,
+            1125
+          ],
+          [
+            1755,
+            3695
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "た"
+        ],
+        [
+          213,
+          "な"
+        ],
+        [
+          377,
+          "か"
+        ],
+        [
+          543,
+          "さ"
+        ],
+        [
+          829,
+          "ん"
+        ],
+        [
+          1045,
+          null
+        ],
+        [
+          1675,
+          "お"
+        ],
+        [
+          1810,
+          "は"
+        ],
+        [
+          2080,
+          "よ"
+        ],
+        [
+          2300,
+          "う"
+        ],
+        [
+          2540,
+          "ご"
+        ],
+        [
+          2690,
+          "ざ"
+        ],
+        [
+          2890,
+          "い"
+        ],
+        [
+          3050,
+          "ま"
+        ],
+        [
+          3290,
+          "す"
+        ],
+        [
+          3615,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q004",
+      "at": 13.49,
+      "who": "Your turn",
+      "text": "Ask what’s on today."
+    },
+    {
+      "id": "Q005",
+      "at": 19.09,
+      "who": "Emi",
+      "text": "フルーツサンドとジャムトーストです。",
+      "reading": "Furūtsu sando to jamu tōsuto desu.",
+      "model": "cafe-board",
+      "timings": {
+        "natural": [
+          [
+            80,
+            515
+          ],
+          [
+            515,
+            930
+          ],
+          [
+            930,
+            1220
+          ],
+          [
+            1300,
+            1600
+          ],
+          [
+            1600,
+            2025
+          ],
+          [
+            2025,
+            2425
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            712
+          ],
+          [
+            712,
+            1355
+          ],
+          [
+            1445,
+            1765
+          ],
+          [
+            1975,
+            2365
+          ],
+          [
+            2440,
+            3055
+          ],
+          [
+            3055,
+            3570
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            695
+          ],
+          [
+            695,
+            1200
+          ],
+          [
+            1200,
+            1515
+          ],
+          [
+            1805,
+            2185
+          ],
+          [
+            2260,
+            2925
+          ],
+          [
+            3190,
+            3630
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "ふ"
+        ],
+        [
+          109,
+          "る"
+        ],
+        [
+          252,
+          "ー"
+        ],
+        [
+          387,
+          "つ"
+        ],
+        [
+          615,
+          "さ"
+        ],
+        [
+          813,
+          "ん"
+        ],
+        [
+          985,
+          "ど"
+        ],
+        [
+          1120,
+          "と"
+        ],
+        [
+          1435,
+          null
+        ],
+        [
+          1725,
+          "じゃ"
+        ],
+        [
+          1930,
+          "む"
+        ],
+        [
+          2180,
+          "と"
+        ],
+        [
+          2290,
+          "ー"
+        ],
+        [
+          2420,
+          "す"
+        ],
+        [
+          2645,
+          "と"
+        ],
+        [
+          2845,
+          null
+        ],
+        [
+          3110,
+          "で"
+        ],
+        [
+          3260,
+          "す"
+        ],
+        [
+          3550,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q006",
+      "at": 22.09,
+      "who": "Your turn",
+      "text": "Ask about rice balls."
+    },
+    {
+      "id": "Q007",
+      "at": 28.59,
+      "who": "Emi",
+      "text": "おにぎりはお昼からです。",
+      "reading": "Onigiri wa ohiru kara desu.",
+      "model": "cafe-lunch",
+      "timings": {
+        "natural": [
+          [
+            80,
+            606
+          ],
+          [
+            606,
+            870
+          ],
+          [
+            870,
+            1275
+          ],
+          [
+            1275,
+            1510
+          ],
+          [
+            1510,
+            1900
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            889
+          ],
+          [
+            889,
+            1220
+          ],
+          [
+            1395,
+            1915
+          ],
+          [
+            1970,
+            2290
+          ],
+          [
+            2290,
+            2830
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            762
+          ],
+          [
+            762,
+            1040
+          ],
+          [
+            1305,
+            1775
+          ],
+          [
+            1825,
+            2235
+          ],
+          [
+            2460,
+            2890
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "お"
+        ],
+        [
+          161,
+          "に"
+        ],
+        [
+          342,
+          "ぎ"
+        ],
+        [
+          515,
+          "り"
+        ],
+        [
+          682,
+          "わ"
+        ],
+        [
+          960,
+          null
+        ],
+        [
+          1225,
+          "お"
+        ],
+        [
+          1330,
+          "ひ"
+        ],
+        [
+          1550,
+          "る"
+        ],
+        [
+          1745,
+          "か"
+        ],
+        [
+          1900,
+          "ら"
+        ],
+        [
+          2155,
+          null
+        ],
+        [
+          2380,
+          "で"
+        ],
+        [
+          2540,
+          "す"
+        ],
+        [
+          2810,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q008",
+      "at": 31.07,
+      "who": "Your turn",
+      "text": "Order now or come back later?"
+    },
+    {
+      "id": "Q009",
+      "at": 37.57,
+      "who": "Ellie",
+      "text": "Come back at lunchtime. Ren slides the drinks list towards you. This time you’re ordering for two."
+    },
+    {
+      "id": "Q010",
+      "at": 43.94,
+      "who": "Tom",
+      "text": "Hear the conversation once more, then try a different reply in practice."
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.tom",
+      "at": 0,
+      "alt": "Tom at his microphone."
+    },
+    {
+      "art": "breakfast.welcome",
+      "at": 7.77,
+      "alt": "Emi, in her yellow cardigan and green apron, greets you at the café. Ren is at the counter."
+    },
+    {
+      "art": "breakfast.morning",
+      "at": 13.49,
+      "alt": "Today’s board shows a fruit sandwich, jam toast and a rice ball."
+    },
+    {
+      "art": "breakfast.welcome",
+      "at": 37.57,
+      "alt": "Emi, in her yellow cardigan and green apron, greets you at the café. Ren is at the counter."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "07-turn-clear.mp3",
+      "duration": 52.82,
+      "audioRevision": "1f9dc4d66795",
+      "at": [
+        0.16,
+        7.77,
+        11.42,
+        15.26,
+        20.86,
+        25.01,
+        31.51,
+        34.91,
+        41.41,
+        47.78
+      ]
+    },
+    "practice": {
+      "file": "07-turn-practice.mp3",
+      "duration": 53.74,
+      "audioRevision": "b5122c0ca92e",
+      "at": [
+        0.16,
+        7.77,
+        11.78,
+        16.05,
+        21.65,
+        25.86,
+        32.36,
+        35.83,
+        42.33,
+        48.7
+      ]
+    },
+    "guided": {
+      "file": "07-turn-guided.mp3",
+      "duration": 48.98,
+      "audioRevision": "692121c96440",
+      "at": [
+        0.16,
+        7.77,
+        10.85,
+        13.49,
+        19.09,
+        22.09,
+        28.59,
+        31.07,
+        37.57,
+        43.94
+      ],
+      "takes": [
+        "natural",
+        "natural",
+        "natural",
+        "natural"
+      ]
+    }
+  }
+}

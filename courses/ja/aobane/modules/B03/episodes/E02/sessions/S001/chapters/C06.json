@@ -1,0 +1,480 @@
+{
+  "id": "C06",
+  "topics": [
+    "politeness",
+    "drinks"
+  ],
+  "way": "B03-2",
+  "title": "Same thought, different company",
+  "summary": "Order at the counter or ask a friend who is pouring.",
+  "file": "06-company.mp3",
+  "duration": 38.05,
+  "audioRevision": "c2a0af8a01ca",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Tom",
+      "text": "One large tea. Now your friend is pouring coffee at home. They’ve offered to do it. Ask for two."
+    },
+    {
+      "id": "Q002",
+      "at": 7.11,
+      "who": "Haru",
+      "text": "コーヒー、二杯お願い。",
+      "reading": "Kōhī, nihai onegai.",
+      "model": "cups-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            545
+          ],
+          [
+            855,
+            1195
+          ],
+          [
+            1195,
+            1570
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            860
+          ],
+          [
+            1085,
+            1505
+          ],
+          [
+            1505,
+            2055
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            850
+          ],
+          [
+            1150,
+            1785
+          ],
+          [
+            2050,
+            2645
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "こ"
+        ],
+        [
+          168,
+          "ー"
+        ],
+        [
+          304,
+          "ひ"
+        ],
+        [
+          470,
+          "ー"
+        ],
+        [
+          770,
+          null
+        ],
+        [
+          1070,
+          "に"
+        ],
+        [
+          1310,
+          "は"
+        ],
+        [
+          1450,
+          "い"
+        ],
+        [
+          1705,
+          null
+        ],
+        [
+          1970,
+          "お"
+        ],
+        [
+          2094,
+          "ね"
+        ],
+        [
+          2230,
+          "が"
+        ],
+        [
+          2350,
+          "い"
+        ],
+        [
+          2565,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 9.28,
+      "who": "Ellie",
+      "text": "The drink still comes first, and the count stays clear. The little pause and a short please are enough here."
+    },
+    {
+      "id": "Q004",
+      "at": 16.24,
+      "who": "Haru",
+      "text": "コーヒー、二杯お願い。",
+      "reading": "Kōhī, nihai onegai.",
+      "model": "cups-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            545
+          ],
+          [
+            855,
+            1195
+          ],
+          [
+            1195,
+            1570
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            860
+          ],
+          [
+            1085,
+            1505
+          ],
+          [
+            1505,
+            2055
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            850
+          ],
+          [
+            1150,
+            1785
+          ],
+          [
+            2050,
+            2645
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "こ"
+        ],
+        [
+          168,
+          "ー"
+        ],
+        [
+          304,
+          "ひ"
+        ],
+        [
+          470,
+          "ー"
+        ],
+        [
+          770,
+          null
+        ],
+        [
+          1070,
+          "に"
+        ],
+        [
+          1310,
+          "は"
+        ],
+        [
+          1450,
+          "い"
+        ],
+        [
+          1705,
+          null
+        ],
+        [
+          1970,
+          "お"
+        ],
+        [
+          2094,
+          "ね"
+        ],
+        [
+          2230,
+          "が"
+        ],
+        [
+          2350,
+          "い"
+        ],
+        [
+          2565,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 18.41,
+      "who": "Your turn",
+      "text": "Ask your friend for two coffees."
+    },
+    {
+      "id": "Q006",
+      "at": 24.01,
+      "who": "Haru",
+      "text": "コーヒーを二杯ください。",
+      "reading": "Kōhī o nihai kudasai.",
+      "model": "cups-two",
+      "timings": {
+        "natural": [
+          [
+            80,
+            461
+          ],
+          [
+            461,
+            616
+          ],
+          [
+            616,
+            989
+          ],
+          [
+            989,
+            1525
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            689
+          ],
+          [
+            689,
+            1000
+          ],
+          [
+            1105,
+            1550
+          ],
+          [
+            1550,
+            2145
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            815
+          ],
+          [
+            815,
+            1165
+          ],
+          [
+            1445,
+            2075
+          ],
+          [
+            2345,
+            3005
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "こ"
+        ],
+        [
+          180,
+          "ー"
+        ],
+        [
+          351,
+          "ひ"
+        ],
+        [
+          544,
+          "ー"
+        ],
+        [
+          735,
+          "お"
+        ],
+        [
+          1085,
+          null
+        ],
+        [
+          1365,
+          "に"
+        ],
+        [
+          1520,
+          "は"
+        ],
+        [
+          1755,
+          "い"
+        ],
+        [
+          1995,
+          null
+        ],
+        [
+          2265,
+          "く"
+        ],
+        [
+          2400,
+          "だ"
+        ],
+        [
+          2510,
+          "さ"
+        ],
+        [
+          2740,
+          "い"
+        ],
+        [
+          2925,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q007",
+      "at": 26.11,
+      "who": "Tom",
+      "text": "At the counter, bring back the little sound after coffee and the longer ending. Try that now."
+    },
+    {
+      "id": "Q008",
+      "at": 32.25,
+      "who": "Your turn",
+      "text": "Order two coffees at the counter."
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.tom",
+      "at": 0,
+      "alt": "Tom at his microphone."
+    },
+    {
+      "art": "breakfast.cups",
+      "at": 7.11,
+      "alt": "Two small dark green cups of coffee on the wooden counter."
+    },
+    {
+      "art": "station.ellie",
+      "at": 9.28,
+      "alt": "Ellie faces the learner at her microphone."
+    },
+    {
+      "art": "breakfast.cups",
+      "at": 16.24,
+      "alt": "Two small dark green cups of coffee on the wooden counter."
+    },
+    {
+      "art": "breakfast.drinks",
+      "at": 24.01,
+      "alt": "The drinks card lists small and large tea and coffee."
+    },
+    {
+      "art": "station.tom",
+      "at": 26.11,
+      "alt": "Tom at his microphone."
+    },
+    {
+      "art": "breakfast.cups",
+      "at": 32.25,
+      "alt": "Two small dark green cups of coffee on the wooden counter."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "06-company-clear.mp3",
+      "duration": 39.59,
+      "audioRevision": "466783a4a75b",
+      "at": [
+        0.16,
+        7.11,
+        9.74,
+        16.7,
+        19.33,
+        24.93,
+        27.65,
+        33.79
+      ]
+    },
+    "practice": {
+      "file": "06-company-practice.mp3",
+      "duration": 41.63,
+      "audioRevision": "4485e2cd5817",
+      "at": [
+        0.16,
+        7.11,
+        10.33,
+        17.29,
+        20.51,
+        26.11,
+        29.69,
+        35.83
+      ]
+    },
+    "guided": {
+      "file": "06-company-guided.mp3",
+      "duration": 39.13,
+      "audioRevision": "5ead22603087",
+      "at": [
+        0.16,
+        7.11,
+        9.74,
+        16.7,
+        18.87,
+        24.47,
+        27.19,
+        33.33
+      ],
+      "takes": [
+        "clear",
+        "natural",
+        "clear"
+      ]
+    }
+  }
+}

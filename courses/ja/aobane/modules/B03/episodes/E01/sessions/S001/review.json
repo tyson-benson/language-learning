@@ -1,0 +1,17 @@
+[
+  {
+    "id": "R001",
+    "prompt": "It’s a new morning at the café. Ask what’s on offer today.",
+    "line": 2
+  },
+  {
+    "id": "R002",
+    "prompt": "Ask Emi politely whether she has rice balls.",
+    "line": 4
+  },
+  {
+    "id": "R003",
+    "prompt": "A customer wants rice balls at breakfast. Tell them they’re available from lunchtime.",
+    "line": 5
+  }
+]

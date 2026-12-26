@@ -1,0 +1,757 @@
+{
+  "id": "C04",
+  "topics": [
+    "drinks",
+    "counters"
+  ],
+  "way": "B03-2",
+  "title": "Coffee takes four beats",
+  "summary": "Compare the small kana in tea with the two long marks in coffee.",
+  "file": "04-vowels.mp3",
+  "duration": 51.3,
+  "audioRevision": "d867191330f5",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Tom",
+      "text": "Here’s the question about tea. Listen for two short beats at the very start."
+    },
+    {
+      "id": "Q002",
+      "at": 5.56,
+      "who": "Haru",
+      "text": "お茶はありますか。",
+      "reading": "Ocha wa arimasu ka.",
+      "model": "cups-tea",
+      "timings": {
+        "natural": [
+          [
+            80,
+            390
+          ],
+          [
+            390,
+            552
+          ],
+          [
+            552,
+            996
+          ],
+          [
+            996,
+            1215
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            541
+          ],
+          [
+            541,
+            920
+          ],
+          [
+            1160,
+            1670
+          ],
+          [
+            1670,
+            1935
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            552
+          ],
+          [
+            552,
+            945
+          ],
+          [
+            1245,
+            1845
+          ],
+          [
+            1845,
+            2115
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "お"
+        ],
+        [
+          190,
+          "ちゃ"
+        ],
+        [
+          472,
+          "わ"
+        ],
+        [
+          865,
+          null
+        ],
+        [
+          1165,
+          "あ"
+        ],
+        [
+          1317,
+          "り"
+        ],
+        [
+          1428,
+          "ま"
+        ],
+        [
+          1572,
+          "す"
+        ],
+        [
+          1765,
+          "か"
+        ],
+        [
+          2035,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 7.37,
+      "who": "Ellie",
+      "text": "On the menu, the little character after the second full-sized one joins it. They make one beat together. Now hear how long the word for coffee lasts."
+    },
+    {
+      "id": "Q004",
+      "at": 17.37,
+      "who": "Emi",
+      "text": "はい。コーヒーもあります。",
+      "reading": "Hai. Kōhī mo arimasu.",
+      "model": "cups-choice",
+      "timings": {
+        "natural": [
+          [
+            80,
+            360
+          ],
+          [
+            705,
+            1100
+          ],
+          [
+            1100,
+            1195
+          ],
+          [
+            1195,
+            1845
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            410
+          ],
+          [
+            840,
+            1350
+          ],
+          [
+            1350,
+            1465
+          ],
+          [
+            1465,
+            2220
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            550
+          ],
+          [
+            920,
+            1490
+          ],
+          [
+            1490,
+            1920
+          ],
+          [
+            2120,
+            2855
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "は"
+        ],
+        [
+          159,
+          "い"
+        ],
+        [
+          470,
+          null
+        ],
+        [
+          840,
+          "こ"
+        ],
+        [
+          980,
+          "ー"
+        ],
+        [
+          1110,
+          "ひ"
+        ],
+        [
+          1272,
+          "ー"
+        ],
+        [
+          1410,
+          "も"
+        ],
+        [
+          1840,
+          null
+        ],
+        [
+          2040,
+          "あ"
+        ],
+        [
+          2180,
+          "り"
+        ],
+        [
+          2300,
+          "ま"
+        ],
+        [
+          2440,
+          "す"
+        ],
+        [
+          2775,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 19.8,
+      "who": "Tom",
+      "text": "Find the two long bars on the coffee line. Each one holds the sound before it for another beat. Four beats for coffee. Tap along with Ren."
+    },
+    {
+      "id": "Q006",
+      "at": 29.39,
+      "who": "Ren",
+      "text": "僕はコーヒーがいいです。",
+      "reading": "Boku wa kōhī ga ii desu.",
+      "model": "cups-ren",
+      "timings": {
+        "natural": [
+          [
+            80,
+            300
+          ],
+          [
+            300,
+            605
+          ],
+          [
+            670,
+            1048
+          ],
+          [
+            1048,
+            1150
+          ],
+          [
+            1150,
+            1325
+          ],
+          [
+            1325,
+            1700
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            405
+          ],
+          [
+            405,
+            955
+          ],
+          [
+            1130,
+            1710
+          ],
+          [
+            1710,
+            1930
+          ],
+          [
+            1930,
+            2070
+          ],
+          [
+            2070,
+            2530
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            428
+          ],
+          [
+            428,
+            920
+          ],
+          [
+            1395,
+            1990
+          ],
+          [
+            1990,
+            2355
+          ],
+          [
+            2725,
+            2930
+          ],
+          [
+            2930,
+            3440
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "ぼ"
+        ],
+        [
+          221,
+          "く"
+        ],
+        [
+          348,
+          "わ"
+        ],
+        [
+          840,
+          null
+        ],
+        [
+          1315,
+          "こ"
+        ],
+        [
+          1460,
+          "ー"
+        ],
+        [
+          1580,
+          "ひ"
+        ],
+        [
+          1730,
+          "ー"
+        ],
+        [
+          1910,
+          "が"
+        ],
+        [
+          2275,
+          null
+        ],
+        [
+          2645,
+          "い"
+        ],
+        [
+          2750,
+          "い"
+        ],
+        [
+          2850,
+          "で"
+        ],
+        [
+          2990,
+          "す"
+        ],
+        [
+          3360,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q007",
+      "at": 31.68,
+      "who": "Ellie",
+      "text": "Ren wants coffee. You do too. Hear the drink first, a little linking sound, then the number of cups, then please."
+    },
+    {
+      "id": "Q008",
+      "at": 40.4,
+      "who": "Haru",
+      "text": "コーヒーを二杯ください。",
+      "reading": "Kōhī o nihai kudasai.",
+      "model": "cups-two",
+      "timings": {
+        "natural": [
+          [
+            80,
+            461
+          ],
+          [
+            461,
+            616
+          ],
+          [
+            616,
+            989
+          ],
+          [
+            989,
+            1525
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            689
+          ],
+          [
+            689,
+            1000
+          ],
+          [
+            1105,
+            1550
+          ],
+          [
+            1550,
+            2145
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            815
+          ],
+          [
+            815,
+            1165
+          ],
+          [
+            1445,
+            2075
+          ],
+          [
+            2345,
+            3005
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "こ"
+        ],
+        [
+          180,
+          "ー"
+        ],
+        [
+          351,
+          "ひ"
+        ],
+        [
+          544,
+          "ー"
+        ],
+        [
+          735,
+          "お"
+        ],
+        [
+          1085,
+          null
+        ],
+        [
+          1365,
+          "に"
+        ],
+        [
+          1520,
+          "は"
+        ],
+        [
+          1755,
+          "い"
+        ],
+        [
+          1995,
+          null
+        ],
+        [
+          2265,
+          "く"
+        ],
+        [
+          2400,
+          "だ"
+        ],
+        [
+          2510,
+          "さ"
+        ],
+        [
+          2740,
+          "い"
+        ],
+        [
+          2925,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q009",
+      "at": 42.5,
+      "who": "Your turn",
+      "text": "Order a coffee for each of you."
+    },
+    {
+      "id": "Q010",
+      "at": 49.0,
+      "who": "Haru",
+      "text": "コーヒーを二杯ください。",
+      "reading": "Kōhī o nihai kudasai.",
+      "model": "cups-two",
+      "timings": {
+        "natural": [
+          [
+            80,
+            461
+          ],
+          [
+            461,
+            616
+          ],
+          [
+            616,
+            989
+          ],
+          [
+            989,
+            1525
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            689
+          ],
+          [
+            689,
+            1000
+          ],
+          [
+            1105,
+            1550
+          ],
+          [
+            1550,
+            2145
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            815
+          ],
+          [
+            815,
+            1165
+          ],
+          [
+            1445,
+            2075
+          ],
+          [
+            2345,
+            3005
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "こ"
+        ],
+        [
+          180,
+          "ー"
+        ],
+        [
+          351,
+          "ひ"
+        ],
+        [
+          544,
+          "ー"
+        ],
+        [
+          735,
+          "お"
+        ],
+        [
+          1085,
+          null
+        ],
+        [
+          1365,
+          "に"
+        ],
+        [
+          1520,
+          "は"
+        ],
+        [
+          1755,
+          "い"
+        ],
+        [
+          1995,
+          null
+        ],
+        [
+          2265,
+          "く"
+        ],
+        [
+          2400,
+          "だ"
+        ],
+        [
+          2510,
+          "さ"
+        ],
+        [
+          2740,
+          "い"
+        ],
+        [
+          2925,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.tom",
+      "at": 0,
+      "alt": "Tom at his microphone."
+    },
+    {
+      "art": "breakfast.drinks",
+      "at": 5.56,
+      "alt": "The drinks card lists small and large tea and coffee."
+    },
+    {
+      "art": "breakfast.ren",
+      "at": 29.39,
+      "alt": "Ren turns towards you at the café, with the bus stop visible through the window."
+    },
+    {
+      "art": "breakfast.drinks",
+      "at": 31.68,
+      "alt": "The drinks card lists small and large tea and coffee."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "04-vowels-clear.mp3",
+      "duration": 54.42,
+      "audioRevision": "c1fea35bb1d3",
+      "at": [
+        0.16,
+        5.56,
+        8.07,
+        18.07,
+        20.86,
+        30.45,
+        33.56,
+        42.28,
+        45.0,
+        51.5
+      ]
+    },
+    "practice": {
+      "file": "04-vowels-practice.mp3",
+      "duration": 57.87,
+      "audioRevision": "3f39011bdf37",
+      "at": [
+        0.16,
+        5.56,
+        8.25,
+        18.25,
+        21.68,
+        31.27,
+        35.29,
+        44.01,
+        47.59,
+        54.09
+      ]
+    },
+    "guided": {
+      "file": "04-vowels-guided.mp3",
+      "duration": 55.3,
+      "audioRevision": "07dc07254178",
+      "at": [
+        0.16,
+        5.56,
+        8.07,
+        18.07,
+        21.5,
+        31.09,
+        34.2,
+        42.92,
+        46.5,
+        53.0
+      ],
+      "takes": [
+        "clear",
+        "practice",
+        "clear",
+        "practice",
+        "natural"
+      ]
+    }
+  }
+}

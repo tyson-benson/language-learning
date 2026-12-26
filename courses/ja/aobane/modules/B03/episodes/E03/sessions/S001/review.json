@@ -1,0 +1,17 @@
+[
+  {
+    "id": "R001",
+    "prompt": "Tell a new breakfast companion you like sweet things.",
+    "line": 1
+  },
+  {
+    "id": "R002",
+    "prompt": "You both like strawberries. Suggest the fruit sandwiches.",
+    "line": 4
+  },
+  {
+    "id": "R003",
+    "prompt": "Why did you choose that filling? Explain that you like strawberries.",
+    "line": 8
+  }
+]

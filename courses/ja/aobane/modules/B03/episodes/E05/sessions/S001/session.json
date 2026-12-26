@@ -1,0 +1,36 @@
+{
+  "id": "B03-E05-S001",
+  "kind": "sequence",
+  "title": "Lunch on the platform",
+  "goal": "Replace a sold-out lunch and confirm the order within an 800 yen budget.",
+  "topics": [
+    "money",
+    "counters",
+    "drinks",
+    "ordering"
+  ],
+  "way": "B03-5",
+  "audio": {
+    "id": "lunch-on-the-platform",
+    "track": "core",
+    "title": "Lunch on the platform",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/lunch-on-the-platform/",
+    "invitation": "You have 800 yen. What can you buy?",
+    "finish": "Try a different order at the kiosk.",
+    "cast": "The gate attendant as cashier and Haru as the customer",
+    "guidance": "Answer before the model order",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "breakfast.kiosk"
+  }
+}

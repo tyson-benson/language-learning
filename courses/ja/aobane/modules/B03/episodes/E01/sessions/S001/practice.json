@@ -1,0 +1,265 @@
+{
+  "lines": [
+    {
+      "speaker": "ren",
+      "ja": "えみさん、こちらは田中さんです。",
+      "reading": "えみさん、こちらはたなかさんです。",
+      "en": "Emi, this is Tanaka.",
+      "roman": "Emi-san, kochira wa Tanaka-san desu.",
+      "clip": "cafe-intro"
+    },
+    {
+      "speaker": "emi",
+      "ja": "田中さん、おはようございます。",
+      "reading": "たなかさん、おはようございます。",
+      "en": "Good morning, Tanaka.",
+      "roman": "Tanaka-san, ohayō gozaimasu.",
+      "clip": "cafe-welcome"
+    },
+    {
+      "speaker": "haru",
+      "ja": "今日は何がありますか。",
+      "reading": "きょうはなにがありますか。",
+      "en": "What do you have today?",
+      "roman": "Kyō wa nani ga arimasu ka.",
+      "clip": "cafe-today"
+    },
+    {
+      "speaker": "emi",
+      "ja": "フルーツサンドとジャムトーストです。",
+      "reading": "ふるーつさんどとじゃむとーすとです。",
+      "en": "Fruit sandwiches and toast with jam.",
+      "roman": "Furūtsu sando to jamu tōsuto desu.",
+      "clip": "cafe-board"
+    },
+    {
+      "speaker": "haru",
+      "ja": "おにぎりはありますか。",
+      "reading": "おにぎりはありますか。",
+      "en": "Do you have rice balls?",
+      "roman": "Onigiri wa arimasu ka.",
+      "clip": "cafe-rice"
+    },
+    {
+      "speaker": "emi",
+      "ja": "おにぎりはお昼からです。",
+      "reading": "おにぎりはおひるからです。",
+      "en": "Rice balls are available from lunchtime.",
+      "roman": "Onigiri wa ohiru kara desu.",
+      "clip": "cafe-lunch"
+    },
+    {
+      "speaker": "haru",
+      "ja": "おにぎり、ある？",
+      "reading": "おにぎり、ある？",
+      "en": "Got any rice balls?",
+      "roman": "Onigiri, aru?",
+      "clip": "cafe-casual"
+    },
+    {
+      "speaker": "emi",
+      "ja": "はい、今ありますよ。",
+      "reading": "はい、いまありますよ。",
+      "en": "Yes, we have some now.",
+      "roman": "Hai, ima arimasu yo.",
+      "clip": "cafe-yes"
+    }
+  ],
+  "stamp": "Emi’s menu",
+  "finishTitle": "Breakfast first",
+  "finishTopics": [
+    "food",
+    "questions",
+    "ordering"
+  ],
+  "ending": "The rice balls can wait until lunch. You and Ren stay for breakfast. Emi has two empty cups ready. What will you have to drink?",
+  "steps": [
+    {
+      "id": "A001",
+      "title": "A picture on the menu",
+      "prompt": "Emi has drawn a triangle of rice wrapped in seaweed on the breakfast menu. Which label will you use to ask Emi about it?",
+      "options": [
+        "トースト",
+        "おにぎり",
+        "いちご"
+      ],
+      "answer": 1,
+      "hints": [
+        "Those long marks belong to toast. Look for four hiragana.",
+        "",
+        "That’s the strawberry in the sandwich. The rice ball starts with お."
+      ],
+      "feedback": "おにぎり is a rice ball. A picture tells you what the café serves, but you still need to ask when.",
+      "way": "B03-1"
+    },
+    {
+      "id": "A002",
+      "title": "Two handwritten prices",
+      "prompt": "You know ジャム means jam. How much would one serving of toast with jam cost?",
+      "slip": [
+        "フルーツサンド",
+        "350円",
+        "ジャムトースト",
+        "250円"
+      ],
+      "options": [
+        "250 yen",
+        "350 yen"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "That price goes with the fruit sandwich. Find the line that starts with ジャム."
+      ],
+      "feedback": "ジャムトースト is toast with jam. Follow that row to 250円. 円 tells you the price is in yen.",
+      "way": "B03-1"
+    },
+    {
+      "id": "A003",
+      "title": "A smudge on the menu",
+      "prompt": "You can only read the fruit sandwich line now. Listen to Emi. What else does she name as a special?",
+      "clips": [
+        "cafe-board"
+      ],
+      "model": "cafe-rice",
+      "options": [
+        "Egg sandwiches",
+        "Rice balls",
+        "Toast with jam"
+      ],
+      "answer": 2,
+      "hints": [
+        "You heard サンド at the end of the first item. Listen again after と.",
+        "Did you hear おにぎり after the first item?",
+        ""
+      ],
+      "feedback": "と joins the two specials. After it you hear ジャムトースト. Listen to Tanaka ask about the rice balls next.",
+      "way": "B03-1"
+    },
+    {
+      "id": "A004",
+      "title": "Time for a change",
+      "prompt": "It’s still morning. You’ve asked Emi about the rice balls. What can you tell Ren after her reply?",
+      "clips": [
+        "cafe-lunch"
+      ],
+      "options": [
+        "We can have them straight away.",
+        "We can come back for them at lunchtime.",
+        "They’re gone for the entire day."
+      ],
+      "answer": 1,
+      "hints": [
+        "Listen for the time word. Does she say 今, now?",
+        "",
+        "Listen to what comes just before から. It gives you a starting time."
+      ],
+      "feedback": "お昼 is lunchtime. The から after it means “from”. For breakfast, go back to the two specials.",
+      "way": "B03-1"
+    },
+    {
+      "id": "A005",
+      "title": "Your turn at the counter",
+      "role": "Tanaka",
+      "clips": [
+        "cafe-welcome",
+        "cafe-board"
+      ],
+      "prompts": [
+        "Ren has introduced you. Greet Emi back if you like, then ask what she has today.",
+        "Listen to both specials. You’d like the rice balls in the picture. Ask politely if she has them."
+      ],
+      "models": [
+        "cafe-today",
+        "cafe-rice"
+      ],
+      "feedback": "Did you start with 今日 and ask an open question with 何? For the second turn, put the particular food before は.",
+      "way": "B03-1",
+      "alternate": {
+        "clips": [
+          "cafe-today",
+          "cafe-rice"
+        ],
+        "prompts": [
+          "Swap roles. As Emi, tell the guest both specials, starting with the fruit sandwich.",
+          "The guest asks about something else. Explain when it’s available."
+        ],
+        "models": [
+          "cafe-board",
+          "cafe-lunch"
+        ],
+        "feedback": "Could the guest hear both items joined by と and the starting time before から?",
+        "way": "B03-1"
+      }
+    },
+    {
+      "id": "A006",
+      "title": "Same customer, two visits",
+      "role": "Emi",
+      "clips": [
+        "cafe-rice",
+        "cafe-rice"
+      ],
+      "prompts": [
+        "It’s nine in the morning. Tell your customer the rice balls start at lunchtime.",
+        "The customer returns at noon. A fresh tray has arrived. Listen again and give the good news."
+      ],
+      "models": [
+        "cafe-lunch",
+        "cafe-yes"
+      ],
+      "feedback": "Use お昼から to give the starting time on the first visit. At noon, はい and 今 tell the customer the wait is over.",
+      "way": "B03-1"
+    },
+    {
+      "id": "A007",
+      "title": "A friend’s lunch bag",
+      "role": "Friend and café owner",
+      "clips": [
+        "cafe-rice",
+        "cafe-casual"
+      ],
+      "prompts": [
+        "Hear the question at the café. Now a friend is packing lunch. Ask the same thing casually.",
+        "Keep the food the same. How would you ask Emi at her counter?"
+      ],
+      "models": [
+        "cafe-casual",
+        "cafe-rice"
+      ],
+      "feedback": "With a friend, pause after おにぎり and lift your voice on ある. At the counter, add は and the polite question ending ありますか.",
+      "way": "B03-1"
+    },
+    {
+      "id": "A008",
+      "title": "Tomorrow’s specials",
+      "prompt": "The menu changes every day. Without naming a dish, ask Emi what she has today.",
+      "models": [
+        "cafe-today"
+      ],
+      "feedback": "Did you give 今日 its full きょう sound and ask 何がありますか?",
+      "way": "B03-1"
+    },
+    {
+      "id": "A009",
+      "title": "Just the picture",
+      "prompt": "Ask about rice balls at the counter. Now imagine a close friend is making lunch and ask again.",
+      "models": [
+        "cafe-rice",
+        "cafe-casual"
+      ],
+      "feedback": "Keep ぎ in おにぎり both times. Did the second question end with a rising ある?",
+      "way": "B03-1"
+    },
+    {
+      "id": "A010",
+      "title": "A customer in a hurry",
+      "prompt": "As Emi, tell a customer when the rice balls will be ready. Say the time and the starting point together.",
+      "models": [
+        "cafe-lunch"
+      ],
+      "feedback": "Did you keep から right after お昼 so the customer knows when to come back?",
+      "way": "B03-1"
+    }
+  ]
+}

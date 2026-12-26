@@ -1,0 +1,794 @@
+{
+  "id": "C07",
+  "topics": [
+    "money",
+    "counters",
+    "drinks"
+  ],
+  "way": "B03-5",
+  "title": "Last call",
+  "summary": "Try the original order again without the example.",
+  "file": "07-turn.mp3",
+  "duration": 68.89,
+  "audioRevision": "5f10ededdd18",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "Put the menu away. You have the original budget. Start with the boxed lunch, change the order if you need to, then check the bill."
+    },
+    {
+      "id": "Q002",
+      "at": 8.33,
+      "who": "Gate attendant",
+      "text": "いらっしゃいませ。",
+      "reading": "Irasshaimase.",
+      "model": "stall-welcome",
+      "timings": {
+        "natural": [
+          [
+            80,
+            850
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            1155
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1270
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "い"
+        ],
+        [
+          110,
+          "ら"
+        ],
+        [
+          231,
+          "っ"
+        ],
+        [
+          320,
+          "しゃ"
+        ],
+        [
+          540,
+          "い"
+        ],
+        [
+          702,
+          "ま"
+        ],
+        [
+          806,
+          "せ"
+        ],
+        [
+          1190,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 9.78,
+      "who": "Your turn",
+      "text": "Ask about the boxed lunch."
+    },
+    {
+      "id": "Q004",
+      "at": 17.78,
+      "who": "Gate attendant",
+      "text": "お弁当は売り切れです。おにぎりはありますよ。",
+      "reading": "Obentō wa urikire desu. Onigiri wa arimasu yo.",
+      "model": "stall-gone",
+      "timings": {
+        "natural": [
+          [
+            80,
+            635
+          ],
+          [
+            635,
+            824
+          ],
+          [
+            824,
+            1280
+          ],
+          [
+            1280,
+            1670
+          ],
+          [
+            2165,
+            2567
+          ],
+          [
+            2567,
+            2681
+          ],
+          [
+            2681,
+            3035
+          ],
+          [
+            3035,
+            3235
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            798
+          ],
+          [
+            798,
+            1020
+          ],
+          [
+            1240,
+            1710
+          ],
+          [
+            1710,
+            2140
+          ],
+          [
+            2975,
+            3470
+          ],
+          [
+            3470,
+            3750
+          ],
+          [
+            3805,
+            4200
+          ],
+          [
+            4200,
+            4430
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            828
+          ],
+          [
+            828,
+            1170
+          ],
+          [
+            1270,
+            1800
+          ],
+          [
+            1800,
+            2225
+          ],
+          [
+            2990,
+            3500
+          ],
+          [
+            3500,
+            3790
+          ],
+          [
+            3790,
+            4230
+          ],
+          [
+            4230,
+            4455
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "お"
+        ],
+        [
+          140,
+          "べ"
+        ],
+        [
+          286,
+          "ん"
+        ],
+        [
+          480,
+          "と"
+        ],
+        [
+          651,
+          "う"
+        ],
+        [
+          748,
+          "わ"
+        ],
+        [
+          1090,
+          null
+        ],
+        [
+          1190,
+          "う"
+        ],
+        [
+          1330,
+          "り"
+        ],
+        [
+          1465,
+          "き"
+        ],
+        [
+          1590,
+          "れ"
+        ],
+        [
+          1720,
+          "で"
+        ],
+        [
+          1840,
+          "す"
+        ],
+        [
+          2145,
+          null
+        ],
+        [
+          2910,
+          "お"
+        ],
+        [
+          3045,
+          "に"
+        ],
+        [
+          3173,
+          "ぎ"
+        ],
+        [
+          3295,
+          "り"
+        ],
+        [
+          3420,
+          "わ"
+        ],
+        [
+          3710,
+          "あ"
+        ],
+        [
+          3820,
+          "り"
+        ],
+        [
+          3890,
+          "ま"
+        ],
+        [
+          4000,
+          "す"
+        ],
+        [
+          4150,
+          "よ"
+        ],
+        [
+          4375,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 21.59,
+      "who": "Your turn",
+      "text": "Choose a replacement."
+    },
+    {
+      "id": "Q006",
+      "at": 29.59,
+      "who": "Gate attendant",
+      "text": "お飲み物はいかがですか。",
+      "reading": "Onomimono wa ikaga desu ka.",
+      "model": "stall-drink",
+      "timings": {
+        "natural": [
+          [
+            80,
+            597
+          ],
+          [
+            597,
+            819
+          ],
+          [
+            819,
+            1135
+          ],
+          [
+            1135,
+            1329
+          ],
+          [
+            1329,
+            1548
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            755
+          ],
+          [
+            755,
+            1000
+          ],
+          [
+            1110,
+            1445
+          ],
+          [
+            1445,
+            1660
+          ],
+          [
+            1660,
+            1880
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            782
+          ],
+          [
+            782,
+            1050
+          ],
+          [
+            1110,
+            1460
+          ],
+          [
+            1460,
+            1680
+          ],
+          [
+            1680,
+            1945
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "お"
+        ],
+        [
+          142,
+          "の"
+        ],
+        [
+          289,
+          "み"
+        ],
+        [
+          439,
+          "も"
+        ],
+        [
+          567,
+          "の"
+        ],
+        [
+          702,
+          "わ"
+        ],
+        [
+          1030,
+          "い"
+        ],
+        [
+          1145,
+          "か"
+        ],
+        [
+          1265,
+          "が"
+        ],
+        [
+          1380,
+          "で"
+        ],
+        [
+          1470,
+          "す"
+        ],
+        [
+          1600,
+          "か"
+        ],
+        [
+          1865,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q007",
+      "at": 31.71,
+      "who": "Your turn",
+      "text": "Add a drink."
+    },
+    {
+      "id": "Q008",
+      "at": 39.71,
+      "who": "Gate attendant",
+      "text": "おにぎりふたつとお茶一杯で、八百円です。",
+      "reading": "Onigiri futatsu to ocha ippai de, happyaku en desu.",
+      "model": "stall-total",
+      "timings": {
+        "natural": [
+          [
+            80,
+            498
+          ],
+          [
+            498,
+            867
+          ],
+          [
+            867,
+            1125
+          ],
+          [
+            1230,
+            1461
+          ],
+          [
+            1461,
+            1876
+          ],
+          [
+            1876,
+            2100
+          ],
+          [
+            2220,
+            2799
+          ],
+          [
+            2799,
+            3170
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            556
+          ],
+          [
+            556,
+            930
+          ],
+          [
+            990,
+            1220
+          ],
+          [
+            1360,
+            1620
+          ],
+          [
+            1620,
+            2110
+          ],
+          [
+            2110,
+            2290
+          ],
+          [
+            2465,
+            3150
+          ],
+          [
+            3150,
+            3545
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            675
+          ],
+          [
+            845,
+            1290
+          ],
+          [
+            1355,
+            1595
+          ],
+          [
+            1800,
+            2200
+          ],
+          [
+            2410,
+            2910
+          ],
+          [
+            2910,
+            3120
+          ],
+          [
+            3280,
+            3979
+          ],
+          [
+            3979,
+            4360
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "お"
+        ],
+        [
+          121,
+          "に"
+        ],
+        [
+          252,
+          "ぎ"
+        ],
+        [
+          416,
+          "り"
+        ],
+        [
+          595,
+          null
+        ],
+        [
+          765,
+          "ふ"
+        ],
+        [
+          905,
+          "た"
+        ],
+        [
+          1049,
+          "つ"
+        ],
+        [
+          1275,
+          "と"
+        ],
+        [
+          1515,
+          null
+        ],
+        [
+          1720,
+          "お"
+        ],
+        [
+          1875,
+          "ちゃ"
+        ],
+        [
+          2120,
+          null
+        ],
+        [
+          2330,
+          "い"
+        ],
+        [
+          2450,
+          "っ"
+        ],
+        [
+          2600,
+          "ぱ"
+        ],
+        [
+          2740,
+          "い"
+        ],
+        [
+          2830,
+          "で"
+        ],
+        [
+          3040,
+          null
+        ],
+        [
+          3200,
+          "は"
+        ],
+        [
+          3380,
+          "っ"
+        ],
+        [
+          3470,
+          "ぴゃ"
+        ],
+        [
+          3587,
+          "く"
+        ],
+        [
+          3680,
+          "え"
+        ],
+        [
+          3800,
+          "ん"
+        ],
+        [
+          3899,
+          "で"
+        ],
+        [
+          4040,
+          "す"
+        ],
+        [
+          4280,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q009",
+      "at": 43.46,
+      "who": "Your turn",
+      "text": "Check the total."
+    },
+    {
+      "id": "Q010",
+      "at": 51.46,
+      "who": "Tom",
+      "text": "Two rice balls, one tea, and exactly enough money. When you get back, Ren has a map to show you. There’s a bus to the lakeside market. But which stop will you need to get back?"
+    },
+    {
+      "id": "Q011",
+      "at": 62.76,
+      "who": "Ellie",
+      "text": "First, here’s the whole exchange. Then try the kiosk again with a different shopping list."
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.ellie",
+      "at": 0,
+      "alt": "Ellie faces the learner at her microphone."
+    },
+    {
+      "art": "breakfast.kiosk",
+      "at": 8.33,
+      "alt": "The platform cashier waits beside the counter, a train at the platform behind him."
+    },
+    {
+      "art": "breakfast.prices",
+      "at": 21.59,
+      "alt": "The kiosk menu lists a boxed lunch at 800 yen, a rice ball at 250 yen and tea at 300 yen."
+    },
+    {
+      "art": "breakfast.kiosk",
+      "at": 29.59,
+      "alt": "The platform cashier waits beside the counter, a train at the platform behind him."
+    },
+    {
+      "art": "breakfast.prices",
+      "at": 31.71,
+      "alt": "The kiosk menu lists a boxed lunch at 800 yen, a rice ball at 250 yen and tea at 300 yen."
+    },
+    {
+      "art": "breakfast.meal",
+      "at": 39.71,
+      "alt": "Two rice balls and one paper cup of green tea at the platform kiosk."
+    },
+    {
+      "art": "breakfast.prices",
+      "at": 43.46,
+      "alt": "The kiosk menu lists a boxed lunch at 800 yen, a rice ball at 250 yen and tea at 300 yen."
+    },
+    {
+      "art": "breakfast.meal",
+      "at": 51.46,
+      "alt": "Two rice balls and one paper cup of green tea at the platform kiosk."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "07-turn-clear.mp3",
+      "duration": 71.07,
+      "audioRevision": "e779f5b30385",
+      "at": [
+        0.16,
+        8.33,
+        10.06,
+        18.06,
+        23.07,
+        31.07,
+        33.52,
+        41.52,
+        45.64,
+        53.64,
+        64.94
+      ]
+    },
+    "practice": {
+      "file": "07-turn-practice.mp3",
+      "duration": 72.13,
+      "audioRevision": "d3ec99554820",
+      "at": [
+        0.16,
+        8.33,
+        10.2,
+        18.2,
+        23.24,
+        31.24,
+        33.76,
+        41.76,
+        46.7,
+        54.7,
+        66.0
+      ]
+    },
+    "guided": {
+      "file": "07-turn-guided.mp3",
+      "duration": 68.89,
+      "audioRevision": "5f10ededdd18",
+      "at": [
+        0.16,
+        8.33,
+        9.78,
+        17.78,
+        21.59,
+        29.59,
+        31.71,
+        39.71,
+        43.46,
+        51.46,
+        62.76
+      ],
+      "takes": [
+        "natural",
+        "natural",
+        "natural",
+        "natural"
+      ]
+    }
+  }
+}

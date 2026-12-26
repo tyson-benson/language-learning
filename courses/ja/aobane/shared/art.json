@@ -32,5 +32,16 @@
   "inn.ishii": "lessons/the-hostel-next-door/ishii.webp",
   "inn.tray": "lessons/the-hostel-next-door/tray.webp",
   "inn.landing": "lessons/the-hostel-next-door/landing.webp",
-  "inn.plan": "lessons/before-you-unpack/plan.webp"
+  "inn.plan": "lessons/before-you-unpack/plan.webp",
+  "breakfast.welcome": "lessons/what-is-on-today/welcome.webp",
+  "breakfast.morning": "lessons/what-is-on-today/morning.webp",
+  "breakfast.drinks": "lessons/tea-for-two/drinks.webp",
+  "breakfast.cups": "lessons/tea-for-two/cups.webp",
+  "breakfast.ren": "lessons/sweet-or-savoury/ren.webp",
+  "breakfast.fillings": "lessons/sweet-or-savoury/fillings.webp",
+  "breakfast.sold": "lessons/the-last-sandwich/sold.webp",
+  "breakfast.toast": "lessons/the-last-sandwich/toast.webp",
+  "breakfast.kiosk": "lessons/lunch-on-the-platform/kiosk.webp",
+  "breakfast.prices": "lessons/lunch-on-the-platform/prices.webp",
+  "breakfast.meal": "lessons/lunch-on-the-platform/meal.webp"
 }

@@ -1,0 +1,50 @@
+{
+  "id": "C01",
+  "topics": [
+    "food",
+    "questions"
+  ],
+  "way": "B03-1",
+  "title": "The smell of toast",
+  "summary": "Meet Emi at the bus stop café. What can you have right now?",
+  "file": "01-opening.mp3",
+  "duration": 23.2,
+  "audioRevision": "1e3703c64f76",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "Morning light, a mountain key in your pocket, and the smell of toast. Ren has saved you a seat at the café beside the bus stop."
+    },
+    {
+      "id": "Q002",
+      "at": 8.46,
+      "who": "Tom",
+      "text": "Remember Emi from the station? This is her place. I’m Tom, and Ellie and I have a question for you."
+    },
+    {
+      "id": "Q003",
+      "at": 15.28,
+      "who": "Ellie",
+      "text": "You’re Tanaka. Haru will read your part. You can see rice balls on the menu. Can you actually have one for breakfast?"
+    }
+  ],
+  "slides": [
+    {
+      "art": "breakfast.welcome",
+      "at": 0,
+      "alt": "Emi, in her yellow cardigan and green apron, greets you at the café. Ren is at the counter."
+    },
+    {
+      "art": "station.studio",
+      "at": 8.46,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "breakfast.morning",
+      "at": 15.28,
+      "alt": "Today’s board shows a fruit sandwich, jam toast and a rice ball."
+    }
+  ]
+}

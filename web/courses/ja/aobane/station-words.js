@@ -1,4 +1,4 @@
-// Station and guesthouse practice. Cuts are [onset, release] in ms on the named recording.
+// Aobane dialogues. Cuts are [onset, release] in ms on the named recording.
 // Repeated introductions share vocabulary but each take has its own timing.
 const stationWords = (() => {
   const question = ['か','particle','か','ka','Question marker',
@@ -268,6 +268,245 @@ const stationWords = (() => {
     'Use あれ when something catches you by surprise. With a friend, you can pause and then explain what you noticed.',
     'A small rise and a pause mark the reaction. Compare あれは when pointing to something in the distance.']
 
+
+  // Ren introduces the guesthouse traveller to Emi at her own café.
+  const menuEmi = ['えみ','name','えみ','Emi','Emi · the café owner',
+    'Ren greets the woman he met at the station. He adds さん when addressing her.',
+    'Listen for two beats, え・み. You may also see her name written エミ.']
+  const menuPerson = ['こちら','pronoun','こちら','kochira','This person · a polite introduction',
+    'Ren is introducing the person beside him. Put こちらは before their name and さんです after it.',
+    'Count こ・ち・ら. At a counter, こちら can also mean “this way” or “this one here”.']
+  const menuTanaka = ['田中','name','たなか','Tanaka','Tanaka · the traveller’s surname',
+    'This is the name you gave at the guesthouse. At breakfast, Ren and Emi address you as 田中さん.',
+    'Listen for た・な・か. The last beat distinguishes this name from 田辺, たなべ.']
+  const menuIntroduction = ['です','grammar','です','desu','Is · introducing someone',
+    'End a polite introduction with です. Use a name plus さんです for another person.',
+    'Listen for the light ending after the nasal ん of さん.']
+  const menuMorning = ['おはようございます','phrase','おはようございます','ohayō gozaimasu','Good morning',
+    'Use the full greeting with someone you have just met. With a close friend you may hear おはよう on its own.',
+    'Hold the long vowel over よ・う. The first は in おはよう sounds like ha.']
+  const menuToday = ['今日','noun','きょう','kyō','Today',
+    'Put 今日 first when you want to know what is on the board this morning. 今日 followed by は sets the time for the question.',
+    'Read the two characters together as きょう. Small ょ joins き in きょ, then う adds a beat.']
+  const menuWhat = ['何','pronoun','なに','nani','What?',
+    'Ask 何がありますか to find out what is available. Change the ending to 何が好きですか to ask about a preference.',
+    'Before が, read this as なに. Compare なん in 何階, “which floor”.']
+  const menuOnOffer = ['が','particle','が','ga','Marking what is available',
+    'In 何がありますか, が connects the missing item, 何, to あります. The reply supplies the names of dishes.',
+    'Listen for が directly after なに. Keep the vowel short.']
+  const menuHave = ['あります','verb','あります','arimasu','Is available · have',
+    'Ask about a dish with its name plus はありますか. A reply can be as short as はい、あります。',
+    'This is the polite form of ある. Listen for the light す and any か or よ that follows.']
+  const menuQuestion = ['か','particle','か','ka','Question marker',
+    'Finish あります or です with か to ask a polite question. Wait for the reply before ordering.',
+    'Give か one short beat. A printed polite question can end in 。']
+  const menuFruit = ['フルーツ','noun','ふるーつ','furūtsu','Fruit',
+    'In フルーツサンド, the first part tells you what is inside the sandwich. Here Ren is looking for strawberries.',
+    'Count フ・ル・ー・ツ. Hold the vowel of ル for another beat and finish with a full-sized ツ.']
+  const menuSandwich = ['サンド','noun','さんど','sando','Sandwich',
+    'サンド is short for サンドイッチ. Read the word before サンド to find out the filling.',
+    'Count サ・ン・ド. The middle ン takes a whole beat.']
+  const menuAnd = ['と','particle','と','to','And · linking items',
+    'Put と between the two things on a list. Listen for the next item after と when checking the order.',
+    'Give と one beat, even when it joins two long menu names.']
+  const menuJam = ['ジャム','noun','じゃむ','jamu','Jam',
+    'The café writes ジャム before トースト. The first word tells you what goes on the toast.',
+    'Count ジャ・ム. Small ャ combines with ジ to make one beat.']
+  const menuToast = ['トースト','noun','とーすと','tōsuto','Toast',
+    'Look for トースト at the end of the menu name. ジャムトースト is toast served with jam.',
+    'Count ト・ー・ス・ト. Hold the first o for two beats. The last ト is short.']
+  const menuEnd = ['です','grammar','です','desu','Is · are · polite ending',
+    'After a dish, quantity or price, です makes a polite statement. A short answer can leave the rest to the listener.',
+    'The final vowel is often faint. Listen for か or ね after です.']
+  const menuRice = ['おにぎり','noun','おにぎり','onigiri','Rice ball · rice balls',
+    'A photo of おにぎり tells you the item. Ask when it is available, then use ひとつ or ふたつ to say how many you want.',
+    'Count お・に・ぎ・り. The two marks on き make the voiced ぎ.']
+  const menuLunch = ['お昼','noun','おひる','ohiru','Lunchtime · noon',
+    'Listen past the item name. お昼から tells you that service starts at lunchtime.',
+    '昼 is ひる. Keep the initial お in the expression お昼.']
+  const menuFrom = ['から','particle','から','kara','From · starting at',
+    'Place から immediately after the starting time. お昼から rules out ordering the rice balls at breakfast.',
+    'Count か・ら. After a time, から tells you when something begins.']
+  const menuGot = ['ある','verb','ある','aru','Have · is there?',
+    'Use the plain ある with a friend. A brief pause after the item and a rising ending can turn this into a question.',
+    'Count あ・る. The longer ありますか is useful when asking staff.']
+  const menuNow = ['今','noun','いま','ima','Now · just now',
+    '今 places an event close to the moment of speaking. With あります the item is available now. With 売り切れました it just sold out.',
+    'Say い・ま. The same character appears in 今日, which is read as a whole, きょう.']
+  const menuTell = ['よ','particle','よ','yo','Drawing attention',
+    'よ invites the listener to notice a detail, such as what the shop still has. よね asks them to check a shared understanding.',
+    'Keep よ short and attached to the phrase before it.']
+
+  // Count servings separately from the size of the cups.
+  const menuDrink = ['お飲み物','noun','おのみもの','onomimono','Drink · beverage',
+    'Staff may ask お飲み物は？ when they are ready to take a drink order. Reply with the drink and quantity.',
+    'The polite お comes before 飲み物, のみもの. Hear お・の・み・も・の.']
+  const menuIncomplete = ['は','particle','わ','wa','And what about…?',
+    'A rising は can leave the rest of a question understood. After a name, it passes the turn to that person. After a menu heading, it asks for a choice.',
+    'Write は and say wa. Listen for the upward turn and the pause.']
+  const menuTea = ['お茶','noun','おちゃ','ocha','Tea',
+    'At the counter, お茶 is a drink. The kind depends on the menu. At this kiosk you can ask for one cup with お茶を一杯.',
+    'Small ゃ joins ち. Count お・ちゃ. 茶 also appears at the end of 紅茶, black tea.']
+  const menuCoffee = ['コーヒー','noun','こーひー','kōhī','Coffee',
+    'Name the drink first in コーヒーを二杯ください. The quantity tells the server how many cups to prepare.',
+    'Count コ・ー・ヒ・ー. Each long mark holds the vowel just before it for a second beat.']
+  const menuToo = ['も','particle','も','mo','Also · too',
+    'Put も after the extra item or person. コーヒーも adds coffee to the choices. 僕も includes Ren.',
+    'Listen for one short も where you might otherwise expect は or が.']
+  const menuMe = ['僕','pronoun','ぼく','boku','I · me',
+    'Ren uses 僕 to talk about himself. 僕も lets him say “me too” without repeating a whole preference or order.',
+    'Count ぼ・く. 僕 is a common self-reference for men and boys. 私 is another option.']
+  const menuPreferred = ['が','particle','が','ga','Marking the choice',
+    'Put the item you would choose before がいいです. The speaker can use は earlier in the sentence to tell you whose choice it is.',
+    'Listen for が after the full name of the item, then for いい.']
+  const menuGood = ['いい','adjective','いい','ii','Would like · would prefer',
+    'When someone offers a choice, the pattern item plus がいいです names the one you want.',
+    'Give い・い two beats. In いいですね, the same word can show that you like an idea.']
+  const menuObject = ['を','particle','お','o','Marking the item ordered',
+    'Place を after the item. The number of servings can go between を and ください or お願いします.',
+    'This particle is written を and pronounced o. It can be left out of a short request to a friend.']
+  const menuTwoCups = ['二杯','noun','にはい','nihai','Two cups · two servings',
+    'Use 二杯 to count two drinks. Listen for the server repeating the number before agreeing.',
+    'Count に・は・い. The h in 杯 changes to p in 一杯, いっぱい, and b in 三杯, さんばい.']
+  const menuPlease = ['ください','phrase','ください','kudasai','Please · may I have…?',
+    'Put ください after the item and count to ask for them. コーヒーを二杯ください is a complete order.',
+    'Count く・だ・さ・い. The final い is a full beat.']
+  const menuSize = ['サイズ','noun','さいず','saizu','Size',
+    'When Emi asks about サイズ, pick a size for the cups you already ordered. The quantity stays the same.',
+    'Count サ・イ・ズ. Give the イ its own beat.']
+  const menuLarge = ['大きい','adjective','おおきい','ōkii','Large · big',
+    'Put 大きい directly before the drink or add の for “the large one” when both people know what you mean.',
+    'Count お・お・き・い. Both vowels are long.']
+  const menuOneOf = ['の','grammar','の','no','One · standing for a known item',
+    'Use の after an adjective when the noun is obvious. 大きいの is the large one and 小さいの is the small one.',
+    'Listen for の directly after い. Contrast 私の鍵, where の links two nouns.']
+  const menuOr = ['と','particle','と','to','Joining two choices',
+    'Emi lists the two sizes with と, then asks which one. English uses “or” because you are choosing between them.',
+    'Hear the short と between 大きいの and 小さいの. The choice question comes at the end.']
+  const menuSmall = ['小さい','adjective','ちいさい','chiisai','Small',
+    'Put 小さい before the drink name to order a small size. Use 小さい方 when comparing two sizes.',
+    'Count ち・い・さ・い. Hold the first i across two beats.']
+  const menuWhich = ['どちら','pronoun','どちら','dochira','Which of the two?',
+    'Use どちらですか after naming two alternatives. Answer with the one you want.',
+    'Count ど・ち・ら. With a friend you might hear どっち.']
+  const menuOption = ['方','noun','ほう','hō','One of two · option',
+    'Put 方 after an adjective to pick one of two choices. 小さい方 means the smaller one.',
+    'Read 方 as ほう for an option and hold the ō for two beats. In あの方, “that person”, it is かた.']
+  const menuChosen = ['で','particle','で','de','Settling on a choice',
+    'Add で to the choice before お願いします. 小さい方で settles the size before you finish the request.',
+    'Listen for a single で after the long ō in ほう.']
+  const menuRequest = ['お願いします','phrase','おねがいします','onegai shimasu','Please · I’d like…',
+    'Use お願いします once you have said what you want. It works for a size, an item or a number of servings.',
+    'Listen for ねが in お願い. With a friend who has offered to help, お願い alone may be enough.']
+  const menuFavour = ['お願い','phrase','おねがい','onegai','Please · a short request',
+    'If a friend is pouring drinks or ordering for everyone, finish your request with お願い. Use お願いします at the counter.',
+    'Count お・ね・が・い. The final い still needs a beat when you leave off します.']
+  const menuOneCup = ['一杯','noun','いっぱい','ippai','One cup · one serving',
+    'Order a single drink with 一杯. This counts a serving, even when the cup is large.',
+    'Count い・っ・ぱ・い. Hold the closure before ぱ for a beat. Compare 二杯, にはい.']
+
+  // Listen for what both people enjoy before making a choice.
+  const menuLiked = ['が','particle','が','ga','Marking what someone likes',
+    'Put the thing someone likes before が好きです. Listen to the word just before が to hear what Ren enjoys.',
+    'Say one short が and keep going into すき.']
+  const menuLike = ['好き','adjective','すき','suki','Like · fond of',
+    '好き works as a な-adjective in Japanese. いちごが好きです describes how you feel about strawberries. English uses a verb here.',
+    'Listen for a light vowel in す. Before a noun, add な as in 好きなもの, “things you like”.']
+  const menuSweet = ['甘い','adjective','あまい','amai','Sweet',
+    'Put 甘い before a noun. 甘いもの describes sweet things, from cake to fruit sandwiches.',
+    'Count あ・ま・い. Give the final い a separate beat.']
+  const menuThing = ['もの','noun','もの','mono','Thing · something to eat',
+    'An adjective before もの describes a kind of thing. At breakfast, しょっぱいもの means something on the salty side.',
+    'Count も・の. Both vowels are short.']
+  const menuRen = ['レン','name','れん','Ren','Ren · a given name',
+    'You can hand the conversation back to Ren with レンさんは？',
+    'Give レ and ン one beat each. The hiragana spelling is れん.']
+  const menuEspecially = ['特に','adverb','とくに','toku ni','Especially · in particular',
+    'Ren agrees about sweet things, then uses 特に to single out his favourite fruit.',
+    'Count と・く・に. Keep に attached to とく even when you pause before the fruit.']
+  const menuBerry = ['いちご','noun','いちご','ichigo','Strawberry · strawberries',
+    'Look for the sliced strawberries in the fruit sandwich. Ren names the berries that make this his choice.',
+    'Count い・ち・ご. A label may also use イチゴ or 苺.']
+  const menuThen = ['じゃあ','phrase','じゃあ','jā','Then · in that case',
+    'Use じゃあ to make a choice in light of what you just heard. It can introduce a shared plan or a replacement order.',
+    'Small ゃ joins じ in じゃ. Hold the final a for another beat, じゃ・あ.']
+  const menuChoice = ['に','particle','に','ni','Marking what you choose',
+    'Put the choice before にしましょう. The words before に tell you which item the speaker is proposing.',
+    'Listen for one short に just before し. It links the menu item to the decision.']
+  const menuTogether = ['しましょう','verb','しましょう','shimashō','Let’s go with…',
+    'Use にしましょう after an item to suggest choosing it together. Leave room for the other person to answer.',
+    'Count し・ま・しょ・う. The last two beats make a long ō.']
+  const menuNice = ['いい','adjective','いい','ii','Good · nice',
+    'Ren is reacting to a suggestion. いいですね shows that the idea appeals to him.',
+    'Give い・い two beats. Compare コーヒーがいいです for choosing coffee.']
+  const menuAgree = ['ね','particle','ね','ne','Sharing a reaction',
+    'Ren ends いいですね with ね to share his approval of the suggestion.',
+    'Keep the final ね light. Listen to the friendly tone after です.']
+  const menuSalty = ['しょっぱい','adjective','しょっぱい','shoppai','Salty · savoury here',
+    'In this choice, しょっぱいもの means something with a salty flavour. Use it to describe a flavour preference.',
+    'Count しょ・っ・ぱ・い. The small っ holds a beat before ぱ, just as in 一杯.']
+  const menuBecause = ['だから','grammar','だから','dakara','Because',
+    'Give a reason after 好き with だからです. いちごが好きだからです explains the choice of fruit sandwich.',
+    'Count だ・か・ら. You can hear the plain ending だ before から.']
+
+  // A sold-out sandwich changes the order. Carry the coffees into the total.
+  const menuTwoItems = ['ふたつ','noun','ふたつ','futatsu','Two items',
+    'Use ふたつ for two individual items such as rice balls or sandwiches. Drinks use a different count, 二杯.',
+    'Count ふ・た・つ. A menu may write 二つ. Compare ひとつ for one.']
+  const menuSorry = ['すみません','phrase','すみません','sumimasen','Sorry · excuse me',
+    'Emi uses すみません to soften disappointing news. Listen for what comes after the apology before choosing again.',
+    'Count す・み・ま・せ・ん. Hold the final ん for a beat.']
+  const menuRanOut = ['売り切れました','verb','うりきれました','urikiremashita','Sold out · ran out',
+    'Emi reports what happened to the last sandwich. 今、売り切れました means the last one has just gone.',
+    'The verb is 売り切れる, うりきれる. Listen for the past ending ました. A sign usually shows just 売り切れ.']
+  const menuAlternative = ['なら','grammar','なら','nara','If you mean… · as for…',
+    'Emi offers something she still has by putting なら after its name. The choice comes before なら.',
+    'Give な and ら one beat each. Listen for ありますよ to confirm availability.']
+  const menuThis = ['これ','pronoun','これ','kore','This one · this item',
+    'Point to a nearby item and use これ in place of its name. Give the quantity to finish the order.',
+    'Count こ・れ. Use この before a noun, as in このトースト.']
+  const menuOneItem = ['ひとつ','noun','ひとつ','hitotsu','One item',
+    'Use ひとつ to ask for one serving of food. If a friend says 僕もひとつ, add one more to the order.',
+    'Count ひ・と・つ. You may also see 一つ. For a cup of tea, use 一杯.']
+  const menuInclude = ['入れて','verb','いれて','irete','Including · adding in',
+    'コーヒーも入れて tells you that the total already includes the coffees. Listen for the price after this phrase.',
+    'The verb 入れる is いれる. In 入れて, the ending て links this action to the total.']
+  const menuAll = ['全部','noun','ぜんぶ','zenbu','Everything · the whole order',
+    '全部で brings all the items together before the price. Use it to check the entire bill.',
+    'Count ぜ・ん・ぶ. Close your lips as the nasal ん leads into ぶ.']
+  const menuTotal = ['で','particle','で','de','Taken together · for the lot',
+    'Use で after 全部 or a list of items to give one total. Listen for the price that follows.',
+    'Say a single で before the amount. The polite です at the end has a different job.']
+  const menuYen900 = ['九百円','noun','きゅうひゃくえん','kyūhyaku en','900 yen',
+    'This is the bill for the coffees and toast together. Repeat the amount with ですね to check it.',
+    'Count きゅ・う・ひゃ・く・え・ん. The small ゅ and ゃ each join the kana before them.']
+  const menuLeft = ['あと','adverb','あと','ato','Left · remaining',
+    'あと before the count tells you how many are left. あとひとつ means that just one item remains.',
+    'Hear two short beats, あ・と, then listen for the number.']
+
+  // At the kiosk, contrast what has sold out with what is still available.
+  const menuWelcome = ['いらっしゃいませ','phrase','いらっしゃいませ','irasshaimase','Welcome',
+    'Staff greet a customer entering the shop or approaching the counter. A nod is fine before placing your order.',
+    'Hold the small っ for a beat. Count い・ら・っ・しゃ・い・ま・せ.']
+  const menuBox = ['お弁当','noun','おべんとう','obentō','Boxed lunch · bento',
+    'The customer asks about a boxed meal. Look for 弁当 or お弁当 on signs and check the availability reply.',
+    'Count お・べ・ん・と・う. Both ん and the う that lengthens と take a beat.']
+  const menuContrast = ['は','particle','わ','wa','Contrasting the options',
+    'The first は introduces the unavailable item. Listen for the second は to hear what you can still buy.',
+    'Write は and pronounce it wa both times. Listen for the different item names just before it.']
+  const menuSold = ['売り切れ','noun','うりきれ','urikire','Sold out',
+    'A tag marked 売り切れ means the item is unavailable. At the till you may hear 売り切れです.',
+    'Count う・り・き・れ. Compare 売り切れました when someone tells you the last one has gone.']
+  const menuOffer = ['いかが','adverb','いかが','ikaga','How about…? · would you like…?',
+    'Add いかがですか to an item to offer it politely. The clerk is asking whether to add a drink.',
+    'Count い・か・が. Hear the change from unvoiced か to voiced が. A friend might use どう？']
+  const menuYen800 = ['八百円','noun','はっぴゃくえん','happyaku en','800 yen',
+    'At the kiosk, check the whole order against the total. A price tag can show 800円 or ¥800.',
+    'Count は・っ・ぴゃ・く・え・ん. Hold the closure before ぴゃ. The small ゃ joins ぴ in one beat.']
+  const menuYen550 = ['五百五十円','noun','ごひゃくごじゅうえん','gohyaku gojū en','550 yen',
+    'This is the changed total after counting just one rice ball with the tea. Check the final amount before paying.',
+    'Hear 五百 for 500, then 五十 for 50 and 円 for yen. Count ご・ひゃ・く・ご・じゅ・う・え・ん.']
+
   const stay = (ja,en,cuts,readings=[]) => ({
     ja,en,cuts,ruby:new Map(readings.map(([at,base,reading])=>[at,{base,reading}]))
   })
@@ -515,6 +754,229 @@ const stationWords = (() => {
       [['Room two oh three',0],', ',['right',2],'?'],
       [[80,1250],[1250,1460],[1460,1670]],
       [[0,'二〇三','にいまるさん'],[3,'号室','ごうしつ']]),
+    'cafe-intro':stay(
+      [menuEmi,'san',menuPerson,topic,menuTanaka,'san',menuIntroduction],
+      [['Emi',0],', ',['this',2],' ',['is',6],' ',['Tanaka',4],'.'],
+      [[80,220],[220,525],[1025,1350],[1350,1595],[1665,1940],[1940,2190],[2190,2500]],
+      [[9,'田中','たなか']]),
+    'cafe-welcome':stay(
+      [menuTanaka,'san',menuMorning],
+      [['Good morning',2],', ',['Tanaka',0],'.'],
+      [[80,396],[396,760],[1015,2055]],
+      [[0,'田中','たなか']]),
+    'cafe-today':stay(
+      [menuToday,topic,menuWhat,menuOnOffer,menuHave,menuQuestion],
+      [['What',2],' ',['do you',-1],' ',['have',4],' ',['today',0],'?'],
+      [[80,323],[323,645],[755,979],[979,1090],[1090,1430],[1430,1635]],
+      [[0,'今日','きょう'],[3,'何','なに']]),
+    'cafe-board':stay(
+      [menuFruit,menuSandwich,menuAnd,menuJam,menuToast,menuEnd],
+      [['Fruit',0],' ',['sandwiches',1],' ',['and',2],' ',['toast',4],' ',['with',-1],' ',['jam',3],'.'],
+      [[80,515],[515,930],[930,1220],[1300,1600],[1600,2025],[2025,2425]]),
+    'cafe-rice':stay(
+      [menuRice,topic,menuHave,menuQuestion],
+      [['Do you',-1],' ',['have',2],' ',['rice balls',0],'?'],
+      [[80,562],[562,783],[783,1178],[1178,1400]]),
+    'cafe-lunch':stay(
+      [menuRice,topic,menuLunch,menuFrom,menuEnd],
+      [['Rice balls',0],' ',['are',4],' ',['available',-1],' ',['from',3],' ',['lunchtime',2],'.'],
+      [[80,606],[606,870],[870,1275],[1275,1510],[1510,1900]],
+      [[6,'昼','ひる']]),
+    'cafe-casual':stay(
+      [menuRice,menuGot],
+      [['Got',1],' ',['any',-1],' ',['rice balls',0],'?'],
+      [[80,710],[945,1275]]),
+    'cafe-yes':stay(
+      ['yes',menuNow,menuHave,menuTell],
+      [['Yes',0],', ',['we',-1],' ',['have',2],' ',['some',-2],' ',['now',1],'.'],
+      [[80,365],[655,889],[889,1300],[1300,1610]],
+      [[3,'今','いま']]),
+    'cups-offer':stay(
+      [menuDrink,menuIncomplete],
+      [['What would you like',-1],' ',['to drink',0],'?'],
+      [[80,750],[750,1040]],
+      [[1,'飲','の'],[3,'物','もの']]),
+    'cups-tea':stay(
+      [menuTea,topic,menuHave,menuQuestion],
+      [['Do you',-1],' ',['have',2],' ',['tea',0],'?'],
+      [[80,390],[390,552],[552,996],[996,1215]],
+      [[1,'茶','ちゃ']]),
+    'cups-choice':stay(
+      ['yes',menuCoffee,menuToo,menuHave],
+      [['Yes',0],'. ',['We',-1],' ',['have',3],' ',['coffee',1],' ',['too',2],'.'],
+      [[80,360],[705,1100],[1100,1195],[1195,1845]]),
+    'cups-ren':stay(
+      [menuMe,topic,menuCoffee,menuPreferred,menuGood,menuEnd],
+      [['I',0],['’d like',4],' ',['coffee',2],'.'],
+      [[80,300],[300,605],[670,1048],[1048,1150],[1150,1325],[1325,1700]],
+      [[0,'僕','ぼく']]),
+    'cups-two':stay(
+      [menuCoffee,menuObject,menuTwoCups,menuPlease],
+      [['Two',2],' ',['coffees',0],', ',['please',3],'.'],
+      [[80,461],[461,616],[616,989],[989,1525]],
+      [[5,'二杯','にはい']]),
+    'cups-size':stay(
+      [menuSize,topic,menuLarge,menuOneOf,menuOr,menuSmall,menuOneOf,menuWhich,menuEnd,menuQuestion],
+      [['Which',7],' ',['size',0],', ',['large',2],' ',['or',4],' ',['small',5],'?'],
+      [[80,557],[557,715],[715,1270],[1270,1460],[1510,1625],[1625,2200],[2200,2470],[2550,2900],[2900,3080],[3080,3400]],
+      [[4,'大','おお'],[9,'小','ちい']]),
+    'cups-small':stay(
+      [menuSmall,menuOption,menuChosen,menuRequest],
+      [['Small',0],', ',['please',3],'.'],
+      [[80,498],[498,688],[688,810],[810,1645]],
+      [[0,'小','ちい'],[3,'方','ほう'],[6,'願','ねが']]),
+    'cups-confirm':stay(
+      [menuSmall,menuCoffee,menuObject,menuTwoCups,menuEnd,check],
+      [['Two',3],' ',['small',0],' ',['coffees',1],', ',['right',5],'?'],
+      [[80,555],[610,1040],[1040,1240],[1240,1628],[1628,1812],[1812,2140]],
+      [[0,'小','ちい'],[8,'二杯','にはい']]),
+    'cups-friend':stay(
+      [menuCoffee,menuTwoCups,menuFavour],
+      [['Two',1],' ',['coffees',0],', ',['please',2],'.'],
+      [[80,545],[855,1195],[1195,1570]],
+      [[5,'二杯','にはい'],[8,'願','ねが']]),
+    'cups-one':stay(
+      [menuLarge,menuTea,menuObject,menuOneCup,menuEnd,check],
+      [['One',3],' ',['large',0],' ',['tea',1],', ',['right',5],'?'],
+      [[80,564],[564,910],[910,1080],[1080,1520],[1520,1690],[1690,2050]],
+      [[0,'大','おお'],[4,'茶','ちゃ'],[6,'一杯','いっぱい']]),
+    'pick-ask':stay(
+      [menuTanaka,'san',menuWhat,menuLiked,menuLike,menuEnd,menuQuestion],
+      [['Tanaka',0],', ',['what',2],' ',['do you',-1],' ',['like',4],'?'],
+      [[80,369],[369,715],[1090,1295],[1295,1413],[1413,1615],[1615,1800],[1800,2005]],
+      [[0,'田中','たなか'],[5,'何','なに'],[7,'好','す']]),
+    'pick-sweet':stay(
+      [menuSweet,menuThing,menuLiked,menuLike,menuEnd],
+      [['I',-1],' ',['like',3],' ',['sweet',0],' ',['things',1],'.'],
+      [[80,404],[404,621],[621,726],[726,951],[951,1350]],
+      [[0,'甘','あま'],[5,'好','す']]),
+    'pick-back':stay(
+      [menuRen,'san',menuIncomplete],
+      [['How about',2],' ',['you',-1],', ',['Ren',0],'?'],
+      [[80,250],[250,469],[469,640]]),
+    'pick-same':stay(
+      [menuMe,menuToo,menuEspecially,menuBerry,menuLiked,menuLike,menuEnd],
+      [['Me',0],' ',['too',1],'. ',['I',-1],' ',['especially',2],' ',['like',5],' ',['strawberries',3],'.'],
+      [[80,312],[312,770],[1330,1850],[2015,2361],[2361,2450],[2450,2658],[2658,3015]],
+      [[0,'僕','ぼく'],[3,'特','とく'],[10,'好','す']]),
+    'pick-sandwich':stay(
+      [menuThen,menuFruit,menuSandwich,menuChoice,menuTogether],
+      [['Then',0],' ',['let’s have',4],' ',['the fruit',1],' ',['sandwiches',2],'.'],
+      [[80,625],[745,1080],[1080,1424],[1424,1510],[1510,1975]]),
+    'pick-agree':stay(
+      [menuNice,menuEnd,menuAgree],
+      [['Sounds',-1],' ',['good',0],'.'],
+      [[80,285],[285,480],[480,940]]),
+    'pick-friend':stay(
+      [menuSweet,menuThing,menuLike,plainEnd,menuTell],
+      [['I',-1],' ',['like',2],' ',['sweet',0],' ',['things',1],'.'],
+      [[80,372],[372,780],[975,1170],[1170,1270],[1270,1480]],
+      [[0,'甘','あま'],[5,'好','す']]),
+    'pick-salty':stay(
+      [menuToday,topic,menuSalty,menuThing,menuPreferred,menuGood,menuEnd],
+      [['Today',0],' ',['I',-1],['’d prefer',5],' ',['something',3],' ',['savoury',2],'.'],
+      [[80,305],[305,640],[640,1152],[1152,1364],[1364,1498],[1498,1649],[1649,1970]],
+      [[0,'今日','きょう']]),
+    'pick-why':stay(
+      [menuBerry,menuLiked,menuLike,menuBecause,menuEnd],
+      [['Because',3],' ',['I',-1],' ',['like',2],' ',['strawberries',0],'.'],
+      [[80,494],[494,606],[606,844],[844,1140],[1140,1460]],
+      [[4,'好','す']]),
+    'last-order':stay(
+      [menuFruit,menuSandwich,menuObject,menuTwoItems,menuPlease],
+      [['Two',3],' ',['fruit',0],' ',['sandwiches',1],', ',['please',4],'.'],
+      [[80,454],[454,823],[823,1006],[1006,1346],[1346,1878]]),
+    'last-gone':stay(
+      [menuSorry,menuNow,menuRanOut],
+      [['Sorry',0],'. ',['We',-1],' ',['just',1],' ',['sold out',2],'.'],
+      [[80,1290],[1420,1890],[1890,2995]],
+      [[6,'今','いま'],[8,'売','う'],[10,'切','き']]),
+    'last-toast':stay(
+      [menuJam,menuToast,menuAlternative,menuHave,menuTell],
+      [['We',-1],' ',['do',2],' ',['have',3],' ',['toast',1],' ',['with',-2],' ',['jam',0],'.'],
+      [[80,395],[395,788],[788,1270],[1345,1753],[1753,2025]]),
+    'last-swap':stay(
+      [menuThen,menuThis,menuObject,menuOneItem,menuRequest],
+      [['In that case',0],', ',['I’ll have',-1],' ',['one',3],' ',['of these',1],', ',['please',4],'.'],
+      [[80,650],[760,951],[951,1077],[1077,1393],[1393,2130]],
+      [[11,'願','ねが']]),
+    'last-ren':stay(
+      [menuMe,menuToo,menuOneItem,menuRequest],
+      [['One',2],' ',['for me',0],' ',['too',1],', ',['please',3],'.'],
+      [[80,346],[346,675],[675,1117],[1117,1985]],
+      [[0,'僕','ぼく'],[6,'願','ねが']]),
+    'last-bill':stay(
+      [menuCoffee,menuToo,menuInclude,menuAll,menuTotal,menuYen900,menuEnd],
+      [['Including',2],' ',['the coffees',0],', ',['that’s',6],' ',['900 yen',5],' ',['altogether',3],'.'],
+      [[80,490],[490,633],[633,1170],[1325,1690],[1690,1845],[1905,2544],[2544,2895]],
+      [[5,'入','い'],[9,'全部','ぜんぶ'],[12,'九百円','きゅうひゃくえん']]),
+    'last-check':stay(
+      [menuYen900,menuEnd,check],
+      [['That’s',1],' ',['900 yen',0],', ',['right',2],'?'],
+      [[80,610],[610,759],[759,970]],
+      [[0,'九百円','きゅうひゃくえん']]),
+    'last-friend':stay(
+      [menuThen,menuThis,menuOneItem,menuFavour],
+      [['Then',0],' ',['one',2],' ',['of these',1],', ',['please',3],'.'],
+      [[80,595],[745,920],[920,1191],[1191,1565]],
+      [[10,'願','ねが']]),
+    'last-available':stay(
+      [menuLeft,menuOneItem,menuHave],
+      [['There’s',2],' ',['one',1],' ',['left',0],'.'],
+      [[80,391],[391,760],[760,1390]]),
+    'stall-welcome':stay(
+      [menuWelcome],
+      [['Welcome',0],'.'],
+      [[80,850]]),
+    'stall-box':stay(
+      [menuBox,topic,menuHave,menuQuestion],
+      [['Do you',-1],' ',['have',2],' ',['boxed lunches',0],'?'],
+      [[80,645],[645,913],[913,1270],[1270,1510]],
+      [[1,'弁当','べんとう']]),
+    'stall-gone':stay(
+      [menuBox,menuContrast,menuSold,menuEnd,menuRice,menuContrast,menuHave,menuTell],
+      [['The boxed lunches',0],' ',['are',3],' ',['sold out',2],'. ',['We',-1],' ',['do',5],' ',['have',6],' ',['rice balls',4],'.'],
+      [[80,635],[635,824],[824,1280],[1280,1670],[2165,2567],[2567,2681],[2681,3035],[3035,3235]],
+      [[1,'弁当','べんとう'],[4,'売','う'],[6,'切','き']]),
+    'stall-rice':stay(
+      [menuThen,menuRice,menuObject,menuTwoItems,menuPlease],
+      [['Then',0],' ',['two',3],' ',['rice balls',1],', ',['please',4],'.'],
+      [[80,720],[800,1246],[1246,1360],[1360,1690],[1690,2185]]),
+    'stall-drink':stay(
+      [menuDrink,topic,menuOffer,menuEnd,menuQuestion],
+      [['Would you like',2],' ',['a drink',0],'?'],
+      [[80,597],[597,819],[819,1135],[1135,1329],[1329,1548]],
+      [[1,'飲','の'],[3,'物','もの']]),
+    'stall-tea':stay(
+      [menuTea,menuObject,menuOneCup,menuRequest],
+      [['One cup',2],' ',['of tea',0],', ',['please',3],'.'],
+      [[80,336],[336,492],[492,893],[893,1640]],
+      [[1,'茶','ちゃ'],[3,'一杯','いっぱい'],[6,'願','ねが']]),
+    'stall-total':stay(
+      [menuRice,menuTwoItems,menuAnd,menuTea,menuOneCup,menuTotal,menuYen800,menuEnd],
+      [['Two',1],' ',['rice balls',0],' ',['and',2],' ',['one',4],' ',['tea',3],' ',['come to',5],' ',['800 yen',6],'.'],
+      [[80,498],[498,867],[867,1125],[1230,1461],[1461,1876],[1876,2100],[2220,2799],[2799,3170]],
+      [[9,'茶','ちゃ'],[10,'一杯','いっぱい'],[14,'八百円','はっぴゃくえん']]),
+    'stall-check':stay(
+      [menuAll,menuTotal,menuYen800,menuEnd,check],
+      [['That’s',3],' ',['800 yen',2],' ',['altogether',0],', ',['right',4],'?'],
+      [[80,445],[445,666],[666,1268],[1268,1450],[1450,1730]],
+      [[0,'全部','ぜんぶ'],[3,'八百円','はっぴゃくえん']]),
+    'stall-friend':stay(
+      [menuAll,menuTotal,menuYen800,plainEnd,menuTell,check],
+      [['It’s',3],' ',['800 yen',2],' ',['in all',0],', ',['right',5],'?'],
+      [[80,503],[503,856],[856,1555],[1555,1644],[1644,1765],[1765,1980]],
+      [[0,'全部','ぜんぶ'],[3,'八百円','はっぴゃくえん']]),
+    'stall-change':stay(
+      [menuRice,menuOneItem,menuAnd,menuTea,menuOneCup,menuTotal,menuYen550,menuEnd],
+      [['One',1],' ',['rice ball',0],' ',['and',2],' ',['one',4],' ',['tea',3],' ',['come to',5],' ',['550 yen',6],'.'],
+      [[80,525],[525,868],[868,1125],[1200,1469],[1469,1850],[1850,2085],[2275,3097],[3097,3490]],
+      [[9,'茶','ちゃ'],[10,'一杯','いっぱい'],[14,'五百五十円','ごひゃくごじゅうえん']]),
+    'stall-less':stay(
+      [menuYen550,menuEnd,check],
+      [['That’s',1],' ',['550 yen',0],', ',['right',2],'?'],
+      [[80,1008],[1008,1218],[1218,1445]],
+      [[0,'五百五十円','ごひゃくごじゅうえん']]),
     'bus-town':{
       ja:[aobane], ruby:sign(aobane,0,false), en:[['Aobane',0],'.'],
       cuts:[[110,739]]

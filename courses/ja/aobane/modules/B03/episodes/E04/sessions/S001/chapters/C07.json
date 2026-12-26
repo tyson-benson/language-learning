@@ -1,0 +1,837 @@
+{
+  "id": "C07",
+  "topics": [
+    "ordering",
+    "money",
+    "counters"
+  ],
+  "way": "B03-4",
+  "title": "One for me too",
+  "summary": "Change your order, include Ren and confirm the total.",
+  "file": "07-turn.mp3",
+  "duration": 53.45,
+  "audioRevision": "010d2f355fba",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Tom",
+      "text": "Take Haru’s place for the whole order. Start with two sandwiches. If you have to change, let Ren speak for himself."
+    },
+    {
+      "id": "Q002",
+      "at": 7.85,
+      "who": "Your turn",
+      "text": "Order two fruit sandwiches."
+    },
+    {
+      "id": "Q003",
+      "at": 14.35,
+      "who": "Emi",
+      "text": "すみません。今、売り切れました。",
+      "reading": "Sumimasen. Ima, urikiremashita.",
+      "model": "last-gone",
+      "timings": {
+        "natural": [
+          [
+            80,
+            1290
+          ],
+          [
+            1420,
+            1890
+          ],
+          [
+            1890,
+            2995
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            1300
+          ],
+          [
+            1580,
+            2115
+          ],
+          [
+            2265,
+            3380
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1345
+          ],
+          [
+            1685,
+            2190
+          ],
+          [
+            2415,
+            3550
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "す"
+        ],
+        [
+          260,
+          "み"
+        ],
+        [
+          441,
+          "ま"
+        ],
+        [
+          615,
+          "せ"
+        ],
+        [
+          878,
+          "ん"
+        ],
+        [
+          1265,
+          null
+        ],
+        [
+          1605,
+          "い"
+        ],
+        [
+          1790,
+          "ま"
+        ],
+        [
+          2110,
+          null
+        ],
+        [
+          2335,
+          "う"
+        ],
+        [
+          2460,
+          "り"
+        ],
+        [
+          2590,
+          "き"
+        ],
+        [
+          2690,
+          "れ"
+        ],
+        [
+          2820,
+          "ま"
+        ],
+        [
+          2980,
+          "し"
+        ],
+        [
+          3140,
+          "た"
+        ],
+        [
+          3470,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q004",
+      "at": 17.92,
+      "who": "Emi",
+      "text": "ジャムトーストなら、ありますよ。",
+      "reading": "Jamu tōsuto nara, arimasu yo.",
+      "model": "last-toast",
+      "timings": {
+        "natural": [
+          [
+            80,
+            395
+          ],
+          [
+            395,
+            788
+          ],
+          [
+            788,
+            1270
+          ],
+          [
+            1345,
+            1753
+          ],
+          [
+            1753,
+            2025
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            445
+          ],
+          [
+            445,
+            907
+          ],
+          [
+            907,
+            1395
+          ],
+          [
+            1590,
+            2050
+          ],
+          [
+            2050,
+            2330
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            485
+          ],
+          [
+            485,
+            1025
+          ],
+          [
+            1025,
+            1530
+          ],
+          [
+            1745,
+            2260
+          ],
+          [
+            2260,
+            2585
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "じゃ"
+        ],
+        [
+          193,
+          "む"
+        ],
+        [
+          405,
+          "と"
+        ],
+        [
+          555,
+          "ー"
+        ],
+        [
+          670,
+          "す"
+        ],
+        [
+          765,
+          "と"
+        ],
+        [
+          945,
+          "な"
+        ],
+        [
+          1120,
+          "ら"
+        ],
+        [
+          1450,
+          null
+        ],
+        [
+          1665,
+          "あ"
+        ],
+        [
+          1800,
+          "り"
+        ],
+        [
+          1925,
+          "ま"
+        ],
+        [
+          2040,
+          "す"
+        ],
+        [
+          2180,
+          "よ"
+        ],
+        [
+          2505,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 20.52,
+      "who": "Your turn",
+      "text": "Switch to one slice of toast."
+    },
+    {
+      "id": "Q006",
+      "at": 27.02,
+      "who": "Ren",
+      "text": "僕もひとつお願いします。",
+      "reading": "Boku mo hitotsu onegai shimasu.",
+      "model": "last-ren",
+      "timings": {
+        "natural": [
+          [
+            80,
+            346
+          ],
+          [
+            346,
+            675
+          ],
+          [
+            675,
+            1117
+          ],
+          [
+            1117,
+            1985
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            418
+          ],
+          [
+            418,
+            1000
+          ],
+          [
+            1000,
+            1740
+          ],
+          [
+            1995,
+            2930
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            426
+          ],
+          [
+            426,
+            820
+          ],
+          [
+            1200,
+            1855
+          ],
+          [
+            2195,
+            3265
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "ぼ"
+        ],
+        [
+          169,
+          "く"
+        ],
+        [
+          346,
+          "も"
+        ],
+        [
+          740,
+          null
+        ],
+        [
+          1120,
+          "ひ"
+        ],
+        [
+          1318,
+          "と"
+        ],
+        [
+          1480,
+          "つ"
+        ],
+        [
+          1775,
+          null
+        ],
+        [
+          2115,
+          "お"
+        ],
+        [
+          2250,
+          "ね"
+        ],
+        [
+          2400,
+          "が"
+        ],
+        [
+          2470,
+          "い"
+        ],
+        [
+          2531,
+          "し"
+        ],
+        [
+          2685,
+          "ま"
+        ],
+        [
+          2831,
+          "す"
+        ],
+        [
+          3185,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q007",
+      "at": 29.58,
+      "who": "Emi",
+      "text": "コーヒーも入れて、全部で九百円です。",
+      "reading": "Kōhī mo irete, zenbu de kyūhyaku en desu.",
+      "model": "last-bill",
+      "timings": {
+        "natural": [
+          [
+            80,
+            490
+          ],
+          [
+            490,
+            633
+          ],
+          [
+            633,
+            1170
+          ],
+          [
+            1325,
+            1690
+          ],
+          [
+            1690,
+            1845
+          ],
+          [
+            1905,
+            2544
+          ],
+          [
+            2544,
+            2895
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            620
+          ],
+          [
+            620,
+            832
+          ],
+          [
+            832,
+            1600
+          ],
+          [
+            1815,
+            2265
+          ],
+          [
+            2265,
+            2450
+          ],
+          [
+            2540,
+            3325
+          ],
+          [
+            3325,
+            3665
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            708
+          ],
+          [
+            708,
+            1115
+          ],
+          [
+            1295,
+            2020
+          ],
+          [
+            2380,
+            2840
+          ],
+          [
+            2840,
+            3120
+          ],
+          [
+            3310,
+            4110
+          ],
+          [
+            4110,
+            4560
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "こ"
+        ],
+        [
+          130,
+          "ー"
+        ],
+        [
+          296,
+          "ひ"
+        ],
+        [
+          443,
+          "ー"
+        ],
+        [
+          628,
+          "も"
+        ],
+        [
+          1035,
+          null
+        ],
+        [
+          1215,
+          "い"
+        ],
+        [
+          1360,
+          "れ"
+        ],
+        [
+          1515,
+          null
+        ],
+        [
+          1615,
+          "て"
+        ],
+        [
+          1940,
+          null
+        ],
+        [
+          2300,
+          "ぜ"
+        ],
+        [
+          2500,
+          "ん"
+        ],
+        [
+          2625,
+          "ぶ"
+        ],
+        [
+          2760,
+          "で"
+        ],
+        [
+          3040,
+          null
+        ],
+        [
+          3230,
+          "きゅ"
+        ],
+        [
+          3340,
+          "う"
+        ],
+        [
+          3450,
+          "ひゃ"
+        ],
+        [
+          3610,
+          "く"
+        ],
+        [
+          3745,
+          "え"
+        ],
+        [
+          3890,
+          "ん"
+        ],
+        [
+          4030,
+          "で"
+        ],
+        [
+          4140,
+          "す"
+        ],
+        [
+          4480,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q008",
+      "at": 33.06,
+      "who": "Your turn",
+      "text": "Check the total before paying."
+    },
+    {
+      "id": "Q009",
+      "at": 38.66,
+      "who": "Haru",
+      "text": "九百円ですね。",
+      "reading": "Kyūhyaku en desu ne.",
+      "model": "last-check",
+      "timings": {
+        "natural": [
+          [
+            80,
+            610
+          ],
+          [
+            610,
+            759
+          ],
+          [
+            759,
+            970
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            696
+          ],
+          [
+            696,
+            896
+          ],
+          [
+            896,
+            1190
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1195
+          ],
+          [
+            1510,
+            1830
+          ],
+          [
+            1830,
+            2090
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "きゅ"
+        ],
+        [
+          178,
+          "う"
+        ],
+        [
+          335,
+          "ひゃ"
+        ],
+        [
+          559,
+          "く"
+        ],
+        [
+          696,
+          "え"
+        ],
+        [
+          849,
+          "ん"
+        ],
+        [
+          1115,
+          null
+        ],
+        [
+          1430,
+          "で"
+        ],
+        [
+          1600,
+          "す"
+        ],
+        [
+          1750,
+          "ね"
+        ],
+        [
+          2010,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q010",
+      "at": 40.21,
+      "who": "Ellie",
+      "text": "The two of you finish your toast just as Ren’s bus pulls in. At lunchtime, you’ll have a new menu and a budget of your own."
+    },
+    {
+      "id": "Q011",
+      "at": 47.86,
+      "who": "Tom",
+      "text": "Listen once more. Then practise what you’d do if there were still one sandwich left."
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.tom",
+      "at": 0,
+      "alt": "Tom at his microphone."
+    },
+    {
+      "art": "breakfast.sold",
+      "at": 7.85,
+      "alt": "A red 売り切れ tag now covers the fruit sandwich price. Jam toast is still available."
+    },
+    {
+      "art": "breakfast.ren",
+      "at": 27.02,
+      "alt": "Ren turns towards you at the café, with the bus stop visible through the window."
+    },
+    {
+      "art": "breakfast.toast",
+      "at": 29.58,
+      "alt": "Emi at the counter with two separate slices of jam toast and the two coffees."
+    },
+    {
+      "art": "breakfast.sold",
+      "at": 33.06,
+      "alt": "A red 売り切れ tag now covers the fruit sandwich price. Jam toast is still available."
+    },
+    {
+      "art": "breakfast.toast",
+      "at": 38.66,
+      "alt": "Emi at the counter with two separate slices of jam toast and the two coffees."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "07-turn-clear.mp3",
+      "duration": 56.07,
+      "audioRevision": "8577be7271c3",
+      "at": [
+        0.16,
+        7.85,
+        14.35,
+        18.3,
+        21.21,
+        27.71,
+        31.22,
+        35.46,
+        41.06,
+        42.83,
+        50.48
+      ]
+    },
+    "practice": {
+      "file": "07-turn-practice.mp3",
+      "duration": 58.64,
+      "audioRevision": "80ada8990bd3",
+      "at": [
+        0.16,
+        7.85,
+        14.35,
+        18.48,
+        21.64,
+        28.14,
+        31.99,
+        37.13,
+        42.73,
+        45.4,
+        53.05
+      ]
+    },
+    "guided": {
+      "file": "07-turn-guided.mp3",
+      "duration": 53.45,
+      "audioRevision": "010d2f355fba",
+      "at": [
+        0.16,
+        7.85,
+        14.35,
+        17.92,
+        20.52,
+        27.02,
+        29.58,
+        33.06,
+        38.66,
+        40.21,
+        47.86
+      ],
+      "takes": [
+        "natural",
+        "natural",
+        "natural",
+        "natural",
+        "natural"
+      ]
+    }
+  }
+}

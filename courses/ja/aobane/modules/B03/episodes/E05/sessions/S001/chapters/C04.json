@@ -1,0 +1,1034 @@
+{
+  "id": "C04",
+  "topics": [
+    "money",
+    "counters"
+  ],
+  "way": "B03-5",
+  "title": "Keep the order moving",
+  "summary": "Ask, listen for a change and replace the missing item.",
+  "file": "04-replace.mp3",
+  "duration": 53.22,
+  "audioRevision": "89395a0ab2a4",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "Listen to the ending. It’s the same question you used at breakfast. Only the food has changed."
+    },
+    {
+      "id": "Q002",
+      "at": 6.13,
+      "who": "Haru",
+      "text": "お弁当はありますか。",
+      "reading": "Obentō wa arimasu ka.",
+      "model": "stall-box",
+      "timings": {
+        "natural": [
+          [
+            80,
+            645
+          ],
+          [
+            645,
+            913
+          ],
+          [
+            913,
+            1270
+          ],
+          [
+            1270,
+            1510
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            897
+          ],
+          [
+            897,
+            1270
+          ],
+          [
+            1520,
+            1950
+          ],
+          [
+            1950,
+            2200
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1015
+          ],
+          [
+            1015,
+            1350
+          ],
+          [
+            1770,
+            2310
+          ],
+          [
+            2310,
+            2605
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "お"
+        ],
+        [
+          170,
+          "べ"
+        ],
+        [
+          337,
+          "ん"
+        ],
+        [
+          495,
+          null
+        ],
+        [
+          595,
+          "と"
+        ],
+        [
+          765,
+          "う"
+        ],
+        [
+          935,
+          "わ"
+        ],
+        [
+          1270,
+          null
+        ],
+        [
+          1690,
+          "あ"
+        ],
+        [
+          1832,
+          "り"
+        ],
+        [
+          1930,
+          "ま"
+        ],
+        [
+          2090,
+          "す"
+        ],
+        [
+          2230,
+          "か"
+        ],
+        [
+          2525,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 8.22,
+      "who": "Tom",
+      "text": "Here comes a different way to say sold out. Don’t stop listening there. What does the cashier offer instead?"
+    },
+    {
+      "id": "Q004",
+      "at": 14.99,
+      "who": "Gate attendant",
+      "text": "お弁当は売り切れです。おにぎりはありますよ。",
+      "reading": "Obentō wa urikire desu. Onigiri wa arimasu yo.",
+      "model": "stall-gone",
+      "timings": {
+        "natural": [
+          [
+            80,
+            635
+          ],
+          [
+            635,
+            824
+          ],
+          [
+            824,
+            1280
+          ],
+          [
+            1280,
+            1670
+          ],
+          [
+            2165,
+            2567
+          ],
+          [
+            2567,
+            2681
+          ],
+          [
+            2681,
+            3035
+          ],
+          [
+            3035,
+            3235
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            798
+          ],
+          [
+            798,
+            1020
+          ],
+          [
+            1240,
+            1710
+          ],
+          [
+            1710,
+            2140
+          ],
+          [
+            2975,
+            3470
+          ],
+          [
+            3470,
+            3750
+          ],
+          [
+            3805,
+            4200
+          ],
+          [
+            4200,
+            4430
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            828
+          ],
+          [
+            828,
+            1170
+          ],
+          [
+            1270,
+            1800
+          ],
+          [
+            1800,
+            2225
+          ],
+          [
+            2990,
+            3500
+          ],
+          [
+            3500,
+            3790
+          ],
+          [
+            3790,
+            4230
+          ],
+          [
+            4230,
+            4455
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "お"
+        ],
+        [
+          140,
+          "べ"
+        ],
+        [
+          286,
+          "ん"
+        ],
+        [
+          480,
+          "と"
+        ],
+        [
+          651,
+          "う"
+        ],
+        [
+          748,
+          "わ"
+        ],
+        [
+          1090,
+          null
+        ],
+        [
+          1190,
+          "う"
+        ],
+        [
+          1330,
+          "り"
+        ],
+        [
+          1465,
+          "き"
+        ],
+        [
+          1590,
+          "れ"
+        ],
+        [
+          1720,
+          "で"
+        ],
+        [
+          1840,
+          "す"
+        ],
+        [
+          2145,
+          null
+        ],
+        [
+          2910,
+          "お"
+        ],
+        [
+          3045,
+          "に"
+        ],
+        [
+          3173,
+          "ぎ"
+        ],
+        [
+          3295,
+          "り"
+        ],
+        [
+          3420,
+          "わ"
+        ],
+        [
+          3710,
+          "あ"
+        ],
+        [
+          3820,
+          "り"
+        ],
+        [
+          3890,
+          "ま"
+        ],
+        [
+          4000,
+          "す"
+        ],
+        [
+          4150,
+          "よ"
+        ],
+        [
+          4375,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 18.8,
+      "who": "Ellie",
+      "text": "Rice balls. Start with the little word that changes the plan, then name the item, count it and ask politely."
+    },
+    {
+      "id": "Q006",
+      "at": 26.65,
+      "who": "Haru",
+      "text": "じゃあ、おにぎりをふたつください。",
+      "reading": "Jā, onigiri o futatsu kudasai.",
+      "model": "stall-rice",
+      "timings": {
+        "natural": [
+          [
+            80,
+            720
+          ],
+          [
+            800,
+            1246
+          ],
+          [
+            1246,
+            1360
+          ],
+          [
+            1360,
+            1690
+          ],
+          [
+            1690,
+            2185
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            875
+          ],
+          [
+            1030,
+            1540
+          ],
+          [
+            1540,
+            1750
+          ],
+          [
+            1750,
+            2185
+          ],
+          [
+            2185,
+            2725
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            795
+          ],
+          [
+            1070,
+            1650
+          ],
+          [
+            1650,
+            1925
+          ],
+          [
+            2210,
+            2925
+          ],
+          [
+            3235,
+            3820
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "じゃ"
+        ],
+        [
+          241,
+          "あ"
+        ],
+        [
+          715,
+          null
+        ],
+        [
+          990,
+          "お"
+        ],
+        [
+          1140,
+          "に"
+        ],
+        [
+          1295,
+          "ぎ"
+        ],
+        [
+          1440,
+          "り"
+        ],
+        [
+          1570,
+          "お"
+        ],
+        [
+          1845,
+          null
+        ],
+        [
+          2130,
+          "ふ"
+        ],
+        [
+          2310,
+          "た"
+        ],
+        [
+          2460,
+          "つ"
+        ],
+        [
+          2845,
+          null
+        ],
+        [
+          3155,
+          "く"
+        ],
+        [
+          3270,
+          "だ"
+        ],
+        [
+          3390,
+          "さ"
+        ],
+        [
+          3540,
+          "い"
+        ],
+        [
+          3740,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q007",
+      "at": 29.41,
+      "who": "Tom",
+      "text": "You’ve spent five hundred yen. With what’s left, can you get a drink? Listen to the offer."
+    },
+    {
+      "id": "Q008",
+      "at": 35.26,
+      "who": "Gate attendant",
+      "text": "お飲み物はいかがですか。",
+      "reading": "Onomimono wa ikaga desu ka.",
+      "model": "stall-drink",
+      "timings": {
+        "natural": [
+          [
+            80,
+            597
+          ],
+          [
+            597,
+            819
+          ],
+          [
+            819,
+            1135
+          ],
+          [
+            1135,
+            1329
+          ],
+          [
+            1329,
+            1548
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            755
+          ],
+          [
+            755,
+            1000
+          ],
+          [
+            1110,
+            1445
+          ],
+          [
+            1445,
+            1660
+          ],
+          [
+            1660,
+            1880
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            782
+          ],
+          [
+            782,
+            1050
+          ],
+          [
+            1110,
+            1460
+          ],
+          [
+            1460,
+            1680
+          ],
+          [
+            1680,
+            1945
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "お"
+        ],
+        [
+          142,
+          "の"
+        ],
+        [
+          289,
+          "み"
+        ],
+        [
+          439,
+          "も"
+        ],
+        [
+          567,
+          "の"
+        ],
+        [
+          702,
+          "わ"
+        ],
+        [
+          1030,
+          "い"
+        ],
+        [
+          1145,
+          "か"
+        ],
+        [
+          1265,
+          "が"
+        ],
+        [
+          1380,
+          "で"
+        ],
+        [
+          1470,
+          "す"
+        ],
+        [
+          1600,
+          "か"
+        ],
+        [
+          1865,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q009",
+      "at": 37.38,
+      "who": "Your turn",
+      "text": "Reply with a drink and a quantity."
+    },
+    {
+      "id": "Q010",
+      "at": 42.98,
+      "who": "Haru",
+      "text": "お茶を一杯お願いします。",
+      "reading": "Ocha o ippai onegai shimasu.",
+      "model": "stall-tea",
+      "timings": {
+        "natural": [
+          [
+            80,
+            336
+          ],
+          [
+            336,
+            492
+          ],
+          [
+            492,
+            893
+          ],
+          [
+            893,
+            1640
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            420
+          ],
+          [
+            420,
+            586
+          ],
+          [
+            586,
+            1155
+          ],
+          [
+            1155,
+            2075
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            449
+          ],
+          [
+            449,
+            745
+          ],
+          [
+            1095,
+            1755
+          ],
+          [
+            2165,
+            3140
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "お"
+        ],
+        [
+          155,
+          "ちゃ"
+        ],
+        [
+          369,
+          "お"
+        ],
+        [
+          665,
+          null
+        ],
+        [
+          1015,
+          "い"
+        ],
+        [
+          1170,
+          "っ"
+        ],
+        [
+          1390,
+          "ぱ"
+        ],
+        [
+          1501,
+          "い"
+        ],
+        [
+          1675,
+          null
+        ],
+        [
+          2085,
+          "お"
+        ],
+        [
+          2210,
+          "ね"
+        ],
+        [
+          2335,
+          "が"
+        ],
+        [
+          2430,
+          "い"
+        ],
+        [
+          2523,
+          "し"
+        ],
+        [
+          2630,
+          "ま"
+        ],
+        [
+          2780,
+          "す"
+        ],
+        [
+          3060,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q011",
+      "at": 45.2,
+      "who": "Your turn",
+      "text": "Ask again, keeping the catch in one cup."
+    },
+    {
+      "id": "Q012",
+      "at": 50.8,
+      "who": "Haru",
+      "text": "お茶を一杯お願いします。",
+      "reading": "Ocha o ippai onegai shimasu.",
+      "model": "stall-tea",
+      "timings": {
+        "natural": [
+          [
+            80,
+            336
+          ],
+          [
+            336,
+            492
+          ],
+          [
+            492,
+            893
+          ],
+          [
+            893,
+            1640
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            420
+          ],
+          [
+            420,
+            586
+          ],
+          [
+            586,
+            1155
+          ],
+          [
+            1155,
+            2075
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            449
+          ],
+          [
+            449,
+            745
+          ],
+          [
+            1095,
+            1755
+          ],
+          [
+            2165,
+            3140
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "お"
+        ],
+        [
+          155,
+          "ちゃ"
+        ],
+        [
+          369,
+          "お"
+        ],
+        [
+          665,
+          null
+        ],
+        [
+          1015,
+          "い"
+        ],
+        [
+          1170,
+          "っ"
+        ],
+        [
+          1390,
+          "ぱ"
+        ],
+        [
+          1501,
+          "い"
+        ],
+        [
+          1675,
+          null
+        ],
+        [
+          2085,
+          "お"
+        ],
+        [
+          2210,
+          "ね"
+        ],
+        [
+          2335,
+          "が"
+        ],
+        [
+          2430,
+          "い"
+        ],
+        [
+          2523,
+          "し"
+        ],
+        [
+          2630,
+          "ま"
+        ],
+        [
+          2780,
+          "す"
+        ],
+        [
+          3060,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.ellie",
+      "at": 0,
+      "alt": "Ellie faces the learner at her microphone."
+    },
+    {
+      "art": "breakfast.prices",
+      "at": 6.13,
+      "alt": "The kiosk menu lists a boxed lunch at 800 yen, a rice ball at 250 yen and tea at 300 yen."
+    },
+    {
+      "art": "breakfast.kiosk",
+      "at": 14.99,
+      "alt": "The platform cashier waits beside the counter, a train at the platform behind him."
+    },
+    {
+      "art": "breakfast.prices",
+      "at": 18.8,
+      "alt": "The kiosk menu lists a boxed lunch at 800 yen, a rice ball at 250 yen and tea at 300 yen."
+    },
+    {
+      "art": "breakfast.kiosk",
+      "at": 35.26,
+      "alt": "The platform cashier waits beside the counter, a train at the platform behind him."
+    },
+    {
+      "art": "breakfast.prices",
+      "at": 37.38,
+      "alt": "The kiosk menu lists a boxed lunch at 800 yen, a rice ball at 250 yen and tea at 300 yen."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "04-replace-clear.mp3",
+      "duration": 56.86,
+      "audioRevision": "8a5c26b33a4e",
+      "at": [
+        0.16,
+        6.13,
+        8.9,
+        15.67,
+        20.68,
+        28.53,
+        31.84,
+        37.69,
+        40.14,
+        45.74,
+        48.4,
+        54.0
+      ]
+    },
+    "practice": {
+      "file": "04-replace-practice.mp3",
+      "duration": 60.58,
+      "audioRevision": "baa70849dedd",
+      "at": [
+        0.16,
+        6.13,
+        9.31,
+        16.08,
+        21.12,
+        28.97,
+        33.37,
+        39.22,
+        41.74,
+        47.34,
+        51.06,
+        56.66
+      ]
+    },
+    "guided": {
+      "file": "04-replace-guided.mp3",
+      "duration": 57.18,
+      "audioRevision": "cc87fdf04e28",
+      "at": [
+        0.16,
+        6.13,
+        8.9,
+        15.67,
+        20.71,
+        28.56,
+        31.87,
+        37.72,
+        39.84,
+        45.44,
+        49.16,
+        54.76
+      ],
+      "takes": [
+        "clear",
+        "practice",
+        "clear",
+        "natural",
+        "practice",
+        "natural"
+      ]
+    }
+  }
+}

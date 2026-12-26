@@ -529,6 +529,194 @@ const recordings = {
     "speaker": "ren",
     "text": "二〇三号室ですね。"
   },
+  "cafe-intro": {
+    "speaker": "ren",
+    "text": "えみさん、こちらは田中さんです。"
+  },
+  "cafe-welcome": {
+    "speaker": "emi",
+    "text": "田中さん、おはようございます。"
+  },
+  "cafe-today": {
+    "speaker": "haru",
+    "text": "今日は何がありますか。"
+  },
+  "cafe-board": {
+    "speaker": "emi",
+    "text": "フルーツサンドとジャムトーストです。"
+  },
+  "cafe-rice": {
+    "speaker": "haru",
+    "text": "おにぎりはありますか。"
+  },
+  "cafe-lunch": {
+    "speaker": "emi",
+    "text": "おにぎりはお昼からです。"
+  },
+  "cafe-casual": {
+    "speaker": "haru",
+    "text": "おにぎり、ある？"
+  },
+  "cafe-yes": {
+    "speaker": "emi",
+    "text": "はい、今ありますよ。"
+  },
+  "cups-offer": {
+    "speaker": "emi",
+    "text": "お飲み物は？"
+  },
+  "cups-tea": {
+    "speaker": "haru",
+    "text": "お茶はありますか。"
+  },
+  "cups-choice": {
+    "speaker": "emi",
+    "text": "はい。コーヒーもあります。"
+  },
+  "cups-ren": {
+    "speaker": "ren",
+    "text": "僕はコーヒーがいいです。"
+  },
+  "cups-two": {
+    "speaker": "haru",
+    "text": "コーヒーを二杯ください。"
+  },
+  "cups-size": {
+    "speaker": "emi",
+    "text": "サイズは大きいのと小さいの、どちらですか。"
+  },
+  "cups-small": {
+    "speaker": "haru",
+    "text": "小さい方でお願いします。"
+  },
+  "cups-confirm": {
+    "speaker": "emi",
+    "text": "小さいコーヒーを二杯ですね。"
+  },
+  "cups-friend": {
+    "speaker": "haru",
+    "text": "コーヒー、二杯お願い。"
+  },
+  "cups-one": {
+    "speaker": "emi",
+    "text": "大きいお茶を一杯ですね。"
+  },
+  "pick-ask": {
+    "speaker": "ren",
+    "text": "田中さん、何が好きですか。"
+  },
+  "pick-sweet": {
+    "speaker": "haru",
+    "text": "甘いものが好きです。"
+  },
+  "pick-back": {
+    "speaker": "haru",
+    "text": "レンさんは？"
+  },
+  "pick-same": {
+    "speaker": "ren",
+    "text": "僕も。特に、いちごが好きです。"
+  },
+  "pick-sandwich": {
+    "speaker": "haru",
+    "text": "じゃあ、フルーツサンドにしましょう。"
+  },
+  "pick-agree": {
+    "speaker": "ren",
+    "text": "いいですね。"
+  },
+  "pick-friend": {
+    "speaker": "haru",
+    "text": "甘いもの、好きだよ。"
+  },
+  "pick-salty": {
+    "speaker": "ren",
+    "text": "今日は、しょっぱいものがいいです。"
+  },
+  "pick-why": {
+    "speaker": "haru",
+    "text": "いちごが好きだからです。"
+  },
+  "last-order": {
+    "speaker": "haru",
+    "text": "フルーツサンドをふたつください。"
+  },
+  "last-gone": {
+    "speaker": "emi",
+    "text": "すみません。今、売り切れました。"
+  },
+  "last-toast": {
+    "speaker": "emi",
+    "text": "ジャムトーストなら、ありますよ。"
+  },
+  "last-swap": {
+    "speaker": "haru",
+    "text": "じゃあ、これをひとつお願いします。"
+  },
+  "last-ren": {
+    "speaker": "ren",
+    "text": "僕もひとつお願いします。"
+  },
+  "last-bill": {
+    "speaker": "emi",
+    "text": "コーヒーも入れて、全部で九百円です。"
+  },
+  "last-check": {
+    "speaker": "haru",
+    "text": "九百円ですね。"
+  },
+  "last-friend": {
+    "speaker": "haru",
+    "text": "じゃあ、これひとつお願い。"
+  },
+  "last-available": {
+    "speaker": "emi",
+    "text": "あとひとつあります。"
+  },
+  "stall-welcome": {
+    "speaker": "attendant",
+    "text": "いらっしゃいませ。"
+  },
+  "stall-box": {
+    "speaker": "haru",
+    "text": "お弁当はありますか。"
+  },
+  "stall-gone": {
+    "speaker": "attendant",
+    "text": "お弁当は売り切れです。おにぎりはありますよ。"
+  },
+  "stall-rice": {
+    "speaker": "haru",
+    "text": "じゃあ、おにぎりをふたつください。"
+  },
+  "stall-drink": {
+    "speaker": "attendant",
+    "text": "お飲み物はいかがですか。"
+  },
+  "stall-tea": {
+    "speaker": "haru",
+    "text": "お茶を一杯お願いします。"
+  },
+  "stall-total": {
+    "speaker": "attendant",
+    "text": "おにぎりふたつとお茶一杯で、八百円です。"
+  },
+  "stall-check": {
+    "speaker": "haru",
+    "text": "全部で八百円ですね。"
+  },
+  "stall-friend": {
+    "speaker": "haru",
+    "text": "全部で八百円だよね？"
+  },
+  "stall-change": {
+    "speaker": "attendant",
+    "text": "おにぎりひとつとお茶一杯で、五百五十円です。"
+  },
+  "stall-less": {
+    "speaker": "haru",
+    "text": "五百五十円ですね。"
+  },
   "bus-town": {
     "speaker": "ren",
     "text": "青羽。"

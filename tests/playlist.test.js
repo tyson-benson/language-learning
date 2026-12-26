@@ -62,17 +62,17 @@ test('recorded scenes keep the same Japanese lines, speakers and glosses through
       assert.deepEqual(cast,[clean[1],clean[4]],id)
       assert.deepEqual(glosses('C03'),first.map(([model])=>model),id)
       assert.deepEqual(glosses('C04'),second.map(([model])=>model),id)
-    } else if (id==='the-hostel-next-door') {
-      // The learner checks in before hearing a model. Only Ishii speaks
-      // Japanese during the challenge. Each reply must have its own window.
+    } else if (id==='the-hostel-next-door' || id==='lunch-on-the-platform') {
+      // Only the clerk speaks Japanese until all four learner turns have elapsed.
+      const [clerk,guest]=id==='the-hostel-next-door' ? ['Ishii','Ren'] : ['Gate attendant','Haru']
       const scene=cues('C02')
       assert.equal(clean.length,8)
-      assert.deepEqual(clean.map(row=>row[1]),['Ishii','Ren','Ishii','Ren','Ishii','Ren','Ishii','Ren'])
+      assert.deepEqual(clean.map(row=>row[1]),[clerk,guest,clerk,guest,clerk,guest,clerk,guest])
       assert.deepEqual(cast,[...clean.filter((_,i)=>i%2===0),...clean],id)
       const start=scene.length-clean.length
       assert.deepEqual(Array.from(scene.slice(start),line),clean)
       assert.deepEqual(Array.from(scene.slice(0,start).filter(c=>c.model || c.who==='Your turn'),c=>c.who),
-        ['Ishii','Your turn','Ishii','Your turn','Ishii','Your turn','Ishii','Your turn'])
+        [clerk,'Your turn',clerk,'Your turn',clerk,'Your turn',clerk,'Your turn'])
       for (const [i,cue] of scene.slice(0,start).entries()) {
         if (cue.who==='Your turn') assert.ok(scene[i+1].at-cue.at>=6)
       }
@@ -94,6 +94,20 @@ test('recorded scenes keep the same Japanese lines, speakers and glosses through
     }
   }
 })
+// Breakfast captions display the written forms. The beat strip follows speech.
+function breakfastReading(text) {
+  return text.replace(/[、。？]/g,'')
+    .replaceAll('こちらは','こちらわ').replaceAll('今日は','きょうわ')
+    .replace(/(おにぎり|お飲み物|お茶|僕|サイズ|さん|お弁当)は/g,'$1わ').replaceAll('を','お')
+    .replaceAll('田中','たなか').replaceAll('何','なに').replaceAll('昼','ひる').replaceAll('今','いま')
+    .replaceAll('飲み物','のみもの').replaceAll('茶','ちゃ').replaceAll('僕','ぼく')
+    .replaceAll('二杯','にはい').replaceAll('一杯','いっぱい').replaceAll('大','おお')
+    .replaceAll('小','ちい').replaceAll('方','ほう').replaceAll('願','ねが')
+    .replaceAll('甘','あま').replaceAll('好','す').replaceAll('特','とく').replaceAll('売り切','うりき')
+    .replaceAll('入れて','いれて').replaceAll('全部','ぜんぶ').replaceAll('九百','きゅうひゃく')
+    .replaceAll('八百','はっぴゃく').replaceAll('五百五十','ごひゃくごじゅう').replaceAll('円','えん')
+    .replaceAll('弁当','べんとう').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96))
+}
 for (const lesson of audioLessons.values()) if (!lesson.short)
 test(lesson.title+' preserves host speech, reply windows and slide cuts on each clock', () => {
   const span = (t,i) => (t.cues[i+1]?.at ?? t.duration) - t.cues[i].at
@@ -114,7 +128,8 @@ test(lesson.title+' preserves host speech, reply windows and slide cuts on each 
           if (t.mode!=='guided') assert.equal(c.take,t.mode)
           if (c.take==='practice') {
             assert.ok(c.marks.every((s,k)=>s>(c.marks[k-1]||0) && s < span(t,j)))
-            const spoken = c.text.replace(/[、。？]/g,'').replaceAll('名前','なまえ')
+            const spoken = lesson.sessionId?.startsWith('B03-') ? breakfastReading(c.text) :
+              c.text.replace(/[、。？]/g,'').replaceAll('名前','なまえ')
               .replaceAll('一度','いちど').replaceAll('願','ねが')
               .replaceAll('青羽','あおばね').replaceAll('桜台','さくらだい')
               .replaceAll('星川','ほしかわ').replaceAll('行き','ゆき')

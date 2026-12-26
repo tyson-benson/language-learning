@@ -1,0 +1,575 @@
+{
+  "id": "C06",
+  "topics": [
+    "politeness",
+    "money"
+  ],
+  "way": "B03-5",
+  "title": "Same thought, different company",
+  "summary": "Change the ending when you share a bill.",
+  "file": "06-company.mp3",
+  "duration": 35.11,
+  "audioRevision": "0ff62f69c016",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Tom",
+      "text": "That was one rice ball and one tea. Go back to your own order. You’re splitting the bill with a friend. Check the full amount before you divide it."
+    },
+    {
+      "id": "Q002",
+      "at": 8.81,
+      "who": "Haru",
+      "text": "全部で八百円だよね？",
+      "reading": "Zenbu de happyaku en da yo ne?",
+      "model": "stall-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            503
+          ],
+          [
+            503,
+            856
+          ],
+          [
+            856,
+            1555
+          ],
+          [
+            1555,
+            1644
+          ],
+          [
+            1644,
+            1765
+          ],
+          [
+            1765,
+            1980
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            572
+          ],
+          [
+            572,
+            732
+          ],
+          [
+            732,
+            1595
+          ],
+          [
+            1595,
+            1790
+          ],
+          [
+            1790,
+            1920
+          ],
+          [
+            1920,
+            2195
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            600
+          ],
+          [
+            600,
+            903
+          ],
+          [
+            1080,
+            2115
+          ],
+          [
+            2260,
+            2425
+          ],
+          [
+            2425,
+            2550
+          ],
+          [
+            2550,
+            2820
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "ぜ"
+        ],
+        [
+          236,
+          "ん"
+        ],
+        [
+          401,
+          "ぶ"
+        ],
+        [
+          520,
+          "で"
+        ],
+        [
+          823,
+          null
+        ],
+        [
+          1000,
+          "は"
+        ],
+        [
+          1236,
+          "っ"
+        ],
+        [
+          1415,
+          "ぴゃ"
+        ],
+        [
+          1582,
+          "く"
+        ],
+        [
+          1675,
+          "え"
+        ],
+        [
+          1828,
+          "ん"
+        ],
+        [
+          2035,
+          null
+        ],
+        [
+          2180,
+          "だ"
+        ],
+        [
+          2345,
+          "よ"
+        ],
+        [
+          2470,
+          "ね"
+        ],
+        [
+          2740,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 11.36,
+      "who": "Ellie",
+      "text": "The ending asks your friend to agree. Keep the price the same as you change listeners. Friend first, then cashier."
+    },
+    {
+      "id": "Q004",
+      "at": 18.86,
+      "who": "Haru",
+      "text": "全部で八百円だよね？",
+      "reading": "Zenbu de happyaku en da yo ne?",
+      "model": "stall-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            503
+          ],
+          [
+            503,
+            856
+          ],
+          [
+            856,
+            1555
+          ],
+          [
+            1555,
+            1644
+          ],
+          [
+            1644,
+            1765
+          ],
+          [
+            1765,
+            1980
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            572
+          ],
+          [
+            572,
+            732
+          ],
+          [
+            732,
+            1595
+          ],
+          [
+            1595,
+            1790
+          ],
+          [
+            1790,
+            1920
+          ],
+          [
+            1920,
+            2195
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            600
+          ],
+          [
+            600,
+            903
+          ],
+          [
+            1080,
+            2115
+          ],
+          [
+            2260,
+            2425
+          ],
+          [
+            2425,
+            2550
+          ],
+          [
+            2550,
+            2820
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "ぜ"
+        ],
+        [
+          236,
+          "ん"
+        ],
+        [
+          401,
+          "ぶ"
+        ],
+        [
+          520,
+          "で"
+        ],
+        [
+          823,
+          null
+        ],
+        [
+          1000,
+          "は"
+        ],
+        [
+          1236,
+          "っ"
+        ],
+        [
+          1415,
+          "ぴゃ"
+        ],
+        [
+          1582,
+          "く"
+        ],
+        [
+          1675,
+          "え"
+        ],
+        [
+          1828,
+          "ん"
+        ],
+        [
+          2035,
+          null
+        ],
+        [
+          2180,
+          "だ"
+        ],
+        [
+          2345,
+          "よ"
+        ],
+        [
+          2470,
+          "ね"
+        ],
+        [
+          2740,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 21.41,
+      "who": "Your turn",
+      "text": "Check the whole bill with a friend."
+    },
+    {
+      "id": "Q006",
+      "at": 27.01,
+      "who": "Haru",
+      "text": "全部で八百円ですね。",
+      "reading": "Zenbu de happyaku en desu ne.",
+      "model": "stall-check",
+      "timings": {
+        "natural": [
+          [
+            80,
+            445
+          ],
+          [
+            445,
+            666
+          ],
+          [
+            666,
+            1268
+          ],
+          [
+            1268,
+            1450
+          ],
+          [
+            1450,
+            1730
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            586
+          ],
+          [
+            586,
+            880
+          ],
+          [
+            1025,
+            1710
+          ],
+          [
+            1710,
+            1955
+          ],
+          [
+            1955,
+            2190
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            567
+          ],
+          [
+            567,
+            860
+          ],
+          [
+            1170,
+            2210
+          ],
+          [
+            2505,
+            2770
+          ],
+          [
+            2770,
+            3070
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          0,
+          "ぜ"
+        ],
+        [
+          174,
+          "ん"
+        ],
+        [
+          341,
+          "ぶ"
+        ],
+        [
+          487,
+          "で"
+        ],
+        [
+          780,
+          null
+        ],
+        [
+          1090,
+          "は"
+        ],
+        [
+          1355,
+          "っ"
+        ],
+        [
+          1510,
+          "ぴゃ"
+        ],
+        [
+          1670,
+          "く"
+        ],
+        [
+          1762,
+          "え"
+        ],
+        [
+          1921,
+          "ん"
+        ],
+        [
+          2130,
+          null
+        ],
+        [
+          2425,
+          "で"
+        ],
+        [
+          2557,
+          "す"
+        ],
+        [
+          2690,
+          "ね"
+        ],
+        [
+          2990,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q007",
+      "at": 29.31,
+      "who": "Your turn",
+      "text": "Now check with the cashier."
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.tom",
+      "at": 0,
+      "alt": "Tom at his microphone."
+    },
+    {
+      "art": "breakfast.meal",
+      "at": 8.81,
+      "alt": "Two rice balls and one paper cup of green tea at the platform kiosk."
+    },
+    {
+      "art": "station.ellie",
+      "at": 11.36,
+      "alt": "Ellie faces the learner at her microphone."
+    },
+    {
+      "art": "breakfast.meal",
+      "at": 18.86,
+      "alt": "Two rice balls and one paper cup of green tea at the platform kiosk."
+    },
+    {
+      "art": "breakfast.kiosk",
+      "at": 21.41,
+      "alt": "The platform cashier waits beside the counter, a train at the platform behind him."
+    },
+    {
+      "art": "breakfast.meal",
+      "at": 27.01,
+      "alt": "Two rice balls and one paper cup of green tea at the platform kiosk."
+    },
+    {
+      "art": "breakfast.kiosk",
+      "at": 29.31,
+      "alt": "The platform cashier waits beside the counter, a train at the platform behind him."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "06-company-clear.mp3",
+      "duration": 36.01,
+      "audioRevision": "e32e62877297",
+      "at": [
+        0.16,
+        8.81,
+        11.58,
+        19.08,
+        21.85,
+        27.45,
+        30.21
+      ]
+    },
+    "practice": {
+      "file": "06-company-practice.mp3",
+      "duration": 38.14,
+      "audioRevision": "e5d0ca49e9c1",
+      "at": [
+        0.16,
+        8.81,
+        12.2,
+        19.7,
+        23.09,
+        28.69,
+        32.34
+      ]
+    },
+    "guided": {
+      "file": "06-company-guided.mp3",
+      "duration": 36.63,
+      "audioRevision": "949183da34cc",
+      "at": [
+        0.16,
+        8.81,
+        11.58,
+        19.08,
+        22.47,
+        28.07,
+        30.83
+      ],
+      "takes": [
+        "clear",
+        "practice",
+        "clear"
+      ]
+    }
+  }
+}
