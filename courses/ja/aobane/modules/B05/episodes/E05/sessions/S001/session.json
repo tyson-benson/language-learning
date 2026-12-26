@@ -1,0 +1,37 @@
+{
+  "id": "B05-E05-S001",
+  "kind": "sequence",
+  "title": "An invitation in another town",
+  "goal": "Work around a conflict and agree on a museum visit before closing.",
+  "topics": [
+    "invitations",
+    "weekdays",
+    "hours",
+    "softening",
+    "fillers"
+  ],
+  "way": "B05-5",
+  "audio": {
+    "id": "an-invitation-in-another-town",
+    "track": "core",
+    "title": "An invitation in another town",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/an-invitation-in-another-town/",
+    "invitation": "Which afternoon can you both make?",
+    "finish": "Find an opening on a different weekend.",
+    "cast": "Aki as a new companion and Ren as Tanaka",
+    "guidance": "Answer before the model exchange",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "plans.outside"
+  }
+}

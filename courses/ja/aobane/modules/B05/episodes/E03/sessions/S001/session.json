@@ -1,0 +1,36 @@
+{
+  "id": "B05-E03-S001",
+  "kind": "sequence",
+  "title": "An invitation for Emi",
+  "goal": "Invite Emi by voice message and listen for a definite answer.",
+  "topics": [
+    "invitations",
+    "softening",
+    "negatives",
+    "questions"
+  ],
+  "way": "B05-3",
+  "audio": {
+    "id": "an-invitation-for-emi",
+    "track": "core",
+    "title": "An invitation for Emi",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/an-invitation-for-emi/",
+    "invitation": "Did Emi agree to come?",
+    "finish": "Try another invitation.",
+    "cast": "Emi and Ren as Tanaka",
+    "guidance": "Follow Ellie and Tom’s cues",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "plans.closing"
+  }
+}

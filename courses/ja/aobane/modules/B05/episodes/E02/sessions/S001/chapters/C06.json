@@ -1,0 +1,1047 @@
+{
+  "id": "C06",
+  "topics": [
+    "beats",
+    "weekdays",
+    "hours"
+  ],
+  "way": "B05-2",
+  "title": "A friend checks the calendar",
+  "summary": "Share the date and check the evening start.",
+  "file": "06-company.mp3",
+  "duration": 54.88,
+  "audioRevision": "2eaef48bf07c",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "That was the twenty-fourth. Go back to the poster for the fourteenth. Here’s how to tell a friend who’s putting it in their calendar."
+    },
+    {
+      "id": "Q002",
+      "at": 7.24,
+      "who": "Ren",
+      "text": "ライブは十四日だよ。",
+      "reading": "Raibu wa jūyokka da yo.",
+      "model": "bell-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            420
+          ],
+          [
+            420,
+            610
+          ],
+          [
+            610,
+            1130
+          ],
+          [
+            1130,
+            1220
+          ],
+          [
+            1220,
+            1330
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            423
+          ],
+          [
+            423,
+            734
+          ],
+          [
+            809,
+            1345
+          ],
+          [
+            1345,
+            1431
+          ],
+          [
+            1431,
+            1570
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            430
+          ],
+          [
+            430,
+            685
+          ],
+          [
+            812,
+            1491
+          ],
+          [
+            1586,
+            1692
+          ],
+          [
+            1692,
+            1830
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "ら"
+        ],
+        [
+          186,
+          "い"
+        ],
+        [
+          292,
+          "ぶ"
+        ],
+        [
+          430,
+          "わ"
+        ],
+        [
+          685,
+          null
+        ],
+        [
+          812,
+          "じゅ"
+        ],
+        [
+          960,
+          "う"
+        ],
+        [
+          1077,
+          "よ"
+        ],
+        [
+          1183,
+          "っ"
+        ],
+        [
+          1300,
+          "か"
+        ],
+        [
+          1586,
+          "だ"
+        ],
+        [
+          1692,
+          "よ"
+        ],
+        [
+          1830,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 8.99,
+      "who": "Ren",
+      "text": "ライブは十四日だよ。",
+      "reading": "Raibu wa jūyokka da yo.",
+      "model": "bell-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            420
+          ],
+          [
+            420,
+            610
+          ],
+          [
+            610,
+            1130
+          ],
+          [
+            1130,
+            1220
+          ],
+          [
+            1220,
+            1330
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            423
+          ],
+          [
+            423,
+            734
+          ],
+          [
+            809,
+            1345
+          ],
+          [
+            1345,
+            1431
+          ],
+          [
+            1431,
+            1570
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            430
+          ],
+          [
+            430,
+            685
+          ],
+          [
+            812,
+            1491
+          ],
+          [
+            1586,
+            1692
+          ],
+          [
+            1692,
+            1830
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "ら"
+        ],
+        [
+          186,
+          "い"
+        ],
+        [
+          292,
+          "ぶ"
+        ],
+        [
+          430,
+          "わ"
+        ],
+        [
+          685,
+          null
+        ],
+        [
+          812,
+          "じゅ"
+        ],
+        [
+          960,
+          "う"
+        ],
+        [
+          1077,
+          "よ"
+        ],
+        [
+          1183,
+          "っ"
+        ],
+        [
+          1300,
+          "か"
+        ],
+        [
+          1586,
+          "だ"
+        ],
+        [
+          1692,
+          "よ"
+        ],
+        [
+          1830,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q004",
+      "at": 10.74,
+      "who": "Your turn",
+      "text": "Give a friend the date."
+    },
+    {
+      "id": "Q005",
+      "at": 17.24,
+      "who": "Ren",
+      "text": "ライブは十四日だよ。",
+      "reading": "Raibu wa jūyokka da yo.",
+      "model": "bell-friend",
+      "timings": {
+        "natural": [
+          [
+            80,
+            420
+          ],
+          [
+            420,
+            610
+          ],
+          [
+            610,
+            1130
+          ],
+          [
+            1130,
+            1220
+          ],
+          [
+            1220,
+            1330
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            423
+          ],
+          [
+            423,
+            734
+          ],
+          [
+            809,
+            1345
+          ],
+          [
+            1345,
+            1431
+          ],
+          [
+            1431,
+            1570
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            430
+          ],
+          [
+            430,
+            685
+          ],
+          [
+            812,
+            1491
+          ],
+          [
+            1586,
+            1692
+          ],
+          [
+            1692,
+            1830
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "ら"
+        ],
+        [
+          186,
+          "い"
+        ],
+        [
+          292,
+          "ぶ"
+        ],
+        [
+          430,
+          "わ"
+        ],
+        [
+          685,
+          null
+        ],
+        [
+          812,
+          "じゅ"
+        ],
+        [
+          960,
+          "う"
+        ],
+        [
+          1077,
+          "よ"
+        ],
+        [
+          1183,
+          "っ"
+        ],
+        [
+          1300,
+          "か"
+        ],
+        [
+          1586,
+          "だ"
+        ],
+        [
+          1692,
+          "よ"
+        ],
+        [
+          1830,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q006",
+      "at": 18.99,
+      "who": "Tom",
+      "text": "The little ending shares information. With someone you’ve just met who also likes the band, switch back to the polite version."
+    },
+    {
+      "id": "Q007",
+      "at": 25.97,
+      "who": "Your turn",
+      "text": "Tell a new fan when the gig is."
+    },
+    {
+      "id": "Q008",
+      "at": 32.47,
+      "who": "Ren",
+      "text": "ライブは十四日です。",
+      "reading": "Raibu wa jūyokka desu.",
+      "model": "bell-date",
+      "timings": {
+        "natural": [
+          [
+            80,
+            410
+          ],
+          [
+            410,
+            710
+          ],
+          [
+            770,
+            1250
+          ],
+          [
+            1250,
+            1540
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            447
+          ],
+          [
+            447,
+            696
+          ],
+          [
+            901,
+            1463
+          ],
+          [
+            1463,
+            1830
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            515
+          ],
+          [
+            515,
+            758
+          ],
+          [
+            971,
+            1943
+          ],
+          [
+            2105,
+            2490
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "ら"
+        ],
+        [
+          212,
+          "い"
+        ],
+        [
+          333,
+          "ぶ"
+        ],
+        [
+          515,
+          "わ"
+        ],
+        [
+          758,
+          null
+        ],
+        [
+          971,
+          "じゅ"
+        ],
+        [
+          1174,
+          "う"
+        ],
+        [
+          1315,
+          "よ"
+        ],
+        [
+          1538,
+          "っ"
+        ],
+        [
+          1751,
+          "か"
+        ],
+        [
+          1943,
+          null
+        ],
+        [
+          2105,
+          "で"
+        ],
+        [
+          2277,
+          "す"
+        ],
+        [
+          2490,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q009",
+      "at": 34.43,
+      "who": "Ellie",
+      "text": "One more detail. Haru asks what time it starts. Listen for the word that puts it in the second half of the day."
+    },
+    {
+      "id": "Q010",
+      "at": 41.32,
+      "who": "Haru",
+      "text": "何時からですか。",
+      "reading": "Nanji kara desu ka.",
+      "model": "bell-time",
+      "timings": {
+        "natural": [
+          [
+            80,
+            420
+          ],
+          [
+            420,
+            610
+          ],
+          [
+            610,
+            790
+          ],
+          [
+            790,
+            950
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            450
+          ],
+          [
+            450,
+            820
+          ],
+          [
+            820,
+            1016
+          ],
+          [
+            1016,
+            1180
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            519
+          ],
+          [
+            519,
+            910
+          ],
+          [
+            910,
+            1129
+          ],
+          [
+            1129,
+            1300
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "な"
+        ],
+        [
+          214,
+          "ん"
+        ],
+        [
+          348,
+          "じ"
+        ],
+        [
+          519,
+          "か"
+        ],
+        [
+          653,
+          "ら"
+        ],
+        [
+          910,
+          "で"
+        ],
+        [
+          1056,
+          "す"
+        ],
+        [
+          1129,
+          "か"
+        ],
+        [
+          1300,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q011",
+      "at": 42.69,
+      "who": "Ren",
+      "text": "午後七時半からです。",
+      "reading": "Gogo shichiji han kara desu.",
+      "model": "bell-half",
+      "timings": {
+        "natural": [
+          [
+            80,
+            420
+          ],
+          [
+            420,
+            730
+          ],
+          [
+            730,
+            960
+          ],
+          [
+            960,
+            1130
+          ],
+          [
+            1130,
+            1420
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            465
+          ],
+          [
+            621,
+            932
+          ],
+          [
+            932,
+            1192
+          ],
+          [
+            1192,
+            1369
+          ],
+          [
+            1369,
+            1660
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            462
+          ],
+          [
+            613,
+            1005
+          ],
+          [
+            1005,
+            1306
+          ],
+          [
+            1457,
+            1709
+          ],
+          [
+            1709,
+            1990
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "ご"
+        ],
+        [
+          271,
+          "ご"
+        ],
+        [
+          462,
+          null
+        ],
+        [
+          613,
+          "し"
+        ],
+        [
+          743,
+          "ち"
+        ],
+        [
+          824,
+          "じ"
+        ],
+        [
+          1005,
+          "は"
+        ],
+        [
+          1136,
+          "ん"
+        ],
+        [
+          1306,
+          null
+        ],
+        [
+          1457,
+          "か"
+        ],
+        [
+          1578,
+          "ら"
+        ],
+        [
+          1709,
+          "で"
+        ],
+        [
+          1819,
+          "す"
+        ],
+        [
+          1990,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q012",
+      "at": 44.53,
+      "who": "Tom",
+      "text": "Two matching beats at the start give you P M. Half past seven in the evening. The last word tells us that’s when the show begins."
+    },
+    {
+      "id": "Q013",
+      "at": 52.86,
+      "who": "Ren",
+      "text": "午後七時半からです。",
+      "reading": "Gogo shichiji han kara desu.",
+      "model": "bell-half",
+      "timings": {
+        "natural": [
+          [
+            80,
+            420
+          ],
+          [
+            420,
+            730
+          ],
+          [
+            730,
+            960
+          ],
+          [
+            960,
+            1130
+          ],
+          [
+            1130,
+            1420
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            465
+          ],
+          [
+            621,
+            932
+          ],
+          [
+            932,
+            1192
+          ],
+          [
+            1192,
+            1369
+          ],
+          [
+            1369,
+            1660
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            462
+          ],
+          [
+            613,
+            1005
+          ],
+          [
+            1005,
+            1306
+          ],
+          [
+            1457,
+            1709
+          ],
+          [
+            1709,
+            1990
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "ご"
+        ],
+        [
+          271,
+          "ご"
+        ],
+        [
+          462,
+          null
+        ],
+        [
+          613,
+          "し"
+        ],
+        [
+          743,
+          "ち"
+        ],
+        [
+          824,
+          "じ"
+        ],
+        [
+          1005,
+          "は"
+        ],
+        [
+          1136,
+          "ん"
+        ],
+        [
+          1306,
+          null
+        ],
+        [
+          1457,
+          "か"
+        ],
+        [
+          1578,
+          "ら"
+        ],
+        [
+          1709,
+          "で"
+        ],
+        [
+          1819,
+          "す"
+        ],
+        [
+          1990,
+          null
+        ]
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "art": "station.studio",
+      "at": 0,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "plans.poster",
+      "at": 7.24,
+      "alt": "チェリーベル ライブ. 14日（金） 午後7時半. Two gold bells below cherry blossoms."
+    },
+    {
+      "art": "station.studio",
+      "at": 18.99,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "plans.poster",
+      "at": 25.97,
+      "alt": "チェリーベル ライブ. 14日（金） 午後7時半. Two gold bells below cherry blossoms."
+    },
+    {
+      "art": "station.studio",
+      "at": 34.43,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "plans.poster",
+      "at": 41.32,
+      "alt": "チェリーベル ライブ. 14日（金） 午後7時半. Two gold bells below cherry blossoms."
+    },
+    {
+      "art": "station.studio",
+      "at": 44.53,
+      "alt": "Ellie and Tom at their studio microphones."
+    },
+    {
+      "art": "plans.poster",
+      "at": 52.86,
+      "alt": "チェリーベル ライブ. 14日（金） 午後7時半. Two gold bells below cherry blossoms."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "06-company-clear.mp3",
+      "duration": 58.0,
+      "audioRevision": "816b5b02b03f",
+      "at": [
+        0.16,
+        7.24,
+        9.43,
+        11.62,
+        18.12,
+        20.31,
+        27.29,
+        33.79,
+        36.24,
+        43.13,
+        44.93,
+        47.21,
+        55.54
+      ]
+    },
+    "practice": {
+      "file": "06-company-practice.mp3",
+      "duration": 60.92,
+      "audioRevision": "c0e3bdeb06da",
+      "at": [
+        0.16,
+        7.24,
+        9.79,
+        12.34,
+        18.84,
+        21.39,
+        28.37,
+        34.87,
+        38.08,
+        44.97,
+        46.99,
+        49.7,
+        58.03
+      ]
+    },
+    "guided": {
+      "file": "06-company-guided.mp3",
+      "duration": 57.42,
+      "audioRevision": "e70ed6620982",
+      "at": [
+        0.16,
+        7.24,
+        9.43,
+        11.98,
+        18.48,
+        20.23,
+        27.21,
+        33.71,
+        35.67,
+        42.56,
+        44.36,
+        47.07,
+        55.4
+      ],
+      "takes": [
+        "clear",
+        "practice",
+        "natural",
+        "natural",
+        "clear",
+        "practice",
+        "natural"
+      ]
+    }
+  }
+}

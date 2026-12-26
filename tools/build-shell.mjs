@@ -109,6 +109,10 @@ const cast = await save('cast', await classic('Cast',modules.get('cast.js'),{
 const tools = await save('tools', await classic('Tools',modules.get('tools.js')),24000)
 const dictionary = await save('dictionary', await classic('Dictionary',modules.get('dictionary.js')),14000)
 const insights = await save('insights', await classic('Insights',modules.get('insights.js')),12000)
+// Keep the authored prompts independent of Angular. Adding a lesson only
+// invalidates this part of the report, including in the offline shell.
+const skills = await build({...options, entryPoints:['dist/shell/insights/milestones.js'],format:'iife',globalName:'LearningMilestones'})
+const milestones = await save('milestones',skills.outputFiles[0].contents,8500)
 const learner = await save('learner', await classic('Learner',modules.get('learner.js')),19000)
 // The course verifier has no Angular dependencies and stays out of profile editing.
 const verifier = await build({...options, entryPoints:['dist/shell/learner/verification.js'],format:'iife',globalName:'LearningVerification'})
@@ -124,7 +128,7 @@ if (offline) {
   const serviceWorker = await build({...options, entryPoints:['dist/shell/travel/worker.js'],format:'iife'})
   downloads.worker = await save('travel-worker',serviceWorker.outputFiles[0].contents,5000)
 }
-const attributes = Object.entries({dashboard, player, guide, study, practice, shelf, reader, learner, cast, tools, insights, dictionary, verification, revision, ...identity, ...downloads})
+const attributes = Object.entries({dashboard, player, guide, study, practice, shelf, reader, learner, cast, tools, insights, milestones, dictionary, verification, revision, ...identity, ...downloads})
   .map(([name,value])=>`data-${name}="${value}"`).join(' ')
 let site = html.replace(marker, `<script id="learning-shell" src="${bridge}" ${attributes} defer></script>`)
 if (journal) {

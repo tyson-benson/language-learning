@@ -1,0 +1,36 @@
+{
+  "id": "B05-E01-S001",
+  "kind": "sequence",
+  "title": "After the morning show",
+  "goal": "Compare Haru’s weekday with your own morning and say what changes on Sunday.",
+  "topics": [
+    "routines",
+    "weekdays",
+    "hours",
+    "negatives"
+  ],
+  "way": "B05-1",
+  "audio": {
+    "id": "after-the-morning-show",
+    "track": "core",
+    "title": "After the morning show",
+    "subtitle": "Japanese with Ellie & Tom",
+    "path": "lessons/after-the-morning-show/",
+    "invitation": "Whose alarm rings first on weekdays?",
+    "finish": "Try a different morning.",
+    "cast": "Haru and Ren as Tanaka",
+    "guidance": "Follow Ellie and Tom’s cues",
+    "replay": "C08",
+    "chapterIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "cover": "plans.haru"
+  }
+}

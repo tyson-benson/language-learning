@@ -2,10 +2,12 @@ import {Component, computed, input, output, signal, type ApplicationRef} from '@
 import type {StudyEvidence} from '../evidence.ts'
 import type {Studio} from '../studio.ts'
 import {attachFeature} from '../shared/feature.ts'
-import {studyMilestones} from './milestones.ts'
 import {relatedGoal} from './references.ts'
 import type {studyTotals} from './totals.ts'
 import type {studyInsights, Period} from './model.ts'
+
+// The bridge loads the course's growing list of skills alongside this view.
+declare const LearningMilestones: typeof import('./milestones.ts')
 
 @Component({
   selector: 'studio-insights',
@@ -63,7 +65,7 @@ export class InsightsComponent {
   readonly milestones = computed(() => {
     const report = this.result(), source = this.source()
     if (!report || !source) return []
-    return studyMilestones(source.baseline, this.sessions(), report.independent, report.finished)
+    return LearningMilestones.studyMilestones(source.baseline, this.sessions(), report.independent, report.finished)
       .map(row => ({...row, goal:relatedGoal(row)}))
   })
   readonly due = computed(() => this.studio().reviews.summary(this.now).due)

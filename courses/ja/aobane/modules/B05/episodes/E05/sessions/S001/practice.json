@@ -1,0 +1,299 @@
+{
+  "lines": [
+    {
+      "clip": "visit-ask",
+      "speaker": "aki",
+      "ja": "いつ博物館に行きますか。",
+      "reading": "いつはくぶつかんにいきますか。",
+      "roman": "Itsu hakubutsukan ni ikimasu ka.",
+      "en": "When shall we go to the museum?"
+    },
+    {
+      "clip": "visit-sat",
+      "speaker": "ren",
+      "ja": "土曜日の午後はどうですか。",
+      "reading": "どようびのごごはどうですか。",
+      "roman": "Doyōbi no gogo wa dō desu ka.",
+      "en": "How about Saturday afternoon?"
+    },
+    {
+      "clip": "visit-no",
+      "speaker": "aki",
+      "ja": "すみません、土曜日はちょっと…。",
+      "reading": "すみません、どようびはちょっと…。",
+      "roman": "Sumimasen, doyōbi wa chotto…",
+      "en": "Sorry, Saturday’s a bit difficult…"
+    },
+    {
+      "clip": "visit-sun",
+      "speaker": "aki",
+      "ja": "日曜日なら空いています。",
+      "reading": "にちようびならあいています。",
+      "roman": "Nichiyōbi nara aite imasu.",
+      "en": "I’m free on Sunday."
+    },
+    {
+      "clip": "visit-agree",
+      "speaker": "ren",
+      "ja": "では、日曜日の午後にしましょう。",
+      "reading": "では、にちようびのごごにしましょう。",
+      "roman": "Dewa, nichiyōbi no gogo ni shimashō.",
+      "en": "Let’s make it Sunday afternoon, then."
+    },
+    {
+      "clip": "visit-two",
+      "speaker": "aki",
+      "ja": "二時はどうですか。",
+      "reading": "にじはどうですか。",
+      "roman": "Niji wa dō desu ka.",
+      "en": "How about two?"
+    },
+    {
+      "clip": "visit-ok",
+      "speaker": "ren",
+      "ja": "はい、日曜日の午後二時ですね。",
+      "reading": "はい、にちようびのごごにじですね。",
+      "roman": "Hai, nichiyōbi no gogo niji desu ne.",
+      "en": "Yes, Sunday at two in the afternoon, right?"
+    },
+    {
+      "clip": "visit-door",
+      "speaker": "ren",
+      "ja": "博物館の入り口で会いましょう。",
+      "reading": "はくぶつかんのいりぐちであいましょう。",
+      "roman": "Hakubutsukan no iriguchi de aimashō.",
+      "en": "Let’s meet at the museum entrance."
+    },
+    {
+      "clip": "visit-friend",
+      "speaker": "ren",
+      "ja": "じゃあ、日曜の午後にしよう。",
+      "reading": "じゃあ、にちようのごごにしよう。",
+      "roman": "Jā, nichiyō no gogo ni shiyō.",
+      "en": "Let’s make it Sunday afternoon, then."
+    },
+    {
+      "clip": "visit-late",
+      "speaker": "aki",
+      "ja": "四時はどうですか。",
+      "reading": "よじはどうですか。",
+      "roman": "Yoji wa dō desu ka.",
+      "en": "How about four?"
+    },
+    {
+      "clip": "visit-close",
+      "speaker": "ren",
+      "ja": "四時に閉まります。二時はどうですか。",
+      "reading": "よじにしまります。にじはどうですか。",
+      "roman": "Yoji ni shimarimasu. Niji wa dō desu ka.",
+      "en": "It closes at four. How about two?"
+    }
+  ],
+  "stamp": "Museum visit",
+  "finishTitle": "A plan that works",
+  "finishTopics": [
+    "weekdays",
+    "hours",
+    "softening",
+    "invitations"
+  ],
+  "ending": "The museum visit is settled for Sunday at two, at the entrance. Back at the gig, Emi has another invitation. This one involves a snowboard.",
+  "steps": [
+    {
+      "id": "A001",
+      "title": "A different opening time",
+      "prompt": "Another museum has different Saturday hours. Which entry time lets you spend at least an hour inside on Saturday?",
+      "slip": [
+        "土",
+        "13時〜16時",
+        "日",
+        "10時〜16時"
+      ],
+      "options": [
+        "Noon",
+        "Half past three",
+        "Two"
+      ],
+      "answer": 2,
+      "hints": [
+        "The notice uses the 24-hour clock. Is 13時 before or after noon?",
+        "Count the minutes between your arrival and the closing time.",
+        ""
+      ],
+      "feedback": "On Saturday the museum is open from 13時 to 16時, or 1 pm to 4 pm. Arrive at two for a full hour or more. At half past three you have only thirty minutes left.",
+      "way": "B05-5"
+    },
+    {
+      "id": "A002",
+      "title": "A message from a new visitor",
+      "prompt": "You’re free Saturday afternoon and Sunday morning. The museum opens from ten to four on Sunday. Read your partner’s note. When can you both spend an hour inside?",
+      "slip": [
+        "土曜",
+        "ちょっと…",
+        "日曜",
+        "午前なら"
+      ],
+      "options": [
+        "Saturday at two",
+        "Sunday at eleven",
+        "Sunday at two"
+      ],
+      "answer": 1,
+      "hints": [
+        "Read the whole Saturday reply. Does it sound like a yes?",
+        "",
+        "Your partner is free in the morning. Which part of Sunday can you do?"
+      ],
+      "feedback": "The new visitor hesitates about Saturday. For 日曜, or Sunday, 午前なら means “if it’s in the morning”. Eleven is after the ten o’clock opening and leaves a full hour before noon.",
+      "way": "B05-5"
+    },
+    {
+      "id": "A003",
+      "title": "An opening at the weekend",
+      "prompt": "Back in the original rehearsal, you’re free both afternoons. Listen to your new companion. What should you suggest next?",
+      "clips": [
+        "visit-no",
+        "visit-sun"
+      ],
+      "options": [
+        "Sunday afternoon",
+        "Saturday afternoon",
+        "Sunday morning"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "The speaker mentions Saturday first. Listen to what follows the pause.",
+        "That day is possible, but check which part of the day you can do."
+      ],
+      "feedback": "土曜日はちょっと… steers you away from Saturday. 日曜日なら空いています offers Sunday. Your own free time begins after noon.",
+      "way": "B05-5"
+    },
+    {
+      "id": "A004",
+      "title": "Too close to closing",
+      "prompt": "Another message arrives. This museum closes at four. What should you do with the time your partner suggests?",
+      "clips": [
+        "visit-late"
+      ],
+      "options": [
+        "Confirm it and meet outside.",
+        "Suggest two so you have time inside.",
+        "Tell them the museum is closed all day."
+      ],
+      "answer": 1,
+      "hints": [
+        "Would you have any time left for a visit?",
+        "",
+        "The doors open earlier. Listen for the hour they want to meet."
+      ],
+      "feedback": "四時 sounds like よじ. Meeting at closing time leaves no time for the visit. Two still works on the original calendar.",
+      "way": "B05-5"
+    },
+    {
+      "id": "A005",
+      "title": "Compare the calendars",
+      "role": "Visitor",
+      "clips": [
+        "visit-ask",
+        "visit-no"
+      ],
+      "prompts": [
+        "You have both weekend afternoons free. Start by offering the earlier one politely.",
+        "Listen to the response. Acknowledge the difficulty and suggest the other afternoon as your plan."
+      ],
+      "models": [
+        "visit-sat",
+        "visit-agree"
+      ],
+      "feedback": "Could your partner tell you’d moved on from Saturday? Try 土曜日の午後はどうですか, then では、日曜日の午後にしましょう.",
+      "way": "B05-5",
+      "alternate": {
+        "clips": [
+          "visit-sun",
+          "visit-late"
+        ],
+        "prompts": [
+          "Agree on the afternoon your companion is free.",
+          "The museum shuts at four. If that makes the proposed time impossible, explain why and offer two instead."
+        ],
+        "models": [
+          "visit-agree",
+          "visit-close"
+        ],
+        "feedback": "Did you hear 四時 and explain 四時に閉まります before offering 二時?",
+        "way": "B05-5"
+      }
+    },
+    {
+      "id": "A006",
+      "title": "Where should I wait?",
+      "role": "Visitor",
+      "clips": [
+        "visit-two",
+        "visit-ok"
+      ],
+      "prompts": [
+        "Your companion is free on Sunday afternoon. Listen for the hour and check the day, part of the day and time.",
+        "Hear the plan once more. Add a precise meeting point at the museum entrance."
+      ],
+      "models": [
+        "visit-ok",
+        "visit-door"
+      ],
+      "feedback": "Did you confirm 日曜日の午後二時 and use 博物館の入り口で to name the meeting point?",
+      "way": "B05-5"
+    },
+    {
+      "id": "A007",
+      "title": "Same day, different company",
+      "role": "Visitor",
+      "clips": [
+        "visit-agree",
+        "visit-friend"
+      ],
+      "prompts": [
+        "You’re making the same plan with an old friend. Say it casually.",
+        "A visitor you’ve just met joins you. Confirm the day and afternoon politely."
+      ],
+      "models": [
+        "visit-friend",
+        "visit-agree"
+      ],
+      "feedback": "Listen for the shift from じゃあ to では and しよう to しましょう. Both plans are for Sunday afternoon.",
+      "way": "B05-5"
+    },
+    {
+      "id": "A008",
+      "title": "Start a new plan",
+      "prompt": "Ask when to visit the museum. Then as the other person, offer Saturday afternoon.",
+      "models": [
+        "visit-ask",
+        "visit-sat"
+      ],
+      "feedback": "Start with いつ for the open question. Did you connect the day and afternoon with の in your reply?",
+      "way": "B05-5"
+    },
+    {
+      "id": "A009",
+      "title": "A last-minute suggestion",
+      "prompt": "Your new partner wants to meet at four. Explain that the museum closes then and propose two.",
+      "models": [
+        "visit-close"
+      ],
+      "feedback": "Could your partner hear よじ for closing and にじ for your alternative? Try 閉まります for “it closes”.",
+      "way": "B05-5"
+    },
+    {
+      "id": "A010",
+      "title": "One final message",
+      "prompt": "Give the complete arrangement without your notes. Confirm the agreed day and time, then name the meeting point.",
+      "models": [
+        "visit-ok",
+        "visit-door"
+      ],
+      "feedback": "Check all four details. Sunday, afternoon, two o’clock and the museum entrance. Give the time a confirming ですね and put で after 入り口.",
+      "way": "B05-5"
+    }
+  ]
+}

@@ -1,0 +1,284 @@
+{
+  "lines": [
+    {
+      "clip": "air-week",
+      "speaker": "haru",
+      "ja": "平日は五時に起きます。",
+      "reading": "へいじつはごじにおきます。",
+      "roman": "Heijitsu wa goji ni okimasu.",
+      "en": "On weekdays I get up at five."
+    },
+    {
+      "clip": "air-name",
+      "speaker": "ren",
+      "ja": "あ、はるさん！",
+      "reading": "あ、はるさん！",
+      "roman": "A, Haru-san!",
+      "en": "Oh, Haru!"
+    },
+    {
+      "clip": "air-ask",
+      "speaker": "haru",
+      "ja": "田中さん、朝は何時に起きますか。",
+      "reading": "たなかさん、あさはなんじにおきますか。",
+      "roman": "Tanaka-san, asa wa nanji ni okimasu ka.",
+      "en": "Tanaka, what time do you get up in the morning?"
+    },
+    {
+      "clip": "air-seven",
+      "speaker": "ren",
+      "ja": "朝は七時に起きます。",
+      "reading": "あさはしちじにおきます。",
+      "roman": "Asa wa shichiji ni okimasu.",
+      "en": "I get up at seven in the morning."
+    },
+    {
+      "clip": "air-sunday",
+      "speaker": "haru",
+      "ja": "日曜日もですか。",
+      "reading": "にちようびもですか。",
+      "roman": "Nichiyōbi mo desu ka.",
+      "en": "On Sundays too?"
+    },
+    {
+      "clip": "air-no",
+      "speaker": "ren",
+      "ja": "日曜日は七時に起きません。",
+      "reading": "にちようびはしちじにおきません。",
+      "roman": "Nichiyōbi wa shichiji ni okimasen.",
+      "en": "On Sundays I don’t get up at seven."
+    },
+    {
+      "clip": "air-eight",
+      "speaker": "ren",
+      "ja": "八時に起きます。",
+      "reading": "はちじにおきます。",
+      "roman": "Hachiji ni okimasu.",
+      "en": "I get up at eight."
+    },
+    {
+      "clip": "air-friend",
+      "speaker": "ren",
+      "ja": "朝は七時に起きるよ。",
+      "reading": "あさはしちじにおきるよ。",
+      "roman": "Asa wa shichiji ni okiru yo.",
+      "en": "I get up at seven in the morning, you know."
+    },
+    {
+      "clip": "air-same",
+      "speaker": "ren",
+      "ja": "はい、日曜日も七時です。",
+      "reading": "はい、にちようびもしちじです。",
+      "roman": "Hai, nichiyōbi mo shichiji desu.",
+      "en": "Yes, seven on Sundays too."
+    }
+  ],
+  "stamp": "Morning show",
+  "finishTitle": "Two morning routines",
+  "finishTopics": [
+    "routines",
+    "weekdays",
+    "hours",
+    "negatives"
+  ],
+  "ending": "At seven on weekdays Haru is already on air. That’s when Tanaka gets up. On Sunday Tanaka can sleep until eight. Haru points to a gig poster on the café wall.",
+  "steps": [
+    {
+      "id": "A001",
+      "title": "Catch a live show",
+      "prompt": "Here’s Haru’s morning schedule. 休み means the show is off. It’s Saturday. When is your next chance to listen live?",
+      "slip": [
+        "平日",
+        "7時〜9時",
+        "土・日",
+        "休み"
+      ],
+      "options": [
+        "Sunday at seven",
+        "Monday at seven",
+        "Monday at nine"
+      ],
+      "answer": 1,
+      "hints": [
+        "Check whether 日 is in the row marked 休み.",
+        "",
+        "That’s the end of the show. Which time comes first?"
+      ],
+      "feedback": "土 and 日 are Saturday and Sunday. The next 平日, or weekday, is Monday. Tune in at seven for the start.",
+      "way": "B05-1"
+    },
+    {
+      "id": "A002",
+      "title": "A second shift",
+      "prompt": "Haru runs a special evening programme too. Look for 金 in this list of finish times. Which finish time might affect a Friday dinner plan?",
+      "slip": [
+        "平日",
+        "午前9時",
+        "金",
+        "午後6時半"
+      ],
+      "options": [
+        "Half past six in the evening",
+        "Half past six in the morning",
+        "Nine in the morning"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "Look closely at the second character in 午後.",
+        "That’s the morning show. Find the extra shift on 金."
+      ],
+      "feedback": "金 stands for Friday. 午前 is before noon and 午後 is after noon. 午後六時半 means 6.30 pm.",
+      "way": "B05-1"
+    },
+    {
+      "id": "A003",
+      "title": "Before the microphone",
+      "prompt": "Haru’s weekday show starts at seven. Listen to the replay. How long is he up before the show starts?",
+      "clips": [
+        "air-week"
+      ],
+      "options": [
+        "One hour",
+        "Seven hours",
+        "Two hours"
+      ],
+      "answer": 2,
+      "hints": [
+        "Listen for the hour before に. Is it ろくじ or ごじ?",
+        "Seven is the start of the broadcast. Listen for the time he gets up.",
+        ""
+      ],
+      "feedback": "Haru says 五時に起きます. He gets up at five, two hours before the first live segment.",
+      "way": "B05-1"
+    },
+    {
+      "id": "A004",
+      "title": "Breakfast on Sunday",
+      "prompt": "Tanaka is choosing a Sunday alarm. Listen right to the end. Which one should you set?",
+      "clips": [
+        "air-sunday",
+        "air-no",
+        "air-eight"
+      ],
+      "options": [
+        "Eight",
+        "Seven",
+        "Five"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "Wait for the end of 起きません. What time comes next?",
+        "That’s Haru’s weekday alarm. Who is answering the Sunday question?"
+      ],
+      "feedback": "七時に起きません rules out seven. Tanaka follows it with 八時に起きます, so set the alarm for eight.",
+      "way": "B05-1"
+    },
+    {
+      "id": "A005",
+      "title": "A quick interview",
+      "role": "Tanaka",
+      "clips": [
+        "air-ask",
+        "air-sunday"
+      ],
+      "prompts": [
+        "Answer Haru politely. You usually get up at seven in the morning.",
+        "Sunday is different. Tell Haru you don’t get up at seven on Sundays."
+      ],
+      "models": [
+        "air-seven",
+        "air-no"
+      ],
+      "feedback": "Could Haru hear 七時に both times? Keep 起きます for your usual routine. Use 起きません for the Sunday exception.",
+      "way": "B05-1",
+      "alternate": {
+        "clips": [
+          "air-ask",
+          "air-sunday"
+        ],
+        "prompts": [
+          "Play someone else on the show. Give the same usual wake-up time of seven.",
+          "This caller gets up at seven every day. Confirm that Sunday is the same."
+        ],
+        "models": [
+          "air-seven",
+          "air-same"
+        ],
+        "feedback": "Did you keep も in 日曜日も? A short はい and 七時です confirm the same time.",
+        "way": "B05-1"
+      }
+    },
+    {
+      "id": "A006",
+      "title": "A second guest",
+      "role": "Radio producer",
+      "clips": [
+        "air-name",
+        "air-seven"
+      ],
+      "prompts": [
+        "You’re Haru. Tanaka recognises you. Ask Tanaka what time they get up in the morning.",
+        "Check whether that goes for Sunday too. Keep your question short."
+      ],
+      "models": [
+        "air-ask",
+        "air-sunday"
+      ],
+      "feedback": "Did you use 何時に to ask for the hour? The follow-up 日曜日もですか asks whether the same time applies.",
+      "way": "B05-1"
+    },
+    {
+      "id": "A007",
+      "title": "Who needs the time?",
+      "role": "Tanaka",
+      "clips": [
+        "air-seven",
+        "air-friend"
+      ],
+      "prompts": [
+        "A housemate is planning breakfast. Retell your seven o’clock routine casually.",
+        "Haru asks for the same information during an interview. Switch back to a polite answer."
+      ],
+      "models": [
+        "air-friend",
+        "air-seven"
+      ],
+      "feedback": "Did you keep 七時に and change 起きるよ to 起きます? よ helps your housemate make a plan.",
+      "way": "B05-1"
+    },
+    {
+      "id": "A008",
+      "title": "Haru’s weekday alarm",
+      "prompt": "Give Haru’s line in the first person. You get up at five on weekdays.",
+      "models": [
+        "air-week"
+      ],
+      "feedback": "Begin with 平日は. Did you put に after 五時 and finish with 起きます?",
+      "way": "B05-1"
+    },
+    {
+      "id": "A009",
+      "title": "Usual mornings",
+      "prompt": "Tell an interviewer politely that you get up at seven in the morning. Then say it to your housemate.",
+      "models": [
+        "air-seven",
+        "air-friend"
+      ],
+      "feedback": "Give しちじ its three beats. Keep 朝は and 七時に while the ending changes from 起きます to 起きるよ.",
+      "way": "B05-1"
+    },
+    {
+      "id": "A010",
+      "title": "Sleep in",
+      "prompt": "Correct the Sunday alarm in two polite sentences. You don’t get up at seven. You get up at eight.",
+      "models": [
+        "air-no",
+        "air-eight"
+      ],
+      "feedback": "Did you give 日曜日は first and change 起きません to 起きます as you moved from 七時 to 八時?",
+      "way": "B05-1"
+    }
+  ]
+}

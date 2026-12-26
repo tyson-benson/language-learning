@@ -1,0 +1,17 @@
+[
+  {
+    "id": "R001",
+    "prompt": "Invite someone you’ve recently met to go along with you.",
+    "line": 2
+  },
+  {
+    "id": "R002",
+    "prompt": "Say the idea sounds good and accept the invitation to go together.",
+    "line": 3
+  },
+  {
+    "id": "R003",
+    "prompt": "Decline Friday gently. Hesitate, name the day and let the reply trail off.",
+    "line": 8
+  }
+]

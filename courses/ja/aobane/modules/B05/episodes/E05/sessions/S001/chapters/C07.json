@@ -1,0 +1,1121 @@
+{
+  "id": "C07",
+  "topics": [
+    "hours",
+    "softening",
+    "fillers"
+  ],
+  "way": "B05-5",
+  "title": "One last call",
+  "summary": "Make a plan and handle a late counteroffer.",
+  "file": "07-turn.mp3",
+  "duration": 77.51,
+  "audioRevision": "b789b766dee7",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Tom",
+      "text": "Try the whole call with the late suggestion this time. Keep the closing time in mind. No help from us until you’ve made your plan."
+    },
+    {
+      "id": "Q002",
+      "at": 7.71,
+      "who": "Aki",
+      "text": "いつ博物館に行きますか。",
+      "reading": "Itsu hakubutsukan ni ikimasu ka.",
+      "model": "visit-ask",
+      "timings": {
+        "natural": [
+          [
+            80,
+            600
+          ],
+          [
+            600,
+            1370
+          ],
+          [
+            1370,
+            1490
+          ],
+          [
+            1490,
+            1890
+          ],
+          [
+            1890,
+            2170
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            681
+          ],
+          [
+            757,
+            1467
+          ],
+          [
+            1467,
+            1642
+          ],
+          [
+            1642,
+            2265
+          ],
+          [
+            2265,
+            2560
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            608
+          ],
+          [
+            1034,
+            2039
+          ],
+          [
+            2039,
+            2455
+          ],
+          [
+            2678,
+            3206
+          ],
+          [
+            3206,
+            3500
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "い"
+        ],
+        [
+          232,
+          "つ"
+        ],
+        [
+          608,
+          null
+        ],
+        [
+          1034,
+          "は"
+        ],
+        [
+          1227,
+          "く"
+        ],
+        [
+          1328,
+          "ぶ"
+        ],
+        [
+          1440,
+          "つ"
+        ],
+        [
+          1592,
+          "か"
+        ],
+        [
+          1815,
+          "ん"
+        ],
+        [
+          2039,
+          "に"
+        ],
+        [
+          2455,
+          null
+        ],
+        [
+          2678,
+          "い"
+        ],
+        [
+          2800,
+          "き"
+        ],
+        [
+          2911,
+          "ま"
+        ],
+        [
+          3033,
+          "す"
+        ],
+        [
+          3206,
+          "か"
+        ],
+        [
+          3500,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q003",
+      "at": 10.3,
+      "who": "Your turn",
+      "text": "Make the first suggestion."
+    },
+    {
+      "id": "Q004",
+      "at": 19.3,
+      "who": "Aki",
+      "text": "すみません、土曜日はちょっと…。",
+      "reading": "Sumimasen, doyōbi wa chotto…",
+      "model": "visit-no",
+      "timings": {
+        "natural": [
+          [
+            80,
+            1120
+          ],
+          [
+            1250,
+            1850
+          ],
+          [
+            1850,
+            1970
+          ],
+          [
+            1970,
+            2780
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            1253
+          ],
+          [
+            1466,
+            1988
+          ],
+          [
+            1988,
+            2521
+          ],
+          [
+            2521,
+            3350
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            1334
+          ],
+          [
+            1537,
+            2107
+          ],
+          [
+            2107,
+            2664
+          ],
+          [
+            2664,
+            3640
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "す"
+        ],
+        [
+          333,
+          "み"
+        ],
+        [
+          498,
+          "ま"
+        ],
+        [
+          625,
+          "せ"
+        ],
+        [
+          853,
+          "ん"
+        ],
+        [
+          1334,
+          null
+        ],
+        [
+          1537,
+          "ど"
+        ],
+        [
+          1626,
+          "よ"
+        ],
+        [
+          1765,
+          "う"
+        ],
+        [
+          1892,
+          "び"
+        ],
+        [
+          2107,
+          "わ"
+        ],
+        [
+          2664,
+          "ちょ"
+        ],
+        [
+          2969,
+          "っ"
+        ],
+        [
+          3171,
+          "と"
+        ],
+        [
+          3640,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q005",
+      "at": 22.5,
+      "who": "Aki",
+      "text": "日曜日なら空いています。",
+      "reading": "Nichiyōbi nara aite imasu.",
+      "model": "visit-sun",
+      "timings": {
+        "natural": [
+          [
+            80,
+            630
+          ],
+          [
+            630,
+            880
+          ],
+          [
+            1000,
+            1660
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            711
+          ],
+          [
+            711,
+            1015
+          ],
+          [
+            1179,
+            1940
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            820
+          ],
+          [
+            820,
+            1171
+          ],
+          [
+            1272,
+            2150
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "に"
+        ],
+        [
+          243,
+          "ち"
+        ],
+        [
+          394,
+          "よ"
+        ],
+        [
+          519,
+          "う"
+        ],
+        [
+          670,
+          "び"
+        ],
+        [
+          820,
+          "な"
+        ],
+        [
+          958,
+          "ら"
+        ],
+        [
+          1171,
+          null
+        ],
+        [
+          1272,
+          "あ"
+        ],
+        [
+          1372,
+          "い"
+        ],
+        [
+          1510,
+          "て"
+        ],
+        [
+          1636,
+          "い"
+        ],
+        [
+          1799,
+          "ま"
+        ],
+        [
+          1912,
+          "す"
+        ],
+        [
+          2150,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q006",
+      "at": 24.58,
+      "who": "Your turn",
+      "text": "Choose another afternoon."
+    },
+    {
+      "id": "Q007",
+      "at": 33.58,
+      "who": "Aki",
+      "text": "四時はどうですか。",
+      "reading": "Yoji wa dō desu ka.",
+      "model": "visit-late",
+      "timings": {
+        "natural": [
+          [
+            80,
+            400
+          ],
+          [
+            400,
+            730
+          ],
+          [
+            730,
+            930
+          ],
+          [
+            930,
+            1150
+          ],
+          [
+            1150,
+            1360
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            460
+          ],
+          [
+            460,
+            877
+          ],
+          [
+            877,
+            1079
+          ],
+          [
+            1079,
+            1352
+          ],
+          [
+            1352,
+            1590
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            484
+          ],
+          [
+            484,
+            914
+          ],
+          [
+            914,
+            1116
+          ],
+          [
+            1116,
+            1395
+          ],
+          [
+            1395,
+            1660
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "よ"
+        ],
+        [
+          270,
+          "じ"
+        ],
+        [
+          484,
+          "わ"
+        ],
+        [
+          914,
+          "ど"
+        ],
+        [
+          1003,
+          "う"
+        ],
+        [
+          1116,
+          "で"
+        ],
+        [
+          1230,
+          "す"
+        ],
+        [
+          1395,
+          "か"
+        ],
+        [
+          1660,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q008",
+      "at": 35.36,
+      "who": "Your turn",
+      "text": "Explain the problem and offer a better time."
+    },
+    {
+      "id": "Q009",
+      "at": 44.36,
+      "who": "Aki",
+      "text": "二時はどうですか。",
+      "reading": "Niji wa dō desu ka.",
+      "model": "visit-two",
+      "timings": {
+        "natural": [
+          [
+            80,
+            360
+          ],
+          [
+            360,
+            700
+          ],
+          [
+            700,
+            850
+          ],
+          [
+            850,
+            1060
+          ],
+          [
+            1060,
+            1300
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            437
+          ],
+          [
+            437,
+            817
+          ],
+          [
+            817,
+            1035
+          ],
+          [
+            1035,
+            1265
+          ],
+          [
+            1265,
+            1530
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            469
+          ],
+          [
+            469,
+            897
+          ],
+          [
+            897,
+            1098
+          ],
+          [
+            1098,
+            1361
+          ],
+          [
+            1361,
+            1600
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "に"
+        ],
+        [
+          256,
+          "じ"
+        ],
+        [
+          469,
+          "わ"
+        ],
+        [
+          897,
+          "ど"
+        ],
+        [
+          997,
+          "う"
+        ],
+        [
+          1098,
+          "で"
+        ],
+        [
+          1236,
+          "す"
+        ],
+        [
+          1361,
+          "か"
+        ],
+        [
+          1600,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q010",
+      "at": 46.08,
+      "who": "Your turn",
+      "text": "Confirm the full plan."
+    },
+    {
+      "id": "Q011",
+      "at": 55.08,
+      "who": "Ren",
+      "text": "はい、日曜日の午後二時ですね。",
+      "reading": "Hai, nichiyōbi no gogo niji desu ne.",
+      "model": "visit-ok",
+      "timings": {
+        "natural": [
+          [
+            80,
+            360
+          ],
+          [
+            650,
+            1200
+          ],
+          [
+            1200,
+            1310
+          ],
+          [
+            1310,
+            1660
+          ],
+          [
+            1660,
+            1930
+          ],
+          [
+            1930,
+            2120
+          ],
+          [
+            2120,
+            2340
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            388
+          ],
+          [
+            717,
+            1300
+          ],
+          [
+            1300,
+            1410
+          ],
+          [
+            1410,
+            1805
+          ],
+          [
+            1805,
+            2190
+          ],
+          [
+            2190,
+            2486
+          ],
+          [
+            2486,
+            2750
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            442
+          ],
+          [
+            692,
+            1341
+          ],
+          [
+            1341,
+            1529
+          ],
+          [
+            1704,
+            2128
+          ],
+          [
+            2303,
+            2603
+          ],
+          [
+            2603,
+            2903
+          ],
+          [
+            2903,
+            3140
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "は"
+        ],
+        [
+          217,
+          "い"
+        ],
+        [
+          442,
+          null
+        ],
+        [
+          692,
+          "に"
+        ],
+        [
+          867,
+          "ち"
+        ],
+        [
+          979,
+          "よ"
+        ],
+        [
+          1092,
+          "う"
+        ],
+        [
+          1217,
+          "び"
+        ],
+        [
+          1341,
+          "の"
+        ],
+        [
+          1529,
+          null
+        ],
+        [
+          1704,
+          "ご"
+        ],
+        [
+          1916,
+          "ご"
+        ],
+        [
+          2128,
+          null
+        ],
+        [
+          2303,
+          "に"
+        ],
+        [
+          2466,
+          "じ"
+        ],
+        [
+          2603,
+          "で"
+        ],
+        [
+          2765,
+          "す"
+        ],
+        [
+          2903,
+          "ね"
+        ],
+        [
+          3140,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q012",
+      "at": 57.84,
+      "who": "Ren",
+      "text": "博物館の入り口で会いましょう。",
+      "reading": "Hakubutsukan no iriguchi de aimashō.",
+      "model": "visit-door",
+      "timings": {
+        "natural": [
+          [
+            80,
+            620
+          ],
+          [
+            620,
+            690
+          ],
+          [
+            690,
+            1060
+          ],
+          [
+            1060,
+            1140
+          ],
+          [
+            1140,
+            1690
+          ]
+        ],
+        "clear": [
+          [
+            80,
+            597
+          ],
+          [
+            597,
+            671
+          ],
+          [
+            671,
+            1030
+          ],
+          [
+            1030,
+            1199
+          ],
+          [
+            1199,
+            1980
+          ]
+        ],
+        "practice": [
+          [
+            80,
+            730
+          ],
+          [
+            730,
+            816
+          ],
+          [
+            816,
+            1307
+          ],
+          [
+            1307,
+            1442
+          ],
+          [
+            1442,
+            2350
+          ]
+        ]
+      },
+      "beatMap": [
+        [
+          80,
+          "は"
+        ],
+        [
+          203,
+          "く"
+        ],
+        [
+          264,
+          "ぶ"
+        ],
+        [
+          362,
+          "つ"
+        ],
+        [
+          473,
+          "か"
+        ],
+        [
+          620,
+          "ん"
+        ],
+        [
+          730,
+          "の"
+        ],
+        [
+          816,
+          "い"
+        ],
+        [
+          939,
+          "り"
+        ],
+        [
+          1062,
+          "ぐ"
+        ],
+        [
+          1160,
+          "ち"
+        ],
+        [
+          1307,
+          "で"
+        ],
+        [
+          1442,
+          "あ"
+        ],
+        [
+          1589,
+          "い"
+        ],
+        [
+          1761,
+          "ま"
+        ],
+        [
+          1908,
+          "しょ"
+        ],
+        [
+          2080,
+          "う"
+        ],
+        [
+          2350,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "Q013",
+      "at": 59.95,
+      "who": "Ellie",
+      "text": "Back in Aobane, it’s Friday. Haru comes out of the station at seven. Emi’s waiting under the clock. Three people, half an hour to spare."
+    },
+    {
+      "id": "Q014",
+      "at": 69.03,
+      "who": "Tom",
+      "text": "On the walk to the hall, Emi asks if you’ve ever tried snowboarding. That’s your next invitation. First, here’s the museum conversation once more."
+    }
+  ],
+  "slides": [
+    {
+      "art": "plans.outside",
+      "at": 0,
+      "alt": "Aki plays a new companion outside a brick museum with an arched entrance."
+    },
+    {
+      "art": "plans.calendar",
+      "at": 10.3,
+      "alt": "Tanaka’s weekend. Both mornings are booked. Free from one until four both afternoons."
+    },
+    {
+      "art": "plans.outside",
+      "at": 19.3,
+      "alt": "Aki plays a new companion outside a brick museum with an arched entrance."
+    },
+    {
+      "art": "plans.calendar",
+      "at": 24.58,
+      "alt": "Tanaka’s weekend. Both mornings are booked. Free from one until four both afternoons."
+    },
+    {
+      "art": "plans.hours",
+      "at": 33.58,
+      "alt": "博物館. Saturday and Sunday from 10 a.m. until 4 p.m. An arrow points to the entrance."
+    },
+    {
+      "art": "plans.outside",
+      "at": 46.08,
+      "alt": "Aki plays a new companion outside a brick museum with an arched entrance."
+    },
+    {
+      "art": "plans.hours",
+      "at": 55.08,
+      "alt": "博物館. Saturday and Sunday from 10 a.m. until 4 p.m. An arrow points to the entrance."
+    },
+    {
+      "art": "plans.outside",
+      "at": 57.84,
+      "alt": "Aki plays a new companion outside a brick museum with an arched entrance."
+    },
+    {
+      "art": "plans.dusk",
+      "at": 59.95,
+      "alt": "Emi has finished her shift. She and Haru meet you under the station clock at seven as the lamps come on."
+    }
+  ],
+  "versions": {
+    "clear": {
+      "file": "07-turn-clear.mp3",
+      "duration": 81.31,
+      "audioRevision": "3abf444cc4b2",
+      "at": [
+        0.16,
+        7.71,
+        10.89,
+        19.89,
+        23.86,
+        26.42,
+        35.42,
+        37.63,
+        46.63,
+        48.78,
+        57.78,
+        61.15,
+        63.75,
+        72.83
+      ]
+    },
+    "practice": {
+      "file": "07-turn-practice.mp3",
+      "duration": 84.35,
+      "audioRevision": "09dc75499a72",
+      "at": [
+        0.16,
+        7.71,
+        11.93,
+        20.93,
+        25.29,
+        28.16,
+        37.16,
+        39.54,
+        48.54,
+        50.86,
+        59.86,
+        63.72,
+        66.79,
+        75.87
+      ]
+    },
+    "guided": {
+      "file": "07-turn-guided.mp3",
+      "duration": 77.51,
+      "audioRevision": "b789b766dee7",
+      "at": [
+        0.16,
+        7.71,
+        10.3,
+        19.3,
+        22.5,
+        24.58,
+        33.58,
+        35.36,
+        44.36,
+        46.08,
+        55.08,
+        57.84,
+        59.95,
+        69.03
+      ],
+      "takes": [
+        "natural",
+        "natural",
+        "natural",
+        "natural",
+        "natural",
+        "natural",
+        "natural"
+      ]
+    }
+  }
+}

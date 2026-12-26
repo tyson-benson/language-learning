@@ -1,0 +1,17 @@
+[
+  {
+    "id": "R001",
+    "prompt": "Tell a new fan that the gig is on the fourteenth.",
+    "line": 3
+  },
+  {
+    "id": "R002",
+    "prompt": "Correct the fourth to Friday the fourteenth, including the weekday.",
+    "line": 5
+  },
+  {
+    "id": "R003",
+    "prompt": "Say politely that the performance starts at seven thirty in the evening.",
+    "line": 7
+  }
+]

@@ -67,9 +67,9 @@ Record the sheet, cast keys and any wardrobe change in the episode handoff. Reco
 
 | Character | Key | Story | Art basis | Continuity |
 | --- | --- | --- | --- | --- |
-| Ren | `ren` | B01 · B03 · B04 · LB01 | Scene | Keep the tousled black hair, teal tie, wing pin and navy uniform at [breakfast](../../../web/courses/ja/aobane/lessons/sweet-or-savoury/ren.webp). At [the desk](../../../web/courses/ja/aobane/lessons/which-side-of-the-river/ren.webp), keep the uniform and add the map and red pencil. See sheet 13 for his off-duty look. |
-| Emi | `emi` | B01 · B03 · B04 | Scene | The café owner has a chestnut bob, gold studs and a yellow cardigan. She already knows Ren at the station. At [the café](../../../web/courses/ja/aobane/lessons/what-is-on-today/welcome.webp), add a moss-green apron over the cardigan and cream blouse. Leave her bag off. On [the train](../../../web/courses/ja/aobane/lessons/a-train-to-the-coast/coast.webp) she plays a new companion without the work apron. |
-| Haru | `haru` | B01 · B03 · B04 · B05 | Scene | In B03 and B04 he voices Tanaka’s lines while Ren speaks as himself. The radio producer carries a microphone and wears round glasses. His later lost bag has a red strap. |
+| Ren | `ren` | B01 · B03 · B04 · B05 · LB01 | Scene | Keep the tousled black hair, teal tie, wing pin and navy uniform at [breakfast](../../../web/courses/ja/aobane/lessons/sweet-or-savoury/ren.webp). At [the desk](../../../web/courses/ja/aobane/lessons/which-side-of-the-river/ren.webp), keep the uniform and add the map and red pencil. In B05 Ren voices Tanaka throughout. See sheet 13 for his off-duty look. |
+| Emi | `emi` | B01 · B03 · B04 · B05 | Scene | The café owner has a chestnut bob, gold studs and a yellow cardigan. She already knows Ren at the station. At [the café](../../../web/courses/ja/aobane/lessons/what-is-on-today/welcome.webp), add a moss-green apron over the cardigan and cream blouse. Leave her bag off. On [the train](../../../web/courses/ja/aobane/lessons/a-train-to-the-coast/coast.webp) she plays a new companion without the work apron. She has it on again at [closing time](../../../web/courses/ja/aobane/lessons/an-invitation-for-emi/closing.webp) and leaves it behind for [Friday evening](../../../web/courses/ja/aobane/lessons/an-invitation-in-another-town/dusk.webp). |
+| Haru | `haru` | B01 · B03 · B04 · B05 | Scene | In B03 and B04 he voices Tanaka’s lines while Ren speaks as himself. The radio producer carries a microphone and wears round glasses. In B05 he is himself again. Keep his headphones and olive jacket from [the café](../../../web/courses/ja/aobane/lessons/after-the-morning-show/haru.webp) to [the studio](../../../web/courses/ja/aobane/lessons/a-pause-on-the-line/producer.webp). His later lost bag has a red strap. |
 
 ### 03 · Two bus doors
 
@@ -177,7 +177,7 @@ Record the sheet, cast keys and any wardrobe change in the episode handoff. Reco
 
 | Character | Key | Story | Art basis | Continuity |
 | --- | --- | --- | --- | --- |
-| Aki | `aki` | LB01 · LI04 · LA18 | Scene | The illustrator wears an olive hair slide and red knit. Keep her loose bun and bus sketch. Akimaru is her nickname. |
+| Aki | `aki` | B05-E05 · LB01 · LI04 · LA18 | Scene | The illustrator wears an olive hair slide and red knit. Keep her loose bun and bus sketch. Akimaru is her nickname. Keep the hair slide, bun and red cardigan when she plays a [museum companion](../../../web/courses/ja/aobane/lessons/an-invitation-in-another-town/outside.webp) in B05. The rehearsal leaves her own story unchanged. |
 | Ren | `ren` | LB01 · LA10 | Scene | The transport worker from sheet 02 wears a casual navy jacket. His timetable holds the receipt with Aki’s first sketch. |
 | Ren’s mother | `ren-mother` | LI07 · LA15 | Proposal | She visits from Sendai and later shares a dumpling tradition. A plum coat and green scarf distinguish her from his grandmother. |
 

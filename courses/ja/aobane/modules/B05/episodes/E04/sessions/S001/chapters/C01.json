@@ -1,0 +1,40 @@
+{
+  "id": "C01",
+  "topics": [
+    "fillers",
+    "softening"
+  ],
+  "way": "B05-4",
+  "title": "Waiting for a yes",
+  "summary": "Notice when someone needs a different time.",
+  "file": "01-opening.mp3",
+  "duration": 21.38,
+  "audioRevision": "21e9e2a1e515",
+  "cues": [
+    {
+      "id": "Q001",
+      "at": 0.16,
+      "who": "Ellie",
+      "text": "You’ve written six on a scrap of paper beside the phone. Emi can make it. Now it’s Haru’s turn. I’m Ellie."
+    },
+    {
+      "id": "Q002",
+      "at": 7.3,
+      "who": "Tom",
+      "text": "And I’m Tom. You call the studio. Haru wants to hear his favourite band, but he’s covering an extra shift on Friday."
+    },
+    {
+      "id": "Q003",
+      "at": 14.39,
+      "who": "Ellie",
+      "text": "Keep the pencil handy. How soon can you tell there’s a problem? And which time should go on the note instead?"
+    }
+  ],
+  "slides": [
+    {
+      "art": "plans.producer",
+      "at": 0,
+      "alt": "Haru looks down at his open notebook and phone by the studio microphone."
+    }
+  ]
+}

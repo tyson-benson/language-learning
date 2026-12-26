@@ -1,0 +1,284 @@
+{
+  "lines": [
+    {
+      "clip": "bell-like",
+      "speaker": "haru",
+      "ja": "このバンド、好きなんです。",
+      "reading": "このばんど、すきなんです。",
+      "roman": "Kono bando, suki nan desu.",
+      "en": "I really like this band."
+    },
+    {
+      "clip": "bell-name",
+      "speaker": "ren",
+      "ja": "チェリーベルですか。",
+      "reading": "ちぇりーべるですか。",
+      "roman": "Cherī Beru desu ka.",
+      "en": "Cherry Bell?"
+    },
+    {
+      "clip": "bell-day",
+      "speaker": "haru",
+      "ja": "はい。ライブはいつですか。",
+      "reading": "はい。らいぶはいつですか。",
+      "roman": "Hai. Raibu wa itsu desu ka.",
+      "en": "Yes. When’s the gig?"
+    },
+    {
+      "clip": "bell-date",
+      "speaker": "ren",
+      "ja": "ライブは十四日です。",
+      "reading": "らいぶはじゅうよっかです。",
+      "roman": "Raibu wa jūyokka desu.",
+      "en": "The gig is on the fourteenth."
+    },
+    {
+      "clip": "bell-four",
+      "speaker": "haru",
+      "ja": "四日ですか。",
+      "reading": "よっかですか。",
+      "roman": "Yokka desu ka.",
+      "en": "The fourth?"
+    },
+    {
+      "clip": "bell-fri",
+      "speaker": "ren",
+      "ja": "いえ、十四日の金曜日です。",
+      "reading": "いえ、じゅうよっかのきんようびです。",
+      "roman": "Ie, jūyokka no kin'yōbi desu.",
+      "en": "No, Friday the fourteenth."
+    },
+    {
+      "clip": "bell-time",
+      "speaker": "haru",
+      "ja": "何時からですか。",
+      "reading": "なんじからですか。",
+      "roman": "Nanji kara desu ka.",
+      "en": "What time does it start?"
+    },
+    {
+      "clip": "bell-half",
+      "speaker": "ren",
+      "ja": "午後七時半からです。",
+      "reading": "ごごしちじはんからです。",
+      "roman": "Gogo shichiji han kara desu.",
+      "en": "It starts at seven thirty in the evening."
+    },
+    {
+      "clip": "bell-friend",
+      "speaker": "ren",
+      "ja": "ライブは十四日だよ。",
+      "reading": "らいぶはじゅうよっかだよ。",
+      "roman": "Raibu wa jūyokka da yo.",
+      "en": "The gig’s on the fourteenth."
+    },
+    {
+      "clip": "bell-other",
+      "speaker": "haru",
+      "ja": "次のライブは二十四日です。",
+      "reading": "つぎのらいぶはにじゅうよっかです。",
+      "roman": "Tsugi no raibu wa nijūyokka desu.",
+      "en": "The next gig is on the twenty-fourth."
+    }
+  ],
+  "stamp": "Gig poster",
+  "finishTitle": "A date in the diary",
+  "finishTopics": [
+    "dates",
+    "weekdays",
+    "hours",
+    "small-kana"
+  ],
+  "ending": "Cherry Bell play at the hall near the station on Friday the fourteenth. The show starts at half past seven in the evening. Emi is busy at the counter. You can leave her a voice message.",
+  "steps": [
+    {
+      "id": "A001",
+      "title": "Find the band",
+      "prompt": "The café has posters for several bands. Look for Cherry Bell. Which name has a small ェ after チ and a long vowel after リ?",
+      "options": [
+        "チェリベル",
+        "チエリーベル",
+        "チェリーベル"
+      ],
+      "answer": 2,
+      "hints": [
+        "The first sound is right. Look for the line that holds リ.",
+        "Compare the height of エ and ェ. Which one blends with チ?",
+        ""
+      ],
+      "feedback": "The small ェ makes チェ one beat. Hold リ for another beat at ー. Finish with ベル.",
+      "way": "B05-2"
+    },
+    {
+      "id": "A002",
+      "title": "Before you book",
+      "prompt": "An updated flyer lists two events on the same day. リハ means rehearsal. Which entry goes in your diary for the gig itself?",
+      "slip": [
+        "14日(金) リハ",
+        "午後3時",
+        "ライブ",
+        "午後7時半"
+      ],
+      "options": [
+        "Friday the 14th at 7.30 pm",
+        "Friday the 14th at 3 pm",
+        "Friday the 14th at 7.30 am"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "The rehearsal starts at three. Which time is on the ライブ row?",
+        "Check 午後. Which half of the day does that mean?"
+      ],
+      "feedback": "金 gives Friday, 14日 gives the date and the ライブ row gives 午後7時半, half past seven in the evening.",
+      "way": "B05-2"
+    },
+    {
+      "id": "A003",
+      "title": "A missing sound",
+      "prompt": "Haru checks the date. Listen for Tanaka’s correction. Which date do you circle for the café poster?",
+      "clips": [
+        "bell-four",
+        "bell-fri"
+      ],
+      "options": [
+        "4日",
+        "14日",
+        "24日"
+      ],
+      "answer": 1,
+      "hints": [
+        "That’s Haru’s first guess. Listen for the sound before よっか in the correction.",
+        "",
+        "The 24th starts with にじゅう. Did you hear に?"
+      ],
+      "feedback": "四日 is よっか. Add じゅう for 十四日. Tanaka adds 金曜日, Friday, to settle it.",
+      "way": "B05-2"
+    },
+    {
+      "id": "A004",
+      "title": "One more date",
+      "prompt": "Haru mentions another performance. Which date belongs beside 次, meaning “next”?",
+      "clips": [
+        "bell-other"
+      ],
+      "options": [
+        "24日",
+        "14日",
+        "4日"
+      ],
+      "answer": 0,
+      "hints": [
+        "",
+        "Listen for に before じゅう. It changes the number of tens.",
+        "The last part is よっか. What comes before it?"
+      ],
+      "feedback": "二十四日 starts with にじゅう. Keep the next gig on the 24th separate from the one on the 14th.",
+      "way": "B05-2"
+    },
+    {
+      "id": "A005",
+      "title": "Beside the poster",
+      "role": "Tanaka",
+      "clips": [
+        "bell-like",
+        "bell-day"
+      ],
+      "prompts": [
+        "Check that Haru means Cherry Bell. Ask using the band name and a polite question ending.",
+        "Tell him the gig is on the fourteenth."
+      ],
+      "models": [
+        "bell-name",
+        "bell-date"
+      ],
+      "feedback": "Did you keep チェ together, hold the vowel in リー and say じゅうよっか for the date?",
+      "way": "B05-2",
+      "alternate": {
+        "clips": [
+          "bell-day",
+          "bell-four"
+        ],
+        "prompts": [
+          "You already know the band. Give the gig date as the fourteenth.",
+          "Haru mishears the date. Correct him gently, adding the weekday so he can check his diary."
+        ],
+        "models": [
+          "bell-date",
+          "bell-fri"
+        ],
+        "feedback": "Could Haru hear the added じゅう? Check that you also gave 金曜日, Friday.",
+        "way": "B05-2"
+      }
+    },
+    {
+      "id": "A006",
+      "title": "Dates and times",
+      "role": "Tanaka",
+      "clips": [
+        "bell-four",
+        "bell-time"
+      ],
+      "prompts": [
+        "Correct Haru. Give both the fourteenth and the weekday, Friday.",
+        "Give the start time as half past seven in the evening. Make the part of the day clear."
+      ],
+      "models": [
+        "bell-fri",
+        "bell-half"
+      ],
+      "feedback": "Did you connect the date to Friday with の? Give 午後 before 七時半 and add から to mark the start.",
+      "way": "B05-2"
+    },
+    {
+      "id": "A007",
+      "title": "Two calendars",
+      "role": "Band fan",
+      "clips": [
+        "bell-date",
+        "bell-friend"
+      ],
+      "prompts": [
+        "Your friend has a calendar open. Tell them the same date with a casual ending.",
+        "A fan you’ve just met asks too. Answer politely."
+      ],
+      "models": [
+        "bell-friend",
+        "bell-date"
+      ],
+      "feedback": "Did ライブは十四日 stay the same? Give your friend だよ and the new fan です.",
+      "way": "B05-2"
+    },
+    {
+      "id": "A008",
+      "title": "The next gig",
+      "prompt": "Tell a new fan that the next performance is on the twenty-fourth.",
+      "models": [
+        "bell-other"
+      ],
+      "feedback": "Did you start with 次のライブ and include に in にじゅうよっか?",
+      "way": "B05-2"
+    },
+    {
+      "id": "A009",
+      "title": "Check the start",
+      "prompt": "Ask what time the show starts. Then answer that it starts at seven thirty in the evening.",
+      "models": [
+        "bell-time",
+        "bell-half"
+      ],
+      "feedback": "Use 何時から for the question, then give 午後七時半から. Did you keep から in both lines?",
+      "way": "B05-2"
+    },
+    {
+      "id": "A010",
+      "title": "Only one square",
+      "prompt": "Someone circled the fourth. Correct the date to Friday the fourteenth.",
+      "models": [
+        "bell-fri"
+      ],
+      "feedback": "A quiet いえ works here. Follow 十四日 with の and the weekday 金曜日.",
+      "way": "B05-2"
+    }
+  ]
+}
